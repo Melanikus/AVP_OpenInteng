@@ -2875,10 +2875,14 @@ void FixTearsDo(std::string const &typed)
 		words = "Fixing tears for the selected objects: " + std::to_string((unsigned long long)welded) + " points of the first welded onto the second within " + std::to_string((int)tearTolerance) + " mm";
 	}
 
-	Answer(words);
 	LoadTheObjectListAgain();
-	CameraPositionSaved(10);   // then the hub is left and entered again: FUN_004476d0 (FUN_0044ad20 0x44b189, FUN_0044b1f0 0x44ba69; camera-saved-vasquez.md CS-2)
-	RotationCentreDefault();   // and its set-up FUN_00447550 (0x44b18e, 0x44ba6e) puts the rotation centre back on the objects' average (0x447652, CAM-7)
+
+	// the end of both: the level is marked changed and the hub is left and started again (FUN_0044ad20 0x44b189, FUN_0044b1f0 0x44ba69; d-f-1:58310-58313, 58721-58724): the level FILE written, the
+	// found list, Module Overlaps and the selection let go of, the camera slot saved (LeaveTheHub), then the start (StartTheHub)
+	std::string const saved = LeaveTheHub(false);
+
+	StartTheHub();
+	Answer(saved.empty() ? words : words + "; " + saved);
 }
 
 // Texture Map > Recentre Shape (0xd6, FUN_00565bd0): "Recentre object: Select polygon in object to recentre that object to the centre of the polygon". The click names the object and the file polygon; the
@@ -4710,11 +4714,9 @@ static void HubReadOnlyBox()
 // (ToggleModuleOverlaps) and looks at the file again: the read-only box (FUN_00444be0). Gives the save's words when the level was written, else none (acceptance-hub-overlaps-off).
 static std::string ModuleOverlapsOffLeavesTheHub()
 {
-	std::string const saved = LevelChangedSinceSave() ? SaveAtIntengsPoint() : std::string();
+	std::string const saved = LeaveTheHub(false);
 
-	SmallModulesForget();
-	host::Selection_Clear();
-	HubReadOnlyBox();
+	StartTheHub();
 	return saved;
 }
 
@@ -5417,8 +5419,102 @@ static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t targ
 
 	if (target == host::kIntengHub)
 	{
-		RotationCentreDefault();   // the hub's start (FUN_00447550 0x447652): a Scroll Lock pick lasts until then
+		StartTheHub();   // the hub's start (FUN_00447550): a Scroll Lock pick lasts until then
 	}
+}
+
+// ---- THE HUB'S LEAVE AND ITS START (construction-audit.md section 5; inteng's FUN_004476d0 d-f-1:55521-55598 and FUN_00447550 :55449-55519). One function each, called by every way out and every way in the hub has:
+// a Mode row (ChangeTheScreen), Module Overlaps off, the end of Merge Objects and of Fix tears (Selected and All), and Quit (the leave only); a mode's own Exit comes in by LeaveTheMode, which ends in the start.
+
+// The leave, in inteng's order: the level FILE written when the hub changed it (FUN_004719e0; not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h; a
+// program's start, atStart, saves nothing), Find Small Modules' list forgotten (0x4476f1), Module Overlaps off (FUN_00448440 at 0x44777b), the selection let go of (SEL-2: the mode entered builds its own), and
+// the camera slot 10 saved (0x447804, CS-2; not at a program's start). Gives the save's words when the level was written, else none.
+static std::string LeaveTheHubSave(bool atStart)
+{
+	std::string saved;
+
+	if (!atStart && LevelChangedSinceSave() && !OnlyDeclinedChanges())
+	{
+		saved = SaveAtIntengsPoint();
+	}
+
+	return saved;
+}
+
+// The rest of the leave: the lists, the selection and the camera slot let go of. Quit runs the save alone first (LeaveTheHubSave) and this only when the save left nothing unsaved, so a Quit whose save is
+// refused leaves the person on the hub with their selection and lists as they were
+static void LeaveTheHubLetGo(bool atStart)
+{
+	SmallModulesForget();
+	ModuleOverlapsOff();
+	host::Selection_Clear();
+
+	if (!atStart)
+	{
+		CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand)
+	}
+}
+
+std::string LeaveTheHub(bool atStart)
+{
+	std::string const saved = LeaveTheHubSave(atStart);
+
+	LeaveTheHubLetGo(atStart);
+	return saved;
+}
+
+// The read-only box ONCE IN A RUN (TB-C10, H-5): inteng's start shows "This file is read only" only while DAT_005cf514 is set; it starts as 1 (data-words.txt:36238) and the first start clears it (0x4476c2,
+// d-f-1:55515-55517), nothing else writes it. Ours: the first start with a level open shows the box (when the file can't be written); no later start does.
+static bool hubReadOnlyBoxPending = true;
+
+static void HubReadOnlyBoxOnce()
+{
+	if (hubReadOnlyBoxPending)
+	{
+		hubReadOnlyBoxPending = false;
+		HubReadOnlyBox();
+	}
+}
+
+// The start: both overlap marks 0 (55464-55465), the rotation centre on the objects' average (55493, CAM-7), the look white Polyline (every shape; ScreenLookPass sees only a change of screen), and the read-only
+// box the first time only. The level loaded again and the camera slot 10 put back are the arrival's own (ShowTheWorkingBytes, the mode's Exit).
+void StartTheHub()
+{
+	ModuleOverlapsOff();
+	RotationCentreDefault();
+	screenWire = true;
+	HubReadOnlyBoxOnce();
+}
+
+// THE HUB'S CLICK (FUN_00444750, d-f-1:53613-53636): the record under the pointer goes into the hub's selection list, a module too, as Object > Find Object selects it (by its object ID: ModuleObject), and
+// Shift only ADDS it (one already in the list STAYS: inteng's FUN_00444750 returns, d-f-1:53613-53636; Selection_UsePickAdding). The words stay what the click found: "Picked: module N (name)". A module the
+// file has no object for (two of one name and place) stays a module outside the set, as before. Off the hub nothing changes (a Shift + click there adds or takes out).
+static const char *TheClickSelects(host::PickReport const &used, bool shift, bool onTheHub)
+{
+	static char words[host::kSelectionMostWords];
+	uint8_t id[host::kSelectionIdBytes];
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (onTheHub && used.found == host::PickFound::Module && open && open->Level() && ModuleObject(open, used.moduleIndex, id))
+	{
+		host::PickReport asObject = used;
+
+		asObject.found = host::PickFound::Object;
+		memcpy(asObject.objectId, id, host::kSelectionIdBytes);
+
+		char const *const selecting = shift ? host::Selection_UsePickAdding(asObject) : host::Selection_UsePick(asObject);
+
+		if (strncmp(selecting, "Not ", 4) == 0)
+		{
+			return selecting;   // refused: the selection's own words
+		}
+
+		host::Selection_Words(used, words, sizeof(words));
+		return words;
+	}
+
+	// on the hub Shift only adds (inteng leaves one already selected as it is); every other screen's Shift + click adds or takes out
+	return shift ? (onTheHub ? host::Selection_UsePickAdding(used) : host::Selection_UsePickToggling(used)) : host::Selection_UsePick(used);
 }
 
 // Strategy Data's Module flags mode (command 0x2, FUN_00525700): bar page 1 of both sets is shown (+0x18(1) at 0x525725): bar A = Mode > Exit, Help; bar B = the flag menus (Add Flag, Remove Flag, View Flag, Save); its Exit (0x5) gives page 0 back (+0x18(0) at 0x5267e3) and does not leave the screen
@@ -5584,6 +5680,39 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
 
+// SAVE A COPY, as File > Save a copy (S3d) and the bar's Save do it; the harness's save is this same one, so a scene's copy is the copy the mapper's save writes.
+// - A SHAPE MODE PLAY ENDS FIRST, as the window's close ends it (SM-7): its trial pieces are in the level only for the look, and a copy saved now would hold them as the
+//   mapper's. Should they not come out, nothing is saved, and the save's words say so (savedWords: an Exit or the harness read them as this save's).
+// - On Strategy Data the screen's own Save (FUN_005282d0: every switch's Links first, S-K61-3; the flag pages' too, FUN_00524e90 / FUN_00525700).
+// - Elsewhere every placed shape's save first (Object Placement's Save 0xe: OP-130a, TB-L2), then the copy; a refusal of theirs goes before the save's own words.
+static void SaveACopy()
+{
+	std::string trialWords;
+
+	if (!host::ShapeMode_EndPlay(&trialWords))
+	{
+		savedWords = "Save a copy: not saved" + trialWords;
+		statusWords = savedWords.c_str();   // (status_words.h copies them)
+		LogString(savedWords);
+		return;
+	}
+
+	if (OnStrategyScreen())
+	{
+		StrategySave();
+		return;
+	}
+
+	std::string const placedRefused = SaveEveryPlacedShape();
+
+	SaveTheCopy();
+
+	if (!placedRefused.empty())
+	{
+		statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
+	}
+}
+
 // "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form with these words, in the dialogs' own letters, and what is done with its answer (kDialogOk
 // Yes, kDialogNo No, anything else Cancel). Gives the window's number (dialogs.h; 0 when it could not be asked)
 static uint32_t AskSaveChangesWith(std::string const &words, std::function<void(int32_t)> const &then)
@@ -5661,9 +5790,12 @@ void ExitTheMode()
 		return;
 	}
 
-	// OP-6: Object Placement's Exit saves every object (its block's place): the places Gravity moved them go into the level first, then every placed shape is saved
+	// OP-6: Object Placement's Exit saves every object (its block's place), in inteng's order (its leave, FUN_004d9820): a flight let go where it flew first (OP-F3: the flown place
+	// was written only on the frame after the save, so the save missed it), the places Gravity moved them to next, then every placed shape is saved
+	std::string const flightRefused = PlacementFlyStop();   // a refused flown place is said in the Exit's words, before the save's own (they would write over the stop's)
 	PlacementGravityFlush();
-	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
+	std::string const shapesRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
+	std::string const placedRefused = AfterThePlacedSave(flightRefused, shapesRefused);
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
@@ -6303,7 +6435,6 @@ std::vector<HierarchyTextLine> hierarchyTextNow;   // the lines of the frame bei
 std::string screenTextNow;   // every screen's top-left text of the frame being drawn (view-state-table.md H-1, H-2), lines joined by '|' (the state line says it as screentext)
 std::string pathLinesNow;    // the Path screen's drawn rows of the frame being drawn (FUN_004f9d10 0x4f9f70), lines joined by '|' (the state line says them as pathlines)
 static void PlacementFrame();
-void PlacementFlyStop();
 void AcousticTextLines(std::vector<HierarchyTextLine> *out);
 static void SnapLiveEnd(bool keep);
 // Acoustic Mode's state (the functions are after PickedModules)
@@ -6326,7 +6457,7 @@ void TrackTextLines(std::vector<HierarchyTextLine> *out)
 
 	// T-4c, FIXED 11-18: in state 5 (Edit Pivot Point) FUN_004d9af0 calls FUN_004f3e30 and returns at 0x4d9b51, before every line below; FUN_004f3e30 (menu-reads-2.txt:9158-9235) draws a
 	// cross in each of the three views and no text. So nothing here in that state (ours drew View Distance, Num Objects, the Section and "Using pivot point")
-	if (!OnTheTrackScreen() || trackEd.state == host::TrackState::Off || trackEd.state == host::TrackState::PivotEdit)
+	if (!OnTheTrackScreen() || trackEd.state == host::TrackState::Off || trackEd.state == host::TrackState::PivotEdit || !placementText)   // T turns the frame's text off and on here too (TE-F3: inteng's DAT_005fd69c)
 	{
 		return;
 	}
@@ -6809,6 +6940,11 @@ void OnScreenChanged(size_t was, size_t now)
 	{
 		PlacementGravityLeave();
 		flyGlides.clear();
+
+		// and no current object of ANY kind outlives the screen (OP-F2; inteng's leave lets it go, FUN_004d9820): the selection goes with the Exit and the hub's leave, the
+		// current special object and placed hierarchy here, as Backspace lets them go
+		specialMode.haveCurrent = false;
+		placedHierarchyCurrent = -1;
 	}
 
 	// Object Placement STARTED (V-24, OP-1): inteng's entry FUN_004d68e0, called only by the hub (FUN_004452b0) and by the Shape Chooser's return, sets DAT_008f4f50 = 0 (0x4d83fe)
@@ -6970,6 +7106,12 @@ static void PlacementFrame()
 
 	// PH-1 / PH-14: the current placed hierarchy's player follows the current object
 	PlacedHierarchyFrame(here);
+
+	// TE-F2: inteng reads H and N before any state branch of this frame (0x4d9f64-0x4d9f81), so Track Editing steps the view distance too, in every state. The rest of the keys below are Object Placement's
+	if (!here && OnTheTrackScreen() && !AMenuIsOpen() && !host::Dialogs_IsOpen() && (keyDown['H'] || keyDown['N']))
+	{
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
+	}
 
 	if (!here)
 	{
@@ -7733,12 +7875,13 @@ static void FlySwitchKey(bool x)
 }
 
 // THE FLY STOP (FUN_004df090(0), OP-111): J again (inteng's F), and every other stop (another object made current, FUN_004d64a0; leaving the screen): the object stays where it flew (written into the level here), the
-// camera is let go of it (the link off: the view stays where it is), the fly speed is remembered and the camera speed given back, "Move Rel to Axes" and the box increase off
-void PlacementFlyStop()
+// camera is let go of it (the link off: the view stays where it is), the fly speed is remembered and the camera speed given back, "Move Rel to Axes" and the box increase off.
+// Gives back "" when nothing flew or the level took the place, else the words of the refusal (said on the status line too), so a caller that writes words after it (the Exit) keeps them
+std::string PlacementFlyStop()
 {
 	if (!flyOn)
 	{
-		return;
+		return std::string();
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -7754,13 +7897,17 @@ void PlacementFlyStop()
 	flyGlides[FlyGlideKey()] = flyGlide;   // the stop leaves the block's +0x168 as it is (THE FLOWN OBJECT'S GLIDE)
 	flyGlide = 0;
 
+	// every writer below says the one same sentence when the place is taken (host::kFlyStopTaken, special_objects_edit.h), and anything else when it is not
+	char const *const taken = host::kFlyStopTaken;
+	std::string words;
+
 	if (!open || !open->Level())
 	{
-		Answer("Fly selected object: no level");
+		words = "Fly selected object: no level";
 	}
 	else if (flyIsHierarchy)
 	{
-		Answer(PlacedHierarchyFly_Stop(open, (size_t)flyHierarchy, place));   // its PLACHIDT's place (Vasquez's writer; the turn kept); the list is read again on the level's change
+		words = PlacedHierarchyFly_Stop(open, (size_t)flyHierarchy, place);   // its PLACHIDT's place (placement_hierarchy_fly.h's writer; the turn kept); the list is read again on the level's change
 		flyIsHierarchy = false;
 	}
 	else if (flyIsSpecial)
@@ -7771,7 +7918,7 @@ void PlacementFlyStop()
 		flying.haveCurrent = true;
 		flying.kind = flyKind;
 		flying.number = flyNumber;
-		Answer(host::SpecialMode_MoveCurrent(open, &flying, place, true).answer);
+		words = host::SpecialMode_MoveCurrent(open, &flying, place, true).answer;
 	}
 	else if (flyReal)
 	{
@@ -7783,16 +7930,19 @@ void PlacementFlyStop()
 		flyReal = false;
 		LevelView_FlyEnd();
 		if (result == host::TrackEditResult::Done) { LevelView_PutObjectAt(flyId, flyWorld, flyTurnNow); }   // the real block where it flew: the level's bytes never move it (Vasquez 11-18)
-		Answer(result == host::TrackEditResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result));
+		words = result == host::TrackEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result);
 		LoadTheObjectListAgain();
 	}
 	else
 	{
 		host::MoveRelPolyEditResult const result = host::ObjectPlace_Set(open, open->Level(), flyId, place);
 
-		Answer(result == host::MoveRelPolyEditResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::MoveRelPolyEdit_Words(result));
+		words = result == host::MoveRelPolyEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::MoveRelPolyEdit_Words(result);
 		LoadTheObjectListAgain();
 	}
+
+	Answer(words);
+	return words == taken ? std::string() : words;
 }
 
 // SNAP TO VERTEX, LIVE (reassess/object-placement.md OP-43 and V-10; read 11-17 on dump-full-3 / listing-all-3): FUN_004dd280 starts it with the current object, FUN_004d9af0 0x4da855-0x4da944 runs
@@ -8494,6 +8644,38 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 	SnapLiveShow(snapNowPlace, snapNowTurn);
 }
 
+// T (the text on and off), S (the split screen) and D (centre the split on the current object): the three keys inteng reads in every state of the placement frame, Track Editing's too
+static bool PlacementTextAndSplitKey(WPARAM key)
+{
+	switch (key)
+	{
+	case 'T':
+		placementText = !placementText;
+		Answer(placementText ? "Text: on" : "Text: off");
+		return true;
+
+	case 'S':
+		SplitScreenCommand();
+		return true;
+
+	case 'D':
+		// OP-46 (FUN_004d9af0 0x4da131-0x4da17e): FUN_004d58e0 with the current object's place, else the VIEW's; it does nothing while the split screen is off (DAT_008f4f60 == 0)
+		if (!placementSplit)
+		{
+			Answer("Centre view on object: only in the split screen mode (S)");
+		}
+		else
+		{
+			SplitCentreOnCurrent();
+			Answer("The split screen is centred on the current object (on the view when there is none)");
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
 static bool PlacementKey(WPARAM key, bool shift)
 {
 	if (barScreen >= host::kIntengScreenCount || KeyHeldNow(kKeyCtrl))
@@ -8505,7 +8687,8 @@ static bool PlacementKey(WPARAM key, bool shift)
 
 	if (strcmp(screen, "Object Placement") != 0 && strcmp(screen, "Placement mode 1 (sounds)") != 0)
 	{
-		return false;
+		// TE-F3: inteng reads T (the text), S (the split screen) and D (centre the split) in every state of Track Editing too (0x4dd0cd, 0x4da0c0, 0x4da131); its other keys are Object Placement's
+		return OnTheTrackScreen() && !shift && (key == 'T' || key == 'S' || key == 'D') && PlacementTextAndSplitKey(key);
 	}
 
 	bool const sounds = strcmp(screen, "Object Placement") != 0;
@@ -8701,27 +8884,9 @@ static bool PlacementKey(WPARAM key, bool shift)
 	switch (key)
 	{
 	case 'T':
-		placementText = !placementText;
-		Answer(placementText ? "Text: on" : "Text: off");
-		return true;
-
 	case 'S':
-		SplitScreenCommand();
-		return true;
-
 	case 'D':
-		// OP-46 (FUN_004d9af0 0x4da131-0x4da17e): FUN_004d58e0 with the current object's place, else the VIEW's; it does nothing while the split screen is off (DAT_008f4f60 == 0)
-		if (!placementSplit)
-		{
-			Answer("Centre view on object: only in the split screen mode (S)");
-		}
-		else
-		{
-			SplitCentreOnCurrent();
-			Answer("The split screen is centred on the current object (on the view when there is none)");
-		}
-
-		return true;
+		return PlacementTextAndSplitKey(key);
 
 	case 'E':
 		SpecialRunCommand(0x18, sounds);
@@ -9003,15 +9168,12 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	size_t const wasScreen = barScreen;
 
-	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
-	if (wasScreen == host::kIntengHub && host.screen != host::kIntengHub)
+	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (CS-2). Both callers see to it that the screen changes: the run-time one
+	// changes screens only when host.screen differs from barScreen, and the start returns for the hub, so the hub is never left for the hub (that would save and clear the selection unasked)
+	if (wasScreen == host::kIntengHub)
 	{
-		if (!atStart)
-		{
-			CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand, so it saves nothing)
-		}
-
-		SmallModulesForget();   // and its first loop empties Find Small Modules' list (DAT_00631250, 0x4476f1; TB-C4)
+		// the hub's whole leave, in inteng's order (LeaveTheHub): the level file when the hub changed it, the found list, Module Overlaps, the selection, the camera slot. A program's start (atStart) writes nothing
+		LeaveTheHub(atStart);
 	}
 	else if (host.screen == host::kIntengHub && wasScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[wasScreen].name, "Shape Morph") != 0)
 	{
@@ -9023,7 +9185,7 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 	// every arrival at Construction is the hub's set-up FUN_00447550, which puts the rotation centre back on the objects' average (0x447652, CAM-7), Shape Morph's way back too
 	if (host.screen == host::kIntengHub && wasScreen != host::kIntengHub)
 	{
-		RotationCentreDefault();
+		StartTheHub();
 	}
 
 	if (intoLight)
@@ -9040,26 +9202,13 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	OnScreenChanged(wasScreen, barScreen);   // every mode's start and leave hooks (also run by ShowTheScreen, a mode's own Exit or Tab)
 
-	// leaving the hub for a mode: the hub's selection lists are freed (FUN_004476d0) and the mode builds its own (SEL-2): nothing selected in the hub is current in the mode. First, with the
-	// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
-	if (wasScreen == host::kIntengHub)
-	{
-		// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
-		if (!atStart && LevelChangedSinceSave() && !OnlyDeclinedChanges())
-		{
-			SaveAtIntengsPoint();
-		}
-
-		host::Selection_Clear();
-	}
-
 	if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
 	{
 		StrategyCleanNow();   // FUN_00524cc0 -> FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on entry from the hub (W-3)
 	}
 
 	// a screen starts on its first page (Track Editing on page 2: a track is loaded when it is entered, host::kTrackPageEntry); Waypoint mode starts in its first mode
-	EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);
+	EditorBar_SetPage(FirstPageOf(barScreen));
 	waypointMode.Enter();
 
 	if (!LoadTheMenus())
@@ -9315,11 +9464,16 @@ void RunAction(int32_t id)
 
 	if (host.moduleOverlaps)
 	{
-		ToggleModuleOverlaps();
+		bool const wasOn = moduleOverlapsOn;
 
-		if (!moduleOverlapsOn)
+		if (!wasOn)
 		{
-			std::string const saved = ModuleOverlapsOffLeavesTheHub();   // FUN_00445270: the hub left and started again
+			ToggleModuleOverlaps();   // On: the camera is saved first, the selection let go of, every module against every other
+		}
+		else
+		{
+			// Off is FUN_00445270: the hub left (which turns the overlaps off) and started again
+			std::string const saved = ModuleOverlapsOffLeavesTheHub();
 			std::string const offWords = "Module Overlaps off" + (saved.empty() ? std::string() : "; " + saved);
 
 			statusWords = offWords.c_str();   // statusWords keeps a copy (status_words.h)
@@ -9331,24 +9485,10 @@ void RunAction(int32_t id)
 		TakeAScreenshot();
 	}
 
-	// Save a copy (S3d): says where it went itself. On Strategy Data (its bar's Save, the flag pages' too: FUN_00524e90 / FUN_00525700 -> FUN_005282d0) every switch's Links first (S-K61-3)
+	// Save a copy (S3d): says where it went itself (SaveACopy)
 	if (host.saveCopy)
 	{
-		if (OnStrategyScreen())
-		{
-			StrategySave();
-		}
-		else
-		{
-			std::string const placedRefused = SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
-
-			SaveTheCopy();
-
-			if (!placedRefused.empty())
-			{
-				statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
-			}
-		}
+		SaveACopy();
 	}
 
 	// The level's settings in the field panel (L)
@@ -9880,12 +10020,13 @@ void RunAction(int32_t id)
 		}
 		else
 		{
-			if (barScreen == host::kIntengHub && LevelChangedSinceSave())
+			if (barScreen == host::kIntengHub)
 			{
-				std::string const saved = SaveAtIntengsPoint();
+				std::string const saved = LeaveTheHubSave(false);   // the hub's leave (FUN_004476d0), its save first: the level written when it changed
 
 				// A save that did not work keeps the editor open and says why, and the way out, as the window's close does (Yes on "Save changes?"): leaving would lose the
-				// changes with no word. In a message box: the hub draws no status line (status_words.h); the state line keeps the words too
+				// changes with no word. Nothing else of the leave has run: the selection, the lists and the camera slot stay as they were. In a message box: the hub draws no
+				// status line (status_words.h); the state line keeps the words too
 				if (LevelChangedSinceSave())
 				{
 					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
@@ -9902,6 +10043,8 @@ void RunAction(int32_t id)
 					DialogMessage(notSavedWords);
 					return;
 				}
+
+				LeaveTheHubLetGo(false);   // the save left nothing unsaved: the rest of the leave (the lists, the selection, the camera slot)
 			}
 
 			running = false;
@@ -10728,8 +10871,9 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	flight.write = [](host::LevelHolderDone const &then)
 	{
-		PlacementFlyStop();
-		then(true, std::string());
+		std::string const refused = PlacementFlyStop();   // a place the level refuses stops the close's writes with its words: nothing is saved over it unsaid
+
+		then(refused.empty(), refused);
 	};
 	rows.push_back(flight);
 
@@ -11391,7 +11535,23 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 			else if (message == kMsgKeyDown && wParam == kKeyEscape && !menuWasOpen && !(lParam & (1 << 30)))
 			{
-				CloseTheTopPanel();
+				if (fieldsOpenedAt != 0 || listOpenedAt != 0)
+				{
+					CloseTheTopPanel();   // a panel to close takes the key first
+				}
+				else if (barScreen == host::kIntengHub && host::Selection_Get().kind != host::SelectedKind::Nothing && !ADialogIsOpen() && promptFor == kPromptNone && zoomStage == 0 &&
+					!rotationPickWaiting && !textPanelText)
+				{
+					// ON THE HUB, Esc lets go of the selection as L does, when nothing else took it (a window or question, a click wait, the zoom wait, Scroll Lock's pick, a help text, the field
+					// panel's typing and a panel to close all take it first, above): "Deselected all objects", and with Module Overlaps on every module against every other again (0x446acc)
+					host::Selection_Clear();
+					statusWords = "Deselected all objects";
+
+					if (moduleOverlapsOn)
+					{
+						ModuleOverlapsAll();
+					}
+				}
 			}
 
 			// A key of the layout in use does its action (editor_actions.h), read as the key itself, never as the letter it types. Not while
@@ -11406,7 +11566,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				screenKeySwallowChar = screenKeyDone && ((wParam >= 'A' && wParam <= 'Z') || (wParam >= '0' && wParam <= '9')) ? tolower((int)wParam) : 0;
 			}
 
-			if (!screenKeyDone && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
+			// ONE KEY, ONE TAKER (OP-K1, decided 2026-12-26): while an object flies on Object Placement, or the end marker on Track Editing, X and B are the flight's own
+			// (Move Rel to Axes, Inc Bounding Box: FlySwitchKey, run by the screens' keys below, which still read the key), so the editor's own B (the Gouraud switch,
+			// editor_actions.cpp) is not run too. Not flying, B is the editor's on every screen, as decided
+			bool const flightsKey = !altHeld && !ctrlHeld && !shiftHeld && (wParam == 'X' || wParam == 'B') && (flyOn || trackFly);
+
+			if (!screenKeyDone && !flightsKey && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
 			{
 				const EditorAction *const action =
 					EditorActions_ForKey(kEditorActions, kEditorActionCount, (uint8_t)wParam, shiftHeld, ctrlHeld, altHeld);
@@ -12756,24 +12921,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		case kHarnessSave:
 			if (NobodyWatching())
 			{
-				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
-				// refusal goes on the status line as theirs does. On Strategy Data the screen's own Save, which is the bar's, File > Save a copy's and Exit's Yes (StrategySave: the
-				// repair pass, the Links, then the copy), for the same reason (OI #159)
-				if (OnStrategyScreen())
-				{
-					StrategySave();
-				}
-				else
-				{
-					std::string const placedRefused = SaveEveryPlacedShape();
-
-					SaveTheCopy();
-
-					if (!placedRefused.empty())
-					{
-						statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
-					}
-				}
+				// the mapper's own save (SaveACopy: a Shape Mode play ended first, Strategy Data's own Save, every placed shape's save first), so a scenario's copy is the one the
+				// mapper's Save writes (OI #159)
+				SaveACopy();
 
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
 				// copy's full path ({copy}, {save1}, ...); the status line's copy of them has its path cut to the name (screen_names.h)
@@ -13034,6 +13184,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				statusWords = runHoldsWords.c_str();
 				LogString("close: held: " + runHoldsWords);   // the run's own progress replaces the status line at once, so the hold is said in the log too
 				return 0;
+			}
+
+			// A PLAY ON SHAPE MODE ENDS FIRST (close-asks part 3b): the slicer's pieces it put into the level for the look read as a change, and a save now would keep them. Every way
+			// off the screen ends the play and takes them out; so does the close, before it asks or writes anything. Should they not come out, nothing is saved: the editor stays open
+			{
+				std::string trialWords;
+
+				if (!host::ShapeMode_EndPlay(&trialWords))
+				{
+					std::string const stayWords = "Shape Mode: the editor stays open" + trialWords;   // (status_words.h copies them)
+
+					statusWords = stayWords.c_str();
+					LogString("close: kept open: " + stayWords);
+					return 0;
+				}
 			}
 
 			{
@@ -14055,6 +14220,13 @@ bool IsTheHierarchyScreen(size_t screen)
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Hierarchy") == 0;
 }
 
+// The page a screen starts on: Track Editing's is page 2 (a track is loaded when it is entered), every other screen's is 0. One place for every way in (ChangeTheScreen, a mode's own Exit or Tab
+// through ShowTheScreen, the start with -screen)
+int32_t FirstPageOf(size_t screen)
+{
+	return IsTheTrackScreen(screen) ? host::kTrackPageEntry : 0;
+}
+
 static bool IsTheTrackScreen(size_t screen)
 {
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Track Editing") == 0;
@@ -14618,7 +14790,7 @@ static void HubViewDistanceEveryFrame()
 	if (hubStarts)
 	{
 		LogString("hub: the hub starts on the level");   // (a hidden run counts the starts by this line)
-		HubReadOnlyBox();
+		HubReadOnlyBoxOnce();
 	}
 
 	if (barScreen != host::kIntengHub || !LevelObjects_Level())
@@ -15550,6 +15722,11 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	HierarchyScreen_LevelGoes();
 	HierarchyView_LevelGoes();
 
+	// OBJECT PLACEMENT'S CURRENT SPECIAL OBJECT AND PLACED HIERARCHY go with their level (OP-F2): each is a NUMBER in this level's lists, and after a reopen on the screen
+	// it would name another object of the new level (the selection is let go by the reopen, LevelReopen_Open)
+	specialMode.haveCurrent = false;
+	placedHierarchyCurrent = -1;
+
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
 	host::StarAir_ForgetWinds();
@@ -15627,6 +15804,8 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	linkPicks.clear();
 	AutoLink_ForgetLevel();
 	DeleteLinks_ForgetLevel();
+	SmallModulesForget();   // Find Small Modules' list holds modules of the level let go of
+	ModuleOverlapsOff();   // and so do Module Overlaps' colours and its picked module
 	host::Selection_Clear();
 	levelSourcePath.clear();
 	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
@@ -16313,7 +16492,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// The bar the editor starts with: the hub, or the screen -screen named
 	barScreen = startScreen;
-	EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);   // Track Editing starts on page 2, as when it is entered from another screen
+	EditorBar_SetPage(FirstPageOf(barScreen));   // Track Editing starts on page 2, as when it is entered from another screen
 
 	// One editor at a time in this folder (one_editor.h), known before anything is read or written: the settings, a level copied in,
 	// the game's log
@@ -18754,7 +18933,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 						// module's overlaps only (TB-C11)
 						bool const overlapsClick = barScreen == host::kIntengHub && moduleOverlapsOn;
 
-						statusWords = pickShift && !overlapsClick ? host::Selection_UsePickToggling(used) : host::Selection_UsePick(used);
+						statusWords = TheClickSelects(used, pickShift && !overlapsClick, barScreen == host::kIntengHub);
 
 						if (overlapsClick)
 						{
@@ -18879,6 +19058,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("gravity", std::string("toggle ") + (placementGravity ? "1 " : "0 ") + LevelView_GravityWords());   // Object Placement's Gravity: the toggle, and whether the game's engine runs it
 			StateLine_Add("chooserpreview", ShapePreview_StateWords());   // the Shape Chooser's preview block: none, ok, or stale (hierarchy_view.h)
 			StateLine_Add("zoom", "stage " + std::to_string(zoomStage) + " scale " + std::to_string((long long)(zoomScale * 1000.0f + 0.5f)));   // Insert's zoom: stage 0 none, 1 the centre, 2 the rectangle; its scale x 1000 (Home's: 1000)
+			StateLine_Add("overlaps", moduleOverlapsOn ? "on" : "off");   // Construction's Module Overlaps switch (the harness reads it after a way out of the hub: acceptance-hub-overlaps-left)
 			GizmoScreen_StateLine();   // gizmo, gizmospace, gizmolast, gizmopoints
 			host::MovableLive_StateLine();   // currenticon: where the current thing was drawn (movable_live.h)
 			WaypointGizmo_StateLine();   // boxgizmo, boxgizmopoints, boxgizmolast, waypointbox
@@ -18939,6 +19119,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("surfaceflip", !(snapLive && snapForSurface) ? std::string() : std::to_string(surfaceFlip) + " " + host::SurfaceFlip_Words(surfaceFlip) + (surfaceAlignUp ? " up" : " closest"));   // F: the flip's index, its words and the align (CLOSEST once F is pressed)
 			StateLine_Add("surfacelive", !(snapLive && snapForSurface) ? std::string() : (surfaceCopy.empty() ? std::string("on") : surfaceCopy));   // P3: while the object follows the surface (SurfaceLiveStart), its live copy: "x y z drawn 0|1" (as gizmolive)
 			StateLine_Add("pickerattach", attachedNew && snapLive ? attachedName + " following" : std::string("off"));   // the picker's new object following the mouse (PlacementAttachStart)
+			StateLine_Add("splitscreen", placementSplit ? "1" : "0");   // the split screen (S)
+			StateLine_Add("placementtext", placementText ? "1" : "0");   // the frame's text (T)
 			StateLine_Add("levelchanged", LevelChangedSinceSave() ? "1" : "0");   // the level changed since its last save: the very mark Exit's save reads (LevelChangedSinceSave)
 			StateLine_Add("surfacelast", surfaceLast);   // P3: what placement mode's last cast met (SurfaceLiveFrame)
 			StateLine_Add("fontpx", std::to_string((long long)host::TextScale_ToWindow(PanelPass_HasMenuFont() ? PanelPass_MenuFontHeight() : kPanelPassLineHeight)));   // the text's height in the window's pixels (text_scale.h)

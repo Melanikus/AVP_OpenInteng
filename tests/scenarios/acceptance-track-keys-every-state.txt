@@ -1,0 +1,71 @@
+# TRACK EDITING'S KEYS IN EVERY STATE (TE-F2, TE-F3): inteng's placement frame (FUN_004d9af0) reads H and N (the view distance, 0x4d9f64-0x4d9f81) before any state branch, and S (the split screen, 0x4da0c0), D (centre the
+# split, 0x4da131) and T (the frame's text, 0x4dd0cd) after it, whatever the state of Track Editing: loaded (state 2), the end edit (3) and playing (4). Ours ran them for Object Placement alone, so on Track Editing H, N, S, D
+# and T did nothing. Invasion: switch6 (row 6) has a track. In each state H raises the view distance (the field viewdistance), S turns the split screen on and off (splitscreen), T turns the text off (placementtext 0, no "View
+# Distance :" line) and on. RED on the build before the fix: nothing changes.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Object Placement
+select-row 6
+expect-selected 1
+click-bar Object > Edit Track
+expect-screen Track Editing
+wait 300
+state
+expect-hierarchy-text View Distance :
+# ---- state 2, the track loaded
+remember-field viewdistance
+key H
+wait 200
+state
+expect-field-changed viewdistance
+key S
+wait 200
+state
+expect-field splitscreen 1
+key D
+wait 200
+state
+expect-field splitscreen 1
+key S
+wait 200
+state
+expect-field splitscreen 0
+key T
+wait 200
+state
+expect-field placementtext 0
+expect-hierarchy-count 0 View Distance :
+key T
+wait 200
+state
+expect-field placementtext 1
+expect-hierarchy-text View Distance :
+# ---- state 3, the end edit (the pop-up's Edit Section End Position)
+click-win 504 322 right
+click-popup 1
+wait 300
+state
+expect-hierarchy-text Track Edit : Edit Section End
+remember-field viewdistance
+key H
+wait 200
+state
+expect-field-changed viewdistance
+key S
+wait 200
+state
+expect-field splitscreen 1
+key S
+wait 200
+state
+expect-field splitscreen 0
+key T
+wait 200
+state
+expect-field placementtext 0
+key T
+wait 200
+state
+expect-field placementtext 1
