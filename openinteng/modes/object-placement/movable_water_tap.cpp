@@ -11,8 +11,8 @@
 #include <vector>
 
 #include "avpx_water_taps.h"
-#include "editor_shared.h"
-#include "level_objects.h"
+
+extern double local_scale;   // the level's scale: the game's units are the file's times it (editor_shared.h)
 
 namespace host
 {

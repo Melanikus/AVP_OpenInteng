@@ -1,5 +1,6 @@
 // See water_tap_gizmo.h. Written 2026-12-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
+#define NOMINMAX   // the game's water_taps.h uses std::min and std::max, which windows.h's macros break
 #include <windows.h>
 
 #include <math.h>
@@ -17,6 +18,7 @@
 #include "inteng_menus.h"       // kIntengScreens: which screen is shown
 #include "level_file.h"
 #include "level_objects.h"
+#include "level_view.h"         // LevelView_LevelBox: the level's box, as the waterfall works it out
 #include "menu_bar.h"
 #include "pick_game.h"
 #include "pick_ray.h"
@@ -25,6 +27,7 @@
 #include "special_mode.h"
 #include "state_line.h"
 #include "track_view.h"         // TrackLine
+#include "water_taps.h"          // AvPxWaterTaps::FromTap (the game's own, pure): the box refusal
 #include "water_gizmo.h"        // WaterGizmo_Forget: a tap made current, no water surface is
 #include "water_tap_gizmo.h"
 #include "waterfall_gizmo.h"    // WaterfallGizmo_Forget: nor a waterfall
@@ -463,6 +466,31 @@ namespace
 		return true;
 	}
 
+	// THE BOX REFUSAL: the tap as the game's flood takes it (AvPxWaterTaps::FromTap) at the level's scale inside the level's box (LevelView_LevelBox: the same box a waterfall is held to): "" when it takes it,
+	// else the game's own words. The level's scale is what the editor holds (local_scale); the box is in world millimetres
+	std::string WhyOutsideTheLevel(Tap const &tap)
+	{
+		int32_t lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 };
+
+		if (!LevelView_LevelBox(lo, hi))
+		{
+			return "the level has no box to hold it";
+		}
+
+		double least[3], most[3];
+
+		for (int i = 0; i < 3; i++)
+		{
+			least[i] = (double)lo[i];
+			most[i] = (double)hi[i];
+		}
+
+		AvPxWaterTaps::Ask ask;
+		std::string why;
+
+		return AvPxWaterTaps::FromTap(tap, Scale(), least, most, &ask, &why) ? std::string() : why;
+	}
+
 	bool Write(std::vector<Tap> const &taps, std::string *why)
 	{
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -579,6 +607,11 @@ void WaterTapGizmo_Create(bool source)
 	}
 
 	std::string why = host::WaterTaps_WhyNotNew(lastRead, tap);
+
+	if (why.empty())
+	{
+		why = WhyOutsideTheLevel(tap);
+	}
 
 	if (!why.empty())
 	{
@@ -721,6 +754,11 @@ bool WaterTapGizmo_Edit()
 		changed.name = widgets[5].text;
 
 		std::string why = host::WaterTaps_WhyNotEdit(lastRead, changed);
+
+		if (why.empty())
+		{
+			why = WhyOutsideTheLevel(changed);
+		}
 
 		if (!why.empty())
 		{
