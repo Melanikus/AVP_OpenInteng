@@ -1141,6 +1141,7 @@ extern int trackPromptSound;
 size_t ScreenOfName(char const *name);
 bool IsTheAcousticScreen(size_t screen);
 void ShowTheScreen(size_t screen);
+int32_t FirstPageOf(size_t screen);   // the page a screen starts on: Track Editing's is page 2 (host::kTrackPageEntry), every other's 0 (editor_main.cpp)
 void TrackEditCommand(int32_t command);
 void UpdateTrackPositions();
 bool TrackEditEnter(bool followTheObject = true);

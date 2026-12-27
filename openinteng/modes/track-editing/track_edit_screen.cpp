@@ -624,6 +624,12 @@ void ShowTheScreen(size_t screen)
 		barScreen = screen;
 		OnScreenChanged(was, screen);
 
+		// TE-F1: a screen with a first page of its own (Track Editing's page 2, where a pasted track is edited) starts on it, as ChangeTheScreen starts every screen on its first
+		if (FirstPageOf(screen) != 0)
+		{
+			EditorBar_SetPage(FirstPageOf(screen));
+		}
+
 		if (strcmp(host::kIntengScreens[screen].name, "Strategy Data") == 0)
 		{
 			StrategyCleanNow();   // FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on entry (Object Placement's Tab: FUN_00524ce0) (W-3)
