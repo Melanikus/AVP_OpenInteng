@@ -5,6 +5,7 @@
 
 #include <limits.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "avpx_data.h"
 
@@ -83,6 +84,12 @@ namespace host
 						else
 						{
 							f->read.kept.push_back(ItemWords(seen) + ": " + why + "; kept as it is");
+
+							// its id, when it is long enough to hold one: a new tap never takes it, since this item can be taken later (another one gone)
+							if (bytes >= WaterTapRecord::kIdAt + 4)
+							{
+								f->read.keptIds.push_back(WaterTapRecord::NumberAt(body, WaterTapRecord::kIdAt));
+							}
 						}
 					}
 				}
@@ -135,6 +142,52 @@ namespace host
 				}
 
 				JoinLevel(&level, taps[i]);
+			}
+
+			return std::string();
+		}
+
+		// The same tap as the game takes it: every field the record keeps (a drain keeps no turn)
+		bool SameTap(WaterTapRecord::Tap const &a, WaterTapRecord::Tap const &b)
+		{
+			bool const turnSame = a.kind != WaterTapRecord::kSource || memcmp(a.turn, b.turn, sizeof(a.turn)) == 0;
+
+			return a.id == b.id && a.kind == b.kind && a.shape == b.shape && a.place[0] == b.place[0] && a.place[1] == b.place[1] && a.place[2] == b.place[2] &&
+				a.across == b.across && a.along == b.along && turnSame && a.flow == b.flow && a.onAtStart == b.onAtStart && a.name == b.name;
+		}
+
+		// AS THE GAME WILL READ IT (the review of 2026-12-27): the level as written, read back the game's way (its packed taps opened in place, each item
+		// taken in order by Take). An item kept because the game refused it (a second id, one past a cap) can be taken once the list around it changes, and then
+		// push one of the list's out: the game would never pour from a tap the screen shows. "" when the game takes every tap of the list as it is, else the words
+		std::string ListLostByTheGame(std::vector<char> const &made, std::vector<WaterTapRecord::Tap> const &taps)
+		{
+			Found back;
+
+			if (!TapsFoundInLevel(made, &back))
+			{
+				return "the level as written can't be read back";
+			}
+
+			for (WaterTapRecord::Tap const &tap : taps)
+			{
+				bool taken = false;
+
+				for (WaterTapRecord::Tap const &one : back.read.level.taps)
+				{
+					taken = taken || SameTap(one, tap);
+				}
+
+				if (!taken)
+				{
+					std::string words;
+
+					for (std::string const &kept : back.read.kept)
+					{
+						words += (words.empty() ? "" : "; ") + kept;
+					}
+
+					return "the game would leave out water tap " + std::to_string(tap.id) + " as the level would be written" + (words.empty() ? std::string() : " (" + words + ")");
+				}
 			}
 
 			return std::string();
@@ -221,13 +274,25 @@ namespace host
 		}
 
 		std::vector<AvpxRecord> const records = AvpxData_Swap(f.block.records, f.isTap, fresh);
+		std::vector<char> made;
 
-		switch (AvpxData_ToImage(image, records, out, why))
+		switch (AvpxData_ToImage(image, records, &made, why))
 		{
-			case AvpxDataResult::Done: return WaterTapsResult::Done;
+			case AvpxDataResult::Done: break;
 			case AvpxDataResult::TwoContainers: return WaterTapsResult::TwoContainers;
 			default: return WaterTapsResult::CantRead;
 		}
+
+		std::string const lost = ListLostByTheGame(made, taps);
+
+		if (!lost.empty())
+		{
+			*why = lost;
+			return WaterTapsResult::Refused;
+		}
+
+		*out = made;
+		return WaterTapsResult::Done;
 	}
 
 	int32_t WaterTaps_NextId(WaterTapsRead const &read)
@@ -237,6 +302,11 @@ namespace host
 		for (WaterTapRecord::Tap const &tap : read.level.taps)
 		{
 			highest = tap.id > highest ? tap.id : highest;
+		}
+
+		for (int32_t const id : read.keptIds)
+		{
+			highest = id > highest ? id : highest;
 		}
 
 		return highest >= INT32_MAX ? 0 : highest + 1;
