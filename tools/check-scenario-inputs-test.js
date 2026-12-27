@@ -216,6 +216,14 @@ fs.writeFileSync(listFile, Row('inputs:pack2', treeHash, { tree: true, lines: 'c
 r = Run('restore');
 Check(r.code === 0 && fs.readFileSync(inputs + '/pack2/sub/b.txt', 'utf8') === 'bbb', '(6) a folder row is put back from a folder with the same tree hash');
 
+// a file whose OWN FOLDERS are gone too (a clean-up takes whole folders, not single files): the folders are made again and the file is put back inside them
+fs.writeFileSync(listFile, Row('inputs:lost/deep/one.rif', sha(levelBytes), { lines: 'copy-from: game:avp_rifs/One.RIF\n' }));
+r = Run('restore');
+Check(r.code === 0 && fs.existsSync(inputs + '/lost') && fs.statSync(inputs + '/lost').isDirectory() && fs.existsSync(inputs + '/lost/deep/one.rif') &&
+	fs.readFileSync(inputs + '/lost/deep/one.rif').equals(levelBytes), '(6) a file whose folders are gone too is put back inside them, the folders made again');
+r = Run('files');
+Check(r.code === 0, '(6) and "files" passes on it');
+
 // ---- (7) hash: what a row takes
 r = Run('hash', []);
 const direct = childProcess.spawnSync(process.execPath, [tool, 'hash', inputs + '/maps/one.rif'], { encoding: 'utf8' });
