@@ -1,0 +1,21 @@
+# WATER SOURCES AND DRAINS, A PROOF (the editor's side; the record is avpx_water_taps.h): Object Placement > Create > Water Source (AvPx) makes a round source of radius 500
+# (1 m across), 4 m ahead of the view, facing down (the unturned turn), pouring 100 litres a second (ml 100000). The state field taps holds every tap of the level, and tapcurrent the id of
+# the current one. RED on the build before the code: Create has no Water Source (AvPx).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 800
+click-bar Create
+expect-field-has dropboxes Water Source (AvPx)
+key Esc
+wait 200
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-status Water source 1 made ahead of the view
+expect-field-has taps 1|1 source at
+expect-field-has taps r 500 ml 100000 turn 0 0 0 10000 name
+expect-field tapcurrent 1
