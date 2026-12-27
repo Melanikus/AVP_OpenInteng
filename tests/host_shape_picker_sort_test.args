@@ -3,4 +3,5 @@
 tests/host_shape_picker_sort_test.cpp
 openinteng/modes/shape-chooser/shape_picker.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/engine/files/shape_identity_data.cpp

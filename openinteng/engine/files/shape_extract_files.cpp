@@ -629,6 +629,13 @@ namespace host
 
 				std::string const noted = AddProvenance(shapeFolder, line);
 				report->written.push_back(name);
+
+				// a picture the level's shape numbered 0, or one past 4095: one line for the log (picture_zero.h)
+				if (!PictureZero_Words(shape.pictures, name).empty())
+				{
+					report->notes.push_back(PictureZero_Words(shape.pictures, name));
+				}
+
 				AddEntry(&listing, written);
 
 				if (!noted.empty())

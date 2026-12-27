@@ -11,6 +11,7 @@ openinteng/engine/files/shape_extract.cpp
 openinteng/engine/files/shape_identity.cpp
 openinteng/engine/files/shape_identity_data.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/engine/core/first_launch_ui.cpp
 openinteng/engine/core/all_stock_maps_ui.cpp
 openinteng/engine/core/panel_paint.cpp

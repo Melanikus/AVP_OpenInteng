@@ -254,9 +254,15 @@ namespace host
 		return true;
 	}
 
-	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why)
+	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why,
+		PictureZeroDone *zero)
 	{
 		file->clear();
+
+		if (zero)
+		{
+			*zero = PictureZeroDone();
+		}
 		fileName->clear();
 
 		// the shape as given must be a REBSHAPE chunk inside the level, of that size
@@ -391,7 +397,22 @@ namespace host
 			return ShapeExtractResult::BadShape;
 		}
 
-		*file = MakeChunk("REBINFF2", whole);
+		Bytes made = MakeChunk("REBINFF2", whole);
+
+		// NO PICTURE NUMBERED 0 (picture_zero.h): no shape file this editor writes numbers a picture 0. A level's shape that still does (a stranger's level,
+		// or one made before the rule) gives a file in which that picture has a free number of the list, with every polygon and frame that named it: the
+		// very file the import would make of it. A shape whose pictures cannot be made so gives no file.
+		PictureZeroSpace space;
+		bool hasList = false;
+		std::string zeroWhy;
+
+		if (!PictureZero_SpaceOfFile(made, &space, &hasList, &zeroWhy) || (hasList && PictureZero_Renumber(&made, space, zero, &zeroWhy) == PictureZeroResult::Refused))
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeExtractResult::BadShape;
+		}
+
+		*file = made;
 		return ShapeExtractResult::Done;
 	}
 
@@ -498,7 +519,8 @@ namespace host
 			{
 				Bytes file;
 				std::string plain;
-				ShapeExtractResult const made = ShapeExtract_File(level.bytes, one, &file, &plain, nullptr);
+				PictureZeroDone pictures;
+				ShapeExtractResult const made = ShapeExtract_File(level.bytes, one, &file, &plain, nullptr, &pictures);
 
 				if (made != ShapeExtractResult::Done)
 				{
@@ -569,6 +591,7 @@ namespace host
 				s.levels.push_back(level.name);
 				s.levelSha256.push_back(level.sha256);
 				s.copies.push_back({ level.name, one.at });
+				s.pictures = pictures;
 				names.insert(s.fileName);
 				originals[s.conflictOf.empty() ? s.fileName : s.conflictOf]++;
 				bySha256[sha256].push_back(shapes->size());
@@ -841,26 +864,30 @@ namespace host
 		return true;
 	}
 
-	ShapeExtractMap ShapeExtract_ScanMap(std::string const &mapName, std::vector<char> const &fileBytes)
+	bool ShapeExtract_MapBytes(std::vector<char> const &fileBytes, std::vector<char> *levelBytes, bool *packed, std::string *why)
 	{
-		ShapeExtractMap map;
-		map.sha256 = ShapeExtract_Sha256(fileBytes);
+		std::string notSaid;
 
-		ShapeExtractLevel level;
-		level.name = mapName;
-		level.sha256 = map.sha256;
+		why = why ? why : &notSaid;
+		why->clear();
+		levelBytes->clear();
+
+		if (packed)
+		{
+			*packed = false;
+		}
 
 		// THE MAP'S BYTES AS THE GAME READS THEM (hostile: a stranger's map): plain (REBINFF2) as they are; packed (REBCRIF1) unpacked by the game's own
 		// decoder, which refuses a packing that doesn't decode safely and completely; anything else, or too big, is no map
 		if (fileBytes.size() > kShapeExtractMostMapBytes)
 		{
-			map.why = "the file is larger than 16 MB";
-			return map;
+			*why = "the file is larger than 16 MB";
+			return false;
 		}
 
 		if (fileBytes.size() >= kHeadingBytes && NameIs(fileBytes, 0, "REBINFF2"))
 		{
-			level.bytes = fileBytes;
+			(*levelBytes) = fileBytes;
 		}
 		else if (fileBytes.size() >= sizeof(HuffmanPackage) && memcmp(fileBytes.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0)
 		{
@@ -868,8 +895,8 @@ namespace host
 
 			if (unpackedSize < (int32_t)kHeadingBytes || (uint64_t)unpackedSize > 4ull * kShapeExtractMostMapBytes)
 			{
-				map.why = "packed, but the size it says it unpacks to is not a map's";
-				return map;
+				*why = "packed, but the size it says it unpacks to is not a map's";
+				return false;
 			}
 
 			// A packed file is its header and then exactly the packed bytes its header counts: all 86 stock files are (measured 2026-11-23). The game's
@@ -879,25 +906,48 @@ namespace host
 
 			if (packedSize < 0 || (uint64_t)fileBytes.size() != (uint64_t)sizeof(HuffmanPackage) + (uint64_t)packedSize)
 			{
-				map.why = "packed, but the file isn't its header and the " + std::to_string(packedSize) + " packed bytes it counts (it has " +
+				*why = "packed, but the file isn't its header and the " + std::to_string(packedSize) + " packed bytes it counts (it has " +
 					std::to_string(fileBytes.size()) + " bytes): cut short or added to";
-				return map;
+				return false;
 			}
 
 			char *const unpacked = HuffmanDecompressChecked((HuffmanPackage const *)fileBytes.data(), (int)fileBytes.size());
 
 			if (!unpacked)
 			{
-				map.why = "packed, but its packing doesn't decode safely and completely";
-				return map;
+				*why = "packed, but its packing doesn't decode safely and completely";
+				return false;
 			}
 
-			level.bytes.assign(unpacked, unpacked + unpackedSize);
+			(*levelBytes).assign(unpacked, unpacked + unpackedSize);
 			free(unpacked);
+
+			if (packed)
+			{
+				*packed = true;
+			}
 		}
 		else
 		{
-			map.why = "not a map: it is neither a plain (REBINFF2) nor a packed (REBCRIF1) level file";
+			*why = "not a map: it is neither a plain (REBINFF2) nor a packed (REBCRIF1) level file";
+			return false;
+		}
+
+		return true;
+	}
+
+	ShapeExtractMap ShapeExtract_ScanMap(std::string const &mapName, std::vector<char> const &fileBytes)
+	{
+		ShapeExtractMap map;
+		map.sha256 = ShapeExtract_Sha256(fileBytes);
+
+		ShapeExtractLevel level;
+		level.name = mapName;
+		level.sha256 = map.sha256;
+
+		// the map's bytes as the game reads them, unpacked when the file is packed (ShapeExtract_MapBytes)
+		if (!ShapeExtract_MapBytes(fileBytes, &level.bytes, nullptr, &map.why))
+		{
 			return map;
 		}
 

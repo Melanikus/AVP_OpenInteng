@@ -5,6 +5,7 @@ tests/host_light_paste_test.cpp
 openinteng/modes/light-sourcing/light_paste.cpp
 openinteng/modes/object-placement/object_make.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/modes/strategy-data/strategy_edit.cpp
 openinteng/engine/level/strategy_lookup.cpp
 openinteng/engine/level/shape_edit.cpp

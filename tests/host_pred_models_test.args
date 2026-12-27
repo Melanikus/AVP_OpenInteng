@@ -4,6 +4,7 @@
 /Iavpx/avpx/game/hud /Iavpx/avpx/engine/core /Iavpx/avpx/engine/memory /Iavpx/avpx/engine/world /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/engine/files /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/text /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/shared
 tests/host_pred_models_test.cpp
 openinteng/engine/files/pred_models.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/engine/model/shape_model.cpp
 openinteng/engine/model/shape_maths.cpp
 openinteng/engine/model/shape_merge.cpp

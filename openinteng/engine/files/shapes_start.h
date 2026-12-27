@@ -69,10 +69,14 @@ namespace host
 		// last call; each call lets go of the words)
 		std::string LastScanWords();
 
+		// The lines for the log that the searches since the last call gave: what a written shape file's pictures needed (picture_zero.h). Each call lets go of them
+		std::vector<std::string> TakeNotes();
+
 	private:
 		std::string shapeFolder;
 		std::string heldPath;
 		std::vector<char> held;
 		std::string lastScanWords;
+		std::vector<std::string> notes;
 	};
 }

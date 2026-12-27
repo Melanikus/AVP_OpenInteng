@@ -26,6 +26,7 @@ namespace host
 		std::vector<std::string> written;        // the shape files written (new), by name
 		std::vector<std::string> alreadyThere;   // shapes whose very bytes were there already, by name
 		std::vector<std::string> skipped;        // copies not made, each "<name>: why"
+		std::vector<std::string> notes;          // for the log: what a written file's pictures needed (picture_zero.h PictureZero_Words), one line a file
 		bool failed = false;                     // the map couldn't be read or scanned, or a shape couldn't be written
 		std::string why;                         // when failed, why
 		size_t filesRead = 0;                    // files of the shape folder read this call: only those of a shape's size, each at most once (Vasquez, 11-23)
