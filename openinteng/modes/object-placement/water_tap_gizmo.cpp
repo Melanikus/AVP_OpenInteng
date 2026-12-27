@@ -851,7 +851,7 @@ bool WaterTapGizmo_Edit()
 
 		if (why.empty())
 		{
-			why = WhyOutsideTheLevelHere(changed);
+			why = WhyNotThereHere(changed);   // the radius is the footprint: a smaller one can take a source off its room
 		}
 
 		if (!why.empty())

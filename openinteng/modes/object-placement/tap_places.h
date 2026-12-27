@@ -3,7 +3,7 @@
 //
 // - A DRAIN is made only on a FLOOR: the face the view's middle meets must point up (the world's y grows DOWN, so up is -y: the up part of its normal is under -0.7). Its height is that floor's y, exactly.
 //   A drain raised afterwards by the gizmo or Edit is not refused (an overflow is a wanted thing).
-// - A SOURCE stands where some room lies under it: a real module's world box (m_world plus m_min..m_max, every module but the infinite one: the loop of the game's PutOnTheLevelsTaps in projload.cpp)
+// - A SOURCE stands where some room lies under it: a real module's world box (m_world plus m_min..m_max, the same modules the game's PutOnTheLevelsTaps in projload.cpp takes, walked as LevelView_LevelBox walks them)
 //   overlaps the tap's footprint (the square round its radius) in x and z, and reaches down to its height (the box's largest y is at least the tap's y less 100). Above a room's top is a place; outside every room is not.
 // - THE NAMED LIMIT, not an editor rule: the flood carries water on two floors a cell; a source or drain on a floor under two others does nothing yet.
 // Every number is in the game's world units (millimetres), as the world holds it: the tap's place and size times the level's scale.
