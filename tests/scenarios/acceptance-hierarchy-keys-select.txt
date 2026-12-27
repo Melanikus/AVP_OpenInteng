@@ -4,8 +4,8 @@
 # The file is a COPY of the stock hnpcmarine made by this scene into the run's own folder (a digit on this screen is an edit of the file: no scene of these keys opens a
 # file that is anyone's).
 # THE CONTROL: the menu's own row (item 0x3) opens the same list first, so a list that never opens is the key's fault and not the file's.
-make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" {datadir}/avp_huds/hnpcmarine.RIF {exedir}hnpcmarine-keys.made.rif
-start-args {exedir}hnpcmarine-keys.made.rif
+make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" {datadir}/avp_huds/hnpcmarine.RIF {exedir}hnpcmarine-keys-made.rif
+start-args {exedir}hnpcmarine-keys-made.rif
 state
 expect-screen Construction
 click-bar Mode > Hierarchy
