@@ -17,6 +17,7 @@
 
 #include "level_file.h"
 #include "movable.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
 
 // the game's file and message hooks, as host_track_editor_test has them: a level is only ever read here (the writer works on the bytes in memory)
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
@@ -212,14 +213,12 @@ static std::vector<uint8_t> IdOfObject(Object_Chunk *object)
 
 // A MODULE is no placed object: the gizmo reads and writes a place only for a placed one. A module with a real turn (a placed object made a module by Change Object Type keeps its
 // turn) answers like a placed object when nothing asks what it is; one with no turn is refused by the pose check alone (movable.cpp Movable_CheckPose)
-static void TestMadeModules()
+// The made level is written into folder (the test's own, in the runner's scratch folder: main makes it and takes it away)
+static void TestMadeModules(std::string const &folder)
 {
 	puts("a level made here: a placed object, modules, and objects with neither flag and with both");
 
-	char const *const folder = "host_movable_placed_object_test_files";
-	std::string const path = std::string(folder) + "\\made.rif";
-
-	CreateDirectoryA(folder, nullptr);
+	std::string const path = folder + "\\made.rif";
 
 	std::vector<MadeObject> const objects = {
 		{ "PlacedTurn", 0x400, { 1000, 2000, 3000 }, { 0.0f, 0.0f, 0.0f, 1.0f } },
@@ -233,6 +232,11 @@ static void TestMadeModules()
 
 	if (made == INVALID_HANDLE_VALUE || !WriteFile(made, bytes.data(), (DWORD)bytes.size(), &written, 0) || written != bytes.size())
 	{
+		if (made != INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(made);   // (so main can take the half-written file away)
+		}
+
 		Check(false, "the made level is written");
 		return;
 	}
@@ -333,11 +337,30 @@ static void TestMadeModules()
 int main(int argc, char **argv)
 {
 	int levels = 0;
+	std::string scratch;
 
-	TestMadeModules();
+	// the first word is the scratch folder ({OUT}); the stock levels follow it
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratch))
+	{
+		printf("  FAILED  usage: host_movable_placed_object_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	// the test's own folder in the scratch folder, with a name it makes itself, taken away with what it holds once the made level is done with
+	std::string const folder = scratch + "\\host_movable_placed_object_test_" + std::to_string(GetCurrentProcessId());
+
+	if (GetFileAttributesA(folder.c_str()) != INVALID_FILE_ATTRIBUTES || !CreateDirectoryA(folder.c_str(), nullptr))
+	{
+		printf("  FAILED  the test's folder %s is already there, or can't be made\n", folder.c_str());
+		return 1;
+	}
+
+	TestMadeModules(folder);
+	DeleteFileA((folder + "\\made.rif").c_str());
+	Check(RemoveDirectoryA(folder.c_str()) != 0, "the test's own folder is taken away, with the made level");
 
 	// every write puts the whole level together again: the first three levels that open are enough for the adapter (the writer itself is host_track_editor_test's)
-	for (int a = 1; a < argc && levels < 3; a++)
+	for (int a = 2; a < argc && levels < 3; a++)
 	{
 		OpenLevelFile f;
 
