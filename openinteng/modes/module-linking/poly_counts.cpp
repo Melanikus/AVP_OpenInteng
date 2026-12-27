@@ -88,11 +88,11 @@ namespace host
 	// come (the module itself is used first: its place is passed over when it is met)
 	void PolyCounts_AddLinked(PolyLinkLevel const &level, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen)
 	{
-		std::unordered_map<int32_t, size_t> along;
+		std::map<int32_t, size_t> along;
 
 		for (size_t i = 0; i < items; i++)
 		{
-			std::unordered_map<int32_t, std::vector<size_t>>::const_iterator const found = level.placesOf.find(wanted[i]);
+			std::map<int32_t, std::vector<size_t>>::const_iterator const found = level.placesOf.find(wanted[i]);
 
 			if (found == level.placesOf.end())
 			{

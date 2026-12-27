@@ -21,7 +21,7 @@
 #include <stdint.h>
 
 #include <string>
-#include <unordered_map>
+#include <map>
 #include <vector>
 
 class File_Chunk;
@@ -52,7 +52,7 @@ namespace host
 	struct PolyLinkLevel
 	{
 		std::vector<PolyLinkTarget> objects;
-		std::unordered_map<int32_t, std::vector<size_t>> placesOf;
+		std::map<int32_t, std::vector<size_t>> placesOf;
 
 		void Build(std::vector<PolyLinkTarget> const &all);
 	};
