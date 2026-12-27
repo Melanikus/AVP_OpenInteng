@@ -795,9 +795,11 @@ extern bool adjacentExitHeld;
 
 // made in editor_main.cpp
 std::string ModuleNameOfIndex(int32_t index);
+std::string ModuleNameOfObjectId(uint8_t const *id);   // the module an object of the file is (a module selected by its ID), or nothing
 
 // made in strategy_data_screen.cpp
 void ToggleModuleOverlaps();
+void ModuleOverlapsOff();   // the switch off and its lists forgotten: no words, no camera (the hub's leave and start, and a level read again)
 void UpdateHiddenModules();
 
 // made in path_screen.cpp
@@ -925,6 +927,8 @@ extern bool moveRelWaiting;
 extern bool rotationPickWaiting;   // Scroll Lock's pick of the rotation centre waits for its press (editor_main.cpp, CAM-8)
 extern bool setParentPicking;      // Set Parent (AvPx)'s Pick waits for its click in Object Placement: no gizmo shows meanwhile (editor_main.cpp)
 extern int zoomStage;              // Insert's zoom: 0 none, 1 waiting for the centre, 2 the rectangle moves (editor_main.cpp)
+std::string LeaveTheHub(bool atStart);   // the hub's leave FUN_004476d0, in inteng's order (editor_main.cpp)
+void StartTheHub();   // the hub's start FUN_00447550 (editor_main.cpp)
 void RotationCentreDefault();     // the rotation centre back on the level objects' average: every start of the hub (FUN_00470e70 from FUN_00447550, CAM-7; editor_main.cpp)
 extern bool placementPolyCounts;
 extern bool onTextureMap;
@@ -1144,6 +1148,7 @@ extern int trackPromptSound;
 size_t ScreenOfName(char const *name);
 bool IsTheAcousticScreen(size_t screen);
 void ShowTheScreen(size_t screen);
+int32_t FirstPageOf(size_t screen);   // the page a screen starts on: Track Editing's is page 2 (host::kTrackPageEntry), every other's 0 (editor_main.cpp)
 void TrackEditCommand(int32_t command);
 host::LevelHolder TrackEditing_Holder();   // the window's close: a track being edited, written as Stop Track Edit writes it (level_holders.h)
 void UpdateTrackPositions();
@@ -1260,7 +1265,7 @@ extern uint8_t acousticPointerId[8];
 extern bool flyOn;
 void ZoomCancel();
 void RunExitSavePrompt(std::string const &typed);
-void PlacementFlyStop();
+std::string PlacementFlyStop();   // "" when nothing flew or the place was taken; else the refusal's words (the status line has them too)
 void FixTearsDo(std::string const &typed);
 void AdjacencyWithMessage(bool newOnly, std::function<void()> const &then = nullptr);   // then: run once the work and its questions are over (editor_main.cpp)
 

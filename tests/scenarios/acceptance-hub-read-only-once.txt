@@ -1,0 +1,28 @@
+# ACCEPTANCE (red first; construction-audit.md H-5): THE READ-ONLY BOX COMES ONCE IN A RUN. inteng's hub start (FUN_00447550 0x4476bd) shows "This file is read only" only while DAT_005cf514 is set
+# (it starts as 1, data-words.txt:36238) and the start clears it (0x4476c2, 55515-55517); nothing else writes it, so a mode left for the hub shows no second box (two references in all of
+# listing-all-1b..4: 91559 the read, 91564 the write). Ours showed the box at every arrival at the hub, and after Module Overlaps off.
+# The level is a READ-ONLY COPY of Hangar (as acceptance-hub-read-only): the box at the start and its Ok; then a mode and back, and Module Overlaps on and off: no box.
+# RED on a07358c5a3 at the first expect-no-dialog after the way back.
+make-level cmd /c "attrib -r {exedir}ReadOnlyHangar.rif >nul 2>nul & copy /y C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-release\avp_rifs\Hangar.RIF {exedir}ReadOnlyHangar.rif >nul && attrib +r {exedir}ReadOnlyHangar.rif"
+start-args {exedir}ReadOnlyHangar.rif
+pictures on
+state
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog This file is read only
+click-button Ok
+expect-no-dialog
+# a mode and back by its own Exit: the hub starts again, and the box does not come
+click-bar Mode > Adjacent Modules
+wait 400
+expect-screen Adjacent Modules
+click-bar Mode > Exit
+wait 400
+expect-screen Construction
+expect-no-dialog
+# Module Overlaps on and off (FUN_00445270 = the hub left and started again): no box either
+item 0x56
+expect-status Module Overlaps on
+item 0x56
+expect-status Module Overlaps off
+expect-no-dialog

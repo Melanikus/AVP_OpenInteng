@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first; construction-audit.md H-1, the colours): THE OVERLAP COLOURS DO NOT FOLLOW THE HUB INTO STRATEGY DATA. With Module Overlaps on, Strategy Data's tints are skipped and the
+# overlap colours painted instead (UpdateModuleTints, strategy_data_screen.cpp: it skips the flag colours while the switch is on); inteng's leave turns the switch off (FUN_00448440), so Strategy
+# Data shows its own flag colours. Here Strategy Data is looked at from one camera place without the switch (picture 1), then the hub's switch is turned on, Strategy Data is entered by its
+# Mode row again, and the same place is looked at (picture 2): the two are the same picture, and the switch ("overlaps") reads off. The picture is the RESULT, so the test still fails if a
+# later change clears the field and leaves the colours.
+# RED on a07358c5a3 (with the state field): "overlaps" reads on and picture 2 differs from picture 1.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+wait 500
+expect-screen Strategy Data
+expect-field overlaps off
+camera -27851 -14055 85500 0 0
+wait 500
+picture 1
+click-bar Mode > Exit
+wait 500
+expect-screen Construction
+item 0x56
+expect-status Module Overlaps on
+expect-field overlaps on
+click-bar Mode > Strategy Data: Normal
+wait 500
+expect-screen Strategy Data
+expect-field overlaps off
+camera -27851 -14055 85500 0 0
+wait 500
+picture 2
+expect-pixels-same-since 1 picture 0 0 1008 729 0.002

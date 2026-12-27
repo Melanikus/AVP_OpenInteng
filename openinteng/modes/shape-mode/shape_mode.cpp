@@ -847,13 +847,7 @@ namespace host
 		else if (wasHere && !isHere)
 		{
 			AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
-
-			if (playing || trialHeld)
-			{
-				LevelView_BreakStop();   // the game's state a play changed is given back by the reload below
-				playing = false;
-				EndTrial();              // the trial pieces out of the level, then the view loaded as it was (an Exit's own reload leaves an unedited level alone)
-			}
+			ShapeMode_EndPlay(nullptr);   // a play and its trial end first (an Exit's own reload leaves an unedited level alone)
 
 			if (camera && cameraKept)
 			{
@@ -1104,7 +1098,29 @@ namespace host
 			ShowTheWorkingBytesAgain();
 			return said;
 		}
+	}
 
+	bool ShapeMode_EndPlay(std::string *failed)
+	{
+		std::string said;
+
+		if (playing || trialHeld)
+		{
+			LevelView_BreakStop();   // the game's state a play changed is given back by the reload EndTrial asks for
+			playing = false;
+			said = EndTrial();       // the trial pieces out of the level, then the view loaded as it was
+		}
+
+		if (failed)
+		{
+			*failed = said;
+		}
+
+		return !trialHeld;   // false: the trial pieces are in the level still, and said says why
+	}
+
+	namespace
+	{
 		// What the game would do with a TRACK OBJECT that Play cannot show alone, in words (LevelView_BreakNotes: its integrity, the destruct target it would tell, where its track puts it), and, from the level's
 		// AvPx record, the objects that follow it: when it breaks the game lets go of each link (AvPxParent_Gone) and they stay where it last put them. Empty for an inanimate object
 		std::string BreakNotesNow()

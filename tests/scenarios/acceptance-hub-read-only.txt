@@ -13,12 +13,11 @@ picture 1
 click-button Ok
 expect-no-dialog
 picture 2
-# Module Overlaps Off starts the hub again (FUN_00445270 -> FUN_00447550, Dietrich 2026-11-18: acceptance-hub-overlaps-off): the box comes again
+# Module Overlaps Off starts the hub again (FUN_00445270 -> FUN_00447550, 2026-11-18: acceptance-hub-overlaps-off), and the box does NOT come again: inteng shows it once in a run
+# (DAT_005cf514 is cleared by the first start, d-f-1:55515-55517; acceptance-hub-read-only-once)
 item 0x56
 expect-status Module Overlaps on
 expect-no-dialog
 item 0x56
-expect-dialog-kind message
-expect-dialog This file is read only
-click-button Ok
+expect-status Module Overlaps off
 expect-no-dialog

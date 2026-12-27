@@ -82,6 +82,18 @@ int main()
 	std::string const second = Selection_UsePickToggling(report);
 	Check(second == "0 objects selected" && Selection_SetCount() == 0, "and again takes it out: " + second);
 
+	// THE HUB'S SHIFT+CLICK ONLY ADDS (FUN_00444750, d-f-1:53613-53636: one already in the list stays): Selection_Add and Selection_UsePickAdding
+	Selection_Clear();
+	Check(Selection_Add(Obj(1)) && Selection_Add(Obj(2)) && Selection_SetCount() == 2 && LastIs(2), "Selection_Add adds objects to the set");
+	uint32_t const addedAt = Selection_Changes();
+	Check(Selection_Add(Obj(1)) && Selection_SetCount() == 2 && LastIs(2) && Selection_Changes() == addedAt, "one already in the set stays: nothing changes, not even which is the last");
+	Check(!Selection_Add(none) && !Selection_Add(module) && Selection_SetCount() == 2, "a nameless object or a module can't be added");
+	Selection_Clear();
+	std::string const added = Selection_UsePickAdding(report);
+	Check(added == "1 object selected", "UsePickAdding: a Shift+click adds, and says how many: " + added);
+	std::string const addedAgain = Selection_UsePickAdding(report);
+	Check(addedAgain == "1 object selected" && Selection_SetCount() == 1, "and again leaves it in, where UsePickToggling takes it out: " + addedAgain);
+
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "all checks ok");
 	return checksFailed ? 1 : 0;
 }

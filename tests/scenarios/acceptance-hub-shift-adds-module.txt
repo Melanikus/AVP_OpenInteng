@@ -1,0 +1,14 @@
+# ACCEPTANCE (red first; construction-audit.md H-6, the lead's answer): ON THE HUB A SHIFT + CLICK ONLY ADDS (inteng's FUN_00444750 returns for a record already in the list, d-f-1:53613-53636), a
+# module as well as a placed object (acceptance-hub-shift-adds-object). Shift + click twice on the same module: 1 selected, then still 1.
+# RED on a07358c5a3: a module is not in the set at all (0 selected).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-view 0.5 0.5 shift
+wait 300
+expect-status Picked: module
+expect-selected 1
+click-view 0.5 0.5 shift
+wait 300
+expect-selected 1

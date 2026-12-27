@@ -907,7 +907,7 @@ namespace host
 
 		if (!mode->haveCurrent || !Fetch(file, *mode, &current))
 		{
-			return Answer("Snap To Vertex: no special object is selected");
+			return Answer(flown ? "Fly selected object: not moved: the special object is not in the level any more" : "Snap To Vertex: no special object is selected");
 		}
 
 		memcpy(current.place, place, sizeof(current.place));
@@ -915,7 +915,7 @@ namespace host
 		SpecialResult const done = SpecialObject_Write(file, current);
 
 		// DECIDED OP-29-FLYSTOP (Drake 11-18): the end of a flight says what a placed object's says (editor_main.cpp PlacementFlyStop), not Snap To Vertex's words
-		return Answer(done != SpecialResult::Done ? GeneratorName(current.kind) + ": " + SpecialWords(done) : flown ? std::string("Fly selected object: off, the object is where it flew to") :
+		return Answer(done != SpecialResult::Done ? GeneratorName(current.kind) + ": " + SpecialWords(done) : flown ? std::string(kFlyStopTaken) :
 			GeneratorName(current.kind) + " moved onto the vertex");
 	}
 

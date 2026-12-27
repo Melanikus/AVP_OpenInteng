@@ -1,0 +1,39 @@
+# ACCEPTANCE (red first, 2026-12-27): NO CURRENT OBJECT OUTLIVES OBJECT PLACEMENT (OP-F2). inteng's leave lets the current object go, of every kind (FUN_004d9820), and
+# its start makes current only what it is handed. Ours let the selection go at the Exit, but kept the current SPECIAL object (a generator, a sound, a light...) and the
+# current placed hierarchy: coming back, the old one was current again, its icon drawn and the next Delete or move aimed at it.
+# Als-dm's gen1 (an AVP generator), found with Object > Find: its icon is drawn (currenticon). Then Mode > Exit to the hub and Mode > Object Placement again.
+# Expected: nothing is current after the way back; Find makes it current again (the positive control at the end).
+#ini ViewObjectsProbe=1
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Als-dm.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Als-dm.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is gen1
+expect-no-dialog
+wait 600
+state
+expect-field-has currenticon generator
+# ---- out to the hub and back
+click-bar Mode > Exit
+wait 800
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 600
+state
+expect-field-not-has currenticon generator
+# ---- the control: Find makes it current again, and its icon is drawn
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is gen1
+expect-no-dialog
+wait 600
+state
+expect-field-has currenticon generator
