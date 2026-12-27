@@ -200,6 +200,13 @@ namespace host
 			return index == 0 ? "Sound" : (index == 1 ? "Start Sound" : "End Sound");
 		}
 
+		// A START OR END SOUND NEVER LOOPS (TE-F5): inteng clears bit 0 of their flags (it loops) on a new one before the Sound window (0x4dcef8, 0x4dcf67) and again after it,
+		// new or not, whatever its box said (0x4dcf7f); the track's own sound (index 0) keeps what it is given. inteng's own levels hold no looping start or end sound
+		int32_t FlagsOfSound(int index, int32_t flags)
+		{
+			return index == 0 ? flags : (flags & ~1);
+		}
+
 		// Words and numbers split at spaces
 		std::vector<std::string> Split(std::string const &typed)
 		{
@@ -670,7 +677,7 @@ namespace host
 			}
 			else
 			{
-				now.flags = 1;   // FUN_004f2a60 0x4f2ad0
+				now.flags = FlagsOfSound(index, 1);   // FUN_004f2a60 0x4f2ad0 makes it looping; a start or end sound's loop bit is cleared before the window
 			}
 
 			now.index = index;
@@ -1005,7 +1012,7 @@ namespace host
 		if (parts.size() > 5)
 		{
 			if (!WholeNumber(parts[5], 0, 1, &value)) { action->words = "Sound: the last number is 1 to loop or 0 not to"; return; }
-			sound.flags = (int32_t)value;
+			sound.flags = FlagsOfSound(soundIndex, (int32_t)value);   // (a start or end sound never loops)
 		}
 
 		if (sound.innerRange > sound.outerRange)
@@ -1064,6 +1071,7 @@ namespace host
 		TrackSound sound = given;
 
 		sound.index = soundIndex;
+		sound.flags = FlagsOfSound(soundIndex, sound.flags);   // a start or end sound never loops, whatever the window's box said
 
 		if (TrackSound *const have = FindSound(&loaded, soundIndex))
 		{
