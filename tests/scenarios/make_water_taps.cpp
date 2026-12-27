@@ -2,7 +2,7 @@
 // record writer (water_tap_record.h, through avpx_water_taps.h), so a scenario can open a level that already holds them. Written 2026-12-27 for AVP_OpenInteng
 // (the water taps proof). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// USE: make_water_taps.exe <a level> <the level to make> <a tap's word> [<a tap's word>] ...   (water_taps_words.h: <id>|<source|drain>|<x>|<y>|<z>|<radius>|<ml>|<name>)
+// USE: make_water_taps.exe <a level> <the level to make> tap <id> <source|drain> <x> <y> <z> <radius> <ml> <name> [tap ...]   (water_taps_words.h: each its own word)
 // The taps are added after any the level holds, each held to the record's rules and the level's (the same refusals as the editor's own Create); the level made
 // is saved through the editor's own save (OpenLevelFile::SaveAs, with the game's loader checking it). Exit 0 when made, 1 when refused, 2 when the line is
 // written wrong. The level to make must not be the level read.
@@ -61,7 +61,7 @@ int main(int argc, char **argv)
 {
 	if (argc < 4)
 	{
-		return Refuse("usage: make_water_taps <a level> <the level to make> <a tap's word> [...]", 2);
+		return Refuse("usage: make_water_taps <a level> <the level to make> tap <id> <source|drain> <x> <y> <z> <radius> <ml> <name> [tap ...]", 2);
 	}
 
 	if (std::string(argv[1]) == argv[2])
@@ -72,11 +72,22 @@ int main(int argc, char **argv)
 	std::vector<WaterTapRecord::Tap> wanted;
 	std::string why;
 
-	for (int a = 3; a < argc; a++)
+	// each tap is the keyword tap and its kTapWords words, read one by one: no word is split
+	for (int a = 3; a < argc; a += 1 + kTapWords)
 	{
+		if (std::string(argv[a]) != "tap")
+		{
+			return Refuse(std::string("\"") + argv[a] + "\" is not the keyword tap", 2);
+		}
+
+		if (argc - (a + 1) < kTapWords)
+		{
+			return Refuse("tap takes " + std::to_string(kTapWords) + " words after it, and the line ends first", 2);
+		}
+
 		WaterTapRecord::Tap tap;
 
-		if (!TapFromWord(argv[a], &tap, &why))
+		if (!TapFromWords(argv + a + 1, &tap, &why))
 		{
 			return Refuse(why, 2);
 		}

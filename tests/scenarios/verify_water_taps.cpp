@@ -2,10 +2,10 @@
 // reader (water_tap_record.h, through avpx_water_taps.h). Written 2026-12-27 for AVP_OpenInteng (the water taps proof). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
-// USE: verify_water_taps.exe <the copy it saved> <check> <its word> [<check> <its word>] ...
-//   count <sources>|<drains>     the copy holds that many of each the game takes
-//   tap <a tap's word>           a tap with that id is exactly so (water_taps_words.h: <id>|<source|drain>|<x>|<y>|<z>|<radius>|<ml>|<name>), round
-//   near <id>|<x>|<y>|<z>|<within>   the tap's place is within <within> of (x y z) on each axis: a place a mouse drag chose
+// USE: verify_water_taps.exe <the copy it saved> <check> <its words> [<check> <its words>] ...   (each word its own word of the command line: none is split)
+//   count <sources> <drains>     the copy holds that many of each the game takes
+//   tap <id> <source|drain> <x> <y> <z> <radius> <ml> <name>   a tap with that id is exactly so, round (water_taps_words.h; "" for no name)
+//   near <id> <x> <y> <z> <within>   the tap's place is within <within> of (x y z) on each axis: a place a mouse drag chose
 //   turned <id>                  the source's stored turn is not the unturned (0, 0, 0, 1): the gizmo's rings reached the save
 //   gone <id>                    no tap of the copy holds that id
 //   kept <n>                     the copy holds n AVPXTAPS items the reader leaves out or keeps unchanged
@@ -85,17 +85,18 @@ static WaterTapRecord::Tap const *TapOf(host::WaterTapsRead const &read, int32_t
 	return nullptr;
 }
 
+// A tap in the words a scenario writes it in (the name in quotes, so an empty one shows)
 static std::string TapWords(WaterTapRecord::Tap const &t)
 {
-	return std::to_string(t.id) + "|" + (t.kind == WaterTapRecord::kSource ? "source" : "drain") + "|" + std::to_string(t.place[0]) + "|" + std::to_string(t.place[1]) +
-		"|" + std::to_string(t.place[2]) + "|" + std::to_string(t.across) + "|" + std::to_string(t.flow) + "|" + t.name + (t.shape == WaterTapRecord::kCircle ? "" : " (not round)");
+	return std::to_string(t.id) + " " + (t.kind == WaterTapRecord::kSource ? "source" : "drain") + " " + std::to_string(t.place[0]) + " " + std::to_string(t.place[1]) +
+		" " + std::to_string(t.place[2]) + " " + std::to_string(t.across) + " " + std::to_string(t.flow) + " \"" + t.name + "\"" + (t.shape == WaterTapRecord::kCircle ? "" : " (not round)");
 }
 
 int main(int argc, char **argv)
 {
-	if (argc < 4 || (argc - 2) % 2 != 0)
+	if (argc < 4)
 	{
-		return Wrong("usage: verify_water_taps <copy> count|tap|near|turned|gone|kept <word> [...]");
+		return Wrong("usage: verify_water_taps <copy> count|tap|near|turned|gone|kept <its words> [...]");
 	}
 
 	OpenLevelFile copy;
@@ -117,20 +118,34 @@ int main(int argc, char **argv)
 		printf("    kept: %s\n", kept.c_str());
 	}
 
-	for (int a = 2; a + 1 < argc; a += 2)
+	// each check is its keyword and then its own fixed number of words, read one by one: no word is split
+	for (int a = 2; a < argc;)
 	{
 		std::string const what = argv[a];
-		std::string const word = argv[a + 1];
-		std::vector<std::string> const parts = TapWordParts(word);
+		int const words = what == "count" ? 2 : what == "tap" ? kTapWords : what == "near" ? 5 : (what == "turned" || what == "gone" || what == "kept") ? 1 : -1;
+
+		if (words < 0)
+		{
+			return Wrong("no check \"" + what + "\"");
+		}
+
+		if (argc - (a + 1) < words)
+		{
+			return Wrong(what + " takes " + std::to_string(words) + " words after it, and the line ends first");
+		}
+
+		const char *const *const w = argv + a + 1;
 		std::string why;
+
+		a += 1 + words;
 
 		if (what == "count")
 		{
 			int32_t sources = 0, drains = 0;
 
-			if (parts.size() != 2 || !TapWordNumber(parts[0], &sources) || !TapWordNumber(parts[1], &drains))
+			if (!TapWordNumber(w[0], &sources) || !TapWordNumber(w[1], &drains))
 			{
-				return Wrong("count takes <sources>|<drains>, not \"" + word + "\"");
+				return Wrong(std::string("count takes <sources> <drains>, not \"") + w[0] + " " + w[1] + "\"");
 			}
 
 			Check(read.level.sources == sources && read.level.drains == drains, "the copy holds " + std::to_string(sources) + " sources and " + std::to_string(drains) +
@@ -140,7 +155,7 @@ int main(int argc, char **argv)
 		{
 			WaterTapRecord::Tap want;
 
-			if (!TapFromWord(word, &want, &why))
+			if (!TapFromWords(w, &want, &why))
 			{
 				return Wrong(why);
 			}
@@ -149,16 +164,15 @@ int main(int argc, char **argv)
 
 			Check(got && got->kind == want.kind && got->shape == want.shape && got->place[0] == want.place[0] && got->place[1] == want.place[1] &&
 				got->place[2] == want.place[2] && got->across == want.across && got->along == 0 && got->flow == want.flow && got->name == want.name,
-				"tap " + word + (got ? " (the copy's: " + TapWords(*got) + ")" : " (the copy has no tap with that id)"));
+				"tap " + TapWords(want) + (got ? " (the copy's: " + TapWords(*got) + ")" : " (the copy has no tap with that id)"));
 		}
 		else if (what == "near")
 		{
 			int32_t n[5] = { 0, 0, 0, 0, 0 };
 
-			if (parts.size() != 5 || !TapWordNumber(parts[0], &n[0]) || !TapWordNumber(parts[1], &n[1]) || !TapWordNumber(parts[2], &n[2]) ||
-				!TapWordNumber(parts[3], &n[3]) || !TapWordNumber(parts[4], &n[4]) || n[4] < 0)
+			if (!TapWordNumber(w[0], &n[0]) || !TapWordNumber(w[1], &n[1]) || !TapWordNumber(w[2], &n[2]) || !TapWordNumber(w[3], &n[3]) || !TapWordNumber(w[4], &n[4]) || n[4] < 0)
 			{
-				return Wrong("near takes <id>|<x>|<y>|<z>|<within>, not \"" + word + "\"");
+				return Wrong("near takes <id> <x> <y> <z> <within>, each a whole number and within not under 0");
 			}
 
 			WaterTapRecord::Tap const *const got = TapOf(read, n[0]);
@@ -171,49 +185,45 @@ int main(int argc, char **argv)
 				within = within && off >= -(long long)n[4] && off <= (long long)n[4];
 			}
 
-			Check(within, "tap " + parts[0] + " is within " + parts[4] + " of " + parts[1] + " " + parts[2] + " " + parts[3] +
+			Check(within, "tap " + std::to_string(n[0]) + " is within " + std::to_string(n[4]) + " of " + std::to_string(n[1]) + " " + std::to_string(n[2]) + " " + std::to_string(n[3]) +
 				(got ? " (it is at " + std::to_string(got->place[0]) + " " + std::to_string(got->place[1]) + " " + std::to_string(got->place[2]) + ")" : " (no such tap)"));
 		}
 		else if (what == "turned")
 		{
 			int32_t id = 0;
 
-			if (!TapWordNumber(word, &id))
+			if (!TapWordNumber(w[0], &id))
 			{
-				return Wrong("turned takes an id, not \"" + word + "\"");
+				return Wrong(std::string("turned takes an id, not \"") + w[0] + "\"");
 			}
 
 			WaterTapRecord::Tap const *const got = TapOf(read, id);
 			float const unturned[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 			Check(got && got->kind == WaterTapRecord::kSource && memcmp(got->turn, unturned, sizeof(unturned)) != 0,
-				"source " + word + "'s stored turn is not the unturned one" + (got ? std::string() : " (no such tap)"));
+				"source " + std::to_string(id) + "'s stored turn is not the unturned one" + (got ? std::string() : " (no such tap)"));
 		}
 		else if (what == "gone")
 		{
 			int32_t id = 0;
 
-			if (!TapWordNumber(word, &id))
+			if (!TapWordNumber(w[0], &id))
 			{
-				return Wrong("gone takes an id, not \"" + word + "\"");
+				return Wrong(std::string("gone takes an id, not \"") + w[0] + "\"");
 			}
 
-			Check(TapOf(read, id) == nullptr, "the copy holds no tap with id " + word);
-		}
-		else if (what == "kept")
-		{
-			int32_t n = 0;
-
-			if (!TapWordNumber(word, &n))
-			{
-				return Wrong("kept takes a count, not \"" + word + "\"");
-			}
-
-			Check(read.kept.size() == (size_t)(n < 0 ? 0 : n) && n >= 0, "the copy keeps " + word + " AVPXTAPS items unread (it keeps " + std::to_string(read.kept.size()) + ")");
+			Check(TapOf(read, id) == nullptr, "the copy holds no tap with id " + std::to_string(id));
 		}
 		else
 		{
-			return Wrong("no check \"" + what + "\"");
+			int32_t n = 0;
+
+			if (!TapWordNumber(w[0], &n) || n < 0)
+			{
+				return Wrong(std::string("kept takes a count, not \"") + w[0] + "\"");
+			}
+
+			Check(read.kept.size() == (size_t)n, "the copy keeps " + std::to_string(n) + " AVPXTAPS items unread (it keeps " + std::to_string(read.kept.size()) + ")");
 		}
 	}
 

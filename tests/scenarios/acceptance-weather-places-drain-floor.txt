@@ -16,4 +16,4 @@ state
 expect-status Water drain 1 made on the floor under the view's middle
 expect-field-has taps 1|1 drain at 0 3867 3875 r 1000
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 0|1 tap 1|drain|0|3867|3875|1000|100000|
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 0 1 tap 1 drain 0 3867 3875 1000 100000 ""

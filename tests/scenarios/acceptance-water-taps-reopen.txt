@@ -1,7 +1,7 @@
 # WATER SOURCES AND DRAINS, A PROOF: a level that already holds taps (made by the game's own writer: make_water_taps) opens with them: the state field taps lists both, in the order the file holds
 # them, with no current tap until one is picked. A new source takes the next free id (3) and the old two stay as they were; the saved copy holds all three. RED on the build before the code:
 # the editor has no taps field.
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/make_water_taps.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {exedir}Invasion-taps.made.rif 1|source|0|-5|4000|500|100000|spring 2|drain|0|-25|22641|1000|100000|sump
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/make_water_taps.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {exedir}Invasion-taps.made.rif tap 1 source 0 -5 4000 500 100000 spring tap 2 drain 0 -25 22641 1000 100000 sump
 start-args {exedir}Invasion-taps.made.rif
 pictures on
 state
@@ -24,4 +24,4 @@ expect-field tapcurrent 3
 expect-field-has taps name spring
 expect-field-has taps name sump
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 2|1 tap 1|source|0|-5|4000|500|100000|spring tap 2|drain|0|-25|22641|1000|100000|sump
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 2 1 tap 1 source 0 -5 4000 500 100000 spring tap 2 drain 0 -25 22641 1000 100000 sump

@@ -25,4 +25,4 @@ state
 expect-status not changed: no room lies under it, and the game pours nothing for it
 expect-field-has taps 1|1 source at -34001 -5 4000 r 500
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1|0 tap 1|source|-34001|-5|4000|500|100000|
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 0 tap 1 source -34001 -5 4000 500 100000 ""
