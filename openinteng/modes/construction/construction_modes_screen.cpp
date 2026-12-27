@@ -1234,7 +1234,8 @@ void AddReverseLinksCommand(bool all)
 	std::string const saved = SaveAtIntengsPoint();   // FUN_004c86b0's end, 0x4c8903: the level FILE written
 
 	Answer("Add Reverse Links: " + std::to_string(counts.walked) + " modules walked, " + std::to_string(counts.linksAdded) + " links added in " + std::to_string(counts.changed) + " modules" +
-		(counts.skipped > 0 ? ", " + std::to_string(counts.skipped) + " with no module data skipped (inteng makes it)" : std::string()) + "; " + saved +
+		(counts.skipped > 0 ? ", " + std::to_string(counts.skipped) + " with no module data skipped (inteng makes it)" : std::string()) +
+		(counts.pathsCut > 0 ? ", " + std::to_string(counts.pathsCut) + " paths put in only as far as a list may nest (" + std::to_string(host::kLinkMostNesting) + ")" : std::string()) + "; " + saved +
 		(notCurrent.empty() ? std::string() : "; " + notCurrent));
 }
 
