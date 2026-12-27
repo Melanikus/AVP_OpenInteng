@@ -10,6 +10,7 @@
 // - CREATE'S PLACES (tap_places.h): a new tap stands where the game takes water. A DRAIN is made only on a floor (the face the view's middle meets points up), at that floor's height; it may be raised afterwards.
 //   A SOURCE needs a room under it (a real module's box under its footprint, reaching down to it); above a room's top is a place. Without one Create is refused, a drag's release is refused and the tap put
 //   back, and a saved source says "no room under it" on its line in the taps field.
+//   The rule is the editor's own (tap_places.h says how it differs from the game's): it promises a room's box under the source, not that the game's flood finds ground there.
 // - THE NAMED LIMIT, which is no editor rule: the flood carries water on two floors a cell; a source or drain on a floor under two others does nothing yet.
 // - THE VIEW: the level, with the camera's keys as on Object Placement (they are the editor's, not a screen's). The water sources and drains (water_tap_gizmo.h) are drawn, picked and moved here and
 //   nowhere else: the taps live on this screen only, and Object Placement's Create has no row for them.

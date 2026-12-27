@@ -5,6 +5,8 @@
 //   A drain raised afterwards by the gizmo or Edit is not refused (an overflow is a wanted thing).
 // - A SOURCE stands where some room lies under it: a real module's world box (m_world plus m_min..m_max, the same modules the game's PutOnTheLevelsTaps in projload.cpp takes, walked as LevelView_LevelBox walks them)
 //   overlaps the tap's footprint (the square round its radius) in x and z, and reaches down to its height (the box's largest y is at least the tap's y less 100). Above a room's top is a place; outside every room is not.
+//   THIS RULE IS THE EDITOR'S OWN. The game refuses a tap only outside the level's WHOLE box (all those boxes as one), and whether a source pours is the flood's to say: the first ground at or under it
+//   in its cells. So a source may pass here and still pour nothing: over a hole inside a room's box, or on a level too wide for the flood's map. The game's log says so when the level loads.
 // - THE NAMED LIMIT, not an editor rule: the flood carries water on two floors a cell; a source or drain on a floor under two others does nothing yet.
 // Every number is in the game's world units (millimetres), as the world holds it: the tap's place and size times the level's scale.
 
