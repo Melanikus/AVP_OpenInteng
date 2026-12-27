@@ -156,6 +156,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "avpx_switch.h"      // AvPx= read at start-up: with 0, the tools and looks only AvPx reads are hidden (added 2026-12-18)
 #include "autoplot_budget.h"   // the plot budget's setting, read as text (AutoPlotMostModuleLooks=)
 #include "autoplot_command.h"  // a running auto-plot's busy cursor (the window's kMsgSetCursor)
+#include "autoplot_waits.h"    // AutoPlot_ItemWaits: the items that only look, which run while a Strategy Data loop holds the bar too
 #include "autoplot_preview.h"  // THE PLOT'S PREVIEW: its switch (PlotPreview= read at start-up)
 #include "plot_preview_state.h"
 #include "plot_preview_view.h"   // its view and its state line, each frame before the level is drawn
@@ -5411,6 +5412,37 @@ bool StrategyInASubLoop()
 	return OnStrategyScreen() && (volume.on || strategyFlagPage || stabilityActive || copyCollecting || strategyPick != 0 || !strategyPickField.empty());
 }
 
+// STABILITY AND PAGE 0'S COLLECTOR HOLD THE BAR AND TAB (strategy-data.md S-1). In the old editor both are loops of their own (Stability FUN_00527370, the collector
+// FUN_00526bf0): they read the mouse and their own keys (Return, T; Return, L) and run the shared frame FUN_00529370, never the screen's dispatcher FUN_00524e90, so no
+// item of the bar is done while they run and Tab (the way back to Object Placement, 0x524eca) does nothing. A collector started from a kind's Edit view is the same
+// loop and holds the same way (that view hides the bar and takes Tab already). The flag page has a bar page of its own and is not asked here.
+bool StrategyLoopHoldsTheBar()
+{
+	return OnStrategyScreen() && (stabilityActive || copyCollecting);
+}
+
+// An item asked for while one of those loops holds the bar (a key, or the harness's item): it waits, and the status line says what ends the loop. Ours, kept from the plot's
+// wait (autoplot_waits.h): an item that only looks (the view's draw modes and toggles, the keys' help, a picture, the text size, the kept options) is done all the same; the
+// old editor's loop read none of them, and none of them can change what the loop holds. (Strategy Data's own bars hold no item of those kinds today, so there every item waits.)
+static bool StrategyLoopItemWaits(int32_t action)
+{
+	if (!StrategyLoopHoldsTheBar())
+	{
+		return false;
+	}
+
+	host::IntengItem const *const item = host::IntengMenus_Find(action);
+
+	if (item && !host::AutoPlot_ItemWaits(item->work))
+	{
+		return false;
+	}
+
+	statusWords = stabilityActive ? "Stability flags are on: Return ends them first (the menus wait until then)" :
+		"Objects are being picked: Return ends the picking first (the menus wait until then)";
+	return true;
+}
+
 std::string strategyMessage;          // an on-screen message of Strategy Data at (200, 100) (FUN_0057bd40(200, 100, 0, words)), gone after 700 ms (FUN_00529220 waits that long for a click or key)
 ULONGLONG strategyMessageAt = 0;
 
@@ -9005,6 +9037,7 @@ void RunAction(int32_t id)
 	if (PlacementAttachRefuses()) return;   // the picker's object follows the mouse: no command runs until it is put down or given up (PlacementAttachRefuses)
 	if (AutoPlotCommand_ItemWaits(id)) return;   // AN EDIT WAITS FOR THE PLOT (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
 	if (host::AllStockMapsScreen_ItemWaits(id)) return;   // ... and for All stock maps' whole run (all_stock_maps_screen.h), its levels' opening and saving included
+	if (StrategyLoopItemWaits(id)) return;   // ... and while Stability or page 0's collector runs (StrategyLoopHoldsTheBar)
 
 	// #161, THE AVPX-ONLY NOTICE (avpx_only_notice.h): the first pick in this run of an item of an AvPx-only tool (Sky Map, its sun, the rain, the water, the
 	// waterfall) shows the tool's notice first, and the item runs when the notice is closed; every other pick runs at once
@@ -11401,7 +11434,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// Strategy mode's E (FUN_00524e90 0x524ee7: slot 0xd87a85 makes the command 7): Edit Strategy. Shift too: the slot is set whatever Shift is (FUN_0058c010 0x58c182; S-52, Vasquez 11-18)
 						StrategyModeCommand(7);
 					}
-					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == kKeyTab && strategyFromPlacement)
+					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == kKeyTab && strategyFromPlacement && !StrategyLoopHoldsTheBar())
 					{
 						// Tab in Strategy mode entered from Object Placement: "Press Tab for Object Placement" (0x5eddac), the same as Exit (FUN_00524e90 0x524eca)
 						ExitTheMode();
