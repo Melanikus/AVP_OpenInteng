@@ -8,7 +8,7 @@
 //   the level then holds the path with those nodes, exactly once.
 // - Properties: "Go back and forth" sets bit 2, "Loop path" clears it, bit 1 is never touched; the path is written again under the same number and there is still one chunk of it.
 // - Delete Module takes the last node and the route's nodes before it; a path with no node is deleted from the level.
-// - A number the game's loader refuses (256) is refused with the level's bytes and Generation() as they were.
+// - A number the game's loader refuses (256) is refused with the level's bytes and its swap count as they were.
 // - The edited level is SAVED, and a second OpenLevelFile reads it through the game's own loader and finds the same paths.
 //
 // HOW IT RUNS: tests/host_path_mode_test.args builds it; run as host_path_mode_test <level file> [<level file> ...]. A non-zero result means a check failed.
@@ -196,12 +196,12 @@ static void TestFile(std::string const & path, std::string const & folder)
 		(nodes[1].flags & 1) != 0, "a module two steps away adds the module between (flags 1) and itself (flags 0)");
 
 	// writing the path
-	unsigned const generation = file.Generation();
+	unsigned const generation = (unsigned)file.Identity().swap;
 	std::string const name = "Zz test path";
 	PathModeResult const written = PathMode_Write(&file, number, name.c_str(), 0, 0, nodes.data(), nodes.size());
 
 	Check(written == PathModeResult::Done, std::string("the path is written: ") + PathModeWords(written));
-	Check(file.Generation() == generation + 1, "the level was rebuilt once");
+	Check((unsigned)file.Identity().swap == generation + 1, "the level was rebuilt once");
 
 	std::vector<PathInfo> after;
 
@@ -224,9 +224,9 @@ static void TestFile(std::string const & path, std::string const & folder)
 
 	// a number the loader refuses
 	Bytes const withPath = Built(&file);
-	unsigned const generationNow = file.Generation();
+	unsigned const generationNow = (unsigned)file.Identity().swap;
 
-	Check(PathMode_Write(&file, 256, "x", 0, 0, nodes.data(), nodes.size()) == PathModeResult::BadNumber && file.Generation() == generationNow && Built(&file) == withPath,
+	Check(PathMode_Write(&file, 256, "x", 0, 0, nodes.data(), nodes.size()) == PathModeResult::BadNumber && (unsigned)file.Identity().swap == generationNow && Built(&file) == withPath,
 		"a number past 255 is refused, nothing changed");
 
 	// saved, and read by the game's own loader
@@ -322,7 +322,7 @@ static void TestAnotherOpen(std::string const & path)
 		return;
 	}
 
-	unsigned const generation = again.Generation();
+	unsigned const generation = (unsigned)again.Identity().swap;
 	std::vector<PathInfo> before, after;
 
 	PathMode_ReadPaths(&again, &before);
@@ -331,7 +331,7 @@ static void TestAnotherOpen(std::string const & path)
 
 	PathMode_ReadPaths(&again, &after);
 	Check(result == PathModeResult::AnotherOpen, std::string("a write after the level was opened again is refused as another open's (") + PathModeWords(result) + ")");
-	Check(again.Generation() == generation && after.size() == before.size() && CountNumber(after, number) == CountNumber(before, number),
+	Check((unsigned)again.Identity().swap == generation && after.size() == before.size() && CountNumber(after, number) == CountNumber(before, number),
 		"and nothing was written into the level open now: no swap, the same paths");
 	Check(working.number == -1 && working.nodes.empty() && working.name.empty(), "and the working path is let go");
 	Check(!PathMode_LetGoOfAnotherOpens(&again, &working) && PathMode_WriteWorking(&again, &working) == PathModeResult::NothingToDo, "with no path held there is nothing to let go and nothing to write");

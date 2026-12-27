@@ -258,12 +258,12 @@ int main(int argc, char **argv)
 
 	// ---- 4. refused, the level unchanged
 	puts("Refused:");
-	unsigned const generation = level.Generation();
+	unsigned const generation = (unsigned)level.Identity().swap;
 	host::BitmapEditResult got = host::BitmapEdit_Rename(&level, data, levelFile, stock.name, "Mine", &newEntry, &why);
 
-	Check(got == host::BitmapEditResult::NotOwn && level.Generation() == generation, std::string("Rename on a stock picture: ") + host::BitmapEditWords(got) + " (" + why + ")");
+	Check(got == host::BitmapEditResult::NotOwn && (unsigned)level.Identity().swap == generation, std::string("Rename on a stock picture: ") + host::BitmapEditWords(got) + " (" + why + ")");
 	got = host::BitmapEdit_Rename(&level, data, levelFile, "Custom\\Invasion\\TestPic2.RIM", "testpic2", &newEntry, &why);
-	Check(got == host::BitmapEditResult::BadName && level.Generation() == generation, std::string("Rename to its own name: ") + host::BitmapEditWords(got) + " (" + why + ")");
+	Check(got == host::BitmapEditResult::BadName && (unsigned)level.Identity().swap == generation, std::string("Rename to its own name: ") + host::BitmapEditWords(got) + " (" + why + ")");
 
 	std::vector<uint8_t> const takenBytes = { 'o', 't', 'h', 'e', 'r' };
 	std::string takenEntry;
@@ -274,10 +274,10 @@ int main(int argc, char **argv)
 
 	std::vector<uint8_t> takenNow;
 
-	Check(got == host::BitmapEditResult::CantSave && level.Generation() == generation && BytesOfFile(pictures + "\\Taken.RIM", &takenNow) && takenNow == takenBytes,
+	Check(got == host::BitmapEditResult::CantSave && (unsigned)level.Identity().swap == generation && BytesOfFile(pictures + "\\Taken.RIM", &takenNow) && takenNow == takenBytes,
 		std::string("Rename onto it: ") + host::BitmapEditWords(got) + ", the level unchanged and Taken.RIM untouched (" + why + ")");
 	got = host::BitmapEdit_Rename(&level, data, levelFile, "Custom\\Invasion\\NoSuch.RIM", "Other", &newEntry, &why);
-	Check(got == host::BitmapEditResult::BadCall && level.Generation() == generation, std::string("an entry the list doesn't name: ") + host::BitmapEditWords(got));
+	Check(got == host::BitmapEditResult::BadCall && (unsigned)level.Identity().swap == generation, std::string("an entry the list doesn't name: ") + host::BitmapEditWords(got));
 	Check(host::BitmapEdit_Rename(nullptr, data, levelFile, ownEntry, "Other", &newEntry, &why) == host::BitmapEditResult::BadCall, "no level: BadCall");
 
 	// ---- 4b. A LIST NAME THE GAME WON'T OPEN (Drake's review of 2a77529c, MUST 1, Tao 3): the level's own list names a picture past its Custom\<level>\
@@ -314,12 +314,12 @@ int main(int argc, char **argv)
 	listed = listed && found == 1 && level.ReplaceLevel(withBad) == LevelOpenResult::Opened && Named(EntriesOf(level), hostile) != nullptr;
 	Check(listed, "the list names " + hostile + " (index " + std::to_string(badIndex) + "), the level taken by the game's loader");
 
-	unsigned const beforeBad = level.Generation();
+	unsigned const beforeBad = (unsigned)level.Identity().swap;
 	std::vector<uint8_t> stolen;
 
 	Check(!host::BitmapEdit_IsOwn(data, levelFile, hostile), "that name isn't the level's own: the game's rule refuses it, though a plain file is there");
 	got = host::BitmapEdit_Rename(&level, data, levelFile, hostile, "Stolen", &newEntry, &why);
-	Check(got == host::BitmapEditResult::UnsafeName && level.Generation() == beforeBad, std::string("Rename on it: ") + host::BitmapEditWords(got) + ", the level unchanged (" +
+	Check(got == host::BitmapEditResult::UnsafeName && (unsigned)level.Identity().swap == beforeBad, std::string("Rename on it: ") + host::BitmapEditWords(got) + ", the level unchanged (" +
 		why + ")");
 	Check(!BytesOfFile(pictures + "\\Stolen.RIM", &stolen), "and nothing was read or saved: no Stolen.RIM under graphics\\Custom\\Invasion");
 	DeleteFileA(outside.c_str());
@@ -407,7 +407,7 @@ int main(int argc, char **argv)
 		// One Rename or Replace under the same refusal. A bad_alloc out of it is caught here only to say so: in the editor nothing catches it
 		auto runsOut = [&](char const *what, auto call, std::string const &newFile)
 		{
-			unsigned const before = oom.Generation();
+			unsigned const before = (unsigned)oom.Identity().swap;
 			host::BitmapEditResult result = host::BitmapEditResult::Done;
 			bool thrown = false;
 			std::vector<char> after;
@@ -430,7 +430,7 @@ int main(int argc, char **argv)
 			Check(!thrown, std::string(what) + ": no bad_alloc comes out of it (in the editor, that ends the editor)");
 			Check(!thrown && result == host::BitmapEditResult::CantBuild && why == "there is not the memory for it, so nothing was changed" && newEntry.empty(),
 				std::string(what) + ": refused in words: " + host::BitmapEditWords(result) + " (" + why + "), no new name");
-			Check(oom.Generation() == before && oom.BuildLevel(after) && after == oomImage, std::string(what) + ": the level is as it was, byte for byte");
+			Check((unsigned)oom.Identity().swap == before && oom.BuildLevel(after) && after == oomImage, std::string(what) + ": the level is as it was, byte for byte");
 			Check(!BytesOfFile(pictures + newFile, &left), std::string(what) + ": the new picture's file it made is deleted again (" + newFile.substr(1) + ")");
 		};
 

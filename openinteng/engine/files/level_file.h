@@ -219,7 +219,7 @@ public:
 	// with the edit already made in its bytes. The game's own loader reads it first, from a private copy, and the new level is paired with its
 	// bytes, all while the level the editor holds is untouched: only when every step has gone through is the new level swapped in. Then every
 	// Chunk * handed out before is gone (the old level is deleted), the edits made so far are in the new bytes, the next save writes the new
-	// level, and Generation() is one more. Gives back Opened when it's done; otherwise nothing has changed, and the result says what refused
+	// level, and its identity's swap is one more. Gives back Opened when it's done; otherwise nothing has changed, and the result says what refused
 	// it (LoaderRefused: the game wouldn't take that level). (Added 2026-11-15 by Melanikus (Drake), S5.)
 	LevelOpenResult ReplaceLevel(std::vector<char> const & image);
 
@@ -240,17 +240,11 @@ public:
 	// caller takes its own "saved" mark after it.
 	LevelOpenResult TakeAtOpen(std::vector<char> const & image);
 
-	// Which level, and which swap of it, this is, so a view of the level (and every cache made for it) knows to build itself again. Each ReplaceLevel makes it one more.
-	// Each Open (and each Close) moves it to a number the run never gave before, in this file object or in any other (kGenerationsAnOpen apart, from one count for the
-	// whole program), so a cache made for one level is never taken for the next one opened (Vasquez 11-20: it went back to 0, and the Waypoint paint's game module
-	// numbers were a first level's on a second one)
-	unsigned Generation() const { return generation; }
-
 	// The identity of the level held now (LevelIdentity, above); no level: { 0, 0 }
 	LevelIdentity Identity() const;
 
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
-	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; Generation() alone misses a same-size edit.
+	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; the identity alone misses a same-size edit.
 	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)
 	unsigned Changes() const { return changes; }
 	// How many level images BuildLevel has made this run, in any file object. Each is a copy of the whole level, and the editor's freeze after
@@ -368,7 +362,6 @@ private:
 	                                                       // chunk handed in is ever asked itself (F7, 2026-11-14)
 
 	bool restructured;                                     // ReplaceLevel has made the level different from the file's: a save writes levelBytes
-	unsigned generation;                                   // ReplaceLevel's count
 	uint64_t openNumber;                                   // Identity(): this open's number, 0 while no level is held
 	uint64_t swapCount;                                    // Identity(): the swaps since the open
 	unsigned changes;                                      // Changes(): NoteChange's count and ReplaceLevel's

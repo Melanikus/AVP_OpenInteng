@@ -567,6 +567,7 @@ bool DeleteLinksRunning()
 // loads that one. Nothing opens or saves it: LevelView_FilePath still names the opened file. At the open the game loaded the opened file itself, so when the level holds such an
 // object the open asks for one load at once (viewWantsEveryObject, editor_main.cpp's OpenTheLevel) whatever Changes() says.
 unsigned viewChanges = ~0u;      // the level's Changes() the game's view was loaded at: the opening's, then each ShowTheWorkingBytes' (Generation() missed a same-size edit: Drake, 11-17)
+// (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()))
 bool viewWantsEveryObject = false;   // the open found a placed object the game left out of the view: load the view's own copy at the next ShowTheWorkingBytes, changed or not
 
 // ONLY THE SKY CHANGED: THE VIEW KEEPS ITS LEVEL (added 2026-12-12 for the AvP port). Timed on a 6.7 MB community level: leaving Sky Map with a change, and its save, spent

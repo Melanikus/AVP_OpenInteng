@@ -504,16 +504,16 @@ int main(int argc, char **argv)
 			      Get(Gen, genNow, "HiveStateChangeTime") == 32000, "the map's own 32000 s is kept: only a changed field is checked");
 
 			// ---- 8. a payload of the wrong size is never written
-			unsigned const generation = level.Generation();
+			unsigned const generation = (unsigned)level.Identity().swap;
 			std::vector<uint8_t> wrong(27, 0);
 
-			Check(host::LevelSettings_Write(&level, Gen, wrong, &why) == host::LevelSettingsResult::BadCall && level.Generation() == generation,
+			Check(host::LevelSettings_Write(&level, Gen, wrong, &why) == host::LevelSettingsResult::BadCall && (unsigned)level.Identity().swap == generation,
 			      "a 27-byte GLOGENDC is refused, and the level is left as it was");
 
 			std::vector<uint8_t> lies = envDefaults;
 
 			PutInt(&lies, 0, 28);
-			Check(host::LevelSettings_Write(&level, Env, lies, &why) == host::LevelSettingsResult::BadCall && level.Generation() == generation,
+			Check(host::LevelSettings_Write(&level, Env, lies, &why) == host::LevelSettingsResult::BadCall && (unsigned)level.Identity().swap == generation,
 			      "an AVPENVIR that says 28 in 24 bytes is refused, and the level is left as it was");
 			Check(host::LevelSettings_Write(0, Env, envDefaults, &why) == host::LevelSettingsResult::BadCall, "no level: refused");
 		}

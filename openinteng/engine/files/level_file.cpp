@@ -41,22 +41,13 @@ size_t const MostChunks = 1u << 18;
 // Bytes of zeros after the memory a changed chunk is written into: if the library writes past the size it gave, it shows here
 size_t const GuardBytes = 256;
 
-// GENERATIONS (level_file.h Generation(); Vasquez 11-20): each open of a level, in any file object, starts at a number of its own, this far from the last open's, from
-// one count for the whole program. ReplaceLevel adds one within it. No editing session swaps a level 65,536 times in one open, and the count wraps only after 65,536 opens.
-// The count is atomic, because the planner may open levels away from the editor's own thread
-unsigned const kGenerationsAnOpen = 1u << 16;
-std::atomic<unsigned> theOpensCount(0);
 std::atomic<unsigned> theImagesMade(0);   // OpenLevelFile::ImagesMade (level_file.h)
 
 // THE OPEN NUMBERS (level_file.h LevelIdentity): one count for the whole program, taken once for each level that is opened, in any file object. It is 64 bits, so it
 // does not come round: at a thousand opens a second it lasts longer than the machine. It is taken where a level is OPENED, not where a file object is closed: the
-// editor closes file objects that held a level for a moment all the time, and they must not use numbers up. Atomic for the same reason as the count above
+// editor closes file objects that held a level for a moment all the time, and they must not use numbers up. Atomic, because the planner may open levels away from the
+// editor's own thread
 std::atomic<uint64_t> theOpenNumbers(0);
-
-unsigned NextOpensGeneration()
-{
-	return (theOpensCount.fetch_add(1) + 1) * kGenerationsAnOpen;
-}
 
 // A chunk's size, from the 4 bytes after its name
 int SizeAt(std::vector<char> const & bytes, size_t at)
@@ -746,7 +737,7 @@ LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, 
 }
 
 OpenLevelFile::OpenLevelFile()
-: level(0), packed(false), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), generation(0), openNumber(0), swapCount(0), changes(0),
+: level(0), packed(false), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), openNumber(0), swapCount(0), changes(0),
   fileLevelSize(0), repairedAtOpen(0)
 {
 	memset(standsForIdentity, 0, sizeof(standsForIdentity));
@@ -866,7 +857,6 @@ void OpenLevelFile::Close()
 	standsForPath.clear();
 	standsForKnown = false;
 	restructured = false;
-	generation = NextOpensGeneration();   // the next open's own number, never the one before (GENERATIONS above)
 	changes = 0;
 	openNumber = 0;   // no level: no identity (LevelIdentity); the next open takes a number of its own
 	swapCount = 0;
@@ -1203,7 +1193,6 @@ LevelOpenResult OpenLevelFile::ReplaceLevelUnguarded(std::vector<char> const & i
 	std::swap(tooManyChunks, next.tooManyChunks);
 	paired = true;
 	restructured = true;
-	generation++;
 	swapCount++;   // the same open, another level (LevelIdentity)
 	changes++;
 	return LevelOpenResult::Opened;

@@ -1230,25 +1230,25 @@ int main(int argc, char **argv)
 
 	printf("2. without the mapper's yes\n");
 	{
-		unsigned const generation = open.Generation();
+		unsigned const generation = (unsigned)open.Identity().swap;
 		std::string words;
 		bool const applied = host::ShapePieces_Apply(&open, number, result, false, nullptr, &words);
 		std::vector<char> now;
 
 		Check(!applied && !words.empty(), "refused: " + words);
-		Check(open.BuildLevel(now) && now == before && open.Generation() == generation, "the level's bytes are as they were");
+		Check(open.BuildLevel(now) && now == before && (unsigned)open.Identity().swap == generation, "the level's bytes are as they were");
 	}
 
 	printf("3. with it\n");
 	host::ShapePiecesWayBack wayBack;
 	std::vector<char> after;
 	{
-		unsigned const generation = open.Generation();
+		unsigned const generation = (unsigned)open.Identity().swap;
 		std::string words;
 		bool const applied = host::ShapePieces_Apply(&open, number, result, true, &wayBack, &words);
 
 		Check(applied, "written: " + words);
-		Check(open.Generation() == generation + 1 && wayBack.before == before && wayBack.asLeft.Still(&open), "the game's loader took the level; the way back holds the level before, and the level as the write left it");
+		Check((unsigned)open.Identity().swap == generation + 1 && wayBack.before == before && wayBack.asLeft.Still(&open), "the game's loader took the level; the way back holds the level before, and the level as the write left it");
 
 		std::vector<WalkedChunk> topAfter;
 		std::vector<LevelShape> shapesAfter;
