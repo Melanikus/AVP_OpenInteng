@@ -101,7 +101,7 @@ namespace host
 		bool Done() const;                                       // every map taken, and no question waiting
 		bool Changed() const;                                    // a map was added to the list searched: the ini's [ShapesScanned] is to be written
 		bool DeclinedChanged() const;                            // a map was declined: the ini's [ShapesDeclined] is to be written
-		size_t DeclinedReplaced() const;                         // how many times a save put a declined map's saved bytes in the place of its line (the length of the list stays)
+		size_t DeclinedReplaced() const;                         // how many times a save changed the declined list: a line given the saved bytes' SHA-256 in its place, or a line added for a saved copy (a change in place leaves the length as it was, so the host counts these)
 		std::vector<ShapesScannedEntry> const &List() const;     // the list searched, the maps added after the old ones
 		std::vector<ShapesScannedEntry> const &Declined() const; // the list declined, the same way
 		std::string Words() const;                               // the status line's words at the end ("" when nothing new was met)
@@ -122,8 +122,8 @@ namespace host
 		std::vector<ShapesScannedEntry> list;
 		std::vector<ShapesScannedEntry> declined;
 		std::set<std::string> known;
-		std::map<std::string, std::string> keyOfPath;
-		std::map<std::string, std::string> keyOfSavedPath;   // each other file saved to: the SHA-256 its line on the declined list holds (lower case)   // each path read: the SHA-256 of what it held when it was last read or saved (lower case)
+		std::map<std::string, std::string> keyOfPath;        // each path read: the SHA-256 of what it held when it was last read or saved (lower case)
+		std::map<std::string, std::string> keyOfSavedPath;   // each other file saved to: the SHA-256 its line on the declined list holds (lower case)
 		std::vector<Waiting> paths;
 		size_t next = 0;
 		size_t scanned = 0;
