@@ -1,6 +1,7 @@
 # The steps of acceptance-shapes-reopen-refused-save.sh (in a folder of their own: a full sweep runs every tests/scenarios/*.txt, and these run only there).
 # {data} is written in by the script: the data folder of shard 1's stock run, the one its ini's DataFolder= names.
-screen Object Placement
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level {data}/avp_rifs/Genshd1.RIF
 state
 

@@ -7,7 +7,8 @@
 # RED on exe-cache/68b2b059.exe (Option C up to frost-shapes' HAND f84ecb5d, without part 3): no form, and no "shapes" field on the state line.
 # changes-data
 #ini ShapesInTests=1
-screen Waypoint
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 state
 # the form, at the first frame it can open in
