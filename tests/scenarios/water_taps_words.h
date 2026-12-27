@@ -74,8 +74,9 @@ inline bool TapWordName(std::string const &word, std::string *name, std::string 
 // The number of words that follow the keyword tap
 int const kTapWords = 8;
 
-// A tap from the kTapWords words after the keyword tap (words holds that many): false, with *why, when they aren't one. (Its words written const first,
-// the form Snyk Code reads.)
+// A tap from the kTapWords words after the keyword tap (words holds that many): false, with *why, when they aren't one. (Its words are written const first
+// for the parser, not for a finding: Snyk Code's parser leaves out a whole file it cannot read, FAILED_PARSING, and some const-last forms are such, as
+// host_level_holders_test.cpp's lambdas were; the same type either way.)
 inline bool TapFromWords(const char *const *words, WaterTapRecord::Tap *tap, std::string *why)
 {
 	WaterTapRecord::Tap made;
