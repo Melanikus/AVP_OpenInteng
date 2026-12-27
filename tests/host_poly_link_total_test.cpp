@@ -175,6 +175,29 @@ int main()
 		Check(different == 0, "the same count and seen as the plain rule (" + std::to_string(different) + " differ)");
 	}
 
+	puts("3. a long list on a long level");
+	{
+		int const n = 60000;
+		std::vector<PolyLinkTarget> objects;
+		std::vector<int32_t> wanted;
+
+		for (int i = 0; i < n; i++)
+		{
+			objects.push_back(Object(i + 1, true, 1));
+			wanted.push_back(n - i);   // the last object first: each item has the most objects to pass
+		}
+
+		int32_t count = 0, seen = 1;
+		auto const start = std::chrono::steady_clock::now();
+
+		host::PolyCounts_AddLinked(objects, 0, wanted.data(), wanted.size(), &count, &seen);
+
+		long long const milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+
+		Check(count == n - 1 && seen == n, "60,000 objects, a list of 60,000 items: every object but the module counted");
+		Check(milliseconds < 500, "and in under 500 ms: " + std::to_string(milliseconds) + " ms");
+	}
+
 	printf("%d checks failed\n", checksFailed);
 	return checksFailed ? 1 : 0;
 }
