@@ -14,15 +14,15 @@
 		},
 		{
 			"name": "[bar] an item of inteng's gets no tag",
-			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\t\t\tconst host::IntengItem &item = inteng.menus[m].items[i];\n\t\t\tui::MenuItem const shown = { item.name, nullptr, item.action, host::IntengMenus_TagWords(item.tag), item.access };\n\n\t\t\troom->items[used++] = shown;\n\t\t\tmenu.count++;\n", "to": "\t\t\tconst host::IntengItem &item = inteng.menus[m].items[i];\n\t\t\tui::MenuItem const shown = { item.name, nullptr, item.action, nullptr, item.access };\n\n\t\t\troom->items[used++] = shown;\n\t\t\tmenu.count++;\n" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\t\tui::MenuItem shown = { item.name, nullptr, item.action, nullptr, item.access };\n", "to": "\t\tui::MenuItem shown = { item.name, nullptr, item.action, host::IntengMenus_TagWords(item.tag), item.access };\n" } ]
 		},
 		{
 			"name": "[bar] Back to Construction is on a screen's bar again (ruling 10b took it away)",
-			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (menuCount > 0 && used < kEditorBarMostItems)\n\t{\n\t\tui::MenuItem const back = { \"Back to Construction\", nullptr, kActionBackToHub, nullptr, -1 };\n\n\t\troom->items[used++] = back;\n\t\troom->menus[menuCount - 1].count++;\n\t}\n\n\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\troom->menuCount = kept;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (kept > 0 && used < kEditorBarMostItems)\n\t{\n\t\tui::MenuItem const back = { \"Back to Construction\", nullptr, kActionBackToHub, nullptr, -1 };\n\n\t\troom->items[used++] = back;\n\t\troom->menus[kept - 1].count++;\n\t}\n\n\troom->menuCount = kept;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
 		},
 		{
 			"name": "[bar] a menu of ours is on the hub's bar again (ruling 10b took Screens away)",
-			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (screen == host::kIntengHub && menuCount < ui::kMenuMostMenus)\n\t{\n\t\troom->menus[menuCount].title = \"Screens (ours)\";\n\t\troom->menus[menuCount].items = room->items + used;\n\t\troom->menus[menuCount].count = 0;\n\t\troom->menuCount = menuCount + 1;\n\t\treturn true;\n\t}\n\n\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\troom->menuCount = kept;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (screen == host::kIntengHub && kept < ui::kMenuMostMenus)\n\t{\n\t\troom->menus[kept].title = \"Screens (ours)\";\n\t\troom->menus[kept].items = room->items + used;\n\t\troom->menus[kept].count = 0;\n\t\troom->menuCount = kept + 1;\n\t\treturn true;\n\t}\n\n\troom->menuCount = kept;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
 		},
 		{
 			"name": "[bar] a tagged item says nothing of why",
