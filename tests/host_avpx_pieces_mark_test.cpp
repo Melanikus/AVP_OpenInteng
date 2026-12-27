@@ -1074,12 +1074,12 @@ static void TestKeptPiecesEdges()
 	}
 
 	{
-		// the level's list holds n.bmp as an entry the game passes over (0x800), and the made list's entry of that name takes the level's flags: the number it holds is not free
-		Bytes const passedOver = PictureListWithFlags("BMPLSTST", { std::make_tuple(2, 1, std::string("a.bmp")), std::make_tuple(2, 2, std::string("b.bmp")), std::make_tuple(0x802, 9, std::string("n.bmp")) });
+		// the file's list holds n.bmp under 3 as an entry the game passes over (0x800; that bit of the made list's entry is the file's): the number it holds is not free
 		Bytes const pieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(3) })) }));
-		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" }, { 3, "n.bmp" }, { 7, "c.bmp" } }) })), shape }));
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureListWithFlags("BMPNAMES", { std::make_tuple(2, 1, std::string("a.bmp")),
+			std::make_tuple(2, 2, std::string("b.bmp")), std::make_tuple(0x802, 3, std::string("n.bmp")), std::make_tuple(2, 7, std::string("c.bmp")) }) })), shape }));
 		Bytes out;
-		ShapeUpdateResult const result = UpdateKeeping(passedOver, pieces, file, &out, &why);
+		ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, file, &out, &why);
 		std::vector<int32_t> const colours = ColoursOfThePieces(out);
 		int32_t const first = colours.size() == 2 ? colours[0] : -1, second = colours.size() == 2 ? colours[1] : -1;
 
@@ -1188,15 +1188,18 @@ static void TestKeptPiecesOnLongLists()
 	}
 
 	{
-		// an empty list of its own in the level, and names in the file: no polygon named a picture, and each is left as it is
+		// an empty list of its own in the level, and names in the file: no polygon showed a picture. One whose number the file's list shows nothing for is left; one whose number
+		// the file's list shows a picture under goes on showing none, under a number no entry holds
 		Bytes const empty = PictureList("BMPLSTST", {});
 		Bytes const fewNames = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" } }) })), shape }));
-		Bytes const onePiece = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1) })));
+		Bytes const twoPieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(5) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(1) })) }));
 		Bytes kept;
-		ShapeUpdateResult const left = UpdateKeeping(empty, onePiece, fewNames, &kept, &why);
+		ShapeUpdateResult const left = UpdateKeeping(empty, twoPieces, fewNames, &kept, &why);
 		std::vector<int32_t> const colours = ColoursOfThePieces(kept);
+		int32_t const first = colours.size() == 2 ? colours[0] : -1, second = colours.size() == 2 ? colours[1] : -1;
 
-		Check(left == ShapeUpdateResult::Done && colours.size() == 1 && colours[0] == 1, "a level shape whose own list is empty: a kept piece's polygon is left as it is (" + why + ")");
+		Check(left == ShapeUpdateResult::Done && first == 5, "a level shape whose own list is empty: a kept polygon naming 5, which the file's list shows nothing for, is left (colour " + std::to_string(first) + "; " + why + ")");
+		Check(left == ShapeUpdateResult::Done && second == 2, "and one naming 1, which the file's list shows a.bmp under, names 2, a number no entry holds (colour " + std::to_string(second) + ")");
 	}
 }
 

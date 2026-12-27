@@ -1686,14 +1686,18 @@ namespace host
 	// THE PIECES THE LEVEL KEEPS, UNDER THE MADE SHAPE'S LIST. The made shape's picture list is the file's; the pieces kept from the level (keepLevelPieces) still hold the
 	// numbers of the list the level's shape had. The game reads a piece's pictures by its shape's list, so:
 	//   - where both shapes have a list of their own, each kept piece's polygon is given the number the made list shows the SAME PICTURE under, found by its name (folded
-	//     as the list's own merge folds it). A polygon whose number the level's list showed no picture for is left: it named none (and may name one now, if the file's
-	//     list holds that number);
+	//     as the list's own merge folds it);
+	//   - a polygon whose number the level's list showed NO picture for is drawn by the game as a line, and goes on so: where the made list shows none under that number
+	//     either it is left, and where it shows one the polygon gets the lowest number from 1 to 4095 that no entry of the made list holds;
 	//   - REFUSED, in words, nothing changed (every number is worked out before one is written):
 	//       a picture a kept piece names that the made list does not show;
-	//       a kept piece that holds a texture animation (TEXTANIM) while the two lists show any picture under another number (its frames are not followed here);
+	//       a kept piece that holds a texture animation (TEXTANIM) while the two lists show any picture under another number (its frames are not followed here: the
+	//       game's loader refuses a level whose sub-shape holds one, so there is no such piece to follow in a level the game takes);
 	//       a kept piece that keeps its own picture names (SHPTEXFN) while one of its polygons would have to move (the names are read by position);
+	//       a kept polygon that showed no picture and would show one, when the made list holds an entry under every number from 1 to 4095;
 	//       a kept piece that names a picture while only ONE of the two shapes has a list of its own (the pieces were numbered by one list and would be read by the
 	//       other, and the other is not at hand here).
+	// NOT KNOWN HERE: the game also shows no picture for an entry whose picture file did not load. The editor reads the lists, not the files.
 	// WHAT THE PERSON CAN DO about a shape refused here, said after each refusal: the one step the editor has. Shape Mode's "Remove the pieces..." takes the kept pieces
 	// out of the level (the level remembers the removal); with no kept piece the next open brings the shape up to date, and the pieces can be cut again from it.
 	static char const kKeptPiecesWayOut[] = "; to bring it up to date, take its pieces out in Shape Mode (Shape > Remove the pieces), open the level again, and cut them again";
@@ -1832,20 +1836,59 @@ namespace host
 		}
 
 		std::vector<std::pair<size_t, int32_t> > writes;   // where a colour word lies, and the word it gets
+		int32_t noPictureAt = -1;                          // the lowest number from 1 to 4095 that no entry of the made list holds: looked for once, when first needed
+		bool lookedForNoPicture = false;
 
 		for (Named const &one : named)
 		{
 			int32_t const colour = IntAt(*made, one.colourAt);
 			int32_t const number = colour & 0x7fff;   // (0 to 32767: inside the table)
 			int32_t const old = wasShown.entryOf[(size_t)number];
+			int32_t here = -1;
 
 			if (old < 0)
 			{
-				continue;
-			}
+				// it showed no picture: the game draws it as a line
+				if (nowShown.entryOf[(size_t)number] < 0)
+				{
+					continue;   // and shows none under the made list either
+				}
 
-			std::map<std::string, int32_t>::const_iterator const shownAs = nowShown.numberOf.find(Folded(was[(size_t)old].name));
-			int32_t const here = shownAs == nowShown.numberOf.end() ? -1 : shownAs->second;
+				if (!lookedForNoPicture)
+				{
+					std::vector<bool> held(4096, false);
+
+					for (BitmapEntry const &entry : now)
+					{
+						if (entry.index >= 0 && entry.index < 4096)
+						{
+							held[(size_t)entry.index] = true;   // (passed over by the game or not: a number an entry holds is not free)
+						}
+					}
+
+					for (int32_t n = 1; n < 4096 && noPictureAt < 0; n++)
+					{
+						noPictureAt = held[(size_t)n] ? -1 : n;
+					}
+
+					lookedForNoPicture = true;
+				}
+
+				if (noPictureAt < 0)
+				{
+					Fail(why, (std::string("a piece the level keeps has a polygon that shows no picture, and the shape file's list shows one under its number and leaves no number from 1 to 4095 "
+						"to keep it so: the shape is not brought up to date") + kKeptPiecesWayOut).c_str());
+					return false;
+				}
+
+				here = noPictureAt;
+			}
+			else
+			{
+				std::map<std::string, int32_t>::const_iterator const shownAs = nowShown.numberOf.find(Folded(was[(size_t)old].name));
+
+				here = shownAs == nowShown.numberOf.end() ? -1 : shownAs->second;
+			}
 
 			if (here < 0)
 			{
@@ -1874,7 +1917,7 @@ namespace host
 	}
 
 	// NO PICTURE NUMBERED 0 (picture_zero.h). The update brings a shape in from outside at every open: its polygons, pieces and animations come from the
-	// file, its list is the file's (each entry with the flags of the level's entry of the same name), and its pieces are the level's own when they are kept. What the
+	// file, its list is the file's (each entry the file's; of its flags some bits are the level's entry's of the same name, by the merge above, and the bit 0x800 that makes the game pass an entry over is the file's), and its pieces are the level's own when they are kept. What the
 	// level keeps names its pictures by the LEVEL's list, what the file gives by the FILE's. So each is mended on its own first, by its own list, with the
 	// one function; the same list gives the same free number at both ends:
 	//   - the level's shape, in a copy: a picture its own list numbers 0 (a level made before this rule) gets a free number, with its polygons and pieces;
