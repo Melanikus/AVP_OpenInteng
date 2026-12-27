@@ -16,8 +16,9 @@
 // IDS (decided 2026-12-27): unique in the level, a new one the highest the level holds plus one. Nothing names a tap by its id across a save yet.
 //
 // HOSTILE BYTES (Tao 3): every item goes through WaterTapRecord::Take, the game's own reader and the level's rules, in the file's order, as the game reads them.
-// A write is refused, nothing changed, when a tap breaks the record's rules (WaterTapRecord::WhyNot) or the level's (WhyNotIn: the caps, one id a tap), and when
-// the game's own loader won't take the changed level.
+// A write is refused, nothing changed, when a tap breaks the record's rules (WaterTapRecord::WhyNot) or the level's (WhyNotIn: the caps, one id a tap), when
+// the level as written would not give the game every tap of the list as it is (the written bytes read back the game's way: an item kept because the game
+// refused it can be taken once the list changes, and then push one of the list's out), and when the game's own loader won't take the changed level.
 #pragma once
 
 #include <stddef.h>
@@ -50,6 +51,7 @@ namespace host
 		std::vector<WaterTapRecord::Tap> taps;   // the layout-1 taps, editable, in the file's order
 		WaterTapRecord::Level level;             // every tap the game takes, in the file's order: the editable ones and the newer layouts kept (for ids and caps)
 		std::vector<std::string> kept;           // the words for each AVPXTAPS item kept unchanged, e.g. "AVPXTAPS item 3: its flow -5 is not 0 to ...; kept as it is"
+		std::vector<int32_t> keptIds;            // the id field of each kept item long enough to hold one: a new tap never takes one (a kept item can be taken later)
 		size_t containers = 0;                   // AVPXDATA chunks at the top of the level
 		bool damaged = false;                    // AVPXDATA's insides can't be walked
 		std::string damage;                      // where, when damaged
@@ -67,7 +69,7 @@ namespace host
 	WaterTapsResult WaterTaps_Read(OpenLevelFile *file, WaterTapsRead *out);
 	WaterTapsResult WaterTaps_Write(OpenLevelFile *file, std::vector<WaterTapRecord::Tap> const &taps, std::string *why);
 
-	// The id a new tap gets: the highest any tap of the level holds (kept ones too) plus one; 0 when the highest is already the largest an id may be
+	// The id a new tap gets: the highest any tap of the level holds, and any id a kept item holds, plus one; 0 when that is already the largest an id may be
 	int32_t WaterTaps_NextId(WaterTapsRead const &read);
 
 	// The record's own words for why this tap may not join the level ("" when it may): its own rules, then the level's (the caps, one id a tap)

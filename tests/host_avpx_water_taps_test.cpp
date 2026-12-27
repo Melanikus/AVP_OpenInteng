@@ -10,7 +10,9 @@
 // - EVERY ITEM THE GAME LEAVES OUT IS KEPT, byte for byte, in its place, with words: a bad number, a body too short (every size the reader names), a second id;
 //   and an item of a newer layout the game still reads is kept unchanged and not editable, while its id and kind still count (the next id, a tap of its id refused);
 // - a write is refused, with the record's own words and nothing made, for a tap that breaks the record's rules, a second id, a 65th source, and two AVPXDATA;
-// - the next id: 1 in a level with none, the highest plus one, 0 past the largest; WhyNotNew and WhyNotEdit in the record's words.
+// - the next id: 1 in a level with none, the highest plus one (a kept item's id too), 0 past the largest; WhyNotNew and WhyNotEdit in the record's words;
+// - AS THE GAME WILL READ IT: a list that would let a kept second id be taken before the list's own is refused; the same taps in the file's order are written;
+// - an empty tap record and one past 65,535 bytes (which the game's packer can't take) are kept in their places while the taps are written packed.
 // HOW: the levels are REBINFF2 chunks holding a stand-in header and an AVPXDATA block; every tap's bytes come from WaterTapRecord::Write, so this file holds no
 // layout of its own.
 
@@ -359,6 +361,59 @@ static void TheCaps()
 	Check(host::WaterTaps_ToImage(level, more, &made, &why) == host::WaterTapsResult::Refused && made == untouched, "and a list of 65 sources is refused, nothing made");
 }
 
+// AS THE GAME WILL READ IT (the review of 2026-12-27): a kept item the game refused (here a second id 2) can be taken once the list around it changes. Given
+// a list that would put it before the list's own tap of that id, the write is refused: the game would take the kept one and leave the list's out
+static void TheKeptComeBack()
+{
+	Bytes const level = Level({ Block({ Taps({ Item(Body(ASource(2))), Item(Body(ADrain(2))) }) }) });
+	host::WaterTapsRead read;
+	Bytes made, untouched(3, 'u');
+	std::string why;
+
+	Check(host::WaterTaps_FromImage(level, &read) && read.taps.size() == 1 && read.kept.size() == 1 && Says(read.kept, "its id 2 is another tap's"),
+		"a second id 2 is kept, the first read");
+
+	made = untouched;
+	Check(host::WaterTaps_ToImage(level, { ADrain(9), read.taps[0] }, &made, &why) == host::WaterTapsResult::Refused && made == untouched &&
+		why.find("would leave out water tap 2") != std::string::npos, "a list that would put the kept second id 2 first is refused: the game would leave out the list's tap 2");
+	Check(host::WaterTaps_ToImage(level, { read.taps[0], ADrain(9) }, &made, &why) == host::WaterTapsResult::Done, "the same taps in the file's order are written");
+
+	// a new tap never takes a kept item's id: 64 sources, then a 65th kept at the cap with id 70
+	std::vector<Bytes> items;
+
+	for (int32_t i = 1; i <= WaterTapRecord::kMostSources; i++)
+	{
+		items.push_back(Item(Body(ASource(i))));
+	}
+
+	items.push_back(Item(Body(ASource(70))));
+
+	host::WaterTapsRead full;
+
+	Check(host::WaterTaps_FromImage(Level({ Block({ Taps(items) }) }), &full) && full.kept.size() == 1 && host::WaterTaps_NextId(full) == 71,
+		"a 65th source kept at the cap with id 70: the next id is 71, not 65");
+}
+
+// A RECORD THE GAME'S PACKER CAN'T TAKE (the review of 2026-12-27): an empty AVPXTAPS record and one past 65,535 bytes are kept as records of their own, in
+// their places, and the taps are written packed around them: one such record never stops a write of the level's AvPx data
+static void TheUnpackableKept()
+{
+	Bytes const empty = Item(Bytes());
+	Bytes const huge = Item(Bytes((size_t)65540, 0));
+	Bytes const duck = Chunk("AVPXDUCK", Bytes(20, 'd'));
+	Bytes const level = Level({ Block({ empty, Taps({ Item(Body(ASource(1))) }), duck, huge }) });
+	host::WaterTapsRead read;
+	Bytes made;
+	std::string why;
+
+	Check(host::WaterTaps_FromImage(level, &read) && read.taps.size() == 1 && read.kept.size() == 2, "an empty tap record and one of 65,540 bytes are kept, the tap read");
+
+	Bytes const want = Level({ Block({ empty, Taps({ Item(Body(ASource(1))), Item(Body(ADrain(2))) }), duck, huge }) });
+
+	Check(host::WaterTaps_ToImage(level, { read.taps[0], ADrain(2) }, &made, &why) == host::WaterTapsResult::Done && made == want,
+		"a drain added: written, the taps packed at the first one's place, both kept records in theirs");
+}
+
 static void TheBlockRefused()
 {
 	Bytes const two = Level({ Block({ Taps({ Item(Body(ASource(1))) }) }), Block({ Taps({ Item(Body(ADrain(2))) }) }) });
@@ -390,6 +445,8 @@ int main()
 	TheItemsKept();
 	TheNewerLayout();
 	TheCaps();
+	TheKeptComeBack();
+	TheUnpackableKept();
 	TheBlockRefused();
 
 	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
