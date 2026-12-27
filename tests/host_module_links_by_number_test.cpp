@@ -298,7 +298,8 @@ int main()
 		Check(host::ObjectKey_Of(twins.Level(), twinRooms[0], twinKey) && host::ObjectKey_Of(twins.Level(), twinRooms[1], otherKey) && memcmp(twinKey, otherKey, sizeof(twinKey)) == 0,
 			"the twins have one key");
 
-		unsigned const generation = twins.Generation();
+		LevelIdentity const before = twins.Identity();   // the level as it is before the two writes: the same open and swap, and the same count of changes, after them
+		unsigned const changes = twins.Changes();
 		host::ObjectEditResult const one = host::SetModuleLinks(&twins, twinKey, items, 1);
 
 		Check(one != host::ObjectEditResult::Done, "one write by the twins' key is refused: " + std::to_string((int)one));
@@ -312,7 +313,7 @@ int main()
 		host::ObjectEditResult const many = host::SetModuleLinksMany(&twins, std::vector<host::ModuleLinksFor>{ twinEdit }, &twinDone);
 
 		Check(many != host::ObjectEditResult::Done || (twinDone.size() == 1 && !twinDone[0]), "the many-write by the twins' key writes nothing: " + std::to_string((int)many));
-		Check(twins.Generation() == generation, "the level was not changed");
+		Check(SameLevel(before, twins.Identity()) && twins.Changes() == changes, "the level was not changed");
 
 		std::vector<host::LinkItem> any;
 

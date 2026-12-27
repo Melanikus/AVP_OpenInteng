@@ -4938,6 +4938,8 @@ void SaveTheCopy()
 	}
 
 	statusWords = savedWords.c_str();
+	copySavedChanges = open->Changes();
+	declinedChanges = ~0u;   // every change is saved: none is one a No was said for
 
 	// the saved bytes carry the map's shapes answer over to the file written (a decline is kept: shapes_start_screen.h): the SHA-256 of the bytes the save wrote, as the next start reads the file
 	{
@@ -4949,9 +4951,6 @@ void SaveTheCopy()
 			host::ShapesStartScreen_LevelSaved(opened, savedSum, target, _stricmp(target.c_str(), openedFile.c_str()) == 0);
 		}
 	}
-
-	copySavedChanges = open->Changes();
-	declinedChanges = ~0u;   // every change is saved: none is one a No was said for
 
 	if (saveTheModel)
 	{
