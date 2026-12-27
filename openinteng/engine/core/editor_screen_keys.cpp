@@ -255,7 +255,6 @@ static void LightSwitchSelected(bool on)
 	}
 
 	lightState.SetOn((size_t)picked.lightIndex, on);
-	lightContributionOff = on ? -1 : picked.lightIndex;   // FUN_004ac240: on puts the part back (FUN_004feb00), off takes it off (FUN_004fe9d0)
 	RelightTheView();
 	lightWords = "Light " + std::to_string(picked.lightIndex + 1) + (on ? " is on" : " is off") + " (the editor's state: the light's chunk is not changed)";
 	statusWords = lightWords.c_str();
