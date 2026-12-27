@@ -260,7 +260,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		bool const over = barPointerY >= 0 && (barPointerY < 3 || (barVisible && barPointerY < layout.toolbar.y + layout.toolbar.height));
 
 		// a strategy kind's Edit view runs its own loop (S-KC-1: FUN_0052cbb0 and the others clear the window and draw their lines, then FUN_0057bd90): FUN_004b7c50 is not called, so no bar shows over it
-		barVisible = !strategyEditFan && (open || control || over || TextureBarsAlwaysShown());   // Texture Map: FUN_0057b6f0 every frame (P, texture_map_screen.cpp)
+		// (nor while Stability or page 0's collector runs: StrategyLoopHoldsTheBar)
+		barVisible = !strategyEditFan && !StrategyLoopHoldsTheBar() && (open || control || over || TextureBarsAlwaysShown());   // Texture Map: FUN_0057b6f0 every frame (P, texture_map_screen.cpp)
 	}
 
 	titlesEnd[0] += 12;

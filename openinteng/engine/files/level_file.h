@@ -1,12 +1,14 @@
 // Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
 //
-// WHY IT'S DONE THIS WAY. Both were measured on the 86 level files the game comes with, before this was written:
-// - A chunk nobody changed is written back as the very bytes it was read from. Only a changed chunk is written by the game's chunk
-//   library, and always into memory this file fills with zeros first, so every byte the library doesn't set is a zero. (The library's
-//   own writer is on an AvPx card. Rule stated 2026-11-14 by Melanikus (Drake), F7 N8.)
-// - Every level the game comes with is packed (Huffman-coded). Packing a level again with the game's own packer gives back the same
-//   file for only 2 of the 86, because it can choose its codes differently. So a save with nothing changed writes the file's own
-//   bytes, and a changed level is packed again, which the game reads just the same.
+// TWO THINGS, kept apart:
+// - THE LEVEL THE EDITOR HOLDS, and builds again for its own edits (BuildLevel): a chunk nobody changed is the very bytes it was read
+//   from. Only a changed chunk is written by the game's chunk library, and always into memory this file fills with zeros first, so
+//   every byte the library doesn't set is a zero. (Rule stated 2026-11-14, F7 N8.)
+// - THE FILE A SAVE WRITES is what the original editor writes, with nothing changed too: the level as built is read by the game's own
+//   loader, the whole tree is prepared as inteng prepares it (three version numbers go up) and written by the library, and the file
+//   is packed (Huffman-coded) with the game's own packer, whatever the file read was: inteng packs every level it saves, and every
+//   level the game comes with is packed. So a saved file is never the read file's bytes; the game reads it just the same. (The
+//   packer can choose its codes differently each time: packing a stock level again gives back the same file for only 2 of the 86.)
 //
 // WHAT A SAVE DOES, in order (CODING-STANDARD.md, rule 2):
 //   1. builds the whole level in memory, as above;
@@ -33,6 +35,8 @@
 #include <string>
 #include <set>
 #include <vector>
+
+#include "level_pack.h"   // LevelFile_Pack: the one place a level is packed
 
 class Chunk;
 class Chunk_With_Children;
@@ -98,6 +102,12 @@ enum class LevelUnpackResult
 };
 
 LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, std::vector<char> * out);
+
+// A LEVEL PACKED, the other way round, is LevelFile_Pack (level_pack.h, included above): the one place a level is packed.
+
+// A CHUNK'S NAME AS IT IS SAID IN WORDS (the words of a level that is not held, WhyNotPaired). The name is the file's own 8 bytes, a stranger's: only its letters,
+// digits and '_' are said, anything else as '?', and it stops at a zero. `have` is how many of the 8 bytes are there to read (a name cut by the level's end).
+std::string LevelFile_ChunkNameForWords(char const * name, size_t have);
 
 // One level file, opened to be edited. It holds the game's own loaded level, the file's bytes as they were read, and where in them
 // each loaded chunk came from.
@@ -223,6 +233,10 @@ public:
 	static FileTransformFn FileTransform();
 	std::string const & FileTransformWords() const { return fileTransformWords; }
 
+	// WHY THE LAST OPEN DID NOT PAIR (DoesntPair): the first chunk that could not be paired with its bytes, by its name and its place in the level, and why. Empty after an
+	// open that paired, and when the open never came to the pairing
+	std::string const & WhyNotPaired() const { return whyNotPaired; }
+
 	// THE LEVEL HALF-MADE (added 2026-12-11, Tao 1). An edit of several steps puts the level back as it was when a later step fails (its
 	// SetPayloads, or PutBackLevel). That put-back fails only when there is no memory for it, and then the level open is half-made: it must
 	// never be saved. Each such place calls CantPutBack, naming the edit, and it never returns. The host's handler, given once at its start,
@@ -250,6 +264,7 @@ private:
 	void Close();
 	bool PairLevel();
 	bool Pair(Chunk_With_Children * holder, size_t from, size_t to);
+	bool NotPaired(size_t at, std::string const & why);   // keeps the first chunk that could not be paired, for WhyNotPaired; always false
 	void NoteChange(Chunk * chunk);
 	bool Write(size_t from, size_t to, std::vector<char> & out);
 	bool TreeIsAsPaired(Chunk_With_Children * holder, size_t from, size_t to, size_t * bytesNow);
@@ -257,12 +272,13 @@ private:
 	File_Chunk * level;
 	std::vector<char> fileBytes;    // the file exactly as it was on disk
 	std::vector<char> levelBytes;   // the level unpacked: the same bytes as fileBytes for a file that isn't packed
-	bool packed;
 	bool paired;
 	size_t chunksSeen;               // the chunks counted so far by PairLevel, and whether there were more than the editor takes
 	bool tooManyChunks;
 	std::string savingMade;          // the ".saving" file this save made, while it's there and this save's own; otherwise empty
 	std::string fileTransformWords;  // why the file transform refused the last save (FileTransformRefused); otherwise empty
+	std::string whyNotPaired;        // WhyNotPaired
+	bool pairAcrossPadding = false;  // set by PairLevel: the game's loader left out and repaired nothing, so a chunk may pair across padding (Pair)
 
 	// The file the level stands for: the one it was opened from, or last saved to. Its whole path, and which file it is on its disk
 	// (FILE_ID_INFO, when that could be read), so a save over it can first ask whether it's still as it was. (Added 2026-11-14 by

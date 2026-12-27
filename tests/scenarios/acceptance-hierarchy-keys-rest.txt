@@ -1,0 +1,78 @@
+# ACCEPTANCE (2026-12-26, OI, Hierarchy's keys): THE KEYS OF THE SCREEN'S HELP THAT NO SCENE PRESSED: T (text), B (bones), W (wireframe), a digit and Shift + the digit (a key frame's
+# flag on and off), Shift + minus (the delta's time), Shift + V (vertices to the bone), Q and Shift + Q (a frame's sound), R (restart) and Home (the previous sequence, ours). Each
+# key is read at its one branch (HierarchyKey in editor_main.cpp, HierarchyModeKey in hierarchy_screen.cpp) and its words or its number are checked here.
+# These keys worked before this scene was written: it is green on the build before it too. It is here so that a key that stops reaching its branch is seen.
+# The file is a COPY of the stock hnpcmarine made by this scene into the run's own folder: a digit on this screen is an edit of the file. The copy's name has no dot but its
+# ending's: the screen's view takes only a plain name for its model, and with no model shown a digit, Shift + minus and Shift + V do nothing.
+make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" {datadir}/avp_huds/hnpcmarine.RIF {exedir}hnpcmarine-keys-rest-made.rif
+start-args {exedir}hnpcmarine-keys-rest-made.rif
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+item 0x3
+expect-dialog Select Hierarchy
+click-row 1
+expect-dialog Select Sequence
+click-row 1
+expect-no-dialog
+wait 400
+# T: the view's text off and on
+key T
+expect-status Text: off
+key T
+expect-status Text: on
+# B: the bones' box on and off
+key B
+expect-status Bones: on
+key B
+expect-status Bones: off
+# W: the model as lines, then as polygons again
+key W
+expect-status Draw mode: polyline
+expect-field-has viewmode polyline
+key W
+expect-status Draw mode: polygon
+expect-field-has viewmode polygon
+# a digit puts a flag on the key frame at the position; Shift + the digit takes it off
+key 6
+expect-status Add keyframe flag 6 Hit Floor Thud
+key 6 shift
+expect-status Remove keyframe flag 6 Hit Floor Thud
+# Shift + minus is the DELTA's time: with no delta chosen it says so and changes nothing
+key Minus shift
+expect-status Delta time: choose a delta sequence with Add delta first
+# Shift + V with no vertex selection on
+key V shift
+expect-status Add selected vertices to the bone: turn vertex selection on
+# Q asks which sound; Shift + Q clears the frame's sound
+key Q
+expect-dialog Apply which sound?
+key Esc
+expect-no-dialog
+key Q shift
+expect-status Frame sound cleared
+# R: after a play and a stop the timer stands somewhere past the start; R puts the sequence back at its start (key frame 0, timer 0)
+key P
+wait 700
+key O
+expect-field-not-has hierarchylines Timer :0|
+key R
+expect-field-has hierarchylines Key frame :0|11:Timer :0|
+# Home: the previous sequence (End is the next: the two are ours)
+expect-field-has hierarchylines 7:MarineCrouch_Attack_primary
+key Home
+expect-field-has hierarchylines 7:MarineStand_Elevation
+# THE CAMERA'S ORBIT KEYS ON THIS SCREEN (the same keys on every screen; acceptance-camera-orbit reads them on the hub): with '/' held, numpad 4 swings the camera round the rotation
+# centre: its distance to the centre stays, its bearing round it moves; without '/', numpad 4 turns the camera where it is, so it sees the centre elsewhere
+remember-number rotcentre dist
+hold Slash+Numpad4 800
+expect-number-moved rotcentre dist -100 100
+remember-number rotcentre bearing
+hold Slash+Numpad4 800
+expect-number-moved rotcentre bearing 1000 40000
+expect-number rotcentre dist 200 400
+remember-number rotcentre seenz
+hold Numpad4 600
+expect-number-moved rotcentre seenz 20 100000
+expect-number rotcentre dist 200 400

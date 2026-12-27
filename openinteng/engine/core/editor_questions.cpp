@@ -695,6 +695,7 @@ bool WriteTheLinks()
 
 	if (!open || !host::ModuleIdOfIndex(LevelObjects_Level(), linkTree->RootModule(), id))
 	{
+		Answer(open ? "Module links not written: the current module is no longer a module of the level" : "Module links not written: no level is open");   // (these two said nothing)
 		return false;
 	}
 
@@ -2376,9 +2377,6 @@ void PromptWords(std::string *title, std::string *hint)
 		case kPromptWaypointExtents:
 			*title = "Edit Extents: type the box as six numbers (lowest x y z, highest x y z, in millimetres), or aim x y z, or reset";
 			break;
-		case kPromptRegenAdjacency:
-			*title = "Do you want to regenerate adjacent module data? This will mess up any one-way adjacencies that have been set up. Type yes to do it";
-			break;
 		case kPromptVisibility:
 			*title = "Visible distance in metres: type a whole number (now " + std::to_string(visibleDistance / 100000) + "; 0 keeps every module seen)";
 			break;
@@ -2586,20 +2584,6 @@ void RunThePrompt()
 		}
 
 		Answer(outcome.say);
-		return;
-	}
-
-	if (kind == kPromptRegenAdjacency)
-	{
-		if (_stricmp(typed.c_str(), "yes") == 0 || _stricmp(typed.c_str(), "y") == 0)
-		{
-			AdjacencyWithMessage(false);   // "Calculating adjacency data" (0x4c1eb1), then FUN_004c5a30(0)
-		}
-		else
-		{
-			Answer("Exit + All Adjacencies: the adjacent module data was left as it was (it wants yes)");
-		}
-
 		return;
 	}
 

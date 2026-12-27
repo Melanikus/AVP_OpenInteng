@@ -219,10 +219,10 @@ namespace model
 			{ "flags", "", Anchor::End, 36, Storage::UInt32, Unit::Flags, 0, Limit::None, 0, 0, "", true, 0x80000000u,
 			  ReaderAndEditor },
 			{ "trigger_min", "Set volume to module extents", Anchor::End, 32, Storage::IntTriple, Unit::GameUnits, 0,
-			  Limit::LoaderPlanned, -FarthestPlace, FarthestPlace,
-			  "a box's corner is within 16,777,216 game units of the level's centre", true, 0, ReaderAndEditor },
-			{ "trigger_max", "", Anchor::End, 20, Storage::IntTriple, Unit::GameUnits, 0, Limit::LoaderPlanned, -FarthestPlace,
-			  FarthestPlace, "a box's corner is within 16,777,216 game units of the level's centre", true, 0, ReaderAndEditor },
+			  Limit::GameMeaning, -FarthestPlace, FarthestPlace,
+			  "the game holds an area switch's box within 16,777,216 game units of the level's centre: it puts a farther corner at the nearer end as the level loads", true, 0, ReaderAndEditor },
+			{ "trigger_max", "", Anchor::End, 20, Storage::IntTriple, Unit::GameUnits, 0, Limit::GameMeaning, -FarthestPlace,
+			  FarthestPlace, "the game holds an area switch's box within 16,777,216 game units of the level's centre: it puts a farther corner at the nearer end as the level loads", true, 0, ReaderAndEditor },
 			{ "area_pad1", "", Anchor::End, 8, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", true, 0, ReaderAndEditor },
 			{ "area_pad2", "", Anchor::End, 4, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", true, 0, ReaderAndEditor },
 		};
@@ -328,11 +328,11 @@ namespace model
 		// 77: a box that hurts or kills whoever is in it ("Volume of Death").
 		Field const DeathVolumeFields[] =
 		{
-			{ "volume_min", "V : Edit Volume", Anchor::Start, 20, Storage::IntTriple, Unit::GameUnits, 0, Limit::LoaderPlanned,
-			  -FarthestPlace, FarthestPlace, "a box's corner is within 16,777,216 game units of the level's centre", true, 0,
+			{ "volume_min", "V : Edit Volume", Anchor::Start, 20, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader,
+			  -FarthestPlace, FarthestPlace, "a death volume's corner is within 16,777,216 game units of the level's centre, or the loader refuses the level", true, 0,
 			  ReaderAndEditor },
-			{ "volume_max", "", Anchor::Start, 32, Storage::IntTriple, Unit::GameUnits, 0, Limit::LoaderPlanned, -FarthestPlace,
-			  FarthestPlace, "a box's corner is within 16,777,216 game units of the level's centre", true, 0, ReaderAndEditor },
+			{ "volume_max", "", Anchor::Start, 32, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader, -FarthestPlace,
+			  FarthestPlace, "a death volume's corner is within 16,777,216 game units of the level's centre, or the loader refuses the level", true, 0, ReaderAndEditor },
 			{ "flags", "", Anchor::Start, 44, Storage::UInt32, Unit::Flags, 0, Limit::None, 0, 0, "", true, 1, ReaderAndEditor },
 			{ "damage", "Type in the damage per second. Type 0 for infinite damage", Anchor::Start, 48, Storage::Int32,
 			  Unit::Plain, 0, Limit::Editor, 0, IntMax, "the damage per second can't be negative (0 means it kills at once)", true,

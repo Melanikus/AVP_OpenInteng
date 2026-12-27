@@ -18,12 +18,12 @@
 			]
 		},
 		{
-			"name": "a section's time limit is called a planned one, not the loader's own",
+			"name": "a section's time limit is called the editor's, not the loader's own",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields_tracks.cpp",
 					"from": "Limit::Loader, 65,",
-					"to": "Limit::LoaderPlanned, 65,"
+					"to": "Limit::Editor, 65,"
 				}
 			]
 		},
@@ -348,42 +348,42 @@
 			]
 		},
 		{
-			"name": "a track's place limit is called a planned one",
+			"name": "a track's place limit is called the editor's",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields_tracks.cpp",
 					"from": "{ \"pivot_start\", \"\", S, 32, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader,",
-					"to": "{ \"pivot_start\", \"\", S, 32, Storage::IntTriple, Unit::GameUnits, 0, Limit::LoaderPlanned,"
+					"to": "{ \"pivot_start\", \"\", S, 32, Storage::IntTriple, Unit::GameUnits, 0, Limit::Editor,"
 				}
 			]
 		},
 		{
-			"name": "a track's turn limit is called a planned one",
+			"name": "a track's turn limit is called the editor's",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields_tracks.cpp",
 					"from": "{ \"quat_start_x\", \"\", S, 0, Storage::Float32, Unit::Plain, 0, Limit::Loader,",
-					"to": "{ \"quat_start_x\", \"\", S, 0, Storage::Float32, Unit::Plain, 0, Limit::LoaderPlanned,"
+					"to": "{ \"quat_start_x\", \"\", S, 0, Storage::Float32, Unit::Plain, 0, Limit::Editor,"
 				}
 			]
 		},
 		{
-			"name": "a location's place limit is called a planned one",
+			"name": "a location's place limit is called the editor's",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields_tracks.cpp",
 					"from": "{ \"position\", \"\", S, 0, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader,",
-					"to": "{ \"position\", \"\", S, 0, Storage::IntTriple, Unit::GameUnits, 0, Limit::LoaderPlanned,"
+					"to": "{ \"position\", \"\", S, 0, Storage::IntTriple, Unit::GameUnits, 0, Limit::Editor,"
 				}
 			]
 		},
 		{
-			"name": "a location's turn limit is called a planned one",
+			"name": "a location's turn limit is called the editor's",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields_tracks.cpp",
 					"from": "{ \"orientation_x\", \"\", S, 12, Storage::Float32, Unit::Plain, 0, Limit::Loader,",
-					"to": "{ \"orientation_x\", \"\", S, 12, Storage::Float32, Unit::Plain, 0, Limit::LoaderPlanned,"
+					"to": "{ \"orientation_x\", \"\", S, 12, Storage::Float32, Unit::Plain, 0, Limit::Editor,"
 				}
 			]
 		},

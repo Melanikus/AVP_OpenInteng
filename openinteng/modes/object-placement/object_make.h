@@ -100,6 +100,7 @@ namespace host
 	// shapeFolder (null or empty: none): where a shape the level doesn't hold is looked for, as <name>.rif (shape_import.h). Then a shape that is found
 	// and taken is put in the level with the new object, in the same one change (the loader reads the whole result before anything is swapped in).
 	// importWhy, when not null, says what was wrong with the shape's file (or that it isn't in the folder), when the answer is ShapeFileRefused or NoSuchShape.
+	// When the shape was taken from a file that numbered a picture 0, it says which number that picture has in the level (picture_zero.h); empty otherwise.
 	// as: the game object it is made as (ObjectStrategyType, above); null: a static one.
 
 	// Makes the object of the level's shape with that NUMBER (its SHPHEAD1's own), as inteng's Create Duplicate (FUN_004e0ed0 is given the shape's number) and its

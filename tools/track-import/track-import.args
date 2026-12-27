@@ -56,6 +56,7 @@ openinteng/modes/point-editing/poly_edit.cpp
 openinteng/modes/hierarchy/anim_edit.cpp
 openinteng/modes/object-placement/object_make.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/modes/object-placement/object_type_edit.cpp
 openinteng/engine/model/uv_model.cpp
 openinteng/engine/model/texture_anim.cpp

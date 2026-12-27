@@ -17,10 +17,21 @@ namespace model
 		double const LightRangeMost = 268435456.0;   // 2^28
 		double const PositionMost = 16777216.0;      // 2^24
 
-		char const LightRangeWhy[] = "a light's range is at least 1 and at most 2^28 game units, or the loader refuses the level (CheckLightRange, chunk_light.cpp:121-129)";
+		// WHERE THE GAME HOLDS A NUMBER AND LOADS. At the editor's pin the game's loader puts some numbers of a level at the nearer end of their range and loads the
+		// level, its log saying which and what it was (avpx engine/files: FixLightRange, FixLightBrightness and FixPlace in chunk_light.cpp, FixTurn and FixSoundRange in
+		// chunk.hpp, FixPlace in chunk_fragments.cpp). Such a limit is Limit::GameMeaning, and its words say what the game does. The editor shows a level's number
+		// as the file holds it, out of range, and takes no new one outside. (Written 2026-12-26: the words said "or the loader refuses the level" of several.)
+		char const LightRangeWhy[] = "the game holds a light's range to 1 to 2^28 game units: it puts a number outside at the nearer end as the level loads (FixLightRange, chunk_light.cpp)";
+		// A level light's place is the one number here the game holds farther out than the editor: 2^25, where the editor keeps the 2^24 it keeps every place to
+		char const LightPlaceWhy[] =
+			"the editor keeps a level light's place within 2^24 game units (about 16.8 km) of the level's middle along each of x, y and z, the bound it keeps every "
+			"position to; the game holds it to 2^25 and puts a farther one there as the level loads (FixPlace, chunk_light.cpp)";
 		char const PositionWhy[] =
 			"a position is within 2^24 game units (about 16.8 km) of the level's middle along each of x, y and z, or the loader refuses the level (CheckPlace, chunk.hpp:488-510)";
 		char const LightTimeWhy[] = "the game refuses a light time outside 0 to 32767 thousandths of a second";
+		// A light's brightness, a level light's and a placed light's: 0 to 2^17, the range the old editor keeps a level light's to as well. (Added 2026-12-26 for a
+		// placed light: a level made by another tool held 262144, shown as any other number.)
+		char const LightBrightnessWhy[] = "the game holds a light's brightness to 0-200% (0 to 131072): it puts a number outside at the nearer end as the level loads";
 		char const LightTypeWhy[] = "the game knows three light types (standard, strobe, flicker); any other number does nothing";
 		char const OnOffTypeWhy[] = "the game knows three ways to switch a light (standard, fade, flicker); any other number does nothing";
 
@@ -43,7 +54,7 @@ namespace model
 		uint32_t const LocalLightBits = 0x10 | 0x40;                       // LOFlag_Runtime, _NoPreLight
 		uint32_t const PlacedLightBits = 0x1 | 0x2 | 0x4;                  // PlacedLightFlag_On, _SwapColourBright, _NoSpecular
 
-		char const DistanceWhy[] = "the editor keeps a sound's reach to 0-2^24 game units, the bound it keeps positions to";
+		char const DistanceWhy[] = "the game holds a sound's reach to 0-2^24 game units, the bound of a place: it puts a longer one there as the level loads (FixSoundRange, chunk.hpp)";
 		char const VolumeWhy[] =
 			"the game plays a volume of 0-127: a sound starts at the nearer end (avp/psnd.cpp:407-408), but a change to one below 0 "
 			"plays as 127 (:612-613)";
@@ -65,6 +76,10 @@ namespace model
 		char const ChanceWhy[] = "the old editor keeps a chance to 0-100";
 		char const ParticleKindWhy[] = "a particle generator is one of the game's four kinds, from 0 to 3, or the loader refuses the level (avp_chunk.cpp:817-825)";
 		char const QuaternionWhy[] = "each part of an orientation is a real number from -2 to 2, or the loader refuses the level (CheckTurn, chunk.hpp:525-545); a real turn's are within 1";
+		// (a particle generator's turn is the one turn the game holds and loads: FixTurn, chunk.hpp, called in avp_chunk.cpp)
+		char const ParticleTurnWhy[] =
+			"each part of a particle generator's turn is a real number from -2 to 2: the game puts a part outside at the nearer end, and one that is not a number at 0, "
+			"as the level loads (FixTurn, chunk.hpp); a real turn's are within 1";
 
 		char const GeneratorReader[] = "avp/win95/avp_chunk.cpp:75-105";
 		char const GeneratorSettingsReader[] = "avp/win95/avp_chunk.cpp:262-321";
@@ -123,6 +138,9 @@ namespace model
 		// The fragment types, which cencon edited (vasquez-tools.md: its dialog 142, "Edit Fragment Types"): what a shape breaks into when
 		// the object holding it is destroyed, and the sound it makes. (Added 2026-11-14 by Melanikus (Vasquez), L1.)
 		char const FragmentPlaceSource[] = "win95/chunk_fragments.cpp:109-110; chunk.hpp:488-510";
+		char const FragmentPlaceWhy[] =
+			"the game holds a fragment type's piece's place within 2^24 game units of the level's middle along each of x, y and z: it puts a farther number at the "
+			"nearer end as the level loads (FixPlace, chunk_fragments.cpp)";
 		char const FragmentRangeSource[] =
 			"win95/chunk_fragments.cpp:161-162, :172-175; the labels are the placed sound's, as cencon imports its dialog (edit_sound, "
 			"ccamain.exe-strings.txt) and its fragment sound's Add Sound and Edit most likely use it";
@@ -152,13 +170,12 @@ namespace model
 	static Field const LightFields[] =
 	{
 		{ "light_number", "", S, 0, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, LightReader },
-		{ "location", "", S, 4, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader, -PositionMost, PositionMost, PositionWhy, false, 0, "win95/chunk_light.cpp:138; chunk.hpp:488-510" },
+		{ "location", "", S, 4, Storage::IntTriple, Unit::GameUnits, 0, Limit::Editor, -PositionMost, PositionMost, LightPlaceWhy, false, 0, "win95/chunk_light.cpp:138; chunk.hpp:488-510" },
 		{ "orientation", "", S, 16, Storage::IntMatrix, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, LightReader },
-		{ "brightness", "Brightness", S, 52, Storage::Int32, Unit::LightBrightness, 0, Limit::Editor, 0, 131072,
-		  "the old editor keeps a light's brightness to 0-200%", false, 0, OldEditorLights },
+		{ "brightness", "Brightness", S, 52, Storage::Int32, Unit::LightBrightness, 0, Limit::GameMeaning, 0, 131072, LightBrightnessWhy, false, 0, OldEditorLights },
 		{ "spread", "Spread", S, 56, Storage::Int32, Unit::LightSpread, 0, Limit::Editor, 1, 2048,
 		  "the old editor keeps a light's spread to 1-2048, which is up to half a turn", false, 0, OldEditorLights },
-		{ "range", "Range", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost, LightRangeWhy, false, 0,
+		{ "range", "Range", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::GameMeaning, 1, LightRangeMost, LightRangeWhy, false, 0,
 		  "win95/chunk_light.cpp:121-129, :150; the old editor allowed 0" },
 		{ "colour_blue", "Blue", S, 64, Storage::Byte, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, LightReader },
 		{ "colour_green", "Green", S, 65, Storage::Byte, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, LightReader },
@@ -171,9 +188,10 @@ namespace model
 	// items of extra data.
 	static Field const PlacedLightFields[] =
 	{
-		{ "brightness", "", S, 0, Storage::Int32, Unit::LightBrightness, 0, Limit::None, 0, 0, "", false, 0, PlacedLightReader },
+		{ "brightness", "", S, 0, Storage::Int32, Unit::LightBrightness, 0, Limit::GameMeaning, 0, 131072, LightBrightnessWhy, false, 0,
+		  "win95/chunk_light.cpp:370-407; avpx engine/files/chunk_light.cpp:163-180, :437" },
 		{ "spread", "", S, 4, Storage::Int32, Unit::LightSpread, 0, Limit::None, 0, 0, "", false, 0, PlacedLightReader },
-		{ "range", "", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost, LightRangeWhy, false, 0,
+		{ "range", "", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::GameMeaning, 1, LightRangeMost, LightRangeWhy, false, 0,
 		  "win95/chunk_light.cpp:121-129, :377" },
 		{ "up_colour_blue", "Up colour blue", S, 12, Storage::Byte, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, PlacedLightReader },
 		{ "up_colour_green", "Up colour green", S, 13, Storage::Byte, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, PlacedLightReader },
@@ -197,8 +215,8 @@ namespace model
 	static Field const SoundFields[] =
 	{
 		{ "position", "", S, 0, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader, -PositionMost, PositionMost, PositionWhy, false, 0, "win95/chunk_sound.cpp:55; chunk.hpp:488-510" },
-		{ "inner_range", "Inner range", S, 12, Storage::Int32, Unit::GameUnits, 0, Limit::Editor, 0, PositionMost, DistanceWhy, false, 0, SoundReader },
-		{ "outer_range", "Outer range", S, 16, Storage::Int32, Unit::GameUnits, 0, Limit::Editor, 0, PositionMost, DistanceWhy, false, 0, SoundReader },
+		{ "inner_range", "Inner range", S, 12, Storage::Int32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, false, 0, SoundReader },
+		{ "outer_range", "Outer range", S, 16, Storage::Int32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, false, 0, SoundReader },
 		{ "max_volume", "Volume", S, 20, Storage::Int32, Unit::Plain, 0, Limit::GameMeaning, 0, 127, VolumeWhy, true, 127, NewSoundInOldEditor },
 		{ "pitch", "Pitch", S, 24, Storage::Int32, Unit::Pitch128, 0, Limit::GameMeaning, -6144, 6144, PitchWhy, false, 0, SoundLimits },
 		{ "flags", "", S, 28, Storage::UInt32, Unit::Flags, SoundBits, Limit::None, 0, 0, "", false, 0, "win95/chunk_sound.hpp:11-12" },
@@ -208,8 +226,8 @@ namespace model
 	// TRAKSOUN: one of a moving object's three sounds. 24 bytes of numbers, then its file name (name_model.h).
 	static Field const TrackSoundFields[] =
 	{
-		{ "inner_range", "Inner range", S, 0, Storage::UInt32, Unit::GameUnits, 0, Limit::Editor, 0, PositionMost, DistanceWhy, false, 0, TrackSoundReader },
-		{ "outer_range", "Outer range", S, 4, Storage::UInt32, Unit::GameUnits, 0, Limit::Editor, 0, PositionMost, DistanceWhy, false, 0, TrackSoundReader },
+		{ "inner_range", "Inner range", S, 0, Storage::UInt32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, false, 0, TrackSoundReader },
+		{ "outer_range", "Outer range", S, 4, Storage::UInt32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, false, 0, TrackSoundReader },
 		{ "max_volume", "Volume", S, 8, Storage::Int32, Unit::Plain, 0, Limit::GameMeaning, 0, 127, VolumeWhy, false, 0, SoundLimits },
 		{ "pitch", "Pitch", S, 12, Storage::Int32, Unit::Pitch128, 0, Limit::GameMeaning, -6144, 6144, PitchWhy, false, 0, SoundLimits },
 		{ "flags", "", S, 16, Storage::UInt32, Unit::Flags, TrackSoundBits, Limit::None, 0, 0, "", false, 0, "win95/chunk_object.hpp:423" },
@@ -270,10 +288,10 @@ namespace model
 		{ "id", "", S, 24, Storage::ObjectId, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, ParticleReader },
 		{ "parent_id", "Parent", S, 32, Storage::ObjectId, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, ParticleReader },
 		{ "location", "", S, 40, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader, -PositionMost, PositionMost, PositionWhy, false, 0, "avp/win95/avp_chunk.cpp:837; chunk.hpp:488-510" },
-		{ "orientation_x", "", S, 52, Storage::Float32, Unit::Plain, 0, Limit::Loader, -2, 2, QuaternionWhy, false, 0, ParticleTurn },
-		{ "orientation_y", "", S, 56, Storage::Float32, Unit::Plain, 0, Limit::Loader, -2, 2, QuaternionWhy, false, 0, ParticleTurn },
-		{ "orientation_z", "", S, 60, Storage::Float32, Unit::Plain, 0, Limit::Loader, -2, 2, QuaternionWhy, false, 0, ParticleTurn },
-		{ "orientation_w", "", S, 64, Storage::Float32, Unit::Plain, 0, Limit::Loader, -2, 2, QuaternionWhy, false, 0, ParticleTurn },
+		{ "orientation_x", "", S, 52, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -2, 2, ParticleTurnWhy, false, 0, ParticleTurn },
+		{ "orientation_y", "", S, 56, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -2, 2, ParticleTurnWhy, false, 0, ParticleTurn },
+		{ "orientation_z", "", S, 60, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -2, 2, ParticleTurnWhy, false, 0, ParticleTurn },
+		{ "orientation_w", "", S, 64, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -2, 2, ParticleTurnWhy, false, 0, ParticleTurn },
 	};
 
 	// AVPSTART: where the player starts. 56 bytes.
@@ -353,7 +371,8 @@ namespace model
 	{
 		{ "num_fragments", "Quantity", S, 0, Storage::Int32, Unit::Plain, 0, Limit::GameMeaning, 0, FragmentPiecesMost, FragmentPiecesWhy, false, 0,
 		  "win95/chunk_fragments.cpp:108; avp/bh_debris.cpp:777; cencon's dialog 142, \"Quantity\" (vasquez-tools.md)" },
-		{ "location", "", S, 4, Storage::IntTriple, Unit::GameUnits, 0, Limit::Loader, -PositionMost, PositionMost, PositionWhy, false, 0,
+		// (At the pin the game holds this place to 2^24 and loads, where it refused the level: FixPlace, chunk_fragments.cpp.)
+		{ "location", "", S, 4, Storage::IntTriple, Unit::GameUnits, 0, Limit::GameMeaning, -PositionMost, PositionMost, FragmentPlaceWhy, false, 0,
 		  FragmentPlaceSource },
 		{ "pad1", "", S, 16, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", true, 0, "win95/chunk_fragments.cpp:97, :112" },
 		{ "pad2", "", S, 20, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", true, 0, "win95/chunk_fragments.cpp:97, :113" },
@@ -365,9 +384,9 @@ namespace model
 	// (Added 2026-11-14 by Melanikus (Vasquez), L1.)
 	static Field const FragmentSoundFields[] =
 	{
-		{ "inner_range", "Inner range", S, 0, Storage::UInt32, Unit::GameUnits, 0, Limit::Editor, 0, PositionMost, DistanceWhy, true, 5000,
+		{ "inner_range", "Inner range", S, 0, Storage::UInt32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, true, 5000,
 		  FragmentRangeSource },
-		{ "outer_range", "Outer range", S, 4, Storage::UInt32, Unit::GameUnits, 0, Limit::Editor, 0, PositionMost, DistanceWhy, true, 40000,
+		{ "outer_range", "Outer range", S, 4, Storage::UInt32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, true, 40000,
 		  FragmentRangeSource },
 		{ "max_volume", "Volume", S, 8, Storage::Int32, Unit::Plain, 0, Limit::GameMeaning, 0, 127, VolumeWhy, true, 127,
 		  "avp/bh_debris.cpp:759; avp/psnd.cpp:407-408; win95/chunk_fragments.cpp:163, :177" },

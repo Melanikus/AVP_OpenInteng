@@ -11,6 +11,7 @@
 // Each check prints "ok" or "FAILED"; the last line says "<n> checks, <m> failed", and the test gives back 1 when any failed.
 
 #include "pred_models.h"
+#include "picture_zero.h"
 
 #include "given_paths.h"
 #include "level_file.h"
@@ -217,9 +218,27 @@ static Bytes Level(std::vector<Bytes> const &top)
 	return b;
 }
 
+// The picture number the root box's polygons name, and the model file's list gives its first picture (1; 0 for the row of a file that numbers from 0)
+static int32_t firstPicture = 1;
+
+// The model file's picture list as the game's reader takes it: the count, then for each picture five numbers (the second is its index) and its name
 static Bytes Environment()
 {
-	Bytes env = Chunk("BMPNAMES", Text("NPCs\\Predator\\Wrists.RIM"));
+	Bytes list;
+
+	AddI32(&list, 2);
+
+	for (int i = 0; i < 2; i++)
+	{
+		AddI32(&list, 0x100);
+		AddI32(&list, i == 0 ? firstPicture : 2);
+		AddI32(&list, 1);
+		AddI32(&list, 5);
+		AddI32(&list, 0);
+		Add(&list, Text(i == 0 ? "NPCs\\Predator\\Wrists.RIM" : "NPCs\\Predator\\Pistol.RIM"));
+	}
+
+	Bytes env = Chunk("BMPNAMES", list);
 
 	Add(&env, Chunk("RIFFNAME", Text("hnpcpredator")));
 	return Chunk("REBENVDT", env);
@@ -323,13 +342,68 @@ int main(int argc, char **argv)
 			int32_t const place[3] = { alongY ? 1000 : 1000 + 100 * i, alongY ? 100 * i : 0, 0 };
 
 			top.push_back(Object(names[i], place, turn, 10 + i, 200 + i));
-			top.push_back(i == 0 ? Box(200, 30, 10, 10, 1) : i == 4 ? Box(204, 30, 5, 5, 2, (size_t)aHead, aOutside, aUvSaid) : Box(200 + i, 30, 5, 5, 2));
+			top.push_back(i == 0 ? Box(200, 30, 10, 10, firstPicture) : i == 4 ? Box(204, 30, 5, 5, 2, (size_t)aHead, aOutside, aUvSaid) : Box(200 + i, 30, 5, 5, 2));
 		}
 
 		for (Bytes const &s : extraShapes) top.push_back(s);
 
 		return Level(top);
 	};
+
+	// A MODEL FILE THAT NUMBERS ITS FIRST PICTURE 0 (picture_zero.h): the cut shape numbers none 0. The file's list is 0 and 2, the root box's polygons name 0: in the shape
+	// that picture is 1 (the lowest free number of the list), the root's polygons name 1, and the others still name 2
+	{
+		Bytes shape;
+
+		firstPicture = 0;
+
+		bool const made = host::PredModel_Shape(pistolModel(noTurn, false, {}, 68, false, 6, true, true, "pred + pistol"), "hnpcpredator.rif", PredWeapon::Pistol, 1.0, 77, &shape, &why);
+
+		firstPicture = 1;
+
+		Cut const cut = ReadCut(shape);
+		host::PictureZeroSpace space;
+		bool ownList = false;
+		Bytes again = shape;
+
+		Check(made && cut.ok, "a model file whose list numbers its first picture 0: the pistol is made (" + why + ")");
+		Check(cut.ok && cut.model.polygons.size() == 30 && (cut.model.polygons[0].colour & 0x7FFF) == 1 && (cut.model.polygons[6].colour & 0x7FFF) == 2,
+			"the root's polygons, which named picture 0, name 1; the others still name 2");
+		Check(made && host::PictureZero_SpaceOfShape(shape, 0, shape.size(), &space, &ownList, nullptr) && ownList &&
+			host::PictureZero_Renumber(&again, space, nullptr, nullptr) == host::PictureZeroResult::NothingToDo && again == shape,
+			"the shape's own list numbers no picture 0, and no polygon of it names one");
+		// the number the root's polygons name is the entry that holds the picture's name (the list's entries: five numbers, the second the index, then the name)
+		std::string nameOfOne;
+
+		if (made && ownList)
+		{
+			int32_t const count = 0xffff & *(int32_t const *)(shape.data() + space.list.at);
+			size_t at = space.list.at + 4;
+
+			for (int32_t i = 0; i < count && at + 24 <= space.list.at + space.list.size; i++)
+			{
+				size_t length = 0;
+
+				while (at + 20 + length < space.list.at + space.list.size && shape[at + 20 + length] != 0)
+				{
+					length++;
+				}
+
+				int32_t index;
+
+				memcpy(&index, shape.data() + at + 4, 4);
+
+				if (index == 1)
+				{
+					nameOfOne.assign(shape.data() + at + 20, length);
+				}
+
+				at += 20 + length + (4 - length % 4);
+			}
+		}
+
+		Check(nameOfOne == "NPCs\\Predator\\Wrists.RIM", "the number 1 those polygons name is the entry of the picture's own name (" + nameOfOne + ")");
+	}
 
 	// 1. THE PISTOL, unturned: one shape of the five, re-centred on its middle
 	{

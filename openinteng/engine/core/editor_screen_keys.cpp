@@ -337,11 +337,11 @@ bool RunScreenKey(uint8_t key, bool shift)
 }
 
 // Exit + New Adjacencies (0x66) and Exit + All Adjacencies (0x65): FUN_004c5a30(1) and (0). The rules and what is named are in adjacency_generate.h; the level's links have been
-// written by LinkExit already. FUN_004c5a30 ends with FUN_00403d50 (0x4c603a), which asks "Warning adjacent modules don't touch ..." for each pair that doesn't touch, a Yes taking
+// written already (WriteTheLinks), and the screen is left after all of this (`then`, the screen's Exit row: ML-3). FUN_004c5a30 ends with FUN_00403d50 (0x4c603a), which asks "Warning adjacent modules don't touch ..." for each pair that doesn't touch, a Yes taking
 // that entry out (StartEntryRecalc, as Adjacent's Recalculate Entry Points), and then writes the level file (FUN_004719e0 at 0x4c6047): ours saves there (SaveAtIntengsPoint) once
 // the last question is answered. (The questions and the save added 2026-11-17 by Melanikus (Dietrich), AD-6 of reassess/adjacent-closeout-dietrich.md; until then the entry points
 // were worked out with no question and the data was kept in the editor's bytes until Save a copy.)
-void GenerateAdjacency(bool newOnly)
+void GenerateAdjacency(bool newOnly, std::function<void()> const &then)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -349,6 +349,12 @@ void GenerateAdjacency(bool newOnly)
 	{
 		linkMessage.clear();
 		Answer("No level is held to work on");
+
+		if (then)
+		{
+			then();
+		}
+
 		return;
 	}
 
@@ -362,6 +368,12 @@ void GenerateAdjacency(bool newOnly)
 	{
 		linkMessage.clear();
 		Answer(std::string("Adjacent module data: ") + host::AdjacencyWords(result) + (why.empty() ? std::string() : " (" + why + ")"));
+
+		if (then)
+		{
+			then();
+		}
+
 		return;
 	}
 
@@ -369,19 +381,28 @@ void GenerateAdjacency(bool newOnly)
 		std::to_string(counts.entries) + " entries)" + (counts.noModuleData > 0 ? ", " + std::to_string(counts.noModuleData) + " had no module data" : std::string()) +
 		(counts.noneFound > 0 ? ", " + std::to_string(counts.noneFound) + " found no adjacent module" : std::string());
 
-	// NAMED: inteng asks these questions and saves while still on Module Linking (FUN_004c3f40 / FUN_00447550 come after FUN_004c5a30); ours has left for the hub at the click, as it does for
-	// the "Calculating ..." words and Exit + All's own question (adjacency_generate.h, named 5), so the boxes come over the hub
-	bool const started = StartEntryRecalc(newOnly ? "Exit + New Adjacencies" : "Exit + All Adjacencies", [made](std::string const &words)
+	// these questions and the save are on Module Linking, as inteng asks and saves them (FUN_004c3f40 / FUN_00447550 come after FUN_004c5a30): the screen is left after them (`then`)
+	bool const started = StartEntryRecalc(newOnly ? "Exit + New Adjacencies" : "Exit + All Adjacencies", [made, then](std::string const &words)
 	{
 		const std::string saved = SaveAtIntengsPoint();   // const first: Snyk Code's parser skips the whole file on "std::string const" in a lambda given to a call
 
 		linkMessage.clear();
 		Answer(made + "; " + words + "; " + saved);
+
+		if (then)
+		{
+			then();
+		}
 	});
 
 	if (!started)
 	{
 		linkMessage.clear();
+
+		if (then)
+		{
+			then();
+		}
 	}
 }
 

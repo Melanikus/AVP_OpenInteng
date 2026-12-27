@@ -20,6 +20,8 @@
 //     BYTES (after its end 0, up to a whole 4) set to 0, as the package's files have them: a level's copy holds whatever was in the old editor's memory there
 //     ("Pack\0frg" for "Pack"). Not kept by a level, so not written: ENDTHEAD, LIGHTSET, SOUNDDIR, MATCHIMG, FRAGTYPE;
 //   - RIFVERIN 0 (207 of the 211).
+//   - ONE CHANGE OF NUMBERS (picture_zero.h): a picture the level's shape numbers 0 has a free number of the list in the file, with every polygon and frame that
+//     named it: no shape file this writes numbers a picture 0. A shape whose pictures cannot be made so gives no file (BadShape, with the words).
 // So the file is not the package's byte for byte; what it must be is IMPORT-EQUAL: ShapeImport_Build of it makes the same level shape as of the package's
 // file (tests/host_shape_extract_test.cpp checks the round trip; the stock comparison is AvP-docs review/placed-shapes-vs-shape_rifs.md).
 //
@@ -35,6 +37,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "picture_zero.h"   // PictureZeroDone: what a made file's pictures needed
 
 namespace host
 {
@@ -66,8 +70,10 @@ namespace host
 	// rule "call them by whatever game name we found them with"): a copy whose SHPEXTFL holds an EXTOBJNM is ONE PART of its file (a fragment file's piece:
 	// 277 of the 1,160 stock outside shapes), which the game calls "<object>@<RIFFNAME>" (chunk_shape.cpp:1914); made plain, "<object>_<file>.rif"
 	// ("ductcove01_missfrg.rif"), so no part ever takes the whole file's name (Rebellion's missfrg.rif is 19 shapes). A copy with no EXTOBJNM is the whole
-	// file: its own name ("medbox01.rif"). *why, when not null, says what was wrong.
-	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why);
+	// file: its own name ("medbox01.rif"). *why, when not null, says what was wrong. *zero, when not null: what the file's pictures needed (picture_zero.h: a
+	// picture the level's shape numbered 0 and the number it has in the file; the polygons that name a number past 4095).
+	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why,
+		PictureZeroDone *zero = nullptr);
 
 	// THE SCAN, over several levels at once (the host reads them; this part is pure).
 	//
@@ -94,6 +100,7 @@ namespace host
 		std::vector<std::string> levels;       // every level holding a copy that makes these very bytes, in the order given (the first is where it was taken from)
 		std::vector<std::string> levelSha256;  // each of those levels' SHA-256, in the same order
 		std::vector<std::pair<std::string, size_t>> copies;   // every copy that makes these bytes: its level and where its REBSHAPE starts there
+		PictureZeroDone pictures;              // what its pictures needed when the file was made (picture_zero.h): said in the log where the file is written
 	};
 
 	// A copy the scan didn't make into a file, and why (a rescaled copy, a name that isn't plain, ...)
@@ -175,6 +182,12 @@ namespace host
 		std::vector<ShapeExtractSkipped> skipped;     // its copies not made (rescaled, not a plain name, ...), each with why
 		std::vector<ShapeExtractPlacement> placements;   // its objects placing outside shapes, with their kinds (ShapeExtract_Placements)
 	};
+
+	// A MAP FILE'S BYTES AS THE GAME READS THEM (hostile: a stranger's file): a plain file (REBINFF2) as it is; a packed one (REBCRIF1) unpacked by the game's
+	// own checked decoder, after its heading's two sizes are held to the file (the size it unpacks to: a chunk's heading at least, 4 times
+	// kShapeExtractMostMapBytes at most; the packed bytes it counts: exactly what the file holds after the heading). Anything else, or a file past
+	// kShapeExtractMostMapBytes, is no map: false, *why says why in plain words, and *levelBytes is empty. *packed (when asked for): whether the file was packed.
+	bool ShapeExtract_MapBytes(std::vector<char> const &fileBytes, std::vector<char> *levelBytes, bool *packed, std::string *why);
 
 	// mapName: the map file's own name ("Genshd1.RIF"), for the shapes' levels and a conflict's name
 	ShapeExtractMap ShapeExtract_ScanMap(std::string const &mapName, std::vector<char> const &fileBytes);

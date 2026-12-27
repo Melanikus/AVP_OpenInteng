@@ -4,6 +4,7 @@
 tests/host_quick_create_test.cpp
 openinteng/modes/object-placement/object_make.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/modes/object-placement/quick_create.cpp
 openinteng/engine/files/level_file.cpp
 avpx/avpx/engine/files/chunk.cpp

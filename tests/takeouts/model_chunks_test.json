@@ -12,8 +12,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost,",
-					"to": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 0, LightRangeMost,"
+					"from": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::GameMeaning, 1, LightRangeMost,",
+					"to": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::GameMeaning, 0, LightRangeMost,"
 				}
 			]
 		},
@@ -242,8 +242,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "{ \"orientation_x\", \"\", S, 52, Storage::Float32, Unit::Plain, 0, Limit::Loader, -2, 2,",
-					"to": "{ \"orientation_x\", \"\", S, 52, Storage::Float32, Unit::Plain, 0, Limit::Loader, -3, 3,"
+					"from": "{ \"orientation_x\", \"\", S, 52, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -2, 2,",
+					"to": "{ \"orientation_x\", \"\", S, 52, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -3, 3,"
 				}
 			]
 		},
@@ -398,12 +398,12 @@
 			]
 		},
 		{
-			"name": "the scale is a planned limit again",
+			"name": "the scale is an editor limit only",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
 					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.5, 1, ScaleWhy,",
-					"to": "Storage::Float64, Unit::Plain, 0, Limit::LoaderPlanned, 0.5, 1, ScaleWhy,"
+					"to": "Storage::Float64, Unit::Plain, 0, Limit::Editor, 0.5, 1, ScaleWhy,"
 				}
 			]
 		},
@@ -508,12 +508,12 @@
 			]
 		},
 		{
-			"name": "a light is placed by an editor limit only",
+			"name": "a level light's place is called the loader's own limit again",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "Limit::Loader, -PositionMost, PositionMost, PositionWhy, false, 0, \"win95/chunk_light.cpp:138;",
-					"to": "Limit::Editor, -PositionMost, PositionMost, PositionWhy, false, 0, \"win95/chunk_light.cpp:138;"
+					"from": "Limit::Editor, -PositionMost, PositionMost, LightPlaceWhy, false, 0, \"win95/chunk_light.cpp:138;",
+					"to": "Limit::Loader, -PositionMost, PositionMost, LightPlaceWhy, false, 0, \"win95/chunk_light.cpp:138;"
 				}
 			]
 		},
@@ -558,22 +558,22 @@
 			]
 		},
 		{
-			"name": "a light's range is a planned limit again",
+			"name": "a light's range is called the loader's own limit again",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost,",
-					"to": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::LoaderPlanned, 1, LightRangeMost,"
+					"from": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::GameMeaning, 1, LightRangeMost,",
+					"to": "{ \"range\", \"Range\", S, 60, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost,"
 				}
 			]
 		},
 		{
-			"name": "a placed light's range is a planned limit again",
+			"name": "a placed light's range is called the loader's own limit again",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "{ \"range\", \"\", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost,",
-					"to": "{ \"range\", \"\", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::LoaderPlanned, 1, LightRangeMost,"
+					"from": "{ \"range\", \"\", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::GameMeaning, 1, LightRangeMost,",
+					"to": "{ \"range\", \"\", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost,"
 				}
 			]
 		},
@@ -588,12 +588,12 @@
 			]
 		},
 		{
-			"name": "a particle generator kind is a planned limit again",
+			"name": "a particle generator kind is an editor limit only",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
 					"from": "{ \"type\", \"Type\", S, 0, Storage::Int32, Unit::Choice, 0, Limit::Loader, 0, 3,",
-					"to": "{ \"type\", \"Type\", S, 0, Storage::Int32, Unit::Choice, 0, Limit::LoaderPlanned, 0, 3,"
+					"to": "{ \"type\", \"Type\", S, 0, Storage::Int32, Unit::Choice, 0, Limit::Editor, 0, 3,"
 				}
 			]
 		},
@@ -602,7 +602,7 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "{ \"orientation_w\", \"\", S, 64, Storage::Float32, Unit::Plain, 0, Limit::Loader, -2, 2,",
+					"from": "{ \"orientation_w\", \"\", S, 64, Storage::Float32, Unit::Plain, 0, Limit::GameMeaning, -2, 2,",
 					"to": "{ \"orientation_w\", \"\", S, 64, Storage::Float32, Unit::Plain, 0, Limit::Editor, -2, 2,"
 				}
 			]
@@ -672,8 +672,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "Limit::Loader, -PositionMost, PositionMost, PositionWhy, false, 0,\n\t\t  FragmentPlaceSource },",
-					"to": "Limit::Editor, -PositionMost, PositionMost, PositionWhy, false, 0,\n\t\t  FragmentPlaceSource },"
+					"from": "Limit::GameMeaning, -PositionMost, PositionMost, FragmentPlaceWhy, false, 0,\n\t\t  FragmentPlaceSource },",
+					"to": "Limit::Editor, -PositionMost, PositionMost, FragmentPlaceWhy, false, 0,\n\t\t  FragmentPlaceSource },"
 				}
 			]
 		},
