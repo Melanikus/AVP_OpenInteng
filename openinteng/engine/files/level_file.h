@@ -107,6 +107,10 @@ LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, 
 // the packer counts (INT_MAX bytes), or when the package is no size a level file may be. (Added 2026-12-26.)
 bool LevelFile_Pack(std::vector<char> const & level, std::vector<char> * out);
 
+// A CHUNK'S NAME AS IT IS SAID IN WORDS (the words of a level that is not held, WhyNotPaired). The name is the file's own 8 bytes, a stranger's: only its letters,
+// digits and '_' are said, anything else as '?', and it stops at a zero. `have` is how many of the 8 bytes are there to read (a name cut by the level's end).
+std::string LevelFile_ChunkNameForWords(char const * name, size_t have);
+
 // One level file, opened to be edited. It holds the game's own loaded level, the file's bytes as they were read, and where in them
 // each loaded chunk came from.
 class OpenLevelFile

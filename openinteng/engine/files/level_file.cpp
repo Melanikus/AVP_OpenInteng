@@ -1174,25 +1174,32 @@ bool OpenLevelFile::PairLevel()
 	return levelBytes.size() >= HeadingBytes && Pair(level, HeadingBytes, levelBytes.size());
 }
 
-// The first chunk that could not be paired, for the words of a level that is not held (WhyNotPaired): its name and where it lies in the level, and why. The name is the
-// file's own 8 bytes, a stranger's: only its letters, digits and '_' are said, anything else as '?'.
+std::string LevelFile_ChunkNameForWords(char const * name, size_t have)
+{
+	std::string said;
+
+	for (size_t i = 0; name && i < 8 && i < have; i++)
+	{
+		char const c = name[i];
+
+		if (c == 0)
+		{
+			break;
+		}
+
+		said += ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') ? c : '?';
+	}
+
+	return said;
+}
+
+// The first chunk that could not be paired, for the words of a level that is not held (WhyNotPaired): its name, made safe to say (LevelFile_ChunkNameForWords), where
+// it lies in the level, and why.
 bool OpenLevelFile::NotPaired(size_t at, std::string const & why)
 {
 	if (whyNotPaired.empty())
 	{
-		std::string name;
-
-		for (size_t i = 0; i < 8 && at + i < levelBytes.size(); i++)
-		{
-			char const c = levelBytes[at + i];
-
-			if (c == 0)
-			{
-				break;
-			}
-
-			name += ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') ? c : '?';
-		}
+		std::string const name = at < levelBytes.size() ? LevelFile_ChunkNameForWords(levelBytes.data() + at, levelBytes.size() - at) : std::string();
 
 		whyNotPaired = "the chunk " + name + " at byte " + std::to_string((unsigned long long)at) + " of the level " + why;
 	}
