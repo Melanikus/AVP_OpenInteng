@@ -150,6 +150,17 @@ int main()
 		Check(seventeenth == 0 && turns.Waiting() == 16 && !turns.IsMine(seventeenth), "a seventeenth is refused: its number is 0 and it does not wait");
 		Check(turns.TakeRefused(&words) && words == "the seventeenth" && !turns.TakeRefused(&words), "its words are told, once");
 
+		// two refused before anyone asks: the FIRST one's words are the ones told, and how many there were
+		size_t howMany = 0;
+		uint32_t const eighteenth = turns.Ask(DialogHolder::Box, Put("refused"), "the eighteenth");
+		uint32_t const nineteenth = turns.Ask(DialogHolder::List, Put("put list"), "a list, whose holder is free");
+		uint32_t const twentieth = turns.Ask(DialogHolder::Box, Put("refused"), "the twentieth");
+
+		Check(eighteenth == 0 && twentieth == 0 && nineteenth != 0 && turns.Waiting() == 16, "two more are refused, and a window whose holder is free is still put up");
+		Check(turns.TakeRefused(&words, &howMany) && words == "the eighteenth" && howMany == 2, "of two refused the first one's words are told, with how many there were (" + words + ", " + std::to_string((unsigned long long)howMany) + ")");
+		Check(!turns.TakeRefused(&words, &howMany), "and once only");
+		turns.Answered(DialogHolder::List, nullptr);
+
 		for (int i = 0; i < 17; i++)
 		{
 			turns.Answered(DialogHolder::Box, nullptr);

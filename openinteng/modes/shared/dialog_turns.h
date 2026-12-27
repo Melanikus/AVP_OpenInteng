@@ -59,8 +59,8 @@ namespace host
 		// Whether any window is open or waits: a level must not go while one does (a waiting window was asked for on the level open then)
 		bool Busy() const;
 
-		// The words of a window refused since this was last asked, once; false: none
-		bool TakeRefused(std::string *words);
+		// The windows refused since this was last asked, once: the words of the FIRST of them, and how many there were (howMany may be null); false: none
+		bool TakeRefused(std::string *words, size_t *howMany = nullptr);
 
 	private:
 		struct Asked
@@ -74,10 +74,12 @@ namespace host
 
 		std::vector<Asked> waiting;
 		uint32_t open[2] = { 0, 0 };
+		uint32_t NextNumber();    // the next window's number: never 0, which means "refused"
+
 		uint32_t lastNumber = 0;
 		int answering = 0;        // inside an answer: how deep
 		size_t frontAt = 0;       // where the next window asked for by the running answer goes in the wait
-		std::string refused;
-		bool refusedWaits = false;
+		std::string refused;      // the words of the first window refused since TakeRefused was last asked
+		size_t refusedCount = 0;  // how many were refused since then
 	};
 }

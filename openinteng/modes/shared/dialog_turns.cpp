@@ -6,6 +6,17 @@
 
 namespace host
 {
+	// (after 2^32 windows the count comes round: 0 is passed over, as it is the number of a window that was refused)
+	uint32_t DialogTurns::NextNumber()
+	{
+		if (++lastNumber == 0)
+		{
+			++lastNumber;
+		}
+
+		return lastNumber;
+	}
+
 	uint32_t DialogTurns::Ask(DialogHolder holder, std::function<void()> const &put, std::string const &words)
 	{
 		size_t const which = (size_t)holder;
@@ -13,7 +24,7 @@ namespace host
 		// its holder is free: put up at once
 		if (open[which] == 0)
 		{
-			uint32_t const number = ++lastNumber;
+			uint32_t const number = NextNumber();
 
 			open[which] = number;
 
@@ -28,12 +39,16 @@ namespace host
 		// its holder is busy: it waits, unless the wait is full
 		if (waiting.size() >= kDialogTurnsMost)
 		{
-			refused = words;
-			refusedWaits = true;
+			if (refusedCount == 0)
+			{
+				refused = words;   // the first is the one said; the others are counted
+			}
+
+			refusedCount++;
 			return 0;
 		}
 
-		Asked const asked = { ++lastNumber, holder, put };
+		Asked const asked = { NextNumber(), holder, put };
 
 		if (answering > 0 && frontAt <= waiting.size())
 		{
@@ -140,9 +155,9 @@ namespace host
 		return open[0] != 0 || open[1] != 0 || !waiting.empty();
 	}
 
-	bool DialogTurns::TakeRefused(std::string *words)
+	bool DialogTurns::TakeRefused(std::string *words, size_t *howMany)
 	{
-		if (!refusedWaits)
+		if (refusedCount == 0)
 		{
 			return false;
 		}
@@ -152,8 +167,13 @@ namespace host
 			*words = refused;
 		}
 
+		if (howMany)
+		{
+			*howMany = refusedCount;
+		}
+
 		refused.clear();
-		refusedWaits = false;
+		refusedCount = 0;
 		return true;
 	}
 

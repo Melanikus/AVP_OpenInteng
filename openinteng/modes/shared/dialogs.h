@@ -40,7 +40,7 @@ namespace host
 	// words of a window refused since this was last asked, once
 	bool Dialogs_Busy();
 	size_t Dialogs_Waiting();   // how many windows wait their turn
-	bool Dialogs_TakeRefused(std::string *words);
+	bool Dialogs_TakeRefused(std::string *words, size_t *howMany = nullptr);   // the first refused one's words, and how many were refused
 
 	bool Dialogs_IsOpen();
 

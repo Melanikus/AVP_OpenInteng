@@ -384,9 +384,9 @@ namespace host
 		return turns.Waiting();
 	}
 
-	bool Dialogs_TakeRefused(std::string *words)
+	bool Dialogs_TakeRefused(std::string *words, size_t *howMany)
 	{
-		return turns.TakeRefused(words);
+		return turns.TakeRefused(words, howMany);
 	}
 
 	// A LIST LET GO BY ITS OWN ASKER (dialogs.h): the open list only when the number is its own; a waiting window of that number leaves the wait

@@ -187,10 +187,13 @@ namespace
 		// Drake's condition: the level was opened before its shapes were written, so after the first search that wrote any, it is opened again to draw them.
 		// FIRST, then the words: the open says its own words on the status line, and said before it the search's would be gone at once (acceptance-shapes-found-1,
 		// 11-23: the status read the level's picture words, never "Shapes: ...")
+		// A reopen that did not happen gives its words back (shapes_start_screen.h): they go with the end words below, or the person would never see them.
+		std::string notOpenedAgain;
+
 		if (run.firstSearch && !run.reopened && run.trigger.Written() > 0 && run.setting.reopen)
 		{
 			run.reopened = true;
-			run.setting.reopen();
+			notOpenedAgain = run.setting.reopen();
 		}
 
 		run.firstSearch = false;
@@ -201,6 +204,11 @@ namespace
 		if (!words.empty() && run.searchedAgain)
 		{
 			words += std::string(" (") + kSearchedAgainWords + ")";
+		}
+
+		if (!notOpenedAgain.empty())
+		{
+			words += (words.empty() ? std::string("Shapes: ") : std::string("; ")) + notOpenedAgain;
 		}
 
 		if (!words.empty() && words != run.said)

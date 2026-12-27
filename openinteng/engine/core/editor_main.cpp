@@ -12571,13 +12571,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					why = running;
 				}
 
-				// and while a window WAITS its turn (dialogs.h): it was asked for on this level and would be shown on the next one
-				if (!running && host::Dialogs_Waiting() > 0)
-				{
-					why = "a window waits its turn";
-				}
+				// and while a window WAITS its turn (level_reopen.h LevelReopen_MayGo): asked here so the level is not tried twice; LevelReopen_Open asks it too
+				bool const mayGo = running || LevelReopen_MayGo(&why);
 
-				bool const reopened = !running && host::Dialogs_Waiting() == 0 && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
+				bool const reopened = !running && mayGo && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
 
 				printf("AVP_OpenInteng: reopen: %s\n", reopened ? ("the level " + name + " opened again").c_str() : ("not opened again: " + (name.empty() ? std::string("no level is open") : why)).c_str());
 				fflush(stdout);
@@ -15217,9 +15214,30 @@ static void ShapesSearchTheOpenedLevel()
 	}
 }
 
+bool LevelReopen_MayGo(std::string *why)
+{
+	if (host::Dialogs_Waiting() > 0)
+	{
+		if (why)
+		{
+			*why = "a window waits its turn";
+		}
+
+		return false;
+	}
+
+	return true;
+}
+
 bool LevelReopen_Open(char const *levelName, std::string *why)
 {
 	char ownFolder[MAX_PATH];
+
+	// asked here, where the level goes, whoever calls: before anything is let go, so a no leaves the level as it was
+	if (!LevelReopen_MayGo(why))
+	{
+		return false;
+	}
 
 	if (!theCamera || !levelName || !levelName[0] || !ProgramFolder(ownFolder, sizeof(ownFolder)))
 	{
@@ -15245,7 +15263,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	DeleteLinks_ForgetLevel();
 	host::Selection_Clear();
 	levelSourcePath.clear();
-	host::Dialogs_DismissList();
+	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
 
 	// opened by its name from the data folder, as main() opens one named with Level=: the outside shapes refreshed in memory, lighting off as
 	// inteng starts every file
@@ -15269,12 +15287,18 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
 // stock maps opens a level (level_reopen.h): only when nothing runs on it and it has no changes not saved; else the status line says how to see them
-static void ShapesReopenTheLevel()
+// Gives back "" when the level was opened again, else why not, for the search's end words (shapes_start_screen.h: said here, they would be put out of sight at once)
+static std::string ShapesReopenTheLevel()
 {
 	if (host::AllStockMaps_Busy() || host::AllStockMaps_ChangesNotSaved() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
 	{
-		statusWords.Say("Shapes: new object shapes written; open the level again to see them (it has changes not saved, or something runs on it)", StatusSayer::Other);
-		return;
+		return "open the level again to see the new shapes (it has changes not saved, or something runs on it)";
+	}
+
+	// nor while a window waits its turn (level_reopen.h LevelReopen_MayGo): it was asked for on this level. The same way out: the person opens the level again
+	if (!LevelReopen_MayGo(nullptr))
+	{
+		return "open the level again to see the new shapes (a window waits its turn)";
 	}
 
 	// THE SHAPE CHOOSER is left FIRST (Vasquez's NIT on ee706f38, Frost 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
@@ -15308,8 +15332,7 @@ static void ShapesReopenTheLevel()
 
 	if (!opened)
 	{
-		statusWords.Say(("Shapes: the level couldn't be opened again to show its new shapes: " + why).c_str(), StatusSayer::Other);
-		return;
+		return "the level couldn't be opened again to show its new shapes: " + why;
 	}
 
 	if (theCamera)
@@ -15327,6 +15350,8 @@ static void ShapesReopenTheLevel()
 	{
 		ViewToggles_UseNow(host::ViewToggle::GouraudSwitch);
 	}
+
+	return std::string();   // opened again
 }
 
 static int MainAsItWas(int, char **);
@@ -16547,8 +16572,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				videoSaveStep = videoPreviewInstead ? 3 : 2;
 				videoSaveWaitFrames = 0;
 			}
-			else if (videoSaveStep == 2 && host::Dialogs_IsOpen())
+			else if (videoSaveStep == 2 && host::VideoMode_SaveForm() != 0 && host::Dialogs_OpenBox() == host::VideoMode_SaveForm())
 			{
+				// (only when the open window IS the Save form, by its number: another asker's window may be up while the form waits its turn)
 				host::Dialogs_Key(false, 0x0D);   // Return: Ok, with the first number the form lists
 				LogString("videosave: the Save form answered Ok");
 				videoSaveStep = 3;
@@ -17872,10 +17898,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// a window that could not even wait (sixteen wait already: dialogs.h) is never dropped unsaid
 			static std::string windowRefused;   // a copy: the status line never points into a temporary
 			std::string words;
+			size_t howMany = 0;
 
-			if (host::Dialogs_TakeRefused(&words))
+			if (host::Dialogs_TakeRefused(&words, &howMany))
 			{
-				windowRefused = "A window could not be shown, too many wait already: " + words.substr(0, 80);
+				windowRefused = "A window could not be shown, too many wait already: " + words.substr(0, 80) +
+					(howMany > 1 ? " (and " + std::to_string((unsigned long long)(howMany - 1)) + " more)" : std::string());
 				statusWords.Say(windowRefused.c_str(), StatusSayer::Other);
 			}
 		}
