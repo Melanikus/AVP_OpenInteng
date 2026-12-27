@@ -21,6 +21,7 @@
 #include <stdint.h>
 
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class File_Chunk;
@@ -47,10 +48,19 @@ namespace host
 		int32_t count;     // the polygons of that shape (count(shape) above)
 	};
 
-	// One module's links added up: objects is the level's objects in its order, self the place of the module in it, wanted the object numbers its list names, in order. Each item takes the
+	// The level's objects in its order, and for each object number the places that hold it, in that order (built once for a level: Build)
+	struct PolyLinkLevel
+	{
+		std::vector<PolyLinkTarget> objects;
+		std::unordered_map<int32_t, std::vector<size_t>> placesOf;
+
+		void Build(std::vector<PolyLinkTarget> const &all);
+	};
+
+	// One module's links added up: level is the level's objects, self the place of the module in them, wanted the object numbers its list names, in order. Each item takes the
 	// FIRST object, in the level's order, with that number that is not used yet; the module itself is used first; an item with no such object adds nothing; a taken object that has a shape
 	// is used up, counted in *seen and its count added to *count (held at 0x7fffffff); one with no shape ends the item and is NOT used up (the next item with that number meets it again).
-	void PolyCounts_AddLinked(std::vector<PolyLinkTarget> const &objects, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen);
+	void PolyCounts_AddLinked(PolyLinkLevel const &level, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen);
 
 	// The most rows (a hostile level cannot make the list unbounded)
 	size_t const kPolyCountRowsMost = 100000;

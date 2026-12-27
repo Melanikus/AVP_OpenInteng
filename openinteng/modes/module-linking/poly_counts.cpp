@@ -73,33 +73,55 @@ namespace host
 		}
 	}
 
-	void PolyCounts_AddLinked(std::vector<PolyLinkTarget> const &objects, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen)
+	void PolyLinkLevel::Build(std::vector<PolyLinkTarget> const &all)
 	{
-		std::vector<bool> used(objects.size(), false);
+		objects = all;
+		placesOf.clear();
 
-		if (self < used.size())
+		for (size_t at = 0; at < objects.size(); at++)
 		{
-			used[self] = true;
+			placesOf[objects[at].number].push_back(at);
 		}
+	}
+
+	// An object is used up when it is taken, and the first not used up is always the first not passed: so for each number it is enough to know how far along its places the items have
+	// come (the module itself is used first: its place is passed over when it is met)
+	void PolyCounts_AddLinked(PolyLinkLevel const &level, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen)
+	{
+		std::unordered_map<int32_t, size_t> along;
 
 		for (size_t i = 0; i < items; i++)
 		{
-			for (size_t j = 0; j < objects.size(); j++)
+			std::unordered_map<int32_t, std::vector<size_t>>::const_iterator const found = level.placesOf.find(wanted[i]);
+
+			if (found == level.placesOf.end())
 			{
-				if (!used[j] && objects[j].number == wanted[i])
-				{
-					if (objects[j].hasShape)
-					{
-						used[j] = true;
-						(*seen)++;
+				continue;
+			}
 
-						int64_t const sum = (int64_t)*count + objects[j].count;
+			std::vector<size_t> const &places = found->second;
+			size_t &at = along[wanted[i]];
 
-						*count = sum > 0x7fffffff ? 0x7fffffff : (int32_t)sum;
-					}
+			while (at < places.size() && places[at] == self)
+			{
+				at++;
+			}
 
-					break;
-				}
+			if (at >= places.size())
+			{
+				continue;
+			}
+
+			PolyLinkTarget const &taken = level.objects[places[at]];
+
+			if (taken.hasShape)
+			{
+				at++;
+				(*seen)++;
+
+				int64_t const sum = (int64_t)*count + taken.count;
+
+				*count = sum > 0x7fffffff ? 0x7fffffff : (int32_t)sum;
 			}
 		}
 	}
@@ -136,6 +158,7 @@ namespace host
 
 			ObjectKeys const keys(level);
 			std::vector<PolyLinkTarget> targets;
+			PolyLinkLevel linkLevel;
 
 			targets.reserve(objects.size());
 
@@ -146,6 +169,8 @@ namespace host
 
 				targets.push_back(target);
 			}
+
+			linkLevel.Build(targets);
 
 			for (size_t at = 0; at < objects.size() && rows->size() < kPolyCountRowsMost; at++)
 			{
@@ -202,7 +227,7 @@ namespace host
 							wanted.push_back((int32_t)links->vmod_array[i].object_index);
 						}
 
-						PolyCounts_AddLinked(targets, at, wanted.data(), wanted.size(), &row.count, &row.seen);
+						PolyCounts_AddLinked(linkLevel, at, wanted.data(), wanted.size(), &row.count, &row.seen);
 					}
 				}
 

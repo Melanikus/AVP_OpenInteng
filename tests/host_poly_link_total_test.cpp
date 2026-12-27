@@ -72,8 +72,10 @@ static PolyLinkTarget Object(int32_t number, bool hasShape, int32_t count)
 static std::string Added(std::vector<PolyLinkTarget> const &objects, size_t self, std::vector<int32_t> const &wanted)
 {
 	int32_t count = 100, seen = 1;
+	host::PolyLinkLevel level;
 
-	host::PolyCounts_AddLinked(objects, self, wanted.data(), wanted.size(), &count, &seen);
+	level.Build(objects);
+	host::PolyCounts_AddLinked(level, self, wanted.data(), wanted.size(), &count, &seen);
 	return std::to_string(count) + " in " + std::to_string(seen);
 }
 
@@ -163,7 +165,10 @@ int main()
 			int32_t nowCount = (int32_t)next(1000), nowSeen = 1;
 			int32_t plainCount = nowCount, plainSeen = 1;
 
-			host::PolyCounts_AddLinked(objects, self, wanted.data(), wanted.size(), &nowCount, &nowSeen);
+			host::PolyLinkLevel level;
+
+			level.Build(objects);
+			host::PolyCounts_AddLinked(level, self, wanted.data(), wanted.size(), &nowCount, &nowSeen);
 			Plainly(objects, self, wanted, &plainCount, &plainSeen);
 
 			if (nowCount != plainCount || nowSeen != plainSeen)
@@ -188,9 +193,13 @@ int main()
 		}
 
 		int32_t count = 0, seen = 1;
+		host::PolyLinkLevel level;
+
+		level.Build(objects);
+
 		auto const start = std::chrono::steady_clock::now();
 
-		host::PolyCounts_AddLinked(objects, 0, wanted.data(), wanted.size(), &count, &seen);
+		host::PolyCounts_AddLinked(level, 0, wanted.data(), wanted.size(), &count, &seen);
 
 		long long const milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
 
