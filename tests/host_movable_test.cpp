@@ -54,6 +54,7 @@ STAND_IN(Light)
 STAND_IN(EntryPoint)
 STAND_IN(Waypoint)
 STAND_IN(TrackEnd)
+STAND_IN(WaterTap)
 
 // movable.cpp's Movable_TurnShown asks this of an AVP generator and a bad guy (movable_special.cpp reads the level for it)
 bool host::MovableSpecial_HeadingRead(OpenLevelFile *, MovableRef const &)
@@ -95,8 +96,8 @@ int main()
 
 	printf("THE KINDS\n");
 	{
-		bool const turns[] = { false, true, true, true, true, false, true, true, false, true, false, false, true };
-		bool const headingOnly[] = { false, false, false, false, false, false, true, true, false, false, false, false, false };
+		bool const turns[] = { false, true, true, true, true, false, true, true, false, true, false, false, true, true, false };
+		bool const headingOnly[] = { false, false, false, false, false, false, true, true, false, false, false, false, false, false, false };
 		bool all = true, headings = true;
 
 		for (int k = 0; k < (int)MovableKind::Count; k++)
@@ -105,7 +106,7 @@ int main()
 			headings = headings && host::Movable_HeadingOnly((MovableKind)k) == headingOnly[k];
 		}
 
-		Check(all, "the turn table: placed objects, hierarchies, player starts, particle generators, AVP generators, bad guys, lights and track ends turn; sounds, virtual objects, entry points, waypoint boxes don't");
+		Check(all, "the turn table: placed objects, hierarchies, player starts, particle generators, AVP generators, bad guys, lights, track ends and water sources turn; sounds, virtual objects, entry points, water drains, waypoint boxes don't");
 		Check(headings, "AVP generators and bad guys turn by a heading alone (issue #171); no other kind does");
 		Check(!host::Movable_CanRotate(MovableKind::Count) && !host::Movable_CanRotate((MovableKind)200) && !host::Movable_HeadingOnly(MovableKind::Count),
 			"Count and past it hold no turn");

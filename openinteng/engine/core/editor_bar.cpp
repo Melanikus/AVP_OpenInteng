@@ -917,6 +917,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::Waterfall:
 			host->waterfall = true;
 			break;
+		case host::IntengWork::WaterSource:
+			host->waterSource = true;
+			break;
+		case host::IntengWork::WaterDrain:
+			host->waterDrain = true;
+			break;
 		case host::IntengWork::WaterOptions:
 			host->waterOptions = true;
 			break;

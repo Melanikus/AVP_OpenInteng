@@ -1,0 +1,41 @@
+# WATER SOURCES AND DRAINS, A PROOF: the mouse gizmo moves and turns a tap like any other object. A source shows the centre ball, the three move arrows and the three turn rings; a drain turns
+# nothing, so it shows no turn ring. Drag along y moves the source (the status says how far), a turn ring turns it (the stored turn changes), Ctrl+Z takes the last drag back, Esc during a drag puts
+# the tap where it was, and the saved copy holds the tap where the last kept drag left it, read by the game's own loader. RED on the build before the code: Create has no Water Source (AvPx).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 800
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-field-has taps 1|1 source at 0 -5 4000 r 500 ml 100000 turn 0 0 0 10000
+expect-field-has gizmopoints turn y
+# a drag along y moves it
+drag-gizmo move y 0 300 hold
+release-gizmo
+state
+expect-status Gizmo: the water source moved 2526 mm along y (Ctrl+Z takes it back)
+expect-field-has taps 1|1 source at 0 2521 4000 r 500 ml 100000 turn 0 0 0 10000
+# a turn ring turns it
+drag-gizmo turn y 60 0 hold
+release-gizmo
+state
+expect-status Gizmo: the water source turned -38 degrees about y (Ctrl+Z takes it back)
+expect-field-has taps 1|1 source at 0 2521 4000 r 500 ml 100000 turn 0 3246 0 -9458
+# the saved copy holds the moved and turned tap
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1|0 near 1|0|2521|4000|5 turned 1
+# Ctrl+Z takes the turn back, the place stays
+key Z ctrl
+state
+expect-status Gizmo: the last drag was taken back
+expect-field-has taps 1|1 source at 0 2521 4000 r 500 ml 100000 turn 0 0 0 10000
+# Esc during a drag puts the tap back where it was
+drag-gizmo move x 60 0 hold
+esc-gizmo
+state
+expect-status Gizmo: the drag was given up; the object is where it was
+expect-field-has taps 1|1 source at 0 2521 4000 r 500 ml 100000 turn 0 0 0 10000

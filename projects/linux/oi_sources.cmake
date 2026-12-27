@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (457; the project names 454, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (461; the project names 458, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -229,6 +229,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/avpx_rain_preview.cpp
 	openinteng/modes/object-placement/avpx_water.cpp
 	openinteng/modes/object-placement/avpx_water_level.cpp
+	openinteng/modes/object-placement/avpx_water_taps.cpp
+	openinteng/modes/object-placement/avpx_water_taps_level.cpp
 	openinteng/modes/object-placement/avpx_waterfall.cpp
 	openinteng/modes/object-placement/avpx_waterfall_level.cpp
 	openinteng/modes/object-placement/bad_guy_edit.cpp
@@ -236,6 +238,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/movable_placed_hierarchy.cpp
 	openinteng/modes/object-placement/movable_placed_object.cpp
 	openinteng/modes/object-placement/movable_special.cpp
+	openinteng/modes/object-placement/movable_water_tap.cpp
 	openinteng/modes/object-placement/move_rel_poly.cpp
 	openinteng/modes/object-placement/move_rel_poly_edit.cpp
 	openinteng/modes/object-placement/object_base.cpp
@@ -264,6 +267,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/water_options.cpp
 	openinteng/modes/object-placement/water_picture_grid.cpp
 	openinteng/modes/object-placement/water_surface_gizmo.cpp
+	openinteng/modes/object-placement/water_tap_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_sheet_gizmo.cpp
 	openinteng/modes/path/path_mode.cpp
@@ -460,7 +464,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (295 of the project's 319)
+# The game's compile units the editor takes that the game's Linux build compiles too (292 of the project's 324)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
@@ -475,9 +479,6 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_rain_doors.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs_level.cpp
-	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
-	avpx/avpx/game/weather-water/flood_snow_source.cpp
-	avpx/avpx/renderer/shared/flood_snow_draw.cpp
 	avpx/avpx/game/level-objects/avpx_ride.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges_level.cpp
@@ -759,8 +760,16 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/star_globe_data.cpp
 )
 
-# The game's units the project takes that are Windows' or Direct3D's (24): not built on Linux; the game's Linux parts stand in for them
+# The game's units the project takes that are Windows' or Direct3D's (32): not built on Linux; the game's Linux parts stand in for them
 set(OI_SOURCES_GAME_NOT_ON_LINUX
+	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
+	avpx/avpx/game/weather-water/flood_snow_source.cpp
+	avpx/avpx/renderer/shared/flood_snow_draw.cpp
+	avpx/avpx/renderer/shared/height_fog_draw.cpp
+	avpx/avpx/renderer/shared/snow_card_draw.cpp
+	avpx/avpx/engine/files/shader_folder.cpp
+	avpx/avpx/game/levels/save_layout_shared.cpp
+	avpx/avpx/game/levels/save_layout_map.cpp
 	avpx/avpx/testing/support/mark_key.cpp
 	avpx/avpx/platform/windows/mousecentreing.cpp
 	avpx/avpx/platform/windows/win_proj.cpp

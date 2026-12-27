@@ -35,6 +35,8 @@ namespace host
 			{ "entry point", false, true, MovableEntryPoint_Get, MovableEntryPoint_Set },
 			{ "waypoint box", false, false, MovableWaypoint_Get, MovableWaypoint_Set },
 			{ "track section end", true, false, MovableTrackEnd_Get, MovableTrackEnd_Set },
+			{ "water source", true, true, MovableWaterTap_Get, MovableWaterTap_Set },
+			{ "water drain", false, true, MovableWaterTap_Get, MovableWaterTap_Set },
 		};
 
 		static_assert(sizeof(kKinds) / sizeof(kKinds[0]) == (size_t)MovableKind::Count, "one row of kKinds for every MovableKind");

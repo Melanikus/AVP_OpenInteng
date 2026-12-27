@@ -181,6 +181,7 @@
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
 #include "water_gizmo.h"   // Edit on a current water surface: its own window (the owner's Water Surface (AvPx))
 #include "waterfall_gizmo.h"   // Edit on a current waterfall: its own window (the owner's Waterfall (AvPx))
+#include "water_tap_gizmo.h"   // Edit on a current water source or drain: its own window
 
 // Object Placement's special objects (special_mode.h; the dialogs are edobtype.dll's, read in AvP-docs/engine/inteng/edobtype-dialogs.md): Create AVP generator / Bad Guy / Player starting position /
 // Sound / Particle Generator at the view (the view's place and turn, as inteng's FUN_004d9af0 cases take them), Edit, Delete, and Find on the sounds screen. (Added 2026-11-15 by Melanikus (Vasquez).)
@@ -1298,6 +1299,12 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 
 	// and on a current WATERFALL, the waterfall's own window (waterfall_gizmo.h: the owner's Waterfall (AvPx); its picture, lip, repeat, scroll, solid, spray)
 	if (command == 0x18 && !soundsScreen && WaterfallGizmo_Edit())
+	{
+		return;
+	}
+
+	// and on a current water source or drain, its own window (water_tap_gizmo.h: litres a second, radius, name)
+	if (command == 0x18 && !soundsScreen && WaterTapGizmo_Edit())
 	{
 		return;
 	}

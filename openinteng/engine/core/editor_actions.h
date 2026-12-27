@@ -97,6 +97,8 @@ struct EditorHostState
 	bool soundLoad;            // true: Object Placement's Create, Load sound... (sound_import.h SoundImport_Browse: the Open dialog, each WAV taken as a drop)
 	bool waterSurface;         // true: Object Placement's Create, Water Surface (AvPx) (water_gizmo.h WaterGizmo_Create: a surface made ahead of the view)
 	bool waterfall;           // true: Object Placement's Create, Waterfall (AvPx) (waterfall_gizmo.h WaterfallGizmo_Create: a sheet made ahead of the view)
+	bool waterSource;         // true: Object Placement's Create, Water Source (AvPx) (water_tap_gizmo.h WaterTapGizmo_Create: a source made 4 m ahead of the view)
+	bool waterDrain;          // true: Object Placement's Create, Water Drain (AvPx) (water_tap_gizmo.h WaterTapGizmo_Create: a drain made where the view's middle meets the level)
 	bool waterOptions;        // true: Object Placement's Water Options (AvPx), Water Options... (water_options.h WaterOptions_Open: the water's window)
 	bool skyClock;            // true: AvPx Sky Map, Play the sky... (sky_clock_window.h SkyClockWindow_Open: the sky's clock, in the modes that show the sky)
 	bool predatorPickup;      // true: Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430: the weapon's list, then the pick-up made at the view)

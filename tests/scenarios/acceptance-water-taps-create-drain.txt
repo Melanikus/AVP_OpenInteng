@@ -1,0 +1,28 @@
+# WATER SOURCES AND DRAINS, A PROOF: Create > Water Drain (AvPx) makes a round drain of radius 1000 (2 m across) where the view's middle meets the level, through the pick ray surface placement
+# uses. Where nothing is met it is refused and nothing is written. RED on the build before the code: Create has no Water Drain (AvPx).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 800
+click-bar Create > Water Drain (AvPx)
+wait 400
+state
+expect-status Water drain 1 made on the floor under the view's middle
+expect-field-has taps 1|1 drain at
+expect-field-has taps r 1000 ml
+expect-field-has taps turn 0 0 0 10000
+expect-field tapcurrent 1
+# looking where nothing is met (the camera far outside the level, over nothing): refused, the taps unchanged
+camera 8000000 0 8000000 0
+wait 400
+click-bar Create > Water Drain (AvPx)
+wait 400
+state
+expect-status Water drain not made: nothing under the view's middle
+expect-field-has taps 1|1 drain at
+# the saved copy holds the drain where the view's middle met the floor
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 0|1 near 1|0|-25|22641|3
