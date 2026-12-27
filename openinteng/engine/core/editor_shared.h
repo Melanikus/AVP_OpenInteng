@@ -35,6 +35,7 @@
 #include "special_objects_edit.h"   // host::SpecialKind (PlacementPick's kind, and its value Generator)
 #include "status_words.h"           // StatusWords (statusWords, used by value)
 #include "tool_buttons.h"           // host::kToolButtonMost (an array's size); host::ToolButton
+#include "level_holders.h"          // host::LevelHolder: what a screen holds of the level, for the window's close (the screens' rows below)
 
 class OpenLevelFile;        // openinteng/engine/files/level_file.h
 struct LevelIdentity;       // level_file.h
@@ -788,6 +789,7 @@ void UpdateModuleTints(bool onAdjacent);
 
 // made in construction_modes_screen.cpp
 void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepChanged = false);
+host::LevelHolder AdjacentModules_Holder();   // the window's close: a changed list of the current module, written as Exit writes it (level_holders.h)
 void AdjacentMakeCurrentFromList();
 extern bool adjacentExitHeld;
 
@@ -1143,6 +1145,7 @@ size_t ScreenOfName(char const *name);
 bool IsTheAcousticScreen(size_t screen);
 void ShowTheScreen(size_t screen);
 void TrackEditCommand(int32_t command);
+host::LevelHolder TrackEditing_Holder();   // the window's close: a track being edited, written as Stop Track Edit writes it (level_holders.h)
 void UpdateTrackPositions();
 bool TrackEditEnter(bool followTheObject = true);
 void TrackEditLeftByOtherWay();

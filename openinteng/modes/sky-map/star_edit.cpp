@@ -3424,6 +3424,13 @@ StarSystem::System const *host::StarEdit_Draft()
 	return DraftNow(LevelObjects_OpenForEdit());
 }
 
+bool host::StarEdit_ChangedDraftHeld()
+{
+	StarSystem::System const *const held = DraftNow(LevelObjects_OpenForEdit());
+
+	return held && !IsTheStartSun(*held);
+}
+
 bool host::StarEdit_DraftLetGo(std::string *words)
 {
 	DraftNow(LevelObjects_OpenForEdit());   // (so a level opened under any screen is noticed here, not only when Sky Map next asks for the system)

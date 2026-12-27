@@ -101,6 +101,8 @@
 //                               the run's last line says so in the log's words instead of SOME CHECKS FAILED, and its exit code is 3, never 0 or 1
 //   app-active <0|1>            the editor's window is told the program lost (0) or got (1) the focus, as Windows tells it on an Alt+Tab (WM_ACTIVATEAPP: Link with AVP reads it)
 //   kill-editor                 the editor is ended at once, as a crash or Task Manager ends it (TerminateProcess): nothing it does when it closes happens; only verify steps make sense after it
+//   click-button-closes <button> [ms]   a click on the open window's button that must END the editor within ms (20000 if not given; 1 to 600000): the close's Yes, which
+//                               saves and then closes. Its end is on purpose, as kill-editor's: the verify steps after it read what it left on disk
 //   expect-pixels-changed-since <n> <kind> <x> <y> <w> <h> [share]   the same, the newest picture against picture n (one taken with picture <n>),
 //                               not the one before: dialog steps between them take their own pictures; expect-pixels-same-since likewise
 //   expect-colour <kind> <x> <y> <w> <h> <rrggbb> [share] [tolerance]   that share of the box is that colour (channels within the tolerance)
@@ -1014,6 +1016,40 @@ static int LogLinesWith(std::string const &text, size_t from, std::string const 
 	return lines;
 }
 
+// A click in the middle of the open window's button of that name (the nth of that name, from 1), where the state line says it is drawn, as a person clicks it.
+// False when the state line has no such button. *buttons: the state line's dialogbuttons, for the words of a failed step
+static bool ClickTheButton(Scenario *s, std::string const &name, int nth, std::string *buttons)
+{
+	AskState(s);
+	*buttons = Field(s->last, "dialogbuttons");
+
+	size_t from = 0;
+	int seen = 0;
+
+	while (from <= buttons->size() && !buttons->empty())
+	{
+		size_t const to = buttons->find('|', from);
+		std::vector<std::string> const parts = Words(buttons->substr(from, to == std::string::npos ? std::string::npos : to - from));
+
+		if (parts.size() >= 5 && parts[0] == name && ++seen == nth)
+		{
+			int const x = atoi(parts[1].c_str()), y = atoi(parts[2].c_str()), width = atoi(parts[3].c_str()), height = atoi(parts[4].c_str());
+
+			ClickWindow(s, x + width / 2, y + height / 2, false, false);
+			return true;
+		}
+
+		if (to == std::string::npos)
+		{
+			break;
+		}
+
+		from = to + 1;
+	}
+
+	return false;
+}
+
 // Does one step; gives false when the scenario can't go on
 static bool DoStep(Scenario *s, std::string const &line, int number)
 {
@@ -1409,9 +1445,12 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// "Save changes?" (save_changes_form.h) and stays until it is answered; one with none closes, and the steps after it find it gone.
 	// close-editor quiet (added 2026-12-09 for Set Parent's storage cube: a level opened and left untouched must close with no question): only an editor that
 	// ended passes; one that asks "Save changes?" FAILED
+	// close-editor stays (added 2026-12-27 for the close that waits: a run on the level, or a window that must be answered first): only an editor that is still up and
+	// asks NO new question passes (a window that was open before the close may still be; the steps after it say which); one that closed or asks "Save changes?" FAILED
 	if (verb == "close-editor")
 	{
 		bool const quiet = w.size() > 1 && w[1] == "quiet";
+		bool const stays = w.size() > 1 && w[1] == "stays";
 		// close-editor asks <the dialog's title> (2026-12-18, Shape Mode's question about cut pieces not applied): the close is asked a question other than "Save changes?"; the editor must show that dialog
 		std::string const expectedDialog = (w.size() > 2 && w[1] == "asks") ? Rest(line, 2) : std::string("Save changes?");
 
@@ -1438,11 +1477,23 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			s->editor.view = NULL;
 			s->gone = "ENDED: close-editor closed the editor, with nothing to save, as the scenario asks (exit code " + std::to_string((unsigned long)closedCode) + ")";
 			s->goneOnPurpose = true;
-			Check(true, label + " (the editor closed with no question: nothing to save; exit code " + std::to_string((unsigned long)closedCode) + ")");
+			Check(!stays, label + (stays ? " (the editor closed, where the close had to leave it open; exit code " : " (the editor closed with no question: nothing to save; exit code ") +
+				std::to_string((unsigned long)closedCode) + ")");
 			return true;
 		}
 
 		AskState(s);
+
+		if (stays)
+		{
+			std::string const up = Field(s->last, "dialog");
+
+			Check(!s->last.empty() && up != expectedDialog, label + (s->last.empty() ? std::string(" (no state line)") : up == expectedDialog ? " (it asks \"" + expectedDialog +
+				"\", where the close had to ask nothing)" : " (the editor stays open and asks nothing new: the open window is \"" + up + "\")"));
+			printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
+			PictureAfter(s, line);
+			return true;
+		}
 
 		bool const asking = Field(s->last, "dialog") == expectedDialog;
 
@@ -2668,35 +2719,10 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	if (verb == "click-button" && w.size() >= 2)
 	{
-		AskState(s);
-		std::string const buttons = Field(s->last, "dialogbuttons");
-		bool clicked = false;
-		size_t from = 0;
 		int const nth = w.size() >= 3 && atoi(w[2].c_str()) > 0 ? atoi(w[2].c_str()) : 1;
-		int seen = 0;
+		std::string buttons;
 
-		while (!clicked && from <= buttons.size() && !buttons.empty())
-		{
-			size_t const to = buttons.find('|', from);
-			std::vector<std::string> const parts = Words(buttons.substr(from, to == std::string::npos ? std::string::npos : to - from));
-
-			if (parts.size() >= 5 && parts[0] == w[1] && ++seen == nth)
-			{
-				int const x = atoi(parts[1].c_str()), y = atoi(parts[2].c_str()), width = atoi(parts[3].c_str()), height = atoi(parts[4].c_str());
-
-				ClickWindow(s, x + width / 2, y + height / 2, false, false);
-				clicked = true;
-			}
-
-			if (to == std::string::npos)
-			{
-				break;
-			}
-
-			from = to + 1;
-		}
-
-		if (!clicked)
+		if (!ClickTheButton(s, w[1], nth, &buttons))
 		{
 			Check(false, label + " (no button \"" + w[1] + "\" in \"" + buttons + "\")");
 			return true;
@@ -2706,6 +2732,52 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		Check(true, label);
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
 		PictureAfter(s, line);
+		return true;
+	}
+
+	// click-button-closes <button> [ms] (see the list at the top): the close's Yes saves and then ends the editor, so no state is asked after the click; the end is
+	// on purpose, as kill-editor's, and the verify steps after it read the file the save wrote
+	if (verb == "click-button-closes" && w.size() >= 2)
+	{
+		int const most = w.size() >= 3 ? atoi(w[2].c_str()) : 20000;
+		std::string buttons;
+
+		if (most < 1 || most > 600000)
+		{
+			Check(false, label + " (the wait is 1 to 600000 ms)");
+			return false;
+		}
+
+		if (!s->editor.window || !s->editor.process.hProcess)
+		{
+			Check(false, label + " (no editor to close)");
+			return true;
+		}
+
+		if (!ClickTheButton(s, w[1], 1, &buttons))
+		{
+			Check(false, label + " (no button \"" + w[1] + "\" in \"" + buttons + "\")");
+			return true;
+		}
+
+		if (WaitForSingleObject(s->editor.process.hProcess, (DWORD)most) != WAIT_OBJECT_0)
+		{
+			AskState(s);
+			Check(false, label + " (the editor did not close within " + std::to_string(most) + " ms: " + (s->last.empty() ? std::string("no state line") : From(s->last, "scenario: ")) + ")");
+			return true;
+		}
+
+		DWORD closedCode = 0;
+
+		GetExitCodeProcess(s->editor.process.hProcess, &closedCode);
+		CloseHandle(s->editor.process.hProcess);
+		CloseHandle(s->editor.process.hThread);
+		s->editor.process = PROCESS_INFORMATION();
+		s->editor.window = NULL;
+		s->editor.view = NULL;
+		s->gone = "ENDED: click-button-closes closed the editor, as the scenario asks (exit code " + std::to_string((unsigned long)closedCode) + ")";
+		s->goneOnPurpose = true;
+		Check(true, label + " (the editor closed; exit code " + std::to_string((unsigned long)closedCode) + ")");
 		return true;
 	}
 
@@ -5546,6 +5618,18 @@ int main(int argc, char **argv)
 		if (stateCame && asks > 1)
 		{
 			printf("  (the editor's state came %.1f s after the close, at ask %d: a slow frame)\n", (GetTickCount64() - closeAsked) / 1000.0, asks);
+		}
+
+		// A WINDOW OPEN WHEN THE CLOSE WOULD ASK (added 2026-12-27 with the close's own rule, editor_main.cpp kMsgClose: while a window is open the close asks
+		// nothing and says to answer that window first). A scenario that ends with a message or a form up is closed as a person closes it: the window let go
+		// by Esc (as `key Esc` presses it), then the close again. At most three windows, one after another
+		for (int open = 0; open < 3 && stateCame && Field(s.last, "status") == "Answer the open question first, then close the editor again" &&
+			!Field(s.last, "dialog").empty(); open++)
+		{
+			printf("  (the close waited for the open window \"%s\": Esc, then the close again, as a person does)\n", Field(s.last, "dialog").c_str());
+			HoldAKey(&s.editor, VK_ESCAPE, 120);
+			PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
+			stateCame = WaitForSingleObject(s.editor.process.hProcess, 2000) != WAIT_OBJECT_0 && AskState(&s, 5000);
 		}
 
 		// CUT PIECES NOT APPLIED (Shape Mode, 2026-12-18): a scenario that ends with cut pieces on the Shape Mode screen is asked about them at the close; the harness answers Leave out, as a person leaving a

@@ -1026,6 +1026,47 @@ void TrackEditLeftByOtherWay()
 	}
 }
 
+// WHAT TRACK EDITING HOLDS FOR THE WINDOW'S CLOSE (level_holders.h): the track being edited is in memory only (trackEd.working) until Stop Track Edit writes it, so the
+// close asks for it. Its write is Stop Track Edit itself (the item 0x51c, run as the bar's pick runs it), never a second way to write a track: a track the game's loader
+// refuses keeps the editing on (LetTheTrackGo), and its words say why, so the editor stays open with the track still there. The pivot point's own edit takes no Stop
+// Track Edit (track_editor.cpp OnPage): it is ended first, by its own items, and the close says so
+host::LevelHolder TrackEditing_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Track Editing";
+	row.holds = [](std::string *what)
+	{
+		if (trackEd.state == host::TrackState::Off)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the track you are editing";
+		}
+
+		return true;
+	};
+	row.write = [](host::LevelHolderDone const &then)
+	{
+		if (trackEd.state == host::TrackState::PivotEdit)
+		{
+			then(false, "Track Editing: the pivot point is being edited; end that edit first, then close the editor");
+			return;
+		}
+
+		TrackEditCommand(0x51c);
+
+		bool const stopped = trackEd.state == host::TrackState::Off;
+
+		then(stopped, stopped ? std::string() : trackEditWords.empty() ? std::string("Stop Track Edit did not end the editing") : trackEditWords);
+	};
+
+	return row;
+}
+
 // The prompts of the track items: Enter
 void RunTrackPrompt(int32_t kind, std::string const &typed)
 {
