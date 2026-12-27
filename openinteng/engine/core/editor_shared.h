@@ -833,11 +833,11 @@ extern bool clickPicksLights;
 extern std::string lightWords;
 bool IsALightScreen(size_t screen);
 void RelightTheView();
+std::string LitLightsWords();   // the lights the last lighting counted on, for the state line's litlights
 void LightStateOfThisLevel();
 void EnterLightSourcing();
 void LeaveLightSourcing();
 extern host::LightState lightState;
-extern int32_t lightContributionOff;
 
 // made in editor_main.cpp
 void HierarchyShow(host::HierarchyStep const &step);
