@@ -503,8 +503,11 @@ namespace
 			return false;
 		}
 
+		int32_t const was = current;   // the same tap stays current through its own write (its ID holds)
+
 		readFor = nullptr;   // read again, whatever the level's counters say
 		Refresh();
+		current = Find(was) ? was : 0;
 		return true;
 	}
 }
