@@ -316,7 +316,7 @@ static void OneObject(OpenLevelFile *f, uint8_t const *id, std::string const &wh
 			}
 		}
 
-		Check(act.changed && typedEnd, where + ": a typed end sound asked to loop is kept with its loop bit cleared: " + act.words);
+		Check(act.changed && typedEnd && act.words.find("never loops") != std::string::npos, where + ": a typed end sound asked to loop is kept with its loop bit cleared, and the words say so: " + act.words);
 
 		// HOSTILE: a name longer than the file's bound or with a zero inside is never written (the game copies the name to its first zero)
 		back.wav = std::string(host::kTrackSoundNameMost + 1, 'a');

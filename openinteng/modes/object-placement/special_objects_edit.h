@@ -24,6 +24,11 @@ class OpenLevelFile;   // openinteng/engine/files/level_file.h
 
 namespace host
 {
+	// THE FLY STOP'S WORDS when the level took a flown place: the ONE sentence every writer of a flight's end says (placed objects and real ones in editor_main.cpp,
+	// placed hierarchies in placement_hierarchy_fly.cpp, special objects in special_mode.cpp); PlacementFlyStop reads a flight as taken by this sentence, and any other
+	// words as the refusal that stops an Exit's or the close's save from being said over it
+	char const kFlyStopTaken[] = "Fly selected object: off, the object is where it flew to";
+
 	enum class SpecialKind
 	{
 		Generator,

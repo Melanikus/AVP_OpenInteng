@@ -36,5 +36,5 @@ std::string PlacedHierarchyFly_Stop(OpenLevelFile *open, size_t number, int32_t 
 
 	host::SpecialResult const written = host::PlacedHierarchy_WritePlace(open, number, place, all[number].turn);
 
-	return written == host::SpecialResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::SpecialWords(written);
+	return written == host::SpecialResult::Done ? host::kFlyStopTaken : std::string("Fly selected object: not moved: ") + host::SpecialWords(written);
 }

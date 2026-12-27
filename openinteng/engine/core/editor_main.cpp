@@ -7795,8 +7795,8 @@ std::string PlacementFlyStop()
 	flyGlides[FlyGlideKey()] = flyGlide;   // the stop leaves the block's +0x168 as it is (THE FLOWN OBJECT'S GLIDE)
 	flyGlide = 0;
 
-	// every writer below says the one same sentence when the place is taken, and anything else when it is not
-	char const *const taken = "Fly selected object: off, the object is where it flew to";
+	// every writer below says the one same sentence when the place is taken (host::kFlyStopTaken, special_objects_edit.h), and anything else when it is not
+	char const *const taken = host::kFlyStopTaken;
 	std::string words;
 
 	if (!open || !open->Level())

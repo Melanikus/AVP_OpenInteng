@@ -948,6 +948,7 @@ namespace host
 		}
 
 		std::vector<std::string> const parts = Split(typed);
+		bool loopTakenAway = false;   // a 1 to loop typed for a start or end sound, which never loops (TE-F5): said in the answer's words
 
 		if (parts.empty() || parts.size() > 6)
 		{
@@ -1013,6 +1014,7 @@ namespace host
 		{
 			if (!WholeNumber(parts[5], 0, 1, &value)) { action->words = "Sound: the last number is 1 to loop or 0 not to"; return; }
 			sound.flags = FlagsOfSound(soundIndex, (int32_t)value);   // (a start or end sound never loops)
+			loopTakenAway = value == 1 && sound.flags == 0;
 		}
 
 		if (sound.innerRange > sound.outerRange)
@@ -1036,7 +1038,7 @@ namespace host
 		if (Store(file, ed, loaded, action))
 		{
 			action->words = std::string(SoundWords(soundIndex)) + ": " + sound.wav + ", ranges " + std::to_string(sound.innerRange) + " to " + std::to_string(sound.outerRange) +
-				", volume " + std::to_string(sound.maxVolume);
+				", volume " + std::to_string(sound.maxVolume) + (loopTakenAway ? " (not looping: a start or end sound never loops)" : "");
 		}
 	}
 
