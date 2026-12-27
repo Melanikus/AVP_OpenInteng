@@ -331,23 +331,26 @@ namespace host
 		return refusableDepth;
 	}
 
-	void OomGuard_Counters(OpenLevelFile *level, unsigned *generation, unsigned *changes)
+	void OomGuard_Counters(OpenLevelFile *level, uint64_t *open, uint64_t *swap, unsigned *changes)
 	{
-		*generation = level ? level->Generation() : 0;
+		LevelIdentity const identity = level ? level->Identity() : LevelIdentity();
+
+		*open = identity.open;
+		*swap = identity.swap;
 		*changes = level ? level->Changes() : 0;
 	}
 
-	bool OomGuard_RefusedNow(char const *action, OpenLevelFile *const *watched, OpenLevelFile *levelBefore, unsigned generationBefore,
+	bool OomGuard_RefusedNow(char const *action, OpenLevelFile *const *watched, OpenLevelFile *levelBefore, uint64_t openBefore, uint64_t swapBefore,
 	                         unsigned changesBefore)
 	{
 		OpenLevelFile *const levelNow = watched ? *watched : nullptr;
-		unsigned generation = 0;
+		uint64_t open = 0, swap = 0;
 		unsigned changes = 0;
 
-		OomGuard_Counters(levelNow, &generation, &changes);
+		OomGuard_Counters(levelNow, &open, &swap, &changes);
 
 		// not proven at run time: another level, or this one changed (a step of the edit was made before the throw). Never go on with it
-		if (levelNow != levelBefore || generation != generationBefore || changes != changesBefore)
+		if (levelNow != levelBefore || open != openBefore || swap != swapBefore || changes != changesBefore)
 		{
 			OomGuard_Close(OomClose::OutOfMemory, action);
 		}

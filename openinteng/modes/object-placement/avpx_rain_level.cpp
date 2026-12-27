@@ -157,10 +157,8 @@ namespace host
 
 	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id, RainModule *record)
 	{
-		// The rain last read, and from what: the open level, its loaded level and its Generation (a write through ReplaceLevel changes both)
-		static OpenLevelFile const *readFile = nullptr;
-		static File_Chunk const *readLevel = nullptr;
-		static unsigned readGeneration = 0;
+		// The rain last read, read again when the level is another or has changed (level_file.h LevelSeen: a write through ReplaceLevel is a change)
+		static LevelSeen seen;
 		static std::vector<RainModule> ticked;
 
 		if (!file || !file->Level() || !id)
@@ -168,15 +166,12 @@ namespace host
 			return false;
 		}
 
-		if (file != readFile || file->Level() != readLevel || file->Generation() != readGeneration)
+		if (seen.Look(file) != LevelSeenAs::TheSame)
 		{
 			RainRead read;
 
 			RainModules_Read(file, &read);   // a level whose AvPx data can't be read has no rain the editor knows of: read.modules is empty then
 			ticked = read.modules;
-			readFile = file;
-			readLevel = file->Level();
-			readGeneration = file->Generation();
 		}
 
 		RainModule m;

@@ -181,24 +181,27 @@ namespace host
 		_exit(3);
 	}
 
-	void OomGuard_Counters(OpenLevelFile *level, unsigned *generation, unsigned *changes)
+	void OomGuard_Counters(OpenLevelFile *level, uint64_t *open, uint64_t *swap, unsigned *changes)
 	{
-		*generation = level ? level->Generation() : 0;
+		LevelIdentity const identity = level ? level->Identity() : LevelIdentity();
+
+		*open = identity.open;
+		*swap = identity.swap;
 		*changes = level ? level->Changes() : 0;
 	}
 
-	// A bad_alloc came out of an action's body (OomGuard_Refusable, oom_guard.h): when the level watched is the same object with the same counters, nothing was changed before the throw (every change to
-	// its bytes moves one of the two counters), so the action is refused in words and the editor goes on. Otherwise the editor closes on purpose and this never returns
-	bool OomGuard_RefusedNow(char const *action, OpenLevelFile *const *watched, OpenLevelFile *levelBefore, unsigned generationBefore, unsigned changesBefore)
+	// A bad_alloc came out of an action's body (OomGuard_Refusable, oom_guard.h): when the level watched is the same object with the same three counters, nothing was changed before the throw (every change to
+	// its bytes moves one of them), so the action is refused in words and the editor goes on. Otherwise the editor closes on purpose and this never returns
+	bool OomGuard_RefusedNow(char const *action, OpenLevelFile *const *watched, OpenLevelFile *levelBefore, uint64_t openBefore, uint64_t swapBefore, unsigned changesBefore)
 	{
 		OpenLevelFile *const levelNow = watched ? *watched : nullptr;
-		unsigned generation = 0;
+		uint64_t open = 0, swap = 0;
 		unsigned changes = 0;
 
-		OomGuard_Counters(levelNow, &generation, &changes);
+		OomGuard_Counters(levelNow, &open, &swap, &changes);
 
 		// not proven at run time: another level, or this one changed (a step of the edit was made before the throw). Never go on with it
-		if (levelNow != levelBefore || generation != generationBefore || changes != changesBefore)
+		if (levelNow != levelBefore || open != openBefore || swap != swapBefore || changes != changesBefore)
 		{
 			OomGuard_Close(OomClose::OutOfMemory, action);
 		}

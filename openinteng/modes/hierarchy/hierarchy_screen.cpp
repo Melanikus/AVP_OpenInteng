@@ -748,7 +748,7 @@ bool HierarchyModeKey(WPARAM key)
 		// Return (key code 6 -> 0x47, FUN_004889d0 0x488a37-0x488a80; row C-47): only when the hierarchy code marked the file changed (DAT_00637134; ours: the model differs from its last
 		// save), the words "Saving" (0x5d5730) at (200, 100) (FUN_0057bd40(200, 100, 0, words)), then the save (FUN_00481b60 the sounds, FUN_004719e0 the file) and the collections' text
 		// (FUN_0048cac0). Ours saves a COPY, never his file (SaveTheCopy: the model and its ".txt", as Exit does, HP-1 / HP-29). Not changed: nothing at all.
-		if (hierarchyModelOpen && hierarchyModelFile.Generation() != hierarchyModelSavedGeneration && hierarchySaveAsked == 0)
+		if (hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, hierarchyModelFile.Identity()) && hierarchySaveAsked == 0)
 		{
 			hierarchySaveAsked = 2;
 		}
@@ -974,6 +974,10 @@ static void HierarchyListen(int32_t index)
 }
 static void HierarchyFemaleFormOpen(bool checked);
 
+// The number of the list HierarchyShow asked for last (dialogs.h; 0: none or refused): the hand-off of a picked object lets go of THAT list, up or waiting, and
+// never of a list another asker has up. A number is never given twice, so one left from a list answered long ago lets nothing go
+static uint32_t hierarchyListWindow = 0;
+
 void HierarchyShow(host::HierarchyStep const &step)
 {
 	promptList = hierarchyMode.list;
@@ -1136,7 +1140,7 @@ void HierarchyShow(host::HierarchyStep const &step)
 			};
 		}
 
-		DialogList(step.title, names, [](int32_t choice)
+		hierarchyListWindow = DialogList(step.title, names, [](int32_t choice)
 		{
 			if (choice < 0)
 			{
@@ -1211,7 +1215,7 @@ static void HierarchyOpenRequestedModel()
 	}
 
 	hierarchyModelOpen = true;
-	hierarchyModelSavedGeneration = hierarchyModelFile.Generation();
+	hierarchyModelSavedOn = hierarchyModelFile.Identity();
 	hierarchyMode.modelName = name;
 	hierarchyMode.hierarchy.clear();
 	hierarchyMode.sequenceSelected = false;
@@ -1424,7 +1428,7 @@ static void HierarchyOpenTheLevelAsTheFile()
 	}
 
 	hierarchyModelOpen = true;
-	hierarchyModelSavedGeneration = hierarchyModelFile.Generation();
+	hierarchyModelSavedOn = hierarchyModelFile.Identity();
 	hierarchyMode.modelName = "avp_rifs/" + openLevelName;
 	hierarchyMode.hierarchy.clear();
 	hierarchyMode.sequenceSelected = false;
@@ -1575,7 +1579,7 @@ void HierarchyTypedAnswer(std::string const &typed)
 		return;
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 
 	hierarchyMode.position = HierarchyView_IsShown() ? HierarchyView_Position() : 0;
 	HierarchyShow(host::HierarchyMode_Typed(open, &hierarchyMode, typed));
@@ -1600,7 +1604,7 @@ void HierarchyTypedAnswer(std::string const &typed)
 	}
 
 	// the level was rebuilt: the object list and the picture are made again from it
-	if (open->Generation() != generation && !hierarchyModelOpen)
+	if (LevelMoved(levelBefore, open->Identity()) && !hierarchyModelOpen)
 	{
 		LoadTheObjectListAgain();
 	}
@@ -1694,7 +1698,7 @@ void HierarchyOpenOnSelectedObject()
 	promptFor = kPromptNone;
 	promptText.clear();
 	promptList.clear();   // the list dialog the command opened is answered below, not shown
-	host::Dialogs_DismissList();
+	host::Dialogs_LetGoList(hierarchyListWindow);
 
 	if (!hierarchyModelOpen)
 	{
@@ -1728,7 +1732,7 @@ void HierarchyOpenOnSelectedObject()
 	promptFor = kPromptNone;
 	promptText.clear();
 	promptList.clear();   // the list dialog the command opened is answered below, not shown
-	host::Dialogs_DismissList();
+	host::Dialogs_LetGoList(hierarchyListWindow);
 	HierarchyDialogAnswer("1");                                               // ... the first one: the view plays it
 	promptFor = kPromptNone;
 	promptText.clear();

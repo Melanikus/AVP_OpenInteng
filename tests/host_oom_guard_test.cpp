@@ -326,15 +326,19 @@ namespace
 
 		if (which == "differs-level")
 		{
-			host::OomGuard_RefusedNow(kAction, &levelHeld, &another, one.Generation(), one.Changes());
+			host::OomGuard_RefusedNow(kAction, &levelHeld, &another, one.Identity().open, one.Identity().swap, one.Changes());
 		}
-		else if (which == "differs-generation")
+		else if (which == "differs-open")
 		{
-			host::OomGuard_RefusedNow(kAction, &levelHeld, &one, one.Generation() + 1, one.Changes());
+			host::OomGuard_RefusedNow(kAction, &levelHeld, &one, one.Identity().open + 1, one.Identity().swap, one.Changes());
+		}
+		else if (which == "differs-swap")
+		{
+			host::OomGuard_RefusedNow(kAction, &levelHeld, &one, one.Identity().open, one.Identity().swap + 1, one.Changes());
 		}
 		else if (which == "differs-changes")
 		{
-			host::OomGuard_RefusedNow(kAction, &levelHeld, &one, one.Generation(), one.Changes() + 1);
+			host::OomGuard_RefusedNow(kAction, &levelHeld, &one, one.Identity().open, one.Identity().swap, one.Changes() + 1);
 		}
 		else if (which == "close-no-memory")
 		{
@@ -649,7 +653,8 @@ int main(int argc, char **argv)
 	char const *const changeWords = "it ran out of memory in the middle of a change (at: Rename texture)";
 
 	ExpectClose("(6) refused with another level object", "differs-level", scratch, changeWords, nullptr);
-	ExpectClose("(7) refused with the level's Generation() moved", "differs-generation", scratch, changeWords, nullptr);
+	ExpectClose("(7) refused with another open of a level in the same object", "differs-open", scratch, changeWords, nullptr);
+	ExpectClose("(7b) refused with the level swapped in memory", "differs-swap", scratch, changeWords, nullptr);
 	ExpectClose("(8) refused with the level's Changes() moved", "differs-changes", scratch, changeWords, nullptr);
 	ExpectClose("(9) the close with no reserve and every block refused", "close-no-memory", scratch, "(at: the guard's test)", nullptr);
 	ExpectClose("(10) a std::thread that lets an exception out", "thread", scratch, "(std::terminate or abort)", nullptr);

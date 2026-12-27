@@ -29,7 +29,9 @@ namespace host
 		bool fromIni = false;        // the data folder is the one DataFolder= names (said so on the form)
 		bool on = true;              // false: nothing at all (a hidden run without ShapesInTests=1, or a start with no level)
 		std::function<void(std::string const &)> say;   // the status line
-		std::function<void()> reopen;                   // the open level opened again (the editor's: it checks nothing runs and nothing is unsaved)
+		// the open level opened again (the editor's: it checks nothing runs, nothing is unsaved and no window waits). It gives back "" when the level was opened again,
+		// else the words of why not and how to see the shapes: those are said WITH the search's end words, which are said after it and would put them out of sight
+		std::function<std::string()> reopen;
 	};
 
 	// At the start, once its level is open

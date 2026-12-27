@@ -729,6 +729,8 @@ namespace
 		Start(std::move(next));
 	}
 
+	uint32_t saveForm = 0;   // the Save form's number while it is up or waits its turn (dialogs.h); 0: none (VideoMode_SaveForm)
+
 	// SAVE: the number from the free list (model::MessageNumbers_FreeList's rows), then the film; a film there is replaced only after a Yes
 	void AskTheNumber()
 	{
@@ -768,8 +770,10 @@ namespace
 		cancel.answer = host::kDialogEscape;
 		spec.widgets = { words, box, ok, cancel };
 
-		host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		saveForm = host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 		{
+			saveForm = 0;   // answered: the form is gone
+
 			if (answer != host::kDialogOk || widgets.size() < 2)
 			{
 				Say("Not saved");
@@ -849,6 +853,11 @@ namespace
 			MakeFilm(info.number, info.kind == model::MessageNumberKind::StockFilm);
 		});
 	}
+}
+
+uint32_t host::VideoMode_SaveForm()
+{
+	return saveForm;
 }
 
 host::VideoModeView const &host::VideoMode_View()

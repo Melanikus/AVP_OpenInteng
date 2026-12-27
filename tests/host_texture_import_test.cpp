@@ -273,14 +273,14 @@ int main(int argc, char **argv)
 	choice.side = 128;
 	choice.mode = model::ImageFitMode::Fit;
 
-	unsigned const generation = open.Generation();
+	unsigned const generation = (unsigned)open.Identity().swap;
 	TextureImportResult const imported = TextureImport_Make(&open, levelPath, data, choice, &done, &why);
 	std::string const entry = "Custom\\" + levelName + "\\Wall01.RIM";
 	std::string const file = data + "\\graphics\\" + entry;
 
 	Check(imported == TextureImportResult::Imported && done.entry == entry && done.savedPath == file,
 		std::string("(1) imported as ") + done.entry + " in " + done.savedPath + " (" + TextureImportResultWords(imported) + " " + why + ")");
-	Check(done.index == mostIndex + 1 && open.Generation() == generation + 1, "(1) index " + std::to_string(done.index) + " (the largest + 1), and the level swapped");
+	Check(done.index == mostIndex + 1 && (unsigned)open.Identity().swap == generation + 1, "(1) index " + std::to_string(done.index) + " (the largest + 1), and the level swapped");
 
 	// ---- (2) the game's library reads the new list
 	ListNow const after = ReadList(open);
@@ -325,7 +325,7 @@ int main(int argc, char **argv)
 	std::vector<uint8_t> const savedBytes = ReadAll(file);
 	TextureImportResult const twice = TextureImport_Make(&open, levelPath, data, choice, &done, &why);
 
-	Check(twice == TextureImportResult::ListRefused && open.Generation() == generation + 1 && ReadAll(file) == savedBytes && ReadList(open).count == after.count,
+	Check(twice == TextureImportResult::ListRefused && (unsigned)open.Identity().swap == generation + 1 && ReadAll(file) == savedBytes && ReadList(open).count == after.count,
 		std::string("(4) the same name again: the list names it, nothing saved, the level and the file as they were (") + TextureImportResultWords(twice) + ": " + why + ")");
 
 	// ---- (5) a name whose file is there already
@@ -336,7 +336,7 @@ int main(int argc, char **argv)
 	choice.name = "Wall02";
 	TextureImportResult const taken = TextureImport_Make(&open, levelPath, data, choice, &done, &why);
 
-	Check(plantedMade && taken == TextureImportResult::CantSave && open.Generation() == generation + 1 && ReadAll(planted) == plantedBytes &&
+	Check(plantedMade && taken == TextureImportResult::CantSave && (unsigned)open.Identity().swap == generation + 1 && ReadAll(planted) == plantedBytes &&
 		ReadList(open).count == after.count, std::string("(5) a file there already: refused, its bytes unchanged, the level as it was (") + TextureImportResultWords(taken) + ": " +
 		why + ")");
 
@@ -373,7 +373,7 @@ int main(int argc, char **argv)
 		bool const noFile = GetFileAttributesA((data + "\\graphics\\Custom\\" + levelName + "\\Wall04.RIM").c_str()) == INVALID_FILE_ATTRIBUTES;
 
 		Check(badSide == TextureImportResult::BadPicture && why == "Import texture: a texture is 128, 256 or 512 on a side, not " + std::to_string(side) && noFile &&
-			open.Generation() == generation + 1, "(6) side " + std::to_string(side) + ": refused for its side before the picture is read, no file made (" +
+			(unsigned)open.Identity().swap == generation + 1, "(6) side " + std::to_string(side) + ": refused for its side before the picture is read, no file made (" +
 			TextureImportResultWords(badSide) + ": " + why + ")");
 	}
 
@@ -382,7 +382,7 @@ int main(int argc, char **argv)
 	OpenLevelFile none;
 	TextureImportResult const noLevel = TextureImport_Make(&none, levelPath, data, choice, &done, &why);
 
-	Check(noLevel == TextureImportResult::NoLevel && open.Generation() == generation + 1, std::string("(6) no level open: refused (") + TextureImportResultWords(noLevel) + ")");
+	Check(noLevel == TextureImportResult::NoLevel && (unsigned)open.Identity().swap == generation + 1, std::string("(6) no level open: refused (") + TextureImportResultWords(noLevel) + ")");
 
 	// ---- (7) the words
 	TextureImportDone words;
@@ -405,12 +405,12 @@ int main(int argc, char **argv)
 	puts("Made at an entry's own size:");
 	std::vector<uint8_t> madeRim;
 	TextureImportDone madeFacts;
-	unsigned const generationNow = open.Generation();
+	unsigned const generationNow = (unsigned)open.Identity().swap;
 	TextureImportResult const madeOdd = TextureImport_MakeRim(std::wstring(picture.begin(), picture.end()), 128, 121, model::ImageFitMode::Stretch, false,
 		"Replace texture", &madeRim, &madeFacts, &why);
 
 	Check(madeOdd == TextureImportResult::Imported && !madeRim.empty() && madeFacts.width == 128 && madeFacts.height == 121 && madeFacts.pictureWidth == 64 &&
-		madeFacts.pictureHeight == 32 && madeFacts.entry.empty() && madeFacts.index == -1 && open.Generation() == generationNow,
+		madeFacts.pictureHeight == 32 && madeFacts.entry.empty() && madeFacts.index == -1 && (unsigned)open.Identity().swap == generationNow,
 		std::string("(8) made, 128 x 121 from 64 x 32, no entry and no level touched (") + TextureImportResultWords(madeOdd) + ": " + why + ")");
 
 	// the game's own RimLoader reads it (from a file of the test's own in the scratch folder: RimLoader reads files), in its own block as (3)

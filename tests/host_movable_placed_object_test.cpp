@@ -277,7 +277,8 @@ static void TestMadeModules()
 		return;
 	}
 
-	unsigned const generation = f.Generation(), changes = f.Changes();
+	LevelIdentity const levelBefore = f.Identity();
+	unsigned const changes = f.Changes();
 	bool const hadChanges = f.HasChanges();
 	int const before[3] = { turnedNow->object_data.location.x, turnedNow->object_data.location.y, turnedNow->object_data.location.z };
 	host::MovablePose unusedPose;
@@ -300,11 +301,11 @@ static void TestMadeModules()
 	Object_Chunk *const turnedAfter = ObjectNamed(f, "ModuleTurn");
 
 	Check(turnedAfter && turnedAfter->object_data.location.x == before[0] && turnedAfter->object_data.location.y == before[1] && turnedAfter->object_data.location.z == before[2] &&
-		f.Generation() == generation && f.Changes() == changes && f.HasChanges() == hadChanges, "the level is as it was: the module's place, the generation and the count of changes");
+		SameLevel(levelBefore, f.Identity()) && f.Changes() == changes && f.HasChanges() == hadChanges, "the level is as it was: the module's place, its identity and the count of changes");
 
 	Check(host::MovablePlacedObject_Get(&f, RefOf(unturnedId), &unusedPose) == host::MovableResult::NoSuchThing && host::MovablePlacedObject_Set(&f, RefOf(unturnedId), wanted) ==
 		host::MovableResult::NoSuchThing, "a module with no turn is refused by the adapter itself, whatever the turn holds");
-	Check(f.Generation() == generation && f.Changes() == changes, "and the level is as it was");
+	Check(SameLevel(levelBefore, f.Identity()) && f.Changes() == changes, "and the level is as it was");
 
 	// the game's rule is every object without the placed flag: the editor itself takes the module flag off a module in normal use (WriteTheLinks), so such a module has neither flag
 	Object_Chunk *const neither = ObjectNamed(f, "NeitherFlag"), *const both = ObjectNamed(f, "BothFlags");
@@ -320,7 +321,7 @@ static void TestMadeModules()
 
 	Check(host::MovablePlacedObject_Get(&f, RefOf(neitherId), &unusedPose) == host::MovableResult::NoSuchThing && host::MovablePlacedObject_Set(&f, RefOf(neitherId), wanted) ==
 		host::MovableResult::NoSuchThing, "an object with neither flag is a module (no placed flag): not read, not written");
-	Check(f.Generation() == generation && f.Changes() == changes, "and the level is as it was");
+	Check(SameLevel(levelBefore, f.Identity()) && f.Changes() == changes, "and the level is as it was");
 	Check(host::MovablePlacedObject_Get(&f, RefOf(bothId), &pose) == host::MovableResult::Done && pose.place[0] == 2100, "an object with both flags is a placed object: its place is read");
 
 	host::MovablePose bothMoved = pose;

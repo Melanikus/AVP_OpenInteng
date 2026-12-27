@@ -107,6 +107,10 @@ namespace host
 	// Stop: the preview playing stopped at once (the screen shows Stop in Preview's place while one plays: the owner 11-22, "preview stop/start")
 	bool VideoMode_Press(char const *control);
 
+	// The number of Save's form ("Save video") while it is up or waits its turn behind another window (dialogs.h); 0: none. For code that answers that form and no
+	// other window (the harness's -videosave)
+	uint32_t VideoMode_SaveForm();
+
 	// True while the Video mode's preview plays: started, not stopped, and not yet at its end (FmvPreview_Ended). Its button then reads Stop; once the film ends by
 	// itself it reads Preview again (its last frame stays on, as before)
 	bool VideoMode_Previewing();

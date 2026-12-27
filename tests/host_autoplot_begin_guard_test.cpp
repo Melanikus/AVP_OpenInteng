@@ -3,6 +3,10 @@
 // goes, it would clear the jobs the worker thread may be reading, a crash. Its callers are the Run (which checks the stage itself) and the replace question's Yes (which
 // relied on the question being modal), so the guard is Begin's own: its FIRST statement, before any of its state is touched, refuses unless the stage is Idle, says so,
 // and returns.
+// AND THE RUN'S HOLD ON ITS LEVEL (2026-12-26): the plot works its networks out for the level as it stood when the run began, over many frames, and writes them at the end.
+// So Begin takes the level as it was (level_file.h LevelAsItWas, whose own rows are level_file_test's), every frame of every stage compares the level at hand with it BEFORE the
+// stage does anything, a level changed or another level opened stops the run with nothing more written (the worker stopped and waited for first, when one runs), and no
+// stage compares the address of a file it kept.
 // HOW: Begin is in autoplot_command.cpp's own unnamed namespace, and that file needs the game's level, the grid and the worker, which no unit test links. So, as
 // editor_start_test checks the editor's start, this reads the source: Begin's body, its first statement, and the order of what follows. It proves the guard is there
 // and first; the scenarios prove a run still starts from Idle (acceptance-autoplot-start-message). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng.
@@ -106,6 +110,28 @@ int main()
 	}
 
 	Check(after, "a new StartingRun, the jobs cleared and the stage set come after the guard, never before it");
+
+	// ---- the run's hold on its level
+	Check(begin.find("plotLevel.Take(open);") != std::string::npos && begin.find("plotLevel.Take(open);") > guardEnd, "Begin takes the level as it was, after its guard");
+
+	size_t const frameStart = source.find("\nvoid AutoPlotCommand_Frame()\n{\n");
+	size_t const frameEnd = frameStart == std::string::npos ? std::string::npos : source.find("\n}\n", frameStart);
+	std::string const frame = frameEnd == std::string::npos ? std::string() : source.substr(frameStart, frameEnd - frameStart);
+	size_t const compareAt = frame.find("!plotLevel.Still(");
+	size_t const stagesAt = frame.find("if (stage == Stage::Starting)");
+
+	Check(!frame.empty(), "the plot's frame function is found, with its body");
+	Check(compareAt != std::string::npos && stagesAt != std::string::npos && compareAt < stagesAt, "each frame compares the level at hand with the one the run began on, before any stage's work");
+	Check(source.find("LevelObjects_OpenForEdit() != starting.open") == std::string::npos && source.find("LevelObjects_OpenForEdit() != finishing.open") == std::string::npos,
+		"and no stage compares the address of a file it kept");
+
+	std::string const stop = Body(source, "\tvoid StopForTheLevel(OpenLevelFile const *open)\n\t{\n");
+	size_t const workerAt = stop.find("AutoPlotCommand_Stop();");
+	size_t const idleAt = stop.find("stage = Stage::Idle;");
+
+	Check(!stop.empty(), "the stop for a level that is not the run's is found");
+	Check(workerAt != std::string::npos && idleAt != std::string::npos && workerAt < idleAt, "it stops the worker and waits for it before the run's state is let go");
+	Check(stop.find("Say(") != std::string::npos && stop.find("gLast = ") != std::string::npos, "and says why, on the status line and in the run's result");
 
 	printf("%s: %d failed\n", checksFailed ? "FAILED" : "ok", checksFailed);
 	return checksFailed ? 1 : 0;

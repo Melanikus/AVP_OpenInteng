@@ -32,7 +32,8 @@ namespace host
 		std::vector<AutoLinkView> views;   // Load from file: one view per entry of order (empty: AutoLink's own views)
 		bool deleteOld = false;
 		int32_t distance = 0;
-		OpenLevelFile *open = nullptr;
+		LevelAsItWas startedOn;   // the level the records and their numbers were taken from (level_file.h): never the file's address, which says nothing of which level it holds
+		std::string wentWhy;      // set once the level at hand was found to be another, or changed: the run is over and writes nothing
 
 		// ---- the frame's own
 		std::map<int32_t, std::unique_ptr<LinkTree> > trees;   // by object number
@@ -234,7 +235,7 @@ namespace host
 
 		p.deleteOld = deleteOld;
 		p.distance = visibleDistance;
-		p.open = open;
+		p.startedOn.Take(open);
 		p.started = true;
 		p.worker = std::thread([&p]() { p.Work(); });
 		return true;
@@ -297,7 +298,7 @@ namespace host
 
 		p.deleteOld = false;   // FUN_004c10c0(i, 0, 0), 0x4c8f08-0x4c8f0d
 		p.distance = visibleDistance;
-		p.open = open;
+		p.startedOn.Take(open);
 		p.started = true;
 		p.worker = std::thread([&p]() { p.Work(); });
 		return true;
@@ -316,7 +317,7 @@ namespace host
 		}
 	}
 
-	void AutoLinkRunner::Step(Frame *out)
+	void AutoLinkRunner::Step(OpenLevelFile *open, Frame *out)
 	{
 		if (!out || !Running())
 		{
@@ -324,6 +325,14 @@ namespace host
 		}
 
 		Parts &p = *parts;
+
+		// THE LEVEL AS IT WAS AT THE START, or the run is over: its record numbers are that level's. The worker is told to stop; what it posted is still taken off the queue
+		// below (so the run ends), with nothing read from the level at hand
+		if (p.wentWhy.empty() && !p.startedOn.Still(open))
+		{
+			p.wentWhy = p.startedOn.SameOpenAs(open) ? "the level was changed while it ran: nothing written; run it again" : "another level was opened while it ran: nothing written";
+			p.cancel.store(true);
+		}
 		std::deque<Parts::Message> got;
 		std::deque<std::vector<uint32_t> > pictures;
 
@@ -350,7 +359,7 @@ namespace host
 				std::unique_ptr<LinkTree> tree(new LinkTree(object));
 				std::vector<LinkItem> items;
 				const std::map<int32_t, std::unique_ptr<LinkTree> >::const_iterator before = p.trees.find(object);
-				bool const have = before != p.trees.end() ? (items = before->second->Flatten(), true) : (!p.deleteOld && ReadModuleLinks(p.open->Level(), object, &items));
+				bool const have = before != p.trees.end() ? (items = before->second->Flatten(), true) : (!p.deleteOld && p.wentWhy.empty() && ReadModuleLinks(open->Level(), object, &items));
 
 				if (have)
 				{
@@ -427,8 +436,20 @@ namespace host
 		// what the worker posted after the frame's last step
 		Frame rest;
 
-		Step(&rest);
+		Step(open, &rest);
 		p.ended = true;
+
+		// (Step has just compared the level at hand with the one the run started on: its trees go into that level as it was, or nowhere)
+		if (!p.wentWhy.empty())
+		{
+			if (counts)
+			{
+				*counts = p.counts;
+			}
+
+			*why = p.wentWhy;
+			return AutoLinkResult::LevelChanged;
+		}
 
 		// a list that is not sound stops the run before anything is written
 		if (!p.listRefused.empty())
@@ -443,7 +464,7 @@ namespace host
 		}
 
 		std::string writeWhy;
-		AutoLinkResult const result = AutoLink_WriteTrees(open ? open : p.open, p.trees, &p.counts.written, &p.counts.skipped, &writeWhy);
+		AutoLinkResult const result = AutoLink_WriteTrees(open, p.trees, &p.counts.written, &p.counts.skipped, &writeWhy);
 
 		if (counts)
 		{

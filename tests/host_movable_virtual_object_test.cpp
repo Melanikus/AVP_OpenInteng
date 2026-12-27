@@ -171,7 +171,7 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 	memset(unknown, 0xEE, sizeof(unknown));
 
 	uint8_t const zero[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-	unsigned const generation = file.Generation();
+	unsigned const generation = (unsigned)file.Identity().swap;
 	host::MovablePose untouched;
 
 	untouched.place[0] = 12345;
@@ -185,7 +185,7 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 	tooFar.place[1] = before.place[1];
 	tooFar.place[2] = before.place[2];
 	Check(host::MovableVirtualObject_Set(&file, RefOf(before.id), tooFar) == host::MovableResult::WriterRefused, "a place past 2^24: the game's loader refuses it, WriterRefused");
-	Check(file.Generation() == generation && host::MovableVirtualObject_Get(&file, RefOf(before.id), &back) == host::MovableResult::Done &&
+	Check((unsigned)file.Identity().swap == generation && host::MovableVirtualObject_Get(&file, RefOf(before.id), &back) == host::MovableResult::Done &&
 		memcmp(back.place, moved.place, sizeof(back.place)) == 0, "and the refusals changed nothing");
 	Check(host::VirtualObject_SetPlace(&file, nullptr, moved.place) == host::VirtualObjectResult::BadCall && host::VirtualObject_SetPlace(nullptr, before.id, moved.place) ==
 		host::VirtualObjectResult::BadCall, "VirtualObject_SetPlace with no ID or no level: BadCall");

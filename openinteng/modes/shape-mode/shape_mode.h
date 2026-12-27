@@ -90,6 +90,12 @@ namespace host
 	// that wasn't, *words says why. Changes nothing in the level.
 	bool ShapeMode_Take(File_Chunk *level, OpenLevelFile const *store, uint8_t const *id, std::string *words);
 
+	// THE HELD SHAPE BELONGS TO ONE OPEN OF A LEVEL (level_file.h LevelIdentity; the open ShapeMode_Take took it on). Its number, its cut pieces, a trial's pieces and the way
+	// back of the last Apply are that open's: in a level opened after it the same number may name another shape. True, ONCE, when the level at hand is no longer that open:
+	// everything held is let go, and NOTHING of the level open now is read or written for it (a trial's pieces went with their level). *words say so. The editor asks once
+	// a frame and leaves the screen; every function below that writes the level asks first too. Compared by the open alone: Shape Mode's own writes swap the level.
+	bool ShapeMode_LetGoOfAnotherOpens(std::string *words);
+
 	// True when a shape is held; what it says when the screen is shown, and what the harness's state line says ("off" when none)
 	bool ShapeMode_Has();
 	std::string ShapeMode_Words();

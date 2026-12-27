@@ -255,7 +255,7 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 	}
 
 	// refusals, the level as it was after each
-	unsigned const generation = file.Generation();
+	unsigned const generation = (unsigned)file.Identity().swap;
 	host::MovablePose untouched;
 	host::MovablePose tooFar = moved;
 
@@ -265,7 +265,7 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 		host::MovableLight_Set(&file, RefOf(1 << 20), moved) == host::MovableResult::NoSuchThing, "a light number past the set: NoSuchThing");
 	Check(host::MovableLight_Get(&file, RefOf(-1), &untouched) == host::MovableResult::NoSuchThing, "light -1: NoSuchThing");
 	Check(host::MovableLight_Set(&file, RefOf(0), tooFar) == host::MovableResult::WriterRefused, "a place past 2^24: refused (WriterRefused)");
-	Check(file.Generation() == generation, "and the refusals changed nothing");
+	Check((unsigned)file.Identity().swap == generation, "and the refusals changed nothing");
 
 	// and back as it was
 	Check(host::MovableLight_Set(&file, RefOf(0), got) == host::MovableResult::Done && host::LightPose_Get(&file, 0, nowPlace, nowMatrix) == host::LightEditResult::Done &&
