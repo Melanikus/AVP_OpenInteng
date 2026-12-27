@@ -1,0 +1,26 @@
+# ACCEPTANCE (red first; construction-audit.md H-6): A MODULE PICKED BY A CLICK IS SELECTED, AS A MODULE FOUND BY Find Object IS. inteng's click (FUN_00444750) puts the record under the pointer in
+# the hub's selection list, a module or a placed object, and Shift + click adds one; every row that works on the selection (Change Object Type, Merge Objects, Fix tears between Objects (Selected),
+# Recentre Shape) reads that list. Ours kept a clicked module outside the set ("Picked: module N (name)" with nothing selected), so Change Object Type to Module said "select an object first" and two
+# modules could not be selected by the mouse, so Fix tears (Selected), which needs two, could not be reached by it.
+# His path: a click on the view, Object > Change Object Type > Module (0x12d), a Shift + click on a second module, Object > Fix tears between Objects (Selected) (0x5a).
+# The words stay "Picked: module N (name)".
+# RED on a07358c5a3: expect-selected 1 after the click (0 objects are selected), the words after 0x12d, expect-selected 2 after the Shift + click, and the tolerance window (the message
+# "You need to select two objects for tear fixing" is shown instead).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-view 0.5 0.5
+wait 300
+expect-status Picked: module
+expect-selected 1
+item 0x12d
+wait 300
+expect-status-not select an object first
+click-view 0.2 0.5 shift
+wait 300
+expect-status Picked: module
+expect-selected 2
+item 0x5a
+expect-dialog-kind form
+expect-dialog-text 5

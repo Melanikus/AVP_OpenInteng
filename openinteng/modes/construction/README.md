@@ -29,3 +29,8 @@ Each in its own words (the first sentence of its header).
 - `asc_export` (.cpp, .h): the numbers inteng's Write Asc File puts in a .asc: for each object its vertices and faces, and the little marker box at the end
 - `asc_level` (.cpp, .h): from a level to the numbers of inteng's Write Asc File: the walk over the objects and their shapes
 - `construction_modes_screen` (.cpp): CONSTRUCTION'S MODES: Delete Module's Data and Merge Objects, the Shape Chooser, Adjacent Modules, the Entry Point Markers and their Fly
+
+## Pages
+
+- `openinteng/modes/construction/USING.md`: how a person uses Construction, key by key, with what the status line says and when a row refuses.
+- `openinteng/modes/construction/STATE.md`: every variable the screen keeps, where it is set and let go of, and the hub's leave and start.

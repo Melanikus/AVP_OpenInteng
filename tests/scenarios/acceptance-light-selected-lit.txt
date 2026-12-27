@@ -1,0 +1,40 @@
+# ACCEPTANCE (red first): THE SELECTED LIGHT STAYS IN THE LIT VIEW. A selected light that is on is part of the lit view, worked out from its numbers as they are: litlights (the state line) holds the numbers of the
+# lights the last lighting counted on, each with a comma on both sides (",7,"), and how many lights the level has. Invasion, Light Sourcing: face-light 7 selects light 7.
+# Invasion has 136 lights; D makes the 137th. On a build that leaves the selected light's part off the lit view the red steps are the three that name a selected light (7 after face-light 7, 137 after D, 8 after face-light 8); the others hold on both.
+screen Light Sourcing (with Doors)
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Light Sourcing (with Doors)
+
+# ---- light 7 selected: it is in the lit view
+face-light 7
+wait 600
+state
+expect-field-has litlights ,7,
+
+# ---- switched off with X: out of it; on again with S: in it (the toggle, as before)
+key X
+wait 600
+state
+expect-field-not-has litlights ,7,
+key S
+wait 600
+state
+expect-field-has litlights ,7,
+
+# ---- D: a new light, which D selects: the level has one more, and the new light is in the lit view
+remember-field litlights
+key D
+wait 1000
+state
+expect-field-changed litlights
+expect-field-has litlights ,137,
+expect-field-has litlights of 137
+
+# ---- another light selected: light 7 is in the lit view as before
+face-light 8
+wait 600
+state
+expect-field-has litlights ,7,
+expect-field-has litlights ,8,

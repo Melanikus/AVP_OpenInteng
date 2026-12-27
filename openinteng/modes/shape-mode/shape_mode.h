@@ -178,6 +178,10 @@ namespace host
 	std::string ShapeMode_PlayStart();
 	std::string ShapeMode_PlayFrame(double seconds);
 	bool ShapeMode_Playing();
+	// A PLAY ENDED NOW, and its trial: the slicer's pieces a play put into the level for the look are taken out, and the view loaded as it was. Every way off the screen calls it, and
+	// so does the window's close, before it asks or saves anything (a trial in the level reads as a change, and a save would keep it). Nothing playing: nothing done. True when no
+	// trial piece is in the level after it; false when they could not be taken out, with *failed (when given) saying why ("; the trial pieces could NOT be taken out ...")
+	bool ShapeMode_EndPlay(std::string *failed);
 	// The notes of a Play that ended, when they are too long for the status line (it cuts what is wider than its room): given once, then empty. The editor shows them in a window (ShapeModeWindow_OpenPlayNotes)
 	std::string ShapeMode_PlayNotesForWindow();
 

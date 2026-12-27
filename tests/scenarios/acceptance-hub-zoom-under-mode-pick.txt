@@ -1,0 +1,22 @@
+# ACCEPTANCE (construction-audit.md section 6: "the zoom wait under a Mode pick: none"): INSERT'S ZOOM WAIT TAKES EVERY PRESS UNTIL IT ENDS (FUN_00471cb0's loops read only the mouse word, the pointer
+# and Escape, 0x471ce6 / 0x471f69), so no Mode row can be picked while the zoom waits for its centre: a press on the bar's "Mode" title opens no drop-down, and the screen stays Construction.
+# Escape gives the zoom up, and then the bar works.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+key Insert
+wait 200
+expect-field-has zoom stage 1
+click-bar Mode
+wait 300
+expect-field-empty dropboxes
+# the press went to the zoom, not to the bar: in inteng's wait any button chooses the centre, so the zoom is at its next stage
+expect-field-has zoom stage 2
+expect-screen Construction
+key Esc
+wait 200
+expect-field-has zoom stage 0
+click-bar Mode > Adjacent Modules
+wait 400
+expect-screen Adjacent Modules

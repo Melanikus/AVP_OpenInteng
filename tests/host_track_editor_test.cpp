@@ -244,8 +244,11 @@ static void OneObject(OpenLevelFile *f, uint8_t const *id, std::string const &wh
 		where + ": Start Sound > Edit hands over the start sound as the track holds it");
 	host::TrackEdit_Command(f, &ed, 0x52b, place, &act);
 	host::TrackEdit_Command(f, &ed, 0x52a, place, &act);
-	Check(act.prompt == host::TrackPrompt::Sound && act.soundIndex == 2 && act.soundNew && act.sound.wav == "Not Set" && act.sound.flags == 1 && act.sound.maxVolume == 127 && act.sound.pitch == 0,
-		where + ": End Sound > Edit with no end sound hands over inteng's new one (Not Set, loops, volume 127, pitch 0)");
+	Check(act.prompt == host::TrackPrompt::Sound && act.soundIndex == 2 && act.soundNew && act.sound.wav == "Not Set" && act.sound.flags == 0 && act.sound.maxVolume == 127 && act.sound.pitch == 0,
+		where + ": End Sound > Edit with no end sound hands over inteng's new one (Not Set, volume 127, pitch 0), its loop bit cleared: a start or end sound never loops (TE-F5)");
+	host::TrackEdit_Command(f, &ed, 0x524, place, &act);
+	Check(act.prompt == host::TrackPrompt::Sound && act.soundIndex == 0 && (act.soundNew ? act.sound.flags == 1 : true),
+		where + ": Sound > Edit with no sound of its own hands over inteng's new one looping (the control: only the start and end sounds never loop)");
 
 	// what the window gives back is taken whole, as inteng's __ftol takes it: "Not Set" (a Cancel on a new one), ranges the wrong way round
 	{
@@ -270,10 +273,50 @@ static void OneObject(OpenLevelFile *f, uint8_t const *id, std::string const &wh
 
 		for (host::TrackSound const &s : now.sounds)
 		{
-			endIs = endIs || (s.index == 2 && s.wav == "Not Set" && s.innerRange == 6250 && s.outerRange == 3125 && s.maxVolume == 101 && s.pitch == -128 && s.flags == 1);
+			endIs = endIs || (s.index == 2 && s.wav == "Not Set" && s.innerRange == 6250 && s.outerRange == 3125 && s.maxVolume == 101 && s.pitch == -128 && s.flags == 0);
 		}
 
-		Check(endIs, where + ": the end sound in memory is the window's");
+		Check(endIs, where + ": the end sound in memory is the window's, its loop bit cleared whatever the window's box said (inteng clears it after the window: TE-F5)");
+
+		// the start sound the same way, and the track's own sound keeps what the window gives (the control)
+		host::TrackSound start;
+
+		start.wav = "door_open.wav";   // the start sound as the typed answer above made it, asked to loop
+		start.innerRange = 100;
+		start.outerRange = 200;
+		start.maxVolume = 100;
+		start.pitch = 0;
+		start.flags = 1;
+		host::TrackEdit_SetSound(f, &ed, 1, start, &act);
+		host::TrackEdit_SetSound(f, &ed, 0, back, &act);
+
+		bool startCleared = false, ownKept = false;
+
+		if (ed.working)
+		{
+			for (host::TrackSound const &s : ed.working->sounds)
+			{
+				startCleared = startCleared || (s.index == 1 && s.flags == 0);
+				ownKept = ownKept || (s.index == 0 && s.flags == 1);
+			}
+		}
+
+		Check(startCleared && ownKept, where + ": the start sound's loop bit is cleared too; the track's own sound keeps it");
+
+		// and a typed answer the same: a 1 to loop on the end sound is not kept, on the track's own sound it is
+		host::TrackEdit_AnswerSound(f, &ed, 2, "typed_end.wav 100 200 100 0 1", &act);
+
+		bool typedEnd = false;
+
+		if (ed.working)
+		{
+			for (host::TrackSound const &s : ed.working->sounds)
+			{
+				typedEnd = typedEnd || (s.index == 2 && s.wav == "typed_end.wav" && s.flags == 0);
+			}
+		}
+
+		Check(act.changed && typedEnd && act.words.find("never loops") != std::string::npos, where + ": a typed end sound asked to loop is kept with its loop bit cleared, and the words say so: " + act.words);
 
 		// HOSTILE: a name longer than the file's bound or with a zero inside is never written (the game copies the name to its first zero)
 		back.wav = std::string(host::kTrackSoundNameMost + 1, 'a');

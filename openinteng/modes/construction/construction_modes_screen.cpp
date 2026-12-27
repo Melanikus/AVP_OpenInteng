@@ -218,6 +218,11 @@ void DeleteTheModuleData()
 		return;
 	}
 
+	if (moduleName.empty())
+	{
+		moduleName = ModuleNameOfObjectId(id);
+	}
+
 	size_t removed = 0;
 	host::ModuleDataResult const result = host::ModuleData_DeleteLinks(open, id, &removed);
 
@@ -343,11 +348,11 @@ static void MergeTheSelectedObjectsNow()
 
 	// TB-C8j: inteng's merge ends by marking the level changed (DAT_00631264 = 1, 0x44ab98) and leaving the hub, which WRITES THE LEVEL FILE (FUN_004476d0 at 0x44aba2 ->
 	// FUN_004719e0), then entering it again (FUN_00447550, 0x44aba7). Before, ours kept the merge in the editor's bytes until a save.
-	std::string const saved = SaveAtIntengsPoint();
+	// the whole leave (LeaveTheHub: the file written, the found list, Module Overlaps and the selection let go of, the camera slot saved) and the start (StartTheHub)
+	std::string const saved = LeaveTheHub(false);
 
+	StartTheHub();
 	Answer("Merged " + std::to_string(merged) + " object" + (merged == 1 ? "" : "s") + " into the first; " + saved);
-	CameraPositionSaved(10);   // the merge ends by leaving the hub and entering it again: FUN_0044a950 0x44aba2 -> FUN_004476d0 (camera-saved-vasquez.md CS-2)
-	RotationCentreDefault();   // and its set-up FUN_00447550 (0x44aba7) puts the rotation centre back on the objects' average (0x447652, CAM-7)
 }
 
 // ---- THE SHAPE CHOOSER (inteng's screen state 5, FUN_004dd910 enter / FUN_004ddb60 per frame; shape_chooser.h) ----

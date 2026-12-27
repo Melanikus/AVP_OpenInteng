@@ -1,0 +1,15 @@
+# ACCEPTANCE (red first; construction-audit.md H-6, the lead's answer): ON THE HUB A SHIFT + CLICK ONLY ADDS. inteng's FUN_00444750 (d-f-1:53613-53636) puts a record that is not in the list into it and
+# RETURNS for one that is: Shift + click on one already selected leaves it selected (ours took it out). A placed object here (the one in front of switch3), a module in acceptance-hub-shift-adds-module.
+# RED on a07358c5a3: the second Shift + click takes the object out (0 selected).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+camera -27851 -14055 85500 0 0
+wait 400
+click-win 504 364 shift
+wait 300
+expect-selected 1
+click-win 504 364 shift
+wait 300
+expect-selected 1

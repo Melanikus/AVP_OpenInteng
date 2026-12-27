@@ -1,0 +1,23 @@
+# TRACK EDITING AFTER A PASTE (TE-F1): inteng's Paste Track (FUN_004f3330 0x4f368f-0x4f36af) loads the pasted track and shows the bar's PAGE 2, state 2 (the track is being edited), as Edit Track does. Ours entered the screen
+# with no page set, so the pasted track's rows (Edit Section End Position, Next Section, ...) were not on the bar. Invasion: switch6 (row 6) has a track, smrtam010 (row 5) none; Copy Track on switch6, Paste Track Relative on
+# smrtam010, then the right-click pop-up holds the track's rows. RED on the build before the fix: the pop-up is Object Placement's, not the track's.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Object Placement
+select-row 6
+expect-selected 1
+click-bar Object > Copy Track
+wait 300
+expect-no-dialog
+select-row 5
+expect-selected 1
+click-bar Object > Paste Track Relative
+wait 600
+expect-no-dialog
+state
+expect-screen Track Editing
+expect-status Track pasted
+click-win 504 322 right
+expect-popup-rows Edit Section End Position|Next Section|Previous Section|Add Section|Play Track|Properties|Sound|Start Sound|End Sound|Delete

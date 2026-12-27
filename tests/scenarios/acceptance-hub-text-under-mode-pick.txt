@@ -1,0 +1,26 @@
+# ACCEPTANCE (construction-audit.md section 6: "the help text ... under a Mode pick: none"): A TEXT SCREEN OVER THE HUB TAKES EVERY KEY AND PRESS UNTIL IT ENDS (FUN_004724f0 reads only a key or
+# a press to close it), so no Mode row can be picked under it: a press on the bar's "Mode" title closes the text and opens no drop-down, and the screen stays Construction. The bar is then used as ever.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+expect-text-screen none
+item 0x2be
+expect-text-screen Pitch up/down.
+click-bar Mode
+wait 300
+expect-text-screen none
+expect-field-empty dropboxes
+expect-screen Construction
+# and the same under Keys - Mode
+item 0x2bf
+expect-text-screen Mouse Controls
+click-bar Mode
+wait 300
+expect-text-screen none
+expect-field-empty dropboxes
+expect-screen Construction
+# the bar works again when the text is gone
+click-bar Mode > Adjacent Modules
+wait 400
+expect-screen Adjacent Modules
