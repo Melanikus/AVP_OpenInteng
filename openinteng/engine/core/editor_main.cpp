@@ -5584,6 +5584,39 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
 
+// SAVE A COPY, as File > Save a copy (S3d) and the bar's Save do it; the harness's save is this same one, so a scene's copy is the copy the mapper's save writes.
+// - A SHAPE MODE PLAY ENDS FIRST, as the window's close ends it (SM-7): its trial pieces are in the level only for the look, and a copy saved now would hold them as the
+//   mapper's. Should they not come out, nothing is saved, and the save's words say so (savedWords: an Exit or the harness read them as this save's).
+// - On Strategy Data the screen's own Save (FUN_005282d0: every switch's Links first, S-K61-3; the flag pages' too, FUN_00524e90 / FUN_00525700).
+// - Elsewhere every placed shape's save first (Object Placement's Save 0xe: OP-130a, TB-L2), then the copy; a refusal of theirs goes before the save's own words.
+static void SaveACopy()
+{
+	std::string trialWords;
+
+	if (!host::ShapeMode_EndPlay(&trialWords))
+	{
+		savedWords = "Save a copy: not saved" + trialWords;
+		statusWords = savedWords.c_str();   // (status_words.h copies them)
+		LogString(savedWords);
+		return;
+	}
+
+	if (OnStrategyScreen())
+	{
+		StrategySave();
+		return;
+	}
+
+	std::string const placedRefused = SaveEveryPlacedShape();
+
+	SaveTheCopy();
+
+	if (!placedRefused.empty())
+	{
+		statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
+	}
+}
+
 // "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form with these words, in the dialogs' own letters, and what is done with its answer (kDialogOk
 // Yes, kDialogNo No, anything else Cancel). Gives the window's number (dialogs.h; 0 when it could not be asked)
 static uint32_t AskSaveChangesWith(std::string const &words, std::function<void(int32_t)> const &then)
@@ -9346,24 +9379,10 @@ void RunAction(int32_t id)
 		TakeAScreenshot();
 	}
 
-	// Save a copy (S3d): says where it went itself. On Strategy Data (its bar's Save, the flag pages' too: FUN_00524e90 / FUN_00525700 -> FUN_005282d0) every switch's Links first (S-K61-3)
+	// Save a copy (S3d): says where it went itself (SaveACopy)
 	if (host.saveCopy)
 	{
-		if (OnStrategyScreen())
-		{
-			StrategySave();
-		}
-		else
-		{
-			std::string const placedRefused = SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
-
-			SaveTheCopy();
-
-			if (!placedRefused.empty())
-			{
-				statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
-			}
-		}
+		SaveACopy();
 	}
 
 	// The level's settings in the field panel (L)
@@ -12772,24 +12791,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		case kHarnessSave:
 			if (NobodyWatching())
 			{
-				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
-				// refusal goes on the status line as theirs does. On Strategy Data the screen's own Save, which is the bar's, File > Save a copy's and Exit's Yes (StrategySave: the
-				// repair pass, the Links, then the copy), for the same reason (OI #159)
-				if (OnStrategyScreen())
-				{
-					StrategySave();
-				}
-				else
-				{
-					std::string const placedRefused = SaveEveryPlacedShape();
-
-					SaveTheCopy();
-
-					if (!placedRefused.empty())
-					{
-						statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
-					}
-				}
+				// the mapper's own save (SaveACopy: a Shape Mode play ended first, Strategy Data's own Save, every placed shape's save first), so a scenario's copy is the one the
+				// mapper's Save writes (OI #159)
+				SaveACopy();
 
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
 				// copy's full path ({copy}, {save1}, ...); the status line's copy of them has its path cut to the name (screen_names.h)

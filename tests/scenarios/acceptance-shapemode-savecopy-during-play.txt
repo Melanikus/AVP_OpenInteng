@@ -1,0 +1,45 @@
+# ACCEPTANCE (red first, 2026-12-27): SAVE A COPY DURING A SHAPE MODE PLAY KEEPS NO TRIAL PIECE. P puts the slicer's pieces into the level as a TRIAL for the look and
+# takes them out when the play ends. The window's close now ends a play first (acceptance-shapemode-close-during-play); Save a copy did not, so a copy made while the play ran
+# held the trial pieces as if they were the mapper's. On Sulaco_a's missile01: a copy saved before anything (save 1), the shape cut in 6, P, and a copy saved at once
+# (save 2). Expected: the play is over, and the two copies are the same level (verify_level_same: every byte but the save counters).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures off
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+# save 1: the level before any trial
+save-copy
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+# P plays what was cut: the trial is in the level
+key P
+wait 200
+state
+expect-field-has shapemode play=on
+# save 2, at once: the play ends first, so the copy holds no trial piece
+save-copy
+state
+expect-field-has shapemode play=off
+expect-field-has shapemode pieces=19
+verify verify_level_same.exe {save1} {save2}
