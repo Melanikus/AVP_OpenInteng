@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+#include <chrono>
 #include <set>
 #include <string>
 #include <vector>
@@ -87,6 +89,66 @@ static std::string Words(std::vector<host::LinkItem> const &items)
 	return out.empty() ? "(none)" : out;
 }
 
+// The rule one item at a time, as FUN_004c90c0 does it (each dropped item walks the whole array), kept here as the yardstick the one-pass function is held to
+static bool OneAtATime(std::vector<host::LinkItem> *items, std::function<bool(int32_t)> const &isModule, size_t *dropped)
+{
+	std::vector<host::LinkItem> &a = *items;
+	size_t const count = a.size();
+	size_t kept = 0;
+	size_t gone = 0;
+	bool changed = false;
+
+	for (size_t i = 0; i < count; i++)
+	{
+		if (isModule(a[i].objectIndex))
+		{
+			if (kept != i)
+			{
+				a[kept] = a[i];
+			}
+
+			kept++;
+			continue;
+		}
+
+		gone++;
+		changed = true;
+
+		for (size_t j = 0; j < count; j++)
+		{
+			if (a[j].branchNo > (int32_t)kept)
+			{
+				a[j].branchNo--;
+			}
+		}
+	}
+
+	for (size_t j = 0; j < kept; j++)
+	{
+		if (a[j].branchNo > (int32_t)kept)
+		{
+			a[j].branchNo = (int32_t)kept;
+			changed = true;
+		}
+	}
+
+	a.resize(kept);
+	*dropped = gone;
+	return changed;
+}
+
+static std::string AllOf(std::vector<host::LinkItem> const &items)
+{
+	std::string out;
+
+	for (host::LinkItem const &item : items)
+	{
+		out += std::to_string(item.objectIndex) + "/" + std::to_string(item.branchNo) + "/" + std::to_string(item.flags) + "/" + std::to_string(item.spare) + " ";
+	}
+
+	return out;
+}
+
 int main(int argc, char **argv)
 {
 	// ---- (1) the rule: the modules are 1..9; 50 and 60 name none
@@ -133,6 +195,104 @@ int main(int argc, char **argv)
 		bool const changed = host::ModuleLinks_DropDangling(&items, isModule, nullptr);
 
 		Check(!changed && Words(items) == "1/2 2/0 3/0", "links that all name modules: nothing changes");
+	}
+
+	// ---- (1b) the answer on made lists: dangling items before, inside and after a branch, an empty branch, a branch number that names a dropped place, nothing dangling, everything dangling
+	{
+		struct Shape { char const *what; std::vector<host::LinkItem> items; char const *want; bool changed; };
+		std::vector<Shape> const shapes =
+		{
+			{ "dangling before a branch", { Item(50, 0), Item(1, 3), Item(2, 0), Item(3, 0) }, "1/2 2/0 3/0", true },
+			{ "dangling inside a branch", { Item(1, 4), Item(2, 0), Item(50, 0), Item(3, 0) }, "1/3 2/0 3/0", true },
+			{ "dangling after a branch", { Item(1, 2), Item(2, 0), Item(50, 0) }, "1/2 2/0", true },
+			{ "an empty branch (its number is its own place)", { Item(1, 1), Item(50, 0), Item(2, 0) }, "1/1 2/0", true },
+			{ "a branch number that names the dropped place", { Item(1, 2), Item(50, 0), Item(2, 0) }, "1/1 2/0", true },
+			{ "nothing dangling", { Item(1, 3), Item(2, 0), Item(3, 0) }, "1/3 2/0 3/0", false },
+			{ "everything dangling", { Item(50, 0), Item(60, 2), Item(50, 0) }, "(none)", true },
+			{ "two branches, dangling between them", { Item(1, 2), Item(2, 0), Item(50, 0), Item(3, 5), Item(4, 0), Item(5, 0) }, "1/2 2/0 3/4 4/0 5/0", true },
+		};
+
+		for (Shape const &shape : shapes)
+		{
+			std::vector<host::LinkItem> items = shape.items;
+			size_t dropped = 0;
+			bool const changed = host::ModuleLinks_DropDangling(&items, isModule, &dropped);
+
+			Check(changed == shape.changed && Words(items) == shape.want, std::string(shape.what) + ": " + Words(items));
+		}
+	}
+
+	{
+		// the same answer as the rule one item at a time, on 5000 made lists (up to 14 items; object indexes, branch numbers (none, negative, past the end too), flags and spare words from a
+		// fixed seed)
+		unsigned long long seed = 12345;
+		auto const next = [&seed](unsigned range) { seed = seed * 6364136223846793005ULL + 1442695040888963407ULL; return (unsigned)((seed >> 33) % range); };
+		auto const modulesAre = [](int32_t index) { return index % 3 != 0; };
+		int different = 0;
+
+		for (int made = 0; made < 5000; made++)
+		{
+			std::vector<host::LinkItem> items;
+			unsigned const count = next(15);
+
+			for (unsigned i = 0; i < count; i++)
+			{
+				host::LinkItem one = { (int32_t)next(count + 6) - 2, (int32_t)next(3), (int32_t)next(3), (int32_t)next(12) + 1 };
+
+				items.push_back(one);
+			}
+
+			std::vector<host::LinkItem> now = items, old = items;
+			size_t nowDropped = 0, oldDropped = 0;
+			bool const nowChanged = host::ModuleLinks_DropDangling(&now, modulesAre, &nowDropped);
+			bool const oldChanged = OneAtATime(&old, modulesAre, &oldDropped);
+
+			if (nowChanged != oldChanged || nowDropped != oldDropped || AllOf(now) != AllOf(old))
+			{
+				if (different++ < 3)
+				{
+					printf("  the lists differ: from %s: now %s, one at a time %s\n", AllOf(items).c_str(), AllOf(now).c_str(), AllOf(old).c_str());
+				}
+			}
+		}
+
+		Check(different == 0, "5000 made lists: the same items, count and 'changed' as the rule one item at a time (" + std::to_string(different) + " differ)");
+	}
+
+	{
+		// a long list, most of it naming no module: the pass is one walk of the list, not a walk of the list for each item taken out. The old rule on 20,000 items is timed first, then the function
+		// on 200,000 (a tenth as many items would take the old rule a hundredth of the time)
+		auto const modulesAre = [](int32_t index) { return index % 4 == 0; };
+		auto const made = [](int n)
+		{
+			std::vector<host::LinkItem> items;
+
+			for (int i = 0; i < n; i++)
+			{
+				host::LinkItem one = { (i % 50 == 0) ? std::min(n, i + 40) : 0, 0, 0, i + 1 };
+
+				items.push_back(one);
+			}
+
+			return items;
+		};
+
+		std::vector<host::LinkItem> shortList = made(20000);
+		size_t dropped = 0;
+		auto const startShort = std::chrono::steady_clock::now();
+
+		OneAtATime(&shortList, modulesAre, &dropped);
+
+		long long const oldMilliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startShort).count();
+
+		std::vector<host::LinkItem> longList = made(200000);
+		auto const startLong = std::chrono::steady_clock::now();
+		bool const changed = host::ModuleLinks_DropDangling(&longList, modulesAre, &dropped);
+		long long const milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startLong).count();
+
+		printf("  (the rule one item at a time on 20,000 items: %lld ms; the function on 200,000: %lld ms)\n", oldMilliseconds, milliseconds);
+		Check(changed && dropped == 150000 && longList.size() == 50000, "200,000 items, three in four naming no module: 150,000 taken out");
+		Check(milliseconds < 1500, "and in under 1500 ms: " + std::to_string(milliseconds) + " ms");
 	}
 
 	if (argc < 3)
