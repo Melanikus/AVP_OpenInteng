@@ -1030,6 +1030,8 @@ void TrackEditLeftByOtherWay()
 // close asks for it. Its write is Stop Track Edit itself (the item 0x51c, run as the bar's pick runs it), never a second way to write a track: a track the game's loader
 // refuses keeps the editing on (LetTheTrackGo), and its words say why, so the editor stays open with the track still there. The pivot point's own edit takes no Stop
 // Track Edit (track_editor.cpp OnPage): it is ended first, by its own items, and the close says so
+// It holds whenever a track is open for editing, changed or not: the editor keeps no mark of the track in memory being changed since Edit Track loaded it (a
+// TrackAction's changed is the level's bytes, per command), and Stop Track Edit writes it either way, so the close names it whenever editing is on
 host::LevelHolder TrackEditing_Holder()
 {
 	host::LevelHolder row;
