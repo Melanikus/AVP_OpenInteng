@@ -242,10 +242,11 @@ static void ValuesAreChecked()
 	Field const *const blue = light ? FindChunkField(*light, "colour_blue") : 0;
 	Field const *const engine = light ? FindChunkField(*light, "engine_light_flags") : 0;
 	Field const *const placedRange = placed ? FindChunkField(*placed, "range") : 0;
+	Field const *const placedBrightness = placed ? FindChunkField(*placed, "brightness") : 0;
 	Field const *const fadeUp = placed ? FindChunkField(*placed, "fade_up_time") : 0;
 	Field const *const lightType = placed ? FindChunkField(*placed, "light_type") : 0;
 
-	if (!range || !spread || !brightness || !location || !blue || !engine || !placedRange || !fadeUp || !lightType)
+	if (!range || !spread || !brightness || !location || !blue || !engine || !placedRange || !placedBrightness || !fadeUp || !lightType)
 	{
 		Check(false, "the fields these checks use are in the tables");
 		return;
@@ -261,6 +262,30 @@ static void ValuesAreChecked()
 	Check(Verdict(*brightness, -1) == brightness->why && strcmp(Verdict(*brightness, 131072), "") == 0 &&
 	      Verdict(*brightness, 131073) == brightness->why,
 	      "a light's brightness is kept to 0-200%");
+
+	// A PLACED light's brightness: the game holds it to 0 to 2^17 as it loads (131072, 200%: FixLightBrightness, avpx engine/files/chunk_light.cpp), puts a
+	// number outside at the nearer end and says so in its log. So a number outside is one the game will not keep, and the field says so in words: a made
+	// placed light at 131073 reads as 131073 (a level's value is shown as the file holds it) and is not allowed.
+	{
+		std::vector<uint8_t> made(64, 0);
+		int32_t const tooBright = 131073;
+		double read = 0;
+		char const *why = 0;
+
+		memcpy(made.data(), &tooBright, sizeof(tooBright));
+
+		Check(ReadChunkField(*placed, *placedBrightness, made.data(), made.size(), &read, &why) && read == 131073.0,
+		      "a made placed light of brightness 131073 reads as 131073");
+		Check(placedBrightness->why[0] != 0 && Verdict(*placedBrightness, read) == placedBrightness->why,
+		      "a placed light's brightness of 131073, which the game will not keep, is out of range, in the field's own words");
+		Check(strcmp(Verdict(*placedBrightness, 131072), "") == 0 && strcmp(Verdict(*placedBrightness, 0), "") == 0,
+		      "a placed light's brightness of 0 or 131072 (200%) is allowed");
+		Check(placedBrightness->why[0] != 0 && Verdict(*placedBrightness, -1) == placedBrightness->why,
+		      "a placed light's brightness below 0 is out of range too");
+		Check(placedBrightness->limit == Limit::GameMeaning,
+		      "the range is the game's own meaning (it holds the number, it does not refuse the level)");
+	}
+
 	Check(strcmp(Verdict(*location, 16777216), "") == 0 && Verdict(*location, 16777217) == location->why &&
 	      Verdict(*location, -16777217) == location->why,
 	      "a light's position is kept within 2^24 of the middle on each axis");
@@ -745,9 +770,9 @@ static void FragmentsAreTheGames()
 	      strcmp(Verdict(*quantity, 750), "") == 0 && Verdict(*quantity, 751) == quantity->why && Verdict(*quantity, -1) == quantity->why,
 	      "a quantity is cencon's \"Quantity\", from 0 to the 750 pieces a level has room for");
 	Check(strcmp(Verdict(*quantity, 30), "") == 0, "and the most any of the game's own levels uses, 30, is allowed");
-	Check(location->limit == Limit::Loader && strcmp(Verdict(*location, 16777216), "") == 0 && Verdict(*location, 16777217) == location->why &&
+	Check(location->limit == Limit::GameMeaning && strcmp(Verdict(*location, 16777216), "") == 0 && Verdict(*location, 16777217) == location->why &&
 	      Verdict(*location, -16777217) == location->why,
-	      "a shape's location is held to the loader's own 2^24 on each axis, though the game never uses it");
+	      "a shape's location is held to 2^24 on each axis, as the game holds it when the level loads, though the game never uses it");
 	Check(typePad1->limit == Limit::None && shapePad3->limit == Limit::None && typePad1->label[0] == 0 && shapePad3->label[0] == 0,
 	      "the spare numbers take any value and have no label, so the editor keeps them as they are");
 
@@ -1028,10 +1053,10 @@ static void OlderKindsFollowThePinnedLoader()
 	printf("The limits the pinned loader enforces:\n");
 
 	struct Expected { char const *chunk; char const *field; };
-	Expected const loader[] = { { "STDLIGHT", "location" }, { "STDLIGHT", "range" }, { "PLOBJLIT", "range" }, { "SOUNDOB2", "position" },
+	// (a light's place and range and a particle generator's turn left this list on 2026-12-26: the pinned loader holds them and loads, HeldLimitsSayWhatTheGameDoes below)
+	Expected const loader[] = { { "SOUNDOB2", "position" },
 	                            { "AVPGENER", "location" }, { "GENEXSET", "PulseMarine_Wt" }, { "GENEXSET", "PistolMarine_Wt" },
-	                            { "PARGENDA", "type" }, { "PARGENDA", "location" }, { "PARGENDA", "orientation_x" },
-	                            { "PARGENDA", "orientation_w" }, { "AVPSTART", "location" } };
+	                            { "PARGENDA", "type" }, { "PARGENDA", "location" }, { "AVPSTART", "location" } };
 	bool allLoader = true;
 	for (Expected const &e : loader)
 	{
@@ -1045,6 +1070,106 @@ static void OlderKindsFollowThePinnedLoader()
 		allLoader = isLoader && allLoader;
 	}
 	Check(allLoader, "each limit the pinned loader's reader enforces itself is a loader limit, not a planned or an editor one");
+}
+
+// WHERE THE PINNED LOADER HOLDS A NUMBER AND LOADS (it puts a number outside at the nearer end, its log saying so), the field's limit is of the kind "the game's own
+// meaning" and its words say that; "refuses the level" is said only of a limit the loader refuses a level for. The loader at the editor's pin holds: a light's range and
+// brightness, a level light's and a placed light's (FixLightRange, FixLightBrightness, avpx engine/files/chunk_light.cpp); a level light's place, to 2^25 (FixPlace, the
+// same file), where the editor keeps its own 2^24; a particle generator's turn (FixTurn, avp_chunk.cpp); the reach of a placed sound, a track's sound and a break's sound
+// (FixSoundRange); a fragment type's piece's place (FixPlace, chunk_fragments.cpp); an area switch's box (FixPlace, strategy_chunk.cpp). It still refuses a level for
+// a death volume's box (CheckPlace, strategy_chunk.cpp). (Added 2026-12-26.)
+static Field const *StrategyField(int32_t number, char const *name)
+{
+	StrategyKind const *const kind = FindStrategyKind(number);
+
+	for (size_t f = 0; kind && f < kind->fieldCount; f++)
+	{
+		if (strcmp(kind->fields[f].name, name) == 0)
+		{
+			return &kind->fields[f];
+		}
+	}
+
+	return 0;
+}
+
+static void HeldLimitsSayWhatTheGameDoes()
+{
+	printf("The limits the pinned loader holds a number to:\n");
+
+	struct Expected { char const *chunk; char const *field; };
+	Expected const held[] = { { "STDLIGHT", "range" }, { "STDLIGHT", "brightness" }, { "PLOBJLIT", "range" }, { "PLOBJLIT", "brightness" },
+	                          { "PARGENDA", "orientation_x" }, { "PARGENDA", "orientation_y" }, { "PARGENDA", "orientation_z" }, { "PARGENDA", "orientation_w" },
+	                          { "FRGTYPSC", "location" }, { "SOUNDOB2", "inner_range" }, { "SOUNDOB2", "outer_range" }, { "TRAKSOUN", "inner_range" },
+	                          { "TRAKSOUN", "outer_range" }, { "FRGSOUND", "inner_range" }, { "FRGSOUND", "outer_range" } };
+	bool allHeld = true;
+
+	for (Expected const &e : held)
+	{
+		ChunkKind const *const kind = FindChunkKind(e.chunk);
+		Field const *const field = kind ? FindChunkField(*kind, e.field) : 0;
+		bool const good = field && field->limit == Limit::GameMeaning && strstr(field->why, "as the level loads") && !strstr(field->why, "refuses");
+
+		if (!good)
+		{
+			printf("    not said as held: %s %s\n", e.chunk, e.field);
+		}
+
+		allHeld = good && allHeld;
+	}
+
+	Check(allHeld, "each number the pinned loader holds and loads is a limit of the game's own meaning, and its words say the game puts it at the nearer end as the level loads");
+
+	ChunkKind const *const light = FindChunkKind("STDLIGHT");
+	Field const *const lightPlace = light ? FindChunkField(*light, "location") : 0;
+
+	Check(lightPlace && lightPlace->limit == Limit::Editor && lightPlace->highest == 16777216.0 && strstr(lightPlace->why, "2^25") && !strstr(lightPlace->why, "refuses"),
+	      "a level light's place: the editor keeps its own 2^24, and the words say the game holds it to 2^25 and loads");
+
+	Field const *const areaLeast = StrategyField(68, "trigger_min");
+	Field const *const areaMost = StrategyField(68, "trigger_max");
+	Field const *const deathLeast = StrategyField(77, "volume_min");
+	Field const *const deathMost = StrategyField(77, "volume_max");
+
+	Check(areaLeast && areaMost && areaLeast->limit == Limit::GameMeaning && areaMost->limit == Limit::GameMeaning && strstr(areaLeast->why, "as the level loads") &&
+	      strstr(areaMost->why, "as the level loads"),
+	      "an area switch's box: the game holds each corner within 2^24 and loads, and the words say so");
+	Check(deathLeast && deathMost && deathLeast->limit == Limit::Loader && deathMost->limit == Limit::Loader && strstr(deathLeast->why, "refuses") && strstr(deathMost->why, "refuses"),
+	      "a death volume's box: the pinned loader refuses a level with a corner farther out, and the words say so");
+
+	// and no words of a limit that is not the loader's say the loader refuses the level
+	bool onlyLoaderRefuses = true;
+
+	for (size_t k = 0; k < ChunkKindCount; k++)
+	{
+		for (size_t f = 0; f < ChunkKinds[k].fieldCount; f++)
+		{
+			Field const &field = ChunkKinds[k].fields[f];
+
+			if (field.limit != Limit::Loader && strstr(field.why, "refuses the level"))
+			{
+				printf("    says the loader refuses the level, and is not a loader limit: %s %s\n", ChunkKinds[k].id, field.name);
+				onlyLoaderRefuses = false;
+			}
+		}
+	}
+
+	// the strategies' own fields the same
+	for (size_t k = 0; k < StrategyKindCount; k++)
+	{
+		for (size_t f = 0; f < StrategyKinds[k].fieldCount; f++)
+		{
+			Field const &field = StrategyKinds[k].fields[f];
+
+			if (field.limit != Limit::Loader && strstr(field.why, "refuses the level"))
+			{
+				printf("    says the loader refuses the level, and is not a loader limit: strategy kind %d %s\n", (int)StrategyKinds[k].number, field.name);
+				onlyLoaderRefuses = false;
+			}
+		}
+	}
+
+	Check(onlyLoaderRefuses, "only a loader limit's words say the loader refuses the level");
 }
 
 int main()
@@ -1063,6 +1188,7 @@ int main()
 	SoundFolderIsTheGames();
 	SettersRefuseANullPayload();
 	OlderKindsFollowThePinnedLoader();
+	HeldLimitsSayWhatTheGameDoes();
 
 	printf("%s: %d check(s) failed\n", checksFailed ? "FAILED" : "PASSED", checksFailed);
 	return checksFailed ? 1 : 0;

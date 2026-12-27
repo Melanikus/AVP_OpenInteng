@@ -13,6 +13,10 @@
 //   0, 3 or 4) and fits the bytes, and
 //   every u and v of every corner is a real number (told by its bits: real_numbers.h) between -kMostTexel and +kMostTexel (texture_animation.h's
 //   kTextureAnimationFurthestTexel, 16383; the furthest in the game's own levels is 4,715).
+//   (What the game does with a file that breaks these two, at the editor's pin: it HOLDS them and loads the level, its log saying so. A count of corners past 4 is
+//   read as 4. A u or v is held to the game's own, wider bound, 2^24 texels either way: one past it is put at that bound, and one that is not a real number at 0
+//   (read_uv_lists and FixRealNumberWithin, avpx engine/files/chunk_shape.cpp and chunk.hpp). A count below 0, or more corners than the chunk holds, refuses the
+//   level. The editor's rule stays the stricter one: it takes none of these.)
 // - A textured polygon's colour must not have bit 0x8000 (the loader refuses the level), its list number must be a list that exists, and the list has
 //   either no corners (the game shows the polygon as a plain line) or at least as many as the polygon has (chunk_shape.cpp:310-334).
 // - Putting numbers back keeps the chunk's SIZE (OpenLevelFile::SetPayload never changes it): every list must keep its count of corners.
