@@ -166,6 +166,14 @@ int main()
 		Check(flight->written == 1 && gravity->written == 0 && track->written == 0 && dones == 0, "the first is written; the second waits for its callback");
 		CallBack(flight, true, "");
 		Check(gravity->written == 1 && track->written == 0 && dones == 0, "then the second");
+		{
+			// the first write calls back AGAIN while the second waits: the chain does not move on twice (two writes would be under way at once)
+			std::shared_ptr<StandIn> const firstAgain = std::make_shared<StandIn>();
+
+			firstAgain->then = flight->then;
+			CallBack(firstAgain, true, "");
+		}
+		Check(gravity->written == 1 && track->written == 0 && dones == 0, "a callback called twice moves the chain on once: the third waits still");
 		gravity->holds = false;   // (already written: it holds no more)
 		CallBack(gravity, true, "");
 		Check(track->written == 1 && dones == 0, "then the third");
