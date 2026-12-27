@@ -48,8 +48,6 @@ namespace
 	host::PickCamera camera = {};
 	int32_t frameWidth = 0, frameHeight = 0;
 
-	std::string words;   // the status line's text, kept here (statusWords points into it)
-
 	// the colours: a tap's own light blue, the current one brighter (ours)
 	uint32_t const kColour = 0xFF3080FFu;
 	uint32_t const kColourCurrent = 0xFFB0F0FFu;
@@ -62,8 +60,7 @@ namespace
 
 	void Say(std::string const &text)
 	{
-		words = text;
-		statusWords = words.c_str();
+		statusWords = text.c_str();   // the status line copies the words (status_words.h)
 	}
 
 	// the screen the taps live on (weather_screen.h): the taps are drawn, picked, made, edited and deleted here and nowhere else

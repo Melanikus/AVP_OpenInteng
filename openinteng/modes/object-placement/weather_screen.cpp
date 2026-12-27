@@ -25,12 +25,9 @@ namespace
 	int32_t const kHeadTop = 32;
 	int32_t const kRowsTop = kHeadTop + 28;
 
-	std::string words;   // the status line's text, kept here (statusWords points into it)
-
 	void Say(std::string const &text)
 	{
-		words = text;
-		statusWords = words.c_str();
+		statusWords = text.c_str();   // the status line copies the words (status_words.h)
 	}
 
 	// What the form holds between its showings: the level's weather as read when it first opened (what "changed" is measured against), and the choices now, to show them again after a refusal
