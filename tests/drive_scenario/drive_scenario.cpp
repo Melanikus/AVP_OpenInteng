@@ -48,6 +48,7 @@
 //   select-rows <n> <n> ...     the first row is selected, the others join (several objects selected, as Shift+clicks do)
 //   click-mark <body> [right] [twice]   a click on that body where the state line's starmarks say it is drawn (Sky Map)
 //   click-win <x> <y> [right] [shift] [twice]   a click at a place in the editor window's client pixels
+//   press-win <x> <y>           the left button pressed at that place and held (release-gizmo lets it go)
 //   click-tile <name> [twice]   a click in the middle of the placement picker's tile of that shape (the state line's pickerboxes); twice: again after 400 ms (select, then place);
 //                               a tile not on the screen is paged to first by the picker's scroll bar (pickerscroll's "below")
 //   click-in <field> <name>   a click in the middle of the box <name> in a state field of "<name>~<x> <y> <w> <h>|..." (pickerboxes, pickerscroll)
@@ -2594,6 +2595,19 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			Sleep(200);
 		}
 
+		AskState(s);
+		Check(true, label);
+		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
+		PictureAfter(s, line);
+		return true;
+	}
+
+	// press-win <x> <y>: the left button pressed at that place of the editor window and HELD (not let go): a state and a picture can be taken with a button down; release-gizmo lets it go
+	if (verb == "press-win" && w.size() >= 3)
+	{
+		int const x = atoi(w[1].c_str()), y = atoi(w[2].c_str());
+
+		DragWindow(s, x, y, x, y, false, false, false, false, true);
 		AskState(s);
 		Check(true, label);
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
