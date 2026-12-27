@@ -491,14 +491,30 @@ namespace host
 
 		// The object of the walked bytes a key names: for an editor key the one object whose number, kind and name it stands for (none, or more than one: false), for an ID the
 		// first object with its name
-		bool FindKeyed(image::KeyedObject const &keyed, std::vector<ObjectInfo> const &objects, size_t *found)
+		bool FindKeyed(image::KeyedObject const &keyed, Bytes const &image, std::vector<ObjectInfo> const &objects, size_t *found)
 		{
 			size_t matched = 0;
 
 			for (size_t i = 0; i < objects.size(); i++)
 			{
-				bool const same = keyed.byIdentity ? (objects[i].name == keyed.identity.name && objects[i].index == keyed.identity.number &&
-					(uint32_t)(objects[i].flags & 0x600) == keyed.identity.kind) : objects[i].name == keyed.name;
+				bool same = false;
+
+				if (keyed.byIdentity)
+				{
+					// the object's header bytes say whether it is that identity (object_key.h: its number, kind and name); one test for it
+					for (Piece const &child : objects[i].children)
+					{
+						if (child.size >= HeadingBytes && NameIs(image, child.at, "OBJHEAD1"))
+						{
+							same = ObjectKey_HeaderIs((uint8_t const *)image.data() + child.at + HeadingBytes, child.size - HeadingBytes, keyed.identity);
+							break;
+						}
+					}
+				}
+				else
+				{
+					same = objects[i].name == keyed.name;
+				}
 
 				if (same)
 				{
@@ -519,8 +535,45 @@ namespace host
 			return keyed.byIdentity ? matched == 1 : matched != 0;
 		}
 
-		// The open level as the next save would write it, its objects, and the object this key names
+		// The open level as the next save would write it, its objects, and the first of them with this ID
 		ObjectEditResult Prepare(OpenLevelFile *file, uint8_t const *id, Bytes *image, std::vector<ObjectInfo> *objects, size_t *found)
+		{
+			if (!file || !file->Level())
+			{
+				return ObjectEditResult::NothingOpen;
+			}
+
+			if (!id || IdIsAllZero(id))
+			{
+				return ObjectEditResult::NoName;
+			}
+
+			std::string name;
+
+			if (!NameOfObject(file, id, &name))
+			{
+				return ObjectEditResult::NoSuchObject;
+			}
+
+			if (!file->BuildLevel(*image) || !ReadObjects(*image, objects))
+			{
+				return ObjectEditResult::CantBuild;
+			}
+
+			for (size_t i = 0; i < objects->size(); i++)
+			{
+				if ((*objects)[i].name == name)
+				{
+					*found = i;
+					return ObjectEditResult::Done;
+				}
+			}
+
+			return ObjectEditResult::NoSuchObject;
+		}
+
+		// The same, for a module's links: the object the key names, an editor key standing for the one object whose number, kind and name it holds
+		ObjectEditResult PrepareKeyed(OpenLevelFile *file, uint8_t const *id, Bytes *image, std::vector<ObjectInfo> *objects, size_t *found)
 		{
 			if (!file || !file->Level())
 			{
@@ -544,7 +597,7 @@ namespace host
 				return ObjectEditResult::CantBuild;
 			}
 
-			return FindKeyed(keyed, *objects, found) ? ObjectEditResult::Done : ObjectEditResult::NoSuchObject;
+			return FindKeyed(keyed, *image, *objects, found) ? ObjectEditResult::Done : ObjectEditResult::NoSuchObject;
 		}
 
 		// Takes the object with this ID out (remove), or adds a copy of it
@@ -1179,7 +1232,7 @@ namespace host
 			Bytes image;
 			std::vector<ObjectInfo> objects;
 			size_t at = 0;
-			ObjectEditResult const prepared = Prepare(file, id, &image, &objects, &at);
+			ObjectEditResult const prepared = PrepareKeyed(file, id, &image, &objects, &at);
 
 			if (prepared != ObjectEditResult::Done)
 			{
@@ -1244,7 +1297,7 @@ namespace host
 				image::KeyedObject keyed;
 				size_t at = 0;
 
-				if (edits[e].items.empty() || edits[e].items.size() > 100000 || IdIsAllZero(edits[e].id) || !image::ObjectOfKey(file->Level(), edits[e].id, &keyed) || !FindKeyed(keyed, objects, &at))
+				if (edits[e].items.empty() || edits[e].items.size() > 100000 || IdIsAllZero(edits[e].id) || !image::ObjectOfKey(file->Level(), edits[e].id, &keyed) || !FindKeyed(keyed, image, objects, &at))
 				{
 					continue;
 				}
