@@ -425,7 +425,7 @@ namespace host
 			return;
 		}
 
-		// THE LEVEL, as the next save would write it (unpacked, REBINFF2: both games open that as well as a packed one)
+		// THE LEVEL the editor holds, with every edit (BuildLevel's bytes); it is packed below, after the storage cube, as every level the editor writes is
 		std::vector<char> image;
 
 		if (!editedLevel->BuildLevel(image) || image.empty())
@@ -455,7 +455,16 @@ namespace host
 			}
 		}
 
-		std::vector<uint8_t> const levelBytes(image.begin(), image.end());
+		// PACKED, as a save's level is and as the game ships its own (level_file.h LevelFile_Pack: the one place a level is packed). Before any file is made.
+		std::vector<char> packedLevel;
+
+		if (!LevelFile_Pack(image, &packedLevel))
+		{
+			statusWords = "Not exported: the level couldn't be packed";
+			return;
+		}
+
+		std::vector<uint8_t> const levelBytes(packedLevel.begin(), packedLevel.end());
 		std::string const rifName = level + ".RIF";
 
 		// THE FILES, each new, read back (new_file_save.h). A refusal leaves the files made so far, and says so

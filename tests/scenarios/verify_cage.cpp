@@ -4,11 +4,13 @@
 // USE: verify_cage.exe <level.rif> caged <links>     the level holds ONE AVPXCAGE module, its AVPXPRNT holds <links> links, and every linked child is
 //                                                    inside the cage's box: the editor's own Cage_Put finds nothing to move (Unchanged)
 //      verify_cage.exe <level.rif> uncaged           the level holds no AVPXCAGE module
-// PRINTS AND GIVES BACK: "CAGED ..." or "UNCAGED" and 0; "WRONG ..." and 1; "REFUSED <file>: <why>" and 2 for a file it won't read (packed: a scenario's
-// saved copy of an unpacked level is unpacked) or a call it doesn't take.
+// PRINTS AND GIVES BACK: "CAGED ..." or "UNCAGED" and 0; "WRONG ..." and 1; "REFUSED <file>: <why>" and 2 for a file it won't read or a call it doesn't take.
+// THE LEVEL MAY BE PACKED (REBCRIF1), as every save of the editor's is: it is unpacked first by the game's own checked unpacker (huffman.cpp), the
+// size its heading gives asked before it (at least a chunk's heading, at most 256 MB).
 // In a scenario: verify C:/Users/Melanikus/source/AvP-builds-excluded/<folder>/verify_cage.exe {copy} caged 4 (run-shards.sh builds it from
 // tests/scenarios/verify_cage.args).
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +20,15 @@
 
 #include "avpx_cage.h"
 #include "avpx_data_rules.h"
+#include "huffman.hpp"      // the game's own packing of a level: HuffmanDecompressChecked, the unpacker its loader uses
 #include "given_paths.h"   // GivenFile: the level's path from the command line made whole and checked before it is opened
+
+// The game's memory call, which its packer (huffman.cpp, built in beside this) names; this program packs nothing, but the packer is in the same file as the
+// unpacker, so it is given the game's own plain kind of it (as verify_star_system.cpp gives it)
+extern "C" void *AllocMem(size_t size)
+{
+	return malloc(size);
+}
 
 // The whole file's bytes. Its name is its own on purpose: Snyk Code joins functions by name across the whole repository, so a helper named like a
 // Windows call (this one was ReadFile until 2026-12-12) turns every one of the editor's Windows ReadFile calls into this fopen, and every test that reads
@@ -41,6 +51,41 @@ static bool CageLevelBytes(std::string const &path, std::vector<char> *out)
 	}
 
 	fclose(f);
+	return true;
+}
+
+// A packed level (REBCRIF1) made the level it packs, by the game's own unpacker, which refuses a package it can't unpack safely and wholly; the size the
+// heading gives is asked first. False: it is packed and doesn't unpack. Bytes that aren't a package are left as they are (true).
+static bool UnpackedIfPacked(std::vector<char> *b)
+{
+	if (b->size() < 8 || memcmp(b->data(), COMPRESSED_RIF_IDENTIFIER, 8) != 0)
+	{
+		return true;
+	}
+
+	int unpackedBytes = 0;
+
+	if (b->size() < sizeof(HuffmanPackage) || b->size() > 256u * 1024u * 1024u)
+	{
+		return false;
+	}
+
+	memcpy(&unpackedBytes, b->data() + offsetof(HuffmanPackage, UncompressedDataSize), sizeof(unpackedBytes));
+
+	if (unpackedBytes < 12 || unpackedBytes > 256 * 1024 * 1024)
+	{
+		return false;
+	}
+
+	char *const unpacked = HuffmanDecompressChecked((HuffmanPackage const *)b->data(), (int)b->size());
+
+	if (!unpacked)
+	{
+		return false;
+	}
+
+	b->assign(unpacked, unpacked + unpackedBytes);
+	free(unpacked);
 	return true;
 }
 
@@ -135,9 +180,9 @@ int main(int argc, char **argv)
 	// ending ".rif"; what is opened is the whole path, never the argument
 	std::string path, stem;
 
-	if (!GivenFile(argv[1], ".rif", &path, &stem) || !CageLevelBytes(path, &b) || b.size() < 12 || memcmp(b.data(), "REBINFF2", 8) != 0)
+	if (!GivenFile(argv[1], ".rif", &path, &stem) || !CageLevelBytes(path, &b) || !UnpackedIfPacked(&b) || b.size() < 12 || memcmp(b.data(), "REBINFF2", 8) != 0)
 	{
-		printf("REFUSED %s: not an unpacked level that can be read\n", argv[1]);
+		printf("REFUSED %s: not a level that can be read, packed or plain\n", argv[1]);
 		return 2;
 	}
 

@@ -14842,8 +14842,20 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	// checkpoint 1's hidden run found the object list empty: the game's own copy of the level's file is gone once the level is loaded.)
 	heldLevel.reset(new OpenLevelFile);
 	OpenLevelFile *const openLevel = heldLevel.get();
-	const char *const notHeldWords = NotHeldWords(LevelObjects_Hold(openLevel));
+	const char *notHeldWords = NotHeldWords(LevelObjects_Hold(openLevel));
 	editedLevel = openLevel;
+
+	// A LEVEL THAT DOES NOT PAIR says which chunk and why (level_file.h WhyNotPaired): on the status line with the fixed words, and in the log
+	static std::string notPairedWords;
+
+	notPairedWords.clear();
+
+	if (notHeldWords && !openLevel->WhyNotPaired().empty())
+	{
+		notPairedWords = std::string(notHeldWords) + ": " + openLevel->WhyNotPaired();
+		notHeldWords = notPairedWords.c_str();
+		LogString("level: " + notPairedWords);
+	}
 
 	// A LEVEL THE GAME REPAIRED AS IT LOADED IT (level_file.h RepairedAtOpen; R-RIF-2 item 7, added 2026-12-12): held as the game made it. The log and
 	// a -picture run say how many pieces at once; the status line leads with it (below)
