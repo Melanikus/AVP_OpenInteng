@@ -1,0 +1,23 @@
+# ACCEPTANCE (red first), part 2 of acceptance-shapes-hub-save-1 (#ini-keep): Don't load on the hub, a change made (a virtual object on Strategy Data), the editor's save (Exit, Yes: a copy in a hidden run).
+#ini-keep
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 60000 shapes disclaimer open
+expect-dialog Open Inteng
+click-button Don't_load_this_map's_shapes
+wait-moving 60000 shapes done;
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-win 640 300 right
+click-popup 6
+click-popup 1
+type ZoneVO
+key Enter
+expect-no-dialog
+click-bar Mode > Exit
+expect-dialog-kind confirm
+expect-dialog Would you like to save first?
+click-button Yes
+wait 800
+expect-screen Construction
+expect-status Saved a copy:

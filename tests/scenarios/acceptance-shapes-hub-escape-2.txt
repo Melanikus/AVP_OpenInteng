@@ -1,0 +1,16 @@
+# ACCEPTANCE (red first), part 2 of acceptance-shapes-hub-escape-1: Escape on the hub holds for the sitting: the level opened again asks no more. Escape keeps nothing in the ini
+# (the next start asks again: the unit holds that).
+# RED before the change: the reopen asks again.
+#ini-keep
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 60000 shapes disclaimer open
+expect-dialog Open Inteng
+key Esc
+wait 500
+expect-no-dialog
+reopen-level
+wait 1500
+state
+expect-no-dialog
+expect-field-has shapes done;
