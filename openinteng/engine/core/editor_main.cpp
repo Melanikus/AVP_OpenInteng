@@ -11095,7 +11095,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	if (message == kMsgSetCursor && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
 #endif
 
-	// the mouse buttons held, from their messages (read by TheHubIsQuiet): VK_LBUTTON and VK_RBUTTON in the table of held keys the key reader takes
+	// the mouse buttons held, from their messages (read by TheHubIsQuiet): VK_LBUTTON and VK_RBUTTON in the table of held keys the key reader takes. A move carries the buttons
+	// that are down, so a button let go outside the window (nothing captures the mouse, so its up message went elsewhere) is up again at the first move over the window, as the
+	// drags are ended by a move with the left button up (the move handling below)
 	if (message == kMsgLeftDown || message == kMsgLeftUp)
 	{
 		mouseDown[1] = message == kMsgLeftDown;
@@ -11103,6 +11105,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	else if (message == kMsgRightDown || message == kMsgRightUp)
 	{
 		mouseDown[2] = message == kMsgRightDown;
+	}
+	else if (message == kMsgMouseMove)
+	{
+		mouseDown[1] = (wParam & kHeldLeft) != 0;
+		mouseDown[2] = (wParam & kHeldRight) != 0;
 	}
 
 	if (message == kMsgMouseMove || message == kMsgLeftDown || message == kMsgLeftUp || message == kMsgRightDown || message == kMsgRightUp)
