@@ -640,6 +640,69 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// ---- (2d) two modules that carry one number: the FIRST of them, in the level's order, is the one the number names, for its list and for its ID; a first without a list ends the look
+	{
+		std::string const folder = argv[2];
+		std::string const twins = folder + "\\twin-numbers.rif";
+
+		Check(WriteMadeLevel(twins, { ModuleWithLinks("Plain", 1, {}), ModuleWithLinks("Listed", 1, { 2 }), ModuleWithLinks("Other", 2, { 1, 99999 }) }),
+			"a level made: two modules of number 1, the first with no list of links, the second with one");
+
+		OpenLevelFile level;
+
+		Check(level.Open(twins.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes it");
+
+		std::vector<host::LinkItem> first, other;
+		uint8_t id[8];
+		List<Object_Chunk *> objects;
+		Object_Chunk *firstOne = nullptr;
+
+		level.Level()->list_objects(&objects);
+
+		for (LIF<Object_Chunk *> each(&objects); !each.done() && !firstOne; each.next())
+		{
+			firstOne = each() && each()->object_data.index_num == 1 ? each() : nullptr;
+		}
+
+		Check(!host::ReadModuleLinks(level.Level(), 1, &first), "the number 1 names the first of the two: it has no list, and the look ends there (the second's list is not read)");
+		Check(host::ReadModuleLinks(level.Level(), 2, &other) && Words(other) == "1/0 99999/0", "a module of its own number has its list: " + Words(other));
+		Check(firstOne && host::ModuleIdOfIndex(level.Level(), 1, id) && memcmp(id, &firstOne->object_data.ID, 8) == 0, "and the ID the number names is the first's");
+
+		host::ModuleLinksCleaned cleaned;
+		std::string words;
+
+		Check(host::ModuleLinks_CleanLevel(&level, &cleaned, &words) && cleaned.modules == 1 && cleaned.itemsDropped == 1, "the pass takes the one link to no module out of module 2: " + words);
+	}
+
+	// ---- (2e) a level of 20,000 modules, one of them with a link to no module: the pass is not a walk of the whole level for each module
+	{
+		std::vector<Bytes> modules;
+
+		for (int number = 1; number <= 20000; number++)
+		{
+			modules.push_back(ModuleWithLinks(("Room" + std::to_string(number)).c_str(), number, number == 7 ? std::vector<int>{ 8, 99999 } : std::vector<int>()));
+		}
+
+		std::string const many = std::string(argv[2]) + "\\twenty-thousand-modules.rif";
+
+		Check(WriteMadeLevel(many, modules), "a level made: 20,000 modules, module 7 with links to module 8 and to no module");
+
+		OpenLevelFile level;
+
+		Check(level.Open(many.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes it");
+
+		host::ModuleLinksCleaned cleaned;
+		std::string words;
+		auto const start = std::chrono::steady_clock::now();
+		bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+		long long const milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+		std::vector<host::LinkItem> seven;
+
+		host::ReadModuleLinks(level.Level(), 7, &seven);
+		Check(ok && cleaned.modules == 1 && cleaned.itemsDropped == 1 && Words(seven) == "8/0", "the pass took the one link out of module 7: " + Words(seven) + " " + words);
+		Check(milliseconds < 3000, "and in under 3000 ms: " + std::to_string(milliseconds) + " ms");
+	}
+
 	// ---- (3) the stock levels: how many links name no module (a count, not a check)
 	for (int a = 3; a < argc; a++)
 	{
