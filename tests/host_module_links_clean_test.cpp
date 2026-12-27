@@ -703,6 +703,101 @@ int main(int argc, char **argv)
 		Check(milliseconds < 3000, "and in under 3000 ms: " + std::to_string(milliseconds) + " ms");
 	}
 
+	// ---- (2f) lists written and lists taken away in one pass: modules 1..90; the ones that are a multiple of 3 name only modules (nothing to do), the ones that are 1 more than a multiple
+	// of 3 hold one link to a module and one to no module (a list written), the others hold one link to no module (the list is taken away). Every module's list afterwards is what the rule item
+	// by item gives, and each module is counted once, when its list was written or taken away.
+	{
+		std::vector<Bytes> modules;
+		std::vector<std::vector<int>> given;
+		std::set<int> numbers;
+
+		for (int number = 1; number <= 90; number++)
+		{
+			std::vector<int> links = number % 3 == 0 ? std::vector<int>{ number == 90 ? 1 : number + 1 } : number % 3 == 1 ? std::vector<int>{ number + 2, 99999 } : std::vector<int>{ 99999 };
+
+			given.push_back(links);
+			numbers.insert(number);
+			modules.push_back(ModuleWithLinks(("Room" + std::to_string(number)).c_str(), number, links));
+		}
+
+		std::string const mixed = std::string(argv[2]) + "\\mixed-links.rif";
+
+		Check(WriteMadeLevel(mixed, modules), "a level made: 90 modules, a third with nothing to take out, a third with a link to no module beside a link to a module, a third with only a link to no module");
+
+		OpenLevelFile level;
+
+		Check(level.Open(mixed.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes it");
+
+		auto const modulesAre = [&numbers](int32_t index) { return numbers.count((int)index) != 0; };
+		size_t wantModules = 0, wantDropped = 0, wantEmptied = 0;
+		std::vector<std::string> wantWords;
+
+		for (size_t k = 0; k < given.size(); k++)
+		{
+			std::vector<host::LinkItem> items;
+
+			for (int const to : given[k])
+			{
+				items.push_back(Item(to, 0));
+			}
+
+			size_t dropped = 0;
+			bool const changed = OneAtATime(&items, modulesAre, &dropped);
+
+			wantModules += changed ? 1 : 0;
+			wantDropped += dropped;
+			wantEmptied += changed && items.empty() ? 1 : 0;
+			wantWords.push_back(Words(items));
+		}
+
+		host::ModuleLinksCleaned cleaned;
+		std::string words;
+		bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+		int different = 0;
+
+		for (int number = 1; number <= 90; number++)
+		{
+			std::vector<host::LinkItem> now;
+
+			host::ReadModuleLinks(level.Level(), number, &now);
+			different += Words(now) == wantWords[(size_t)number - 1] ? 0 : 1;
+		}
+
+		Check(ok && cleaned.modules == wantModules && cleaned.itemsDropped == wantDropped && cleaned.emptied == wantEmptied, "the pass counted each module once: " + std::to_string(cleaned.modules) + " modules, " +
+			std::to_string(cleaned.itemsDropped) + " links, " + std::to_string(cleaned.emptied) + " emptied (the rule item by item: " + std::to_string(wantModules) + ", " + std::to_string(wantDropped) + ", " +
+			std::to_string(wantEmptied) + ") " + words);
+		Check(different == 0, "and the list of every module is what the rule item by item gives (" + std::to_string(different) + " differ)");
+	}
+
+	// ---- (2g) a level of 2,000 modules, every one holding one link to no module: every module's list is taken away, and that is not one swap of the level for each
+	{
+		std::vector<Bytes> modules;
+
+		for (int number = 1; number <= 2000; number++)
+		{
+			modules.push_back(ModuleWithLinks(("Room" + std::to_string(number)).c_str(), number, { 99999 }));
+		}
+
+		std::string const every = std::string(argv[2]) + "\\every-module-emptied.rif";
+
+		Check(WriteMadeLevel(every, modules), "a level made: 2,000 modules, each with one link to no module");
+
+		OpenLevelFile level;
+
+		Check(level.Open(every.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes it");
+
+		host::ModuleLinksCleaned cleaned;
+		std::string words;
+		auto const start = std::chrono::steady_clock::now();
+		bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+		long long const milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+		std::vector<host::LinkItem> any;
+
+		Check(ok && cleaned.modules == 2000 && cleaned.itemsDropped == 2000 && cleaned.emptied == 2000 && !host::ReadModuleLinks(level.Level(), 1000, &any), "every list was taken away and counted: " +
+			std::to_string(cleaned.modules) + " modules " + words);
+		Check(milliseconds < 3000, "and in under 3000 ms: " + std::to_string(milliseconds) + " ms");
+	}
+
 	// ---- (3) the stock levels: how many links name no module (a count, not a check)
 	for (int a = 3; a < argc; a++)
 	{
