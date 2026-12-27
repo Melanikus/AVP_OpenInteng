@@ -1020,6 +1020,10 @@ static void HierarchyListen(int32_t index)
 }
 static void HierarchyFemaleFormOpen(bool checked);
 
+// The number of the list HierarchyShow asked for last (dialogs.h; 0: none or refused): the hand-off of a picked object lets go of THAT list, up or waiting, and
+// never of a list another asker has up. A number is never given twice, so one left from a list answered long ago lets nothing go
+static uint32_t hierarchyListWindow = 0;
+
 void HierarchyShow(host::HierarchyStep const &step)
 {
 	promptList = hierarchyMode.list;
@@ -1182,7 +1186,7 @@ void HierarchyShow(host::HierarchyStep const &step)
 			};
 		}
 
-		DialogList(step.title, names, [](int32_t choice)
+		hierarchyListWindow = DialogList(step.title, names, [](int32_t choice)
 		{
 			if (choice < 0)
 			{
@@ -1740,7 +1744,7 @@ void HierarchyOpenOnSelectedObject()
 	promptFor = kPromptNone;
 	promptText.clear();
 	promptList.clear();   // the list dialog the command opened is answered below, not shown
-	host::Dialogs_DismissList();
+	host::Dialogs_LetGoList(hierarchyListWindow);
 
 	if (!hierarchyModelOpen)
 	{
@@ -1774,7 +1778,7 @@ void HierarchyOpenOnSelectedObject()
 	promptFor = kPromptNone;
 	promptText.clear();
 	promptList.clear();   // the list dialog the command opened is answered below, not shown
-	host::Dialogs_DismissList();
+	host::Dialogs_LetGoList(hierarchyListWindow);
 	HierarchyDialogAnswer("1");                                               // ... the first one: the view plays it
 	promptFor = kPromptNone;
 	promptText.clear();

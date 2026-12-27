@@ -74,16 +74,21 @@ namespace
 	bool previewHasEnded = false;
 }
 
-void host::Dialogs_Form(host::DialogFormSpec const &spec, std::function<void(int32_t, std::vector<host::DialogWidget> const &)> const &then)
+// (each stand-in gives a window's number, as the openers do: never 0, which means refused, dialogs.h)
+static uint32_t standInWindows = 0;
+
+uint32_t host::Dialogs_Form(host::DialogFormSpec const &spec, std::function<void(int32_t, std::vector<host::DialogWidget> const &)> const &then)
 {
 	askedForm = spec;
 	formAnswer = then;
+	return ++standInWindows;
 }
 
-void host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &)
+uint32_t host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &)
 {
 	askedQuestion = text;
 	questionAnswer = then;
+	return ++standInWindows;
 }
 
 // The preview, a stand-in that keeps what it was asked and then fails as the real one does when its decoder won't open the film (fmv_preview.cpp): with the words that

@@ -2,6 +2,9 @@
 
 #include "dialogs.h"
 
+#include <thread>   // std::this_thread::get_id: the layer is the window's thread's
+
+#include "dialog_turns.h"   // whose turn it is: a window asked for while one is open waits
 #include "list_order.h"   // ListOrder: the rows' order, a stable sort (hostile counts)
 #include "logstring.h"   // LogString: the whole words of a message the screen couldn't hold
 #include "panel_pass.h"
@@ -194,8 +197,48 @@ namespace host
 			return past.empty() ? std::string("none") : past;
 		}
 
+		// WHOSE TURN IT IS (dialog_turns.h): a window asked for while one of its kind is open waits, and is put up when the open one has been answered. Every
+		// opener below goes through it, and every answer; so no window is ever put up over another and no answer is ever dropped
+		DialogTurns turns;
+
+		// The openers and the answers are the window's thread's only (the queue and the box are plain state): said once in the log if it is ever not so
+		std::thread::id const layerThread = std::this_thread::get_id();
+
+		void OnTheLayersThread()
+		{
+			static bool said = false;
+
+			if (std::this_thread::get_id() != layerThread && !said)
+			{
+				said = true;
+				LogString("dialog: a window was asked for or answered away from the window's own thread");
+			}
+		}
+
+		// A window that had to wait, or was refused, is said in the log (its first words): a hidden run's log then shows every wait there was
+		uint32_t Asked(DialogHolder holder, std::function<void()> const &put, std::string const &words)
+		{
+			OnTheLayersThread();
+
+			bool const waits = turns.Open(holder) != 0;
+			uint32_t const number = turns.Ask(holder, put, words);
+
+			if (number == 0)
+			{
+				LogString("dialog: REFUSED, too many windows wait already: " + words.substr(0, 80));
+			}
+			else if (waits)
+			{
+				LogString("dialog: waits behind the open one: " + words.substr(0, 80));
+			}
+
+			return number;
+		}
+
 		void Answered(int32_t answer)
 		{
+			OnTheLayersThread();
+
 			std::vector<std::string> texts;
 			std::vector<DialogWidget> widgets = box.Widgets();
 			bool const form = box.Kind() == DialogKind::Form;
@@ -212,21 +255,27 @@ namespace host
 			boxDone = nullptr;
 			formDone = nullptr;
 
-			if (form)
+			// the answer runs with the box free; then the next waiting window goes up (dialog_turns.h)
+			turns.Answered(DialogHolder::Box, [&]()
 			{
-				if (formThen)
+				if (form)
 				{
-					formThen(answer, widgets);
+					if (formThen)
+					{
+						formThen(answer, widgets);
+					}
 				}
-			}
-			else if (done)
-			{
-				done(answer, texts);
-			}
+				else if (done)
+				{
+					done(answer, texts);
+				}
+			});
 		}
 
 		void ListAnswered(int32_t shownPlace)
 		{
+			OnTheLayersThread();
+
 			auto const done = listDone;
 			int32_t given = -1;
 
@@ -239,70 +288,133 @@ namespace host
 			listDone = nullptr;
 			listRight = nullptr;
 
-			if (done)
+			turns.Answered(DialogHolder::List, [&]()
 			{
-				done(given);
-			}
+				if (done)
+				{
+					done(given);
+				}
+			});
 		}
-	}
 
-	void Dialogs_Message(std::string const &text, std::function<void()> const &then)
-	{
-		box.OpenMessage(text, screen, TextWidth, LineHeight());
-		LogWordsCut(text);
-		formDone = nullptr;
-		boxDone = [then](int32_t, std::vector<std::string> const &) { if (then) { then(); } };
-	}
-
-	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords)
-	{
-		box.OpenConfirm(text, screen, TextWidth, noWords, LineHeight());
-		LogWordsCut(text);
-		formDone = nullptr;
-		boxDone = [then](int32_t answer, std::vector<std::string> const &) { then(answer == kDialogOk); };
-	}
-
-	void Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then)
-	{
-		box.OpenText(text, fields, screen, TextWidth);
-		formDone = nullptr;
-		boxDone = then;
-	}
-
-	void Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then)
-	{
-		box.OpenForm(spec, screen, TextWidth);
-		boxDone = nullptr;
-		formDone = then;
-		formReturn = spec.returnAnswer;
-	}
-
-	// FUN_00475bf0 0x476403-0x476670: the rows are put in an ascending list by FUN_0053ed50 (a byte-by-byte comparison), each after the ones that are not above it. The same order,
-	// made by a stable sort (list_order.h): one insertion at a time took a hostile level's 100,000 rows minutes
-	void Dialogs_List(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
-	{
-		listRight = onRight;
-		listOrder = ListOrder(rows);
-
-		std::vector<std::string> shown;
-
-		for (size_t place : listOrder)
+		// What each opener puts up when its turn has come
+		void PutMessage(std::string const &text, std::function<void()> const &then)
 		{
-			shown.push_back(rows[place]);
+			box.OpenMessage(text, screen, TextWidth, LineHeight());
+			LogWordsCut(text);
+			formDone = nullptr;
+			boxDone = [then](int32_t, std::vector<std::string> const &) { if (then) { then(); } };
 		}
 
-		list.Open(title, shown, screen.width, screen.height, TextWidth, screen.x, screen.y);
-		listDone = then;
+		void PutConfirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords)
+		{
+			box.OpenConfirm(text, screen, TextWidth, noWords, LineHeight());
+			LogWordsCut(text);
+			formDone = nullptr;
+			boxDone = [then](int32_t answer, std::vector<std::string> const &) { then(answer == kDialogOk); };
+		}
+
+		void PutText(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then)
+		{
+			box.OpenText(text, fields, screen, TextWidth);
+			formDone = nullptr;
+			boxDone = then;
+		}
+
+		void PutForm(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then)
+		{
+			box.OpenForm(spec, screen, TextWidth);
+			boxDone = nullptr;
+			formDone = then;
+			formReturn = spec.returnAnswer;
+		}
+
+		// FUN_00475bf0 0x476403-0x476670: the rows are put in an ascending list by FUN_0053ed50 (a byte-by-byte comparison), each after the ones that are not above it. The same order,
+		// made by a stable sort (list_order.h): one insertion at a time took a hostile level's 100,000 rows minutes
+		void PutList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
+		{
+			listRight = onRight;
+			listOrder = ListOrder(rows);
+
+			std::vector<std::string> shown;
+
+			for (size_t place : listOrder)
+			{
+				shown.push_back(rows[place]);
+			}
+
+			list.Open(title, shown, screen.width, screen.height, TextWidth, screen.x, screen.y);
+			listDone = then;
+		}
+	}
+
+	// THE OPENERS. Each gives the window's number (dialogs.h): the window is up now, or it waits its turn behind the open one; 0: refused, the wait is full
+	uint32_t Dialogs_Message(std::string const &text, std::function<void()> const &then)
+	{
+		return Asked(DialogHolder::Box, [text, then]() { PutMessage(text, then); }, text);
+	}
+
+	uint32_t Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords)
+	{
+		return Asked(DialogHolder::Box, [text, then, noWords]() { PutConfirm(text, then, noWords); }, text);
+	}
+
+	uint32_t Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then)
+	{
+		return Asked(DialogHolder::Box, [text, fields, then]() { PutText(text, fields, then); }, text);
+	}
+
+	uint32_t Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then)
+	{
+		return Asked(DialogHolder::Box, [spec, then]() { PutForm(spec, then); }, spec.title);
+	}
+
+	uint32_t Dialogs_List(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
+	{
+		return Asked(DialogHolder::List, [title, rows, then, onRight]() { PutList(title, rows, then, onRight); }, title);
+	}
+
+	bool Dialogs_Busy()
+	{
+		return turns.Busy();
+	}
+
+	size_t Dialogs_Waiting()
+	{
+		return turns.Waiting();
+	}
+
+	bool Dialogs_TakeRefused(std::string *words, size_t *howMany)
+	{
+		return turns.TakeRefused(words, howMany);
+	}
+
+	// A LIST LET GO BY ITS OWN ASKER (dialogs.h): the open list only when the number is its own; a waiting window of that number leaves the wait
+	bool Dialogs_LetGoList(uint32_t number)
+	{
+		OnTheLayersThread();
+
+		if (turns.Open(DialogHolder::List) == number)
+		{
+			list.Close();
+			listDone = nullptr;
+			listRight = nullptr;
+		}
+
+		return turns.LetGo(DialogHolder::List, number);   // its answer is not owed; open, the next waiting list goes up
 	}
 
 	void Dialogs_DismissList()
 	{
 		if (list.IsOpen())
 		{
-			list.Close();
-			listDone = nullptr;
-			listRight = nullptr;
+			Dialogs_LetGoList(turns.Open(DialogHolder::List));
 		}
+	}
+
+	uint32_t Dialogs_OpenBox()
+	{
+		return box.IsOpen() ? turns.Open(DialogHolder::Box) : 0;
 	}
 
 	bool Dialogs_IsOpen()
@@ -891,9 +1003,9 @@ namespace host
 		return over;
 	}
 
-	bool Dialogs_SetFormLabel(size_t index, std::string const &words)
+	bool Dialogs_SetFormLabel(uint32_t number, size_t index, std::string const &words)
 	{
-		return box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
+		return number != 0 && turns.Open(DialogHolder::Box) == number && box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
 	}
 
 	bool Dialogs_FindPart(DialogPartKind kind, std::string const &words, DialogFoundPart *found, std::string *why)
@@ -939,9 +1051,9 @@ namespace host
 		return name.size() > 120 ? name.substr(0, 120) : name;
 	}
 
-	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out)
+	bool Dialogs_FormWidgetBox(uint32_t number, size_t index, DialogRect *out)
 	{
-		if (!out || !box.IsOpen() || box.Kind() != DialogKind::Form || index >= box.Widgets().size())
+		if (!out || number == 0 || turns.Open(DialogHolder::Box) != number || !box.IsOpen() || box.Kind() != DialogKind::Form || index >= box.Widgets().size())
 		{
 			return false;
 		}

@@ -830,6 +830,10 @@ static UINT const kHarnessInsetGround = kMsgOwn + 17;
 // - kHarnessSkyDistance (kMsgOwn + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
 //   scene zooms to the same place on a busy machine, which a zoom key held for a time does not. Answered with "sky-distance: <km> km", or "sky-distance: no orbit camera"
 static UINT const kHarnessSkyDistance = kMsgOwn + 18;
+// - kHarnessWindowOver (kMsgOwn + 19), wParam a number: a message box "Harness window <number>" is asked for, as any part of the editor asks for one, whatever is open.
+//   It is up at once, or it waits its turn behind the open window (dialogs.h: every answer is given once, by the person). For the proofs that a window asked for over
+//   an open question never takes its place. Answered with "window-over: ...". Only in a -picture run.
+static UINT const kHarnessWindowOver = kMsgOwn + 19;
 void HarnessPickModule(int32_t index);
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
@@ -1098,14 +1102,15 @@ bool ADialogHoldsTheView()
 	return host::Dialogs_IsOpen() && !host::Dialogs_ViewLive();
 }
 
-void DialogMessage(std::string const &text, std::function<void()> const &then)
+// (each gives the window's number, dialogs.h: 0 when the window was refused, so an asker that keeps a mark sets it only for a window that was taken)
+uint32_t DialogMessage(std::string const &text, std::function<void()> const &then)
 {
-	host::Dialogs_Message(text, then);
+	return host::Dialogs_Message(text, then);
 }
 
-void DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
+uint32_t DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
 {
-	host::Dialogs_Confirm(text, then);
+	return host::Dialogs_Confirm(text, then);
 }
 
 // Added 2026-12-08 (Sky Map's HOME, star_home.h): the words a home command leaves on the status line (a copy it owns)
@@ -2090,9 +2095,9 @@ void DialogText(std::string const &text, std::vector<host::DialogField> const &f
 	host::Dialogs_Text(text, fields, then);
 }
 
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
 {
-	host::Dialogs_List(title, rows, then, onRight);
+	return host::Dialogs_List(title, rows, then, onRight);
 }
 
 static void DialogPress(int32_t x, int32_t y)
@@ -5469,12 +5474,12 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 
 // "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form, in the dialogs' own letters, and what is done with its answer (kDialogOk Yes,
 // kDialogNo No, anything else Cancel)
-static void AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
 {
 	bool const ownLetters = PanelPass_HasMenuFont();
 	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
 
-	host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
+	return host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
 		[then](int32_t answer, std::vector<host::DialogWidget> const &) { then(answer); });
 }
 
@@ -12560,9 +12565,23 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					why = running;
 				}
 
-				bool const reopened = !running && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
+				// and while a window WAITS its turn (level_reopen.h LevelReopen_MayGo): asked here so the level is not tried twice; LevelReopen_Open asks it too
+				bool const mayGo = running || LevelReopen_MayGo(&why);
+
+				bool const reopened = !running && mayGo && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
 
 				printf("AVP_OpenInteng: reopen: %s\n", reopened ? ("the level " + name + " opened again").c_str() : ("not opened again: " + (name.empty() ? std::string("no level is open") : why)).c_str());
+				fflush(stdout);
+				harnessScenarioAsked = true;
+			}
+			return 0;
+		case kHarnessWindowOver:
+			if (NobodyWatching())
+			{
+				std::string const words = "Harness window " + std::to_string((unsigned long long)wParam);
+				uint32_t const number = host::Dialogs_Message(words);
+
+				printf("AVP_OpenInteng: window-over: %s\n", number == 0 ? "refused" : (words + " asked for").c_str());
 				fflush(stdout);
 				harnessScenarioAsked = true;
 			}
@@ -12733,7 +12752,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				if (!shapeCloseAsking)
 				{
 					shapeCloseAsking = true;
-					host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
+					bool const asked = host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
 					{
 						shapeCloseAsking = false;
 
@@ -12747,6 +12766,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							statusWords = "The editor stays open: the cut pieces are not applied yet";
 						}
 					});
+					
+					if (!asked)
+					{
+						shapeCloseAsking = false;   // the question could not be asked: no mark is left behind
+					}
 				}
 
 				return 0;
@@ -12760,7 +12784,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				if (!closeAsking)
 				{
 					closeAsking = true;
-					AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
+					uint32_t const asked = AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
 					{
 						closeAsking = false;
 
@@ -12798,6 +12822,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						running = false;
 						bRunning = false;
 					});
+					
+					if (asked == 0)
+					{
+						closeAsking = false;   // the question could not be asked (dialogs.h: sixteen windows wait): no mark is left behind, and the next close asks again
+					}
 				}
 
 				return 0;
@@ -15215,9 +15244,30 @@ static void ShapesSearchTheOpenedLevel()
 	}
 }
 
+bool LevelReopen_MayGo(std::string *why)
+{
+	if (host::Dialogs_Waiting() > 0)
+	{
+		if (why)
+		{
+			*why = "a window waits its turn";
+		}
+
+		return false;
+	}
+
+	return true;
+}
+
 bool LevelReopen_Open(char const *levelName, std::string *why)
 {
 	char ownFolder[MAX_PATH];
+
+	// asked here, where the level goes, whoever calls: before anything is let go, so a no leaves the level as it was
+	if (!LevelReopen_MayGo(why))
+	{
+		return false;
+	}
 
 	if (!theCamera || !levelName || !levelName[0] || !ProgramFolder(ownFolder, sizeof(ownFolder)))
 	{
@@ -15243,7 +15293,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	DeleteLinks_ForgetLevel();
 	host::Selection_Clear();
 	levelSourcePath.clear();
-	host::Dialogs_DismissList();
+	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
 
 	// opened by its name from the data folder, as main() opens one named with Level=: the outside shapes refreshed in memory, lighting off as
 	// inteng starts every file
@@ -15267,12 +15317,18 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
 // stock maps opens a level (level_reopen.h): only when nothing runs on it and it has no changes not saved; else the status line says how to see them
-static void ShapesReopenTheLevel()
+// Gives back "" when the level was opened again, else why not, for the search's end words (shapes_start_screen.h: said here, they would be put out of sight at once)
+static std::string ShapesReopenTheLevel()
 {
 	if (host::AllStockMaps_Busy() || host::AllStockMaps_ChangesNotSaved() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
 	{
-		statusWords.Say("Shapes: new object shapes written; open the level again to see them (it has changes not saved, or something runs on it)", StatusSayer::Other);
-		return;
+		return "open the level again to see the new shapes (it has changes not saved, or something runs on it)";
+	}
+
+	// nor while a window waits its turn (level_reopen.h LevelReopen_MayGo): it was asked for on this level. The same way out: the person opens the level again
+	if (!LevelReopen_MayGo(nullptr))
+	{
+		return "open the level again to see the new shapes (a window waits its turn)";
 	}
 
 	// THE SHAPE CHOOSER is left FIRST (Vasquez's NIT on ee706f38, Frost 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
@@ -15306,8 +15362,7 @@ static void ShapesReopenTheLevel()
 
 	if (!opened)
 	{
-		statusWords.Say(("Shapes: the level couldn't be opened again to show its new shapes: " + why).c_str(), StatusSayer::Other);
-		return;
+		return "the level couldn't be opened again to show its new shapes: " + why;
 	}
 
 	if (theCamera)
@@ -15325,6 +15380,8 @@ static void ShapesReopenTheLevel()
 	{
 		ViewToggles_UseNow(host::ViewToggle::GouraudSwitch);
 	}
+
+	return std::string();   // opened again
 }
 
 static int MainAsItWas(int, char **);
@@ -16545,8 +16602,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				videoSaveStep = videoPreviewInstead ? 3 : 2;
 				videoSaveWaitFrames = 0;
 			}
-			else if (videoSaveStep == 2 && host::Dialogs_IsOpen())
+			else if (videoSaveStep == 2 && host::VideoMode_SaveForm() != 0 && host::Dialogs_OpenBox() == host::VideoMode_SaveForm())
 			{
+				// (only when the open window IS the Save form, by its number: another asker's window may be up while the form waits its turn)
 				host::Dialogs_Key(false, 0x0D);   // Return: Ok, with the first number the form lists
 				LogString("videosave: the Save form answered Ok");
 				videoSaveStep = 3;
@@ -17874,6 +17932,19 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			if (host::StarEdit_DraftLetGo(&draftGone))
 			{
 				statusWords.Say(draftGone.c_str(), StatusSayer::Other);
+			}
+		}
+		{
+			// a window that could not even wait (sixteen wait already: dialogs.h) is never dropped unsaid
+			static std::string windowRefused;   // a copy: the status line never points into a temporary
+			std::string words;
+			size_t howMany = 0;
+
+			if (host::Dialogs_TakeRefused(&words, &howMany))
+			{
+				windowRefused = "A window could not be shown, too many wait already: " + words.substr(0, 80) +
+					(howMany > 1 ? " (and " + std::to_string((unsigned long long)(howMany - 1)) + " more)" : std::string());
+				statusWords.Say(windowRefused.c_str(), StatusSayer::Other);
 			}
 		}
 		if (host::ShapeModeScreen_Is(barScreen))

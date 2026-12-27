@@ -578,6 +578,21 @@ void host::AllStockMaps_Frame()
 		{
 			run.stage = "opening";
 			std::string said;
+
+			// A WINDOW WAITS ITS TURN (level_reopen.h LevelReopen_MayGo): the level must not go yet. The run waits on this step, a frame at a time, and says what for;
+			// nothing is closed and no level is failed for it. A stop asked meanwhile is taken (the level before is still open: nothing to put back but the step)
+			if (!LevelReopen_MayGo(&said))
+			{
+				run.stage = "waiting to open " + name + ": " + said + " (answer the windows that are up)";
+
+				if (run.stopAsked)
+				{
+					run.step = Step::ReopenBefore;
+				}
+
+				break;
+			}
+
 			std::string const log = LoaderLogPath(name);
 			bool const logThere = GetFileAttributesW(Wide(log).c_str()) != INVALID_FILE_ATTRIBUTES;
 			// a log there before: its bytes kept, to be put back if the open writes over them (PutBackOldLoaderLog); one that can't be read as a plain file
@@ -709,8 +724,16 @@ void host::AllStockMaps_Frame()
 
 			bool reopened = true;
 			bool const notReopened = run.beforeOpenedWith && run.closedBefore;   // AllStockMaps_Start says why
+			bool const toReopen = !run.beforeOpenedWith && !run.before.empty() && openLevelName != run.before;
 
-			if (!run.beforeOpenedWith && !run.before.empty() && openLevelName != run.before)
+			// the same wait as the open's (LevelReopen_MayGo): the level before is opened again once no window waits
+			if (toReopen && !LevelReopen_MayGo(&said))
+			{
+				run.stage = "waiting to open the level before: " + said + " (answer the windows that are up)";
+				break;
+			}
+
+			if (toReopen)
 			{
 				reopened = LevelReopen_Open(run.before.c_str(), &said);
 			}

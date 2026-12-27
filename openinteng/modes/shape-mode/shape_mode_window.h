@@ -36,7 +36,7 @@ namespace host
 		ClosingTheEditor,
 	};
 
-	void ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then);
+	bool ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then);   // false: the question could not be asked (dialogs.h: the window was refused), and then is never called
 
 	// WHAT THE GAME WOULD ALSO DO (Play on a track object): the notes ShapeMode_PlayNotesForWindow gives, one line of reasons to a clause, when they are too long for the status line (which cuts what is wider than
 	// its room). A plain message with an OK; the level behind is as it was
