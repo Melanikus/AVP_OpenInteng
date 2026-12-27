@@ -229,6 +229,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/avpx_rain_preview.cpp
 	openinteng/modes/object-placement/avpx_water.cpp
 	openinteng/modes/object-placement/avpx_water_level.cpp
+	openinteng/modes/object-placement/avpx_water_taps.cpp
+	openinteng/modes/object-placement/avpx_water_taps_level.cpp
 	openinteng/modes/object-placement/avpx_waterfall.cpp
 	openinteng/modes/object-placement/avpx_waterfall_level.cpp
 	openinteng/modes/object-placement/bad_guy_edit.cpp

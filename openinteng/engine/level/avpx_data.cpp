@@ -28,14 +28,15 @@ namespace host
 		// in one packed record whose items are today's records' bodies as they are. AVPXSUNS and AVPXSYST are never packed
 		bool IsAPackedKind(std::string const &kind)
 		{
-			return kind == "AVPXWATR" || kind == "AVPXRAIN" || kind == "AVPXFALL" || kind == "AVPXRIDE" || kind == "AVPXPRNT";
+			return kind == "AVPXWATR" || kind == "AVPXRAIN" || kind == "AVPXFALL" || kind == "AVPXRIDE" || kind == "AVPXPRNT" || kind == "AVPXTAPS";
 		}
 
 		// BORN PACKED: a kind the game reads only as the items of one packed record (avpx_data_rules.h; AVPXPRNT, Set Parent's links, added 2026-12-08),
-		// so every write packs it, even in a level that held none before: a link written as a record of its own would never be read
+		// so every write packs it, even in a level that held none before: a link written as a record of its own would never be read.
+		// AVPXTAPS, the water sources and drains (avpx_water_taps.h; added 2026-12-27), is born packed too, as the game writes it; the game reads it either way
 		bool IsBornPacked(std::string const &kind)
 		{
-			return kind == "AVPXPRNT";
+			return kind == "AVPXPRNT" || kind == "AVPXTAPS";
 		}
 
 		// A record already in the packed form: a kind that has items, its body's first number the packed version
