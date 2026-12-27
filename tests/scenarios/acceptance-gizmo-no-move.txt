@@ -1,6 +1,7 @@
 # ACCEPTANCE (red first): a press and a release on a gizmo handle with no move write nothing. The drag is given up: no write to the level, no take-back kept, gizmolast as it was, and the
 # status says the thing is where it was. Invasion: a placed object (Fan1) on Object Placement, its x arrow and a ring pressed and let go at one pixel; then the same on the player start
 # (a special object).
+# The special object's own part does not check the words "is where it was": the screen's next line, "Selected: (no name)", is written over them for a special object (the player start); it checks that nothing was written.
 # On the unchanged build the release writes the pose it pressed on ("move x 0" or "turn y 0", levelchanged 1, "Ctrl+Z takes it back").
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
