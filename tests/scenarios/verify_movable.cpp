@@ -184,6 +184,20 @@ static std::string Words(host::MovablePose const &pose)
 	return text;
 }
 
+// The water sources and drains (movable_water_tap.cpp) are the editor's own, with its screen's code behind them: this program reads levels and moves no tap, so the two adapters are not built here
+namespace host
+{
+	MovableResult MovableWaterTap_Get(OpenLevelFile *, MovableRef const &, MovablePose *)
+	{
+		return MovableResult::NotBuilt;
+	}
+
+	MovableResult MovableWaterTap_Set(OpenLevelFile *, MovableRef const &, MovablePose const &)
+	{
+		return MovableResult::NotBuilt;
+	}
+}
+
 int main(int argc, char **argv)
 {
 	setvbuf(stdout, 0, _IONBF, 0);
