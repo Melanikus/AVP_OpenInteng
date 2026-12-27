@@ -38,10 +38,11 @@ namespace
 {
 	using WaterTapRecord::Tap;
 
-	// THE LEVEL'S TAPS as last read (again on every change of the level: Changes() and Generation())
+	// THE LEVEL'S TAPS as last read, and the level they were read from, told by its IDENTITY (level_file.h: the open and its swaps), never by the file's address: read
+	// again when the level moved (another open, or a swap of this one) or its bytes changed (Changes())
 	host::WaterTapsRead lastRead;
-	OpenLevelFile *readFor = nullptr;
-	unsigned readChanges = ~0u, readGeneration = 0;
+	LevelIdentity readFor;
+	unsigned readChanges = ~0u;
 
 	int32_t current = 0;   // the current tap's ID, 0 for none (an ID is the tap's name in the level: it holds through the level's own rewrites)
 
@@ -87,19 +88,21 @@ namespace
 		if (!open || !open->Level())
 		{
 			lastRead = host::WaterTapsRead();
-			readFor = nullptr;
+			readFor = LevelIdentity();
 			current = 0;
 			return;
 		}
 
-		if (readFor == open && readChanges == open->Changes() && readGeneration == open->Generation())
+		LevelIdentity const now = open->Identity();
+
+		if (!LevelMoved(readFor, now) && readChanges == open->Changes())
 		{
 			return;
 		}
 
-		if (readFor != open)
+		if (!SameOpen(readFor, now))
 		{
-			current = 0;   // another level: its IDs name other taps
+			current = 0;   // another open of a level (or the first): its IDs name other taps
 		}
 
 		lastRead = host::WaterTapsRead();
@@ -109,9 +112,8 @@ namespace
 			lastRead = host::WaterTapsRead();
 		}
 
-		readFor = open;
+		readFor = now;
 		readChanges = open->Changes();
-		readGeneration = open->Generation();
 
 		bool found = false;
 
@@ -549,7 +551,7 @@ namespace
 
 		int32_t const was = current;   // the same tap stays current through its own write (its ID holds)
 
-		readFor = nullptr;   // read again, whatever the level's counters say
+		readChanges = ~0u;   // read again, whatever the level's counters say (the same open: the current tap is kept below)
 		Refresh();
 		current = Find(was) ? was : 0;
 		return true;
@@ -563,8 +565,8 @@ std::string WaterTapGizmo_WhyNotThere(WaterTapRecord::Tap const &tap)
 
 void WaterTapGizmo_LevelGoes()
 {
-	lastRead = host::WaterTapsRead();   // the level the taps were read from is gone: none is current, and the next read is of the one that comes (a new level may stand at the old one's address)
-	readFor = nullptr;
+	lastRead = host::WaterTapsRead();   // the level the taps were read from is gone: none is current, and the next read is of the one that comes (its identity is another open)
+	readFor = LevelIdentity();
 	current = 0;
 }
 
