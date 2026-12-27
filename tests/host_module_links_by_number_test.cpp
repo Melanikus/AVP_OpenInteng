@@ -129,6 +129,17 @@ static Bytes MadeLevel()
 	return MakeChunk("REBINFF2", inside);
 }
 
+// A level whose two objects have one identity (the same number, kind and name): a key that names that identity names two objects
+static Bytes MadeLevelWithTwins()
+{
+	Bytes inside = Join(MakeChunk("REBENVDT", MakeChunk("RIFFNAME", NameBytes("linkstwin"))), MakeChunk("REBSHAPE", MakeChunk("SHPHEAD1", Bytes(68, 0))));
+
+	inside = Join(inside, ModuleBytes("Room", 1));
+	inside = Join(inside, ModuleBytes("Room", 1));
+	inside = Join(inside, ModuleBytes("Hall", 3));
+	return MakeChunk("REBINFF2", inside);
+}
+
 static bool Items(OpenLevelFile &file, int32_t number, std::vector<host::LinkItem> *items)
 {
 	return host::ReadModuleLinks(file.Level(), number, items);
@@ -239,6 +250,74 @@ int main()
 
 	Check(firstHasNow && firstNow.size() == 1, "read back: the first holds its one link");
 	Check(secondHasNow && secondNow.size() == 1, "and the second still holds its link");
+
+	// an editor key that matches TWO objects of one identity: nothing is written, by either write
+	std::string const twinPath = std::string(folder) + "\\twins.rif";
+	Bytes const twinBytes = MadeLevelWithTwins();
+	HANDLE const twinMade = CreateFileA(twinPath.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+
+	written = 0;
+
+	if (twinMade == INVALID_HANDLE_VALUE || !WriteFile(twinMade, twinBytes.data(), (DWORD)twinBytes.size(), &written, 0) || written != twinBytes.size())
+	{
+		Check(false, "the level with twins is written");
+		printf("%d checks, %d failed\n", checks, failures);
+		return 1;
+	}
+
+	CloseHandle(twinMade);
+
+	OpenLevelFile twins;
+
+	if (twins.Open(twinPath.c_str()) != LevelOpenResult::Opened)
+	{
+		Check(false, "the level with twins opens through the game's loader");
+		printf("%d checks, %d failed\n", checks, failures);
+		return 1;
+	}
+
+	List<Object_Chunk *> twinObjects;
+	std::vector<Object_Chunk *> twinRooms;
+
+	twins.Level()->list_objects(&twinObjects);
+
+	for (LIF<Object_Chunk *> each(&twinObjects); !each.done(); each.next())
+	{
+		if (each() && strcmp(each()->object_data.o_name, "Room") == 0)
+		{
+			twinRooms.push_back(each());
+		}
+	}
+
+	Check(twinRooms.size() == 2, "the two twins are in the level");
+
+	if (twinRooms.size() == 2)
+	{
+		uint8_t twinKey[host::kObjectKeyBytes], otherKey[host::kObjectKeyBytes];
+
+		Check(host::ObjectKey_Of(twins.Level(), twinRooms[0], twinKey) && host::ObjectKey_Of(twins.Level(), twinRooms[1], otherKey) && memcmp(twinKey, otherKey, sizeof(twinKey)) == 0,
+			"the twins have one key");
+
+		unsigned const generation = twins.Generation();
+		host::ObjectEditResult const one = host::SetModuleLinks(&twins, twinKey, items, 1);
+
+		Check(one != host::ObjectEditResult::Done, "one write by the twins' key is refused: " + std::to_string((int)one));
+
+		host::ModuleLinksFor twinEdit;
+
+		memcpy(twinEdit.id, twinKey, sizeof(twinEdit.id));
+		twinEdit.items.assign(items, items + 1);
+
+		std::vector<bool> twinDone;
+		host::ObjectEditResult const many = host::SetModuleLinksMany(&twins, std::vector<host::ModuleLinksFor>{ twinEdit }, &twinDone);
+
+		Check(many != host::ObjectEditResult::Done || (twinDone.size() == 1 && !twinDone[0]), "the many-write by the twins' key writes nothing: " + std::to_string((int)many));
+		Check(twins.Generation() == generation, "the level was not changed");
+
+		std::vector<host::LinkItem> any;
+
+		Check(!Items(twins, twinRooms[0]->object_data.index_num, &any) && !Items(twins, twinRooms[1]->object_data.index_num, &any), "neither twin holds links");
+	}
 
 	printf("%d checks, %d failed\n", checks, failures);
 	return failures == 0 ? 0 : 1;
