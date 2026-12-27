@@ -6422,7 +6422,7 @@ void TrackTextLines(std::vector<HierarchyTextLine> *out)
 
 	// T-4c, FIXED 11-18: in state 5 (Edit Pivot Point) FUN_004d9af0 calls FUN_004f3e30 and returns at 0x4d9b51, before every line below; FUN_004f3e30 (menu-reads-2.txt:9158-9235) draws a
 	// cross in each of the three views and no text. So nothing here in that state (ours drew View Distance, Num Objects, the Section and "Using pivot point")
-	if (!OnTheTrackScreen() || trackEd.state == host::TrackState::Off || trackEd.state == host::TrackState::PivotEdit)
+	if (!OnTheTrackScreen() || trackEd.state == host::TrackState::Off || trackEd.state == host::TrackState::PivotEdit || !placementText)   // T turns the frame's text off and on here too (TE-F3: inteng's DAT_005fd69c)
 	{
 		return;
 	}
@@ -7066,6 +7066,12 @@ static void PlacementFrame()
 
 	// PH-1 / PH-14: the current placed hierarchy's player follows the current object
 	PlacedHierarchyFrame(here);
+
+	// TE-F2: inteng reads H and N before any state branch of this frame (0x4d9f64-0x4d9f81), so Track Editing steps the view distance too, in every state. The rest of the keys below are Object Placement's
+	if (!here && OnTheTrackScreen() && !AMenuIsOpen() && !host::Dialogs_IsOpen() && (keyDown['H'] || keyDown['N']))
+	{
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
+	}
 
 	if (!here)
 	{
@@ -8590,6 +8596,38 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 	SnapLiveShow(snapNowPlace, snapNowTurn);
 }
 
+// T (the text on and off), S (the split screen) and D (centre the split on the current object): the three keys inteng reads in every state of the placement frame, Track Editing's too
+static bool PlacementTextAndSplitKey(WPARAM key)
+{
+	switch (key)
+	{
+	case 'T':
+		placementText = !placementText;
+		Answer(placementText ? "Text: on" : "Text: off");
+		return true;
+
+	case 'S':
+		SplitScreenCommand();
+		return true;
+
+	case 'D':
+		// OP-46 (FUN_004d9af0 0x4da131-0x4da17e): FUN_004d58e0 with the current object's place, else the VIEW's; it does nothing while the split screen is off (DAT_008f4f60 == 0)
+		if (!placementSplit)
+		{
+			Answer("Centre view on object: only in the split screen mode (S)");
+		}
+		else
+		{
+			SplitCentreOnCurrent();
+			Answer("The split screen is centred on the current object (on the view when there is none)");
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
 static bool PlacementKey(WPARAM key, bool shift)
 {
 	if (barScreen >= host::kIntengScreenCount || KeyHeldNow(kKeyCtrl))
@@ -8601,7 +8639,8 @@ static bool PlacementKey(WPARAM key, bool shift)
 
 	if (strcmp(screen, "Object Placement") != 0 && strcmp(screen, "Placement mode 1 (sounds)") != 0)
 	{
-		return false;
+		// TE-F3: inteng reads T (the text), S (the split screen) and D (centre the split) in every state of Track Editing too (0x4dd0cd, 0x4da0c0, 0x4da131); its other keys are Object Placement's
+		return OnTheTrackScreen() && !shift && (key == 'T' || key == 'S' || key == 'D') && PlacementTextAndSplitKey(key);
 	}
 
 	bool const sounds = strcmp(screen, "Object Placement") != 0;
@@ -8797,27 +8836,9 @@ static bool PlacementKey(WPARAM key, bool shift)
 	switch (key)
 	{
 	case 'T':
-		placementText = !placementText;
-		Answer(placementText ? "Text: on" : "Text: off");
-		return true;
-
 	case 'S':
-		SplitScreenCommand();
-		return true;
-
 	case 'D':
-		// OP-46 (FUN_004d9af0 0x4da131-0x4da17e): FUN_004d58e0 with the current object's place, else the VIEW's; it does nothing while the split screen is off (DAT_008f4f60 == 0)
-		if (!placementSplit)
-		{
-			Answer("Centre view on object: only in the split screen mode (S)");
-		}
-		else
-		{
-			SplitCentreOnCurrent();
-			Answer("The split screen is centred on the current object (on the view when there is none)");
-		}
-
-		return true;
+		return PlacementTextAndSplitKey(key);
 
 	case 'E':
 		SpecialRunCommand(0x18, sounds);
@@ -9139,7 +9160,7 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 	}
 
 	// a screen starts on its first page (Track Editing on page 2: a track is loaded when it is entered, host::kTrackPageEntry); Waypoint mode starts in its first mode
-	EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);
+	EditorBar_SetPage(FirstPageOf(barScreen));
 	waypointMode.Enter();
 
 	if (!LoadTheMenus())
@@ -14159,6 +14180,13 @@ bool IsTheHierarchyScreen(size_t screen)
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Hierarchy") == 0;
 }
 
+// The page a screen starts on: Track Editing's is page 2 (a track is loaded when it is entered), every other screen's is 0. One place for every way in (ChangeTheScreen, a mode's own Exit or Tab
+// through ShowTheScreen, the start with -screen)
+int32_t FirstPageOf(size_t screen)
+{
+	return IsTheTrackScreen(screen) ? host::kTrackPageEntry : 0;
+}
+
 static bool IsTheTrackScreen(size_t screen)
 {
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Track Editing") == 0;
@@ -16419,7 +16447,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// The bar the editor starts with: the hub, or the screen -screen named
 	barScreen = startScreen;
-	EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);   // Track Editing starts on page 2, as when it is entered from another screen
+	EditorBar_SetPage(FirstPageOf(barScreen));   // Track Editing starts on page 2, as when it is entered from another screen
 
 	// One editor at a time in this folder (one_editor.h), known before anything is read or written: the settings, a level copied in,
 	// the game's log
@@ -19046,6 +19074,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("surfaceflip", !(snapLive && snapForSurface) ? std::string() : std::to_string(surfaceFlip) + " " + host::SurfaceFlip_Words(surfaceFlip) + (surfaceAlignUp ? " up" : " closest"));   // F: the flip's index, its words and the align (CLOSEST once F is pressed)
 			StateLine_Add("surfacelive", !(snapLive && snapForSurface) ? std::string() : (surfaceCopy.empty() ? std::string("on") : surfaceCopy));   // P3: while the object follows the surface (SurfaceLiveStart), its live copy: "x y z drawn 0|1" (as gizmolive)
 			StateLine_Add("pickerattach", attachedNew && snapLive ? attachedName + " following" : std::string("off"));   // the picker's new object following the mouse (PlacementAttachStart)
+			StateLine_Add("splitscreen", placementSplit ? "1" : "0");   // the split screen (S)
+			StateLine_Add("placementtext", placementText ? "1" : "0");   // the frame's text (T)
 			StateLine_Add("levelchanged", LevelChangedSinceSave() ? "1" : "0");   // the level changed since its last save: the very mark Exit's save reads (LevelChangedSinceSave)
 			StateLine_Add("surfacelast", surfaceLast);   // P3: what placement mode's last cast met (SurfaceLiveFrame)
 			StateLine_Add("fontpx", std::to_string((long long)host::TextScale_ToWindow(PanelPass_HasMenuFont() ? PanelPass_MenuFontHeight() : kPanelPassLineHeight)));   // the text's height in the window's pixels (text_scale.h)
