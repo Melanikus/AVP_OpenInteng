@@ -15,9 +15,14 @@
 // the list's own index numbers; and the repaired level
 // numbers no picture 0 and names none (so the level as "make" made it, not repaired, does not pass). It reads the levels by itself (none of the editor's code), and stops with
 // exit 1, saying which, when one of these does not hold.
+// THE ARGUMENTS ARE CHECKED BEFORE ANY FILE IS OPENED, and only these are taken (anything else stops it with exit 1, in words):
+//   a STOCK level: a file named by letters, digits and _ with .rif (any case), in a folder named avp_rifs: a copy of the game's own levels, only ever read;
+//   a MADE level: a file named by letters, digits, _ and - ending .made.rif, in any folder but one named avp_rifs: the scene's own output, in its run folder.
+// "make" takes a stock level, then a made one (written); "same" takes a made one, then a stock one (both read). No part of either may be "..".
 'use strict';
 
 const fs = require('fs');
+const pathOf = require('path');
 
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
@@ -202,9 +207,34 @@ function pictureUses(bytes, shapeKids) {
 	return { colours, frames, own };
 }
 
-if (process.argv.length < 5 || !['make', 'same'].includes(process.argv[2])) {
-	console.log('make-picture-zero-level make <source level> <output level> | same <level> <level>');
+if (process.argv.length !== 5 || !['make', 'same'].includes(process.argv[2])) {
+	console.log('make-picture-zero-level make <stock level> <made level> | same <made level> <stock level>');
 	process.exit(process.argv.length === 2 ? 0 : 1);
+}
+
+// ONE ARGUMENT, held to what it may be (the head's THE ARGUMENTS): its whole path, made again from its checked folder and its checked name, or exit 1
+function argumentPath(word, kind) {
+	const stock = kind === 'stock';
+	const name = stock ? /^[A-Za-z0-9_]{1,64}\.rif$/i : /^[A-Za-z0-9_-]{1,64}\.made\.rif$/;
+
+	if (typeof word !== 'string' || word.length === 0 || word.length > 1024 || word.split(/[\\/]/).includes('..')) {
+		fail('the ' + kind + ' level is no path of a file (a part of it is "..", or it is empty or too long)');
+	}
+
+	const whole = pathOf.resolve(word);
+	const folder = pathOf.dirname(whole), base = pathOf.basename(whole);
+
+	if (!name.test(base)) {
+		fail('the ' + kind + ' level\'s file is named "' + base + '": ' + (stock ? 'letters, digits and _ with .rif' : 'letters, digits, _ and - ending .made.rif'));
+	}
+
+	const inGameFolder = pathOf.basename(folder).toLowerCase() === 'avp_rifs';
+
+	if (stock !== inGameFolder) {
+		fail('the ' + kind + ' level must be ' + (stock ? 'in a folder named avp_rifs' : 'in a folder that is not the game\'s avp_rifs'));
+	}
+
+	return pathOf.join(folder, base);
 }
 
 // A level's own picture space: its list (each picture number: where its index lies, and its name), and where the shapes that use that list name pictures
@@ -274,7 +304,7 @@ function ownSpace(bytes, path) {
 }
 
 if (process.argv[2] === 'same') {
-	const pathA = process.argv[3], pathB = process.argv[4];
+	const pathA = argumentPath(process.argv[3], 'made'), pathB = argumentPath(process.argv[4], 'stock');
 	const a = levelBytes(pathA), b = levelBytes(pathB);
 
 	if (a.length !== b.length) {
@@ -346,11 +376,7 @@ if (process.argv[2] === 'same') {
 	process.exit(0);
 }
 
-const [, , , sourcePath, outPath] = process.argv;
-
-if (require('path').resolve(sourcePath).toLowerCase() === require('path').resolve(outPath).toLowerCase()) {
-	fail('the output is the source level itself: it is never written over');
-}
+const sourcePath = argumentPath(process.argv[3], 'stock'), outPath = argumentPath(process.argv[4], 'made');
 
 const bytes = levelBytes(sourcePath);
 const { indexAt, uses, most } = ownSpace(bytes, sourcePath);
