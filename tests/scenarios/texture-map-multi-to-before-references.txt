@@ -1,0 +1,14 @@
+# COPY TEXTURING > multiple (hidden run, Invasion): To Multiple asked before the references of From Multiple are chosen. RndSwitch1 and RndSwitch2 (object rows 148 and 147), polygons picked by number.
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+pick-poly 148 0
+pick-poly 148 5
+item 0x13f
+expect-status Select reference poly 1
+item 0x140
+expect-status select the polygons to copy from and their two reference polygons first
+expect-field-has texturemulti mode 1 from 2 to 0

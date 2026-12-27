@@ -42,6 +42,7 @@ namespace host
 		case ReverseLinksResult::Done: return "done";
 		case ReverseLinksResult::NothingOpen: return "no level is open";
 		case ReverseLinksResult::WriteFailed: return "a module's links could not be written";
+		case ReverseLinksResult::ListNotSound: return "a module's list of links is not sound, so nothing was written";
 		}
 
 		return "the reverse links could not be added";
@@ -70,6 +71,8 @@ namespace host
 
 			// Makes the module current: its tree is loaded from the level the first time (FUN_004c10c0 loads it whenever the module is made current, and what
 			// it wrote when it left gives the same tree), and is marked changed (0x4c14df)
+			std::string refused;   // the words of the first list that did not load; nothing is written then
+
 			auto makeCurrent = [&](int32_t module) -> LinkTree *
 			{
 				std::map<int32_t, Touched>::iterator found = touched.find(module);
@@ -83,7 +86,13 @@ namespace host
 
 					if (ReadModuleLinks(open->Level(), module, &items))
 					{
-						entry.tree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; });
+						std::string reason;
+
+						if (!entry.tree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; }, &reason))
+						{
+							refused = "module " + std::to_string((long long)module) + ": its list of links is not sound (" + reason + ")";
+							return nullptr;
+						}
 					}
 
 					entry.linksBefore = NodesIn(*entry.tree);
@@ -118,7 +127,14 @@ namespace host
 
 				std::vector<LinkTree::ReverseVisit> visits;
 
-				makeCurrent(source)->ReverseVisits(&visits);
+				LinkTree *const sourceTree = makeCurrent(source);
+
+				if (!sourceTree)
+				{
+					break;
+				}
+
+				sourceTree->ReverseVisits(&visits);
 
 				for (LinkTree::ReverseVisit const &visit : visits)
 				{
@@ -127,8 +143,30 @@ namespace host
 						continue;
 					}
 
-					makeCurrent(visit.module)->AddReversePath(visit.path);
+					LinkTree *const visited = makeCurrent(visit.module);
+
+					if (!visited)
+					{
+						break;
+					}
+
+					visited->AddReversePath(visit.path);
 				}
+
+				if (!refused.empty())
+				{
+					break;
+				}
+			}
+
+			if (!refused.empty())
+			{
+				if (why)
+				{
+					*why = refused;
+				}
+
+				return ReverseLinksResult::ListNotSound;
 			}
 
 			total.touched = order.size();

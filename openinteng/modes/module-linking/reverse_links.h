@@ -32,6 +32,7 @@ namespace host
 		Done,
 		NothingOpen,     // no level
 		WriteFailed,     // a module's links could not be written: the ones written before stay, *why says which
+		ListNotSound,    // a module's list of links is not sound (module_links.h LinkTree::Load): nothing was written, *why names the module
 	};
 
 	struct ReverseLinksCounts

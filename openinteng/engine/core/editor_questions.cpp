@@ -39,6 +39,7 @@
 #include "all_stock_maps.h"
 #include "level_reopen.h"
 #include "field_descriptor_from_model.h"
+#include "copy_place.h"
 #include "light_edit.h"
 #include "light_paste.h"
 #include "light_intensities_edit.h"
@@ -1912,8 +1913,17 @@ static int32_t copyAnswer = 2;
 // Copy's replace question (FUN_00529f30, strategy-data.md S-80): 400 x 200, no title, the words "%s already has a strategy\nDo you want to replace it?" (0x5ee1b4) at (0x12, 0x12) 0x172 x 100,
 // four 0x32 x 0x10 buttons at y 0x96: "Yes All" (0x5ee5a8) x 0x28 answers 10, "Yes" x 0x82 answers 3, "No" x 0xdc answers 2, "No All" (0x5ee5a0) x 0x136 answers 0xb (the class's method 0x52a100);
 // Escape answers 1 (FUN_0057c800 0x57cca4). 2 and 0xb pass the target by; any other answer (Escape too) replaces its strategy (0x5284fb)
+static void CopyListChanged();
+
 static void CopyQuestion(size_t index, std::string const &name)
 {
+	if (index >= copyTargets.size())
+	{
+		CopyListChanged();
+		return;
+	}
+
+	CopyTarget const asked = copyTargets[index];   // the answer finds this object again by its ID
 	host::DialogFormSpec spec;
 
 	spec.title = "";
@@ -1947,17 +1957,25 @@ static void CopyQuestion(size_t index, std::string const &name)
 		spec.widgets.push_back(button);
 	}
 
-	host::Dialogs_Form(spec, [index](int32_t answer, std::vector<host::DialogWidget> const &)
+	host::Dialogs_Form(spec, [asked](int32_t answer, std::vector<host::DialogWidget> const &)
 	{
+		size_t place = 0;
+
 		copyAnswer = answer;
+
+		if (!host::CopyPlaceOf(copyTargets, asked.id, &place))
+		{
+			CopyListChanged();
+			return;
+		}
 
 		if (answer == 2 || answer == 0xb)
 		{
-			CopyNext(index + 1);
+			CopyNext(place + 1);
 		}
 		else
 		{
-			CopyDo(index);
+			CopyDo(place);
 		}
 	});
 }
@@ -1972,11 +1990,26 @@ static void CopyFinished()
 
 host::ObjectEditResult WriteStrategyBytes(OpenLevelFile *open, uint8_t const *id, std::vector<uint8_t> const &bytes);   // below, with the views
 
+// The list of targets has no such object now: what was copied stays, nothing more is copied, and the list is let go
+static void CopyListChanged()
+{
+	LoadTheObjectListAgain();
+	strategyWords = "Copy Strategy: the list of objects changed while the question was open; nothing more was copied";
+	statusWords = strategyWords.c_str();
+	copyTargets.clear();
+}
+
 // One target gets the copy (0x528567): the source kind's own copy (its +0xc; model::CopyStrategyAsTheOldEditor, close-out F-2: a Door, Placed Object or Light Object without the head's Type and
 // ExtraData, a switch's links emptied, a Linked Switch kept a Linked Switch, INTENG BUG, FIXED), made from the source's strategy as edited so far and written through WriteStrategyBytes, so a
 // VIRTUAL object (where most switches live) is a source or a target as a placed object or a module is (inteng's Copy takes any object that has a wrapper)
 static void CopyDo(size_t index)
 {
+	if (index >= copyTargets.size())
+	{
+		CopyListChanged();
+		return;
+	}
+
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::ObjectStrategy source;
 	std::vector<uint8_t> copy;
