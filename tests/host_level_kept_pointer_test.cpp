@@ -183,14 +183,11 @@ static std::string CodeOf(std::string const &line, bool *inBlock)
 	return code;
 }
 
-// THE KEPT POINTERS OF ONE FILE'S TEXT. The braces are followed: a brace opened after a function's head, or after a statement's (if, else, for, a lambda ...), opens CODE, where
+// WHAT IS KEPT IN ONE FILE'S TEXT, for a pattern of declaration (`declared`: the marks in its first group, the name in its second). The braces are followed: a brace opened after a function's head, or after a statement's (if, else, for, a lambda ...), opens CODE, where
 // a plain declaration is a local and is not kept; a brace opened after struct, class, union, enum or namespace, or one that opens a list of values, does not. A declaration
 // marked static, extern or thread_local is kept wherever it stands.
-static std::vector<Kept> KeptPointersIn(std::string const &text)
+static std::vector<Kept> KeptIn(std::string const &text, std::regex const &declared)
 {
-	// [static|extern|thread_local|mutable|const ...] [class|struct] OpenLevelFile|Chunk|Chunk_With_Children|<Name>_Chunk [const] * [const] name [= nullptr|0|NULL];
-	static std::regex const declared("^\\s*((?:(?:static|extern|thread_local|mutable|const)\\s+)*)(?:(?:class|struct)\\s+)?(?:OpenLevelFile|Chunk|Chunk_With_Children|[A-Za-z_][A-Za-z0-9_]*_Chunk)"
-		"(?:\\s+const)?\\s*\\*\\s*(?:const\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=\\s*(?:nullptr|0|NULL)\\s*)?;");
 	static std::regex const typeHead("\\b(?:struct|class|union|enum|namespace)\\b");
 	static std::regex const marked("\\b(?:static|extern|thread_local)\\b");
 
@@ -278,6 +275,26 @@ static std::vector<Kept> KeptPointersIn(std::string const &text)
 	return found;
 }
 
+static std::vector<Kept> KeptPointersIn(std::string const &text)
+{
+	// [static|extern|thread_local|mutable|const ...] [class|struct] OpenLevelFile|Chunk|Chunk_With_Children|<Name>_Chunk [const] * [const] name [= nullptr|0|NULL];
+	static std::regex const declared("^\\s*((?:(?:static|extern|thread_local|mutable|const)\\s+)*)(?:(?:class|struct)\\s+)?(?:OpenLevelFile|Chunk|Chunk_With_Children|[A-Za-z_][A-Za-z0-9_]*_Chunk)"
+		"(?:\\s+const)?\\s*\\*\\s*(?:const\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=\\s*(?:nullptr|0|NULL)\\s*)?;");
+
+	return KeptIn(text, declared);
+}
+
+// THE LOOKUP'S RECORDS KEPT (strategy_lookup.h: ObjectStrategy, VirtualObjectRef, GeneratorRef, PlacedHierarchyRef). Each holds a chunk of the level; who keeps one past
+// a function keeps the level's identity beside it (the list's reason for them, below). Today none is kept: every one is a local of a function. This finds the first
+// that is (a member, a variable of a file or a namespace, a static), held as itself or in a container, so its keeping is looked at when it comes.
+static std::vector<Kept> KeptRecordsIn(std::string const &text)
+{
+	static std::regex const declared("^\\s*((?:(?:static|extern|thread_local|mutable|const)\\s+)*)[A-Za-z_:<>, ]*\\b(?:ObjectStrategy|VirtualObjectRef|GeneratorRef|PlacedHierarchyRef)\\b"
+		"[A-Za-z_:<>, *&]*?\\s([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=[^;]*)?;");
+
+	return KeptIn(text, declared);
+}
+
 static std::string NamesOf(std::vector<Kept> const &kept)
 {
 	std::string names;
@@ -332,11 +349,40 @@ static void TheReaderTellsKeptFromLocal()
 		"on a made text the reader finds the members, the variables of a namespace and the static one, and no local, parameter, comment or string (" + names + ")");
 }
 
+// The records' reader's own row, on a made text
+static void TheReaderFindsAKeptRecord()
+{
+	char const made[] =
+		"namespace host\n"                                                  // 1
+		"{\n"                                                               // 2
+		"	struct ObjectStrategy;\n"                                         // 3  a type named, nothing kept
+		"	bool Find(OpenLevelFile *file, ObjectStrategy *out);\n"           // 4  a function's head
+		"	struct Cache\n"                                                  // 5
+		"	{\n"                                                             // 6
+		"		std::vector<GeneratorRef> generators;\n"                       // 7  kept: a member, in a container
+		"		host::ObjectStrategy strategy;\n"                              // 8  kept: a member
+		"	};\n"                                                            // 9
+		"	PlacedHierarchyRef lastPlaced = {};\n"                            // 10 kept: a variable of a namespace
+		"	void Use()\n"                                                    // 11
+		"	{\n"                                                             // 12
+		"		ObjectStrategy local;\n"                                        // 13 a local
+		"		std::vector<VirtualObjectRef> refs = List(open);\n"             // 14 a local, filled
+		"		static VirtualObjectRef kept;\n"                                // 15 kept: static
+		"	}\n"                                                             // 16
+		"}\n";                                                              // 17
+
+	std::string const names = NamesOf(KeptRecordsIn(made));
+
+	Check(names == "generators@7 strategy@8 lastPlaced@10 kept@15",
+		"on a made text the records' reader finds the members, the namespace's variable and the static one, and no local or function head (" + names + ")");
+}
+
 int main()
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	TheReaderTellsKeptFromLocal();
+	TheReaderFindsAKeptRecord();
 
 	std::vector<std::pair<std::string, std::string> > files;
 
@@ -372,6 +418,20 @@ int main()
 	}
 
 	Check(notAllowed == 0, std::to_string(foundAll) + " kept pointers to a level file or its chunks were found, and every one is on the list");
+
+	// and no lookup record is kept anywhere (KeptRecordsIn): when the first is, this says where, and its keeper is looked at
+	size_t records = 0;
+
+	for (std::pair<std::string, std::string> const &file : files)
+	{
+		for (Kept const &one : KeptRecordsIn(FileText(file.first)))
+		{
+			records++;
+			Check(false, file.second + ":" + std::to_string(one.line) + ": a lookup's record \"" + one.name + "\" is kept past a function: keep the level's identity beside it, and put it here with its reason");
+		}
+	}
+
+	Check(records == 0, "no lookup record (an object's strategy, a virtual object, a generator, a placed hierarchy) is kept past a function");
 
 	for (size_t i = 0; i < used.size(); i++)
 	{
