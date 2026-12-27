@@ -30,6 +30,7 @@
 #include <vector>
 
 #include "hierarchy_view.h"
+#include "hierarchy_model_name.h"   // HierarchyModelName_Why: may this name be handed to the game's loader
 #include "level_view.h"   // LevelView_TurnMatrix: the preview's spin
 
 extern int NormalFrameTime;                          // io.cpp:74: how long the last frame took, 65536 = one second
@@ -73,19 +74,18 @@ bool HierarchyView_LoadModel(const char *modelName, std::string *why)
 {
 	// "avp_rifs/<file>": the OPENED file itself (inteng's hierarchies are those of the opened file); a plain name is a file of avp_huds. A file he double-clicked is the editor's copy in
 	// avp_rifs\OpenedByEditor (open_with.h, kOpenedFolder): "avp_rifs/OpenedByEditor/<file>", that one folder and no other
-	bool const ofTheLevel = modelName && strncmp(modelName, "avp_rifs/", 9) == 0;
-	const char *plain = ofTheLevel ? modelName + 9 : modelName;
+	// THE NAME'S RULE is hierarchy_model_name.h's: the part after those folders is a plain file name by the game's own rule (a dot inside it is part of the name), checked here
+	// before any path is made of it, as the game's loader opens whatever path it is given
+	std::string const nameWhy = HierarchyModelName_Why(modelName);
 
-	if (ofTheLevel && _strnicmp(plain, "OpenedByEditor/", 15) == 0)
+	if (!nameWhy.empty())
 	{
-		plain += 15;
-	}
-
-	if (!modelName || !modelName[0] || strlen(modelName) > 80 || !plain[0] || strpbrk(plain, "\\/:.*?\"<>|"))
-	{
-		Say(why, "the model's name is not a plain file name");
+		Say(why, nameWhy.c_str());
 		return false;
 	}
+
+	bool const ofTheLevel = strncmp(modelName, "avp_rifs/", 9) == 0;
+	const char *const plain = HierarchyModelName_Plain(modelName);
 
 	std::string const lower = LowerName(modelName);
 	auto const known = libraryNameOf.find(lower);
