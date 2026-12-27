@@ -12043,8 +12043,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
-			// A key let go of while another window has the keyboard never reaches this one, so every key counts as up
+			// A key or a mouse button let go of while another window has the keyboard or the mouse never reaches this one, so every key and every button counts as up
 			memset(keyDown, 0, sizeof(keyDown));
+			memset(mouseDown, 0, sizeof(mouseDown));
 
 			// and Sky Map's clock, played, stops (star_proof_view.h; 2026-12-08)
 			{

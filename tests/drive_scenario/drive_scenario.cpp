@@ -100,6 +100,7 @@
 //                               whatever the step, the scenario stops after it, saying so (kill-editor's end is on purpose: verify steps still run after it).
 //                               An editor stopped by a lost Direct3D device (a program in full screen held the screen) is NOT A RESULT (added 2026-12-14):
 //                               the run's last line says so in the log's words instead of SOME CHECKS FAILED, and its exit code is 3, never 0 or 1
+//   focus-lost                  the editor's window is told it lost the keyboard (WM_KILLFOCUS): keys and mouse buttons held count as let go
 //   app-active <0|1>            the editor's window is told the program lost (0) or got (1) the focus, as Windows tells it on an Alt+Tab (WM_ACTIVATEAPP: Link with AVP reads it)
 //   kill-editor                 the editor is ended at once, as a crash or Task Manager ends it (TerminateProcess): nothing it does when it closes happens; only verify steps make sense after it
 //   expect-pixels-changed-since <n> <kind> <x> <y> <w> <h> [share]   the same, the newest picture against picture n (one taken with picture <n>),
@@ -1486,6 +1487,13 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		}
 
 		PostMessageW(s->editor.window, WM_ACTIVATEAPP, active ? TRUE : FALSE, 0);
+		return true;
+	}
+
+	// focus-lost: WM_KILLFOCUS posted to the editor's window, as Windows sends it when another window takes the keyboard (a button let go there never reaches the editor)
+	if (verb == "focus-lost")
+	{
+		PostMessageW(s->editor.window, WM_KILLFOCUS, 0, 0);
 		return true;
 	}
 
