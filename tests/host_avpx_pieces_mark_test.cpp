@@ -23,7 +23,9 @@
 #include <functional>
 #include <limits>
 #include <set>
+#include <chrono>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -790,6 +792,417 @@ static void TestNoPictureZero()
 	}
 }
 
+// One whole SHPPOLYS record of a textured polygon (type 21) that names the picture `picture`
+static Bytes PolygonNaming(int32_t picture)
+{
+	Bytes p(36, 0);
+	int32_t const type = 21;
+
+	memcpy(p.data(), &type, 4);
+	memcpy(p.data() + 12, &picture, 4);
+	return Chunk("SHPPOLYS", p);
+}
+
+// The picture NAMES the polygons of the shape's kept pieces name, one a piece, by the shape's own list ("" for a number the list does not hold)
+static std::vector<std::string> NamesOfThePieces(Bytes const &made)
+{
+	std::vector<std::string> names;
+	host::PictureZeroSpace space;
+	bool ownList = false;
+
+	if (!host::PictureZero_SpaceOfShape(made, 0, made.size(), &space, &ownList, nullptr) || !ownList)
+	{
+		return names;
+	}
+
+	Part const frags = Find(PartsOf(made, 12, made.size()), "SHPFRAGS");
+
+	if (frags.size == 0)
+	{
+		return names;
+	}
+
+	for (Part const &piece : PartsOf(made, frags.at + 12, frags.at + frags.size))
+	{
+		Part const polygons = Find(PartsOf(made, piece.at + 12, piece.at + piece.size), "SHPPOLYS");
+
+		names.push_back(polygons.size >= 12 + 36 ? PictureNameIn(made, space, IntAt(made, polygons.at + 12 + 12) & 0x7fff) : std::string("(no polygons)"));
+	}
+
+	return names;
+}
+
+// THE PIECES THE LEVEL KEEPS NAME PICTURES BY THE LEVEL'S COPY OF THE LIST; the made shape holds the FILE's list. A kept piece must go on naming the same PICTURE (by its name)
+// when the file numbers that picture otherwise; a kept piece whose picture the file's list does not hold has no number to take: the update of that shape is refused, in words
+static void TestKeptPiecesAndTheList()
+{
+	printf("the update, the level's kept pieces and a file that numbers its pictures otherwise\n");
+
+	Bytes const levelList = PictureList("BMPLSTST", { { 1, "a.bmp" }, { 2, "b.bmp" } });
+	Bytes const pieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(2) })) }));
+	int32_t const box[6] = { 100, -3, 3, -50, 1001, 1 };
+	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), PolygonNaming(2), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) }));
+	std::string why;
+
+	{
+		// the file holds both pictures under other numbers: b.bmp is 1, a.bmp is 2
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "b.bmp" }, { 2, "a.bmp" } }) })), shape }));
+		Bytes out;
+
+		levelListForTest = &levelList;
+		levelPiecesForTest = &pieces;
+
+		ShapeUpdateResult const result = ShapeUpdate_Build(LevelShapeWithPieces(1.0, { "obj" }), file, false, 1, &out, &why, nullptr, nullptr, true);
+
+		levelListForTest = nullptr;
+		levelPiecesForTest = nullptr;
+
+		std::vector<std::string> const names = NamesOfThePieces(out);
+
+		Check(result == ShapeUpdateResult::Done && names.size() == 2, "a level shape with two kept pieces is brought up to date from a file that numbers the same two pictures the other way round");
+		Check(names.size() == 2 && names[0] == "a.bmp", "the piece that named a.bmp still names a.bmp (it is \"" + (names.empty() ? std::string() : names[0]) + "\")");
+		Check(names.size() == 2 && names[1] == "b.bmp", "the piece that named b.bmp still names b.bmp (it is \"" + (names.size() < 2 ? std::string() : names[1]) + "\")");
+	}
+
+	{
+		// the file's list does not hold b.bmp at all: the piece that names it has no number to take
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "c.bmp" }, { 2, "a.bmp" } }) })), shape }));
+		Bytes out;
+
+		levelListForTest = &levelList;
+		levelPiecesForTest = &pieces;
+		why.clear();
+
+		ShapeUpdateResult const result = ShapeUpdate_Build(LevelShapeWithPieces(1.0, { "obj" }), file, false, 1, &out, &why, nullptr, nullptr, true);
+
+		levelListForTest = nullptr;
+		levelPiecesForTest = nullptr;
+
+		Check(result != ShapeUpdateResult::Done && out.empty() && why.find("b.bmp") != std::string::npos && why.find("Remove the pieces") != std::string::npos,
+			"a kept piece names a picture the file's list does not hold: the update of the shape is refused, and the words name the picture and the step that lets it be brought up to date (" + why + ")");
+	}
+
+	{
+		// the control: the file holds the level's very list: the pieces name what they named, and nothing is refused
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" } }) })), shape }));
+		Bytes out;
+
+		levelListForTest = &levelList;
+		levelPiecesForTest = &pieces;
+
+		ShapeUpdateResult const result = ShapeUpdate_Build(LevelShapeWithPieces(1.0, { "obj" }), file, false, 1, &out, &why, nullptr, nullptr, true);
+
+		levelListForTest = nullptr;
+		levelPiecesForTest = nullptr;
+
+		std::vector<std::string> const names = NamesOfThePieces(out);
+
+		Check(result == ShapeUpdateResult::Done && names.size() == 2 && names[0] == "a.bmp" && names[1] == "b.bmp", "the control: a file with the level's very list leaves the pieces naming what they named");
+	}
+}
+
+// One whole SHPPOLYS record of a polygon of this type with this colour word
+static Bytes PolygonOf(int32_t type, int32_t colour)
+{
+	Bytes p(36, 0);
+
+	memcpy(p.data(), &type, 4);
+	memcpy(p.data() + 12, &colour, 4);
+	return Chunk("SHPPOLYS", p);
+}
+
+// A picture list whose entries are given with their flags (0x800: "not on this machine", which the game passes over)
+static Bytes PictureListWithFlags(char const *chunkName, std::vector<std::tuple<int32_t, int32_t, std::string> > const &pictures)
+{
+	Bytes p;
+
+	AddInt(&p, (int32_t)pictures.size());
+
+	for (std::tuple<int32_t, int32_t, std::string> const &one : pictures)
+	{
+		AddInt(&p, std::get<0>(one));
+		AddInt(&p, std::get<1>(one));
+		AddInt(&p, 0);
+		AddInt(&p, 0);
+		AddInt(&p, 0);
+		AddText(&p, std::get<2>(one));
+	}
+
+	return Chunk(chunkName, p);
+}
+
+// The colour word of the first polygon of each kept piece of the made shape, in their order (-1 for a piece with no polygons)
+static std::vector<int32_t> ColoursOfThePieces(Bytes const &made)
+{
+	std::vector<int32_t> colours;
+	Part const frags = Find(PartsOf(made, 12, made.size()), "SHPFRAGS");
+
+	if (frags.size == 0)
+	{
+		return colours;
+	}
+
+	for (Part const &piece : PartsOf(made, frags.at + 12, frags.at + frags.size))
+	{
+		Part const polygons = Find(PartsOf(made, piece.at + 12, piece.at + piece.size), "SHPPOLYS");
+
+		colours.push_back(polygons.size >= 12 + 36 ? IntAt(made, polygons.at + 12 + 12) : -1);
+	}
+
+	return colours;
+}
+
+// The update of a level shape whose list and kept pieces are these, from this file, with the pieces kept
+static ShapeUpdateResult UpdateKeeping(Bytes const &levelList, Bytes const &pieces, Bytes const &file, Bytes *out, std::string *why)
+{
+	levelListForTest = &levelList;
+	levelPiecesForTest = &pieces;
+	why->clear();
+
+	ShapeUpdateResult const result = ShapeUpdate_Build(LevelShapeWithPieces(1.0, { "obj" }), file, false, 1, out, why, nullptr, nullptr, true);
+
+	levelListForTest = nullptr;
+	levelPiecesForTest = nullptr;
+	return result;
+}
+
+// What the rows above leave of the kept pieces: only the picture's own bits move; what names no picture is left; the shape's own polygons are the file's; what can't be
+// kept on its picture refuses the shape; and the picture a number shows is the game's (the last entry of that number that is not passed over)
+static void TestKeptPiecesEdges()
+{
+	printf("the update and the level's kept pieces: what moves, what is left, what is refused\n");
+
+	int32_t const box[6] = { 100, -3, 3, -50, 1001, 1 };
+	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), PolygonNaming(2), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) }));
+	Bytes const levelList = PictureList("BMPLSTST", { { 1, "a.bmp" }, { 2, "b.bmp" } });
+	Bytes const otherWayRound = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "b.bmp" }, { 2, "a.bmp" } }) })), shape }));
+	Bytes const sameList = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" } }) })), shape }));
+	std::string why;
+
+	{
+		// four pieces: one names a.bmp with the number 5 in the bits above the picture's; one says it names none (0x8000); one is not textured; one names a number the list lacks
+		Bytes const pieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonOf(21, 0x00050001) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonOf(21, 0x8001) })),
+			Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 79), PolygonOf(1, 1) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 80), PolygonOf(21, 7) })) }));
+		Bytes out;
+		ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, otherWayRound, &out, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(out);
+		Part const own = Find(PartsOf(out, 12, out.size()), "SHPPOLYS");
+
+		Check(result == ShapeUpdateResult::Done && colours.size() == 4, "four kept pieces, a file that numbers the two pictures the other way round: brought up to date (" + why + ")");
+		Check(colours.size() == 4 && colours[0] == 0x00050002, "the piece that named a.bmp names its new number, 2, and keeps the bits above the picture's");
+		Check(colours.size() == 4 && colours[1] == 0x8001, "a polygon that says it names no picture is left");
+		Check(colours.size() == 4 && colours[2] == 1, "a polygon of a type that is not textured is left");
+		Check(colours.size() == 4 && colours[3] == 7, "a polygon that names a number the level's list did not hold is left");
+		Check(own.size >= 12 + 36 && IntAt(out, own.at + 12 + 12) == 2, "the shape's own polygon is the file's, as the file has it");
+	}
+
+	{
+		Bytes const lacksB = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "c.bmp" }, { 2, "a.bmp" } }) })), shape }));
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(2) })));
+		Bytes out;
+
+		Check(UpdateKeeping(levelList, pieces, lacksB, &out, &why) == ShapeUpdateResult::BadFile && out.empty(), "a kept piece's picture the file's list lacks: the result is that the file is refused, and no shape comes out");
+	}
+
+	{
+		// a kept piece with a texture animation
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1), Blob("TEXTANIM", 0) })));
+		Bytes out;
+
+		ShapeUpdateResult const refused = UpdateKeeping(levelList, pieces, otherWayRound, &out, &why);
+
+		Check(refused == ShapeUpdateResult::BadFile && out.empty() && why.find("TEXTANIM") != std::string::npos,
+			"a kept piece with a texture animation, and a file that numbers a picture otherwise: refused, the words say why (" + why + ")");
+		Check(UpdateKeeping(levelList, pieces, sameList, &out, &why) == ShapeUpdateResult::Done, "the same piece, and a file with the level's very list: brought up to date");
+	}
+
+	{
+		// a kept piece that keeps its own picture names
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1), Blob("SHPTEXFN", 0) })));
+		Bytes out;
+
+		ShapeUpdateResult const refused = UpdateKeeping(levelList, pieces, otherWayRound, &out, &why);
+
+		Check(refused == ShapeUpdateResult::BadFile && out.empty() && why.find("SHPTEXFN") != std::string::npos,
+			"a kept piece with its own picture names that would have to be renumbered: refused, the words say why (" + why + ")");
+		Check(UpdateKeeping(levelList, pieces, sameList, &out, &why) == ShapeUpdateResult::Done, "the same piece, and a file with the level's very list: brought up to date");
+	}
+
+	{
+		// only one of the two shapes has a list of its own
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1) })));
+		Bytes const noNames = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Blob("RIFFNAME", 99)), shape }));
+		Bytes const notAList = Blob("BMNAMVER", 1);
+		Bytes out;
+
+		ShapeUpdateResult const noList = UpdateKeeping(levelList, pieces, noNames, &out, &why);
+
+		Check(noList == ShapeUpdateResult::BadFile && out.empty() && !why.empty(),
+			"the level's shape has a list, the file gives none, and a kept piece names a picture: refused (" + why + ")");
+		ShapeUpdateResult const newList = UpdateKeeping(notAList, pieces, otherWayRound, &out, &why);
+
+		Check(newList == ShapeUpdateResult::BadFile && out.empty() && !why.empty(),
+			"the level's shape has no list of its own, the file gives one, and a kept piece names a picture: refused (" + why + ")");
+	}
+
+	{
+		// two entries of one number: the game shows the LAST one it does not pass over
+		Bytes const twice = PictureListWithFlags("BMPLSTST", { std::make_tuple(2, 1, std::string("x.bmp")), std::make_tuple(2, 1, std::string("a.bmp")), std::make_tuple(0x802, 1, std::string("n.bmp")),
+			std::make_tuple(2, 2, std::string("b.bmp")) });
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 5, "a.bmp" }, { 6, "x.bmp" }, { 7, "b.bmp" }, { 8, "n.bmp" } }) })), shape }));
+		Bytes const pieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(2) })) }));
+		Bytes out;
+		ShapeUpdateResult const result = UpdateKeeping(twice, pieces, file, &out, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(out);
+
+		Check(result == ShapeUpdateResult::Done && colours.size() == 2 && colours[0] == 5 && colours[1] == 7,
+			"a level list with three entries numbered 1 (x.bmp, a.bmp, and one the game passes over): the piece that named 1 names a.bmp's number in the file, 5 (" + why + ")");
+	}
+
+	// A KEPT POLYGON THAT SHOWED NO PICTURE (its number is one the level's list shows nothing for: the game draws it as a line) goes on showing none. Where the made
+	// list shows a picture under its number, it gets the lowest number from 1 that no entry of the made list holds.
+	{
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonOf(21, 0x00050007) })));
+		Bytes const fileWithSeven = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" }, { 7, "c.bmp" } }) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, fileWithSeven, &out, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(out);
+		int32_t const got = colours.size() == 1 ? colours[0] : -1;
+
+		Check(result == ShapeUpdateResult::Done && got == 0x00050003, "a kept polygon naming 7, which the level's list showed nothing for, and a file whose list shows c.bmp under 7: "
+			"it names 3, the lowest number the made list holds no entry for, its other bits kept (colour " + std::to_string(got) + "; " + why + ")");
+	}
+
+	{
+		// the file's list holds n.bmp under 3 as an entry the game passes over (0x800; that bit of the made list's entry is the file's): the number it holds is not free
+		Bytes const pieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(3) })) }));
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureListWithFlags("BMPNAMES", { std::make_tuple(2, 1, std::string("a.bmp")),
+			std::make_tuple(2, 2, std::string("b.bmp")), std::make_tuple(0x802, 3, std::string("n.bmp")), std::make_tuple(2, 7, std::string("c.bmp")) }) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, file, &out, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(out);
+		int32_t const first = colours.size() == 2 ? colours[0] : -1, second = colours.size() == 2 ? colours[1] : -1;
+
+		Check(result == ShapeUpdateResult::Done && first == 4, "the made list holds 3 as an entry the game passes over: the polygon that named 7 gets 4, not 3 (colour " + std::to_string(first) + "; " + why + ")");
+		Check(result == ShapeUpdateResult::Done && second == 3, "and a polygon naming 3, which neither list shows a picture for, is left (colour " + std::to_string(second) + ")");
+	}
+
+	{
+		// such a polygon in a piece that keeps its own picture names: it would have to be renumbered, so the shape is refused
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7), Blob("SHPTEXFN", 0) })));
+		Bytes const fileWithSeven = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" }, { 7, "c.bmp" } }) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const refused = UpdateKeeping(levelList, pieces, fileWithSeven, &out, &why);
+
+		Check(refused == ShapeUpdateResult::BadFile && out.empty() && why.find("SHPTEXFN") != std::string::npos,
+			"a kept polygon that showed no picture, in a piece with its own picture names, and a file that shows a picture under its number: refused, the words say why (" + why + ")");
+	}
+
+	{
+		// no number left: the made list holds an entry under every number from 1 to 4095
+		std::vector<std::pair<int32_t, std::string> > every;
+
+		for (int32_t n = 1; n <= 4095; n++)
+		{
+			every.push_back(std::make_pair(n, "p" + std::to_string(n) + ".bmp"));
+		}
+
+		Bytes const oneList = PictureList("BMPLSTST", { { 1, "p1.bmp" } });
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7) })));
+		Bytes const full = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", every) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const refused = UpdateKeeping(oneList, pieces, full, &out, &why);
+
+		Check(refused == ShapeUpdateResult::BadFile && out.empty() && why.find("no number") != std::string::npos,
+			"a kept polygon that showed no picture, and a file whose list holds every number from 1 to 4095: refused, the words say why (" + why + ")");
+	}
+}
+
+// The kept pieces on LONG lists: a list is a stranger's and may hold tens of thousands of entries, and a piece thousands of polygons. The work must not grow with the
+// list's length squared: a level made so must not make its open stand still
+static void TestKeptPiecesOnLongLists()
+{
+	printf("the update and the level's kept pieces: long lists are done in a short time\n");
+
+	int32_t const many = 30000, polygonCount = 2000;
+	std::vector<std::pair<int32_t, std::string> > levelPictures, filePictures;
+
+	for (int32_t i = 0; i < many; i++)
+	{
+		// the level numbers its pictures from 1, the file the same pictures from 2: every number moves by one
+		levelPictures.push_back(std::make_pair(i + 1, "p" + std::to_string(i) + ".bmp"));
+		filePictures.push_back(std::make_pair(i + 2, "p" + std::to_string(i) + ".bmp"));
+	}
+
+	Bytes polygons((size_t)polygonCount * 36, 0);
+
+	for (int32_t i = 0; i < polygonCount; i++)
+	{
+		int32_t const type = 21, colour = (i * 13) % many + 1;
+
+		memcpy(polygons.data() + (size_t)i * 36, &type, 4);
+		memcpy(polygons.data() + (size_t)i * 36 + 12, &colour, 4);
+	}
+
+	int32_t const box[6] = { 100, -3, 3, -50, 1001, 1 };
+	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), PolygonNaming(2), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) }));
+	Bytes const levelList = PictureList("BMPLSTST", levelPictures);
+	Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", filePictures) })), shape }));
+	Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), Chunk("SHPPOLYS", polygons) })));
+	Bytes out;
+	std::string why;
+	std::chrono::steady_clock::time_point const began = std::chrono::steady_clock::now();
+	ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, file, &out, &why);
+	long long const took = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - began).count();
+	Part const frags = Find(PartsOf(out, 12, out.size()), "SHPFRAGS");
+	bool moved = result == ShapeUpdateResult::Done && frags.size != 0;
+
+	if (moved)
+	{
+		std::vector<Part> const inPiece = PartsOf(out, frags.at + 12, frags.at + frags.size);
+		Part const made = inPiece.empty() ? Part() : Find(PartsOf(out, inPiece[0].at + 12, inPiece[0].at + inPiece[0].size), "SHPPOLYS");
+
+		moved = made.size == 12 + (size_t)polygonCount * 36;
+
+		for (int32_t i = 0; moved && i < polygonCount; i++)
+		{
+			moved = IntAt(out, made.at + 12 + (size_t)i * 36 + 12) == (i * 13) % many + 2;
+		}
+	}
+
+	Check(moved, "two lists of 30,000 pictures that number each one otherwise, and a kept piece of 2,000 polygons: every polygon names its picture's new number (" + why + ")");
+	Check(took < 3000, "and it takes a short time: under 3 seconds (" + std::to_string(took) + " ms)");
+
+	{
+		// the case that cost the most when a list was walked at every look: the file holds the level's very list (so every entry is looked up, none ends the search early),
+		// and the kept piece holds an animation (so the two lists are compared entry by entry)
+		Bytes const sameFile = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", levelPictures) })), shape }));
+		Bytes const animated = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), Chunk("SHPPOLYS", polygons), Blob("TEXTANIM", 0) })));
+		Bytes same;
+		std::chrono::steady_clock::time_point const sameBegan = std::chrono::steady_clock::now();
+		ShapeUpdateResult const sameResult = UpdateKeeping(levelList, animated, sameFile, &same, &why);
+		long long const sameTook = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - sameBegan).count();
+
+		Check(sameResult == ShapeUpdateResult::Done, "the same lists in the level and the file, and a kept piece with an animation: brought up to date (" + why + ")");
+		Check(sameTook < 3000, "and it takes a short time: under 3 seconds (" + std::to_string(sameTook) + " ms; walking the list at every look took its length squared)");
+	}
+
+	{
+		// an empty list of its own in the level, and names in the file: no polygon showed a picture. One whose number the file's list shows nothing for is left; one whose number
+		// the file's list shows a picture under goes on showing none, under a number no entry holds
+		Bytes const empty = PictureList("BMPLSTST", {});
+		Bytes const fewNames = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" } }) })), shape }));
+		Bytes const twoPieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(5) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(1) })) }));
+		Bytes kept;
+		ShapeUpdateResult const left = UpdateKeeping(empty, twoPieces, fewNames, &kept, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(kept);
+		int32_t const first = colours.size() == 2 ? colours[0] : -1, second = colours.size() == 2 ? colours[1] : -1;
+
+		Check(left == ShapeUpdateResult::Done && first == 5, "a level shape whose own list is empty: a kept polygon naming 5, which the file's list shows nothing for, is left (colour " + std::to_string(first) + "; " + why + ")");
+		Check(left == ShapeUpdateResult::Done && second == 2, "and one naming 1, which the file's list shows a.bmp under, names 2, a number no entry holds (colour " + std::to_string(second) + ")");
+	}
+}
+
 int main(int argc, char **argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -810,6 +1223,9 @@ int main(int argc, char **argv)
 	TestEveryCut();
 	TestRecord();
 	TestNoPictureZero();
+	TestKeptPiecesAndTheList();
+	TestKeptPiecesEdges();
+	TestKeptPiecesOnLongLists();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	printf("%s\n", checksFailed == 0 ? "All checks passed" : "SOME CHECKS FAILED");
 	return checksFailed == 0 ? 0 : 1;
