@@ -197,6 +197,7 @@ namespace host
 		case AutoLinkResult::NothingOpen: return "no level is open";
 		case AutoLinkResult::WriteFailed: return "a module's links could not be written";
 		case AutoLinkResult::ListNotSound: return "a module's list of links is not sound, so nothing was written";
+		case AutoLinkResult::LevelChanged: return "stopped";
 		}
 
 		return "the links could not be made";

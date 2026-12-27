@@ -31,6 +31,7 @@
 #define AVP_OPENINTENG_LEVEL_FILE_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <map>
 #include <string>
 #include <set>
@@ -111,6 +112,78 @@ std::string LevelFile_ChunkNameForWords(char const * name, size_t have);
 
 // One level file, opened to be edited. It holds the game's own loaded level, the file's bytes as they were read, and where in them
 // each loaded chunk came from.
+// WHICH LEVEL THIS IS: the identity of one open of a level. A cache, a draft or a take-back that outlives a frame keeps this and compares it; it never
+// compares the address of the open file or of its chunks, because an address does not name a level: the next open can stand where the last one stood, and
+// a level swapped in memory (ReplaceLevel) keeps the file object and gets new chunks.
+struct LevelIdentity
+{
+	uint64_t open = 0;   // which open: from one count for the whole program, taken when a level is opened. Never the same twice in a run; 0 is no level
+	uint64_t swap = 0;   // how many times that open's level has been swapped in memory since (ReplaceLevel, PutBackLevel, TakeAtOpen): 0 at the open
+};
+
+// The same open of a level, whatever was swapped in since: for work that must live through its own level's edits and end with the open. False when either is no level
+bool SameOpen(LevelIdentity const & a, LevelIdentity const & b);
+
+// The same open AND the same swap, so the very chunks: for a copy of what the chunks hold, or a number that names something in them. False when either is no level
+bool SameLevel(LevelIdentity const & a, LevelIdentity const & b);
+
+// BETWEEN TWO LOOKS OF ONE CALLER (the identity before a step and after it): the level was swapped in memory, or is another open, or came or went. Two looks that both saw
+// no level saw no move (SameLevel is false for those, by its own rule, so it cannot be asked this)
+bool LevelMoved(LevelIdentity const & before, LevelIdentity const & now);
+
+class OpenLevelFile;
+
+// WHAT A CACHE ASKS OF THE LEVEL EACH TIME IT IS USED. A cache of a level (a list read from its records, the game's numbers for its modules) is made again when the
+// level's chunks are others. What belongs to the user's work on that level (a selection) is let go only when it is another open of a level: an edit swaps the level
+// in memory, and the selection must live through the edits of its own level. One small helper, so no cache writes the two compares its own way.
+enum class LevelSeenAs
+{
+	TheSame,        // the very level looked at last: the cache holds
+	ChangedSince,   // the same open, its level changed since: swapped in memory, or edited in place (a chunk marked changed, a payload set): read the level again, keep what is the user's
+	AnotherOpen,    // another open of a level, or a level where there was none, or none where there was one: read again, and let go of what belonged to the old one
+};
+
+class LevelSeen
+{
+public:
+	// How the level this file holds now compares with the one looked at last; and this one is the one looked at from now on. No file, or a file that holds no level,
+	// is "no level": TheSame when the last look saw none either
+	LevelSeenAs Look(OpenLevelFile const * file);
+
+	// As before the first look
+	void Forget();
+
+private:
+	LevelIdentity last;   // the level looked at last; { 0, 0 }: none
+	unsigned lastChanges = 0;   // its count of edits then (OpenLevelFile::Changes)
+};
+
+// THE LEVEL AS IT WAS: what a run, a take-back or a question keeps of the level its NUMBERS were taken from (object indexes, module numbers, bytes to put back): the
+// identity and the count of edits (OpenLevelFile::Changes) at that moment. Still() is true only for that very level with no swap and no edit since: then the numbers
+// still name what they named. A keeper that writes the level itself takes it again after its own write (Take), as a take-back does. It never keeps the file's address:
+// the file at hand is asked for each time.
+class LevelAsItWas
+{
+public:
+	// The level this file holds now is the one kept from here on. No file, or a file that holds no level: nothing is kept
+	void Take(OpenLevelFile const * file);
+
+	// Nothing is kept
+	void Forget();
+
+	bool Holds() const;
+
+	// The file holds the very level that was taken, not swapped and not edited since. False when nothing is kept
+	bool Still(OpenLevelFile const * file) const;
+
+	// The file holds the open that was taken, whatever was changed in it since: so the words can tell "the level was changed" from "another level was opened"
+	bool SameOpenAs(OpenLevelFile const * file) const;
+
+private:
+	LevelIdentity identity;
+	unsigned changes = 0;
+};
+
 class OpenLevelFile
 {
 public:
@@ -156,7 +229,7 @@ public:
 	// with the edit already made in its bytes. The game's own loader reads it first, from a private copy, and the new level is paired with its
 	// bytes, all while the level the editor holds is untouched: only when every step has gone through is the new level swapped in. Then every
 	// Chunk * handed out before is gone (the old level is deleted), the edits made so far are in the new bytes, the next save writes the new
-	// level, and Generation() is one more. Gives back Opened when it's done; otherwise nothing has changed, and the result says what refused
+	// level, and its identity's swap is one more. Gives back Opened when it's done; otherwise nothing has changed, and the result says what refused
 	// it (LoaderRefused: the game wouldn't take that level). (Added 2026-11-15 by Melanikus (Drake), S5.)
 	LevelOpenResult ReplaceLevel(std::vector<char> const & image);
 
@@ -177,14 +250,11 @@ public:
 	// caller takes its own "saved" mark after it.
 	LevelOpenResult TakeAtOpen(std::vector<char> const & image);
 
-	// Which level, and which swap of it, this is, so a view of the level (and every cache made for it) knows to build itself again. Each ReplaceLevel makes it one more.
-	// Each Open (and each Close) moves it to a number the run never gave before, in this file object or in any other (kGenerationsAnOpen apart, from one count for the
-	// whole program), so a cache made for one level is never taken for the next one opened (Vasquez 11-20: it went back to 0, and the Waypoint paint's game module
-	// numbers were a first level's on a second one)
-	unsigned Generation() const { return generation; }
+	// The identity of the level held now (LevelIdentity, above); no level: { 0, 0 }
+	LevelIdentity Identity() const;
 
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
-	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; Generation() alone misses a same-size edit.
+	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; the identity alone misses a same-size edit.
 	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)
 	unsigned Changes() const { return changes; }
 	// How many level images BuildLevel has made this run, in any file object. Each is a copy of the whole level, and the editor's freeze after
@@ -308,7 +378,8 @@ private:
 	                                                       // chunk handed in is ever asked itself (F7, 2026-11-14)
 
 	bool restructured;                                     // ReplaceLevel has made the level different from the file's: a save writes levelBytes
-	unsigned generation;                                   // ReplaceLevel's count
+	uint64_t openNumber;                                   // Identity(): this open's number, 0 while no level is held
+	uint64_t swapCount;                                    // Identity(): the swaps since the open
 	unsigned changes;                                      // Changes(): NoteChange's count and ReplaceLevel's
 	unsigned char fileLevelSum[32];                        // the SHA-256 of the level of the file it stands for (levelBytes as opened, or as last saved),
 	size_t fileLevelSize;                                  // and its size (0: not known), so PutBackLevel knows that level when it's put back

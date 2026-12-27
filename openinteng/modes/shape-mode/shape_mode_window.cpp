@@ -413,7 +413,7 @@ namespace
 {
 	int32_t const kUnappliedApply = 16, kUnappliedLeaveOut = 17;
 
-	void OpenUnappliedWindow(host::ShapeModeWhen when, std::function<void(bool)> const &then)
+	bool OpenUnappliedWindow(host::ShapeModeWhen when, std::function<void(bool)> const &then)
 	{
 		char const *const whenWords = when == host::ShapeModeWhen::LeavingShapeMode ? "leaving Shape Mode" : "closing the editor";
 		std::string question, why;
@@ -457,7 +457,7 @@ namespace
 		spec.returnAnswer = host::kDialogEscape;   // Return is not a yes to a question that throws work away: it goes back
 		spec.widgets = widgets;
 
-		host::Dialogs_Form(spec, [whenWords, replaces, then](int32_t answer, std::vector<host::DialogWidget> const &)
+		uint32_t const asked = host::Dialogs_Form(spec, [whenWords, replaces, then](int32_t answer, std::vector<host::DialogWidget> const &)
 		{
 			if (answer == kUnappliedApply)
 			{
@@ -482,18 +482,20 @@ namespace
 			}
 
 		});
+		
+		return asked != 0;
 	}
 }
 
-void host::ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then)
+bool host::ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then)
 {
 	if (!ShapeMode_HasUnapplied())
 	{
 		then(true);
-		return;
+		return true;
 	}
 
-	OpenUnappliedWindow(when, then);
+	return OpenUnappliedWindow(when, then);
 }
 
 void host::ShapeModeWindow_OpenRemove()

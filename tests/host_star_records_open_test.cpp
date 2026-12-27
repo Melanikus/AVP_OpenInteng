@@ -359,7 +359,7 @@ int main(int argc, char **argv)
 	}
 
 	// ---- the read kept is not kept across a reopen: the same file object opened on another level has Changes() at 0 again, and only the
-	// file's Generation() (a number of its own at each open) tells the two levels apart
+	// file's identity (a number of its own at each open) tells the two levels apart
 	{
 		OpenLevelFile one;
 		AvpxBlock withSystem, stockOnly;

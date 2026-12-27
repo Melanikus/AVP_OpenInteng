@@ -37,6 +37,8 @@
 #include "tool_buttons.h"           // host::kToolButtonMost (an array's size); host::ToolButton
 
 class OpenLevelFile;        // openinteng/engine/files/level_file.h
+struct LevelIdentity;       // level_file.h
+class LevelAsItWas;         // level_file.h
 struct EditorHostState;     // editor_actions.h
 struct FlyCamera;           // level_view.h
 struct LevelViewTriangle;   // level_view.h
@@ -61,6 +63,7 @@ namespace host
 	struct PaintBox;            // panel_paint.h
 	struct PaintText;           // panel_paint.h
 	struct PathNode;            // path_mode.h
+	struct WorkingPath;         // path_mode.h
 	struct PickCamera;          // pick_ray.h
 	struct RainAsk;             // avpx_rain.h
 	struct PlacedSoundIn;       // placed_sounds_game.h
@@ -120,10 +123,10 @@ extern int32_t promptFor;
 extern std::string promptText;
 extern int32_t barPointerY;
 extern int32_t barPointerX;
-void DialogMessage(std::string const &text, std::function<void()> const &then = nullptr);
-void DialogConfirm(std::string const &text, std::function<void(bool)> const &then);
+uint32_t DialogMessage(std::string const &text, std::function<void()> const &then = nullptr);   // (the window's number, dialogs.h: 0 = refused)
+uint32_t DialogConfirm(std::string const &text, std::function<void(bool)> const &then);
 void DialogText(std::string const &text, std::vector<host::DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);   // (the list's number)
 #include "sound_switch.h"   // SoundSwitch_Silent: whether a hidden run's sounds are silent (-sound)
 extern bool editorHiddenRun;
 extern bool editorSoundOn;   // -sound: a -picture run keeps its sound on (sound_switch.h)
@@ -606,7 +609,7 @@ extern int32_t barPointerX;
 extern bool barVisible;
 bool MenuLoopUp();
 extern std::string adjacentBoo;
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight);
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight);
 extern FlyCamera *theCamera;
 extern OpenLevelFile *editedLevel;
 extern const char *textPanelText;
@@ -1046,9 +1049,7 @@ bool RainPreviewPass();     // and then sends where each ticked module's rain la
 void WriteTheAsc(std::string const &typed, bool doorsClosed);
 
 // made in path_screen.cpp
-extern int32_t pathNumber;
-extern std::string pathName;
-extern std::vector<host::PathNode> pathNodes;
+extern host::WorkingPath pathWorking;   // the Path screen's working path (path_screen.cpp)
 void PathTintsEveryFrame();
 
 // made in editor_main.cpp
@@ -1071,7 +1072,7 @@ const char *NotHeldWords(LevelOpenResult result);
 bool ADialogIsOpen();
 bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but one whose view stays live (Water Options; added 2026-12-04 for the AvP port)
 extern OpenLevelFile hierarchyModelFile;
-extern unsigned hierarchyModelSavedGeneration;
+extern LevelIdentity hierarchyModelSavedOn;
 extern DWORD hierarchyAnswerUntil;
 extern bool hierarchyPromptFresh;
 extern std::string hierarchyShownModel;
@@ -1097,7 +1098,7 @@ extern bool tearAll;
 extern bool splitCentreOn;
 extern bool placementGravity;
 extern std::string shapeFolderSetting;   // [Editor] ShapeFolder= as the ini writes it: the lookup orders (shape_search.h) judge it each time they look
-extern unsigned strategyCleanGeneration;
+extern LevelIdentity strategyCleanOn;
 void StrategyCleanNow();
 bool StrategyChanged();
 extern std::string hierarchyWords;
@@ -1164,12 +1165,8 @@ void HierarchyTypedAnswer(std::string const &typed);
 void HierarchyOpenOnSelectedObject();
 
 // made in placed_hierarchy_screen.cpp
-extern OpenLevelFile *placementRowsOpen;
-extern unsigned placementRowsGeneration;
-extern unsigned placementRowsFor;
-extern OpenLevelFile *placedSoundsOpen;
-extern unsigned placedSoundsFor;
-extern unsigned placedSoundsGeneration;
+extern LevelAsItWas placementRowsLevel;
+extern LevelAsItWas placedSoundsLevel;
 std::vector<host::PlacedSoundIn> PlacedSoundsOfLevel(std::vector<host::SpecialObject> const &specials);
 int32_t PlacementHideDistance();
 extern bool placementHideOn;
@@ -1273,9 +1270,7 @@ void AcousticPointerFrame(int32_t viewWidth, int32_t viewHeight);
 
 // made in editor_questions.cpp
 extern std::vector<host::SpecialObject> specialMarkers;
-extern OpenLevelFile *specialMarkersOpen;
-extern unsigned specialMarkersGeneration;
-extern unsigned specialMarkersFor;
+extern LevelAsItWas specialMarkersLevel;
 extern bool viewObjectsProbe;
 extern std::vector<host::TrackLine> specialWorldLines;
 extern std::map<std::string, std::array<uint8_t, 8>> generatorIdsByName;

@@ -363,11 +363,11 @@ static void SpecialFormOpen()
 			}
 		}
 
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 
 		SpecialShow(host::SpecialMode_FormAnswer(open, &specialMode, values));
 
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();
 		}
@@ -574,11 +574,11 @@ static void GeneratorSettingsWindowShow(host::GeneratorSettingsTyped const &type
 		values.push_back(yes(now.useOwnMax));
 		values.push_back(yes(now.multiplayerStart));
 
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 
 		SpecialShow(host::SpecialMode_FormAnswer(open, &specialMode, values));
 
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();
 		}
@@ -606,11 +606,11 @@ static void ParticleWindowKeep()
 		return;
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 
 	SpecialShow(host::SpecialMode_FormWrite(open, &specialMode, host::Particle_Ok(specialMode.draft, particleNow)));
 
-	if (open->Generation() != generation)
+	if (LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -963,13 +963,13 @@ static void BadGuyWindowShow()
 			return;
 		}
 
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 		host::SpecialObject const kept = host::BadGuy_Ok(specialMode.draft, typed);
 
 		BadGuyDefaultsFrom(kept);   // 0x4e5e96-0x4e5eb5: the next new bad guy's
 		SpecialShow(host::SpecialMode_FormWrite(open, &specialMode, kept));
 
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();
 			PutTheNewObjectInPlay();   // OI #172: its model is the game's, made by the view's load of the working bytes: the type it was just given shows now, not at the next screen change
@@ -1223,11 +1223,11 @@ static void SimpleEditShow()
 
 		values.push_back(explosion);
 
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 		std::string words;
 		host::SimpleAnswer const result = host::SimpleEdit_Answer(open, open->Level(), &simpleEdit, values, &words);
 
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();
 		}
@@ -1363,7 +1363,7 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 		memcpy(specialMode.where.turn, quaternion, sizeof(quaternion));
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 	// a bad guy made or taken away (OI #172): its model is the game's own, made by the view's load of the working bytes, so the view loads them at once (below), as for a new placed object
 	bool const badGuyChanged = command == 0x35 || (command == 0x16 && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::BadGuy);
 	host::SpecialStep const step = host::SpecialMode_Command(open, &specialMode, command);
@@ -1386,7 +1386,7 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 	}
 
 	// a NEW bad guy takes the new-bad-guy defaults the last Edit of a bad guy made (OP-132, FUN_004dd600 0x4dd65e-0x4dd692)
-	if (command == 0x35 && badGuyDefaults.set && open->Generation() != generation && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::BadGuy)
+	if (command == 0x35 && badGuyDefaults.set && LevelMoved(levelBefore, open->Identity()) && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::BadGuy)
 	{
 		std::vector<host::SpecialObject> all;
 
@@ -1409,7 +1409,7 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 	}
 
 	// a NEW sound takes the new-sound defaults when P has set them (OP-26)
-	if (command == 0x37 && soundDefaults.set && open->Generation() != generation && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::Sound)
+	if (command == 0x37 && soundDefaults.set && LevelMoved(levelBefore, open->Identity()) && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::Sound)
 	{
 		std::vector<host::SpecialObject> all;
 
@@ -1436,7 +1436,7 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 
 	SpecialShow(step);
 
-	if (open->Generation() != generation)
+	if (LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 
@@ -1457,11 +1457,11 @@ void SpecialTypedAnswer(std::string const &typed)
 		return;
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 
 	SpecialShow(host::SpecialMode_Typed(open, &specialMode, typed));
 
-	if (open->Generation() != generation)
+	if (LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -1769,7 +1769,7 @@ void PlacedSoundEdit()
 				continue;
 			}
 
-			unsigned const generation = file->Generation();
+			LevelIdentity const levelBefore = file->Identity();
 
 			one.wav = back.name;
 			one.inner = ftol((double)(uint32_t)memInner / unit);
@@ -1800,7 +1800,7 @@ void PlacedSoundEdit()
 
 			Answer(written == host::SpecialResult::Done ? "Sound Edit: " + back.name + " written" : std::string("Sound Edit: not written: ") + host::SpecialWords(written));
 
-			if (file->Generation() != generation)
+			if (LevelMoved(levelBefore, file->Identity()))
 			{
 				LoadTheObjectListAgain();
 			}

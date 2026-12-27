@@ -55,18 +55,23 @@ namespace
 	int questionsAsked = 0;
 }
 
-void host::Dialogs_Form(host::DialogFormSpec const &spec, std::function<void(int32_t, std::vector<host::DialogWidget> const &)> const &then)
+// (each stand-in gives a window's number, as the openers do: never 0, which means refused, dialogs.h)
+static uint32_t standInWindows = 0;
+
+uint32_t host::Dialogs_Form(host::DialogFormSpec const &spec, std::function<void(int32_t, std::vector<host::DialogWidget> const &)> const &then)
 {
 	askedForm = spec;
 	formAnswer = then;
 	formsAsked++;
+	return ++standInWindows;
 }
 
-void host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &)
+uint32_t host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &)
 {
 	askedQuestion = text;
 	questionAnswer = then;
 	questionsAsked++;
+	return ++standInWindows;
 }
 
 bool host::FmvPreview_Start(std::string const &, std::string const &, host::VideoFilmFrom, char const *, host::FmvPreviewPlace const &, std::string *words,

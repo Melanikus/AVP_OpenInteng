@@ -1423,6 +1423,18 @@ void TrackPlayFrame()
 	StateLine_Add("trackriders", trackPlayRiders.empty() ? std::string() : std::to_string(trackPlayRiders.size()) + " carried, " + std::to_string(LevelView_RiderCount()) + " copies up");   // the riders
 	StateLine_Add("tracklines", trackLinesWords);   // the track's lines as the last frame drew them (TrackWorldLines); empty off the screen
 
+	// THE LEVEL WAS OPENED AGAIN UNDER THE EDITING (track_editor.h TrackEdit_LetGoOfAnotherOpens): the track in memory is another open's, and is let go now, with the
+	// words, before a key or a frame of drawing uses it on the level open now
+	if (trackEd.state != host::TrackState::Off)
+	{
+		host::TrackAction gone;
+
+		if (host::TrackEdit_LetGoOfAnotherOpens(TrackLevel(), &trackEd, &gone))
+		{
+			TrackEditApply(gone);
+		}
+	}
+
 	if (!trackPlaying)
 	{
 		return;

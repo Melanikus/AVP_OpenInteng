@@ -32,6 +32,7 @@ namespace host
 		NothingOpen,
 		WriteFailed,
 		ListNotSound,   // a module's list of links is not sound (module_links.h): nothing was written; why names the module and the reason
+		LevelChanged,   // the level is not the one the run started on (changed, or another opened): nothing was written
 	};
 
 	struct AutoLinkCounts

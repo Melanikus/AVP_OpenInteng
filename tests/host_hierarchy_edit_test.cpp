@@ -4,7 +4,7 @@
 // WHAT IT TESTS, on the game's own level files, which are given on the command line (the models in avp_huds hold hierarchies). The files are only read: every edit is
 // made in memory (OpenLevelFile::ReplaceLevel) and the one save goes to a folder of the test's own.
 // - Create, rename, set the voice index of and delete a collection: the collection list changes exactly as the model's rule says, a create followed by a delete gives
-//   back the very bytes the level had, and every refusal leaves the level's bytes and Generation() as they were.
+//   back the very bytes the level had, and every refusal leaves the level's bytes and its swap count as they were.
 // - Copy Hierarchy: the copy is a hierarchy of its own with the new name and the source's bytes; an empty name, a name in use (either case), an unknown source and
 //   a name with a control character are refused with nothing changed.
 // - Platform speed and angle: written to a sequence and read back; a sequence with no OBASEQSP gets one; a sequence number or hierarchy that is not there is refused.
@@ -521,11 +521,11 @@ static void TestFile(std::string const & path, std::string const & folder)
 
 	// ---- collections
 	{
-		unsigned const generation = file.Generation();
+		unsigned const generation = (unsigned)file.Identity().swap;
 		char const * why = nullptr;
 		int32_t number = -1;
 
-		Check(HierarchyEdit_CreateCollection(&file, "", &number, &why) == HierarchyEditResult::Refused && file.Generation() == generation && Built(&file) == original,
+		Check(HierarchyEdit_CreateCollection(&file, "", &number, &why) == HierarchyEditResult::Refused && (unsigned)file.Identity().swap == generation && Built(&file) == original,
 			"an empty collection name is refused, nothing changed");
 
 		std::string const fresh = "Zz new collection";
@@ -559,10 +559,10 @@ static void TestFile(std::string const & path, std::string const & folder)
 			Check(number == smallest, "its number is the smallest from 2 that no other has");
 		}
 
-		unsigned const generationNow = file.Generation();
+		unsigned const generationNow = (unsigned)file.Identity().swap;
 		Bytes const withNew = Built(&file);
 
-		Check(HierarchyEdit_CreateCollection(&file, "ZZ NEW COLLECTION", nullptr, &why) == HierarchyEditResult::Refused && file.Generation() == generationNow && Built(&file) == withNew,
+		Check(HierarchyEdit_CreateCollection(&file, "ZZ NEW COLLECTION", nullptr, &why) == HierarchyEditResult::Refused && (unsigned)file.Identity().swap == generationNow && Built(&file) == withNew,
 			"the same name in other letters is refused, nothing changed");
 
 		Check(HierarchyEdit_RenameCollection(&file, number, "Zz renamed longer name", &why) == HierarchyEditResult::Done, "a collection is renamed");
@@ -1409,7 +1409,7 @@ static void TestFile(std::string const & path, std::string const & folder)
 			}
 		}
 
-		unsigned const generation = file.Generation();
+		unsigned const generation = (unsigned)file.Identity().swap;
 		char const * why = nullptr;
 		std::string upper = source;
 
@@ -1418,11 +1418,11 @@ static void TestFile(std::string const & path, std::string const & folder)
 			c = (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c;
 		}
 
-		Check(HierarchyEdit_Copy(&file, source, "", &why) == HierarchyEditResult::Refused && file.Generation() == generation && Built(&file) == original, "an empty copy name is refused");
-		Check(HierarchyEdit_Copy(&file, source, source, &why) == HierarchyEditResult::Refused && file.Generation() == generation, "a name in use is refused");
-		Check(HierarchyEdit_Copy(&file, source, upper, &why) == HierarchyEditResult::Refused && file.Generation() == generation, "a name in use in other letters is refused");
-		Check(HierarchyEdit_Copy(&file, "no such hierarchy here", "x", &why) == HierarchyEditResult::NoHierarchy && file.Generation() == generation, "an unknown source is refused");
-		Check(HierarchyEdit_Copy(&file, source, "bad\tname", &why) == HierarchyEditResult::Refused && file.Generation() == generation && Built(&file) == original,
+		Check(HierarchyEdit_Copy(&file, source, "", &why) == HierarchyEditResult::Refused && (unsigned)file.Identity().swap == generation && Built(&file) == original, "an empty copy name is refused");
+		Check(HierarchyEdit_Copy(&file, source, source, &why) == HierarchyEditResult::Refused && (unsigned)file.Identity().swap == generation, "a name in use is refused");
+		Check(HierarchyEdit_Copy(&file, source, upper, &why) == HierarchyEditResult::Refused && (unsigned)file.Identity().swap == generation, "a name in use in other letters is refused");
+		Check(HierarchyEdit_Copy(&file, "no such hierarchy here", "x", &why) == HierarchyEditResult::NoHierarchy && (unsigned)file.Identity().swap == generation, "an unknown source is refused");
+		Check(HierarchyEdit_Copy(&file, source, "bad\tname", &why) == HierarchyEditResult::Refused && (unsigned)file.Identity().swap == generation && Built(&file) == original,
 			"a name with a control character is refused");
 
 		std::string const copyName = "Zz copy of " + source;
@@ -1484,10 +1484,10 @@ static void TestFile(std::string const & path, std::string const & folder)
 			Check(rs == HierarchyEditResult::Done && (!presentA || a.speedMmPerSecond != 1234 || b.angleDegrees != 90 || source == copyName), "the source's sequence is not changed");
 		}
 
-		unsigned const generationNow = file.Generation();
+		unsigned const generationNow = (unsigned)file.Identity().swap;
 
-		Check(HierarchyEdit_SetPlatform(&file, copyName, 100000, state, nullptr) == HierarchyEditResult::NoSequence && file.Generation() == generationNow, "a sequence number that is not there is refused");
-		Check(HierarchyEdit_SetPlatform(&file, "no such hierarchy here", 0, state, nullptr) == HierarchyEditResult::NoHierarchy && file.Generation() == generationNow, "an unknown hierarchy is refused");
+		Check(HierarchyEdit_SetPlatform(&file, copyName, 100000, state, nullptr) == HierarchyEditResult::NoSequence && (unsigned)file.Identity().swap == generationNow, "a sequence number that is not there is refused");
+		Check(HierarchyEdit_SetPlatform(&file, "no such hierarchy here", 0, state, nullptr) == HierarchyEditResult::NoHierarchy && (unsigned)file.Identity().swap == generationNow, "an unknown hierarchy is refused");
 
 		// ---- saved, and read by the game's own loader
 		std::string const saved = folder + "\\saved.rif";

@@ -293,10 +293,10 @@ int main(int argc, char **argv)
 	edit.chunk = host::Waypoints_Serialize(set);
 
 	std::vector<bool> written;
-	unsigned const generationBefore = level.Generation();
+	unsigned const generationBefore = (unsigned)level.Identity().swap;
 
-	Check(host::SetModuleChildrenMany(&level, { edit }, &written) == host::ObjectEditResult::Done && written.size() == 1 && written[0] && level.Generation() == generationBefore + 1,
-		"the WAYPOINT written again (a level swapped in: Generation() one more)");
+	Check(host::SetModuleChildrenMany(&level, { edit }, &written) == host::ObjectEditResult::Done && written.size() == 1 && written[0] && (unsigned)level.Identity().swap == generationBefore + 1,
+		"the WAYPOINT written again (a level swapped in: one swap more)");
 
 	size_t const readsBeforeChange = host::WaypointAll_Reads();
 	std::vector<host::AlienNet> const &changed = host::WaypointAll_AlienNets(&level);
@@ -322,9 +322,10 @@ int main(int argc, char **argv)
 	{
 		Check(CopyTo(v2d, v2dCopy), "v2d copied to the scratch folder");
 		// (Vasquez 11-20: an open's Generation() is a number the run never gave before, level_file.h, so a cache made for the level open before is not taken for this one)
-		unsigned const generationOfTheOneBefore = level.Generation();
-		Check(level.Open(v2dCopy.c_str()) == LevelOpenResult::Opened && level.Level() && level.Generation() != generationOfTheOneBefore && level.Changes() == 0,
-			"v2d's copy opens in the same open (a new Generation(), Changes() 0 again)");
+		// (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()): an open's is its "open")
+		LevelIdentity const theOneBefore = level.Identity();
+		Check(level.Open(v2dCopy.c_str()) == LevelOpenResult::Opened && level.Level() && !SameOpen(theOneBefore, level.Identity()) && level.Changes() == 0,
+			"v2d's copy opens in the same open (a new identity, Changes() 0 again)");
 
 		size_t const readsBeforeOpen = host::WaypointAll_Reads();
 		std::chrono::steady_clock::time_point const t1 = std::chrono::steady_clock::now();

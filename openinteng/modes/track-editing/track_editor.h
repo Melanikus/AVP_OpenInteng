@@ -27,6 +27,7 @@
 #include <memory>
 #include <string>
 
+#include "level_file.h"   // LevelIdentity: which open of a level the track in memory was loaded from
 #include "track_edit.h"
 #include "track_sections.h"
 
@@ -56,6 +57,9 @@ namespace host
 	{
 		TrackState state = TrackState::Off;
 		uint8_t id[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };   // the object whose track is edited
+		// THE OPEN OF A LEVEL THE TRACK WAS LOADED FROM (level_file.h LevelIdentity; set by Edit Track). The track in memory goes back only into that open: in a level opened
+		// after it the same ID may name another object. Compared by SameOpen: the level's own edits (a rider written, another object changed) do not end the editing.
+		LevelIdentity loadedOn;
 		size_t current = 0;                           // the current section, whose markers are shown (FUN_004f0da0)
 		// THE TRACK IN MEMORY while it is edited, as inteng keeps it (FUN_004eff90 loads it into the track editor's own sections, FUN_004f1300 writes the chunks only when the track is let go: Stop Track Edit): the
 		// level's bytes are not touched by an edit, only by Stop Track Edit (the game's loader checks the result then). Null when no track is held.
@@ -133,6 +137,11 @@ namespace host
 
 	// Edit Track (0x36): the selected object's track is loaded and the editor is in state 2 at section 0. *action has the cursor and words. False (with words) when it cannot.
 	bool TrackEdit_Enter(OpenLevelFile *file, uint8_t const *objectId, TrackEditor *editor, TrackAction *action, bool followTheObject = true);
+
+	// THE LEVEL WAS OPENED AGAIN UNDER THE EDITING. True when a track is held and `file` is not the open it was loaded from (or is no level at all): the track is LET GO,
+	// nothing of it is written anywhere, the editing is over, and *action says so (leave, stopPlay, the words). False, with nothing done, when no track is held or the level
+	// is the track's own. Every command and answer below asks this first; the screen asks it once a frame, so the person is told at once and not at the next key.
+	bool TrackEdit_LetGoOfAnotherOpens(OpenLevelFile *file, TrackEditor *editor, TrackAction *action);
 
 	// A command of Track Editing's menus. cursor is the 3D cursor now (the end place of Finish End Pos Edit; minus the object offset of a pivot edit).
 	void TrackEdit_Command(OpenLevelFile *file, TrackEditor *editor, int32_t command, int32_t const cursor[3], TrackAction *action);

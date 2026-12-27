@@ -23,13 +23,24 @@
 
 namespace host
 {
-	void Dialogs_Message(std::string const &text, std::function<void()> const &then = nullptr);
-	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords = "No");   // noWords: the second button's (InDialog::OpenConfirm)
-	void Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
+	// EVERY WINDOW'S ANSWER IS GIVEN EXACTLY ONCE, BY THE PERSON (dialog_turns.h; 2026-12-26). A window asked for while one of its kind is open WAITS and is put up
+	// when the open one has been answered: nothing is put up over an open window, no answer is dropped and none is made up. So after an opener returns, its
+	// window is up OR waiting: each opener gives the window's number (never 0 for a window taken; 0: refused, sixteen wait already). Whoever keeps a mark
+	// that says "my question is up" sets it only for a number that is not 0. And "the open window" may be ANOTHER asker's: code that reaches into its own window
+	// after asking for it (a label kept in time, a part's box, a list let go) says which by that number, and reaches nothing when its window is not the one up.
+	uint32_t Dialogs_Message(std::string const &text, std::function<void()> const &then = nullptr);
+	uint32_t Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords = "No");   // noWords: the second button's (InDialog::OpenConfirm)
+	uint32_t Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
 	// onRight (none by default): a RIGHT press on a row calls it with the row's place in the rows given, and the list stays open (inteng's list +0x6c, set by FUN_00476f70: the sound chooser's
 	// "Right click to listen to sound")
-	void Dialogs_List(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
-	void Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then);
+	uint32_t Dialogs_List(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
+	uint32_t Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then);
+
+	// Whether any window is open or waits (a level must not go then: a waiting window was asked for on the level open at the time); how many wait; and the
+	// words of a window refused since this was last asked, once
+	bool Dialogs_Busy();
+	size_t Dialogs_Waiting();   // how many windows wait their turn
+	bool Dialogs_TakeRefused(std::string *words, size_t *howMany = nullptr);   // the first refused one's words, and how many were refused
 
 	bool Dialogs_IsOpen();
 
@@ -39,8 +50,16 @@ namespace host
 	bool Dialogs_ViewLive();
 	bool Dialogs_InWindow(int32_t x, int32_t y);
 
-	// The open list dialog is taken away WITHOUT its answer being given (for code that answers what the list asks in its own way: the Hierarchy hand-off of a picked object)
+	// A LIST LET GO BY ITS OWN ASKER, by the number its opener gave (for code that answers what the list asks in its own way: the Hierarchy hand-off of a picked
+	// object, the file picker when its frames end). Open, it is taken away WITHOUT its answer and the next waiting list goes up; waiting, it never comes up. False,
+	// and nothing changes, for 0 and for any number that is not a list of that asker's still open or waiting
+	bool Dialogs_LetGoList(uint32_t number);
+
+	// THE LEVEL GOES (LevelReopen_Open only): the open list, whoever asked for it, is taken away without its answer, since what it lists is the level that goes
 	void Dialogs_DismissList();
+
+	// The number of the open box (a message, a question, a text window or a form); 0: none. For the harness, which presses the open form's parts as a person would
+	uint32_t Dialogs_OpenBox();
 
 	// The box the dialogs are centred in (the view), each frame
 	void Dialogs_SetScreen(int32_t x, int32_t y, int32_t width, int32_t height);
@@ -89,13 +108,13 @@ namespace host
 
 	DialogsState Dialogs_State();
 
-	// The open FORM's part number `index` (in its spec's order): its box in the screen's pixels; false when no form is open or it has no such part (the FMV preview plays in one;
-	// Dietrich 11-18)
-	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out);
+	// The part number `index` (in its spec's order) of the FORM with this number, while it is the one up: its box in the screen's pixels; false when that form is not
+	// the open window (it waits, it was answered, another is up) or has no such part (the FMV preview plays in one)
+	bool Dialogs_FormWidgetBox(uint32_t number, size_t index, DialogRect *out);
 
-	// An open form's label (the part's place in the form's widgets) given other words: false when no form is open, or that part is not a label. For a window that
-	// keeps time (sky_clock_window.h), once a frame
-	bool Dialogs_SetFormLabel(size_t index, std::string const &words);
+	// A label (the part's place in the form's widgets) of the FORM with this number given other words, while it is the one up: false when that form is not the open
+	// window, or that part is not a label. For a window that keeps time (sky_clock_window.h), once a frame
+	bool Dialogs_SetFormLabel(uint32_t number, size_t index, std::string const &words);
 
 	// -keys' press:, tick:, untick: and field: (key_script.h): the open window's part of that kind with those words (dialog_box.h DialogBox_FindPart), its box
 	// in the screen's pixels as Dialogs_Press takes them. False with *why when no window of ours is open, when a LIST window is (its rows are picked by their

@@ -249,23 +249,26 @@ namespace
 	std::vector<ShipRecord::Ship> &Ships()
 	{
 		static std::vector<ShipRecord::Ship> ships;   // a ring's drag turns one here until the release writes it
-		static OpenLevelFile const *readFor = nullptr;
-		static unsigned readAt = 0;
+		static LevelSeen seen;   // the level the list was read from (level_file.h)
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-		if (open == readFor && open && open->Generation() == readAt)
+		switch (seen.Look(open))
 		{
-			return ships;
+			case LevelSeenAs::TheSame:
+				if (open)
+				{
+					return ships;
+				}
+
+				break;   // (no level: the empty list, made again below, as it always was)
+			case LevelSeenAs::AnotherOpen:
+				shipSelected = -1;   // another level: its ships are others
+				liningUp = false;
+				break;
+			case LevelSeenAs::ChangedSince:
+				break;   // the same level, edited: read again, the selection kept
 		}
 
-		if (open != readFor)
-		{
-			shipSelected = -1;   // another level: its ships are others
-			liningUp = false;
-		}
-
-		readFor = open;
-		readAt = open ? open->Generation() : 0;
 		ships.clear();
 		host::AvpxBlock block;
 
@@ -2183,14 +2186,13 @@ namespace
 	std::vector<host::TrackLine> roomLines;
 	bool roomBoxKnown = false;
 	int32_t roomMins[3] = {}, roomMaxs[3] = {};
-	OpenLevelFile const *roomLinesFor = nullptr;
-	unsigned roomLinesAt = 0;
+	LevelIdentity roomLinesOn;   // which open, and which swap of it (level_file.h), the room's lines were read from
 
 	void ReadRoomLines()
 	{
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-		if (open == roomLinesFor && open && open->Generation() == roomLinesAt)
+		if (open && SameLevel(roomLinesOn, open->Identity()))
 		{
 			return;
 		}
@@ -2198,8 +2200,7 @@ namespace
 		roomLines.clear();
 		LevelView_RoomLines(kRoomLineColour, kLineUpMostRoomLines, &roomLines);
 		roomBoxKnown = LevelView_LevelBox(roomMins, roomMaxs);
-		roomLinesFor = open;
-		roomLinesAt = open ? open->Generation() : 0;
+		roomLinesOn = open ? open->Identity() : LevelIdentity();
 	}
 
 	// the middle of the hull's box, in the model's millimetres at its size (its points as drawn): halfway between its least and its most

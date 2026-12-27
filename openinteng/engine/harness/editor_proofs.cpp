@@ -1114,7 +1114,7 @@ static bool DialogPressPart(size_t part, int32_t fromLeft)
 {
 	host::DialogRect box;
 
-	if (!host::Dialogs_FormWidgetBox(part, &box))
+	if (!host::Dialogs_FormWidgetBox(host::Dialogs_OpenBox(), part, &box))
 	{
 		return false;
 	}
