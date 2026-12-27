@@ -7,7 +7,8 @@
 //
 // USE: verify_unpacked.exe <the saved copy> <the plain file to write>
 //   A packed copy is unpacked; a plain one (REBINFF2) is written as it is. Exit 0 when the plain file is written, 1 when the copy is neither or does not unpack whole
-//   (the decoder's own refusal, said), 2 when the line is written wrong. The file to write must not be the copy itself.
+//   (the decoder's own refusal, said), 2 when the line is written wrong. WHERE (scene_copy_paths.h): both are files of the editor's copy folder
+//   (AVP_OpenInteng\edited, made whole, plain .rif names, no link or junction on the way), the plain file in the copy's own folder and not the copy itself.
 
 #include <windows.h>
 
@@ -20,6 +21,7 @@
 #include <vector>
 
 #include "level_file.h"
+#include "scene_copy_paths.h"
 
 // WHAT THE LEVEL CODE CALLS, as every program built from it gives (verify_objects.cpp): the game's file calls are Windows' own; its stop says FAILED and ends the
 // program; its error log and its sound hook have nothing to do here
@@ -65,18 +67,31 @@ int main(int argc, char **argv)
 		return Refuse("usage: verify_unpacked <the saved copy> <the plain file to write>", 2);
 	}
 
-	if (std::string(argv[1]) == argv[2])
+	// WHERE IT MAY READ AND WRITE: the copy and the file beside it, in the editor's own copy folder, as whole paths; never the arguments themselves
+	std::string copyPath, plainPath, why;
+
+	if (!SceneCopyPaths::InCopyFolder(argv[1], true, &copyPath, &why) || !SceneCopyPaths::InCopyFolder(argv[2], false, &plainPath, &why))
 	{
-		return Refuse("the plain file to write is the copy itself", 2);
+		return Refuse("refused: " + why, 2);
+	}
+
+	if (_stricmp(copyPath.substr(0, copyPath.find_last_of('\\')).c_str(), plainPath.substr(0, plainPath.find_last_of('\\')).c_str()) != 0)
+	{
+		return Refuse("refused: the plain file is to be written in the copy's own folder: " + plainPath, 2);
+	}
+
+	if (_stricmp(copyPath.c_str(), plainPath.c_str()) == 0)
+	{
+		return Refuse("refused: the plain file to write is the copy itself", 2);
 	}
 
 	// the copy, read whole and held to the most a level may be (the decoder holds what it unpacks to the same)
 	size_t const kMost = 256u << 20;
-	std::ifstream in(argv[1], std::ios::binary);
+	std::ifstream in(copyPath, std::ios::binary);
 
 	if (!in)
 	{
-		return Refuse(std::string("the copy can't be read: ") + argv[1], 1);
+		return Refuse("the copy can't be read: " + copyPath, 1);
 	}
 
 	std::vector<char> file;
@@ -88,7 +103,7 @@ int main(int argc, char **argv)
 
 		if (file.size() > kMost)
 		{
-			return Refuse(std::string("the copy is past the most a level may be: ") + argv[1], 1);
+			return Refuse("the copy is past the most a level may be: " + copyPath, 1);
 		}
 	}
 
@@ -104,20 +119,20 @@ int main(int argc, char **argv)
 
 		if (got != LevelUnpackResult::Done)
 		{
-			char const *const why = got == LevelUnpackResult::NotPacked ? "it is neither packed (REBCRIF1) nor plain (REBINFF2)" :
+			char const *const words = got == LevelUnpackResult::NotPacked ? "it is neither packed (REBCRIF1) nor plain (REBINFF2)" :
 				got == LevelUnpackResult::BadSize ? "its heading is cut short, or the size it says is not one" : "the game's decoder refused it: it doesn't unpack whole";
 
-			return Refuse(std::string(argv[1]) + ": " + why, 1);
+			return Refuse(copyPath + ": " + words, 1);
 		}
 	}
 
-	std::ofstream out(argv[2], std::ios::binary | std::ios::trunc);
+	std::ofstream out(plainPath, std::ios::binary | std::ios::trunc);
 
 	if (!out || !out.write(plain.data(), (std::streamsize)plain.size()))
 	{
-		return Refuse(std::string("the plain file can't be written: ") + argv[2], 1);
+		return Refuse("the plain file can't be written: " + plainPath, 1);
 	}
 
-	printf("verify_unpacked: %s written plain (%llu bytes) from %s\n", argv[2], (unsigned long long)plain.size(), argv[1]);
+	printf("verify_unpacked: %s written plain (%llu bytes) from %s\n", plainPath.c_str(), (unsigned long long)plain.size(), copyPath.c_str());
 	return 0;
 }

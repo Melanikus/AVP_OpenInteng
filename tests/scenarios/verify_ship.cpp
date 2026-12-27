@@ -14,6 +14,8 @@
 // CHECKED always: the copy is opened by the game's loader, its AvPx data can be walked, and every ship record the walk finds is read whole by the
 // game's reader (a refused one fails, with the reader's words). A field of the first ship asked when there is none fails. The first ship's numbers
 // are printed, so a run's log shows what was saved. Its exit code is 0 only when every check passes.
+// WHERE (scene_copy_paths.h): the copy is a file of the editor's copy folder (AVP_OpenInteng\edited), made whole, with a plain .rif name and no link or junction
+// on the way; anything else is refused before it is opened. A check is at most kMostCheckLetters long, so each of its sums is small and said before it is made.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,9 +30,12 @@
 #include "avpx_data.h"
 #include "avpx_data_rules.h"
 #include "level_file.h"
+#include "scene_copy_paths.h"
 #include "ship_record.h"
 
 static int checks = 0, checksFailed = 0;
+
+size_t const kMostCheckLetters = 64;   // the longest a check may be: a field's name, a test of two letters and a field or a number of at most 13
 
 // what the game's chunk code calls (as verify_sun.cpp gives it)
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
@@ -150,16 +155,23 @@ static void CheckOne(std::string const &check, const std::map<std::string, long 
 {
 	char const *const tests[] = { "!=", ">=", "<=", "=", ">", "<" };
 
+	if (check.size() > kMostCheckLetters)
+	{
+		Check(false, "a check longer than " + std::to_string((unsigned long long)kMostCheckLetters) + " letters");
+		return;
+	}
+
 	for (char const *test : tests)
 	{
-		size_t const at = check.find(test);
+		size_t const at = check.find(test), length = strlen(test);
 
-		if (at == std::string::npos || at == 0)
+		// the test found at a place in the check, so it ends inside it: at + length is at most the check's size, at most kMostCheckLetters
+		if (at == std::string::npos || at == 0 || length > check.size() - at)
 		{
 			continue;
 		}
 
-		std::string const left = check.substr(0, at), right = check.substr(at + strlen(test));
+		std::string const left = check.substr(0, at), right = check.substr(at + length);
 		long long a = 0, b = 0;
 		std::string why;
 
@@ -186,8 +198,18 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
+	// WHERE IT MAY READ: the copy, in the editor's own copy folder, as a whole path; never the argument itself
+	std::string copyPath, why;
+
+	if (!SceneCopyPaths::InCopyFolder(argv[1], true, &copyPath, &why))
+	{
+		Check(false, "refused: " + why);
+		printf("%d checks, %d failed: FAILED\n", checks, checksFailed);
+		return 1;
+	}
+
 	OpenLevelFile copy;
-	Check(copy.Open(argv[1]) == LevelOpenResult::Opened && copy.Level(), std::string("the game's loader reads the copy: ") + argv[1]);
+	Check(copy.Open(copyPath.c_str()) == LevelOpenResult::Opened && copy.Level(), "the game's loader reads the copy: " + copyPath);
 
 	std::vector<char> image, records;
 	host::AvpxBlock block;
