@@ -3,6 +3,7 @@
 #include "module_links_clean.h"
 
 #include <new>
+#include <string.h>
 #include <set>
 #include <stdexcept>
 
@@ -173,58 +174,108 @@ namespace host
 			return false;
 		}
 
-		if (!edits.empty())
+		// THE WRITES: two swaps of the level, the lists to write first, the lists to take away second (each of them one swap for all of its modules). If the second gives a no after the
+		// first was made, the pass says so and still counts what the first wrote: the counts are of what was written, so the two are not one count. Everything the tail makes (a count, a word) can
+		// run out of memory with the level already written: that is a no in words, with the counts as they stand.
+		try
 		{
-			std::vector<bool> written;
-			ObjectEditResult const result = SetModuleLinksMany(open, edits, &written);
+			std::vector<int32_t> notTaken;   // modules whose list the writer found no module to take away from
 
-			if (result != ObjectEditResult::Done)
+			if (!edits.empty())
 			{
-				*why = ObjectEditWords(result);
+				std::vector<bool> written;
+				ObjectEditResult const result = SetModuleLinksMany(open, edits, &written);
+
+				if (result != ObjectEditResult::Done)
+				{
+					*why = ObjectEditWords(result);
+					return false;
+				}
+
+				for (size_t k = 0; k < edits.size(); k++)
+				{
+					if (k < written.size() && written[k])
+					{
+						done->modules++;
+						done->itemsDropped += editDropped[k];
+					}
+					else
+					{
+						left.push_back(editModules[k]);
+					}
+				}
+			}
+
+			if (!emptied.empty())
+			{
+				std::vector<ModuleChildEdit> removals;
+				std::vector<bool> taken;
+
+				for (int32_t const module : emptied)
+				{
+					ModuleChildEdit edit;
+
+					edit.objectIndex = module;
+					memset(edit.name, 0, sizeof(edit.name));
+					memcpy(edit.name, "VMDARRAY", 8);
+					edit.remove = true;
+					removals.push_back(edit);
+				}
+
+				ObjectEditResult const result = SetModuleChildrenMany(open, removals, &taken);
+
+				if (result != ObjectEditResult::Done)
+				{
+					*why = ObjectEditWords(result);
+					return false;
+				}
+
+				for (size_t k = 0; k < emptied.size(); k++)
+				{
+					if (k < taken.size() && taken[k])
+					{
+						done->modules++;
+						done->itemsDropped += emptiedDropped[k];
+						done->emptied++;
+					}
+					else
+					{
+						notTaken.push_back(emptied[k]);
+					}
+				}
+			}
+
+			auto const named = [](std::vector<int32_t> const &modules)
+			{
+				return "module " + std::to_string((long long)modules[0]) + (modules.size() > 1 ? " and " + std::to_string((unsigned long long)modules.size() - 1) + " more" : std::string());
+			};
+
+			if (!left.empty())
+			{
+				*why = named(left) + ": the links that name no module were not taken out (the list could not be written back: more than " + std::to_string((unsigned long long)kModuleLinksMostItems) +
+					" links, or no ID to write it by); left as it was";
+			}
+
+			if (!notTaken.empty())
+			{
+				*why += (why->empty() ? std::string() : "; ") + named(notTaken) + ": the links that name no module were not taken out (no such module was found to take the list of links away from); left as it was";
+			}
+
+			if (!why->empty())
+			{
 				return false;
 			}
-
-			for (size_t k = 0; k < edits.size(); k++)
-			{
-				if (k < written.size() && written[k])
-				{
-					done->modules++;
-					done->itemsDropped += editDropped[k];
-				}
-				else
-				{
-					left.push_back(editModules[k]);
-				}
-			}
 		}
-
-		for (size_t k = 0; k < emptied.size(); k++)
+		catch (std::exception const &)
 		{
-			bool had = false;
-			ObjectEditResult const result = DropModuleLinks(open, emptied[k], &had);
-
-			if (result != ObjectEditResult::Done)
+			try
 			{
-				*why = ObjectEditWords(result);
-				return false;
+				*why = "the links that name no module could not all be taken out: out of memory while they were written; what was written stays";
+			}
+			catch (std::exception const &)
+			{
 			}
 
-			if (had)
-			{
-				done->modules++;
-				done->itemsDropped += emptiedDropped[k];
-				done->emptied++;
-			}
-			else
-			{
-				left.push_back(emptied[k]);
-			}
-		}
-
-		if (!left.empty())
-		{
-			*why = "module " + std::to_string((long long)left[0]) + (left.size() > 1 ? " and " + std::to_string((unsigned long long)left.size() - 1) + " more" : std::string()) +
-				": the links that name no module were not taken out (the list could not be written back: more than " + std::to_string((unsigned long long)kModuleLinksMostItems) + " links, or no ID to write it by); left as it was";
 			return false;
 		}
 
