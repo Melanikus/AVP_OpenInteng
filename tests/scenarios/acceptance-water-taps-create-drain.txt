@@ -23,3 +23,6 @@ wait 400
 state
 expect-status Water drain not made: nothing under the view's middle
 expect-field-has taps 1|1 drain at
+# the saved copy holds the drain where the view's middle met the floor
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 0|1 near 1|0|-25|22641|3

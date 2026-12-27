@@ -15160,6 +15160,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	PlacedHierarchy_LevelGoes();
 	HierarchyScreen_LevelGoes();
 	HierarchyView_LevelGoes();
+	WaterTapGizmo_LevelGoes();   // no water tap is current in the level that comes (a new level may stand at the old one's address: water_tap_gizmo.h)
 
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
@@ -17296,7 +17297,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			GizmoScreen_Frame(threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height, barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : nullptr);   // the mouse gizmo's lines (P1)
 			WaypointGizmo_Frame(layout.view.width, layout.view.height);   // the waypoint-box gizmo's lines, after Drake's (waypoint_gizmo.h)
 			WaterGizmo_Frame(layout.view.width, layout.view.height);   // the water surface's gizmo lines, after Drake's (water_gizmo.h)
-			WaterfallGizmo_Frame(layout.view.width, layout.view.height);
+			WaterfallGizmo_Frame(layout.view.width, layout.view.height);   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
 			WaterTapGizmo_Frame(layout.view.width, layout.view.height);   // the camera the taps' outlines and presses are made from (water_tap_gizmo.h)   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
 			host::ShapeMode_EditFrame(threeMainBox.width > 0 ? threeMainBox.x : 0, threeMainBox.width > 0 ? threeMainBox.y : 0, threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height);   // Shape Mode's piece gizmo, after the other gizmos' (shape_mode.h)
 

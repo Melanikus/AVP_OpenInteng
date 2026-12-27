@@ -161,7 +161,7 @@ namespace
 	}
 
 	// a vector turned by a quaternion x y z w (1 long): v + 2w(q x v) + 2 q x (q x v)
-	void Turned(float const q[4], double const v[3], double out[3])
+	void Turned(double const q[4], double const v[3], double out[3])
 	{
 		double const x = q[0], y = q[1], z = q[2], w = q[3];
 		double const t[3] = { 2.0 * (y * v[2] - z * v[1]), 2.0 * (z * v[0] - x * v[2]), 2.0 * (x * v[1] - y * v[0]) };
@@ -182,11 +182,16 @@ namespace
 	// a point of the tap's own frame (x across, y along its pour: down, z), in the game's world: turned by its turn (a drain has none)
 	void Frame(Tap const &tap, double const own[3], double out[3])
 	{
-		float const identity[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		double q[4] = { 0.0, 0.0, 0.0, 1.0 };
 		double turned[3];
 		double middle[3];
 
-		Turned(tap.kind == WaterTapRecord::kSource ? tap.turn : identity, own, turned);
+		if (tap.kind == WaterTapRecord::kSource)
+		{
+			WaterTapRecord::TurnOneLong(tap, q);   // the turn the game pours by: the stored bits made 1 long (a drain is never turned)
+		}
+
+		Turned(q, own, turned);
 		MiddleOf(tap, middle);
 
 		for (int i = 0; i < 3; i++)
@@ -221,12 +226,29 @@ namespace
 		lines->push_back(line);
 	}
 
-	// the circle's points (and, for a source, its arrow) as lines in the world
-	void Outline(Tap const &tap, uint32_t colour, std::vector<host::TrackLine> *lines)
+	// the outline as a closed loop of points in the world: a circle of its radius, or (a rectangle another writer made) its four sides
+	void Loop(Tap const &tap, std::vector<double> *points)
 	{
+		points->clear();
+
+		if (tap.shape == WaterTapRecord::kRectangle)
+		{
+			double const across = (double)tap.across * Scale(), along = (double)tap.along * Scale();
+			double const corners[5][2] = { { -across, -along }, { across, -along }, { across, along }, { -across, along }, { -across, -along } };
+
+			for (int k = 0; k < 5; k++)
+			{
+				double const own[3] = { corners[k][0], 0.0, corners[k][1] };
+				double point[3];
+
+				Frame(tap, own, point);
+				points->insert(points->end(), point, point + 3);
+			}
+
+			return;
+		}
+
 		double const radius = (double)tap.across * Scale();
-		double previous[3] = { 0.0, 0.0, 0.0 };
-		double first[3] = { 0.0, 0.0, 0.0 };
 
 		for (int k = 0; k <= kCircleSegments; k++)
 		{
@@ -235,20 +257,21 @@ namespace
 			double point[3];
 
 			Frame(tap, own, point);
-
-			if (k == 0)
-			{
-				memcpy(first, point, sizeof(first));
-			}
-			else
-			{
-				Line(previous, point, colour, lines);
-			}
-
-			memcpy(previous, point, sizeof(previous));
+			points->insert(points->end(), point, point + 3);
 		}
+	}
 
-		(void)first;
+	// the outline (and, for a source, its arrow) as lines in the world
+	void Outline(Tap const &tap, uint32_t colour, std::vector<host::TrackLine> *lines)
+	{
+		std::vector<double> points;
+
+		Loop(tap, &points);
+
+		for (size_t k = 3; k + 3 <= points.size(); k += 3)
+		{
+			Line(&points[k - 3], &points[k], colour, lines);
+		}
 
 		// the cross at its middle
 		for (int axis = 0; axis < 3; axis++)
@@ -332,19 +355,17 @@ namespace
 				continue;
 			}
 
-			double const radius = (double)tap.across * Scale();
+			std::vector<double> points;
 			double prevX = 0.0, prevY = 0.0;
 			bool havePrev = false;
 
-			for (int k = 0; k <= kCircleSegments; k++)
+			Loop(tap, &points);
+
+			for (size_t k = 0; k + 3 <= points.size(); k += 3)
 			{
-				double const angle = 6.283185307179586 * (double)k / (double)kCircleSegments;
-				double const own[3] = { radius * cos(angle), 0.0, radius * sin(angle) };
-				double point[3], sx = 0.0, sy = 0.0;
+				double sx = 0.0, sy = 0.0;
 
-				Frame(tap, own, point);
-
-				if (!Projected(point, &sx, &sy))
+				if (!Projected(&points[k], &sx, &sy))
 				{
 					havePrev = false;
 					continue;
@@ -468,7 +489,7 @@ namespace
 
 	// THE BOX REFUSAL: the tap as the game's flood takes it (AvPxWaterTaps::FromTap) at the level's scale inside the level's box (LevelView_LevelBox: the same box a waterfall is held to): "" when it takes it,
 	// else the game's own words. The level's scale is what the editor holds (local_scale); the box is in world millimetres
-	std::string WhyOutsideTheLevel(Tap const &tap)
+	std::string WhyOutsideTheLevelHere(Tap const &tap)
 	{
 		int32_t lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 };
 
@@ -510,6 +531,18 @@ namespace
 		current = Find(was) ? was : 0;
 		return true;
 	}
+}
+
+std::string WaterTapGizmo_WhyOutsideTheLevel(WaterTapRecord::Tap const &tap)
+{
+	return WhyOutsideTheLevelHere(tap);
+}
+
+void WaterTapGizmo_LevelGoes()
+{
+	lastRead = host::WaterTapsRead();   // the level the taps were read from is gone: none is current, and the next read is of the one that comes (a new level may stand at the old one's address)
+	readFor = nullptr;
+	current = 0;
 }
 
 int32_t WaterTapGizmo_Current()
@@ -605,7 +638,7 @@ void WaterTapGizmo_Create(bool source)
 
 	if (tap.id < 1)
 	{
-		Say(what + " not made: the level has no id left for it");
+		Say(what + " not made: the level has no id left for it (" + std::to_string((unsigned long long)lastRead.taps.size()) + " taps and " + std::to_string((unsigned long long)lastRead.keptIds.size()) + " kept items hold them all: take one away)");
 		return;
 	}
 
@@ -613,7 +646,7 @@ void WaterTapGizmo_Create(bool source)
 
 	if (why.empty())
 	{
-		why = WhyOutsideTheLevel(tap);
+		why = WhyOutsideTheLevelHere(tap);
 	}
 
 	if (!why.empty())
@@ -730,14 +763,16 @@ bool WaterTapGizmo_Edit()
 
 		Refresh();
 
-		Tap const *const now = Find(id);
+		Tap const *const found = Find(id);
 
-		if (!now)
+		if (!found)
 		{
 			return;
 		}
 
-		Tap changed = *now;
+		Tap const valueNow = *found;   // a copy: lastRead is read again by a successful write
+		Tap const *const now = &valueNow;
+		Tap changed = valueNow;
 		int32_t flow = 0, radius = 0;
 
 		if (!ParseLitres(widgets[1].text, &flow))
@@ -760,7 +795,7 @@ bool WaterTapGizmo_Edit()
 
 		if (why.empty())
 		{
-			why = WhyOutsideTheLevel(changed);
+			why = WhyOutsideTheLevelHere(changed);
 		}
 
 		if (!why.empty())
@@ -881,7 +916,7 @@ void WaterTapGizmo_StateLine()
 		bool const drain = tap.kind == WaterTapRecord::kDrain;
 
 		taps += "|" + std::to_string(tap.id) + (drain ? " drain" : " source") + " at " + std::to_string(tap.place[0]) + " " + std::to_string(tap.place[1]) + " " + std::to_string(tap.place[2]) +
-			" r " + std::to_string(tap.across) + " ml " + std::to_string(tap.flow) + " turn " +
+			" r " + std::to_string(tap.across) + (tap.shape == WaterTapRecord::kRectangle ? " along " + std::to_string(tap.along) + " rectangle (pours nothing yet)" : std::string()) + " ml " + std::to_string(tap.flow) + " turn " +
 			(drain ? std::string("0 0 0 10000") : std::to_string(turn[0]) + " " + std::to_string(turn[1]) + " " + std::to_string(turn[2]) + " " + std::to_string(turn[3])) + " name " + tap.name;
 	}
 

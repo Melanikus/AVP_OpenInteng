@@ -14,7 +14,13 @@
 
 #include <stdint.h>
 
+#include <string>
 #include <vector>
+
+namespace WaterTapRecord
+{
+	struct Tap;   // water_tap_record.h
+}
 
 namespace host
 {
@@ -31,5 +37,7 @@ void WaterTapGizmo_Frame(int32_t viewWidth, int32_t viewHeight);  // each frame:
 void WaterTapGizmo_AddOutlines(host::PickCamera const &camera, std::vector<host::TrackLine> *lines);   // Object Placement's world lines
 void WaterTapGizmo_StateLine();                                   // the harness's fields: taps, tapcurrent
 void WaterTapGizmo_Forget();                                      // no tap current (a water surface or a waterfall was made current)
+std::string WaterTapGizmo_WhyOutsideTheLevel(WaterTapRecord::Tap const &tap);   // "" when the game's flood takes the tap inside the level's box at its scale, else the game's words (Create, Edit and the drag use it)
+void WaterTapGizmo_LevelGoes();                                   // the level the taps were read from goes (CloseTheLevel): none is current
 int32_t WaterTapGizmo_Current();                                  // the current tap's id, 0 when none (gizmo_sources.cpp gives it to the mouse gizmo)
 bool WaterTapGizmo_CurrentIsDrain();                              // whether the current tap is a drain (it turns no way: gizmo_sources.cpp)

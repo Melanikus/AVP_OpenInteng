@@ -20,3 +20,6 @@ state
 expect-status Water drain 2 deleted
 expect-field-has taps 1|1 source at
 expect-field-not-has taps |2 drain
+# the saved copy holds the source only
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1|0 gone 2

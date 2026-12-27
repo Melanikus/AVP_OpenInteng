@@ -19,3 +19,6 @@ expect-status Water source 1 made ahead of the view
 expect-field-has taps 1|1 source at
 expect-field-has taps r 500 ml 100000 turn 0 0 0 10000 name
 expect-field tapcurrent 1
+# and the saved copy holds it, read back by the game's own loader and record reader
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1|0 tap 1|source|0|-5|4000|500|100000|

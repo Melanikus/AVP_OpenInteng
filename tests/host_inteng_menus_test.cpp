@@ -229,9 +229,9 @@ static void TestTheTablesAreInteng()
 
 	// the owner's Water Options (AvPx) is a menu of its own after inteng's five (2026-12-01, "Put it in Water Options too"; make-inteng-menus.js newMenu)
 	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)", "AvPx Sky Map" };
-	size_t const placementCounts[] = { 3, 10, 12, 6, 7, 1, 1 };
+	size_t const placementCounts[] = { 3, 10, 14, 6, 7, 1, 1 };
 
-	Check(MenusAre(6, placementTitles, placementCounts, 7), "object placement's bar is inteng's with its additions Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 12 (inteng's 8, Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its additions Water Options (AvPx), 1, and AvPx Sky Map (2026-12-14), 1");
+	Check(MenusAre(6, placementTitles, placementCounts, 7), "object placement's bar is inteng's with its additions Load sound..., Water Surface (AvPx), Waterfall (AvPx), Water Source (AvPx), Water Drain (AvPx) and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 14 (inteng's 8, Load sound..., Water Surface (AvPx), Waterfall (AvPx), Water Source (AvPx), Water Drain (AvPx) and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its additions Water Options (AvPx), 1, and AvPx Sky Map (2026-12-14), 1");
 
 	// THE OWNER'S ADDITION (2026-11-27, the sound import): Load sound..., right under inteng's Sound, ours (its number past inteng's records), and it loads sounds
 	IntengMenu const *const create = kIntengScreens[6].count > 2 ? &kIntengScreens[6].menus[2] : nullptr;
@@ -246,12 +246,19 @@ static void TestTheTablesAreInteng()
 		(create->items[sound + 1].action & 0xffff) >= 0xff00, "Create's Load sound... sits right under Sound, is ours (its number past inteng's records) and loads sounds");
 	// THE ADDITIONS ASKED FOR ON 2026-11-29 (the AvPx water): Water Surface (AvPx), then Waterfall (AvPx), ours, making a water surface and a waterfall (water_gizmo.h,
 	// waterfall_gizmo.h); then (AvP #430, 2026-12-09) Predator Pick-up (AvPx)..., Create's last item, ours, making a Predator weapon pick-up
-	Check(create && create->count > 2 && strcmp(create->items[create->count - 3].name, "Water Surface (AvPx)") == 0 &&
-		create->items[create->count - 3].work == IntengWork::WaterSurface && (create->items[create->count - 3].action & 0xffff) >= 0xff00,
-		"Create's Water Surface (AvPx) is its last item but two, is ours (its number past inteng's records) and makes a water surface");
-	Check(create && create->count > 1 && strcmp(create->items[create->count - 2].name, "Waterfall (AvPx)") == 0 &&
-		create->items[create->count - 2].work == IntengWork::Waterfall && (create->items[create->count - 2].action & 0xffff) >= 0xff00,
-		"Create's Waterfall (AvPx) is its last item but one, is ours (its number past inteng's records) and makes a waterfall");
+	Check(create && create->count > 4 && strcmp(create->items[create->count - 5].name, "Water Surface (AvPx)") == 0 &&
+		create->items[create->count - 5].work == IntengWork::WaterSurface && (create->items[create->count - 5].action & 0xffff) >= 0xff00,
+		"Create's Water Surface (AvPx) is its last item but four, is ours (its number past inteng's records) and makes a water surface");
+	Check(create && create->count > 3 && strcmp(create->items[create->count - 4].name, "Waterfall (AvPx)") == 0 &&
+		create->items[create->count - 4].work == IntengWork::Waterfall && (create->items[create->count - 4].action & 0xffff) >= 0xff00,
+		"Create's Waterfall (AvPx) is its last item but three, is ours (its number past inteng's records) and makes a waterfall");
+	// THE WATER SOURCES AND DRAINS (2026-12-27): Water Source (AvPx) and Water Drain (AvPx), ours, right after Waterfall (AvPx), making a tap each (water_tap_gizmo.h)
+	Check(create && create->count > 2 && strcmp(create->items[create->count - 3].name, "Water Source (AvPx)") == 0 &&
+		create->items[create->count - 3].work == IntengWork::WaterSource && (create->items[create->count - 3].action & 0xffff) >= 0xff00,
+		"Create's Water Source (AvPx) is its last item but two, is ours (its number past inteng's records) and makes a water source");
+	Check(create && create->count > 1 && strcmp(create->items[create->count - 2].name, "Water Drain (AvPx)") == 0 &&
+		create->items[create->count - 2].work == IntengWork::WaterDrain && (create->items[create->count - 2].action & 0xffff) >= 0xff00,
+		"Create's Water Drain (AvPx) is its last item but one, is ours (its number past inteng's records) and makes a water drain");
 	Check(create && create->count > 0 && strcmp(create->items[create->count - 1].name, "Predator Pick-up (AvPx)...") == 0 &&
 		create->items[create->count - 1].work == IntengWork::PredatorPickup && (create->items[create->count - 1].action & 0xffff) >= 0xff00 &&
 		create->items[create->count - 1].access == 12, "Create's Predator Pick-up (AvPx)... is its last item, is ours (its number past inteng's records), makes a "
