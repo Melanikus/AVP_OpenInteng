@@ -11206,7 +11206,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						multiTookKey = true;
 						if (wParam == kKeyEscape)
 						{
-							textureMultiMode = 0;
+							TextureMultiGiveUp();
 							statusWords = "Texture Map: copying multiple polygons was cancelled";
 						}
 						else
