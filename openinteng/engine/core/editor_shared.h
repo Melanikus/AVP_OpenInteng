@@ -877,6 +877,7 @@ extern std::vector<FormRow> formRows;
 bool OnStrategyScreen();
 
 // made in editor_main.cpp
+bool StrategyLoopHoldsTheBar();   // Stability or page 0's collector runs: the bar is hidden, its items wait and Tab does nothing (editor_main.cpp)
 bool StrategyInASubLoop();   // Strategy Data runs one of the loops whose frame is FUN_00529370 (the flag page, Stability, the volume editor, a collector, the object pick), from a view or not
 void ConfirmAs(int32_t kind, std::string const &text);
 void TextAs(int32_t kind, std::string const &text, std::string const &initial);
