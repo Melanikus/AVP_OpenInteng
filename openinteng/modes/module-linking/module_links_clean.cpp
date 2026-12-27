@@ -115,13 +115,14 @@ namespace host
 			ModuleIndexes(open->Level(), &modules);
 
 			auto const isModule = [&modules](int32_t index) { return modules.count(index) != 0; };
+			ModuleTable const table(open->Level());   // one walk of the level's objects for every module below
 
 			for (int32_t const module : modules)
 			{
 				std::vector<LinkItem> items;
 				size_t dropped = 0;
 
-				if (!ReadModuleLinks(open->Level(), module, &items) || !ModuleLinks_DropDangling(&items, isModule, &dropped))
+				if (!table.LinksOf(module, &items) || !ModuleLinks_DropDangling(&items, isModule, &dropped))
 				{
 					continue;
 				}
@@ -135,7 +136,7 @@ namespace host
 
 				ModuleLinksFor edit;
 
-				if (items.size() > kModuleLinksMostItems || !ModuleIdOfIndex(open->Level(), module, edit.id))
+				if (items.size() > kModuleLinksMostItems || !table.IdOf(module, edit.id))
 				{
 					left.push_back(module);
 					continue;
