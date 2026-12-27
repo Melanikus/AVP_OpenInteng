@@ -713,7 +713,13 @@ static void CreateThePickersObject()
 	// which game object it was made as, and why ("placed as health (the game's Type 4 ..."), and where a shape brought in came from, as Quick-create says it
 	std::string const shownName = host::ShapePicker_SafeName(autoName);
 	std::string const placedAs = host::ShapeIdentity_PlacedAsWords(createShapeKnown) + (createShapeResized.empty() ? "" : "; " + createShapeResized) +   // a resized copy: Vasquez's words
-		(bringIn ? "; its shape " + host::ShapePicker_SafeName(createShapeName) + ".rif came from " + found.label : "");
+		(bringIn ? "; its shape " + host::ShapePicker_SafeName(createShapeName) + ".rif came from " + found.label : "") +
+		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
+
+	if (!importWhy.empty())
+	{
+		LogString("Create: " + importWhy);   // the log keeps it as the status line says it
+	}
 
 	if (!PlacementAttachStart(shownName, placedAs))
 	{

@@ -1,0 +1,21 @@
+# ACCEPTANCE (red first): MODULE LINKING'S EXIT + ALL ADJACENCIES ASKS INSIDE THE SCREEN AND LEAVES AFTER THE ANSWER (module-linking-audit ML-3, row O3). inteng (FUN_004c1a90
+# 0x4c1e77-0x4c1ed9): the current module's links are written, then "Do you want to regenerate adjacent module data?" is asked inside the frame; only an OK works the data out;
+# then the screen is left, whatever the answer. Ours left first and asked over the hub, so the question and the work ran on another screen. Invasion, the items on the bar.
+# RED on the build before: the question is up over Construction.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+wait 400
+item 0x65
+expect-dialog-kind confirm
+expect-dialog regenerate adjacent module data
+state
+expect-screen Module Linking
+click-button No
+expect-no-dialog
+wait 300
+state
+expect-screen Construction

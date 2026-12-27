@@ -142,6 +142,21 @@ static Bytes Object(std::string const &name, int32_t shapeNumber)
 	return Chunk("RBOBJECT", Chunk("OBJHEAD1", p));
 }
 
+// The level shape's own picture list: one picture, "old.bmp", with the index 1 (five numbers, then the name ended by a 0 and padded to a whole 4)
+static Bytes OldPictureList()
+{
+	Bytes p;
+
+	AddInt(&p, 1);
+	AddInt(&p, 0x2);
+	AddInt(&p, 1);
+	AddInt(&p, 0);
+	AddInt(&p, 0);
+	AddInt(&p, 0);
+	p.insert(p.end(), { 'o', 'l', 'd', '.', 'b', 'm', 'p', 0 });
+	return Chunk("BMPLSTST", p);
+}
+
 // The level's shape: header (objectCount objects), SHPEXTFL { SHPEXTFN (rescale, version 3, fileName), [EXTOBJNM], BMPLSTST, RIFFNAME }, old data, an old SHPPRPRO, a chunk of its own
 static Bytes LevelShape(double rescale, std::vector<std::string> const &objects, std::string const &fileName = "C:\\shapes\\Pulse.RIF", std::string const &objectName = "", bool terminated = true)
 {
@@ -171,10 +186,10 @@ static Bytes LevelShape(double rescale, std::vector<std::string> const &objects,
 		ext.push_back(Chunk("EXTOBJNM", on));
 	}
 
-	ext.push_back(Blob("BMPLSTST", 11));
+	ext.push_back(OldPictureList());
 	ext.push_back(Blob("RIFFNAME", 12));
 
-	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Blob("SHPMORPH", 14), Blob("MYCHUNK1", 15) });
+	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Chunk("SHPMORPH", Blob("FRMMORPH", 14)), Blob("MYCHUNK1", 15) });
 
 	return Chunk("REBSHAPE", body);
 }
@@ -199,7 +214,7 @@ static Bytes ShapeFile(int shapes, bool withScale, double scale, std::vector<std
 
 	for (int i = 0; i < shapes; i++)
 	{
-		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Blob("SHPMORPH", 22), Blob("SHPPRPRO", 23) };
+		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) };
 
 		if (fragments)
 		{
@@ -328,7 +343,7 @@ static void TestKeptScale()
 	Check(centre.size == 28 && IntAt(out, centre.at + 12) == 73 && IntAt(out, centre.at + 16) == -35 && IntAt(out, centre.at + 20) == 751, "the centre is worked out again, (max + min) / 2 cut toward 0 ((150 - 4) / 2, (4 - 75) / 2, (1501 + 1) / 2)");
 	Check(FloatAt(out, centre.at + 24) > 750.0f, "and the radius about it is the farthest point's distance");
 	Check(Count(parts, "SHPPRPRO") == 0, "SHPPRPRO is deleted and not copied back (FUN_0050eb20, OP-138b)");
-	Check(Count(parts, "SHPMORPH") == 1 && IntAt(out, Find(parts, "SHPMORPH").at + 12) == 22, "SHPMORPH is the file's");
+	Check(Count(parts, "SHPMORPH") == 1 && IntAt(out, Find(parts, "SHPMORPH").at + 24) == 22, "SHPMORPH is the file's");
 	Check(Count(parts, "SHPPOLYS") == 1 && IntAt(out, Find(parts, "SHPPOLYS").at + 12) == 21, "the polygons are the file's, as they are");
 	Check(Count(parts, "MYCHUNK1") == 1, "a chunk of the level's own that the update doesn't name is kept");
 
@@ -461,7 +476,9 @@ static void TestRefusals()
 }
 
 // A BMPNAMES / BMPLSTST payload: the head word, then each name with its five numbers
-static Bytes BitmapList(char const *chunkName, std::vector<std::pair<std::string, int32_t>> const &names, int32_t index = 0, bool endName = true, int32_t countGiven = -1)
+// Its index is 1 unless asked: a list that numbers a picture 0 is mended by the update before anything else (picture_zero.h: the picture gets a free number), and these
+// rows are of the flags' merge, not of that mend (its own rows are host_picture_zero_test's; OldPictureList above is numbered 1 for the same reason)
+static Bytes BitmapList(char const *chunkName, std::vector<std::pair<std::string, int32_t>> const &names, int32_t index = 1, bool endName = true, int32_t countGiven = -1)
 {
 	Bytes p;
 
@@ -550,9 +567,9 @@ static void TestTextures()
 
 	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulse.bmp", 2 } }, 40000)), false, &out, &why) == ShapeUpdateResult::BadFile && out.empty(),
 		"REFUSED: a texture number above 32767 (the game's reader's limit)");
-	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulseabc", 2 } }, 0, false)), false, &out, &why) == ShapeUpdateResult::BadFile,
+	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulseabc", 2 } }, 1, false)), false, &out, &why) == ShapeUpdateResult::BadFile,
 		"REFUSED: a texture name with no end inside its chunk");
-	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulse.bmp", 2 } }, 0, true, 500)), false, &out, &why) == ShapeUpdateResult::BadFile,
+	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulse.bmp", 2 } }, 1, true, 500)), false, &out, &why) == ShapeUpdateResult::BadFile,
 		"REFUSED: a list whose count says more names than it holds");
 }
 

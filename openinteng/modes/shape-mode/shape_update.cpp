@@ -2,11 +2,13 @@
 
 #include "shape_update.h"
 #include "shape_import.h"   // the chunk helpers (Frost's, one hardened walker for hostile bytes)
+#include "../../engine/model/textured_types.h"   // model::TexturedType: which polygons name a picture
 
 #include <math.h>
 #include <string.h>
 
 #include <algorithm>
+#include <map>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -1158,7 +1160,8 @@ namespace host
 		return true;
 	}
 
-	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
+	// The update itself, on the file's bytes as they are handed to it (ShapeUpdate_Build, below, hands it the file with no picture numbered 0)
+	static ShapeUpdateResult BuildFromTheFile(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
 		double *before, double *after, bool keepLevelPieces)
 	{
 		newShape->clear();
@@ -1645,14 +1648,368 @@ namespace host
 		return ShapeUpdateResult::Done;
 	}
 
+	// ONE LIST AS THE GAME SHOWS IT, made once from the list. The game fills its table in the list's order and passes over an entry marked "not on this machine" (flag
+	// 0x800), so of several entries with one number the LAST one not so marked is the picture. Here: for each number the entry it shows, and for each (folded) name the
+	// number under which the list shows it (the first such entry's, in the list's order). A list is a stranger's and may hold 65,535 entries, and a shape many thousand
+	// polygons: with the table every look is one step, whatever the lengths; walking the list at every look made a long list cost its length squared.
+	struct ShownList
+	{
+		std::vector<int32_t> entryOf;                // by number, 0 to 32767: the entry the number shows, -1 for none
+		std::map<std::string, int32_t> numberOf;     // by folded name: the number that shows the picture of that name
+	};
+
+	static ShownList ShownOf(std::vector<BitmapEntry> const &list)
+	{
+		ShownList shown;
+
+		shown.entryOf.assign(32768, -1);
+
+		for (size_t i = 0; i < list.size(); i++)
+		{
+			if (list[i].index >= 0 && list[i].index < 32768 && !(list[i].flags & 0x800))
+			{
+				shown.entryOf[(size_t)list[i].index] = (int32_t)i;
+			}
+		}
+
+		for (size_t i = 0; i < list.size(); i++)
+		{
+			if (list[i].index >= 0 && list[i].index < 32768 && shown.entryOf[(size_t)list[i].index] == (int32_t)i)
+			{
+				shown.numberOf.insert(std::make_pair(Folded(list[i].name), list[i].index));   // (insert keeps the first of a name)
+			}
+		}
+
+		return shown;
+	}
+
+	// THE PIECES THE LEVEL KEEPS, UNDER THE MADE SHAPE'S LIST. The made shape's picture list is the file's; the pieces kept from the level (keepLevelPieces) still hold the
+	// numbers of the list the level's shape had. The game reads a piece's pictures by its shape's list, so:
+	//   - where both shapes have a list of their own, each kept piece's polygon is given the number the made list shows the SAME PICTURE under, found by its name (folded
+	//     as the list's own merge folds it);
+	//   - a polygon whose number the level's list showed NO picture for is drawn by the game as a line, and goes on so: where the made list shows none under that number
+	//     either it is left, and where it shows one the polygon gets the lowest number from 1 to 4095 that no entry of the made list holds;
+	//   - REFUSED, in words, nothing changed (every number is worked out before one is written):
+	//       a picture a kept piece names that the made list does not show;
+	//       a kept piece that holds a texture animation (TEXTANIM) while the two lists show any picture under another number (its frames are not followed here: the
+	//       game's loader refuses a level whose sub-shape holds one, so there is no such piece to follow in a level the game takes);
+	//       a kept piece that keeps its own picture names (SHPTEXFN) while one of its polygons would have to move (the names are read by position);
+	//       a kept polygon that showed no picture and would show one, when the made list holds an entry under every number from 1 to 4095;
+	//       a kept piece that names a picture while only ONE of the two shapes has a list of its own (the pieces were numbered by one list and would be read by the
+	//       other, and the other is not at hand here).
+	// NOT KNOWN HERE: the game also shows no picture for an entry whose picture file did not load. The editor reads the lists, not the files.
+	// WHAT THE PERSON CAN DO about a shape refused here, said after each refusal: the one step the editor has. Shape Mode's "Remove the pieces..." takes the kept pieces
+	// out of the level (the level remembers the removal); with no kept piece the next open brings the shape up to date, and the pieces can be cut again from it.
+	static char const kKeptPiecesWayOut[] = "; to bring it up to date, take its pieces out in Shape Mode (Shape > Remove the pieces), open the level again, and cut them again";
+
+	static bool KeepThePiecesOnTheirPictures(Bytes const &level, PictureZeroSpace const &levelSpace, bool levelOwnList, Bytes *made, std::string *why)
+	{
+		// the kept pieces of the made shape: where each polygon that names a picture holds its colour, with its piece; which pieces hold an animation or their own names
+		struct Named { size_t colourAt; size_t piece; };
+		std::vector<Span> top;
+		std::vector<Named> named;
+		std::vector<bool> ownNames;
+		bool anAnimation = false;
+
+		if (!Children(*made, kHeadingBytes, made->size(), &top))
+		{
+			Fail(why, "the made shape can't be walked to keep the level's pieces on their pictures");
+			return false;
+		}
+
+		for (Span const &part : top)
+		{
+			if (!NameIs(*made, part.at, "SHPFRAGS"))
+			{
+				continue;
+			}
+
+			std::vector<Span> pieces;
+
+			if (!Children(*made, part.at + kHeadingBytes, part.at + part.size, &pieces))
+			{
+				Fail(why, "the level's pieces (SHPFRAGS) can't be walked");
+				return false;
+			}
+
+			for (Span const &piece : pieces)
+			{
+				std::vector<Span> inside;
+
+				if (!NameIs(*made, piece.at, "SUBSHAPE"))
+				{
+					continue;
+				}
+
+				if (!Children(*made, piece.at + kHeadingBytes, piece.at + piece.size, &inside))
+				{
+					Fail(why, "one of the level's pieces (SUBSHAPE) can't be walked");
+					return false;
+				}
+
+				ownNames.push_back(false);
+
+				for (Span const &one : inside)
+				{
+					anAnimation = anAnimation || NameIs(*made, one.at, "TEXTANIM");
+
+					if (NameIs(*made, one.at, "SHPTEXFN"))
+					{
+						ownNames.back() = true;
+					}
+
+					if (!NameIs(*made, one.at, "SHPPOLYS"))
+					{
+						continue;
+					}
+
+					// 36 bytes a polygon: its type at +0, its colour word at +12 (the picture's number in its low 15 bits, unless bit 0x8000 says it names none)
+					for (size_t at = one.at + kHeadingBytes; at + 36 <= one.at + one.size; at += 36)
+					{
+						if (model::TexturedType(IntAt(*made, at)) && !(IntAt(*made, at + 12) & 0x8000))
+						{
+							named.push_back({ at + 12, ownNames.size() - 1 });
+						}
+					}
+				}
+			}
+		}
+
+		if (named.empty() && !anAnimation)
+		{
+			return true;   // no kept piece names a picture
+		}
+
+		PictureZeroSpace madeSpace;
+		bool madeOwnList = false;
+		std::string notSaid;
+
+		if (!PictureZero_SpaceOfShape(*made, 0, made->size(), &madeSpace, &madeOwnList, &notSaid))
+		{
+			return true;   // the walk after this says what it finds
+		}
+
+		if (levelOwnList != madeOwnList)
+		{
+			Fail(why, (std::string(levelOwnList ? "the pieces the level keeps name their pictures by the shape's own list, and the shape file gives the shape none: the shape is not brought up to date" :
+				"the pieces the level keeps name their pictures by the level's list, and the shape file gives the shape a list of its own: the shape is not brought up to date") + kKeptPiecesWayOut).c_str());
+			return false;
+		}
+
+		if (!levelOwnList)
+		{
+			return true;   // before and after, the pieces are read by the level's list
+		}
+
+		// (each span is its list's payload: the list's chunk starts a heading before it)
+		Span const wasList = { levelSpace.list.at - kHeadingBytes, levelSpace.list.size + kHeadingBytes };
+		Span const nowList = { madeSpace.list.at - kHeadingBytes, madeSpace.list.size + kHeadingBytes };
+		std::vector<BitmapEntry> was, now;
+		int32_t head = 0;
+
+		if (!ReadBitmaps(level, wasList, &head, &was) || !ReadBitmaps(*made, nowList, &head, &now))
+		{
+			Fail(why, "a picture list can't be read to keep the level's pieces on their pictures");
+			return false;
+		}
+
+		ShownList const wasShown = ShownOf(was), nowShown = ShownOf(now);
+
+		// do the two lists show every picture of the level's under the number it had?
+		bool sameNumbers = true;
+
+		for (size_t i = 0; i < was.size() && sameNumbers; i++)
+		{
+			if (was[i].index >= 0 && was[i].index < 32768 && wasShown.entryOf[(size_t)was[i].index] == (int32_t)i)
+			{
+				const std::map<std::string, int32_t>::const_iterator here = nowShown.numberOf.find(Folded(was[i].name));
+
+				sameNumbers = here != nowShown.numberOf.end() && here->second == was[i].index;
+			}
+		}
+
+		if (anAnimation && !sameNumbers)
+		{
+			Fail(why, (std::string("a piece the level keeps holds a texture animation (TEXTANIM), and the shape file numbers a picture otherwise than the level's copy: its frames can't be kept on their pictures, so the shape is not brought up to date") +
+				kKeptPiecesWayOut).c_str());
+			return false;
+		}
+
+		std::vector<std::pair<size_t, int32_t> > writes;   // where a colour word lies, and the word it gets
+		int32_t noPictureAt = -1;                          // the lowest number from 1 to 4095 that no entry of the made list holds: looked for once, when first needed
+		bool lookedForNoPicture = false;
+
+		for (Named const &one : named)
+		{
+			int32_t const colour = IntAt(*made, one.colourAt);
+			int32_t const number = colour & 0x7fff;   // (0 to 32767: inside the table)
+			int32_t const old = wasShown.entryOf[(size_t)number];
+			int32_t here = -1;
+
+			if (old < 0)
+			{
+				// it showed no picture: the game draws it as a line
+				if (nowShown.entryOf[(size_t)number] < 0)
+				{
+					continue;   // and shows none under the made list either
+				}
+
+				if (!lookedForNoPicture)
+				{
+					std::vector<bool> held(4096, false);
+
+					for (BitmapEntry const &entry : now)
+					{
+						if (entry.index >= 0 && entry.index < 4096)
+						{
+							held[(size_t)entry.index] = true;   // (passed over by the game or not: a number an entry holds is not free)
+						}
+					}
+
+					for (int32_t n = 1; n < 4096 && noPictureAt < 0; n++)
+					{
+						noPictureAt = held[(size_t)n] ? -1 : n;
+					}
+
+					lookedForNoPicture = true;
+				}
+
+				if (noPictureAt < 0)
+				{
+					Fail(why, (std::string("a piece the level keeps has a polygon that shows no picture, and the shape file's list shows one under its number and leaves no number from 1 to 4095 "
+						"to keep it so: the shape is not brought up to date") + kKeptPiecesWayOut).c_str());
+					return false;
+				}
+
+				here = noPictureAt;
+			}
+			else
+			{
+				const std::map<std::string, int32_t>::const_iterator shownAs = nowShown.numberOf.find(Folded(was[(size_t)old].name));
+
+				here = shownAs == nowShown.numberOf.end() ? -1 : shownAs->second;
+			}
+
+			if (here < 0)
+			{
+				Fail(why, ("a piece the level keeps names the picture " + was[(size_t)old].name + ", which the shape file's list does not hold: the shape is not brought up to date" + kKeptPiecesWayOut).c_str());
+				return false;
+			}
+
+			if (here != number)
+			{
+				if (ownNames[one.piece])
+				{
+					Fail(why, (std::string("a piece the level keeps holds its own list of picture names (SHPTEXFN) and would have to be renumbered: the shape is not brought up to date") + kKeptPiecesWayOut).c_str());
+					return false;
+				}
+
+				writes.push_back(std::make_pair(one.colourAt, (colour & ~0x7fff) | here));
+			}
+		}
+
+		for (std::pair<size_t, int32_t> const &one : writes)
+		{
+			PutIntAt(made, one.first, one.second);
+		}
+
+		return true;
+	}
+
+	// NO PICTURE NUMBERED 0 (picture_zero.h). The update brings a shape in from outside at every open: its polygons, pieces and animations come from the
+	// file, its list is the file's (each entry the file's; of its flags some bits are the level's entry's of the same name, by the merge above, and the bit 0x800 that makes the game pass an entry over is the file's), and its pieces are the level's own when they are kept. What the
+	// level keeps names its pictures by the LEVEL's list, what the file gives by the FILE's. So each is mended on its own first, by its own list, with the
+	// one function; the same list gives the same free number at both ends:
+	//   - the level's shape, in a copy: a picture its own list numbers 0 (a level made before this rule) gets a free number, with its polygons and pieces;
+	//   - the file, in a copy: the same for the file's list and every shape of the file;
+	//   - then what the update made is mended once more, as a net under the two.
+	// A shape, a file or a result whose pictures cannot be made so is refused (with the words). One whose chunks cannot be walked at all is left to the
+	// update's own refusal. When only the name was replaced (NameOnly) nothing came in from the file: the level's shape is then as it was, unmended.
+	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
+		double *before, double *after, bool keepLevelPieces, PictureZeroDone *zero)
+	{
+		newShape->clear();
+
+		if (zero)
+		{
+			*zero = PictureZeroDone();
+		}
+
+		Bytes level = shapeChunk;
+		Bytes file = outside;
+		PictureZeroSpace levelSpace, fileSpace;
+		PictureZeroDone inLevel, inFile, inResult;
+		bool levelOwnList = false, hasList = false;
+		std::string zeroWhy;
+
+		bool const levelWalked = PictureZero_SpaceOfShape(level, 0, level.size(), &levelSpace, &levelOwnList, &zeroWhy);
+
+		if (levelWalked && levelOwnList && PictureZero_Renumber(&level, levelSpace, &inLevel, &zeroWhy) == PictureZeroResult::Refused)
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeUpdateResult::BadShape;
+		}
+
+		if (PictureZero_SpaceOfFile(file, &fileSpace, &hasList, &zeroWhy) && hasList && PictureZero_Renumber(&file, fileSpace, &inFile, &zeroWhy) == PictureZeroResult::Refused)
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeUpdateResult::BadFile;
+		}
+
+		ShapeUpdateResult const result = BuildFromTheFile(level, file, forced, levelUsers, newShape, why, before, after, keepLevelPieces);
+
+		if (result == ShapeUpdateResult::NameOnly && inLevel.movedTo != 0)
+		{
+			// nothing came in from the file: the level's shape keeps its own numbers
+			return BuildFromTheFile(shapeChunk, file, forced, levelUsers, newShape, why, before, after, keepLevelPieces);
+		}
+
+		if (result != ShapeUpdateResult::Done)
+		{
+			return result;
+		}
+
+		// the pieces the level keeps go on naming their pictures, under the list the made shape holds (KeepThePiecesOnTheirPictures, above)
+		if (keepLevelPieces && levelWalked && !KeepThePiecesOnTheirPictures(level, levelSpace, levelOwnList, newShape, why))
+		{
+			newShape->clear();
+			return ShapeUpdateResult::BadFile;
+		}
+
+		PictureZeroSpace space;
+		bool ownList = false;
+
+		if (!PictureZero_SpaceOfShape(*newShape, 0, newShape->size(), &space, &ownList, &zeroWhy) ||
+			(ownList && PictureZero_Renumber(newShape, space, &inResult, &zeroWhy) == PictureZeroResult::Refused))
+		{
+			newShape->clear();
+			Fail(why, zeroWhy.c_str());
+			return ShapeUpdateResult::BadFile;
+		}
+
+		if (zero)
+		{
+			// what was moved: the number the picture got (the file's, else the level's), and how much of THIS shape named 0: in the level's copy and in what
+			// was made (the file's own count is of every shape the file holds, so it is not this shape's and is left out). The made shape's polygons that
+			// name a number past 4095 are the ones the last walk counted
+			zero->movedTo = inFile.movedTo != 0 ? inFile.movedTo : inLevel.movedTo != 0 ? inLevel.movedTo : inResult.movedTo;
+			zero->entries = inLevel.entries + inResult.entries;
+			zero->polygons = inLevel.polygons + inResult.polygons;
+			zero->frames = inLevel.frames + inResult.frames;
+			zero->pastTwelveBits = inResult.pastTwelveBits;
+		}
+
+		return ShapeUpdateResult::Done;
+	}
+
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, std::vector<char> *newShape, std::string *why,
-		double *before, double *after, bool keepLevelPieces)
+		double *before, double *after, bool keepLevelPieces, PictureZeroDone *zero)
 	{
 		// the shape alone, its level not at hand: its header's object count (+64) stands for the objects of the level tied to it
 		LevelShape ls;
 		int32_t const users = ReadLevelShape(shapeChunk, &ls, nullptr) == ShapeUpdateResult::Done ? ls.objectCount : 0;
 
-		return ShapeUpdate_Build(shapeChunk, outside, forced, users, newShape, why, before, after, keepLevelPieces);
+		return ShapeUpdate_Build(shapeChunk, outside, forced, users, newShape, why, before, after, keepLevelPieces, zero);
 	}
 
 	bool ShapeUpdate_PiecesKey(std::vector<char> const &shapeChunk, std::string *key)

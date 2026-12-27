@@ -687,7 +687,7 @@ void ShowTheWorkingBytesAgain();   // the same, made even when the level was not
 void LetGoOfTheLevelsSounds();
 void PutTheNewObjectInPlay();   // OP-26c: a new object is in the game's view at once (ShowTheWorkingBytes, not while a live copy flies or a ghost shows)
 void AutoLinkLoadFileCommand();
-void GenerateAdjacency(bool newOnly);
+void GenerateAdjacency(bool newOnly, std::function<void()> const &then = nullptr);
 
 // made in editor_main.cpp
 extern std::string linkMessage;
@@ -879,6 +879,7 @@ extern std::vector<FormRow> formRows;
 bool OnStrategyScreen();
 
 // made in editor_main.cpp
+bool StrategyLoopHoldsTheBar();   // Stability or page 0's collector runs: the bar is hidden, its items wait and Tab does nothing (editor_main.cpp)
 bool StrategyInASubLoop();   // Strategy Data runs one of the loops whose frame is FUN_00529370 (the flag page, Stability, the volume editor, a collector, the object pick), from a view or not
 void ConfirmAs(int32_t kind, std::string const &text);
 void TextAs(int32_t kind, std::string const &text, std::string const &initial);
@@ -1202,6 +1203,8 @@ void DialogLine(std::string const &title, std::string const &label, std::string 
 int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onlyObject, double *before, double *after, std::vector<std::string> *names = nullptr);
 extern std::string outsideShapesWords;
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed);
+// The status line's words for the pictures numbered 0 a level just opened still holds ("" when none): counted, never changed (editor_prompts.cpp; picture_zero.h)
+std::string PictureZeroWordsAtOpen(OpenLevelFile *open);
 OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why);
 
 // made in editor_main.cpp: the camera's step for the frame (BeginTheFrameStep's, in editor_keys_runner.cpp, works them out; MoveTheCamera and the orbit step read them)
@@ -1263,7 +1266,7 @@ void ZoomCancel();
 void RunExitSavePrompt(std::string const &typed);
 void PlacementFlyStop();
 void FixTearsDo(std::string const &typed);
-void AdjacencyWithMessage(bool newOnly);
+void AdjacencyWithMessage(bool newOnly, std::function<void()> const &then = nullptr);   // then: run once the work and its questions are over (editor_main.cpp)
 
 // made in editor_questions.cpp: Acoustic Mode's commands
 void AcousticEnter();

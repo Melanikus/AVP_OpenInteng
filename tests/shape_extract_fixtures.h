@@ -55,7 +55,7 @@ static Bytes PackageFile()
 	Add(&shape, MakeChunk("SHPRAWVT", Filled(48, 5)));
 	Add(&shape, MakeChunk("SHPVNORM", Filled(48, 6)));
 	Add(&shape, MakeChunk("SHPPNORM", Filled(24, 7)));
-	Add(&shape, MakeChunk("SHPPOLYS", Filled(40, 8)));
+	Add(&shape, MakeChunk("SHPPOLYS", Filled(72, 8)));           // two polygons of 36 bytes (their filler types are not textured ones)
 	Add(&shape, MakeChunk("SHPUVCRD", Filled(32, 9)));
 
 	// the name and the bitmap list as the package has them: each name ended by a 0, then 0s to a whole 4
@@ -65,6 +65,7 @@ static Bytes PackageFile()
 	AddInt(&bitmaps, 1);                               // one picture
 	Bytes numbers = Filled(20, 12);
 	PutIntAt(&numbers, 0, 0x10c);                      // its flags: the default (bitmap_names.hpp), "priority and transparency are valid" (0x100) among them
+	PutIntAt(&numbers, 4, 1);                          // its index: the package numbers its pictures from 1
 	bitmaps.insert(bitmaps.end(), numbers.begin(), numbers.end());
 	Bytes picture(12, 0);
 	memcpy(picture.data(), "medbox.bmp", 10);          // 10 letters, its end 0, a pad 0
@@ -172,4 +173,25 @@ static Bytes AsAPart(Bytes const &shape, char const *objectName)
 
 	PutIntAt(&out, 8, (int32_t)out.size());
 	return out;
+}
+
+// Where a level shape made by the import keeps its first picture's index: in the BMPLSTST of its SHPEXTFL (a count, then the entry's flags, then its index).
+// 0 when the shape holds no such list. The tests write a 0 there to make the shape a level made before the rule of picture_zero.h holds.
+static size_t FirstPictureIndexAt(Bytes const &shape)
+{
+	std::vector<Span> parts, inside;
+
+	if (!Children(shape, kHeadingBytes, shape.size(), &parts) || FirstNamed(shape, parts, "SHPEXTFL") == parts.size())
+	{
+		return 0;
+	}
+
+	Span const outside = parts[FirstNamed(shape, parts, "SHPEXTFL")];
+
+	if (!Children(shape, outside.at + kHeadingBytes, outside.at + outside.size, &inside) || FirstNamed(shape, inside, "BMPLSTST") == inside.size())
+	{
+		return 0;
+	}
+
+	return inside[FirstNamed(shape, inside, "BMPLSTST")].at + kHeadingBytes + 8;
 }

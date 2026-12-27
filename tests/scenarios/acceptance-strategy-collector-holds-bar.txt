@@ -1,0 +1,37 @@
+# ACCEPTANCE (red first): WHILE PAGE 0'S COLLECTOR RUNS (Copy Strategy's "Select objects to copy to"), THE BAR'S ITEMS WAIT (strategy-data.md S-1 = B3), as for Stability in
+# acceptance-strategy-loop-holds-bar. The old editor's collector (FUN_00526bf0) is a loop of its own: it reads the mouse, Return, L, Ctrl and Shift and runs the shared frame
+# (FUN_00529370), never the screen's dispatcher (FUN_00524e90), so no item is done until Return ends it. Fall: Find Object pulse0 (a placed object with a copyable strategy),
+# the pop-up's Copy Strategy starts the collector; Module flags and Exit are asked for by their commands: each waits, said; Home still works; Return ends the collector, and
+# after it Exit leaves. On the build before: Module flags opens the flag page over the collector and Exit leaves with it on.
+#ini ViewDistance=100000000
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is pulse0
+expect-no-dialog
+wait 400
+click-win 500 300 right
+click-popup 2
+expect-status Select objects to copy to
+item 0x2
+wait 300
+expect-status Objects are being picked: Return ends the picking first
+item 0x5
+wait 300
+expect-screen Strategy Data
+expect-status Objects are being picked: Return ends the picking first
+key Home
+expect-status The zoom is back to the default level
+key Enter
+wait 400
+state
+expect-status-not Objects are being picked
+item 0x5
+wait 400
+expect-screen Construction

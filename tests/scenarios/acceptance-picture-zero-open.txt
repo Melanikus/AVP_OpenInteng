@@ -1,0 +1,32 @@
+# ACCEPTANCE (2026-12-26, OI, PICTURE 0; openinteng/engine/files/picture_zero.h): A LEVEL WHOSE OWN LIST NUMBERS A PICTURE 0, OPENED, IS SAID. The game takes a picture numbered 0; the original editor
+# stops on it with No Textures on. This scene reads the WORDS: the status line says how many polygons name it and that -repair-picture-zero mends a copy, and Shape Mode says it of the shape it shows.
+# (That the count changes nothing is the unit's to hold: the count works on a copy of the level that is thrown away.)
+# The level is made fresh before every run by picture-zero/make-picture-zero-level.js into the run's own folder: the stock Sulaco_a with ONE picture of its own list (17) numbered 0, and the 619
+# polygons that named it naming 0 (8 of them are missile3's own). The repository holds no level.
+# THE POSITIVE CONTROL: the maker stops when it changed nothing, and the numbers here (619, 8) are the ones it prints. The same level as stock says none of these words (acceptance-picture-zero-repair,
+# which opens the repaired level: byte for byte the stock one in every picture name).
+make-level cmd /c copy /y "C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-alienways\avp_rifs\Sulaco_a.RIF" "{exedir}Sulaco_a.RIF" >nul && cd /d "{exedir}" && node "{scenariodir}picture-zero\make-picture-zero-level.js" open
+start-args {exedir}Sulaco-picture-zero.made.rif
+state
+expect-status Picture 0: 619 polygons and 0 animation frames of this level name a picture numbered 0, in 1 picture list
+expect-status Nothing is changed here: -repair-picture-zero mends a copy
+# Shape Mode on missile3, whose own polygons name it 8 times: the screen says it
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile3 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-status 8 polygons name a picture numbered 0, which is not changed here: -repair-picture-zero mends a copy of the file
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement

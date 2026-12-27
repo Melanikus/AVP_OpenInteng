@@ -178,9 +178,14 @@ namespace host
 		return result;
 	}
 
-	ShapeImportResult ShapeImport_Build(std::vector<char> const &rif, std::string const &fileName, int32_t newNumber, std::vector<char> *shapeChunk, std::string *why)
+	ShapeImportResult ShapeImport_Build(std::vector<char> const &rif, std::string const &fileName, int32_t newNumber, std::vector<char> *shapeChunk, std::string *why, PictureZeroDone *zero)
 	{
 		shapeChunk->clear();
+
+		if (zero)
+		{
+			*zero = PictureZeroDone();
+		}
 
 		if (newNumber < 0 || newNumber > kShapeImportMostNumber)   // shape_import.h (changed 2026-12-12 for R-RIF-2: it was 65,535 written here)
 		{
@@ -353,6 +358,27 @@ namespace host
 		}
 
 		PutIntAt(&shape, 8, (int32_t)shape.size());
+
+		// NO PICTURE NUMBERED 0 (picture_zero.h): the shape has its own list now (the file's), so a picture the file numbers 0 is given a free number of
+		// that list here, with every polygon and animation frame that named it, before the level takes the shape. A file whose pictures cannot be
+		// walked, or cannot be moved (picture_zero.h says when), is refused: nothing that names a picture 0 comes in.
+		PictureZeroSpace space;
+		PictureZeroDone moved;
+		bool ownList = false;
+		std::string zeroWhy;
+
+		if (!PictureZero_SpaceOfShape(shape, 0, shape.size(), &space, &ownList, &zeroWhy) ||
+			(ownList && PictureZero_Renumber(&shape, space, &moved, &zeroWhy) == PictureZeroResult::Refused))
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeImportResult::BadFile;
+		}
+
+		if (zero)
+		{
+			*zero = moved;
+		}
+
 		*shapeChunk = shape;
 		return ShapeImportResult::Done;
 	}

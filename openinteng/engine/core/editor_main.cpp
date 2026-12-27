@@ -156,6 +156,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "avpx_switch.h"      // AvPx= read at start-up: with 0, the tools and looks only AvPx reads are hidden (added 2026-12-18)
 #include "autoplot_budget.h"   // the plot budget's setting, read as text (AutoPlotMostModuleLooks=)
 #include "autoplot_command.h"  // a running auto-plot's busy cursor (the window's kMsgSetCursor)
+#include "autoplot_waits.h"    // AutoPlot_ItemWaits: the items that only look, which run while a Strategy Data loop holds the bar too
 #include "autoplot_preview.h"  // THE PLOT'S PREVIEW: its switch (PlotPreview= read at start-up)
 #include "plot_preview_state.h"
 #include "plot_preview_view.h"   // its view and its state line, each frame before the level is drawn
@@ -226,6 +227,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "hidden_objects.h"
 #include "poly_counts.h"
 #include "path_mode.h"
+#include "picture_zero_file.h"   // the start word -repair-picture-zero: a file's picture 0 mended in a copy
 #include "virtual_object.h"
 #include "strategy_edit.h"
 #include "strategy_lookup.h"
@@ -2159,22 +2161,25 @@ void DeleteLinksFrame();
 bool DeleteLinksRunning();
 void ShowTheWorkingBytes();   // the view gap: the game's view loads the editor's working bytes at a screen change (defined after Delete Links' run)
 void AutoLinkLoadFileCommand();
-void GenerateAdjacency(bool newOnly);
+void GenerateAdjacency(bool newOnly, std::function<void()> const &then);
 
 // MODULE LINKING'S ADJACENCY MESSAGE (module-linking-closeout-vasquez.md ML-T1; Vasquez 11-17): Exit + New Adjacencies puts "Calculating new module adjacency" (0x5e3a9c) and Exit + All
 // Adjacencies, after its Yes, "Calculating adjacency data" (0x5e3a0c) on the screen at (200, 100) (FUN_0057bd40, 0x4c1e56 / 0x4c1eb1) BEFORE FUN_004c5a30 works the data out, so they stay
 // while it works. Ours: the words are drawn, and the work is done two frames later (as Light Sourcing's save, lightSavePending); linkMessageShown is the last one drawn (the state line's
 // linkmessage, for the harness: the words are gone when the work is done). The work ends with FUN_00403d50's questions (AD-6): the words stay under the boxes until the last answer, so
-// GenerateAdjacency lets them go on each of its ways out (editor_screen_keys.cpp).
+// GenerateAdjacency lets them go on each of its ways out (editor_screen_keys.cpp). `then` (Exit + New, Exit + All: the screen's leave) is run once all of that is over, so the
+// words, the work, its questions and its save are all on Module Linking, as in the old editor, and the screen is left after them (module-linking-audit ML-3).
 std::string linkMessage;
 std::string linkMessageShown;
 static int linkAdjacencyPending = 0;
 static bool linkAdjacencyNewOnly = false;
+static std::function<void()> linkAdjacencyThen;
 
-void AdjacencyWithMessage(bool newOnly)
+void AdjacencyWithMessage(bool newOnly, std::function<void()> const &then)
 {
 	linkMessage = newOnly ? "Calculating new module adjacency" : "Calculating adjacency data";
 	linkAdjacencyNewOnly = newOnly;
+	linkAdjacencyThen = then;
 	linkAdjacencyPending = 2;
 }
 
@@ -2182,7 +2187,31 @@ static void AdjacencyEveryFrame()
 {
 	if (linkAdjacencyPending > 0 && --linkAdjacencyPending == 0)
 	{
-		GenerateAdjacency(linkAdjacencyNewOnly);
+		std::function<void()> const then = linkAdjacencyThen;   // (taken first: the work may ask for another)
+
+		linkAdjacencyThen = nullptr;
+		GenerateAdjacency(linkAdjacencyNewOnly, then);
+	}
+}
+
+// THE MODULE LINKING SCREEN LEFT BY ITS OWN EXIT ROW (0x64): the links written when changed, the level file saved when anything changed, the screen's state let go, the hub.
+// Exit + New and Exit + All end with it, after their work (ML-3); nothing is done when another screen is up by then. After the work (afterWork), what the work said (the pairs
+// of modules that don't touch, its save) stays on the status line over the hub's name, which the Exit row puts there: the leave changes the screen, not the report
+static void LeaveModuleLinkingByItsExit(bool afterWork)
+{
+	int32_t const exitItem = BarActionOfCommand(0x64);
+
+	if (exitItem && OnModuleLinkingScreen())
+	{
+		char const *const said = statusWords;
+		std::string const workSaid = afterWork && said ? std::string(said) : std::string();
+
+		RunAction(exitItem);
+
+		if (!workSaid.empty() && !OnModuleLinkingScreen())
+		{
+			statusWords = workSaid.c_str();   // (copied: status_words.h)
+		}
 	}
 }
 
@@ -3505,8 +3534,14 @@ static void QuickCreateAtTheView(int32_t command, bool importAsked)
 	LoadTheObjectListAgain();
 	PutTheNewObjectInPlay();   // OP-26c: in the game's view at once
 	MakePlacedObjectCurrent(newId);
-	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string());
+	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string()) +
+		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
 	statusWords = quickCreateWords.c_str();
+
+	if (!importWhy.empty())
+	{
+		LogString("Quick-create: " + importWhy);   // the log keeps it as the status line says it
+	}
 }
 
 // PREDATOR PICK-UP (AvPx)... (AvP #430; added 2026-12-09): Object Placement's Create list of the Predator's five weapons. THE DISC is made at the
@@ -3660,7 +3695,9 @@ static bool PredatorModelMake(OpenLevelFile *open, host::PredWeapon weapon, char
 	std::vector<char> chunk;
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
-	if (!host::ObjectMake_NextShapeNumber(open, &number, &why) || !host::PredModel_Shape(model, fileName, weapon, scale, number, &chunk, &why))
+	host::PictureZeroDone picture;   // what the weapon's pictures needed (picture_zero.h), said once it is made
+
+	if (!host::ObjectMake_NextShapeNumber(open, &number, &why) || !host::PredModel_Shape(model, fileName, weapon, scale, number, &chunk, &why, &picture))
 	{
 		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model couldn't be made: " + (why.empty() ? std::string("the level can't be read") : why);
 		return false;
@@ -3712,6 +3749,13 @@ static bool PredatorModelMake(OpenLevelFile *open, host::PredWeapon weapon, char
 	MakePlacedObjectCurrent(madeId);
 	memcpy(madeOut, madeId, host::kSelectionIdBytes);
 	*nameOut = name;
+
+	// a picture the model file numbered 0, or one past 4095: the log keeps it (picture_zero.h)
+	if (!host::PictureZero_Words(picture, fileName).empty())
+	{
+		LogString("Predator Pick-up (AvPx): " + host::PictureZero_Words(picture, fileName));
+	}
+
 	return true;
 }
 
@@ -5505,6 +5549,37 @@ int32_t stabilityMin[3], stabilityMax[3];
 bool StrategyInASubLoop()
 {
 	return OnStrategyScreen() && (volume.on || strategyFlagPage || stabilityActive || copyCollecting || strategyPick != 0 || !strategyPickField.empty());
+}
+
+// STABILITY AND PAGE 0'S COLLECTOR HOLD THE BAR AND TAB (strategy-data.md S-1). In the old editor both are loops of their own (Stability FUN_00527370, the collector
+// FUN_00526bf0): they read the mouse and their own keys (Return, T; Return, L) and run the shared frame FUN_00529370, never the screen's dispatcher FUN_00524e90, so no
+// item of the bar is done while they run and Tab (the way back to Object Placement, 0x524eca) does nothing. A collector started from a kind's Edit view is the same
+// loop and holds the same way (that view hides the bar and takes Tab already). The flag page has a bar page of its own and is not asked here.
+bool StrategyLoopHoldsTheBar()
+{
+	return OnStrategyScreen() && (stabilityActive || copyCollecting);
+}
+
+// An item asked for while one of those loops holds the bar (a key, or the harness's item): it waits, and the status line says what ends the loop. Ours, kept from the plot's
+// wait (autoplot_waits.h): an item that only looks (the view's draw modes and toggles, the keys' help, a picture, the text size, the kept options) is done all the same; the
+// old editor's loop read none of them, and none of them can change what the loop holds. (Strategy Data's own bars hold no item of those kinds today, so there every item waits.)
+static bool StrategyLoopItemWaits(int32_t action)
+{
+	if (!StrategyLoopHoldsTheBar())
+	{
+		return false;
+	}
+
+	host::IntengItem const *const item = host::IntengMenus_Find(action);
+
+	if (item && !host::AutoPlot_ItemWaits(item->work))
+	{
+		return false;
+	}
+
+	statusWords = stabilityActive ? "Stability flags are on: Return ends them first (the menus wait until then)" :
+		"Objects are being picked: Return ends the picking first (the menus wait until then)";
+	return true;
 }
 
 std::string strategyMessage;          // an on-screen message of Strategy Data at (200, 100) (FUN_0057bd40(200, 100, 0, words)), gone after 700 ms (FUN_00529220 waits that long for a click or key)
@@ -8777,7 +8852,10 @@ static void ParentClicked(host::PickReport const &report)
 	Answer(host::SpecialMode_SetParent(open, &specialMode, target).answer);
 }
 
-// Space plays / stops, comma and period step one keyframe back / forward, Home and End take the previous / next sequence of the hierarchy (the keys are ours). True when the key was one of these and a model is shown.
+// THE HIERARCHY SCREEN'S KEYS, after HierarchyModeKey's own (asked first): P / O start and stop the sequence, N / M take its previous / next key frame, + / - its time (with Shift the
+// delta's), K / L turn the turret, R restarts every sequence, Y makes the play keys act on all of them, Shift + T adds the turret delta, the digits and Q set and clear a key frame's flag
+// and sound, D / F take the previous / next sequence; Home and End do the same and are ours. Comma and period are HELD keys: the frame loop moves a stopped sequence while one is down
+// (HierarchyView_ScrubMain / HierarchyView_ScrubSecond), and a press does nothing more here. True when the key was one of these and a model is shown.
 static bool HierarchyKey(WPARAM key)
 {
 	if (onHierarchy && HierarchyModeKey(key))
@@ -8829,7 +8907,7 @@ static bool HierarchyKey(WPARAM key)
 	}
 	else if (key == kKeyComma || key == kKeyPeriod)
 	{
-		// , and . are HELD keys in inteng (key slots 0xd87afc / 0xd87afe read each frame, FUN_004889d0 0x489f9d-0x48a030): the frame loop scrubs (HierarchyScrubEveryFrame); a press does nothing more
+		// , and . are HELD keys in inteng (key slots 0xd87afc / 0xd87afe read each frame, FUN_004889d0 0x489f9d-0x48a030): the frame loop scrubs (HierarchyView_ScrubMain / HierarchyView_ScrubSecond); a press does nothing more
 	}
 	else if (key == 'K' || key == 'L')
 	{
@@ -9085,6 +9163,7 @@ void RunAction(int32_t id)
 	if (PlacementAttachRefuses()) return;   // the picker's object follows the mouse: no command runs until it is put down or given up (PlacementAttachRefuses)
 	if (AutoPlotCommand_ItemWaits(id)) return;   // AN EDIT WAITS FOR THE PLOT (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
 	if (host::AllStockMapsScreen_ItemWaits(id)) return;   // ... and for All stock maps' whole run (all_stock_maps_screen.h), its levels' opening and saving included
+	if (StrategyLoopItemWaits(id)) return;   // ... and while Stability or page 0's collector runs (StrategyLoopHoldsTheBar)
 
 	// #161, THE AVPX-ONLY NOTICE (avpx_only_notice.h): the first pick in this run of an item of an AvPx-only tool (Sky Map, its sun, the rain, the water, the
 	// waterfall) shows the tool's notice first, and the item runs when the notice is closed; every other pick runs at once
@@ -9701,15 +9780,36 @@ void RunAction(int32_t id)
 	else if (host.linkOp == kLinkExitNew)
 	{
 		// Exit + New Adjacencies (0x66, FUN_004c1a90 0x4c1e3f-0x4c1e76): the current module's links are written (FUN_004c3b90), the adjacency is worked out for the modules with none,
-		// the screen's state is let go of. Ours: the exit first (LinkExit writes the links and lets go), then the work.
-		LinkExit();
-		AdjacencyWithMessage(true);   // "Calculating new module adjacency" (0x4c1e56), then FUN_004c5a30(1)
+		// and then the screen is left. The leave waits for the work and its questions (ML-3); a refused write keeps the screen, its words said.
+		host.screen = barScreen;
+		host.statusWords = nullptr;
+
+		if (WriteTheLinks())
+		{
+			AdjacencyWithMessage(true, []() { LeaveModuleLinkingByItsExit(true); });   // "Calculating new module adjacency" (0x4c1e56), then FUN_004c5a30(1)
+		}
 	}
 	else if (host.linkOp == kLinkExitAll)
 	{
-		// Exit + All Adjacencies (0x65, 0x4c1e77-0x4c1ed9): asks "Do you want to regenerate adjacent module data?"; only an OK works it out. The exit happens either way.
-		LinkExit();
-		OpenAPrompt(kPromptRegenAdjacency);
+		// Exit + All Adjacencies (0x65, 0x4c1e77-0x4c1ed9; row O3 of module-linking-audit, ML-3): the current module's links are written, then "Do you want to regenerate
+		// adjacent module data?" is asked INSIDE the screen; only an OK works the adjacency out, and the screen is left after the answer whatever it was. The leave waits for
+		// the answer here, so the question and the work run on Module Linking as in the old editor (they ran over the hub). A refused write keeps the screen, its words said.
+		host.screen = barScreen;
+		host.statusWords = nullptr;
+
+		if (WriteTheLinks())
+		{
+			DialogConfirm("Do you want to regenerate adjacent module data?\nThis will mess up any one-way adjacencies that have been set up.", [](bool yes)
+			{
+				if (yes)
+				{
+					AdjacencyWithMessage(false, []() { LeaveModuleLinkingByItsExit(true); });   // "Calculating adjacency data" (0x4c1eb1), then FUN_004c5a30(0); the leave after it
+					return;
+				}
+
+				LeaveModuleLinkingByItsExit(false);
+			});
+		}
 	}
 	else if (host.linkOp == kLinkAutoModule || host.linkOp == kLinkAutoEnvironment || host.linkOp == kLinkAutoModuleNew || host.linkOp == kLinkAutoEnvironmentNew)
 	{
@@ -11505,7 +11605,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// Strategy mode's E (FUN_00524e90 0x524ee7: slot 0xd87a85 makes the command 7): Edit Strategy. Shift too: the slot is set whatever Shift is (FUN_0058c010 0x58c182; S-52, Vasquez 11-18)
 						StrategyModeCommand(7);
 					}
-					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == kKeyTab && strategyFromPlacement)
+					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == kKeyTab && strategyFromPlacement && !StrategyLoopHoldsTheBar())
 					{
 						// Tab in Strategy mode entered from Object Placement: "Press Tab for Object Placement" (0x5eddac), the same as Exit (FUN_00524e90 0x524eca)
 						ExitTheMode();
@@ -14946,8 +15046,20 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	// checkpoint 1's hidden run found the object list empty: the game's own copy of the level's file is gone once the level is loaded.)
 	heldLevel.reset(new OpenLevelFile);
 	OpenLevelFile *const openLevel = heldLevel.get();
-	const char *const notHeldWords = NotHeldWords(LevelObjects_Hold(openLevel));
+	const char *notHeldWords = NotHeldWords(LevelObjects_Hold(openLevel));
 	editedLevel = openLevel;
+
+	// A LEVEL THAT DOES NOT PAIR says which chunk and why (level_file.h WhyNotPaired): on the status line with the fixed words, and in the log
+	static std::string notPairedWords;
+
+	notPairedWords.clear();
+
+	if (notHeldWords && !openLevel->WhyNotPaired().empty())
+	{
+		notPairedWords = std::string(notHeldWords) + ": " + openLevel->WhyNotPaired();
+		notHeldWords = notPairedWords.c_str();
+		LogString("level: " + notPairedWords);
+	}
 
 	// A LEVEL THE GAME REPAIRED AS IT LOADED IT (level_file.h RepairedAtOpen; R-RIF-2 item 7, added 2026-12-12): held as the game made it. The log and
 	// a -picture run say how many pieces at once; the status line leads with it (below)
@@ -15113,6 +15225,21 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		}
 
 		statusWords = outsideShapesWords->c_str();
+	}
+
+	// PICTURE 0 (picture_zero.h): what the open's update could not mend is counted and said, once, before whatever is on the line; the open changes none of it
+	static std::string pictureZeroWords;
+
+	pictureZeroWords = notHeldWords ? std::string() : PictureZeroWordsAtOpen(openLevel);
+
+	if (!pictureZeroWords.empty())
+	{
+		if (statusWords && statusWords[0])
+		{
+			pictureZeroWords += std::string(" - ") + (char const *)statusWords;
+		}
+
+		statusWords = pictureZeroWords.c_str();
 	}
 
 	// The words for a level the game repaired (above) lead the line, with whatever was on it after them
@@ -15432,6 +15559,71 @@ int main(int argc, char **argv)
 	}
 }
 
+// THE REPAIR OF PICTURE 0, a start word of its own (picture_zero_file.h): "-repair-picture-zero <in> <out>". No window is made and no level is opened:
+// <in> is read as hostile input and a mended copy is written as <out>, which must not be there. Nothing else is taken on the line but -picture <frames>,
+// which here only says that nobody is at the screen (as on every run). The words go to the output, one line a mended picture list and the totals; with
+// someone at the screen the totals are shown in a box too, as a refusal is. The result is 0 when a copy was written or there was nothing to mend, and 1
+// when the file was refused or the line is not in this form.
+static int RepairPictureZeroWord(wchar_t **args, int argCount)
+{
+	std::string paths[2];
+	bool given = false, bad = false;
+
+	for (int i = 1; i < argCount && !bad; i++)
+	{
+		if (wcscmp(args[i], L"-repair-picture-zero") == 0 && !given && i + 2 < argCount)
+		{
+			for (int which = 0; which < 2; which++)
+			{
+				char narrow[MAX_PATH] = "";
+				BOOL lost = FALSE;
+				int const length = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, args[i + 1 + which], -1, narrow, sizeof(narrow), NULL, &lost);
+
+				bad = bad || length <= 1 || lost;   // a name this program can't write as it is given, or one too long
+				paths[which] = narrow;
+			}
+
+			given = true;
+			i += 2;
+		}
+		else if (wcscmp(args[i], L"-picture") == 0 && i + 1 < argCount)
+		{
+			i++;
+		}
+		else
+		{
+			bad = true;
+		}
+	}
+
+	if (bad || !given)
+	{
+		return Stop("-repair-picture-zero takes two file names, the file to repair and the copy to write (which must not be there yet), and nothing else on the line");
+	}
+
+	std::vector<std::string> lines;
+	std::string why;
+
+	if (host::PictureZero_RepairFile(paths[0], paths[1], &lines, &why) == host::PictureZeroFileResult::Refused)
+	{
+		return Stop(why.c_str());
+	}
+
+	for (std::string const &line : lines)
+	{
+		printf("AVP_OpenInteng: %s\n", line.c_str());
+	}
+
+	fflush(stdout);
+
+	if (!NobodyWatching() && !lines.empty())
+	{
+		MessageBoxA(NULL, host::ScreenNames_Cut(lines.back()).c_str(), "AVP_OpenInteng", MB_OK | MB_ICONINFORMATION);   // on the screen: no full path (screen_names.h)
+	}
+
+	return 0;
+}
+
 static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux only: editor_command_line.h)
 {
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
@@ -15466,6 +15658,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			NobodyWatching_Set();
 			host::OomGuard_NobodyWatching(true);   // a close on purpose shows no box either, only its line
 			break;
+		}
+	}
+
+	// -repair-picture-zero <in> <out>: a run of its own, which opens no window and no level (RepairPictureZeroWord)
+	for (int i = 1; i < argCount; i++)
+	{
+		if (wcscmp(args[i], L"-repair-picture-zero") == 0)
+		{
+			int const repaired = RepairPictureZeroWord(args, argCount);
+
+			EditorCommandLine_Free(args);
+			return repaired;
 		}
 	}
 
