@@ -11441,7 +11441,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				screenKeySwallowChar = screenKeyDone && ((wParam >= 'A' && wParam <= 'Z') || (wParam >= '0' && wParam <= '9')) ? tolower((int)wParam) : 0;
 			}
 
-			if (!screenKeyDone && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
+			// ONE KEY, ONE TAKER (OP-K1, decided 2026-12-26): while an object flies on Object Placement, or the end marker on Track Editing, X and B are the flight's own
+			// (Move Rel to Axes, Inc Bounding Box: FlySwitchKey, run by the screens' keys below, which still read the key), so the editor's own B (the Gouraud switch,
+			// editor_actions.cpp) is not run too. Not flying, B is the editor's on every screen, as decided
+			bool const flightsKey = !altHeld && !ctrlHeld && !shiftHeld && (wParam == 'X' || wParam == 'B') && (flyOn || trackFly);
+
+			if (!screenKeyDone && !flightsKey && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
 			{
 				const EditorAction *const action =
 					EditorActions_ForKey(kEditorActions, kEditorActionCount, (uint8_t)wParam, shiftHeld, ctrlHeld, altHeld);

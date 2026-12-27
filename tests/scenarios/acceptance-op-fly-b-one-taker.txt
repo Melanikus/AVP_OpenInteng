@@ -1,0 +1,36 @@
+# ACCEPTANCE (red first, 2026-12-27): ONE KEY, ONE TAKER: B WHILE AN OBJECT FLIES IS THE FLIGHT'S (OP-K1). While an object flies on Object Placement, X and B are
+# the flight's own keys (Move Rel to Axes, Inc Bounding Box: inteng's flight reads them). B is also the editor's own key for the Gouraud switch on every screen
+# (editor_actions.cpp, decided on 2026-12-26 to stay so); with an object flying, the editor's B must not ALSO flip the Gouraud switch.
+# Genshd1: chair01 flown (J), B: the box flips and the view's draw mode does not; J lets the flight go, B: the Gouraud switch flips (the control).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice chair01
+expect-no-dialog
+wait 300
+state
+expect-status Selected: chair01
+key J
+expect-status Fly selected object: on
+state
+remember-field viewmode
+# ---- B while flying: the flight's (the box), never also the editor's (Gouraud)
+key B
+wait 300
+state
+expect-status Inc Bounding Box: on
+expect-field-same viewmode
+# ---- the flight let go: B is the editor's own again, and flips the Gouraud switch
+key J
+wait 300
+key B
+wait 300
+state
+expect-field-changed viewmode
