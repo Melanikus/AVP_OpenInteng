@@ -216,10 +216,28 @@ static void TestMadeModules()
 {
 	puts("a level made here: a placed object, modules, and objects with neither flag and with both");
 
-	char const *const folder = "host_movable_placed_object_test_files";
-	std::string const path = std::string(folder) + "\\made.rif";
+	// the made file lives in the temp folder, in a folder of its own, and both are taken away when this function ends
+	struct MadeFolder
+	{
+		std::string folder, file;
 
-	CreateDirectoryA(folder, nullptr);
+		MadeFolder()
+		{
+			char temp[MAX_PATH] = "";
+
+			GetTempPathA(MAX_PATH, temp);
+			folder = std::string(temp) + "host_movable_placed_object_test_" + std::to_string((unsigned long)GetCurrentProcessId());
+			file = folder + "\\made.rif";
+			CreateDirectoryA(folder.c_str(), nullptr);
+		}
+
+		~MadeFolder()
+		{
+			DeleteFileA(file.c_str());
+			RemoveDirectoryA(folder.c_str());
+		}
+	} const madeFolder;
+	std::string const path = madeFolder.file;
 
 	std::vector<MadeObject> const objects = {
 		{ "PlacedTurn", 0x400, { 1000, 2000, 3000 }, { 0.0f, 0.0f, 0.0f, 1.0f } },
