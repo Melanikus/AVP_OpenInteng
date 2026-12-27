@@ -40,10 +40,13 @@ static bool AvpxOnlyWork(host::IntengWork work, int32_t command)
 	switch (work)
 	{
 		case host::IntengWork::SkyMapEnter:
+		case host::IntengWork::WeatherEnter:
 		case host::IntengWork::SkyMap:
 		case host::IntengWork::SkyClock:
 		case host::IntengWork::WaterSurface:
 		case host::IntengWork::Waterfall:
+		case host::IntengWork::WaterSource:
+		case host::IntengWork::WaterDrain:
 		case host::IntengWork::WaterOptions:
 		case host::IntengWork::PredatorPickup:
 			return true;
@@ -57,7 +60,7 @@ static bool AvpxOnlyWork(host::IntengWork work, int32_t command)
 struct Walked
 {
 	int items = 0, hidden = 0, wrong = 0, shownWithOn = 0;
-	int shapeModeKept = 0, fastFilesKept = 0, skyMapHidden = 0, waterHidden = 0, pickupHidden = 0, rainAndLightHidden = 0;
+	int shapeModeKept = 0, fastFilesKept = 0, skyMapHidden = 0, waterHidden = 0, pickupHidden = 0, rainAndLightHidden = 0, weatherHidden = 0, tapsHidden = 0;
 };
 
 static void WalkMenus(char const *screen, host::IntengMenu const *menus, size_t count, Walked *walked)
@@ -92,6 +95,13 @@ static void WalkMenus(char const *screen, host::IntengMenu const *menus, size_t 
 					break;
 				case host::IntengWork::SkyMapEnter:
 					walked->skyMapHidden += off ? 1 : 0;
+					break;
+				case host::IntengWork::WeatherEnter:
+					walked->weatherHidden += off ? 1 : 0;
+					break;
+				case host::IntengWork::WaterSource:
+				case host::IntengWork::WaterDrain:
+					walked->tapsHidden += off ? 1 : 0;
 					break;
 				case host::IntengWork::WaterSurface:
 				case host::IntengWork::Waterfall:
@@ -164,11 +174,13 @@ int main()
 
 	printf("  (%d items walked, %d hidden with AvPx=0)\n", walked.items, walked.hidden);
 	Check(walked.items > 0 && walked.shownWithOn == walked.items, "with AvPx=1 no item of any table is hidden");
-	Check(walked.wrong == 0, "with AvPx=0 an item is hidden exactly when it is AvPx's own (Sky Map, the sky's clock, water, waterfall, Water Options, "
+	Check(walked.wrong == 0, "with AvPx=0 an item is hidden exactly when it is AvPx's own (Sky Map, Weather, the sky's clock, water, waterfall, water sources and drains, Water Options, "
 		"Predator Pick-up, Rain, Lighting looks)");
 	Check(walked.shapeModeKept > 0, "with AvPx=0 Shape Mode stays: Mode > Shape Mode and the Shape menu's items (" + std::to_string(walked.shapeModeKept) + " kept)");
 	Check(walked.fastFilesKept >= 2, "with AvPx=0 Fast Files stays: both Unpack Textures items (" + std::to_string(walked.fastFilesKept) + " kept)");
 	Check(walked.skyMapHidden > 0, "with AvPx=0 Mode > Sky Map is hidden (" + std::to_string(walked.skyMapHidden) + ")");
+	Check(walked.weatherHidden > 0, "with AvPx=0 Mode > Weather (AvPx) is hidden (" + std::to_string(walked.weatherHidden) + ")");
+	Check(walked.tapsHidden >= 2, "with AvPx=0 Create > Water Source and Water Drain are hidden (" + std::to_string(walked.tapsHidden) + ")");
 	Check(walked.waterHidden >= 2, "with AvPx=0 Create > Water Surface and Waterfall are hidden (" + std::to_string(walked.waterHidden) + ")");
 	Check(walked.pickupHidden > 0, "with AvPx=0 Create > Predator Pick-up is hidden (" + std::to_string(walked.pickupHidden) + ")");
 	Check(walked.rainAndLightHidden >= 8, "with AvPx=0 the five Rain items and the three Lighting looks are hidden (" + std::to_string(walked.rainAndLightHidden) + ")");

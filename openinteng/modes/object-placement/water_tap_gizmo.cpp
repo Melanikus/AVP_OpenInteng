@@ -28,6 +28,7 @@
 #include "state_line.h"
 #include "track_view.h"         // TrackLine
 #include "water_taps.h"          // AvPxWaterTaps::FromTap (the game's own, pure): the box refusal
+#include "weather_screen.h"      // WeatherScreen_Is: the screen the taps live on
 #include "water_gizmo.h"        // WaterGizmo_Forget: a tap made current, no water surface is
 #include "water_tap_gizmo.h"
 #include "waterfall_gizmo.h"    // WaterfallGizmo_Forget: nor a waterfall
@@ -65,9 +66,10 @@ namespace
 		statusWords = words.c_str();
 	}
 
-	bool OnPlacement()
+	// the screen the taps live on (weather_screen.h): the taps are drawn, picked, made, edited and deleted here and nowhere else
+	bool OnWeather()
 	{
-		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
+		return host::WeatherScreen_Is(barScreen);
 	}
 
 	bool SomethingElseIsCurrent()
@@ -391,10 +393,10 @@ namespace
 		return best;
 	}
 
-	// Object Placement, its 3D view alone, and none of the modal states the mouse gizmo hides in (the same as the waterfall's)
+	// the Weather screen, its 3D view alone, and none of the modal states the mouse gizmo hides in (the same as the waterfall's)
 	bool Usable()
 	{
-		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
+		return OnWeather() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
 			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !setParentPicking &&
 			!host::ClickMode_Waiting();
 	}
@@ -565,6 +567,32 @@ void WaterTapGizmo_Forget()
 	current = 0;
 }
 
+bool WaterTapGizmo_OnWeather()
+{
+	return OnWeather();
+}
+
+// Entering the Weather screen starts it with nothing current: no tap, and none of Object Placement's things (a selected object, a current special object, a placed hierarchy, a water surface, a waterfall), which would hold a press
+// from the taps (SomethingElseIsCurrent) or take their Edit. Leaving it lets the current tap go, so it is not current on the next visit
+void WaterTapGizmo_ScreenChanged(size_t was, size_t now)
+{
+	if (host::WeatherScreen_Is(was) == host::WeatherScreen_Is(now))
+	{
+		return;
+	}
+
+	current = 0;
+
+	if (host::WeatherScreen_Is(now))
+	{
+		specialMode.haveCurrent = false;
+		placedHierarchyCurrent = -1;
+		host::Selection_Clear();
+		WaterGizmo_Forget();   // a surface or a waterfall made current on Object Placement is not current here: Edit and Delete are the taps' alone
+		WaterfallGizmo_Forget();
+	}
+}
+
 void WaterTapGizmo_Create(bool source)
 {
 	std::string const what = source ? "Water source" : "Water drain";
@@ -573,9 +601,9 @@ void WaterTapGizmo_Create(bool source)
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (!OnPlacement() || !haveCamera || !open || !open->Level())
+	if (!OnWeather() || !haveCamera || !open || !open->Level())
 	{
-		Say(what + " not made: open a level on Object Placement first");
+		Say(what + " not made: open a level first");
 		return;
 	}
 
@@ -675,7 +703,7 @@ bool WaterTapGizmo_Delete()
 
 	Tap const *const tap = Find(current);
 
-	if (!OnPlacement() || !tap || SomethingElseIsCurrent())
+	if (!OnWeather() || !tap || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -710,7 +738,7 @@ bool WaterTapGizmo_Edit()
 
 	Tap const *const found = Find(current);
 
-	if (!OnPlacement() || !found || SomethingElseIsCurrent())
+	if (!OnWeather() || !found || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -828,7 +856,7 @@ bool WaterTapGizmo_Edit()
 
 bool WaterTapGizmo_Press(int32_t x, int32_t y)
 {
-	if (!OnPlacement() || !Usable() || !haveCamera || !host::AvPx_Shown())
+	if (!OnWeather() || !Usable() || !haveCamera || !host::AvPx_Shown())
 	{
 		return false;
 	}
@@ -849,7 +877,7 @@ bool WaterTapGizmo_Press(int32_t x, int32_t y)
 bool WaterTapGizmo_PressOutline(int32_t x, int32_t y)
 {
 	// AFTER the gizmos: a handle of what is selected always wins over a tap's line that passes within reach of it
-	if (!OnPlacement() || !Usable() || !haveCamera || !host::AvPx_Shown())
+	if (!OnWeather() || !Usable() || !haveCamera || !host::AvPx_Shown())
 	{
 		return false;
 	}
@@ -872,7 +900,7 @@ void WaterTapGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 	frameWidth = viewWidth;
 	frameHeight = viewHeight;
 
-	if (!OnPlacement() || !host::AvPx_Shown())   // AvPx=0: no tap anywhere (avpx_switch.h)
+	if (!OnWeather() || !host::AvPx_Shown())   // AvPx=0: no tap anywhere (avpx_switch.h)
 	{
 		haveCamera = false;
 		return;
@@ -891,7 +919,7 @@ void WaterTapGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::T
 {
 	(void)view;
 
-	if (!OnPlacement() || !host::AvPx_Shown())
+	if (!OnWeather() || !host::AvPx_Shown())
 	{
 		return;
 	}

@@ -141,7 +141,8 @@ char const *SunLight_CloudLightWords();   // avpx sun_light.h: a proof probe, th
 int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the label in, from the start (the harness's sunlabeldrawn)
 #include "water_look.h"      // the water's look in the editor: shown or hidden, flat, and the selected surface's dip and ripples (the owner, 12-01)
 #include "waterfall_gizmo.h" // the waterfalls on Object Placement (the owner's Waterfall (AvPx), 11-29)
-#include "water_tap_gizmo.h"  // the water sources and drains on Object Placement
+#include "water_tap_gizmo.h"  // the water sources and drains on the Weather screen
+#include "weather_screen.h"   // WeatherScreen_Is: the Weather screen (2026-12-27)
 #include "water_options.h"    // Object Placement's Water Options (AvPx) window (the owner's, 12-01)
 #include "water_picture_grid.h" // the water's pictures to pick by (the owner's "I want to see the textures", 12-01)
 #include "avpx_riders.h"     // a track object that carries its riders (AvPx): Track Properties' fifth box and the object's info line (the owner's, 12-02)
@@ -685,7 +686,7 @@ static ui::Box threeMainBox = { 0, 0, 0, 0 };   // the bottom right quarter of t
 host::WaypointMode waypointMode;   // Waypoint mode's state (waypoint_mode.h)
 
 // The screens AvPx's water is drawn on (water_look.h): Object Placement, Track Editing (which Object Placement enters with a tracked object selected: inteng's two are one menu object,
-// and the water was left out of it, OI #169) and Strategy Data. Not the hub, nor any other screen.
+// and the water was left out of it, OI #169), Strategy Data and the Weather screen (the water sources and drains are made there). Not the hub, nor any other screen.
 static bool OnAWaterScreen()
 {
 	if (barScreen >= host::kIntengScreenCount)
@@ -695,7 +696,7 @@ static bool OnAWaterScreen()
 
 	char const *const name = host::kIntengScreens[barScreen].name;
 
-	return strcmp(name, "Object Placement") == 0 || strcmp(name, "Track Editing") == 0 || strcmp(name, "Strategy Data") == 0;
+	return strcmp(name, "Object Placement") == 0 || strcmp(name, "Track Editing") == 0 || strcmp(name, "Strategy Data") == 0 || host::WeatherScreen_Is(barScreen);
 }
 
 bool OnWaypointScreen()
@@ -3316,6 +3317,17 @@ static void DeleteTheSelectedObject()
 		return;
 	}
 
+	if (WaterTapGizmo_OnWeather())
+	{
+		// the Weather screen holds only the taps: Delete takes the current one, or says there is none
+		if (!WaterTapGizmo_Delete())
+		{
+			Answer("Delete: pick a water source or drain first");
+		}
+
+		return;
+	}
+
 	if (WaterGizmo_Delete())
 	{
 		return;   // the current water surface took it (water_gizmo.h)
@@ -3324,11 +3336,6 @@ static void DeleteTheSelectedObject()
 	if (WaterfallGizmo_Delete())
 	{
 		return;   // the current waterfall took it (waterfall_gizmo.h)
-	}
-
-	if (WaterTapGizmo_Delete())
-	{
-		return;   // the current water source or drain took it (water_tap_gizmo.h)
 	}
 
 	// a special object that was just made or found is the one Delete takes (the selection is cleared when it is made)
@@ -6663,6 +6670,8 @@ void OnScreenChanged(size_t was, size_t now)
 		host::StarEdit_LeftSkyMap(theCamera);   // the level's camera given back, if the mode's Exit didn't already (star_edit.h)
 	}
 
+	WaterTapGizmo_ScreenChanged(was, now);   // the Weather screen entered or left: no tap is current (water_tap_gizmo.h)
+
 	host::ShapeMode_ScreenChanged(was, now, theCamera);   // Shape Mode entered (the level's camera kept) or left (given back, the shape let go): shape_mode.h
 
 	if (!host::ShapeModeScreen_Is(was) && host::ShapeModeScreen_Is(now))
@@ -9453,7 +9462,7 @@ void RunAction(int32_t id)
 
 	if (host.waterSource || host.waterDrain)
 	{
-		WaterTapGizmo_Create(host.waterSource);   // Object Placement's Create > Water Source (AvPx) / Water Drain (AvPx): a tap made at the view (water_tap_gizmo.h)
+		WaterTapGizmo_Create(host.waterSource);   // the Weather screen's Create > Water Source (AvPx) / Water Drain (AvPx): a tap made at the view (water_tap_gizmo.h)
 	}
 
 	if (host.waterfall)
@@ -14620,6 +14629,22 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 		return;   // the split screen stays on while a track is edited (inteng's 0x52 is in Track Editing's menu object too); the special markers are Object Placement's
 	}
 
+	// the Weather screen draws the water sources' and drains' outlines, arrows and crosses and nothing else of Object Placement's markers (water_tap_gizmo.h)
+	if (WaterTapGizmo_OnWeather())
+	{
+		placementSplit = false;
+
+		OpenLevelFile *const weatherOpen = LevelObjects_OpenForEdit();
+		host::PickCamera weatherCamera;
+
+		if (weatherOpen && weatherOpen->Level() && PickGame_Camera(layout.view.width, layout.view.height, &weatherCamera))
+		{
+			WaterTapGizmo_AddOutlines(weatherCamera, &specialWorldLines);
+		}
+
+		return;
+	}
+
 	if (strcmp(screen, "Object Placement") != 0 && strcmp(screen, "Placement mode 1 (sounds)") != 0)
 	{
 		placementSplit = false;     // leaving the screen puts the window back (FUN_004d5d80)
@@ -14645,7 +14670,6 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 	}
 
 	WaterGizmo_AddOutlines(camera, &specialWorldLines);   // the water surfaces' outlines and crosses (water_gizmo.h)
-	WaterTapGizmo_AddOutlines(camera, &specialWorldLines);   // the water sources' and drains' outlines, arrows and crosses (water_tap_gizmo.h)
 	WaterfallGizmo_AddOutlines(camera, &specialWorldLines);   // the waterfalls' outlines, pour arrows and crosses (waterfall_gizmo.h)
 
 	// read again on every change of the level (Changes(): Generation() misses a same-size edit, and a moved place is one: the icon stayed where it was until a save)
@@ -17305,7 +17329,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			WaypointGizmo_Frame(layout.view.width, layout.view.height);   // the waypoint-box gizmo's lines, after Drake's (waypoint_gizmo.h)
 			WaterGizmo_Frame(layout.view.width, layout.view.height);   // the water surface's gizmo lines, after Drake's (water_gizmo.h)
 			WaterfallGizmo_Frame(layout.view.width, layout.view.height);   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
-			WaterTapGizmo_Frame(layout.view.width, layout.view.height);   // the camera the taps' outlines and presses are made from (water_tap_gizmo.h)   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
+			WaterTapGizmo_Frame(layout.view.width, layout.view.height);   // the camera the taps' outlines and presses are made from (water_tap_gizmo.h)
 			host::ShapeMode_EditFrame(threeMainBox.width > 0 ? threeMainBox.x : 0, threeMainBox.width > 0 ? threeMainBox.y : 0, threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height);   // Shape Mode's piece gizmo, after the other gizmos' (shape_mode.h)
 
 			// inteng's 3-view screen shows the TRACK of the selected object, in the object's own space, centre at 0, 0, 0 (run 18). Its lines are made again when

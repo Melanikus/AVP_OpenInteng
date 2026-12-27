@@ -1303,9 +1303,14 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 		return;
 	}
 
-	// and on a current water source or drain, its own window (water_tap_gizmo.h: litres a second, radius, name)
-	if (command == 0x18 && !soundsScreen && WaterTapGizmo_Edit())
+	// and on the WEATHER SCREEN, which holds only the taps: a current water source or drain's own window (water_tap_gizmo.h: litres a second, radius, name), or the words that none is current
+	if (command == 0x18 && WaterTapGizmo_OnWeather())
 	{
+		if (!WaterTapGizmo_Edit())
+		{
+			Answer("Edit: pick a water source or drain first");
+		}
+
 		return;
 	}
 

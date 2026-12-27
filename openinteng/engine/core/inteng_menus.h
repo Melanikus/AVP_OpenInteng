@@ -169,6 +169,7 @@ namespace host
 		SkyMap,           // the Sky Map screen's Sky menu: its item's command, the sky window or a Lighting look (sky_map_screen.h)
 		ShapeModeEnter,   // Construction's Mode, Shape Mode (ours, 2026-12-18): the Shape Mode screen is shown, on the shape of the current placed object (shape_mode.h)
 		ShapeMode,        // the Shape Mode screen's Shape menu: its item's command (shape_mode.h; editor_main.cpp acts on it)
+		WeatherEnter,     // Construction's Mode, Weather (AvPx) (ours, 2026-12-27): the Weather screen is shown (weather_screen.h)
 		VideoBrowse,      // the Video screen's Load, Browse...: Windows' own Open dialog for one video (video_mode.h VideoMode_Browse)
 		TextureImport,    // Texture Map's Import, Import texture... (the RIM import page, alpha.6): Windows' own Open dialog for one picture, then the form (texture_import_screen.h)
 		TextureRename,    // Texture Map's Import, Rename texture...: the current texture's file given a new name (bitmap_edit_screen.h)

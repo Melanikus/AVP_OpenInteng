@@ -6,8 +6,8 @@ start-args {exedir}Invasion-taps.made.rif
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Object Placement
-expect-screen Object Placement
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
 wait 800
 state
 expect-field-has taps 2|1 source at 0 -5 4000 r 500 ml 100000

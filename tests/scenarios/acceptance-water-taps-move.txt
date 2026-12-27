@@ -5,8 +5,8 @@ start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_ri
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Object Placement
-expect-screen Object Placement
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
 wait 800
 click-bar Create > Water Source (AvPx)
 wait 400
