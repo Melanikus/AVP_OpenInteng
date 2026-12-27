@@ -178,10 +178,12 @@
 // Module Linking's Shift+S (DAT_00704384, FUN_004c1a90 0x4c227f-0x4c229a): the base follows the module the camera is in. While it is on inteng shows "Setting base to current module" (0x5e3ac4) and calls FUN_004c96f0 every
 // frame; ours makes the module under the camera the current one when it is another than the current one.
 bool linkFollowCamera = false;
+static int32_t linkFollowRefused = -1;   // the module the follow could not make current: not tried again, and not said again, while the camera stays in it
 
 void LinkFollowOff()
 {
 	linkFollowCamera = false;
+	linkFollowRefused = -1;
 }
 
 void LinkFollowPass(bool onModuleLinking)
@@ -194,6 +196,7 @@ void LinkFollowPass(bool onModuleLinking)
 	if (!onModuleLinking || !theCamera)
 	{
 		linkFollowCamera = false;   // the screen is left (FUN_004c3a00 clears it at the start)
+		linkFollowRefused = -1;
 		return;
 	}
 
@@ -215,10 +218,21 @@ void LinkFollowPass(bool onModuleLinking)
 		return;
 	}
 
+	if (index == linkFollowRefused)
+	{
+		return;
+	}
+
+	linkFollowRefused = -1;
+
 	// FUN_004c96f0 0x4c975c: the module made current directly (FUN_004c10c0), the picks untouched and the follow left on (until 2026-11-16 this went through the picks and Set Current,
 	// which stopped working when Module Linking got its own picks, e6ef0b4). NAMED: inteng takes the FIRST module in its order whose box holds the camera (FUN_004a6f30); here the view's
 	// own LevelView_ModuleAt (row ML-M-66)
-	LinkMakeCurrent(index);
+	if (!LinkMakeCurrent(index))
+	{
+		linkFollowRefused = index;
+		return;
+	}
 
 	// FUN_004c10c0 with the follow (param_3) and a write pending (DAT_0070438c, 0x4c16a5-0x4c16c2): the level FILE is written
 	if (LevelChangedSinceSave())
@@ -274,6 +288,7 @@ bool RunScreenKey(uint8_t key, bool shift)
 	if (command == host::kScreenKeyLinkFollow)
 	{
 		linkFollowCamera = !linkFollowCamera;
+		linkFollowRefused = -1;
 		return true;
 	}
 

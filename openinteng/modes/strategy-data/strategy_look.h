@@ -8,8 +8,8 @@
 // OURS. The editor keeps the level loaded, so the look is a small piece of state kept by this unit, and it follows one rule: Strategy Data shows the level white only when it was entered
 // by the No Textures pick; entered any other way, and after leaving it by any way, the textures show.
 //   - A bar pick that goes to Strategy Data says which item it was (StrategyLook_EntryPicked). The screen change that follows it takes the answer (StrategyLook_ScreenChanged).
-//   - Every screen change is told here, whichever door made it: a bar pick, a mode's own Exit, or a key such as Tab (StrategyLook_ScreenChanged). A change with no pick before it (Tab)
-//     therefore arrives with nothing asked, and shows the textures.
+//   - Every screen change is told here, whichever door made it: a bar pick, a mode's own Exit, or a key such as Tab (StrategyLook_ScreenChanged). A change with no pick before it (a mode's own Exit, or any way in
+//     that shows the screen at once) therefore arrives with nothing asked, and shows the textures.
 //   - A pick whose screen change never came leaves nothing behind (StrategyLook_PickDone), so the next arrival is not given its answer.
 // The unit holds no game header, so a unit test can run every row of it.
 #pragma once

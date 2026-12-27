@@ -22,10 +22,16 @@
 
 #include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace host
 {
+	// The most items a list may hold and the deepest its branches may nest. The longest list in the stock levels and the community pack is 234 items and the deepest nesting 6: the
+	// first is 70 times that and the second 10 times that, far more than a map needs and little enough that no walk of a tree is long or deep.
+	int const kLinkListMostItems = 16384;
+	int const kLinkMostNesting = 64;
+
 	// One item of a VMDARRAY, in the game's own struct order (VMod_Arr_Item, chunk_type.hpp)
 	struct LinkItem
 	{
@@ -54,7 +60,9 @@ namespace host
 
 		// Branch Link (FUN_004c42b0): a branch is begun, open, under the last node that has none, or false (the root itself, or the last node's
 		// branch is closed).
-		bool Branch(int32_t module);
+		// A branch that would nest deeper than kLinkMostNesting is refused too (false, the tree as it was, *tooDeep true when asked for): no tree is ever deeper, so every walk down it is
+		// bounded by the tree.
+		bool Branch(int32_t module, bool *tooDeep = nullptr);
 
 		// ADD REVERSE LINKS (FUN_004c60a0, menu-reads-4.txt; AvP-docs\engine\inteng\drake-autolink-facts.md section 1). ReverseVisits walks THIS tree as
 		// FUN_004c60a0 does (the chain after the root, branches entered with the node's module appended to the path, the first element equal to it taken
@@ -72,7 +80,7 @@ namespace host
 		// looked for along the chain of the node held (first the root's); found with a branch, the branch's first node is held next (and the next element
 		// is looked for along ITS chain); found without one, it stays held; not found, a new node is made, as the branch of the node held once a node was
 		// found without a branch or made, else as the next of the node held. A new node is made by FUN_004c41a0, which sets its [5] (the root flag) too.
-		void AddReversePath(std::vector<int32_t> const &path);
+		void AddReversePath(std::vector<int32_t> const &path);   // (a path that would nest deeper than kLinkMostNesting goes in as far as it fits)
 
 		// View Branch (FUN_004c4480) and Hide Branch (FUN_004c44f0): the node of that module that has a branch gets its "open" on (View) or off (Hide);
 		// only open branches are searched. False when no such node is met. They change nothing else (not "changed": the open state is not saved).
@@ -117,7 +125,12 @@ namespace host
 		std::vector<LinkItem> Flatten() const;
 
 		// Loads items (FUN_004c40c0): exists(i) is FUN_004c4070, whether a module has that object index (a node is made only for one that does).
-		void Load(LinkItem const *items, int count, std::function<bool(int32_t)> const &exists);
+		// A list is loaded only when it is sound (below). Otherwise nothing is loaded, the tree is left as it was, and the answer is false with the reason in why (when given): the caller
+		// says it, and the module's list is neither edited nor written from this tree.
+		// SOUND: at most kLinkListMostItems items; every item that loads as a branch (exists says yes and its branch number is not 0) ends at its own place or after it (the empty
+		// branch ends at its own 1-based place: it must keep loading) and not past the end of the branch it is in (the list's end for the first); and no branch nests deeper than
+		// kLinkMostNesting. exists is asked once for each item in the check and again in the load: it must give the same answer both times.
+		bool Load(LinkItem const *items, int count, std::function<bool(int32_t)> const &exists, std::string *why = nullptr);
 
 		// The root's "changed" is put on, as FUN_004c10c0 does for a tree it has just made again (`*(DAT_00704374 + 0x18) = 1`, 0x4c14df)
 		void MarkChanged();

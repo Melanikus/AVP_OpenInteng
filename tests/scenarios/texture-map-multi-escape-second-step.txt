@@ -1,0 +1,20 @@
+# COPY TEXTURING > multiple (hidden run, Invasion): the states of From Multiple and To Multiple after an Escape at the second reference. RndSwitch1 and RndSwitch2 (object rows 148 and 147), polygons picked by number.
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+pick-poly 148 0
+pick-poly 148 5
+item 0x13f
+pick-poly 148 0
+expect-status Select reference poly 2
+key Esc
+expect-status was cancelled
+key L
+pick-poly 147 0
+pick-poly 147 5
+item 0x140
+expect-status You must select polygons to copy from first
+expect-field-has texturemulti mode 0 from 0

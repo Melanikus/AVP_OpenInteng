@@ -65,14 +65,25 @@ namespace host
 		}
 
 		// FUN_004c10c0: the module is made current; with "delete old" its old links are gone, else they are loaded. The root's "changed" is put on.
-		std::unique_ptr<LinkTree> MakeCurrent(OpenLevelFile *open, AutoLinkScene const &scene, int32_t module, bool deleteOld)
+		// A module whose list of links is not sound (module_links.h) is not made current: nothing is returned and *why says which module and why, so the run stops before it writes anything.
+		std::unique_ptr<LinkTree> MakeCurrent(OpenLevelFile *open, AutoLinkScene const &scene, int32_t module, bool deleteOld, std::string *why)
 		{
 			std::unique_ptr<LinkTree> tree(new LinkTree(module));
 			std::vector<LinkItem> old;
 
 			if (!deleteOld && ReadModuleLinks(open->Level(), module, &old))
 			{
-				tree->Load(old.data(), (int)old.size(), [&scene](int32_t index) { return scene.moduleNumbers.count(index) != 0; });
+				std::string reason;
+
+				if (!tree->Load(old.data(), (int)old.size(), [&scene](int32_t index) { return scene.moduleNumbers.count(index) != 0; }, &reason))
+				{
+					if (why)
+					{
+						*why = "the list of links of module " + std::to_string((long long)module) + " is not sound (" + reason + ")";
+					}
+
+					return nullptr;
+				}
 			}
 
 			tree->MarkChanged();
@@ -185,6 +196,7 @@ namespace host
 		case AutoLinkResult::Done: return "done";
 		case AutoLinkResult::NothingOpen: return "no level is open";
 		case AutoLinkResult::WriteFailed: return "a module's links could not be written";
+		case AutoLinkResult::ListNotSound: return "a module's list of links is not sound, so nothing was written";
 		}
 
 		return "the links could not be made";
@@ -247,7 +259,12 @@ namespace host
 				total.views += views;
 				total.portals += portals;
 
-				std::unique_ptr<LinkTree> tree = MakeCurrent(open, scene, source, deleteOld);
+				std::unique_ptr<LinkTree> tree = MakeCurrent(open, scene, source, deleteOld, why);
+
+				if (!tree)
+				{
+					return AutoLinkResult::ListNotSound;
+				}
 
 				total.linksAdded += PutSeenInTree(scene, found->second, seen, visibleDistance, tree.get(), &total.cut);
 				trees[source] = std::move(tree);
@@ -356,7 +373,14 @@ namespace host
 
 				if (held == trees.end())
 				{
-					held = trees.insert(std::make_pair(module, MakeCurrent(open, scene, module, false))).first;
+					std::unique_ptr<LinkTree> made = MakeCurrent(open, scene, module, false, why);
+
+					if (!made)
+					{
+						return AutoLinkResult::ListNotSound;
+					}
+
+					held = trees.insert(std::make_pair(module, std::move(made))).first;
 				}
 
 				total.linksAdded += PutSeenInTree(scene, scene.indexOf[module], seen, visibleDistance, held->second.get(), &total.cut);

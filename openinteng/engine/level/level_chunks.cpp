@@ -307,10 +307,8 @@ namespace host
 	{
 		bool IsModuleObject(Object_Chunk *object)
 		{
-			Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
-
-			// A placed object (OBJECT_FLAG_PLACED_OBJECT, 0x400) is not a module, and the editor's storage cube (avpx_cage.h) is not one to the map maker
-			return object && !(header && (header->flags & 0x400)) && !host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name));
+			// A placed object is not a module (ObjectKey_IsAModule), and the editor's storage cube (avpx_cage.h) is not one to the map maker
+			return object && host::ObjectKey_IsAModule(object) && !host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name));
 		}
 	}
 
@@ -554,10 +552,9 @@ namespace host
 			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
 			{
 				Object_Chunk *const object = each();
-				Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
 
-				// A placed object (OBJECT_FLAG_PLACED_OBJECT, 0x400) is not a module; nor is the storage cube (avpx_cage.h): it is no room, so it is neither counted nor listed
-				if (!object || (header && (header->flags & 0x400)) || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
+				// A placed object is not a module (ObjectKey_IsAModule); nor is the storage cube (avpx_cage.h): it is no room, so it is neither counted nor listed
+				if (!object || !host::ObjectKey_IsAModule(object) || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
 				{
 					continue;
 				}
