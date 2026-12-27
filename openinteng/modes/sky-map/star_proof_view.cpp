@@ -69,6 +69,7 @@
 bool SunLight_SkyBodiesUp();
 int64_t SunLight_SystemClockNow();
 void SunLight_SystemClockSet(int64_t clock);
+void HiddenModules_ShowAgain();   // strategy_data_screen.cpp (editor_shared.h): the modules Module Linking hid are handed to the view again
 void SunLight_SystemClockHold(bool held);
 bool SunLight_SystemClockHeld();
 void SunLight_SetSystem(const StarSystem::System *system);
@@ -733,7 +734,7 @@ namespace
 
 		if (hidden)
 		{
-			LevelView_HideModules(nullptr, 0, false);
+			HiddenModules_ShowAgain();
 			LevelView_HideObjects(nullptr, 0, false);
 			host::WorldOverlay_Lines(nullptr, 0);
 			LevelView_WorldTriangles(nullptr, 0);
@@ -1274,7 +1275,7 @@ bool host::StarProof_CameraFrame(FlyCamera *camera, int zoom, double seconds, in
 		orbit.nearest = nearestNow;
 		orbit.farthest = farthestNow;
 		orbit.up = kOrbitStartUp;
-		// THE START DISTANCE (asked 2026-12-14: "the spherical camera defaulting at 45º up far enough to make the furthest planet visible when I open
+		// THE START DISTANCE (asked 2026-12-14: "the spherical camera defaulting at 45ï¿½ up far enough to make the furthest planet visible when I open
 		// the editor"). A system with a planet: far enough that a ball round the middle holding every orbit fits the view's narrower way, whatever
 		// the angle, and a margin more: the lens shows tan = 1 / scale each way of the middle, so a ball of radius R fits from R x sqrt(1 + scale^2).
 		// A sun alone (or a pair): the distance asked for (1.3 times the orbit a new planet would take), or the ball's when that is farther

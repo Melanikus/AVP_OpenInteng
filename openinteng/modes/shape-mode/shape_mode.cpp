@@ -42,6 +42,7 @@ extern double local_scale;     // the level's scale: the game's units are the fi
 bool PlacementGravityOn();     // editor_main.cpp: Object Placement's Gravity (editor_shared.h)
 void LevelMark_Keep(bool *wasChanged, unsigned *savedAt);
 void LevelMark_FollowAfterPutBack(bool wasChanged, unsigned savedAt);
+void HiddenModules_ShowAgain();   // strategy_data_screen.cpp (editor_shared.h): the modules Module Linking hid are handed to the view again
 
 namespace host
 {
@@ -2207,7 +2208,7 @@ namespace host
 		{
 			if (hidden)
 			{
-				LevelView_HideModules(nullptr, 0, false);
+				HiddenModules_ShowAgain();
 				LevelView_HideObjects(nullptr, 0, false);
 				LevelView_WorldTriangles(nullptr, 0);
 				hidden = false;
@@ -2233,7 +2234,7 @@ namespace host
 			// Play shows the room and the real object: nothing hidden, nothing of ours drawn
 			if (hidden)
 			{
-				LevelView_HideModules(nullptr, 0, false);
+				HiddenModules_ShowAgain();
 				LevelView_HideObjects(nullptr, 0, false);
 				hidden = false;
 			}

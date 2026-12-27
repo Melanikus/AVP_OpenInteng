@@ -17569,10 +17569,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				}
 				else if (levelHiddenForHierarchy)
 				{
-					LevelView_HideModules(nullptr, 0, false);
+					HiddenModules_ShowAgain();
 					LevelView_HideObjects(nullptr, 0, false);
 					LevelView_HideBlocks(nullptr, 0);
-					hiddenModulesStale = true;   // Module Linking's hidden set comes back on the next frame
 				}
 
 				levelHiddenForHierarchy = want;
