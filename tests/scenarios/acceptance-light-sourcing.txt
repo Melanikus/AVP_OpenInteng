@@ -34,8 +34,8 @@ expect-field viewmode polygon
 face-light 62
 wait 600
 picture 40
-# THE SELECTED LIGHT'S OWN PART OF THE LIT VIEW IS OFF while it is selected (FUN_004aab60 0x4aaeb0 -> FUN_004fe9d0 takes the light's contribution off every vertex sum) and comes back when it is let go of (FUN_004af660 -> FUN_004feb00, the light being on):
-# Select > Object (0x48) lets go of the light, the same camera now shows the room with light 62 in it; picking light 62 again takes it out again (the same picture as before)
+# The selected light that is on is part of the lit view, as it is let go of or not (the editor has no live light: acceptance-light-selected-lit.txt holds that, with litlights); inteng takes its part off the sums while it is selected (FUN_004aab60 0x4aaeb0).
+# Select > Object (0x48) lets go of the light: the picture changes by the marker (a selected light's marker is drawn red); picking light 62 again draws it red again (the same picture as before)
 item 0x48
 expect-pixels-changed picture 0 0 2000 2000 0.003
 wait 600
@@ -58,7 +58,7 @@ expect-pixels-changed picture 0 0 2000 2000 0.003
 picture 11
 item 0x6f
 expect-status is off
-# the light is the SELECTED one, so its part is already off the lit view (above): switching it off changes nothing in the picture (FUN_004ac240 -> FUN_004fe9d0 on a part already off); S puts the part back (FUN_004feb00), X takes it off
+# the light is selected and on: its part is in the lit view, so switching it off and on is tested by litlights in acceptance-light-selected-lit.txt; the checks below are the same regions as before; S and X are FUN_004ac240
 wait 400
 picture 12
 # left out: the window (x 100-300, y 270-345, the marker over it), where clouds drift since d1e57f372, and the blinking Brightness: line (x 0-190, y 99-115)
