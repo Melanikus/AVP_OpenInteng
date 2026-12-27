@@ -148,6 +148,11 @@ namespace host
 		return words + answers;
 	}
 
+	void LevelHolders_WriteWhatHolds(std::vector<LevelHolder> const &rows, LevelHolderDone const &done)
+	{
+		LevelHolders_WriteAll(rows, LevelHolders_Unwritten(rows), done);
+	}
+
 	void LevelHolders_WriteAll(std::vector<LevelHolder> const &rows, std::vector<LevelHeld> const &held, LevelHolderDone const &done)
 	{
 		std::shared_ptr<Chain> const chain = std::make_shared<Chain>();

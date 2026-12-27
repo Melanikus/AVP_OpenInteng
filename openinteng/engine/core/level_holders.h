@@ -62,4 +62,8 @@ namespace host
 	// written: done(true, ""). done is called exactly once; a callback a write calls twice is taken once. The rows are COPIED: the caller's table may be gone
 	// before the last callback comes
 	void LevelHolders_WriteAll(std::vector<LevelHolder> const &rows, std::vector<LevelHeld> const &held, LevelHolderDone const &done);
+
+	// YES AS IT IS MEANT, "write my work": what holds AT THE ANSWER, taken again (LevelHolders_Unwritten) and written as LevelHolders_WriteAll does. A row that began
+	// to hold while the question was up (an object Gravity set falling after it was asked) is written too, never lost without a word (the review of 2026-12-27)
+	void LevelHolders_WriteWhatHolds(std::vector<LevelHolder> const &rows, LevelHolderDone const &done);
 }

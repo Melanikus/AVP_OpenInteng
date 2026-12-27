@@ -13085,7 +13085,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved, or a screen that
 				// holds work not yet in the level's bytes (TheLevelHolders), asks before the editor closes, and its words name each thing held. Yes writes each one as its
 				// own Exit would, in the table's order, then saves (CloseAfterTheWrites), or says why not and stays open; No closes, and the log names what was left
-				// unwritten; Cancel stays. Asked once: a second close while the question is up waits for its answer (the window test above)
+				// unwritten; Cancel stays. Asked once: a second close while the question is up waits for its answer (the window test above). Yes and No go by what holds AT
+				// THE ANSWER, taken again (the review of 2026-12-27): a screen can begin to hold while the question is up (Gravity keeps stepping under it), and Yes means
+				// "write my work", so what began to hold is written too, and No names it in the log
 				if (levelAsks)
 				{
 					if (!closeAsking)
@@ -13095,7 +13097,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 						std::string const words = held.empty() ? host::SaveChanges_Words(host::SaveChangesWhen::ClosingTheEditor) :
 							host::SaveChanges_HeldWords(host::LevelHolders_Words(held, LevelChangedSinceSave(), std::string(), host::SaveChanges_HeldAnswers()));
-						uint32_t const asked = AskSaveChangesWith(words, [holders, held](int32_t answer)
+						uint32_t const asked = AskSaveChangesWith(words, [holders](int32_t answer)
 						{
 							closeAsking = false;
 
@@ -13109,7 +13111,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 							if (answer == host::kDialogOk)
 							{
-								host::LevelHolders_WriteAll(holders, held, &CloseAfterTheWrites);
+								host::LevelHolders_WriteWhatHolds(holders, &CloseAfterTheWrites);
 								return;
 							}
 
@@ -13120,7 +13122,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 								return;
 							}
 
-							for (host::LevelHeld const &one : held)
+							for (host::LevelHeld const &one : host::LevelHolders_Unwritten(holders))
 							{
 								LogString("close: left unwritten (No): " + one.what);
 							}

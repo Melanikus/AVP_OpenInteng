@@ -7,6 +7,7 @@
 //   level (no write); a row that only tells is listed;
 // - a reopen waits on the first row that holds anything, work or not;
 // - the words: "Not written yet:", a line for each thing held in order, the level's own line last and only when its bytes changed, then the answers;
+// - Yes goes by what holds at the answer, taken again (a row that began to hold while the question was up is written, one let go of is not);
 // - Yes: each write once, in the table's order, the next only after the one before has called back (a write may wait for its own question); a row that
 //   holds nothing any more by its turn is passed by, a row that only tells is never written; the first refusal stops the chain with its words; done comes
 //   exactly once, also when a write calls back twice; the rows are the chain's own copies, so the caller's table may be gone before a callback comes.
@@ -234,6 +235,28 @@ int main()
 		dones = 0;
 		LevelHolders_WriteAll(rows, { { 7, "no such row" } }, [&](bool ok, std::string const &) { dones += ok ? 1 : 100; });
 		Check(dones == 1 && a->written == 1 && b->written == 1, "a place that is no row is passed by");
+	}
+
+	puts("8. Yes goes by what holds at the answer (LevelHolders_WriteWhatHolds)");
+	{
+		// at the ask, the flight held and Gravity did not; while the question was up an object began to fall, and the flight was let go of
+		std::shared_ptr<StandIn> const flight = Holding("flight"), gravity = std::make_shared<StandIn>(), track = Holding("track");
+		std::vector<LevelHolder> const rows = { Row("flight", flight), Row("gravity", gravity), Row("track", track) };
+		std::vector<LevelHeld> const atTheAsk = LevelHolders_Unwritten(rows);
+		int dones = 0;
+
+		Check(WhatOf(atTheAsk) == "0 flight; 2 track", "at the ask: the flight and the track hold, Gravity not yet (" + WhatOf(atTheAsk) + ")");
+
+		gravity->holds = true;
+		gravity->words = "gravity";
+		flight->holds = false;
+		LevelHolders_WriteWhatHolds(rows, [&](bool ok, std::string const &) { dones += ok ? 1 : 100; });
+
+		Check(flight->written == 0 && gravity->written == 1 && track->written == 0, "at the answer: Gravity, which began to hold under the question, is written first; the flight, let go of, is not");
+		CallBack(gravity, true, "");
+		Check(track->written == 1 && dones == 0, "then the track");
+		CallBack(track, true, "");
+		Check(dones == 1, "and done once, ok");
 	}
 
 	printf("%d checks, %d failed\n", checks, failures);
