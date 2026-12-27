@@ -5342,7 +5342,7 @@ static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t targ
 // The leave, in inteng's order: the level FILE written when the hub changed it (FUN_004719e0; not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h; a
 // program's start, atStart, saves nothing), Find Small Modules' list forgotten (0x4476f1), Module Overlaps off (FUN_00448440 at 0x44777b), the selection let go of (SEL-2: the mode entered builds its own), and
 // the camera slot 10 saved (0x447804, CS-2; not at a program's start). Gives the save's words when the level was written, else none.
-std::string LeaveTheHub(bool atStart)
+static std::string LeaveTheHubSave(bool atStart)
 {
 	std::string saved;
 
@@ -5351,6 +5351,13 @@ std::string LeaveTheHub(bool atStart)
 		saved = SaveAtIntengsPoint();
 	}
 
+	return saved;
+}
+
+// The rest of the leave: the lists, the selection and the camera slot let go of. Quit runs the save alone first (LeaveTheHubSave) and this only when the save left nothing unsaved, so a Quit whose save is
+// refused leaves the person on the hub with their selection and lists as they were
+static void LeaveTheHubLetGo(bool atStart)
+{
 	SmallModulesForget();
 	ModuleOverlapsOff();
 	host::Selection_Clear();
@@ -5359,7 +5366,13 @@ std::string LeaveTheHub(bool atStart)
 	{
 		CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand)
 	}
+}
 
+std::string LeaveTheHub(bool atStart)
+{
+	std::string const saved = LeaveTheHubSave(atStart);
+
+	LeaveTheHubLetGo(atStart);
 	return saved;
 }
 
@@ -8967,7 +8980,8 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	size_t const wasScreen = barScreen;
 
-	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
+	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2). Both callers see to it that the screen changes: the run-time one
+	// changes screens only when host.screen differs from barScreen, and the start returns for the hub, so the hub is never left for the hub (that would save and clear the selection unasked)
 	if (wasScreen == host::kIntengHub)
 	{
 		// the hub's whole leave, in inteng's order (LeaveTheHub): the level file when the hub changed it, the found list, Module Overlaps, the selection, the camera slot. A program's start (atStart) writes nothing
@@ -9812,10 +9826,11 @@ void RunAction(int32_t id)
 		{
 			if (barScreen == host::kIntengHub)
 			{
-				std::string const saved = LeaveTheHub(false);   // the hub's leave (FUN_004476d0): the level written when it changed, the lists let go of, the camera slot saved
+				std::string const saved = LeaveTheHubSave(false);   // the hub's leave (FUN_004476d0), its save first: the level written when it changed
 
 				// A save that did not work keeps the editor open and says why, and the way out, as the window's close does (Yes on "Save changes?"): leaving would lose the
-				// changes with no word. In a message box: the hub draws no status line (status_words.h); the state line keeps the words too
+				// changes with no word. Nothing else of the leave has run: the selection, the lists and the camera slot stay as they were. In a message box: the hub draws no
+				// status line (status_words.h); the state line keeps the words too
 				if (LevelChangedSinceSave())
 				{
 					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
@@ -9832,6 +9847,8 @@ void RunAction(int32_t id)
 					DialogMessage(notSavedWords);
 					return;
 				}
+
+				LeaveTheHubLetGo(false);   // the save left nothing unsaved: the rest of the leave (the lists, the selection, the camera slot)
 			}
 
 			running = false;

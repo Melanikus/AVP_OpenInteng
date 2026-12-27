@@ -30,6 +30,8 @@ expect-status The editor stays open because the level was not saved
 click-button Ok
 expect-no-dialog
 expect-screen Construction
+# ---- a Quit whose save is refused lets go of nothing: the person's selection is still there (the leave's save runs first, the rest only when nothing is left unsaved)
+expect-selected 1
 # ---- the way out the words give: the window's close asks "Save changes?" (the scenario's end answers it No, and the editor closes without saving)
 close-editor
 expect-dialog Save changes?
