@@ -15,9 +15,10 @@
 
 #include <string>
 
-// MAY THE LEVEL GO NOW? False, with *why, while a window WAITS its turn (dialogs.h): a waiting window was asked for on the level that is open, and would be put up on
-// the next one with its answer still holding this one's numbers. LevelReopen_Open asks this itself, first, so no caller can forget it; a caller asks it too when it
-// has something better to do with a no than to fail (wait a frame, or say how to see the change later).
+// MAY THE LEVEL GO NOW? False, with *why, while a window WAITS its turn or a BOX is open (dialogs.h: a message, a question, a form): either was asked for on the level
+// that is open, and its answer would come on the next one, still holding this one's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered.
+// LevelReopen_Open asks this itself, first, so no caller can forget it; a caller asks it too when it has something better to do with a no than to fail (wait a frame,
+// or say how to see the change later).
 bool LevelReopen_MayGo(std::string *why);
 
 // False with *why when the next level can't be opened. Two kinds:

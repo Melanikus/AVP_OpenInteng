@@ -726,10 +726,11 @@ void host::AllStockMaps_Frame()
 			bool const notReopened = run.beforeOpenedWith && run.closedBefore;   // AllStockMaps_Start says why
 			bool const toReopen = !run.beforeOpenedWith && !run.before.empty() && openLevelName != run.before;
 
-			// the same wait as the open's (LevelReopen_MayGo): the level before is opened again once no window waits
+			// the same wait as the open's (LevelReopen_MayGo): the level before is opened again once no window waits and no box is open. A stop asked meanwhile cannot end
+			// this wait (the level before is the one the run must give back), so the words say the run is stopped and only waits
 			if (toReopen && !LevelReopen_MayGo(&said))
 			{
-				run.stage = "waiting to open the level before: " + said + " (answer the windows that are up)";
+				run.stage = std::string(run.stopAsked ? "stopped: " : "") + "waiting to open the level before: " + said + " (answer the windows that are up)";
 				break;
 			}
 

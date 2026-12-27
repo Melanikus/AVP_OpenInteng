@@ -15246,17 +15246,16 @@ static void ShapesSearchTheOpenedLevel()
 
 bool LevelReopen_MayGo(std::string *why)
 {
-	if (host::Dialogs_Waiting() > 0)
-	{
-		if (why)
-		{
-			*why = "a window waits its turn";
-		}
+	// a window WAITING its turn would be put up on the next level, and an open BOX (a message, a question, a form) answered after the level has gone: either one was
+	// asked for on this level, and its answer holds this level's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered (Dialogs_DismissList)
+	char const *const no = host::Dialogs_Waiting() > 0 ? "a window waits its turn" : host::Dialogs_OpenBox() != 0 ? "a window is open" : nullptr;
 
-		return false;
+	if (no && why)
+	{
+		*why = no;
 	}
 
-	return true;
+	return !no;
 }
 
 bool LevelReopen_Open(char const *levelName, std::string *why)
@@ -15325,10 +15324,13 @@ static std::string ShapesReopenTheLevel()
 		return "open the level again to see the new shapes (it has changes not saved, or something runs on it)";
 	}
 
-	// nor while a window waits its turn (level_reopen.h LevelReopen_MayGo): it was asked for on this level. The same way out: the person opens the level again
-	if (!LevelReopen_MayGo(nullptr))
+	// nor while a window waits its turn or a box is open (level_reopen.h LevelReopen_MayGo): it was asked for on this level. The same way out: the person opens the level
+	// again; the brackets say MayGo's own why
+	std::string mayNot;
+
+	if (!LevelReopen_MayGo(&mayNot))
 	{
-		return "open the level again to see the new shapes (a window waits its turn)";
+		return "open the level again to see the new shapes (" + mayNot + ")";
 	}
 
 	// THE SHAPE CHOOSER is left FIRST (Vasquez's NIT on ee706f38, Frost 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
