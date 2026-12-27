@@ -8988,12 +8988,34 @@ static bool HierarchyKey(WPARAM key)
 		return true;
 	}
 
+	bool const shift = ShiftDown();
+
 	if (!HierarchyView_IsShown())
 	{
-		return false;
+		// NO MODEL IS SHOWN. On the Hierarchy screen a key whose one meaning here is an edit at the shown model's position SAYS SO: a digit and Shift + the digit (a key frame's
+		// flag), Q and Shift + Q (its sound), Shift + plus and Shift + minus (the delta's time). inteng does nothing then and says nothing; the words are ours. The view is asked
+		// for the model first (HierarchySyncView): with a hierarchy and a sequence chosen it shows it, or says itself why it can't (hierarchyViewWhy: those words stay), and a
+		// model that comes up takes the key below. The other keys go on as they did: some mean something else with no model (Home is the zoom's, L the lights').
+		bool const anEditKey = (key >= '0' && key <= '9') || key == 'Q' || ((key == kKeyPlus || key == kKeyMinus) && shift);
+
+		if (!(onHierarchy && anEditKey))
+		{
+			return false;
+		}
+
+		HierarchySyncView();
+
+		if (!HierarchyView_IsShown())
+		{
+			if (hierarchyViewWhy.empty())
+			{
+				Answer("Hierarchy: no model is shown, so that key does nothing: choose one with Select Hierarchy and Select Sequence first");
+			}
+
+			return true;
+		}
 	}
 
-	bool const shift = ShiftDown();
 	bool const inMode = onHierarchy && hierarchyModelOpen;
 	DWORD const answerWas = hierarchyAnswerUntil;   // a key whose command gave an answer (the time keys, the sound keys) keeps those words; the position words are for the other keys
 

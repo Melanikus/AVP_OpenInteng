@@ -1080,6 +1080,7 @@ bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but o
 extern OpenLevelFile hierarchyModelFile;
 extern LevelIdentity hierarchyModelSavedOn;
 extern DWORD hierarchyAnswerUntil;
+extern std::string hierarchyViewWhy;   // why the last HierarchySyncView could not show the model it was asked for ("" when it showed it, or was not asked for one)
 extern bool hierarchyPromptFresh;
 extern std::string hierarchyShownModel;
 extern std::string hierarchyShownName;

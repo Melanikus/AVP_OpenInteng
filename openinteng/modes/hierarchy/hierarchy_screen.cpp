@@ -1226,8 +1226,12 @@ static void HierarchyOpenRequestedModel()
 
 // The view follows the mode: once a model is open with a hierarchy and a sequence selected, the hierarchy is shown in front of the camera playing that sequence; a new sequence switches it;
 // restart shows it again with the sequence's time in the mode (after the time keys), keeping the position and whether it plays.
+std::string hierarchyViewWhy;   // (editor_shared.h) why this call could not show the model: said on the status line here, and kept for a key that needs the model shown
+
 void HierarchySyncView(bool restart)
 {
+	hierarchyViewWhy.clear();
+
 	// Calculate Bounding Box: every sequence is played through its keyframes by the game's own pose (hierarchy_player.h), the box of the shapes' points is written into the sequence's HIERBBOX, and
 	// the box over all sequences into the hierarchy's (inteng's FUN_004796f0; the poses are the keyframe starts: inteng adds one time step, the frame clock, to each)
 	if (hierarchyMode.boundsRequested)
@@ -1353,7 +1357,8 @@ void HierarchySyncView(bool restart)
 		!ShowTheModelInFront(hierarchyMode.modelName.c_str(), hierarchyMode.hierarchy.c_str(), wanted.number, wanted.subNumber, place, &why,
 			(int32_t)(((int64_t)hierarchyMode.sequenceMs * 65536) / 1000)))
 	{
-		Answer("Hierarchy view: " + why);
+		hierarchyViewWhy = why.empty() ? std::string("the model could not be shown") : why;
+		Answer("Hierarchy view: " + hierarchyViewWhy);
 		return;
 	}
 
