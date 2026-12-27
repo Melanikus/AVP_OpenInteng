@@ -745,40 +745,6 @@ LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, 
 	return LevelUnpackResult::Done;
 }
 
-// The package is the packer's own memory (malloc's), held here so it is freed on every way out. The packer never gives back nothing: when it can't have its
-// memory the program is stopped, before any file is made (see SaveAsUnguarded, which packs before it makes its file, as the export does).
-bool LevelFile_Pack(std::vector<char> const & level, std::vector<char> * out)
-{
-	if (!out)
-	{
-		return false;
-	}
-
-	out->clear();
-
-	if (level.empty() || level.size() > (size_t)INT_MAX)
-	{
-		return false;
-	}
-
-	std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(HuffmanCompression((unsigned char *)level.data(), (int)level.size()), free);
-
-	if (package->CompressedDataSize < 0)
-	{
-		return false;
-	}
-
-	size_t const packageBytes = (size_t)package->CompressedDataSize + sizeof(HuffmanPackage);
-
-	if (!LevelFile_SizeIsUsable((long long)packageBytes))
-	{
-		return false;
-	}
-
-	out->assign((char const *)package.get(), (char const *)package.get() + packageBytes);
-	return true;
-}
-
 OpenLevelFile::OpenLevelFile()
 : level(0), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), generation(0), changes(0),
   fileLevelSize(0), repairedAtOpen(0)

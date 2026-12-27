@@ -8,7 +8,7 @@
 
 #include <memory>
 
-#include "huffman.hpp"             // avpx/avpx/engine/files: the game's own packer (HuffmanCompression)
+#include "level_pack.h"            // LevelFile_Pack: the one place a level is packed
 #include "new_file_save.h"         // NewFile_Save: the one safe way a new file is written
 #include "picture_zero.h"          // PictureZero_RepairBytes
 #include "shape_extract.h"         // ShapeExtract_MapBytes, kShapeExtractMostMapBytes
@@ -64,24 +64,22 @@ namespace host
 			return PictureZeroFileResult::NothingToMend;
 		}
 
-		// 4. packed again when the file was, as the editor's own save packs a level: by the game's packer. Its package is memory of its own (malloc),
-		// held here so it is given back on every way out. A packer that gave back nothing, or a size under 0, writes no file.
-		// The package is then unpacked by the checked decoder and compared, before anything is written: a file is only made of bytes the game reads
-		// back as the mended level.
+		// 4. packed again when the file was, by the one function that packs a level (level_pack.h LevelFile_Pack): a package it does not give writes no file.
+		// A file that was not packed stays so: a shape file is known to the shapes cache by its plain bytes (shapes_start.cpp), and this mends a file in the form
+		// its readers know it by. The package is then unpacked by the checked decoder and compared, before anything is written: a file is only made of bytes the
+		// game reads back as the mended level.
 		std::vector<uint8_t> toWrite;
 
 		if (packed)
 		{
-			std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(HuffmanCompression((unsigned char *)level.data(), (int)level.size()), free);
+			std::vector<char> packedBytes;
 
-			if (!package || package->CompressedDataSize < 0)
+			if (!LevelFile_Pack(level, &packedBytes))
 			{
 				*why = "not repaired: the mended file could not be packed again";
 				return PictureZeroFileResult::Refused;
 			}
 
-			size_t const packageBytes = (size_t)package->CompressedDataSize + sizeof(HuffmanPackage);
-			std::vector<char> const packedBytes((char const *)package.get(), (char const *)package.get() + packageBytes);
 			std::vector<char> back;
 			bool backPacked = false;
 			std::string backWhy;

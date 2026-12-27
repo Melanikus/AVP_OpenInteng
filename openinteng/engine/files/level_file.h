@@ -36,6 +36,8 @@
 #include <set>
 #include <vector>
 
+#include "level_pack.h"   // LevelFile_Pack: the one place a level is packed
+
 class Chunk;
 class Chunk_With_Children;
 class File_Chunk;
@@ -101,11 +103,7 @@ enum class LevelUnpackResult
 
 LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, std::vector<char> * out);
 
-// A LEVEL PACKED, the other way round: the package (REBCRIF1) the game's own packer makes of a whole level (REBINFF2 and its chunks), which the game's loader and
-// LevelFile_Unpack read back to the same bytes. THE ONE PLACE A LEVEL IS PACKED: every level the editor writes is packed with it, a save's (SaveAs) and an
-// exported map's (export_map.cpp), as the old editor packs every level it saves. False, with *out emptied, when there is no level to pack, when it is longer than
-// the packer counts (INT_MAX bytes), or when the package is no size a level file may be. (Added 2026-12-26.)
-bool LevelFile_Pack(std::vector<char> const & level, std::vector<char> * out);
+// A LEVEL PACKED, the other way round, is LevelFile_Pack (level_pack.h, included above): the one place a level is packed.
 
 // A CHUNK'S NAME AS IT IS SAID IN WORDS (the words of a level that is not held, WhyNotPaired). The name is the file's own 8 bytes, a stranger's: only its letters,
 // digits and '_' are said, anything else as '?', and it stops at a zero. `have` is how many of the 8 bytes are there to read (a name cut by the level's end).

@@ -17,6 +17,7 @@
 #include <windows.h>
 
 #include "huffman.hpp"
+#include "level_pack.h"   // LevelFile_Pack: the one place a level is packed
 #include "picture_zero.h"
 #include "picture_zero_file.h"
 #include "picture_zero_fixtures.h"
@@ -270,6 +271,7 @@ int main()
 		PictureZeroRepair second;
 
 		Check(PictureZero_RepairBytes(&again, &second, nullptr) && second.spaces == 0 && again == made, "the copy holds no picture 0 any more");
+		Check(made.size() >= 8 && memcmp(made.data(), "REBINFF2", 8) == 0, "the copy of a file that was not packed is not packed: the form of the file read is kept");
 
 		ShapeExtractMap const scanBefore = ShapeExtract_ScanMap("Level.rif", level), scanAfter = ShapeExtract_ScanMap("Mended.rif", made);
 
@@ -294,7 +296,7 @@ int main()
 			"the copy named as the file itself: refused, the file as it was");
 	}
 
-	puts("3. a packed file gives a packed copy");
+	puts("3. a packed file gives a packed copy (a plain one gave a plain copy above: the copy keeps the form of the file read)");
 	{
 		std::vector<std::string> lines;
 		std::string why;
@@ -305,6 +307,11 @@ int main()
 		Check(ReadAll(packedOut, &made) && made.size() >= 8 && memcmp(made.data(), "REBCRIF1", 8) == 0, "the copy is packed too");
 		Check(ShapeExtract_MapBytes(made, &unpacked, &wasPacked, &why) && wasPacked && unpacked == plainMended,
 			"unpacked by the game's checked decoder, it is byte for byte the plain file's mended copy");
+
+		Bytes asTheOnePacker;
+		bool const packedByIt = LevelFile_Pack(plainMended, &asTheOnePacker);
+
+		Check(packedByIt && made == asTheOnePacker, "and it is the very package the one function that packs a level makes of the mended level (level_pack.h)");
 		Check(ReadAll(packedIn, &inAfter) && inAfter == Packed(level), "the packed file that was read is as it was");
 	}
 
