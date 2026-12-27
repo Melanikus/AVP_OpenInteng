@@ -128,6 +128,9 @@ namespace host
 	// object index, branch number, flags, spare), or put in when the module has none. As inteng writes it (FUN_004c10c0, menu-reads-4.txt): only
 	// when there is at least one item, so no items is refused (BadLinks). The sizes of the chunks around it are made again and the game's loader reads
 	// the result before anything is swapped in, as for the strategy.
+	// The most links the writers below put into one module: a list of more is not written (SetModuleLinks says so; SetModuleLinksMany leaves that edit out and says so in *written)
+	size_t const kModuleLinksMostItems = 100000;
+
 	struct ModuleLinkItem
 	{
 		int32_t objectIndex;

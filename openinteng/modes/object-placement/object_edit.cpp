@@ -1148,7 +1148,7 @@ namespace host
 
 		ObjectEditResult EditLinks(OpenLevelFile *file, uint8_t const *id, ModuleLinkItem const *items, size_t count)
 		{
-			if (!items || count == 0 || count > 100000)
+			if (!items || count == 0 || count > kModuleLinksMostItems)
 			{
 				return ObjectEditResult::BadLinks;
 			}
@@ -1220,7 +1220,7 @@ namespace host
 			{
 				std::string name;
 
-				if (edits[e].items.empty() || edits[e].items.size() > 100000 || IdIsAllZero(edits[e].id) || !NameOfObject(file, edits[e].id, &name))
+				if (edits[e].items.empty() || edits[e].items.size() > kModuleLinksMostItems || IdIsAllZero(edits[e].id) || !NameOfObject(file, edits[e].id, &name))
 				{
 					continue;
 				}

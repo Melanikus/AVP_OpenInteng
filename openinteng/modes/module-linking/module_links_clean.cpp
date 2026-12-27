@@ -2,6 +2,7 @@
 // Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "module_links_clean.h"
 
+#include <new>
 #include <set>
 #include <stdexcept>
 
@@ -95,8 +96,14 @@ namespace host
 			return false;
 		}
 
+		// What is made for each module that changed: the edit (a list to write) or the module to take the links of altogether (every link named no module), and how many links were taken out.
+		// A module is counted only when its list is written (or taken away): a list the writer will not take is said, by its number, and left as it was.
 		std::vector<ModuleLinksFor> edits;
+		std::vector<int32_t> editModules;
+		std::vector<size_t> editDropped;
 		std::vector<int32_t> emptied;
+		std::vector<size_t> emptiedDropped;
+		std::vector<int32_t> left;   // modules whose list was not written
 
 		// Everything that makes a list or an edit comes before the first write: running out of memory in it is a no, in words, and nothing of the level has changed.
 		// (The writes below each take the level whole or leave it as it was; they say so themselves.)
@@ -119,19 +126,18 @@ namespace host
 					continue;
 				}
 
-				done->modules++;
-				done->itemsDropped += dropped;
-
 				if (items.empty())
 				{
 					emptied.push_back(module);
+					emptiedDropped.push_back(dropped);
 					continue;
 				}
 
 				ModuleLinksFor edit;
 
-				if (!ModuleIdOfIndex(open->Level(), module, edit.id))
+				if (items.size() > kModuleLinksMostItems || !ModuleIdOfIndex(open->Level(), module, edit.id))
 				{
+					left.push_back(module);
 					continue;
 				}
 
@@ -143,6 +149,8 @@ namespace host
 				}
 
 				edits.push_back(edit);
+				editModules.push_back(module);
+				editDropped.push_back(dropped);
 			}
 		}
 		catch (std::length_error const &)
@@ -151,28 +159,48 @@ namespace host
 			*why = "a list of links too long to take the links that name no module out of (nothing was changed)";
 			return false;
 		}
-		catch (std::exception const &)
+		catch (std::bad_alloc const &)
 		{
 			*done = ModuleLinksCleaned();
 			*why = "not enough memory to take out the links that name no module (nothing was changed)";
 			return false;
 		}
+		catch (std::exception const &)
+		{
+			*done = ModuleLinksCleaned();
+			*why = "the links that name no module could not be taken out (nothing was changed)";
+			return false;
+		}
 
 		if (!edits.empty())
 		{
-			ObjectEditResult const result = SetModuleLinksMany(open, edits, nullptr);
+			std::vector<bool> written;
+			ObjectEditResult const result = SetModuleLinksMany(open, edits, &written);
 
 			if (result != ObjectEditResult::Done)
 			{
 				*why = ObjectEditWords(result);
 				return false;
+			}
+
+			for (size_t k = 0; k < edits.size(); k++)
+			{
+				if (k < written.size() && written[k])
+				{
+					done->modules++;
+					done->itemsDropped += editDropped[k];
+				}
+				else
+				{
+					left.push_back(editModules[k]);
+				}
 			}
 		}
 
-		for (int32_t const module : emptied)
+		for (size_t k = 0; k < emptied.size(); k++)
 		{
 			bool had = false;
-			ObjectEditResult const result = DropModuleLinks(open, module, &had);
+			ObjectEditResult const result = DropModuleLinks(open, emptied[k], &had);
 
 			if (result != ObjectEditResult::Done)
 			{
@@ -180,7 +208,23 @@ namespace host
 				return false;
 			}
 
-			done->emptied += had ? 1 : 0;
+			if (had)
+			{
+				done->modules++;
+				done->itemsDropped += emptiedDropped[k];
+				done->emptied++;
+			}
+			else
+			{
+				left.push_back(emptied[k]);
+			}
+		}
+
+		if (!left.empty())
+		{
+			*why = "module " + std::to_string((long long)left[0]) + (left.size() > 1 ? " and " + std::to_string((unsigned long long)left.size() - 1) + " more" : std::string()) +
+				": the links that name no module were not taken out (the list could not be written back: more than " + std::to_string((unsigned long long)kModuleLinksMostItems) + " links, or no ID to write it by); left as it was";
+			return false;
 		}
 
 		return true;

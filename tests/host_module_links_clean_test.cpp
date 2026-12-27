@@ -579,7 +579,7 @@ int main(int argc, char **argv)
 
 				host::ReadModuleLinks(level.Level(), garage, &afterwards);
 				Check(!escaped && !ok && words.find("not enough memory") != std::string::npos && cleaned.modules == 0 && level.Generation() == generation && level.Changes() == changes &&
-					afterwards.size() == held.size(), "out of memory at the big allocation " + std::to_string(nth) + ": no, in words (\"" + words + "\"), the level as it was" +
+					Words(afterwards) == Words(held), "out of memory at the big allocation " + std::to_string(nth) + ": no, in words (\"" + words + "\"), the level as it was" +
 					(escaped ? "; THE EXCEPTION ESCAPED (it would end the editor)" : ""));
 			}
 
