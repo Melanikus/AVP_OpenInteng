@@ -745,8 +745,42 @@ LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, 
 	return LevelUnpackResult::Done;
 }
 
+// The package is the packer's own memory (malloc's), held here so it is freed on every way out. The packer never gives back nothing: when it can't have its
+// memory the program is stopped, before any file is made (see SaveAsUnguarded, which packs before it makes its file, as the export does).
+bool LevelFile_Pack(std::vector<char> const & level, std::vector<char> * out)
+{
+	if (!out)
+	{
+		return false;
+	}
+
+	out->clear();
+
+	if (level.empty() || level.size() > (size_t)INT_MAX)
+	{
+		return false;
+	}
+
+	std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(HuffmanCompression((unsigned char *)level.data(), (int)level.size()), free);
+
+	if (package->CompressedDataSize < 0)
+	{
+		return false;
+	}
+
+	size_t const packageBytes = (size_t)package->CompressedDataSize + sizeof(HuffmanPackage);
+
+	if (!LevelFile_SizeIsUsable((long long)packageBytes))
+	{
+		return false;
+	}
+
+	out->assign((char const *)package.get(), (char const *)package.get() + packageBytes);
+	return true;
+}
+
 OpenLevelFile::OpenLevelFile()
-: level(0), packed(false), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), generation(0), changes(0),
+: level(0), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), generation(0), changes(0),
   fileLevelSize(0), repairedAtOpen(0)
 {
 	memset(standsForIdentity, 0, sizeof(standsForIdentity));
@@ -771,7 +805,6 @@ void OpenLevelFile::Close()
 	level = 0;
 	fileBytes.clear();
 	levelBytes.clear();
-	packed = false;
 	paired = false;
 	chunkAt.clear();
 	holderOf.clear();
@@ -837,7 +870,7 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 
 	// The level inside it. A packed file is unpacked with the game's own checked decoder, the one its loader uses, which refuses a
 	// package that doesn't add up. What it gives back is the whole level, its own 12-byte heading first.
-	packed = fileBytes.size() >= 8 && memcmp(fileBytes.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0;
+	bool const packed = fileBytes.size() >= 8 && memcmp(fileBytes.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0;
 
 	if (packed)
 	{
@@ -1786,8 +1819,8 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 		return LevelSaveResult::ReadOnly;
 	}
 
-	// 1. The whole level in memory, and the file it becomes: with nothing changed, the file's own bytes; otherwise packed again if it
-	// was packed, with the game's own packer, whose package the game's loader reads.
+	// 1. The whole level in memory. The file it becomes is that level prepared as inteng prepares it and packed with the game's own packer
+	// (below): every save, with nothing changed too, and whatever the file read was.
 	std::vector<char> newLevel;
 
 	if (!BuildLevel(newLevel))
@@ -1858,19 +1891,17 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 
 	std::vector<char> newFile;
 
-	if (packed)
+	// EVERY SAVE PACKS, as inteng's does (its save ends in the packer whatever it read: FUN_004bdc80 -> FUN_0048ebe0), and as every level the game comes
+	// with is: a level read from a file that was not packed is saved packed too. The game's loader reads the package.
 	{
 		// The packer's package is memory of its own (AllocMem, which is malloc), held here so it's freed on every way out, running out
 		// of memory included. The packer never gives back nothing: when it can't have its memory, AllocMem stops the program, before
 		// any file is made. (Changed 2026-11-14 by Melanikus (Drake), F7 N4; there was a test for nothing, which couldn't be reached.)
-		std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(
-			HuffmanCompression((unsigned char *)newLevel.data(), (int)newLevel.size()), free);
-		size_t const packageBytes = (size_t)package->CompressedDataSize + sizeof(HuffmanPackage);
-		newFile.assign((char const *)package.get(), (char const *)package.get() + packageBytes);
-	}
-	else
-	{
-		newFile = newLevel;
+		// (Since 2026-12-26 the packing is LevelFile_Pack, the one place a level is packed, shared with Export Map: the package is held there.)
+		if (!LevelFile_Pack(newLevel, &newFile))
+		{
+			return LevelSaveResult::CantBuild;
+		}
 	}
 
 	if (!LevelFile_SizeIsUsable((long long)newFile.size()))

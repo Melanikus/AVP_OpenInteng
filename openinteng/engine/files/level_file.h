@@ -1,12 +1,14 @@
 // Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
 //
-// WHY IT'S DONE THIS WAY. Both were measured on the 86 level files the game comes with, before this was written:
-// - A chunk nobody changed is written back as the very bytes it was read from. Only a changed chunk is written by the game's chunk
-//   library, and always into memory this file fills with zeros first, so every byte the library doesn't set is a zero. (The library's
-//   own writer is on an AvPx card. Rule stated 2026-11-14 by Melanikus (Drake), F7 N8.)
-// - Every level the game comes with is packed (Huffman-coded). Packing a level again with the game's own packer gives back the same
-//   file for only 2 of the 86, because it can choose its codes differently. So a save with nothing changed writes the file's own
-//   bytes, and a changed level is packed again, which the game reads just the same.
+// TWO THINGS, kept apart:
+// - THE LEVEL THE EDITOR HOLDS, and builds again for its own edits (BuildLevel): a chunk nobody changed is the very bytes it was read
+//   from. Only a changed chunk is written by the game's chunk library, and always into memory this file fills with zeros first, so
+//   every byte the library doesn't set is a zero. (Rule stated 2026-11-14, F7 N8.)
+// - THE FILE A SAVE WRITES is what the original editor writes, with nothing changed too: the level as built is read by the game's own
+//   loader, the whole tree is prepared as inteng prepares it (three version numbers go up) and written by the library, and the file
+//   is packed (Huffman-coded) with the game's own packer, whatever the file read was: inteng packs every level it saves, and every
+//   level the game comes with is packed. So a saved file is never the read file's bytes; the game reads it just the same. (The
+//   packer can choose its codes differently each time: packing a stock level again gives back the same file for only 2 of the 86.)
 //
 // WHAT A SAVE DOES, in order (CODING-STANDARD.md, rule 2):
 //   1. builds the whole level in memory, as above;
@@ -98,6 +100,12 @@ enum class LevelUnpackResult
 };
 
 LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, std::vector<char> * out);
+
+// A LEVEL PACKED, the other way round: the package (REBCRIF1) the game's own packer makes of a whole level (REBINFF2 and its chunks), which the game's loader and
+// LevelFile_Unpack read back to the same bytes. THE ONE PLACE A LEVEL IS PACKED: every level the editor writes is packed with it, a save's (SaveAs) and an
+// exported map's (export_map.cpp), as the old editor packs every level it saves. False, with *out emptied, when there is no level to pack, when it is longer than
+// the packer counts (INT_MAX bytes), or when the package is no size a level file may be. (Added 2026-12-26.)
+bool LevelFile_Pack(std::vector<char> const & level, std::vector<char> * out);
 
 // One level file, opened to be edited. It holds the game's own loaded level, the file's bytes as they were read, and where in them
 // each loaded chunk came from.
@@ -262,7 +270,6 @@ private:
 	File_Chunk * level;
 	std::vector<char> fileBytes;    // the file exactly as it was on disk
 	std::vector<char> levelBytes;   // the level unpacked: the same bytes as fileBytes for a file that isn't packed
-	bool packed;
 	bool paired;
 	size_t chunksSeen;               // the chunks counted so far by PairLevel, and whether there were more than the editor takes
 	bool tooManyChunks;
