@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first): THE WINDOW'S CLOSE ASKS FOR WHAT A SCREEN HOLDS UNWRITTEN: here a track being edited (level_holders.h; Track Editing's TE-F4).
+# A track is written into the level only when its editing stops (Stop Track Edit: LetTheTrackGo writes it, and an object that had none gets the one-section track it
+# started with). The close asked only when the level's bytes had changed, so closing the window on Track Editing lost the track with no question. Now the close's question
+# names it, and Yes does what Stop Track Edit does, saves and closes.
+# Invasion: smart1 holds no track (a pickup); Edit Track gives it the one-section track it starts with, which only the stop writes.
+# RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+# a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif.bak" 2>nul & exit 0
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is smart1
+expect-no-dialog
+wait 400
+click-bar Object > Edit Track
+expect-screen Track Editing
+state
+expect-field levelchanged 0
+
+# ---- the close asks, and names the track
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the track you are editing
+click-button-closes Yes
+verify verify_objects.exe "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" track smart1

@@ -31,7 +31,14 @@ namespace host
 	// The question's words for when it is asked (what each answer does then)
 	std::string SaveChanges_Words(SaveChangesWhen when);
 
-	// The form: the words wrapped to the box, then Yes (kDialogOk), No (kDialogNo) and Cancel (kDialogEscape). widthOf: a letter's width in the
-	// dialogs' own letters; fontHeight: their line's height
-	DialogFormSpec SaveChanges_Form(SaveChangesWhen when, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight);
+	// THE CLOSE'S QUESTION WHEN A SCREEN HOLDS WORK NOT WRITTEN (level_holders.h): the title's line, then `notWritten` (LevelHolders_Words' list: "Not written yet:" and one
+	// line for each thing), then what each answer does with them. With nothing held the close asks SaveChanges_Words(ClosingTheEditor) instead, as before
+	std::string SaveChanges_HeldWords(std::string const &notWritten);
+
+	// What each answer does with the things held, for LevelHolders_Words (its `answers`)
+	std::string SaveChanges_HeldAnswers();
+
+	// The form: the words (SaveChanges_Words' or SaveChanges_HeldWords') wrapped to the box, then Yes (kDialogOk), No (kDialogNo) and Cancel (kDialogEscape): one box
+	// and one layout, whatever is asked. widthOf: a letter's width in the dialogs' own letters; fontHeight: their line's height
+	DialogFormSpec SaveChanges_FormOf(std::string const &words, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight);
 }

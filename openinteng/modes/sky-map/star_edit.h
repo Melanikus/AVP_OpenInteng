@@ -163,6 +163,17 @@ namespace host
 	// Whether a system may be held as a draft: the game's reader, on its exact bytes, refuses it only because the map stands on a star (no planet yet)
 	bool StarEdit_DraftIsGood(StarSystem::System const &system, std::string *why);
 
+	// THE DRAFT FOR THE LEVEL OPEN NOW, or null: the one place that holds it (star_draft.h has the rule: a draft belongs to one open of a level). The star
+	// view asks this each time it reads the level, and keeps no copy of its own
+	StarSystem::System const *StarEdit_Draft();
+
+	// A DRAFT THE USER CHANGED is held for the level open now: any draft but the one plain star a level with no system opens Sky Map on (that one is nobody's work). It
+	// cannot be written (a system is written once it has a planet), so the window's close names it as work that is not kept (level_holders.h, a row that only tells)
+	bool StarEdit_ChangedDraftHeld();
+
+	// True, once, when a draft the user had changed was let go because another level was opened; *words is what to say on the status line
+	bool StarEdit_DraftLetGo(std::string *words);
+
 	// THE EDITOR (editor_main.cpp calls these)
 	struct StarEditHost
 	{

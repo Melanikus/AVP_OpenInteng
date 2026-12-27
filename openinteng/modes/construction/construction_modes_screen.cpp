@@ -757,9 +757,11 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
+	// (a refusal's words are kept too, for a caller that says them elsewhere: the window's close, AdjacentModules_Holder)
 	if (!open)
 	{
-		Answer("No level is held to work on");
+		adjacentWriteWords = "No level is held to work on";
+		Answer(adjacentWriteWords);
 		then(false);
 		return;
 	}
@@ -770,7 +772,8 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 
 	if (result != host::AdjacentWriteResult::Done)
 	{
-		Answer(std::string("Adjacent modules of ") + ModuleNameOfIndex(current) + " not written: " + host::AdjacentWriteWords(result));
+		adjacentWriteWords = std::string("Adjacent modules of ") + ModuleNameOfIndex(current) + " not written: " + host::AdjacentWriteWords(result);
+		Answer(adjacentWriteWords);
 		then(false);
 		return;
 	}
@@ -806,6 +809,40 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 		adjacentWriteWords = made + "; the entry points were not worked out; " + SaveAtIntengsPoint();
 		then(true);
 	}
+}
+
+// WHAT ADJACENT MODULES HOLDS FOR THE WINDOW'S CLOSE (level_holders.h): the current module's list, changed and not yet put into the level (that happens only at Set Current,
+// Find Not Done and Exit). Its write is the one those three use (WriteTheAdjacentListThen, its "modules don't touch" questions included), so the close's Yes writes the
+// list as Exit does; a refusal keeps the editor open with the write's own words. After Find Not Done the list stays marked changed, as inteng's (AD-6a-2), so the close
+// asks for it again then, as Exit would write it again
+host::LevelHolder AdjacentModules_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Adjacent Modules";
+	row.holds = [](std::string *what)
+	{
+		if (!adjacentList || adjacentList->Current() < 0 || !adjacentList->Changed())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the adjacent modules of " + ModuleNameOfIndex(adjacentList->Current());
+		}
+
+		return true;
+	};
+	row.write = [](host::LevelHolderDone const &then)
+	{
+		WriteTheAdjacentListThen([then](bool ok)
+		{
+			then(ok, ok ? std::string() : adjacentWriteWords);
+		});
+	};
+
+	return row;
 }
 
 // Show All (0x66, FUN_00404a20 0x4c: every module with a record is painted, blue when its MODULEDT holds an ADJMDLEP and white when it does not; read as the chunk's presence). It stays until the next
@@ -1102,7 +1139,7 @@ void LinkSetCurrent()
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	unsigned const before = open ? open->Generation() : 0;
+	LevelIdentity const before = open ? open->Identity() : LevelIdentity();
 
 	if (!LinkMakeCurrent(picked[0]))
 	{
@@ -1110,7 +1147,7 @@ void LinkSetCurrent()
 	}
 
 	// 0x4c2604-0x4c2634: the old current tree, changed, was written into the level, and then the level FILE (FUN_004719e0)
-	std::string const saved = open && open->Generation() != before ? SaveAtIntengsPoint() : std::string();
+	std::string const saved = open && open->Level() && LevelMoved(before, open->Identity()) ? SaveAtIntengsPoint() : std::string();
 
 	LinkPicksLetGo();
 	Answer("Current module: " + ModuleNameOfIndex(picked[0]) + " (" + std::to_string(linkTree->Count()) + " links)" + (saved.empty() ? std::string() : "; " + saved));
@@ -1320,7 +1357,7 @@ void AutoLinkFrame()
 
 	host::AutoLinkRunner::Frame frame;
 
-	autoLinkRun.Step(&frame);
+	autoLinkRun.Step(LevelObjects_OpenForEdit(), &frame);
 
 	for (int32_t const record : frame.counters)
 	{
@@ -1387,7 +1424,7 @@ void AutoLinkFrame()
 // movement keys move it instead of the camera ("Moving Entry Point"); turned off, or when another is picked or the screen is left, its new place is written back (FUN_0058a6b0). NAMED: the click picks the marker nearest
 // the line the click makes (light_pick.h's rule: inteng picks the marker's box with the game's object pick); the camera's turn and look are not given to the marker (it moves, it does not turn).
 static int32_t entryMarkersOf = -2;          // the module (an object index) the markers are of, -2 for none made yet
-static unsigned entryMarkersGeneration = ~0u;
+static LevelIdentity entryMarkersOn;   // which open, and which swap of it (level_file.h), the markers were made from; none: made again
 static bool entryRecalcAsking = false;       // Recalculate all is asking its questions: FUN_00588770 let the markers go first, FUN_00588260 makes them again at the end
 static std::string entryWords;
 
@@ -1445,7 +1482,7 @@ void RefreshTheEntryMarkers()
 
 	int32_t const module = EntryMarkerModule();
 
-	if (module == entryMarkersOf && entryMarkersGeneration == open->Generation())
+	if (module == entryMarkersOf && SameLevel(entryMarkersOn, open->Identity()))
 	{
 		return;
 	}
@@ -1455,12 +1492,12 @@ void RefreshTheEntryMarkers()
 		StopFlyingTheEntryPoint("another module was picked");
 	}
 
-	// THE MOUSE GIZMO (ours): the same module's markers made again after a write that was not the Fly's (whose stop forces this with ~0u, as before) keep the marker picked,
+	// THE MOUSE GIZMO (ours): the same module's markers made again after a write that was not the Fly's (whose stop forces this by forgetting the level, as before) keep the marker picked,
 	// by its place in the list: the list is the same entries in the same order (EntryMarkers_Of), so the gizmo stays on the marker it moved. NAMED: inteng had no gizmo.
-	int const keepPicked = module == entryMarkersOf && entryMarkersGeneration != ~0u ? entryMarkerPicked : -1;
+	int const keepPicked = module == entryMarkersOf && entryMarkersOn.open != 0 ? entryMarkerPicked : -1;
 
 	entryMarkersOf = module;
-	entryMarkersGeneration = open->Generation();
+	entryMarkersOn = open->Identity();
 	entryMarkerPicked = -1;
 	entryMarkers.clear();
 
@@ -2020,7 +2057,7 @@ void StopFlyingTheEntryPoint(char const *why)
 	size_t written = 0;
 	host::EntryMoveResult const result = host::EntryMarkers_Move(open, marker, entryFlyPlace, &written);
 
-	entryMarkersGeneration = ~0u;   // the markers are made again from what the level holds now
+	entryMarkersOn = LevelIdentity();   // the markers are made again from what the level holds now
 
 	switch (result)
 	{
@@ -2140,14 +2177,14 @@ void DoWaypointCommand(int32_t command, EditorHostState &host)
 		{
 			LoadTheObjectListAgain();
 			entryRecalcAsking = false;
-			entryMarkersGeneration = ~0u;   // the markers are made again from what the level holds now (FUN_00588260)
+			entryMarkersOn = LevelIdentity();   // the markers are made again from what the level holds now (FUN_00588260)
 			Answer("Recalculate all: " + words);
 		});
 
 		if (!started)
 		{
 			entryRecalcAsking = false;
-			entryMarkersGeneration = ~0u;
+			entryMarkersOn = LevelIdentity();
 		}
 
 		return;

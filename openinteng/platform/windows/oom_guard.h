@@ -7,8 +7,8 @@
 // WHAT IT DOES. Every way Windows has into the editor's code catches what comes out:
 //   - an action that is PROVEN to leave the level as it was says no in words and the editor goes on (OomGuard_Refusable, below). Proven twice:
 //     by reading (the action is wrapped only where reading shows nothing is changed before the step that may throw) and at run time (the level
-//     the action edits, which it names, is the same object, and its Generation() and Changes() are what they were: every change to its bytes
-//     moves one of them). One inside another, only the outermost decides;
+//     the action edits, which it names, is the same object, holds the same open and the same swap of it (its LevelIdentity), and its Changes() are what they
+//     were: every change to its bytes moves one of them). One inside another, only the outermost decides;
 //   - anything else CLOSES ON PURPOSE (OomGuard_Close): one line in the log, the words on screen, exit code 3. Nothing is ever saved on the way
 //     out, so the level file is as it was last saved. The editor never goes on with a level that may be half-changed. A save whose replace
 //     is under way on another thread is waited for first, at most 10 seconds (put_in_place.h), so the close never leaves a file under no name
@@ -19,6 +19,8 @@
 // terms (an access violation): those are bugs of another kind, and go on to the game's crash writer (logString.cpp) and Windows' error report.
 // Nor, yet, the game's own allocator (our_mem.cpp), which never throws: out of memory it shows "AvP Error" and calls exit (the design review's M1).
 #pragma once
+
+#include <stdint.h>
 
 #include <new>
 #include <string>
@@ -83,12 +85,12 @@ namespace host
 		int unwindingAtStart;
 	};
 
-	// ---- REFUSE AND GO ON. A level's two counters (0 when there is no level)
-	void OomGuard_Counters(OpenLevelFile *level, unsigned *generation, unsigned *changes);
+	// ---- REFUSE AND GO ON. A level's three counters: which open it is and which swap of it (its LevelIdentity, level_file.h) and its count of edits (0 when there is no level)
+	void OomGuard_Counters(OpenLevelFile *level, uint64_t *open, uint64_t *swap, unsigned *changes);
 
 	// A bad_alloc came out of action's body: when *watched is the same level object with the same counters, the refusal's words are set
 	// (OomGuard_Refusal) and false comes back; otherwise the editor closes on purpose and this never returns. action: fixed text, for the words
-	bool OomGuard_RefusedNow(char const *action, OpenLevelFile *const *watched, OpenLevelFile *levelBefore, unsigned generationBefore,
+	bool OomGuard_RefusedNow(char const *action, OpenLevelFile *const *watched, OpenLevelFile *levelBefore, uint64_t openBefore, uint64_t swapBefore,
 	                         unsigned changesBefore);
 
 	// How many OomGuard_Refusable are running now, one inside another (change: +1 at a start, -1 at an end, 0 to ask)
@@ -106,10 +108,10 @@ namespace host
 	bool OomGuard_Refusable(char const *action, OpenLevelFile *const *watched, Body &&body)
 	{
 		OpenLevelFile *const level = watched ? *watched : nullptr;
-		unsigned generation = 0;
+		uint64_t open = 0, swap = 0;
 		unsigned changes = 0;
 
-		OomGuard_Counters(level, &generation, &changes);
+		OomGuard_Counters(level, &open, &swap, &changes);
 
 		struct Depth
 		{
@@ -129,7 +131,7 @@ namespace host
 				throw;   // inside another: the outermost decides
 			}
 
-			return OomGuard_RefusedNow(action, watched, level, generation, changes);
+			return OomGuard_RefusedNow(action, watched, level, open, swap, changes);
 		}
 	}
 

@@ -1,0 +1,54 @@
+# ACCEPTANCE (red first): THE WINDOW'S CLOSE ASKS FOR WHAT A SCREEN HOLDS UNWRITTEN: here a flight not let go (level_holders.h; Object Placement's OP-F3).
+# A flown object's new place is put into the level only when the flight is let go (J again, or any stop: PlacementFlyStop). The close asked only when the level's bytes
+# had changed, so closing the window while an object flies lost the flight with no question. Now the close's question names it; Cancel keeps the editor open and the
+# object still flying; Yes lets the flight go where it flew (the flight's own stop), saves, and closes.
+# Genshd1: chair01, opened at x 17774 y 1364 z -2625 (acceptance-view-gap), flown toward lower x by A (six presses; how far depends on the frame rate, so the check is
+# "moved", not a number).
+# RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures off
+state
+# a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif" "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif.bak" 2>nul & exit 0
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice chair01
+expect-no-dialog
+wait 300
+state
+expect-status Selected: chair01
+key J
+expect-status Fly selected object: on
+key A
+key A
+key A
+key A
+key A
+key A
+state
+expect-field levelchanged 0
+
+# ---- the close asks, and names the flight
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the place of the object you are flying
+
+# ---- Cancel: the editor stays open, and the object still flies
+click-button Cancel
+wait 400
+expect-no-dialog
+expect-status The editor stays open
+expect-screen Object Placement
+expect-hierarchy-text Flying object
+
+# ---- the close again: Yes lets the flight go where it flew, saves, and closes
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the place of the object you are flying
+click-button-closes Yes
+verify verify_movable.exe {orig} "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif" placed chair01 moved-any

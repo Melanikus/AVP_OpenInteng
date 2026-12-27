@@ -1,0 +1,43 @@
+# ACCEPTANCE (red first): THE HUB'S START BELONGS TO AN OPEN OF A LEVEL. The hub starts (its read-only box, TB-C10) when the screen becomes the hub and when a level is opened;
+# an edit that swaps the level in memory is not a start, and a level opened again is one. The start was told by the address of the level's chunks, which is new after every swap:
+# on the build before the fix the box comes again after Change Object Type (the "expect-no-dialog" after it fails, and the log holds the box's line twice). The level is a
+# READ-ONLY COPY of Invasion that make-level makes in the editor's folder (its read-only mark taken off first, so the next run can copy over it): the box is how the first
+# start shows. A level opened again is read from the editor's own copy, which can be written, so no box shows then: that start is counted by the log's line "hub: the hub
+# starts on the level", written since the fix (on the build before it the line is not there, so that row is red there for want of the line).
+make-level cmd /c "attrib -r {exedir}ReadOnlyInvasion.rif >nul 2>nul & copy /y C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-release\avp_rifs\Invasion.RIF {exedir}ReadOnlyInvasion.rif >nul && attrib +r {exedir}ReadOnlyInvasion.rif"
+start-args {exedir}ReadOnlyInvasion.rif
+state
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog This file is read only
+click-button Ok
+expect-no-dialog
+
+# ---- an edit that swaps the level in memory: Find Object, then Object > Change Object Type: Placed (the level's bytes are made again and swapped in)
+remember-field levelimages
+item 0x52
+expect-dialog Select Object
+click-choice-is TopLiftS01
+expect-no-dialog
+expect-selected 1
+item 0x12e
+expect-dialog-kind confirm
+expect-dialog TopLiftS01 has module linking data
+click-button Yes
+wait 600
+state
+expect-field-grew levelimages 1 999
+# the same open of the level: the hub has not started again, so no box
+expect-no-dialog
+expect-screen Construction
+
+expect-log-lines 1 is read only: the box says so
+expect-log-lines 1 hub: the hub starts on the level
+
+# ---- the level opened again from its file is another open: the hub starts once more (the editor's own copy can be written: no box)
+reopen-level
+wait 600
+state
+expect-no-dialog
+expect-log-lines 2 hub: the hub starts on the level
+expect-log-lines 1 is read only: the box says so

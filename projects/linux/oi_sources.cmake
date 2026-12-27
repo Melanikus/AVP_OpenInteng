@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (457; the project names 454, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (460; the project names 457, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -27,6 +27,7 @@ set(OI_SOURCES_OWN
 	openinteng/engine/core/inteng_menus_lookup.cpp
 	openinteng/engine/core/inteng_options.cpp
 	openinteng/engine/core/inteng_text.cpp
+	openinteng/engine/core/level_holders.cpp
 	openinteng/engine/core/menu_font.cpp
 	openinteng/engine/core/menu_paint.cpp
 	openinteng/engine/core/orbit_camera.cpp
@@ -292,6 +293,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/shape-mode/shape_update.cpp
 	openinteng/modes/shared/colour_picker.cpp
 	openinteng/modes/shared/dialog_box.cpp
+	openinteng/modes/shared/dialog_turns.cpp
 	openinteng/modes/shared/dialogs.cpp
 	openinteng/modes/shared/fields/chunk_record.cpp
 	openinteng/modes/shared/fields/field_adapters.cpp
@@ -333,6 +335,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/sky-map/sky_ships.cpp
 	openinteng/modes/sky-map/sky_ships_view.cpp
 	openinteng/modes/sky-map/star_air.cpp
+	openinteng/modes/sky-map/star_draft.cpp
 	openinteng/modes/sky-map/star_edit.cpp
 	openinteng/modes/sky-map/star_home.cpp
 	openinteng/modes/sky-map/star_orbit_sums.cpp

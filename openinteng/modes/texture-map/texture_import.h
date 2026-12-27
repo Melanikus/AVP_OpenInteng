@@ -15,7 +15,7 @@
 //   8. the level swapped for the new bytes, read first by the game's own loader                level_file.h     OpenLevelFile::ReplaceLevel
 // A step that refuses stops it there, with that step's words. When the game's loader refuses the new level (8), the level is as it was and the file made in 7
 // is deleted again (it is this import's own, made a moment before), so nothing is left half done.
-// AFTER IT, as after every ReplaceLevel: every Chunk * the editor held is gone, and the level shows the new list on its next build (Generation() is one more).
+// AFTER IT, as after every ReplaceLevel: every Chunk * the editor held is gone, and the level shows the new list on its next build (the level's identity is one swap more).
 // The level isn't saved here: the editor's own Save writes it, as every other edit.
 #pragma once
 

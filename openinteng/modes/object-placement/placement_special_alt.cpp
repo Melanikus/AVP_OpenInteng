@@ -15,7 +15,7 @@ namespace
 {
 	// The lists read so far, by "kind number", with the editor's current one (inteng's +0x34, not in the file); read again when the level's generation moves
 	std::map<std::string, model::AltLocations> lists;
-	unsigned listsFor = 0;
+	LevelIdentity listsOn;   // which open, and which swap of it (level_file.h), the lists were read from
 	std::string words;
 
 	std::string Key(host::SpecialKind kind, size_t number)
@@ -74,7 +74,7 @@ namespace
 		return true;
 	}
 
-	// The list of that special, read once per level generation; null (with words) when it cannot be read
+	// The list of that special, read once for each open and swap of the level; null (with words) when it cannot be read
 	model::AltLocations *ListOf(OpenLevelFile *open, host::SpecialKind kind, size_t number, bool quiet = false)
 	{
 		if (!open)
@@ -82,13 +82,13 @@ namespace
 			return nullptr;
 		}
 
-		if (listsFor != open->Generation())
+		if (!SameLevel(listsOn, open->Identity()))
 		{
 			// the level changed by another edit (a flight's end writes the object's place, a delete moves the numbers after it): every list is read again, the ones read before kept aside
 			// so a list that reads back the same keeps its current one (inteng's +0x34 lives in the object and goes on through moves; only a level load starts it at the first)
 			before.clear();
 			before.swap(lists);
-			listsFor = open->Generation();
+			listsOn = open->Identity();
 		}
 
 		std::string const key = Key(kind, number);
@@ -133,7 +133,7 @@ namespace
 			return false;
 		}
 
-		listsFor = open->Generation();   // our own write: the kept list is the file's
+		listsOn = open->Identity();   // our own write: the kept list is the file's
 		LoadTheObjectListAgain();
 		return true;
 	}
@@ -380,5 +380,5 @@ void SpecialAlt_Forget()
 {
 	lists.clear();
 	before.clear();
-	listsFor = 0;
+	listsOn = LevelIdentity();
 }

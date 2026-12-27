@@ -534,13 +534,14 @@ bool hiddenModulesStale = false;   // set when a pass that hid every module ends
 void UpdateHiddenModules()
 {
 	static unsigned seenVersion = ~0u;
-	static unsigned seenGeneration = ~0u;
+	static LevelIdentity seenOn;        // which open, and which swap of it (level_file.h), it was last made for
+	static bool seenOnce = false;       // made at least once
 	static std::map<int32_t, int32_t> numbers;
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	unsigned const generation = open ? open->Generation() : 0;
+	LevelIdentity const levelNow = open ? open->Identity() : LevelIdentity();
 
-	if (!hiddenModulesStale && seenVersion == host::HiddenObjects_Version() && seenGeneration == generation)
+	if (!hiddenModulesStale && seenOnce && seenVersion == host::HiddenObjects_Version() && !LevelMoved(seenOn, levelNow))
 	{
 		return;
 	}
@@ -548,7 +549,8 @@ void UpdateHiddenModules()
 	hiddenModulesStale = false;
 
 	seenVersion = host::HiddenObjects_Version();
-	seenGeneration = generation;
+	seenOn = levelNow;
+	seenOnce = true;
 
 	std::vector<int32_t> modules;
 
@@ -1359,7 +1361,7 @@ void LinkEdit(int32_t what)
 bool moduleOverlapsOn = false;
 static std::vector<int32_t> overlapObjects;     // the object index of each overlapping module
 static std::vector<uint32_t> overlapColours;    // its colour, ARGB
-static unsigned overlapsFor = ~0u;              // the level generation they were worked out for
+static LevelIdentity overlapsOn;                // which open, and which swap of it (level_file.h), they were worked out for; none: not worked out
 static int32_t overlapsPicked = -1;             // the object index of the module a click picked while On (its overlaps only), or -1 (every module against every other)
 
 // A CLICK WHILE ON (TB-C11, construction-closeout-frost.md; FUN_00444750 0x44493f-0x4449aa with DAT_0063126c): every module plain again (0xf8), the picked one in the selection's colour
@@ -1404,7 +1406,7 @@ static void WorkOutModuleOverlaps(OpenLevelFile *open)
 
 	overlapObjects.clear();
 	overlapColours.clear();
-	overlapsFor = open->Generation();
+	overlapsOn = open->Identity();
 	host::ModuleOverlaps_ReadBoxes(open, &boxes);
 
 	if (overlapsPicked >= 0)
@@ -1440,7 +1442,7 @@ void ModuleOverlapsOff()
 	moduleOverlapsOn = false;
 	overlapObjects.clear();
 	overlapColours.clear();
-	overlapsFor = ~0u;
+	overlapsOn = LevelIdentity();
 	overlapsPicked = -1;
 }
 
@@ -1683,16 +1685,16 @@ int32_t GameModuleOfNumber(int32_t number);
 static void FlagViewTints(OpenLevelFile *open)
 {
 	static std::map<int32_t, int32_t> numbers;
-	static unsigned numbersFor = ~0u;
-	static unsigned tintsFor = ~0u;
+	static LevelIdentity numbersOn;   // which open, and which swap of it (level_file.h), the numbers were read from
+	static LevelIdentity tintsOn;     // and the tints
 	static uint32_t tintsBit = 0;
 	static std::vector<int32_t> modules;
 	static std::vector<uint32_t> colours;
 
-	if (numbersFor != open->Generation())
+	if (!SameLevel(numbersOn, open->Identity()))
 	{
 		host::GameModuleNumbers(LevelObjects_Level(), &numbers);
-		numbersFor = open->Generation();
+		numbersOn = open->Identity();
 	}
 
 	static std::vector<uint8_t> objectIds;
@@ -1701,7 +1703,7 @@ static void FlagViewTints(OpenLevelFile *open)
 	// the harness's flagtints field: the last remake's rows and milliseconds (the owner's "3 second lock" after a Create Virtual Object was this remake; Vasquez 2026-11-24)
 	static std::string remadeWords = "none yet";
 
-	if (tintsFor != open->Generation() || tintsBit != strategyViewBit)
+	if (!SameLevel(tintsOn, open->Identity()) || tintsBit != strategyViewBit)
 	{
 		auto const remakeFrom = std::chrono::steady_clock::now();
 		std::vector<host::LevelObject> rows;
@@ -1766,7 +1768,7 @@ static void FlagViewTints(OpenLevelFile *open)
 			}
 		}
 
-		tintsFor = open->Generation();
+		tintsOn = open->Identity();
 		tintsBit = strategyViewBit;
 		remadeWords = std::to_string((unsigned long long)rows.size()) + " rows, " +
 			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms, " +
@@ -2018,7 +2020,7 @@ void WaypointHidePass()
 	static bool hiding = false;
 	static std::vector<int32_t> hidden;
 	static std::vector<int32_t> hiddenFor;
-	static unsigned hiddenGeneration = 0xFFFFFFFFu;
+	static LevelIdentity hiddenOn;   // which open, and which swap of it (level_file.h), the list was made for
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -2045,7 +2047,7 @@ void WaypointHidePass()
 
 	std::vector<int32_t> const group = waypointMode.ShownGroup();
 
-	if (!hiding || group != hiddenFor || hiddenGeneration != open->Generation())
+	if (!hiding || group != hiddenFor || !SameLevel(hiddenOn, open->Identity()))
 	{
 		std::vector<int32_t> keep;
 
@@ -2070,7 +2072,7 @@ void WaypointHidePass()
 		}
 
 		hiddenFor = group;
-		hiddenGeneration = open->Generation();
+		hiddenOn = open->Identity();
 	}
 
 	LevelView_HideByRule(hidden.data(), hidden.size(), false);
@@ -2080,12 +2082,12 @@ void WaypointHidePass()
 void UpdateModuleTints(bool onAdjacent)
 {
 	static std::map<int32_t, int32_t> numbers;
-	static unsigned numbersFor = ~0u;
+	static LevelIdentity numbersOn;   // which open, and which swap of it (level_file.h), the numbers were read from
 	static bool drawn = false;
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (moduleOverlapsOn && open && overlapsFor != open->Generation())
+	if (moduleOverlapsOn && open && !SameLevel(overlapsOn, open->Identity()))
 	{
 		WorkOutModuleOverlaps(open);
 	}
@@ -2210,10 +2212,10 @@ void UpdateModuleTints(bool onAdjacent)
 		return;
 	}
 
-	if (numbersFor != open->Generation())
+	if (!SameLevel(numbersOn, open->Identity()))
 	{
 		host::GameModuleNumbers(LevelObjects_Level(), &numbers);
-		numbersFor = open->Generation();
+		numbersOn = open->Identity();
 	}
 
 	std::vector<int32_t> modules;
@@ -2378,8 +2380,7 @@ bool RainPreviewWanted()
 bool RainPreviewPass()
 {
 	static std::vector<host::TrackLine> lines;
-	static unsigned madeAt = 0;
-	static File_Chunk const *madeFor = nullptr;
+	static LevelIdentity madeOn;   // which open, and which swap of it (level_file.h), the lines were made for
 	static std::string words = "off";
 	static uint64_t made = 0;   // the list's change number (0 is none)
 
@@ -2395,11 +2396,10 @@ bool RainPreviewPass()
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (made == 0 || open->Level() != madeFor || open->Generation() != madeAt)
+	if (made == 0 || !SameLevel(madeOn, open->Identity()))
 	{
 		host::RainPreview_Lines(open, &lines, &words);
-		madeFor = open->Level();
-		madeAt = open->Generation();
+		madeOn = open->Identity();
 		made++;
 	}
 

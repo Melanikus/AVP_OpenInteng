@@ -20,21 +20,23 @@ drag-in skyshipgrips body bodyto
 wait 1500
 expect-status moved along its orbit
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('dragged',n(76),n(80),n(88),n(104));process.exit(n(88)!==0?0:1)" {copy}
+# (each check of the saved copy reads its ship as the game does: verify_ship.exe opens the copy with the game's loader, packed as every save is,
+# walks its AvPx records and reads each ship with the game's own reader; a refused ship fails)
+verify verify_ship.exe {copy} startAngle!=0
 key Z ctrl
 wait 1500
 expect-status the last change taken back
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('undone',n(76),n(80),n(88),n(104));process.exit(n(88)===0?0:1)" {copy}
+verify verify_ship.exe {copy} startAngle=0
 drag-in skyshipgrips apoapsis apoapsisto
 wait 1500
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('grip',n(76),n(80),n(88),n(104));process.exit(n(80)>n(76)?0:1)" {copy}
+verify verify_ship.exe {copy} farthestKm>closestKm
 key Z ctrl
 wait 1500
 expect-status the last change taken back
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('undone',n(76),n(80),n(88),n(104));process.exit(n(80)===n(76)?0:1)" {copy}
+verify verify_ship.exe {copy} farthestKm=closestKm
 click-in skyshipboxes Testship right
 wait 300
 click-popup 9
@@ -42,12 +44,12 @@ wait 900
 drag-in skyshiprings yaw yawto
 wait 1500
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('turned',n(76),n(80),n(88),n(104));process.exit(n(104)!==0?0:1)" {copy}
+verify verify_ship.exe {copy} yaw!=0
 key Z ctrl
 wait 1500
 expect-status the last change taken back
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('undone',n(76),n(80),n(88),n(104));process.exit(n(104)===0?0:1)" {copy}
+verify verify_ship.exe {copy} yaw=0
 key Esc
 wait 500
 click-in skyshipboxes Testship right
@@ -60,22 +62,22 @@ form-field 3 900000
 click-button Ok
 wait 1500
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('edited',n(76),n(80),n(88),n(104));process.exit(n(76)===200000&&n(80)===900000?0:1)" {copy}
+verify verify_ship.exe {copy} closestKm=200000 farthestKm=900000
 key Z ctrl
 wait 1500
 expect-status the last change taken back
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('undone',n(76),n(80),n(88),n(104));process.exit(n(76)!==200000?0:1)" {copy}
+verify verify_ship.exe {copy} closestKm!=200000
 click-in skyshipboxes Testship right
 wait 300
 click-popup 5
 wait 1500
 expect-status removed from the sky
 save-copy
-verify node -e "process.exit(require('fs').readFileSync(process.argv[1]).includes('AVPXSHIP')?1:0)" {copy}
+verify verify_ship.exe {copy} ships=0
 key Z ctrl
 wait 1500
 expect-status the last change taken back
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('back',n(76),n(80),n(88),n(104));process.exit(b.indexOf('AVPXSHIP')>0?0:1)" {copy}
+verify verify_ship.exe {copy} ships=1
 picture 1

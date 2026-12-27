@@ -30,20 +30,25 @@ static std::string lastMessage;
 static std::function<void()> messageThen;
 static int messagesShown = 0;
 
+// (each stand-in gives a window's number, as the openers do: never 0, which means refused, dialogs.h)
+static uint32_t standInWindows = 0;
+
 namespace host
 {
-	void Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then)
+	uint32_t Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then)
 	{
 		openForm = spec;
 		formAnswers = then;
 		formsOpened++;
+		return ++standInWindows;
 	}
 
-	void Dialogs_Message(std::string const &text, std::function<void()> const &then)
+	uint32_t Dialogs_Message(std::string const &text, std::function<void()> const &then)
 	{
 		lastMessage = text;
 		messageThen = then;
 		messagesShown++;
+		return ++standInWindows;
 	}
 }
 
