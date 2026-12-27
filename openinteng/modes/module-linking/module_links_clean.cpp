@@ -22,50 +22,54 @@ namespace host
 			return false;
 		}
 
-		std::vector<LinkItem> &a = *items;
+		// ONE WALK OF THE LIST. inteng lowers every branch_no above the number kept so far, in the whole array, each time an item is dropped (0x4c9244-0x4c925e); what that comes to is: an
+		// item's branch_no, a place in the list, becomes the number of items KEPT among the places up to it (a branch number that names a dropped place falls back to the last kept
+		// one before it; one past the end is held to the number kept, 0x4c928e-0x4c92a2; zero or less stays as it is). So the kept items are counted once, and each branch_no is
+		// read from that count.
+		std::vector<LinkItem> const &a = *items;
 		size_t const count = a.size();
-		size_t kept = 0;
-		size_t gone = 0;
-		bool changed = false;
+		std::vector<size_t> keptUpTo(count + 1, 0);   // keptUpTo[p]: the items kept among places 1 to p
+		std::vector<char> keeps(count, 0);            // whether each item names a module (asked once)
 
 		for (size_t i = 0; i < count; i++)
 		{
-			// 0x4c91f3-0x4c923d: the object the item names, and whether it is one of the modules
-			if (isModule(a[i].objectIndex))
-			{
-				if (kept != i)
-				{
-					a[kept] = a[i];   // 0x4c92c8-0x4c92df: FUN_00430320 packs it down
-				}
-
-				kept++;
-				continue;
-			}
-
-			// 0x4c9244-0x4c925e: dropped; every branch_no of the array above the number kept so far is lowered by one
-			gone++;
-			changed = true;
-
-			for (size_t j = 0; j < count; j++)
-			{
-				if (a[j].branchNo > (int32_t)kept)
-				{
-					a[j].branchNo--;
-				}
-			}
+			keeps[i] = isModule(a[i].objectIndex) ? 1 : 0;
+			keptUpTo[i + 1] = keptUpTo[i] + keeps[i];
 		}
 
-		// 0x4c928e-0x4c92a2: each kept item's branch_no held to the number kept
-		for (size_t j = 0; j < kept; j++)
+		size_t const kept = keptUpTo[count];
+		size_t const gone = count - kept;
+		bool changed = gone > 0;
+		std::vector<LinkItem> packed;
+
+		packed.reserve(kept);
+
+		for (size_t i = 0; i < count; i++)
 		{
-			if (a[j].branchNo > (int32_t)kept)
+			if (!keeps[i])
 			{
-				a[j].branchNo = (int32_t)kept;
-				changed = true;
+				continue;   // 0x4c9244-0x4c925e: dropped
 			}
+
+			LinkItem item = a[i];   // 0x4c92c8-0x4c92df: packed down to the next free slot
+
+			if (item.branchNo > 0)
+			{
+				size_t const place = (size_t)item.branchNo;
+				int32_t const now = place > count ? (int32_t)kept : (int32_t)keptUpTo[place];
+
+				if (place > count)
+				{
+					changed = true;   // held to the number kept (0x4c928e-0x4c92a2)
+				}
+
+				item.branchNo = now;
+			}
+
+			packed.push_back(item);
 		}
 
-		a.resize(kept);   // 0x4c92ab-0x4c92f5: the count, or none kept: the VMDARRAY goes
+		*items = std::move(packed);   // 0x4c92ab-0x4c92f5: the count, or none kept: the VMDARRAY goes
 
 		if (dropped)
 		{
