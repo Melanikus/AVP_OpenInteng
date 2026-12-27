@@ -1219,16 +1219,16 @@ void HideObjectsCommand(int32_t what)
 		return;
 	}
 
-	// Hide: the picked modules' IDs, in pick order
+	// Hide: the picked modules' IDs, in pick order. The picked modules: on Module Linking the screen's own pick list, elsewhere the selection set (PickedModules)
 	std::vector<uint8_t> ids;
 	size_t count = 0;
+	std::vector<int32_t> const picked = PickedModules();
 
-	for (size_t i = 0; i < host::Selection_SetCount(); i++)
+	for (int32_t const index : picked)
 	{
 		uint8_t id[host::kSelectionIdBytes];
-		int32_t index = 0;
 
-		if (host::Selection_SetMember(i, id) && host::ModuleIndexOfId(LevelObjects_Level(), id, &index))
+		if (host::ModuleIdOfIndex(LevelObjects_Level(), index, id))
 		{
 			ids.insert(ids.end(), id, id + host::kSelectionIdBytes);
 			count++;
