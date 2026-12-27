@@ -21,6 +21,10 @@ namespace model
 		char const PositionWhy[] =
 			"a position is within 2^24 game units (about 16.8 km) of the level's middle along each of x, y and z, or the loader refuses the level (CheckPlace, chunk.hpp:488-510)";
 		char const LightTimeWhy[] = "the game refuses a light time outside 0 to 32767 thousandths of a second";
+		// A placed light's brightness: the game holds it as it loads (FixLightBrightness, avpx engine/files/chunk_light.cpp: 0 to 2^17, a number outside put at
+		// the nearer end and named in its log), so a number outside is one the game will not keep. The field shows a level's number as the file holds it,
+		// out of range, and takes no new one outside. (Added 2026-12-26: a level made by another tool held 262144, shown as any other number.)
+		char const PlacedBrightnessWhy[] = "the game holds a placed light's brightness to 0-200% (0 to 131072): it puts a number outside at the nearer end as the level loads";
 		char const LightTypeWhy[] = "the game knows three light types (standard, strobe, flicker); any other number does nothing";
 		char const OnOffTypeWhy[] = "the game knows three ways to switch a light (standard, fade, flicker); any other number does nothing";
 
@@ -171,7 +175,8 @@ namespace model
 	// items of extra data.
 	static Field const PlacedLightFields[] =
 	{
-		{ "brightness", "", S, 0, Storage::Int32, Unit::LightBrightness, 0, Limit::None, 0, 0, "", false, 0, PlacedLightReader },
+		{ "brightness", "", S, 0, Storage::Int32, Unit::LightBrightness, 0, Limit::GameMeaning, 0, 131072, PlacedBrightnessWhy, false, 0,
+		  "win95/chunk_light.cpp:370-407; avpx engine/files/chunk_light.cpp:163-180, :437" },
 		{ "spread", "", S, 4, Storage::Int32, Unit::LightSpread, 0, Limit::None, 0, 0, "", false, 0, PlacedLightReader },
 		{ "range", "", S, 8, Storage::Int32, Unit::LightRange, 0, Limit::Loader, 1, LightRangeMost, LightRangeWhy, false, 0,
 		  "win95/chunk_light.cpp:121-129, :377" },
