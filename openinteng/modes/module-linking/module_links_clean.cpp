@@ -3,6 +3,7 @@
 #include "module_links_clean.h"
 
 #include <set>
+#include <stdexcept>
 
 #include "level_chunks.h"
 #include "level_file.h"
@@ -25,28 +26,29 @@ namespace host
 		// ONE WALK OF THE LIST. inteng lowers every branch_no above the number kept so far, in the whole array, each time an item is dropped (0x4c9244-0x4c925e); what that comes to is: an
 		// item's branch_no, a place in the list, becomes the number of items KEPT among the places up to it (a branch number that names a dropped place falls back to the last kept
 		// one before it; one past the end is held to the number kept, 0x4c928e-0x4c92a2; zero or less stays as it is). So the kept items are counted once, and each branch_no is
-		// read from that count.
-		std::vector<LinkItem> const &a = *items;
+		// read from that count. The list is packed where it stands: a kept item goes to a slot at or before its own, and its number is read from the count, never from another item.
+		std::vector<LinkItem> &a = *items;
 		size_t const count = a.size();
-		std::vector<size_t> keptUpTo(count + 1, 0);   // keptUpTo[p]: the items kept among places 1 to p
-		std::vector<char> keeps(count, 0);            // whether each item names a module (asked once)
+
+		if (count >= 0x7fffffffu)
+		{
+			throw std::length_error("a list of links this long");
+		}
+
+		std::vector<uint32_t> keptUpTo(count + 1, 0);   // keptUpTo[p]: the items kept among places 1 to p (whether item i is kept: keptUpTo[i + 1] != keptUpTo[i])
 
 		for (size_t i = 0; i < count; i++)
 		{
-			keeps[i] = isModule(a[i].objectIndex) ? 1 : 0;
-			keptUpTo[i + 1] = keptUpTo[i] + keeps[i];
+			keptUpTo[i + 1] = keptUpTo[i] + (isModule(a[i].objectIndex) ? 1u : 0u);
 		}
 
 		size_t const kept = keptUpTo[count];
 		size_t const gone = count - kept;
 		bool changed = gone > 0;
-		std::vector<LinkItem> packed;
-
-		packed.reserve(kept);
 
 		for (size_t i = 0; i < count; i++)
 		{
-			if (!keeps[i])
+			if (keptUpTo[i + 1] == keptUpTo[i])
 			{
 				continue;   // 0x4c9244-0x4c925e: dropped
 			}
@@ -56,20 +58,19 @@ namespace host
 			if (item.branchNo > 0)
 			{
 				size_t const place = (size_t)item.branchNo;
-				int32_t const now = place > count ? (int32_t)kept : (int32_t)keptUpTo[place];
 
 				if (place > count)
 				{
 					changed = true;   // held to the number kept (0x4c928e-0x4c92a2)
 				}
 
-				item.branchNo = now;
+				item.branchNo = place > count ? (int32_t)kept : (int32_t)keptUpTo[place];
 			}
 
-			packed.push_back(item);
+			a[keptUpTo[i]] = item;
 		}
 
-		*items = std::move(packed);   // 0x4c92ab-0x4c92f5: the count, or none kept: the VMDARRAY goes
+		a.resize(kept);   // 0x4c92ab-0x4c92f5: the count, or none kept: the VMDARRAY goes
 
 		if (dropped)
 		{
@@ -94,49 +95,67 @@ namespace host
 			return false;
 		}
 
-		// FUN_004be4f0 less the placed objects (+0x2c & 0x400, 0x4c9141): the modules
-		std::set<int32_t> modules;
-
-		ModuleIndexes(open->Level(), &modules);
-
-		auto const isModule = [&modules](int32_t index) { return modules.count(index) != 0; };
 		std::vector<ModuleLinksFor> edits;
 		std::vector<int32_t> emptied;
 
-		for (int32_t const module : modules)
+		// Everything that makes a list or an edit comes before the first write: running out of memory in it is a no, in words, and nothing of the level has changed.
+		// (The writes below each take the level whole or leave it as it was; they say so themselves.)
+		try
 		{
-			std::vector<LinkItem> items;
-			size_t dropped = 0;
+			// FUN_004be4f0 less the placed objects (+0x2c & 0x400, 0x4c9141): the modules
+			std::set<int32_t> modules;
 
-			if (!ReadModuleLinks(open->Level(), module, &items) || !ModuleLinks_DropDangling(&items, isModule, &dropped))
+			ModuleIndexes(open->Level(), &modules);
+
+			auto const isModule = [&modules](int32_t index) { return modules.count(index) != 0; };
+
+			for (int32_t const module : modules)
 			{
-				continue;
+				std::vector<LinkItem> items;
+				size_t dropped = 0;
+
+				if (!ReadModuleLinks(open->Level(), module, &items) || !ModuleLinks_DropDangling(&items, isModule, &dropped))
+				{
+					continue;
+				}
+
+				done->modules++;
+				done->itemsDropped += dropped;
+
+				if (items.empty())
+				{
+					emptied.push_back(module);
+					continue;
+				}
+
+				ModuleLinksFor edit;
+
+				if (!ModuleIdOfIndex(open->Level(), module, edit.id))
+				{
+					continue;
+				}
+
+				for (LinkItem const &item : items)
+				{
+					ModuleLinkItem const one = { item.objectIndex, item.branchNo, item.flags, item.spare };
+
+					edit.items.push_back(one);
+				}
+
+				edits.push_back(edit);
 			}
-
-			done->modules++;
-			done->itemsDropped += dropped;
-
-			if (items.empty())
-			{
-				emptied.push_back(module);
-				continue;
-			}
-
-			ModuleLinksFor edit;
-
-			if (!ModuleIdOfIndex(open->Level(), module, edit.id))
-			{
-				continue;
-			}
-
-			for (LinkItem const &item : items)
-			{
-				ModuleLinkItem const one = { item.objectIndex, item.branchNo, item.flags, item.spare };
-
-				edit.items.push_back(one);
-			}
-
-			edits.push_back(edit);
+		}
+		catch (std::length_error const &)
+		{
+			*done = ModuleLinksCleaned();
+			*why = "a list of links too long to take the links that name no module out of (nothing was changed)";
+			return false;
+		}
+		catch (std::exception const &)
+		{
+			*done = ModuleLinksCleaned();
+			*why = "not enough memory to take out the links that name no module (nothing was changed)";
+			return false;
 		}
 
 		if (!edits.empty())
