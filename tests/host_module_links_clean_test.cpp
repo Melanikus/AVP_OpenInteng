@@ -109,6 +109,103 @@ void operator delete(void *p) noexcept
 	free(p);
 }
 
+// ---- A level made here: every chunk is an 8-byte name, a 4-byte size (lowest byte first) that counts these 12 bytes too, then what it holds
+typedef std::vector<char> Bytes;
+
+static void PutNumber(Bytes &out, int value)
+{
+	char four[4];
+
+	memcpy(four, &value, sizeof(four));
+	out.insert(out.end(), four, four + 4);
+}
+
+static Bytes MakeChunk(const char *name, Bytes const &inside)
+{
+	Bytes out(name, name + 8);
+
+	PutNumber(out, (int)(12 + inside.size()));
+	out.insert(out.end(), inside.begin(), inside.end());
+	return out;
+}
+
+static Bytes NameBytes(const char *name)
+{
+	Bytes out(name, name + strlen(name) + 1);
+
+	while (out.size() % 4 != 0)
+	{
+		out.push_back(0);
+	}
+
+	return out;
+}
+
+// A module (flags 0x200, its number at +48, its name after the 60 fixed bytes) whose MODULEDT holds a VMDARRAY of these links (none given: no VMDARRAY): every item's branch number 0
+static Bytes ModuleWithLinks(const char *name, int number, std::vector<int> const &linksTo)
+{
+	Bytes header;
+
+	PutNumber(header, 0x200);
+	header.resize(48, 0);
+	PutNumber(header, number);
+	header.resize(60, 0);
+
+	Bytes const words = NameBytes(name);
+
+	header.insert(header.end(), words.begin(), words.end());
+
+	Bytes moduleData;
+
+	if (!linksTo.empty())
+	{
+		Bytes array;
+
+		PutNumber(array, (int)linksTo.size());
+
+		for (int const to : linksTo)
+		{
+			PutNumber(array, to);
+			PutNumber(array, 0);
+			PutNumber(array, 0);
+			PutNumber(array, 0);
+		}
+
+		moduleData = MakeChunk("VMDARRAY", array);
+	}
+
+	Bytes object = MakeChunk("OBJHEAD1", header);
+	Bytes const data = MakeChunk("MODULEDT", moduleData);
+
+	object.insert(object.end(), data.begin(), data.end());
+	return MakeChunk("RBOBJECT", object);
+}
+
+static bool WriteMadeLevel(std::string const &path, std::vector<Bytes> const &modules)
+{
+	Bytes inside = MakeChunk("REBENVDT", MakeChunk("RIFFNAME", NameBytes("cleanwrite")));
+	Bytes const shape = MakeChunk("REBSHAPE", MakeChunk("SHPHEAD1", Bytes(68, 0)));
+
+	inside.insert(inside.end(), shape.begin(), shape.end());
+
+	for (Bytes const &one : modules)
+	{
+		inside.insert(inside.end(), one.begin(), one.end());
+	}
+
+	Bytes const whole = MakeChunk("REBINFF2", inside);
+	HANDLE const file = CreateFileA(path.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+	DWORD written = 0;
+	bool const good = file != INVALID_HANDLE_VALUE && WriteFile(file, whole.data(), (DWORD)whole.size(), &written, 0) && written == whole.size();
+
+	if (file != INVALID_HANDLE_VALUE)
+	{
+		CloseHandle(file);
+	}
+
+	return good;
+}
+
 static host::LinkItem Item(int32_t object, int32_t branchNo)
 {
 	host::LinkItem one = { branchNo, 0, 0, object };
@@ -490,6 +587,56 @@ int main(int argc, char **argv)
 			std::string words;
 
 			Check(host::ModuleLinks_CleanLevel(&level, &cleaned, &words) && cleaned.itemsDropped == 10000 && cleaned.modules == 1, "and with memory, the pass takes the 10,000 out: " + words);
+		}
+	}
+
+	// ---- (2c) a list the writer will not take (more than kModuleLinksMostItems links once cleaned): it is not counted as cleaned, it is said, and it alone does not change the level.
+	// Module 1 has 100,001 links to module 3 and one to no module; module 2 (in the second level) has one link to module 3 and one to no module.
+	{
+		std::vector<int> longList(100001, 3);
+
+		longList.insert(longList.begin() + 500, 99999);
+
+		std::string const folder = argv[2];
+		std::string const alone = folder + "\\unwritable-links-alone.rif", beside = folder + "\\unwritable-links-beside.rif";
+
+		CreateDirectoryA(folder.c_str(), nullptr);
+		Check(WriteMadeLevel(alone, { ModuleWithLinks("Long", 1, longList), ModuleWithLinks("Empty", 3, {}) }), "a level made: a module with a list too long to write back, beside an empty one");
+		Check(WriteMadeLevel(beside, { ModuleWithLinks("Long", 1, longList), ModuleWithLinks("Short", 2, { 3, 99999 }), ModuleWithLinks("Empty", 3, {}) }), "a level made: the same with a module with one link to no module");
+
+		{
+			OpenLevelFile level;
+
+			Check(level.Open(alone.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes the first");
+
+			unsigned const generation = level.Generation(), changes = level.Changes();
+			host::ModuleLinksCleaned cleaned;
+			std::string words;
+			bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+			std::vector<host::LinkItem> held;
+
+			host::ReadModuleLinks(level.Level(), 1, &held);
+			Check(!ok && cleaned.modules == 0 && cleaned.itemsDropped == 0 && level.Generation() == generation && level.Changes() == changes && held.size() == longList.size(),
+				"the list too long to write: not counted as cleaned (" + std::to_string(cleaned.modules) + " modules, " + std::to_string(cleaned.itemsDropped) + " links), the level as it was, the list as it was (" +
+				std::to_string(held.size()) + " links)");
+			Check(words.find("module 1") != std::string::npos, "and said, by number: \"" + words + "\"");
+		}
+
+		{
+			OpenLevelFile level;
+
+			Check(level.Open(beside.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes the second");
+
+			host::ModuleLinksCleaned cleaned;
+			std::string words;
+			bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+			std::vector<host::LinkItem> longHeld, shortHeld;
+
+			host::ReadModuleLinks(level.Level(), 1, &longHeld);
+			host::ReadModuleLinks(level.Level(), 2, &shortHeld);
+			Check(cleaned.modules == 1 && cleaned.itemsDropped == 1 && Words(shortHeld) == "3/0", "beside it, the module with one dangling link is counted and written: " + Words(shortHeld) + " (" + std::to_string(cleaned.modules) +
+				" modules, " + std::to_string(cleaned.itemsDropped) + " links)");
+			Check(!ok && longHeld.size() == longList.size() && words.find("module 1") != std::string::npos, "and the long one is left as it was and said: \"" + words + "\"");
 		}
 	}
 
