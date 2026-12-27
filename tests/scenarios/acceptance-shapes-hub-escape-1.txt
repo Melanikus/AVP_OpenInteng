@@ -1,0 +1,11 @@
+# ACCEPTANCE (red first, the answer holds, Escape): part 1 of acceptance-shapes-hub-escape: the list kept, the made maps made.
+# changes-data
+#ini ShapesInTests=1
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shapes-maker/make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
+start-args {datadir}/avp_rifs/Statue.RIF
+state
+wait-moving 20000 shapes (the form is open)
+expect-dialog Open Inteng
+click-button Yes
+wait-moving 120000 shapes done;
+expect-no-dialog

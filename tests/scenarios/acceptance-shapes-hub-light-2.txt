@@ -1,0 +1,15 @@
+# ACCEPTANCE (red first), part 2 of acceptance-shapes-hub-light-1 (#ini-keep: right after it, in the same shard, the same data copy and ini): a level that is not by Rebellion and holds a shape shape_rifs lacks, started on
+# Light Sourcing (with Doors): no question is asked there. The disclaimer waits for the Construction hub (the state line says so) and opens at the first frame the hub is up.
+# RED before the change: the disclaimer opens over Light Sourcing (with Doors).
+#ini-keep
+screen Light Sourcing (with Doors)
+start-args {datadir}-shapemaps/Statue-onenew.rif
+pictures on
+state
+wait-moving 60000 shapes disclaimer waits for the Construction hub: Statue-onenew.rif, 1 new shape
+expect-no-dialog
+expect-screen Light Sourcing (with Doors)
+click-bar Mode > Exit
+wait-moving 60000 shapes disclaimer open
+expect-screen Construction
+expect-dialog Open Inteng

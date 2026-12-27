@@ -1,0 +1,8 @@
+# ACCEPTANCE (the control, green before and after), part 2 of acceptance-shapes-hub-hub-1: the same level on the Construction hub asks at once.
+#ini-keep
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 60000 shapes disclaimer open
+expect-screen Construction
+expect-dialog Open Inteng
+expect-field-has dialogbuttons Continue

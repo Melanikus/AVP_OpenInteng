@@ -265,6 +265,10 @@ public:
 		return identity;
 	}
 
+	// The SHA-256 (64 small hex letters) of the FILE this level stands for, as it was read at the open or written by the last save: the very bytes on the disk (a package when the
+	// file was packed), not the unpacked level. False when no file is held.
+	bool FileBytesSumHex(std::string *out) const;
+
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; the identity alone misses a same-size edit.
 	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)

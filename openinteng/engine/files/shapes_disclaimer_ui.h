@@ -22,7 +22,7 @@ namespace host
 	extern char const kShapesDisclaimerWords[];
 
 	// What the buttons answer: Continue copies the map's new shapes and keeps the map on [ShapesScanned]; Don't load copies nothing and keeps it on
-	// [ShapesDeclined] (shapes_scanned.h). Escape decides nothing: nothing is copied, nothing is remembered, and the map asks again when it is next opened
+	// [ShapesDeclined] (shapes_scanned.h). Escape decides nothing for later: nothing is copied and nothing is kept in the ini; the map is not asked again in this sitting, and asks at the next start
 	int32_t const kShapesDisclaimerContinue = kDialogOk;
 	int32_t const kShapesDisclaimerDontLoad = kDialogNo;
 
