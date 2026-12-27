@@ -73,6 +73,37 @@ namespace host
 		}
 	}
 
+	void PolyCounts_AddLinked(std::vector<PolyLinkTarget> const &objects, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen)
+	{
+		std::vector<bool> used(objects.size(), false);
+
+		if (self < used.size())
+		{
+			used[self] = true;
+		}
+
+		for (size_t i = 0; i < items; i++)
+		{
+			for (size_t j = 0; j < objects.size(); j++)
+			{
+				if (!used[j] && objects[j].number == wanted[i])
+				{
+					if (objects[j].hasShape)
+					{
+						used[j] = true;
+						(*seen)++;
+
+						int64_t const sum = (int64_t)*count + objects[j].count;
+
+						*count = sum > 0x7fffffff ? 0x7fffffff : (int32_t)sum;
+					}
+
+					break;
+				}
+			}
+		}
+	}
+
 	size_t PolyCounts_Read(File_Chunk *level, std::vector<PolyCountRow> *rows)
 	{
 		if (!rows)
@@ -104,6 +135,17 @@ namespace host
 			}
 
 			ObjectKeys const keys(level);
+			std::vector<PolyLinkTarget> targets;
+
+			targets.reserve(objects.size());
+
+			for (Object_Chunk *const one : objects)
+			{
+				Shape_Chunk *const shape = one->get_assoc_shape();
+				PolyLinkTarget target = { (int32_t)one->object_data.index_num, shape != nullptr, shape ? CountOfShape(shape) : 0 };
+
+				targets.push_back(target);
+			}
 
 			for (size_t at = 0; at < objects.size() && rows->size() < kPolyCountRowsMost; at++)
 			{
@@ -150,36 +192,17 @@ namespace host
 
 					if (row.linked)
 					{
-						// objects not yet used: all but this one
-						std::vector<bool> used(objects.size(), false);
+						// the objects not yet used (all but this one) are taken in the order of the list's items
+						std::vector<int32_t> wanted;
 
-						used[at] = true;
+						wanted.reserve((size_t)links->num_array_items);
 
 						for (int i = 0; i < links->num_array_items; i++)
 						{
-							int32_t const wanted = (int32_t)links->vmod_array[i].object_index;
-
-							for (size_t j = 0; j < objects.size(); j++)
-							{
-								if (!used[j] && (int32_t)objects[j]->object_data.index_num == wanted)
-								{
-									// found: used up, and counted when its shape is a loaded one (every object with a shape is)
-									Shape_Chunk *const other = objects[j]->get_assoc_shape();
-
-									if (other)
-									{
-										used[j] = true;
-										row.seen++;
-
-										int64_t const sum = (int64_t)row.count + CountOfShape(other);
-
-										row.count = sum > 0x7fffffff ? 0x7fffffff : (int32_t)sum;
-									}
-
-									break;
-								}
-							}
+							wanted.push_back((int32_t)links->vmod_array[i].object_index);
 						}
+
+						PolyCounts_AddLinked(targets, at, wanted.data(), wanted.size(), &row.count, &row.seen);
 					}
 				}
 

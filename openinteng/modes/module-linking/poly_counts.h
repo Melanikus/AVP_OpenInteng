@@ -39,6 +39,19 @@ namespace host
 		int32_t place[3];    // the object's place, in file units (the view goes there)
 	};
 
+	// An object of the level, as the polygon counts of a module's links see it, in the level's order
+	struct PolyLinkTarget
+	{
+		int32_t number;    // its object number (index_num)
+		bool hasShape;     // it has a shape chunk
+		int32_t count;     // the polygons of that shape (count(shape) above)
+	};
+
+	// One module's links added up: objects is the level's objects in its order, self the place of the module in it, wanted the object numbers its list names, in order. Each item takes the
+	// FIRST object, in the level's order, with that number that is not used yet; the module itself is used first; an item with no such object adds nothing; a taken object that has a shape
+	// is used up, counted in *seen and its count added to *count (held at 0x7fffffff); one with no shape ends the item and is NOT used up (the next item with that number meets it again).
+	void PolyCounts_AddLinked(std::vector<PolyLinkTarget> const &objects, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen);
+
 	// The most rows (a hostile level cannot make the list unbounded)
 	size_t const kPolyCountRowsMost = 100000;
 
