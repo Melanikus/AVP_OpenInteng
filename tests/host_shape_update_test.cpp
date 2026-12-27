@@ -476,7 +476,9 @@ static void TestRefusals()
 }
 
 // A BMPNAMES / BMPLSTST payload: the head word, then each name with its five numbers
-static Bytes BitmapList(char const *chunkName, std::vector<std::pair<std::string, int32_t>> const &names, int32_t index = 0, bool endName = true, int32_t countGiven = -1)
+// Its index is 1 unless asked: a list that numbers a picture 0 is mended by the update before anything else (picture_zero.h: the picture gets a free number), and these
+// rows are of the flags' merge, not of that mend (its own rows are host_picture_zero_test's; OldPictureList above is numbered 1 for the same reason)
+static Bytes BitmapList(char const *chunkName, std::vector<std::pair<std::string, int32_t>> const &names, int32_t index = 1, bool endName = true, int32_t countGiven = -1)
 {
 	Bytes p;
 
@@ -565,9 +567,9 @@ static void TestTextures()
 
 	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulse.bmp", 2 } }, 40000)), false, &out, &why) == ShapeUpdateResult::BadFile && out.empty(),
 		"REFUSED: a texture number above 32767 (the game's reader's limit)");
-	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulseabc", 2 } }, 0, false)), false, &out, &why) == ShapeUpdateResult::BadFile,
+	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulseabc", 2 } }, 1, false)), false, &out, &why) == ShapeUpdateResult::BadFile,
 		"REFUSED: a texture name with no end inside its chunk");
-	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulse.bmp", 2 } }, 0, true, 500)), false, &out, &why) == ShapeUpdateResult::BadFile,
+	Check(ShapeUpdate_Build(LevelWithList(same), FileWithList(BitmapList("BMPNAMES", { { "Pulse.bmp", 2 } }, 1, true, 500)), false, &out, &why) == ShapeUpdateResult::BadFile,
 		"REFUSED: a list whose count says more names than it holds");
 }
 
