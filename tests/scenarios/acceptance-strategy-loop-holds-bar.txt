@@ -1,0 +1,65 @@
+# ACCEPTANCE (red first): WHILE STABILITY OR PAGE 0'S COLLECTOR RUNS, THE BAR'S ITEMS AND TAB WAIT (strategy-data.md S-1 = B3). In the old editor the two are loops of their own
+# (Stability FUN_00527370, the collector FUN_00526bf0): they read the mouse and their own keys and run the shared frame (FUN_00529370), never the screen's dispatcher, so no item
+# of the bar is done and Tab does not leave (the dump's lines 60401 and 58683). Here the bar showed and acted: Module flags opened the flag page with Stability on, Copy Strategy
+# started a collector over it, Exit left, and Tab went back to Object Placement. The item is asked for by its command (the harness's item, as a pick of the bar is): it waits, and
+# the status line says what ends the loop. Strategy Data's bars hold no item that only looks, so here every item waits; the loop's own frame still reads its keys
+# (Home, the zoom's: the control that the editor is not simply deaf). acceptance-strategy-collector-holds-bar does the same for page 0's collector.
+# On the build before: Module flags opens the flag page (the status says nothing of Stability), and Tab leaves Strategy Data.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-win 504 364
+expect-selected 1
+click-bar Mode > Stability flags
+wait 400
+state
+expect-field-has stability g
+# Module flags (0x2) while Stability runs: it waits, said; Stability goes on
+item 0x2
+wait 300
+expect-status Stability flags are on: Return ends them first
+expect-field-has stability g
+# Mode > Exit (0x5) waits too: the screen is not left with Stability on
+item 0x5
+wait 300
+expect-screen Strategy Data
+expect-status Stability flags are on: Return ends them first
+expect-field-has stability g
+# the shared frame's Home still works while the items wait (the control)
+key Home
+expect-status The zoom is back to the default level
+expect-field-has stability g
+# the loop's own Return still ends it, with its own question
+key Enter
+expect-dialog Would you like to keep the changes?
+click-button No
+expect-no-dialog
+state
+expect-field-empty stability
+
+# TAB, entered from Object Placement: while Stability runs it waits
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+key Tab
+expect-screen Strategy Data
+click-win 504 364
+expect-selected 1
+click-bar Mode > Stability flags
+wait 400
+state
+expect-field-has stability g
+key Tab
+wait 300
+expect-screen Strategy Data
+expect-field-has stability g
+key Enter
+expect-dialog Would you like to keep the changes?
+click-button No
+expect-no-dialog
+key Tab
+expect-screen Object Placement

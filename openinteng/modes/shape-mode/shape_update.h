@@ -28,6 +28,8 @@
 #include <string>
 #include <vector>
 
+#include "picture_zero.h"   // PictureZeroDone: what the update moved
+
 namespace host
 {
 	enum class ShapeUpdateResult
@@ -61,12 +63,14 @@ namespace host
 	// keepLevelPieces (default false: as inteng does it): the level shape's own SHPFRAGS stays as it is and the file shape's is not copied in; everything else of the update runs as before. It is for a shape
 	// whose pieces were set in Shape Mode (avpx_pieces_mark.h): the mapper's pieces win. When the update would change the shape's scale the kept pieces would no longer fit it: the answer is PiecesKept and
 	// nothing changes.
+	// NO PICTURE NUMBERED 0 (picture_zero.h): a picture the outside file numbers 0 has another number in the shape that comes out, with everything that named it, in what came from
+	// the file and in what the level kept; *zero, when not null, says what was moved (movedTo 0: nothing was). A file or a result whose pictures cannot be made so is BadFile.
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
-		double *before = nullptr, double *after = nullptr, bool keepLevelPieces = false);
+		double *before = nullptr, double *after = nullptr, bool keepLevelPieces = false, PictureZeroDone *zero = nullptr);
 
 	// The same, for a shape whose level is not at hand: its header's object count (+64) stands for the objects tied to it
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, std::vector<char> *newShape, std::string *why,
-		double *before = nullptr, double *after = nullptr, bool keepLevelPieces = false);
+		double *before = nullptr, double *after = nullptr, bool keepLevelPieces = false, PictureZeroDone *zero = nullptr);
 
 	// THE KEY OF AN OUTSIDE SHAPE'S PIECES MARK (avpx_pieces_mark.h): the shape's own identity, taken from its chunk and from nothing else: the outside file's name as ShapeUpdate_FileName gives it, then
 	// "|", then its EXTOBJNM object name (empty when it has none), both in lower case. A shape's NUMBER is not used: a number can be given again to another shape once the highest is deleted. False for a

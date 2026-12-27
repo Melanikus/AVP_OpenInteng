@@ -6,7 +6,7 @@
 // What Export map must have written in the tree (AvP-docs director/design-dietrich-sound-import-export-map.md, section 5; the owner's "Loose WAVs,
 // paste-and-play", 2026-11-27), for a level whose one placed sound names zzboom.wav, loaded into its stock folder env\Invasion, with zzstereo.wav loaded too
 // but named by no sound:
-//   avp_rifs\Custom\Invasion.RIF     a level file (REBCRIF1 packed or REBINFF2 plain, the two the game opens)
+//   avp_rifs\Custom\Invasion.RIF     a level file, PACKED (REBCRIF1): every level the editor writes is packed, an exported one too (2026-12-26)
 //   sound\env\Invasion\zzboom.wav    the level's own sound, LOOSE where the game looks for it, its bytes make-wavs.js's zzboom.wav; not zzstereo.wav (no sound
 //                                    names it), not a stock sound (every install has them)
 //   README-Invasion.txt              names the folder from Documents on (no whole path: it travels with the map), says to paste it, and names zzboom.wav
@@ -38,7 +38,7 @@ const loaded = WavBytes('zzboom.wav');
 // THE LEVEL
 const rif = readOrNothing(path.join(tree, 'avp_rifs', 'Custom', `${level}.RIF`));
 
-check(rif && rif.length > 1000 && ['REBCRIF1', 'REBINFF2'].includes(rif.toString('latin1', 0, 8)), `the level avp_rifs\\Custom\\${level}.RIF (${rif ? rif.length : 0} bytes)`);
+check(rif && rif.length > 1000 && rif.toString('latin1', 0, 8) === 'REBCRIF1', `the level avp_rifs\\Custom\\${level}.RIF is a packed level (REBCRIF1; ${rif ? rif.length : 0} bytes, its first 8 letters ${rif ? rif.toString('latin1', 0, 8).replace(/[^A-Z0-9]/g, '?') : 'none'})`);
 
 // THE SOUND, loose
 const sound = readOrNothing(path.join(tree, 'sound', 'env', 'Invasion', 'zzboom.wav'));

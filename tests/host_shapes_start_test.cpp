@@ -344,6 +344,36 @@ int main()
 		std::string unread;
 		std::string const missing = hooks.read(data + "\\avp_rifs\\Gone.rif", &unread);
 		Check(!missing.empty() && unread.empty() && hooks.search(data + "\\avp_rifs\\Gone.rif").failed, "a map that can't be read: why given, no SHA-256, and no search");
+
+		// THE LINES FOR THE LOG (picture_zero.h): none from the searches above
+		size_t const before = search.TakeNotes().size();
+		Check(before == 0, "a map whose shape's pictures needed nothing, and searches that were refused: no line for the log (" + std::to_string(before) + ")");
+	}
+
+	// THE LINES FOR THE LOG (picture_zero.h): a map whose shape numbers its picture 0, searched into a folder without the file: the file is written with the picture
+	// numbered 1, and the search keeps one line saying so until it is taken, once
+	{
+		Bytes old = placed;
+		size_t const indexAt = FirstPictureIndexAt(old);   // (shape_extract_fixtures.h)
+
+		if (indexAt != 0)
+		{
+			PutIntAt(&old, indexAt, 0);
+		}
+
+		std::string const oldMap = root + "\\Old.rif";
+		std::string oldSum;
+		ShapesStartSearch search(root + "\\shapes-old");
+		ShapesTriggerHooks const hooks = search.Hooks();
+		bool const oldRead = indexAt != 0 && Write(oldMap, LevelOf({ old })) && hooks.read(oldMap, &oldSum).empty();
+		ShapesMapSearch const oldFound = oldRead ? hooks.search(oldMap) : ShapesMapSearch();
+		std::vector<std::string> const lines = search.TakeNotes();
+		size_t const again = search.TakeNotes().size();
+		std::string const said = lines.empty() ? std::string("none") : lines[0];
+		Check(oldRead && !oldFound.failed && oldFound.written == 1 && lines.size() == 1 && said == "picture 0 of medbox01.rif is numbered 1 here",
+			"a map whose shape numbers its picture 0: its file written, and one line for the log (" + said + "; " + std::to_string(lines.size()) + ") " + oldFound.why);
+		Check(again == 0, "taken once: the next call has no line (" + std::to_string(again) + ")");
+		DeleteFileA(oldMap.c_str());
 	}
 
 	// THE WHOLE OF IT with Drake's trigger, by the owner's disclaimer (2026-11-28, director/spec-shapes-disclaimer.md): none of these maps is Rebellion's, so the
@@ -388,6 +418,56 @@ int main()
 		trigger.Step(hooks);
 		Check(!trigger.Asking() && trigger.Done() && trigger.List().size() == 3 && trigger.Written() == 1,
 			"Other.rif, other bytes placing only medbox01, whose bytes shape_rifs now has: no question, listed, nothing written");
+
+		// NO PICTURE NUMBERED 0 (picture_zero.h): the cache's file as an older extract would have left it, with its one picture numbered 0 where the level's
+		// shape has it at 1. It is the same shape: a map of other bytes placing it holds nothing shape_rifs lacks, and asks nothing.
+		{
+			Bytes cached;
+			FILE *const in = fopen((shapeFolder + "\\medbox01.rif").c_str(), "rb");
+
+			if (in)
+			{
+				char block[4096];
+				size_t got = 0;
+
+				while ((got = fread(block, 1, sizeof(block), in)) > 0)
+				{
+					cached.insert(cached.end(), block, block + got);
+				}
+
+				fclose(in);
+			}
+
+			// its BMPNAMES entry's index: REBINFF2 > REBENVDT > BMPNAMES, the count, then the entry's flags, then its index
+			std::vector<Span> top, env;
+			size_t indexAt = 0;
+
+			if (cached.size() > kHeadingBytes && Children(cached, kHeadingBytes, cached.size(), &top) && FirstNamed(cached, top, "REBENVDT") != top.size())
+			{
+				Span const environment = top[FirstNamed(cached, top, "REBENVDT")];
+
+				if (Children(cached, environment.at + kHeadingBytes, environment.at + environment.size, &env) && FirstNamed(cached, env, "BMPNAMES") != env.size())
+				{
+					indexAt = env[FirstNamed(cached, env, "BMPNAMES")].at + kHeadingBytes + 8;
+				}
+			}
+
+			Check(indexAt != 0 && indexAt + 4 <= cached.size() && IntAt(cached, indexAt) == 1, "the cache's medbox01.rif numbers its one picture 1");
+
+			if (indexAt != 0 && indexAt + 4 <= cached.size())
+			{
+				PutIntAt(&cached, indexAt, 0);
+				Check(Write(shapeFolder + "\\medbox01.rif", cached), "the same file with that picture numbered 0 is put in its place");
+
+				std::string const fourth = data + "\\avp_rifs\\Custom\\Fourth.rif";
+
+				Write(fourth, LevelOf({ placed, placed, placed }));
+				trigger.Add(fourth);
+				trigger.Step(hooks);
+				Check(!trigger.Asking() && trigger.Done() && trigger.Written() == 1,
+					"Fourth.rif, placing the shape whose file in shape_rifs numbers the picture 0: the same shape, no question, nothing written");
+			}
+		}
 	}
 
 	TakeAway(root);

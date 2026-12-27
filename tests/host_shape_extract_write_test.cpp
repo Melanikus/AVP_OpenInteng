@@ -544,6 +544,46 @@ int main()
 			"Derelict.RIF and those bytes' SHA-256 (" + Joined(r18.written) + ") " + r18.why);
 	}
 
+	// THE LINES FOR THE LOG (picture_zero.h): a level whose shape numbers its picture 0 gives the file with the picture numbered 1 and one line saying so; a shape
+	// with a textured polygon naming a picture past 4095 whose low twelve bits are 0 gives its file unchanged and one line saying that; a map with neither, no line
+	{
+		Bytes old = placed;
+		size_t const indexAt = FirstPictureIndexAt(old);   // (shape_extract_fixtures.h)
+
+		if (indexAt != 0)
+		{
+			PutIntAt(&old, indexAt, 0);
+		}
+
+		ShapeLevelReport r19;
+		bool const ok19 = indexAt != 0 && ShapeExtract_BytesToFolder("Old.rif", LevelOf({ old }), root + "\\sixth", &r19);
+		std::string const said19 = Joined(r19.notes);
+		Check(ok19 && Joined(r19.written) == "medbox01.rif" && r19.notes.size() == 1 && said19 == "picture 0 of medbox01.rif is numbered 1 here",
+			"a level whose shape numbers its picture 0: medbox01.rif written, and one line for the log (" + said19 + ") " + r19.why);
+		Check(ReadAll(root + "\\sixth\\medbox01.rif") == a.shapes[0].file, "and the file is the very one the level with the picture numbered 1 gives");
+
+		Bytes past = placed;
+		std::vector<Span> pastParts;
+		Children(past, kHeadingBytes, past.size(), &pastParts);
+		size_t const polygons = FirstNamed(past, pastParts, "SHPPOLYS");
+
+		if (polygons != pastParts.size())
+		{
+			PutIntAt(&past, pastParts[polygons].at + kHeadingBytes, 7);                // the first polygon's type: a textured one
+			PutIntAt(&past, pastParts[polygons].at + kHeadingBytes + 12, 0x1000);      // its colour: picture 4096
+		}
+
+		ShapeLevelReport r20;
+		bool const ok20 = polygons != pastParts.size() && ShapeExtract_BytesToFolder("Past.rif", LevelOf({ past }), root + "\\seventh", &r20);
+		std::string const said20 = Joined(r20.notes);
+		Check(ok20 && Joined(r20.written) == "medbox01.rif" && r20.notes.size() == 1 &&
+			said20 == "1 polygon of medbox01.rif names a picture numbered past 4095, which the original editor reads as picture 0: not changed",
+			"a level whose shape has a polygon naming picture 4096: its file written, and one line for the log (" + said20 + ") " + r20.why);
+
+		std::string const said1 = Joined(r1.notes) + Joined(r2.notes) + Joined(r10.notes);
+		Check(r1.notes.empty() && r2.notes.empty() && r10.notes.empty(), "a map whose shape needs neither, written or already there: no line (" + said1 + ")");
+	}
+
 	TakeAway(root);
 	Check(!Exists(root), "and the test's folder is taken away");
 	printf(checksFailed ? "SOME CHECKS FAILED\n" : "All checks passed\n");

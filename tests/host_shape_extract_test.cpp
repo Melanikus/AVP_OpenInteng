@@ -175,6 +175,72 @@ int main()
 	Check(reimported == ShapeImportResult::Done && again == placedShape, "the extracted file imports to the same level shape as the package's, byte for byte (" +
 		std::to_string(again.size()) + " and " + std::to_string(placedShape.size()) + " bytes)");
 
+	// NO PICTURE NUMBERED 0 (picture_zero.h): the same level shape with its one picture numbered 0, as a level made before the rule holds it. Its file is
+	// the very file above: the picture has the number 1 in it, so no shape file this writes numbers a picture 0
+	{
+		Bytes old = placedShape;
+		std::vector<Span> shapeParts;
+		size_t const indexAt = FirstPictureIndexAt(old);   // (shape_extract_fixtures.h)
+
+		Children(old, kHeadingBytes, old.size(), &shapeParts);
+
+		Check(indexAt != 0 && IntAt(old, indexAt) == 1, "the imported shape's one picture has the index 1");
+
+		if (indexAt != 0)
+		{
+			PutIntAt(&old, indexAt, 0);
+
+			Bytes const oldLevel = LevelOf({ AsAStockLevelHoldsIt(old) });
+			std::vector<ShapeExtractPlaced> oldPlaced;
+			Bytes oldFile;
+			std::string oldName;
+
+			PictureZeroDone oldPictures;
+
+			Check(ShapeExtract_Placed(oldLevel, &oldPlaced) && oldPlaced.size() == 1 && ShapeExtract_File(oldLevel, oldPlaced[0], &oldFile, &oldName, &why, &oldPictures) == ShapeExtractResult::Done,
+				"a level whose shape numbers that picture 0 gives its file too");
+			Check(oldPictures.movedTo == 1 && oldPictures.entries == 1 && PictureZero_Words(oldPictures, oldName) == "picture 0 of " + oldName + " is numbered 1 here",
+				"and tells what the file's pictures needed, for the log (" + PictureZero_Words(oldPictures, oldName) + ")");
+
+			ShapeExtractMap const oldMap = ShapeExtract_ScanMap("Old.rif", oldLevel);
+
+			Check(oldMap.scanned && oldMap.shapes.size() == 1 && oldMap.shapes[0].pictures.movedTo == 1, "the scan of that level keeps it with the shape");
+			Check(oldFile == file, "and it is the same file, byte for byte: the picture is numbered 1 in it");
+
+			// and with a textured polygon that names it: in the file the polygon names the picture's new number, its other bits as they were
+			size_t const polygonsAt = FirstNamed(old, shapeParts, "SHPPOLYS");
+
+			if (polygonsAt != shapeParts.size())
+			{
+				PutIntAt(&old, shapeParts[polygonsAt].at + kHeadingBytes, 7);                 // the first polygon's type: a textured one
+				PutIntAt(&old, shapeParts[polygonsAt].at + kHeadingBytes + 12, 0x00050000);   // its colour: picture 0, and the number 5 in the bits above the picture's
+
+				Bytes const texturedLevel = LevelOf({ AsAStockLevelHoldsIt(old) });
+				std::vector<ShapeExtractPlaced> texturedPlaced;
+				Bytes texturedFile;
+				std::string texturedName;
+				std::vector<Span> fileTop, fileParts;
+				int32_t colour = -1;
+				bool const made = ShapeExtract_Placed(texturedLevel, &texturedPlaced) && texturedPlaced.size() == 1 &&
+					ShapeExtract_File(texturedLevel, texturedPlaced[0], &texturedFile, &texturedName, &why) == ShapeExtractResult::Done;
+
+				if (made && Children(texturedFile, kHeadingBytes, texturedFile.size(), &fileTop))
+				{
+					for (Span const &one : fileTop)
+					{
+						if (NameIs(texturedFile, one.at, "REBSHAPE") && Children(texturedFile, one.at + kHeadingBytes, one.at + one.size, &fileParts) &&
+							FirstNamed(texturedFile, fileParts, "SHPPOLYS") != fileParts.size())
+						{
+							colour = IntAt(texturedFile, fileParts[FirstNamed(texturedFile, fileParts, "SHPPOLYS")].at + kHeadingBytes + 12);
+						}
+					}
+				}
+
+				Check(made && colour == 0x00050001, "a textured polygon of that shape that named picture 0 names 1 in its file, its other bits kept (colour " + std::to_string(colour) + ")");
+			}
+		}
+	}
+
 	// what the file holds
 	std::vector<Span> top, parts, env;
 	bool const walks = Children(file, kHeadingBytes, file.size(), &top) && top.size() == 3 && NameIs(file, top[0].at, "RIFVERIN") && NameIs(file, top[1].at, "REBSHAPE") &&

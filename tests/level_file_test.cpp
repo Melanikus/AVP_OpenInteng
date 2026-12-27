@@ -2,11 +2,11 @@
 // Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on level files it makes itself. No file the game comes with is used.
-// - A save with nothing changed writes the file's very bytes, and makes a .bak of them. The .bak is made once: a later save never
+// - A save with nothing changed writes the level as inteng writes it (the whole tree prepared, then packed), and makes a .bak of the file as it was. The .bak is made once: a later save never
 //   writes over it, and nor does the first save if a .bak was there already.
 // - A changed chunk is written by the game's chunk library into memory filled with zeros first. Every chunk nobody changed is written
 //   as the very bytes it was read from. Every chunk holding a changed one, and the level itself, gets its size worked out again.
-// - A packed level saved with nothing changed is its own bytes. A changed one is packed again, and loads back.
+// - Every save packs the level, whatever the file read was, as the original editor does; a packed level saved is packed again from the prepared tree, and loads back.
 // - Each Open gives the level held a Generation() the run never gave before, in this file object or another (a cache made for one level is never taken for
 //   another).
 // - What opening refuses: a file too short or too long, a chunk whose size runs past the end of what holds it, a chunk size below a
@@ -690,7 +690,7 @@ static void TestEachOpenIsANewGeneration()
 		"a refused open holds no level (its number is not asked of it)");
 }
 
-// A save with nothing changed writes the file's very bytes and makes a .bak of them
+// A save with nothing changed writes the level as inteng writes it, packed, and makes a .bak of the file as it was
 static void TestSaveWithNothingChanged()
 {
 	std::string const room = Room("nothing-changed");
@@ -711,7 +711,7 @@ static void TestSaveWithNothingChanged()
 	LevelSaveResult const result = opened.SaveAs(path.c_str());
 	Check(result == LevelSaveResult::Saved, Words("a save with nothing changed is made", Said(result)));
 	Bytes const asIntengWritesIt = AsIntengWritesIt(original);
-	Check(!asIntengWritesIt.empty() && Read(path) == asIntengWritesIt,
+	Check(!asIntengWritesIt.empty() && Unpacked(Read(path)) == asIntengWritesIt,
 		"and the file is what inteng writes for it: the whole tree prepared and written by the library (level_file.cpp, PrepareAsIntengDoes)");
 	Check(Read(path + ".bak") == original, "and a .bak of the file as it was is made (level_file.cpp:534-554)");
 	Check(NamesIn(room) == Names{ "level.rif", "level.rif.bak" },
@@ -806,7 +806,7 @@ static void TestChangedChunkIsWrittenIntoZeros()
 	Check(built == wanted, "and every other byte of the level is the file's own");
 
 	LevelSaveResult const result = opened.SaveAs(path.c_str());
-	Check(result == LevelSaveResult::Saved && Read(path) == AsIntengWritesIt(wanted),
+	Check(result == LevelSaveResult::Saved && Unpacked(Read(path)) == AsIntengWritesIt(wanted),
 		Words("the save writes that level as inteng writes it: the whole tree prepared and written by the library", Said(result)));
 
 	OpenLevelFile again;
@@ -849,7 +849,7 @@ static void TestHoldersGetNewSizes()
 	Check(NumberIs(built, 8, (int)BaseBytes + 4), "the level's heading gives the level's new size, 164 (level_file.cpp:426)");
 
 	LevelSaveResult const result = opened.SaveAs(path.c_str());
-	Check(result == LevelSaveResult::Saved && Read(path) == AsIntengWritesIt(wanted),
+	Check(result == LevelSaveResult::Saved && Unpacked(Read(path)) == AsIntengWritesIt(wanted),
 		Words("the save is made as inteng writes it, and loads back through the game's loader", Said(result)));
 
 	OpenLevelFile again;
@@ -881,7 +881,67 @@ static void TestWhatCanBeMarked()
 	Check(opened.MarkChanged(NameIn(opened.Level())) && opened.HasChanges(), "a name chunk of this level can be marked");
 }
 
-// A packed level: with nothing changed it's saved as its own bytes; a changed one is packed again, and loads back
+// EVERY SAVE PACKS, as the original editor's does: a level read from a file that was NOT packed is saved packed, with nothing changed and with a change, and the package
+// unpacks to the level as inteng writes it
+static void TestEverySavePacks()
+{
+	std::string const room = Room("every-save-packs");
+	std::string const path = room + "\\level.rif";
+	Bytes const original = BaseLevel().Make();
+	Make(path, original);
+
+	OpenLevelFile opened;
+	Check(opened.Open(path.c_str()) == LevelOpenResult::Opened, "a level that is not packed opens");
+
+	LevelSaveResult result = opened.SaveAs(path.c_str());
+	Bytes file = Read(path);
+	Check(result == LevelSaveResult::Saved && file.size() >= 8 && memcmp(file.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0,
+		Words("saved with nothing changed, the file is packed", Said(result)));
+	Check(Unpacked(file) == AsIntengWritesIt(original), "and it unpacks to the level as inteng writes it");
+	Check(Read(path + ".bak") == original, "and the .bak is the file as it was, not packed");
+
+	RIF_Name_Chunk * const name = NameIn(opened.Level());
+	Check(name != 0 && opened.MarkChanged(name), "a chunk is marked changed");
+
+	std::string const changedPath = room + "\\changed.rif";
+	result = opened.SaveAs(changedPath.c_str());
+	file = Read(changedPath);
+	Check(result == LevelSaveResult::Saved && file.size() >= 8 && memcmp(file.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0,
+		Words("saved with a change, to a new name: packed too", Said(result)));
+
+	OpenLevelFile again;
+	Check(again.Open(changedPath.c_str()) == LevelOpenResult::Opened, "and the packed file opens again");
+}
+
+// THE ONE PLACE A LEVEL IS PACKED (level_pack.h LevelFile_Pack, which level_file.h includes, and which a save and an exported map both use): its package is the very one the game's packer makes,
+// it unpacks to the level, a save's file is that package of the level as inteng writes it, and what can't be packed is a no with nothing given
+static void TestTheOnePacker()
+{
+	Bytes const level = BaseLevel().Make();
+	Bytes package(4, 'x');
+
+	Check(LevelFile_Pack(level, &package) && package == Packed(level) && package.size() >= 8 && memcmp(package.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0,
+		"a level is packed to the very package the game's packer makes (REBCRIF1)");
+
+	Bytes back;
+	Check(LevelFile_Unpack(package, 1024 * 1024, &back) == LevelUnpackResult::Done && back == level, "and the package unpacks to the level, byte for byte");
+
+	std::string const room = Room("the-one-packer");
+	std::string const path = room + "\\level.rif";
+	Make(path, level);
+
+	OpenLevelFile opened;
+	Bytes asASaveWrites;
+	Check(opened.Open(path.c_str()) == LevelOpenResult::Opened && opened.SaveAs(path.c_str()) == LevelSaveResult::Saved &&
+		LevelFile_Pack(AsIntengWritesIt(level), &asASaveWrites) && Read(path) == asASaveWrites,
+		"a save's file is that package of the level as inteng writes it");
+
+	Bytes kept(4, 'x');
+	Check(!LevelFile_Pack(Bytes(), &kept) && kept.empty(), "no level is no package, and what was there before is emptied");
+	Check(!LevelFile_Pack(level, 0), "nowhere to put the package is a no");
+}
+
+// A packed level: saved with nothing changed it is the prepared tree packed again; a changed one is packed again, and loads back
 static void TestPackedLevel()
 {
 	std::string const room = Room("packed");
@@ -1169,13 +1229,13 @@ static void TestSaveAsANewName()
 
 	LevelSaveResult result = opened.SaveAs(newPath.c_str());
 	Bytes const first = AsIntengWritesIt(expected.Make());
-	Check(result == LevelSaveResult::Saved && Read(newPath) == first, Words("a save as a new name writes the changed level there, as inteng writes it", Said(result)));
+	Check(result == LevelSaveResult::Saved && Unpacked(Read(newPath)) == first, Words("a save as a new name writes the changed level there, as inteng writes it", Said(result)));
 	Check(!IsThere(newPath + ".bak"), "and makes no .bak: there was no file to keep (level_file.cpp:534)");
 	Check(Read(path) == original && !IsThere(path + ".bak"), "and leaves the file it was opened from as it was");
 	Check(NamesIn(room) == Names{ "level.rif", "new.rif" }, "and leaves nothing else in the folder");
 
 	result = opened.SaveAs(newPath.c_str());
-	Check(result == LevelSaveResult::Saved && Read(newPath) == AsIntengWritesIt(first) && Read(newPath + ".bak") == first,
+	Check(result == LevelSaveResult::Saved && Unpacked(Read(newPath)) == AsIntengWritesIt(first) && Unpacked(Read(newPath + ".bak")) == first,
 		Words("a save over the new file then prepares the tree again (version numbers up once more), and keeps the file as it was in its first .bak", Said(result)));
 }
 
@@ -1214,9 +1274,9 @@ static void TestLaterSavesBuildOnEarlierOnes()
 	expected.topMessage = 9;
 	// each save prepares the tree it writes, so the file holds the level prepared twice, then three times after the next save
 	Bytes const twice = AsIntengWritesIt(AsIntengWritesIt(expected.Make()));
-	Check(Read(path) == twice, "and the file holds both changes: the first save's name is written back as the bytes it wrote (level_file.cpp:568)");
+	Check(Unpacked(Read(path)) == twice, "and the file holds both changes: the first save's name is written back as the bytes it wrote (level_file.cpp:568)");
 
-	Check(opened.SaveAs(path.c_str()) == LevelSaveResult::Saved && Read(path) == AsIntengWritesIt(twice),
+	Check(opened.SaveAs(path.c_str()) == LevelSaveResult::Saved && Unpacked(Read(path)) == AsIntengWritesIt(twice),
 		"a save with nothing changed after them builds on the file as the last save left it, not as it was opened, and prepares it once more (level_file.cpp:567)");
 	Check(Read(path + ".bak") == original, "and the .bak is still the file as it was opened");
 
@@ -1719,7 +1779,7 @@ static void TestEditedPayload()
 		"the level built is the file's own bytes with only those four changed: the same size, every other chunk exactly as it was read");
 
 	LevelSaveResult const saved = opened.SaveAs(path.c_str());
-	Check(saved == LevelSaveResult::Saved && Read(path) == AsIntengWritesIt(expected.Make()),
+	Check(saved == LevelSaveResult::Saved && Unpacked(Read(path)) == AsIntengWritesIt(expected.Make()),
 		Words("the save writes that level as inteng writes it", Said(saved)));
 	Check(!opened.HasChanges() && opened.PayloadOf(top, &payload) && payload == MessagePayload(9),
 		"after the save nothing is changed, and the chunk holds 9 as the file's own bytes now");
@@ -1861,6 +1921,8 @@ int main()
 	TestChangedChunkIsWrittenIntoZeros();
 	TestHoldersGetNewSizes();
 	TestWhatCanBeMarked();
+	TestEverySavePacks();
+	TestTheOnePacker();
 	TestPackedLevel();
 	TestSaveTheGameWouldRefuse();
 	TestSavingFileInTheWay();
