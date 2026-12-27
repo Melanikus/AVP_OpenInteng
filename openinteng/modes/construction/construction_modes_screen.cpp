@@ -746,9 +746,11 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
+	// (a refusal's words are kept too, for a caller that says them elsewhere: the window's close, AdjacentModules_Holder)
 	if (!open)
 	{
-		Answer("No level is held to work on");
+		adjacentWriteWords = "No level is held to work on";
+		Answer(adjacentWriteWords);
 		then(false);
 		return;
 	}
@@ -759,7 +761,8 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 
 	if (result != host::AdjacentWriteResult::Done)
 	{
-		Answer(std::string("Adjacent modules of ") + ModuleNameOfIndex(current) + " not written: " + host::AdjacentWriteWords(result));
+		adjacentWriteWords = std::string("Adjacent modules of ") + ModuleNameOfIndex(current) + " not written: " + host::AdjacentWriteWords(result);
+		Answer(adjacentWriteWords);
 		then(false);
 		return;
 	}
@@ -795,6 +798,40 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 		adjacentWriteWords = made + "; the entry points were not worked out; " + SaveAtIntengsPoint();
 		then(true);
 	}
+}
+
+// WHAT ADJACENT MODULES HOLDS FOR THE WINDOW'S CLOSE (level_holders.h): the current module's list, changed and not yet put into the level (that happens only at Set Current,
+// Find Not Done and Exit). Its write is the one those three use (WriteTheAdjacentListThen, its "modules don't touch" questions included), so the close's Yes writes the
+// list as Exit does; a refusal keeps the editor open with the write's own words. After Find Not Done the list stays marked changed, as inteng's (AD-6a-2), so the close
+// asks for it again then, as Exit would write it again
+host::LevelHolder AdjacentModules_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Adjacent Modules";
+	row.holds = [](std::string *what)
+	{
+		if (!adjacentList || adjacentList->Current() < 0 || !adjacentList->Changed())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the adjacent modules of " + ModuleNameOfIndex(adjacentList->Current());
+		}
+
+		return true;
+	};
+	row.write = [](host::LevelHolderDone const &then)
+	{
+		WriteTheAdjacentListThen([then](bool ok)
+		{
+			then(ok, ok ? std::string() : adjacentWriteWords);
+		});
+	};
+
+	return row;
 }
 
 // Show All (0x66, FUN_00404a20 0x4c: every module with a record is painted, blue when its MODULEDT holds an ADJMDLEP and white when it does not; read as the chunk's presence). It stays until the next

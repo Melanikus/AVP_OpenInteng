@@ -35,10 +35,22 @@ std::string host::SaveChanges_Words(SaveChangesWhen when)
 		"open.";
 }
 
-host::DialogFormSpec host::SaveChanges_Form(SaveChangesWhen when, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight)
+std::string host::SaveChanges_HeldWords(std::string const &notWritten)
+{
+	return std::string(kSaveChangesTitle) + "\n\n" + notWritten;
+}
+
+std::string host::SaveChanges_HeldAnswers()
+{
+	// a thing that cannot be written (a row that only tells) is in the list too: "what can be written" is said so that Yes promises nothing more
+	return "\nYes writes what can be written, saves the level, then closes. No closes without writing or saving: all of it is lost. Cancel keeps the editor open.";
+}
+
+host::DialogFormSpec host::SaveChanges_FormOf(std::string const &text, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight)
 {
 	// inteng's Yes / No box (dialog_box.cpp OpenConfirm, FUN_00474a40): 400 x 200, the words at 0x12, 0x12 in 0x172 across, buttons 0x32 x 0x10
-	// at 0x96 down; with a Cancel a third, the three sit 75, 175 and 275 across, centred (as All stock maps' question)
+	// at 0x96 down; with a Cancel a third, the three sit 75, 175 and 275 across, centred (as All stock maps' question). Longer words make the box taller
+	// (the buttons go under them), never narrower
 	int32_t const lineHeight = fontHeight > 0 ? fontHeight : 15;
 	DialogFormSpec spec;
 
@@ -46,7 +58,7 @@ host::DialogFormSpec host::SaveChanges_Form(SaveChangesWhen when, std::function<
 	spec.width = 400;
 
 	DialogWidget words;
-	std::string const wrapped = AllStockMaps_Wrapped(SaveChanges_Words(when), widthOf, 0x172 - 1);   // drawn from the box's x + 1
+	std::string const wrapped = AllStockMaps_Wrapped(text, widthOf, 0x172 - 1);   // drawn from the box's x + 1
 	int32_t const wordsHeight = (int32_t)LinesIn(wrapped) * lineHeight;
 
 	words.type = DialogWidgetType::Label;

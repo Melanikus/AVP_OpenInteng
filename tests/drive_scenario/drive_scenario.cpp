@@ -5620,6 +5620,18 @@ int main(int argc, char **argv)
 			printf("  (the editor's state came %.1f s after the close, at ask %d: a slow frame)\n", (GetTickCount64() - closeAsked) / 1000.0, asks);
 		}
 
+		// A WINDOW OPEN WHEN THE CLOSE WOULD ASK (added 2026-12-27 with the close's own rule, editor_main.cpp kMsgClose: while a window is open the close asks
+		// nothing and says to answer that window first). A scenario that ends with a message or a form up is closed as a person closes it: the window let go
+		// by Esc (as `key Esc` presses it), then the close again. At most three windows, one after another
+		for (int open = 0; open < 3 && stateCame && Field(s.last, "status") == "Answer the open question first, then close the editor again" &&
+			!Field(s.last, "dialog").empty(); open++)
+		{
+			printf("  (the close waited for the open window \"%s\": Esc, then the close again, as a person does)\n", Field(s.last, "dialog").c_str());
+			HoldAKey(&s.editor, VK_ESCAPE, 120);
+			PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
+			stateCame = WaitForSingleObject(s.editor.process.hProcess, 2000) != WAIT_OBJECT_0 && AskState(&s, 5000);
+		}
+
 		// CUT PIECES NOT APPLIED (Shape Mode, 2026-12-18): a scenario that ends with cut pieces on the Shape Mode screen is asked about them at the close; the harness answers Leave out, as a person leaving a
 		// test level does, and the close goes on (to its own question, if the level changed)
 		if (stateCame && Field(s.last, "dialog") == "Shape Mode: cut pieces not applied")

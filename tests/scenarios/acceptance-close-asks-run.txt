@@ -18,7 +18,8 @@ wait 300
 # ---- the plot running: the close asks nothing, and says why the editor stays open
 close-editor stays
 expect-no-dialog
-expect-status a plot runs on the level: the editor stays open
+# the plot's own progress replaces the status line at once, so the hold is read from the log
+expect-log-lines 1 close: held: a plot runs on the level: the editor stays open
 
 # ---- the plot ends as always; then the close asks
 wait-moving 300000 status AI modules written

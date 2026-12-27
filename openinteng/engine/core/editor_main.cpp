@@ -3164,8 +3164,24 @@ static void GravityToggleCommand()
 	Answer(placementGravity ? (running ? "Toggle Gravity: on" : "Toggle Gravity: on (the game's dynamics can't run on this level: it has no player body)") : "Toggle Gravity: off");
 }
 
+// Where an object Gravity's engine moved is now, in the file's form: its place in the file's units (the level's scale turns the game's units into the file's) and its turn.
+// What the flush writes, and what the window's close compares with the level (PlacementGravityHolds): one way to say it, so the two never differ
+static model::AltLocation GravityPlaceInTheFile(LevelViewMovedObject const &one)
+{
+	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+	model::AltLocation where;
+
+	for (int k = 0; k < 3; k++)
+	{
+		where.place[k] = (int32_t)((double)one.world[k] / scale);
+	}
+
+	host::ObjectMake_TurnFromMatrix(one.matrix, where.turn);
+	return where;
+}
+
 // The places Gravity's engine moved objects to, written into the level (each object's OBJHEAD1 place and turn, as Move relative writes them), before a save: inteng's object save writes its
-// block's place (Mode > Save, Exit, Tab), and before the view reloads (ShowTheWorkingBytes). The level's scale turns the game's units into the file's.
+// block's place (Mode > Save, Exit, Tab), and before the view reloads (ShowTheWorkingBytes).
 void PlacementGravityFlush()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -3178,20 +3194,40 @@ void PlacementGravityFlush()
 
 	LevelView_GravityMoved(&moved);
 
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+	for (LevelViewMovedObject const &one : moved)
+	{
+		host::AlternateLocations_PutOnObject(open, one.id, GravityPlaceInTheFile(one));
+	}
+}
+
+// WHAT GRAVITY HOLDS THAT THE LEVEL DOES NOT (level_holders.h, for the window's close): an object its engine moved whose place or turn in the level is not where it is now.
+// The flush writes the very numbers compared here (GravityPlaceInTheFile), so after a flush nothing is held until an object moves again. An object whose place the level
+// cannot say counts as held: the question then names Gravity rather than lose a place unsaid
+static bool PlacementGravityHolds()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	std::vector<LevelViewMovedObject> moved;
+
+	if (!placementGravity || !open)
+	{
+		return false;
+	}
+
+	LevelView_GravityMoved(&moved);
 
 	for (LevelViewMovedObject const &one : moved)
 	{
-		model::AltLocation where;
+		model::AltLocation const now = GravityPlaceInTheFile(one);
+		model::AltLocation inTheLevel;
 
-		for (int k = 0; k < 3; k++)
+		if (host::AlternateLocations_ObjectNow(open, one.id, &inTheLevel) != host::AltLocationsResult::Done ||
+			memcmp(now.place, inTheLevel.place, sizeof(now.place)) != 0 || memcmp(now.turn, inTheLevel.turn, sizeof(now.turn)) != 0)
 		{
-			where.place[k] = (int32_t)((double)one.world[k] / scale);
+			return true;
 		}
-
-		host::ObjectMake_TurnFromMatrix(one.matrix, where.turn);
-		host::AlternateLocations_PutOnObject(open, one.id, where);
 	}
+
+	return false;
 }
 
 // Leaving the screen (Exit, Tab, another mode): the moved places written, the blocks given back (inteng's DAT_008f4f50 is 0 again at the next entry, 0x4d8409)
@@ -5199,6 +5235,7 @@ static bool closeAsking = false;
 static bool closeAnswered = false;
 static bool shapeCloseAsking = false;      // the question about cut pieces not applied (Shape Mode) is up, or was answered Leave out / Apply: the close goes on to its own questions
 static bool shapeCloseAnswered = false;
+static LevelAsItWas closeAskedOn;           // the level "Save changes?" was asked on: an answer that comes on another open of a level is not taken (the list it named is that level's)
 
 bool LevelChangedSinceSave()
 {
@@ -5472,15 +5509,20 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
 
-// "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form, in the dialogs' own letters, and what is done with its answer (kDialogOk Yes,
-// kDialogNo No, anything else Cancel)
-static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+// "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form with these words, in the dialogs' own letters, and what is done with its answer (kDialogOk
+// Yes, kDialogNo No, anything else Cancel). Gives the window's number (dialogs.h; 0 when it could not be asked)
+static uint32_t AskSaveChangesWith(std::string const &words, std::function<void(int32_t)> const &then)
 {
 	bool const ownLetters = PanelPass_HasMenuFont();
 	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
 
-	return host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
+	return host::Dialogs_Form(host::SaveChanges_FormOf(words, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
 		[then](int32_t answer, std::vector<host::DialogWidget> const &) { then(answer); });
+}
+
+static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+{
+	return AskSaveChangesWith(host::SaveChanges_Words(when), then);
 }
 
 void ExitTheMode()
@@ -10550,6 +10592,143 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 	}
 }
 
+// THE RUNS ON THE LEVEL, one list for every door that must wait for them (the window's close, the editor's own reopen, the harness's reopen): a plot's worker, All stock
+// maps, AutoLink and a links delete each read or write the level while they run. Their words, or null when none runs
+static char const *LevelRunNow()
+{
+	return host::AllStockMaps_Busy() ? "All stock maps runs on the level" : AutoPlotCommand_Busy() ? "a plot runs on the level" :
+		AutoLinkRunning() ? "AutoLink runs on the level" : DeleteLinksRunning() ? "a links delete runs on the level" : nullptr;
+}
+
+// WHAT EACH SCREEN HOLDS OF THE LEVEL, for the window's close (level_holders.h has the rule): one row for each holder, in the order of writing (a sub-mode before its
+// screen). Each row reads its holder's own state, never which screen is shown, and writes with the holder's own write, never a second way to write it. The close knows
+// no screen by name, only these rows. (Shape Mode's cut pieces, which ask a question of their own, are asked first by the close itself, as before.)
+static std::vector<host::LevelHolder> TheLevelHolders()
+{
+	std::vector<host::LevelHolder> rows;
+
+	// Object Placement's flight (OP-111): the flown object's place is in the level only once the flight is let go, by J again or any other stop (PlacementFlyStop, which
+	// says on the status line when the level refused the place)
+	host::LevelHolder flight;
+
+	flight.who = "Object Placement's flight";
+	flight.holds = [](std::string *what)
+	{
+		if (!flyOn)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the place of the object you are flying";
+		}
+
+		return true;
+	};
+	flight.write = [](host::LevelHolderDone const &then)
+	{
+		PlacementFlyStop();
+		then(true, std::string());
+	};
+	rows.push_back(flight);
+
+	// Object Placement's Gravity (OP-47): the places its engine moved objects to are in the level only once a save or the screen's leave writes them
+	host::LevelHolder gravity;
+
+	gravity.who = "Object Placement's Gravity";
+	gravity.holds = [](std::string *what)
+	{
+		if (!PlacementGravityHolds())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the places the objects fell to (Gravity is on)";
+		}
+
+		return true;
+	};
+	gravity.write = [](host::LevelHolderDone const &then)
+	{
+		PlacementGravityFlush();
+		then(true, std::string());
+	};
+	rows.push_back(gravity);
+
+	rows.push_back(TrackEditing_Holder());
+	rows.push_back(AdjacentModules_Holder());
+
+	// Sky Map's draft (star_edit.h): stars added that are not yet a system (it needs a planet), so nothing of it can be written. Its line only tells, so that it is never
+	// lost without a word
+	host::LevelHolder draft;
+
+	draft.who = "Sky Map's draft";
+	draft.tellsOnly = true;
+	draft.holds = [](std::string *what)
+	{
+		if (!host::StarEdit_ChangedDraftHeld())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the stars added on Sky Map are not kept: a system needs a planet before it can be written";
+		}
+
+		return true;
+	};
+	rows.push_back(draft);
+
+	return rows;
+}
+
+// THE CLOSE'S YES, once every held thing has been written (level_holders.h LevelHolders_WriteAll calls this once): a write refused keeps the editor open, with its words in a
+// message box as well (the screen the close came from may draw no status line). Else the level is saved when its bytes changed, and the editor closes; a save refused keeps
+// it open with the words Quit says for the same failed save
+static void CloseAfterTheWrites(bool ok, std::string const &refused)
+{
+	static std::string stayWords;   // built here, before the line that sets them, never in a temporary (status_words.h keeps the pointer)
+
+	if (!ok)
+	{
+		stayWords = "The editor stays open: " + (refused.empty() ? std::string("a screen's work could not be written") : refused);
+		statusWords = stayWords.c_str();
+		DialogMessage(stayWords);
+		shapeCloseAnswered = false;
+		return;
+	}
+
+	if (LevelChangedSinceSave())
+	{
+		const std::string saved = SaveAtIntengsPoint();
+
+		if (LevelChangedSinceSave())
+		{
+			bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
+
+			stayWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+
+			if (wordsCut)
+			{
+				LogString("not saved: the save's whole words, said cut on the screen: " + saved);
+			}
+
+			statusWords = stayWords.c_str();
+			DialogMessage(stayWords);
+			shapeCloseAnswered = false;
+			return;
+		}
+	}
+
+	closeAnswered = true;
+	running = false;
+	bRunning = false;
+}
+
 static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	if (noFileScreenOn)
@@ -12557,8 +12736,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				// REFUSED WHILE SOMETHING RUNS ON THE LEVEL, as the editor's own reopen is (ShapesReopenTheLevel): a plot's worker, AutoLink, a links delete or All
 				// stock maps reads the level, and a plot's worker is only stopped at the program's end (CloseTheLevel), so the level is never freed under one
 				// (Vasquez's MUST 1 on 5422d4f3). Changes not saved don't refuse it: a test may throw its changes away
-				char const *const running = host::AllStockMaps_Busy() ? "All stock maps runs on the level" : AutoPlotCommand_Busy() ? "a plot runs on the level" :
-					AutoLinkRunning() ? "AutoLink runs on the level" : DeleteLinksRunning() ? "a links delete runs on the level" : nullptr;
+				// The runs are the one list (LevelRunNow)
+				char const *const running = LevelRunNow();
 
 				if (running)
 				{
@@ -12746,90 +12925,120 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
-			// CUT PIECES NOT APPLIED on the Shape Mode screen are asked about first (shape_mode_window.h): closing threw them away unsaid. Go back keeps the editor open; the close goes on after Apply or Leave out
-			if (!shapeCloseAnswered && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_HasUnapplied())
+			// A RUN ON THE LEVEL HOLDS THE CLOSE (close-asks part 3c): the close is a window message, not a menu item, so the wait that makes every item wait for a run
+			// (RunAction) does not cover it. While a run reads or writes the level nothing is asked and nothing is written: the status line says which run holds it
+			if (char const *const run = LevelRunNow())
 			{
-				if (!shapeCloseAsking)
-				{
-					shapeCloseAsking = true;
-					bool const asked = host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
-					{
-						shapeCloseAsking = false;
+				static std::string runHoldsWords;   // (status_words.h keeps the pointer: the words live here)
 
-						if (go)
-						{
-							shapeCloseAnswered = true;
-							EditorWindow_Post(editorWindow, kMsgClose, 0, 0);
-						}
-						else
-						{
-							statusWords = "The editor stays open: the cut pieces are not applied yet";
-						}
-					});
-					
-					if (!asked)
-					{
-						shapeCloseAsking = false;   // the question could not be asked: no mark is left behind
-					}
-				}
-
+				runHoldsWords = std::string(run) + ": the editor stays open (close it when the run has ended)";
+				statusWords = runHoldsWords.c_str();
+				LogString("close: held: " + runHoldsWords);   // the run's own progress replaces the status line at once, so the hold is said in the log too
 				return 0;
 			}
 
-			// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved asks
-			// before the editor closes. Yes saves (the editor's own save) and closes, or says why not and stays open; No closes; Cancel stays. Asked
-			// once: a second close while the question is up waits for its answer
-			if (!closeAnswered && LevelChangedSinceSave())
 			{
-				if (!closeAsking)
+				// WHAT EACH SCREEN HOLDS that is not in the level's bytes (TheLevelHolders, level_holders.h), and whether the close would ask anything at all
+				std::vector<host::LevelHolder> const holders = TheLevelHolders();
+				std::vector<host::LevelHeld> const held = host::LevelHolders_Unwritten(holders);
+				bool const shapeAsks = !shapeCloseAnswered && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_HasUnapplied();
+				bool const levelAsks = !closeAnswered && (LevelChangedSinceSave() || !held.empty());
+
+				// A WINDOW OPEN OR WAITING ITS TURN, OR A TYPED QUESTION OPEN, is answered first when the close would ask: its answer may still change what the question
+				// would list (dialogs.h: the question would wait behind it). A close with nothing to ask closes, a window open or not, as before
+				if ((shapeAsks || levelAsks) && (host::Dialogs_Busy() || promptFor != kPromptNone))
 				{
-					closeAsking = true;
-					uint32_t const asked = AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
+					statusWords = "Answer the open question first, then close the editor again";
+					return 0;
+				}
+
+				// CUT PIECES NOT APPLIED on the Shape Mode screen are asked about first (shape_mode_window.h): closing threw them away unsaid. Go back keeps the editor open;
+				// the close goes on after Apply or Leave out
+				if (shapeAsks)
+				{
+					if (!shapeCloseAsking)
 					{
-						closeAsking = false;
-
-						if (answer == host::kDialogOk)
+						shapeCloseAsking = true;
+						bool const asked = host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
 						{
-							std::string const saved = SaveAtIntengsPoint();
+							shapeCloseAsking = false;
 
-							if (LevelChangedSinceSave())
+							if (go)
 							{
-								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
+								shapeCloseAnswered = true;
+								EditorWindow_Post(editorWindow, kMsgClose, 0, 0);
+							}
+							else
+							{
+								statusWords = "The editor stays open: the cut pieces are not applied yet";
+							}
+						});
 
-								// the words Quit says for the same failed save, in a message box as there: the screen the close came from may draw no status line
-								bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
-								notSavedWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+						if (!asked)
+						{
+							shapeCloseAsking = false;   // the question could not be asked: no mark is left behind
+						}
+					}
 
-								if (wordsCut)
-								{
-									LogString("not saved: the save's whole words, said cut on the screen: " + saved);
-								}
+					return 0;
+				}
 
-								statusWords = notSavedWords.c_str();
-								DialogMessage(notSavedWords);
+				// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved, or a screen that
+				// holds work not yet in the level's bytes (TheLevelHolders), asks before the editor closes, and its words name each thing held. Yes writes each one as its
+				// own Exit would, in the table's order, then saves (CloseAfterTheWrites), or says why not and stays open; No closes, and the log names what was left
+				// unwritten; Cancel stays. Asked once: a second close while the question is up waits for its answer (the window test above)
+				if (levelAsks)
+				{
+					if (!closeAsking)
+					{
+						closeAsking = true;
+						closeAskedOn.Take(LevelObjects_OpenForEdit());
+
+						std::string const words = held.empty() ? host::SaveChanges_Words(host::SaveChangesWhen::ClosingTheEditor) :
+							host::SaveChanges_HeldWords(host::LevelHolders_Words(held, LevelChangedSinceSave(), std::string(), host::SaveChanges_HeldAnswers()));
+						uint32_t const asked = AskSaveChangesWith(words, [holders, held](int32_t answer)
+						{
+							closeAsking = false;
+
+							// an answer that comes on another open of a level (opened again while the question was up) is not taken: what it named was that level's
+							if (!closeAskedOn.SameOpenAs(LevelObjects_OpenForEdit()))
+							{
+								statusWords = "The editor stays open: another level was opened while the question was up (close it again to be asked about this one)";
 								shapeCloseAnswered = false;
 								return;
 							}
-						}
-						else if (answer != host::kDialogNo)
+
+							if (answer == host::kDialogOk)
+							{
+								host::LevelHolders_WriteAll(holders, held, &CloseAfterTheWrites);
+								return;
+							}
+
+							if (answer != host::kDialogNo)
+							{
+								statusWords = "The editor stays open: its changes are not saved yet";
+								shapeCloseAnswered = false;
+								return;
+							}
+
+							for (host::LevelHeld const &one : held)
+							{
+								LogString("close: left unwritten (No): " + one.what);
+							}
+
+							closeAnswered = true;
+							running = false;
+							bRunning = false;
+						});
+
+						if (asked == 0)
 						{
-							statusWords = "The editor stays open: its changes are not saved yet";
-							shapeCloseAnswered = false;
-							return;
+							closeAsking = false;   // the question could not be asked (dialogs.h: sixteen windows wait): no mark is left behind, and the next close asks again
 						}
-
-						closeAnswered = true;
-						running = false;
-						bRunning = false;
-					});
-					
-					if (asked == 0)
-					{
-						closeAsking = false;   // the question could not be asked (dialogs.h: sixteen windows wait): no mark is left behind, and the next close asks again
 					}
-				}
 
-				return 0;
+					return 0;
+				}
 			}
 
 			// The game's own wait for a lost device (R_BeginScene, d3_func.cpp:352) pumps the messages and ends only on !bRunning, so
@@ -15320,7 +15529,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 // Gives back "" when the level was opened again, else why not, for the search's end words (shapes_start_screen.h: said here, they would be put out of sight at once)
 static std::string ShapesReopenTheLevel()
 {
-	if (host::AllStockMaps_Busy() || host::AllStockMaps_ChangesNotSaved() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
+	if (LevelRunNow() || host::AllStockMaps_ChangesNotSaved())   // (the runs: the one list, LevelRunNow)
 	{
 		return "open the level again to see the new shapes (it has changes not saved, or something runs on it)";
 	}
