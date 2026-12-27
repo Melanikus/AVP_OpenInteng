@@ -464,7 +464,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (292 of the project's 324)
+# The game's compile units the editor takes that the game's Linux build compiles too (300 of the project's 324)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
@@ -479,6 +479,14 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_rain_doors.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs_level.cpp
+	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
+	avpx/avpx/game/weather-water/flood_snow_source.cpp
+	avpx/avpx/renderer/shared/flood_snow_draw.cpp
+	avpx/avpx/renderer/shared/height_fog_draw.cpp
+	avpx/avpx/renderer/shared/snow_card_draw.cpp
+	avpx/avpx/engine/files/shader_folder.cpp
+	avpx/avpx/game/levels/save_layout_shared.cpp
+	avpx/avpx/game/levels/save_layout_map.cpp
 	avpx/avpx/game/level-objects/avpx_ride.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges_level.cpp
@@ -760,16 +768,8 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/star_globe_data.cpp
 )
 
-# The game's units the project takes that are Windows' or Direct3D's (32): not built on Linux; the game's Linux parts stand in for them
+# The game's units the project takes that are Windows' or Direct3D's (24): not built on Linux; the game's Linux parts stand in for them
 set(OI_SOURCES_GAME_NOT_ON_LINUX
-	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
-	avpx/avpx/game/weather-water/flood_snow_source.cpp
-	avpx/avpx/renderer/shared/flood_snow_draw.cpp
-	avpx/avpx/renderer/shared/height_fog_draw.cpp
-	avpx/avpx/renderer/shared/snow_card_draw.cpp
-	avpx/avpx/engine/files/shader_folder.cpp
-	avpx/avpx/game/levels/save_layout_shared.cpp
-	avpx/avpx/game/levels/save_layout_map.cpp
 	avpx/avpx/testing/support/mark_key.cpp
 	avpx/avpx/platform/windows/mousecentreing.cpp
 	avpx/avpx/platform/windows/win_proj.cpp
