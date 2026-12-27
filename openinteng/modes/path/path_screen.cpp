@@ -176,11 +176,9 @@
 // right after every change (Add Module, Delete Module, Properties, Delete Path), as the same level bytes (read by the game's loader first; kept until Save a copy), so no change can be lost
 // by leaving the screen any way. Named deviation. A path with no node has no chunk (the write destroys it).
 // The picked module is the first of the selection set's modules (inteng: the module a click sets, DAT_008f57c4).
-int32_t pathNumber = -1;
-std::string pathName;
-static int32_t pathFlags = 0;
-static int32_t pathSpare = 0;
-std::vector<host::PathNode> pathNodes;
+// It belongs to ONE OPEN of a level (path_mode.h WorkingPath): its nodes name modules by number, so after the level is opened again under the screen it is let go, never written
+// into the level open then. The write asks (PathMode_WriteWorking); the screen asks before every command and once a frame (WorkingPathIsThisOpens).
+host::WorkingPath pathWorking;
 static std::vector<host::PathInfo> pathChoices;
 static std::string pathWords;
 
@@ -189,7 +187,7 @@ static bool WriteTheWorkingPath()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (pathNumber < 0)
+	if (pathWorking.number < 0)
 	{
 		return true;   // inteng does nothing without a number
 	}
@@ -201,7 +199,7 @@ static bool WriteTheWorkingPath()
 		return false;
 	}
 
-	host::PathModeResult const result = host::PathMode_Write(open, pathNumber, pathName.c_str(), pathFlags, pathSpare, pathNodes.data(), pathNodes.size());
+	host::PathModeResult const result = host::PathMode_WriteWorking(open, &pathWorking);   // (AnotherOpen: nothing written, the path let go: the words below say so)
 
 	if (result != host::PathModeResult::Done && result != host::PathModeResult::NothingToDo)
 	{
@@ -212,6 +210,20 @@ static bool WriteTheWorkingPath()
 
 	LoadTheObjectListAgain();
 	return true;
+}
+
+// THE LEVEL WAS OPENED AGAIN UNDER THE SCREEN (path_mode.h PathMode_LetGoOfAnotherOpens): true while the working path is this open's, or none is held; else it is let go here, with
+// the words, and false
+static bool WorkingPathIsThisOpens()
+{
+	if (!host::PathMode_LetGoOfAnotherOpens(LevelObjects_OpenForEdit(), &pathWorking))
+	{
+		return true;
+	}
+
+	pathWords = std::string("Path: ") + host::PathModeWords(host::PathModeResult::AnotherOpen);
+	statusWords = pathWords.c_str();
+	return false;
 }
 
 bool OnThePathScreen()
@@ -237,7 +249,7 @@ static bool ModuleObjectInPlayOrNot(OpenLevelFile *open, int32_t moduleIndex, ui
 int32_t GameModuleOfNumber(int32_t number)
 {
 	static std::map<int32_t, int32_t> known;
-	static unsigned seen = 0xFFFFFFFFu;
+	static LevelIdentity seenOn;   // which open, and which swap of it (level_file.h), the numbers were read from
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level())
@@ -245,9 +257,9 @@ int32_t GameModuleOfNumber(int32_t number)
 		return -1;
 	}
 
-	if (seen != open->Generation())
+	if (!SameLevel(seenOn, open->Identity()))
 	{
-		seen = open->Generation();
+		seenOn = open->Identity();
 		known.clear();
 
 		for (int32_t m = 0; m < LevelView_ModuleCount(); m++)
@@ -287,6 +299,8 @@ void PathTintsEveryFrame()
 		return;
 	}
 
+	WorkingPathIsThisOpens();   // (a path of another open is let go before a frame tints the level open now by its module numbers)
+
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !LevelObjects_Level())
@@ -302,11 +316,11 @@ void PathTintsEveryFrame()
 		picked = -1;
 	}
 
-	bool same = picked == seenPicked && seenNodes.size() == pathNodes.size();
+	bool same = picked == seenPicked && seenNodes.size() == pathWorking.nodes.size();
 
-	for (size_t i = 0; same && i < pathNodes.size(); i++)
+	for (size_t i = 0; same && i < pathWorking.nodes.size(); i++)
 	{
-		same = pathNodes[i].module == seenNodes[i].module && pathNodes[i].flags == seenNodes[i].flags;
+		same = pathWorking.nodes[i].module == seenNodes[i].module && pathWorking.nodes[i].flags == seenNodes[i].flags;
 	}
 
 	if (same && shown)
@@ -315,11 +329,11 @@ void PathTintsEveryFrame()
 	}
 
 	seenPicked = picked;
-	seenNodes = pathNodes;
+	seenNodes = pathWorking.nodes;
 	mods.clear();
 	cols.clear();
 
-	for (host::PathNode const &node : pathNodes)
+	for (host::PathNode const &node : pathWorking.nodes)
 	{
 		int32_t const game = GameModuleOfNumber(node.module);
 
@@ -332,7 +346,7 @@ void PathTintsEveryFrame()
 
 	if (picked >= 0)
 	{
-		if (!pathNodes.empty())
+		if (!pathWorking.nodes.empty())
 		{
 			host::PathGraph graph;
 			std::vector<int32_t> numbers;
@@ -345,20 +359,20 @@ void PathTintsEveryFrame()
 				for (size_t i = 0; i < numbers.size(); i++)
 				{
 					pickedAt = (pickedAt < 0 && numbers[i] == picked) ? (int)i : pickedAt;
-					lastAt = (lastAt < 0 && numbers[i] == pathNodes.back().module) ? (int)i : lastAt;
+					lastAt = (lastAt < 0 && numbers[i] == pathWorking.nodes.back().module) ? (int)i : lastAt;
 				}
 
-				std::vector<host::PathNode> trial = pathNodes;
+				std::vector<host::PathNode> trial = pathWorking.nodes;
 
 				if (pickedAt >= 0 && lastAt >= 0 && host::PathMode_AddModule(&trial, graph, numbers, lastAt, pickedAt))
 				{
-					// the modules PathMode_AddModule put between the path's last node and the picked one: the nodes after pathNodes' own, all but
+					// the modules PathMode_AddModule put between the path's last node and the picked one: the nodes after pathWorking.nodes' own, all but
 					// trial's last (read in order, without an index into trial)
 					size_t at = 0;
 
 					for (host::PathNode const &node : trial)
 					{
-						int32_t const game = (at >= pathNodes.size() && at + 1 < trial.size()) ? GameModuleOfNumber(node.module) : -1;
+						int32_t const game = (at >= pathWorking.nodes.size() && at + 1 < trial.size()) ? GameModuleOfNumber(node.module) : -1;
 
 						if (game >= 0)
 						{
@@ -389,7 +403,7 @@ void PathTintsEveryFrame()
 
 static void SayThePath()
 {
-	pathWords = "Path :" + std::to_string(pathNumber) + "  " + pathName + " (" + std::to_string((unsigned long long)pathNodes.size()) + " module(s))";
+	pathWords = "Path :" + std::to_string(pathWorking.number) + "  " + pathWorking.name + " (" + std::to_string((unsigned long long)pathWorking.nodes.size()) + " module(s))";
 	statusWords = pathWords.c_str();
 }
 
@@ -425,8 +439,7 @@ void ExitCleanup(size_t screen)
 	}
 	else if (strcmp(name, "Path") == 0)
 	{
-		pathNumber = -1;           // FUN_004f9b90 releases the working path (it was written by every change here, as FUN_004fab40 does on the way out)
-		pathNodes.clear();
+		host::PathMode_LetGo(&pathWorking);   // FUN_004f9b90 releases the working path (it was written by every change here, as FUN_004fab40 does on the way out)
 	}
 	else if (IsALightScreen(screen))
 	{
@@ -458,7 +471,7 @@ static void PathPropertiesForm()
 	spec.width = 400;
 	spec.height = 200;
 
-	bool const loop = (pathFlags & 2) == 0;
+	bool const loop = (pathWorking.flags & 2) == 0;
 	int32_t const ys[2] = { 0x50, 100 };
 	char const *const words[2] = { "Loop path", "Go back and forth" };
 
@@ -527,12 +540,17 @@ void PathModeCommand(int32_t command)
 		return;
 	}
 
+	if (!WorkingPathIsThisOpens())
+	{
+		return;   // the path was another open's: let go, and the words say so; the command is not carried out on what is left
+	}
+
 	switch (command)
 	{
 		case 3:   // Add Module (key L): FUN_004fa6a0
 		case 4:   // Delete Module (key D): FUN_004fa950
 		{
-			if (pathNumber < 0)
+			if (pathWorking.number < 0)
 			{
 				statusWords = "Path: Create Path or Select Path first";
 				return;
@@ -540,7 +558,7 @@ void PathModeCommand(int32_t command)
 
 			if (command == 4)
 			{
-				host::PathMode_DeleteLast(&pathNodes);
+				host::PathMode_DeleteLast(&pathWorking.nodes);
 
 				if (WriteTheWorkingPath())
 				{
@@ -579,30 +597,34 @@ void PathModeCommand(int32_t command)
 					pickedAt = (int)i;
 				}
 
-				if (lastAt < 0 && !pathNodes.empty() && numbers[i] == pathNodes.back().module)
+				if (lastAt < 0 && !pathWorking.nodes.empty() && numbers[i] == pathWorking.nodes.back().module)
 				{
 					lastAt = (int)i;
 				}
 			}
 
-			if (pickedAt < 0 || (!pathNodes.empty() && lastAt < 0))
+			if (pickedAt < 0 || (!pathWorking.nodes.empty() && lastAt < 0))
 			{
 				statusWords = "Path: that module is not one the route can use";
 				return;
 			}
 
-			std::vector<host::PathNode> const before = pathNodes;
+			std::vector<host::PathNode> const before = pathWorking.nodes;
 
-			if (!host::PathMode_AddModule(&pathNodes, graph, numbers, lastAt, pickedAt))
+			if (!host::PathMode_AddModule(&pathWorking.nodes, graph, numbers, lastAt, pickedAt))
 			{
-				pathNodes = before;
+				pathWorking.nodes = before;
 				statusWords = "Path: the module could not be added";
 				return;
 			}
 
 			if (!WriteTheWorkingPath())
 			{
-				pathNodes = before;
+				if (pathWorking.number >= 0)
+				{
+					pathWorking.nodes = before;   // (a path let go by the write is not given nodes again)
+				}
+
 				return;
 			}
 
@@ -647,7 +669,7 @@ void PathModeCommand(int32_t command)
 			return;
 		}
 		case 7:   // Delete Path: "Delete this path?"
-			if (pathNumber < 0)
+			if (pathWorking.number < 0)
 			{
 				statusWords = "Path: there is no path to delete";
 				return;
@@ -660,7 +682,7 @@ void PathModeCommand(int32_t command)
 			textPanelNext = nullptr;
 			return;
 		case 9:   // Properties: the "Path Properties" dialog (FUN_004fbee0)
-			if (pathNumber < 0)
+			if (pathWorking.number < 0)
 			{
 				statusWords = "Path: Create Path or Select Path first";
 				return;
@@ -714,12 +736,8 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 			return;
 		}
 
-		pathNodes.clear();
-		pathNumber = number;
-		pathName = typed.substr(0, 60);
-		pathFlags = 0;
-		pathSpare = 0;
-		pathWords = "Path :" + std::to_string(pathNumber) + "  " + pathName + ": a new path (it is in the level once a module is added)";
+		host::PathMode_Hold(&pathWorking, open, number, typed.substr(0, 60), 0, 0, std::vector<host::PathNode>());
+		pathWords = "Path :" + std::to_string(pathWorking.number) + "  " + pathWorking.name + ": a new path (it is in the level once a module is added)";
 		statusWords = pathWords.c_str();
 		return;
 	}
@@ -746,7 +764,7 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 		host::PathMode_BuildGraph(open, &graph, &numbers, &names);
 
 		// FUN_004faf40: a point with no module in the level is dropped from the working path
-		pathNodes.clear();
+		std::vector<host::PathNode> kept;
 
 		for (host::PathNode const &node : chosen.nodes)
 		{
@@ -759,14 +777,11 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 
 			if (known)
 			{
-				pathNodes.push_back(node);
+				kept.push_back(node);
 			}
 		}
 
-		pathNumber = chosen.number;
-		pathName = chosen.name;
-		pathFlags = chosen.flags;
-		pathSpare = chosen.spare;
+		host::PathMode_Hold(&pathWorking, open, chosen.number, chosen.name, chosen.flags, chosen.spare, kept);
 		promptList.clear();
 		SayThePath();
 		return;
@@ -780,11 +795,11 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 			return;
 		}
 
-		pathNodes.clear();   // FUN_004fa950 over and over until no node is left
+		pathWorking.nodes.clear();   // FUN_004fa950 over and over until no node is left
 
 		if (WriteTheWorkingPath())
 		{
-			pathWords = "Path :" + std::to_string(pathNumber) + " is deleted from the level (kept in the editor's bytes until Mode > Exit)";
+			pathWords = "Path :" + std::to_string(pathWorking.number) + " is deleted from the level (kept in the editor's bytes until Mode > Exit)";
 			statusWords = pathWords.c_str();
 		}
 
@@ -803,7 +818,7 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 			return;
 		}
 
-		pathFlags = host::PathMode_FlagsAfterProperties(pathFlags, loop);
+		pathWorking.flags = host::PathMode_FlagsAfterProperties(pathWorking.flags, loop);
 
 		if (WriteTheWorkingPath())
 		{

@@ -1493,10 +1493,15 @@ void TextureLeaveQuestion()
 	}
 
 	textureLeaveAsking = true;
-	DialogConfirm("Would you like to save the changes\nyou have made?.\nIf you don't the changes will be lost.", [](bool yes)
+	uint32_t const asked = DialogConfirm("Would you like to save the changes\nyou have made?.\nIf you don't the changes will be lost.", [](bool yes)
 	{
 		TextureLeaveAnswer(yes);
 	});
+	
+	if (asked == 0)
+	{
+		textureLeaveAsking = false;   // the question could not be asked: no mark is left behind
+	}
 }
 
 // TEXTURE ALIGNMENT (I, 0x34: FUN_0055eeb0): 1 = waiting for the polygon to be altered, 2 = for the polygon to align it with; 0 = off. The altered polygon (and its partner with Select As
@@ -3305,7 +3310,7 @@ void TextureMapEdit(int32_t command)
 // FUN_0055aa50); the keys Page Down and Page Up are ours (inteng's items are Next Texture 0xa and Prev Texture 0xb).
 static int32_t textureCurrent = -1;               // the game's texture number of the current picture; -1 until the mode picks the lowest
 static std::map<int32_t, int32_t> pictureIndexOf; // the game's texture number -> the level's picture index, from the polygons
-static unsigned pictureIndexFor = ~0u;
+static LevelIdentity pictureIndexOn;   // which open, and which swap of it (level_file.h), the index was made from; none: made again
 static size_t pictureIndexConflicts = 0;
 static size_t pictureIndexAmbiguous = 0;            // polygons whose picture index was seen with another game texture number: should be 0
 static std::map<int32_t, int32_t> pictureTextureOf; // the level's picture index -> the game's texture number
@@ -3314,7 +3319,7 @@ static std::map<std::string, std::map<int32_t, int32_t>> ownPictureIndexOf;
 
 static void BuildThePictureIndex(OpenLevelFile *open)
 {
-	if (pictureIndexFor == open->Generation() && !pictureIndexOf.empty())
+	if (SameLevel(pictureIndexOn, open->Identity()) && !pictureIndexOf.empty())
 	{
 		return;
 	}
@@ -3332,7 +3337,7 @@ static void BuildThePictureIndex(OpenLevelFile *open)
 	pictureIndexAmbiguous = 0;
 	pictureTextureOf.clear();
 	ownPictureIndexOf.clear();
-	pictureIndexFor = open->Generation();
+	pictureIndexOn = open->Identity();
 
 	auto const scan = [&](LevelViewShapeOf const &shape, uint8_t const *id)
 	{
@@ -3980,7 +3985,7 @@ bool TextureWindowLoad()
 	}
 
 	memcpy(textureWinId, first.id, 8);
-	pictureIndexFor = ~0u;   // made again from the items as they are now (a saved copy or an edit may have changed the game's picture numbers), the current texture following its own picture (BuildThePictureIndex)
+	pictureIndexOn = LevelIdentity();   // made again from the items as they are now (a saved copy or an edit may have changed the game's picture numbers), the current texture following its own picture (BuildThePictureIndex)
 	textureWinPolygon = first.polygon;
 	textureWinUv = uv.uv;
 	textureWinCount = uv.uv.cornerCount;

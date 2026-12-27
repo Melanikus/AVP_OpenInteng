@@ -30,17 +30,19 @@ drag-in skyshiprings yaw yawto
 wait 1500
 expect-status Testship turned
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const a=[104,108,112].map(o=>b.readInt32LE(i+o));console.log('turns',a.join(' '));process.exit(a[0]!==0&&a[1]===0&&a[2]===0?0:1)" {copy}
+# (each check of the saved copy reads its ship as the game does: verify_ship.exe opens the copy with the game's loader, packed as every save is,
+# walks its AvPx records and reads each ship with the game's own reader; a refused ship fails)
+verify verify_ship.exe {copy} yaw!=0 pitch=0 roll=0
 drag-in skyshiprings pitch pitchto
 wait 1500
 expect-status Testship turned
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const a=[104,108,112].map(o=>b.readInt32LE(i+o));console.log('turns',a.join(' '));process.exit(a[0]!==0&&a[1]!==0&&a[2]===0?0:1)" {copy}
+verify verify_ship.exe {copy} yaw!=0 pitch!=0 roll=0
 drag-in skyshiprings roll rollto
 wait 1500
 expect-status Testship turned
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const a=[104,108,112].map(o=>b.readInt32LE(i+o));console.log('turns',a.join(' '));process.exit(a[0]!==0&&a[1]!==0&&a[2]!==0?0:1)" {copy}
+verify verify_ship.exe {copy} yaw!=0 pitch!=0 roll!=0
 picture 2
 key Esc
 wait 600

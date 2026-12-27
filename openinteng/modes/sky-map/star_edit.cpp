@@ -17,6 +17,7 @@
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "level_view.h"        // FlyCamera, FlyCamera_Hold
 #include "star_air.h"          // StarAir_Choices, StarAir_Set: a planet's or a moon's air, the settings form's air section
+#include "star_draft.h"        // StarDraft: the draft, and which level it is for
 #include "star_orbit_sums.h"   // StarOrbit_TakeRecord: the record the game takes
 #include "star_home.h"         // StarHome_Get: where the map stands, to aim the ground view again after a take-back moves it
 #include "ground_proof_view.h" // GroundInset_AimAgain
@@ -155,10 +156,26 @@ namespace
 
 	size_t const kRecordHeading = 12;   // every record starts with its name and length; the body after it is the reader's
 
-	// THE DRAFT (star_edit.h, A STAR ALONE IS A DRAFT): held for the level it was made on, dropped when another is open or the system is written
-	StarSystem::System draft = {};
-	bool hasDraft = false;
-	OpenLevelFile *draftFor = nullptr;
+	// THE DRAFT (star_edit.h, A STAR ALONE IS A DRAFT): held for the level it was made on (star_draft.h has the rule), let go when the system is written
+	host::StarDraft theDraft;
+	StarSystem::System draftLetGo = {};   // a draft let go because its level had gone, until the editor has said so (StarEdit_DraftLetGo)
+	bool draftLetGoWaits = false;
+
+	// The draft for the level open now. A draft made on another level is let go by this (star_draft.h): the star view is told, and it is kept to be said
+	StarSystem::System const *DraftNow(OpenLevelFile const *open)
+	{
+		StarSystem::System const *const held = theDraft.For(open);
+		StarSystem::System gone = {};
+
+		if (theDraft.TakeLetGo(&gone))
+		{
+			draftLetGo = gone;
+			draftLetGoWaits = true;
+			host::StarProof_DraftChanged();
+		}
+
+		return held;
+	}
 
 	// Words for the status line: a double quote in them would end the harness's quoted status field, so each is said as a single one (the game's own
 	// reasons quote names, and a body's name is the record's, hostile). As star_home.cpp's
@@ -590,9 +607,9 @@ namespace
 			}
 		}
 
-		if (hasDraft && draftFor == open)
+		if (StarSystem::System const *const held = DraftNow(open))
 		{
-			return draft;
+			return *held;
 		}
 
 		return StarSystem::System{};
@@ -605,10 +622,16 @@ namespace
 
 	void SetDraft(StarSystem::System const *system)
 	{
-		hasDraft = system != nullptr;
-		draft = system ? *system : StarSystem::System{};
-		draftFor = system ? LevelObjects_OpenForEdit() : nullptr;
-		host::StarProof_SetDraft(system);
+		if (system)
+		{
+			theDraft.Set(*system, LevelObjects_OpenForEdit());
+		}
+		else
+		{
+			theDraft.Clear();
+		}
+
+		host::StarProof_DraftChanged();
 	}
 
 	// THE WRITE (star_edit.h, WRITING): the system's bytes made, read again by the game's own reader as the gate, put in place of the record the game
@@ -689,13 +712,12 @@ namespace
 	// ONE STEP OF UNDO (added 2026-12-12: the team's Sky Map bug 2 of that day, "Ctrl+Z after a kept body drag changes nothing", while Ctrl+Z after
 	// a gizmo's move on the other screens takes the move back, gizmo_screen.cpp). Every Sky Map change is kept by Keep, below, so the last one is
 	// remembered there: the system before it and after it, whether the one before was in the level, the body selected before it, and the level it
-	// was made on (which open, and which swap of it: OpenLevelFile::Generation). StarEdit_TakeBack keeps the system before it again. One step, as
+	// was made on (which open, and which swap of it: its LevelIdentity, level_file.h). StarEdit_TakeBack keeps the system before it again. One step, as
 	// the gizmos' Ctrl+Z (our choice, 2026-12-12): once taken back it's gone, and the change before it isn't taken back
 	struct LastChange
 	{
 		bool ready = false;
-		OpenLevelFile *open = nullptr;
-		unsigned generation = 0;
+		LevelIdentity madeOn;
 		StarSystem::System before = {};
 		bool beforeInLevel = false;
 		int beforeSelected = -1;
@@ -710,13 +732,20 @@ namespace
 	struct LastRecords
 	{
 		bool ready = false;
-		OpenLevelFile *open = nullptr;
-		unsigned generation = 0;
+		LevelIdentity madeOn;
 		std::vector<host::AvpxRecord> before;
 		std::vector<host::AvpxRecord> after;
 	};
 
 	LastRecords lastRecords;
+
+	// A change was made on the level at hand: the same open and the same swap of it; or on no level, with none at hand now (as before, by the file's address and generation)
+	bool OnTheLevelOf(LevelIdentity const &madeOn, OpenLevelFile const *open)
+	{
+		LevelIdentity const now = open ? open->Identity() : LevelIdentity();
+
+		return SameLevel(madeOn, now) || (madeOn.open == 0 && now.open == 0);
+	}
 
 	bool SameRecords(std::vector<host::AvpxRecord> const &a, std::vector<host::AvpxRecord> const &b)
 	{
@@ -738,7 +767,7 @@ namespace
 
 		lastRecords.ready = false;   // one step, taken back or not
 
-		if (!open || open != last.open || open->Generation() != last.generation || !SameRecords(host::StarEdit_Records(), last.after))
+		if (!open || !SameLevel(open->Identity(), last.madeOn) || !SameRecords(host::StarEdit_Records(), last.after))
 		{
 			editor.say("Sky Map: the last change isn't taken back: the level was changed since, or another one opened");
 			return;
@@ -844,8 +873,7 @@ namespace
 		bool afterInLevel = false;
 
 		lastChange.ready = !takingBack;
-		lastChange.open = open;
-		lastChange.generation = open ? open->Generation() : 0;
+		lastChange.madeOn = open ? open->Identity() : LevelIdentity();
 		lastChange.before = before;
 		lastChange.beforeInLevel = beforeInLevel;
 		lastChange.beforeSelected = beforeSelected;
@@ -2017,7 +2045,7 @@ void host::StarEdit_TakeBack(StarEditHost const &editor)
 	lastChange.ready = false;   // one step, taken back or not
 
 	// Only the very change that was made: the same level, not swapped since by anything else, and its system as that change left it
-	if (open != last.open || (open && open->Generation() != last.generation) || !SameSystem(now, last.after))
+	if (!OnTheLevelOf(last.madeOn, open) || !SameSystem(now, last.after))
 	{
 		editor.say("Sky Map: the last change isn't taken back: the level was changed since, or another one opened");
 		return;
@@ -2089,8 +2117,7 @@ void host::StarEdit_RecordsChanged(std::vector<AvpxRecord> const &before)
 
 	lastChange.ready = false;
 	lastRecords.ready = open != nullptr && !before.empty();
-	lastRecords.open = open;
-	lastRecords.generation = open ? open->Generation() : 0;
+	lastRecords.madeOn = open ? open->Identity() : LevelIdentity();
 	lastRecords.before = before;
 	lastRecords.after = StarEdit_Records();
 }
@@ -3392,6 +3419,46 @@ namespace
 	bool levelCameraKept = false;
 }
 
+StarSystem::System const *host::StarEdit_Draft()
+{
+	return DraftNow(LevelObjects_OpenForEdit());
+}
+
+bool host::StarEdit_ChangedDraftHeld()
+{
+	StarSystem::System const *const held = DraftNow(LevelObjects_OpenForEdit());
+
+	return held && !IsTheStartSun(*held);
+}
+
+bool host::StarEdit_DraftLetGo(std::string *words)
+{
+	DraftNow(LevelObjects_OpenForEdit());   // (so a level opened under any screen is noticed here, not only when Sky Map next asks for the system)
+
+	if (!draftLetGoWaits)
+	{
+		return false;
+	}
+
+	StarSystem::System const gone = draftLetGo;
+
+	draftLetGo = StarSystem::System{};
+	draftLetGoWaits = false;
+
+	// the start's lone sun is the editor's own, made again for every level with no system: nothing of the user's went with it
+	if (IsTheStartSun(gone))
+	{
+		return false;
+	}
+
+	if (words)
+	{
+		*words = "Sky Map: the stars made on the level that was open before are let go: they were never written into a level";
+	}
+
+	return true;
+}
+
 void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 {
 	if (!camera)
@@ -3421,7 +3488,9 @@ void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::AvpxBlock block;
 
-	if (open && !(hasDraft && draftFor == open) && host::AvpxData_Read(open, &block) == host::AvpxDataResult::Done && !block.damaged)
+	StarSystem::System const *const heldDraft = DraftNow(open);   // the draft held for this level, if any
+
+	if (open && !heldDraft && host::AvpxData_Read(open, &block) == host::AvpxDataResult::Done && !block.damaged)
 	{
 		StarSystem::System taken = {};
 		bool has = false;
@@ -3439,10 +3508,10 @@ void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 			}
 		}
 	}
-	else if (open && hasDraft && draftFor == open && !SunLight_SkyBodiesUp() && !IsTheStartSun(draft))
+	else if (open && heldDraft && !SunLight_SkyBodiesUp() && !IsTheStartSun(*heldDraft))
 	{
 		// a draft the user changed, held while the level was loaded again (a mode change reads the level and takes the sky's system off): put back on
-		DraftOnTheSky(&draft);
+		DraftOnTheSky(heldDraft);
 	}
 
 	// THE START VIEW'S DISTANCE (the ask: 1.3 times the orbit Add a planet gives): the orbit a planet added now would take, read from the add

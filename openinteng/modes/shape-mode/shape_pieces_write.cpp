@@ -600,9 +600,7 @@ namespace host
 		if (wayBack)
 		{
 			wayBack->before.swap(imageBytes);
-			wayBack->level = file;
-			wayBack->generation = file->Generation();
-			wayBack->changes = file->Changes();
+			wayBack->asLeft.Take(file);
 		}
 
 		if (words)
@@ -706,9 +704,7 @@ namespace host
 		if (wayBack)
 		{
 			wayBack->before.swap(imageBytes);
-			wayBack->level = file;
-			wayBack->generation = file->Generation();
-			wayBack->changes = file->Changes();
+			wayBack->asLeft.Take(file);
 			wayBack->trial = false;
 		}
 
@@ -730,7 +726,7 @@ namespace host
 			return PiecesSay(words, "there is nothing to put back");
 		}
 
-		if (wayBack.level != file || file->Generation() != wayBack.generation || file->Changes() != wayBack.changes)
+		if (!wayBack.asLeft.Still(file))
 		{
 			return PiecesSay(words, "the level has been edited since the pieces were written, so it is left as it is (nothing put back)");
 		}

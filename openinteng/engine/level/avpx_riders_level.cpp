@@ -11,7 +11,7 @@
 #include "avpx_data_rules.h"    // the game's own rules on an AVPXRIDE record: RideRecordWhy, RideObjectWhy, RideTrackWhy (Drake's MUST 2: one rule set)
 #include "chunk_object.hpp"     // Object_Chunk, OBJECT_FLAG_PLACED_OBJECT, OBJECT_FLAG_MODULE_OBJECT
 #include "chunk_object_name.hpp"   // OBJECT_NAME_BYTES: an object's name field, as RideObjectWhy reads it
-#include "level_file.h"         // OpenLevelFile: BuildLevel, ReplaceLevel, Generation
+#include "level_file.h"         // OpenLevelFile: BuildLevel, ReplaceLevel; LevelSeen
 #include "level_store.h"        // LevelStore: the strategy's bytes as the editor holds them now
 #include "mishchnk.hpp"         // File_Chunk::list_objects
 #include "object_key.h"         // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
@@ -239,15 +239,13 @@ namespace host
 			}
 		}
 
-		// What the game accepts in the open level, kept until the level changes (the info lines ask every frame): the open level, its loaded level, its Generation
+		// What the game accepts in the open level, kept until the level changes (the info lines ask every frame): by what LevelSeen sees of it (level_file.h)
 		RideGame const &RideGameNow(OpenLevelFile *file)
 		{
-			static OpenLevelFile const *readFile = nullptr;
-			static File_Chunk const *readLevel = nullptr;
-			static unsigned readGeneration = 0;
+			static LevelSeen seen;
 			static RideGame game;
 
-			if (file != readFile || file->Level() != readLevel || file->Generation() != readGeneration)
+			if (seen.Look(file) != LevelSeenAs::TheSame)
 			{
 				std::vector<char> image;
 				RideRead read;
@@ -260,9 +258,6 @@ namespace host
 					game = RideGame();   // a level whose AvPx data can't be read: the editor knows of no ride
 				}
 
-				readFile = file;
-				readLevel = file->Level();
-				readGeneration = file->Generation();
 			}
 
 			return game;

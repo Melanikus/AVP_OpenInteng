@@ -31,7 +31,7 @@
 
 #include "shape_pieces.h"
 
-class OpenLevelFile;   // the editor's own open of a level (openinteng/engine/files/level_file.h)
+#include "level_file.h"   // OpenLevelFile, the editor's own open of a level; LevelAsItWas, what a way back keeps of it
 
 namespace host
 {
@@ -72,9 +72,7 @@ namespace host
 	struct ShapePiecesWayBack
 	{
 		std::vector<char> before;
-		OpenLevelFile const *level = nullptr;
-		unsigned generation = 0;
-		unsigned changes = 0;
+		LevelAsItWas asLeft;   // the level as the write left it (level_file.h): the way back is good only for that very level, not swapped and not edited since
 		bool trial = false;   // made by ShapePieces_Try: pieces in for a look, never the mapper's yes; the screen puts them back (below)
 	};
 

@@ -27,8 +27,8 @@ namespace host
 	};
 
 	// Every AI module's alien list as the level holds it: masters in the file's order, each master's name; a master with no WAYPOINT or no alien boxes is left out; an unreadable
-	// one (a WAYPOINT Waypoints_Parse refuses) is left out and counted in *unreadable. Read once for each state of the level: the open, its level, Generation() (a level swapped in:
-	// every waypoint edit that changes a chunk's size), Changes() (a same-size edit, which Generation() misses) and a fingerprint of its objects' indexes and names (a new Open starts
+	// one (a WAYPOINT Waypoints_Parse refuses) is left out and counted in *unreadable. Read once for each state of the level: which open it is and which swap of it (a level swapped in:
+	// every waypoint edit that changes a chunk's size), Changes() (a same-size edit, which swaps nothing) and a fingerprint of its objects' indexes and names (a new Open starts
 	// both counts at 0 again, its level maybe where the last one was); the same state gives the list already read, so a frame's call only walks the object list. No level open, or a
 	// level ReadModuleSnapshots can't read: an empty list. One caller at a time (the editor's own thread).
 	std::vector<AlienNet> const &WaypointAll_AlienNets(OpenLevelFile *open, size_t *unreadable = nullptr);

@@ -107,6 +107,8 @@ namespace host
 		};
 
 		Held held;
+		LevelIdentity heldOn;   // the open of a level the held shape was taken on (shape_mode.h ShapeMode_LetGoOfAnotherOpens)
+		bool letGoUntold = false;   // it was let go for another open, and the editor has not been told yet
 
 		// THE LOG's WORDS for what Shape Mode did: which shape (its number) and which objects use it (the first few names)
 		std::string WhoWords()
@@ -580,6 +582,7 @@ namespace host
 		FreshOrbit(&next);
 
 		held = std::move(next);
+		heldOn = store ? store->Identity() : LevelIdentity();
 
 		*words = ShapeMode_Words();
 		return true;
@@ -782,6 +785,57 @@ namespace host
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
 
+	namespace
+	{
+		// (shape_mode.h ShapeMode_LetGoOfAnotherOpens) The level at hand is not the open the shape was taken on: all that is held is dropped. No put-back and no reload is run:
+		// the trial's pieces and the applied pieces were in the other open's level, and the play ran in its view
+		bool AnotherOpensShapeLetGo()
+		{
+			if (!held.has && !trialHeld && !appliedHeld && !playing)
+			{
+				return false;
+			}
+
+			OpenLevelFile const *const open = LevelObjects_OpenForEdit();
+
+			if (open && SameOpen(heldOn, open->Identity()))
+			{
+				return false;
+			}
+
+			playing = false;
+			trialHeld = false;
+			trialBack = host::ShapePiecesWayBack();
+			appliedHeld = false;
+			appliedBack = host::ShapePiecesWayBack();
+			dragging = false;
+			held = Held();
+			heldOn = LevelIdentity();
+			letGoUntold = true;
+			LogString("Shape Mode: the level was opened again under the screen: the shape held is let go, nothing of it is written");
+			return true;
+		}
+	}
+
+	bool ShapeMode_LetGoOfAnotherOpens(std::string *words)
+	{
+		AnotherOpensShapeLetGo();
+
+		if (!letGoUntold)
+		{
+			return false;
+		}
+
+		letGoUntold = false;
+
+		if (words)
+		{
+			*words = "Shape Mode: the level was opened again; the shape you were working on is let go, and nothing of it is written";
+		}
+
+		return true;
+	}
+
 	void ShapeMode_ScreenChanged(size_t was, size_t now, FlyCamera *camera)
 	{
 		bool const wasHere = ShapeModeScreen_Is(was), isHere = ShapeModeScreen_Is(now);
@@ -793,6 +847,8 @@ namespace host
 		}
 		else if (wasHere && !isHere)
 		{
+			AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
+
 			if (playing || trialHeld)
 			{
 				LevelView_BreakStop();   // the game's state a play changed is given back by the reload below
@@ -1752,6 +1808,8 @@ namespace host
 
 	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why)
 	{
+		AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
+
 		std::string never;
 
 		why = why ? why : &never;
@@ -1867,6 +1925,8 @@ namespace host
 
 	bool ShapeMode_RemoveAsk(std::string *question, std::string *why)
 	{
+		AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
+
 		std::string never;
 
 		why = why ? why : &never;
@@ -2013,6 +2073,8 @@ namespace host
 
 	std::string ShapeMode_PutBackApplied()
 	{
+		AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
+
 		if (!appliedHeld)
 		{
 			return "Shape Mode: nothing applied to put back";
@@ -2047,6 +2109,8 @@ namespace host
 
 	std::string ShapeMode_PlayStart()
 	{
+		AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
+
 		if (!held.has)
 		{
 			return ShapeMode_Words();
@@ -2107,6 +2171,8 @@ namespace host
 
 	std::string ShapeMode_PlayFrame(double seconds)
 	{
+		AnotherOpensShapeLetGo();   // (the level opened again under the screen: nothing is held any more, and what follows says so)
+
 		if (!playing)
 		{
 			return std::string();

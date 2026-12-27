@@ -1,0 +1,72 @@
+# ACCEPTANCE (red first): EVERY WINDOW'S ANSWER IS GIVEN ONCE, BY THE PERSON: Video's question when the screen is left while a film is saved ("Leave while the film is
+# saved?": Wait, or Stop the save). It keeps a mark that it is up until its answer comes. A window asked for while it is up used to be put up OVER it: the question was gone
+# with its answer, the mark stayed set, and no later leave asked or left. Now the window waits behind the question; Wait is the person's, the film is checked and put in
+# place, and the screen is left. The next leave during a save asks again.
+# The clip, the hold of each save and the steps are acceptance-video-save-leave's.
+# On the build before the fix the question is no longer the open window after window-over, and the screen is never left.
+#ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
+#ini FilmSaveHoldMs=15000
+# changes-data
+make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
+make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message418.smk
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+pictures on
+state
+click-bar Mode > Video
+wait 400
+expect-screen Video
+drop-file {datadir}/just181.mp4
+wait-field videostate loadedclips 1 300000
+
+# ---- the leave while the film is saved asks; a window is asked for over the question
+click-video Save
+wait 300
+expect-dialog-kind form
+click-combo 1
+click-combo-row 418: free
+click-button Ok
+wait-field videostate making 1 60000
+click-bar Mode > Exit
+wait 300
+expect-dialog Leave while the film is saved?
+window-over 1
+expect-dialog Leave while the film is saved?
+expect-log-lines 1 dialog: waits behind the open one: Harness window 1
+
+# ---- the question answered by the person: Wait. Only then is the window up; the film is put in place and the screen is left
+click-button Wait
+wait 300
+state
+expect-dialog Harness window 1
+expect-screen Video
+click-button Ok
+wait-status 600000 Saved FMVs\message418.smk, checked: 2715 frames
+wait 1000
+expect-screen Construction
+expect-no-dialog
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 2715 --no-sound
+
+# ---- another save, another leave: it asks again (its mark was cleared by the answer it got)
+click-bar Mode > Video
+wait 400
+expect-screen Video
+drop-file {datadir}/just181.mp4
+wait-field videostate loadedclips 2 300000
+click-video Save
+wait 300
+form-field 1 418
+click-button Ok
+wait 300
+expect-dialog-kind confirm
+click-button Yes
+wait-field videostate making 1 60000
+click-bar Mode > Exit
+wait 300
+expect-dialog Leave while the film is saved?
+click-button Stop_the_save
+wait-status 600000 Not saved: stopped; FMVs\message418.smk kept as it was
+wait 1000
+expect-screen Construction

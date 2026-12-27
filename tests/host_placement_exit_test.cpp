@@ -706,10 +706,10 @@ static void TestReplaced(char const *path, std::string const &name)
 
 	Expect(m, &newStrategies, &lightChanges);
 
-	unsigned const before = m.Generation();
+	unsigned const before = (unsigned)m.Identity().swap;
 	size_t saved = 0, changed = 0;
 	bool const done = host::SimpleObject_SaveAll(&m, &saved, &changed) == host::SimpleObjectResult::Done;
-	unsigned const steps = m.Generation() - before;
+	unsigned const steps = (unsigned)m.Identity().swap - before;
 	size_t loopSaved = 0;
 	bool const loopDone = SaveOneAtATime(n, &loopSaved);
 	bool legacyLeft = false;
@@ -744,10 +744,10 @@ static void TestModel(char const *path, bool *usedForCopy)
 
 	Expect(f, &newStrategies, &lightChanges);
 
-	unsigned const before = f.Generation();
+	unsigned const before = (unsigned)f.Identity().swap;
 	size_t saved = 0, changed = 0;
 	bool const done = host::SimpleObject_SaveAll(&f, &saved, &changed) == host::SimpleObjectResult::Done;
-	unsigned const steps = f.Generation() - before;
+	unsigned const steps = (unsigned)f.Identity().swap - before;
 	size_t const expected = (newStrategies > 0 ? 1 : 0) + (lightChanges > 0 ? 1 : 0);
 
 	printf("%s: %u placed, %u given a new simple object, %u light changes: saved %u, changed %u, %u rebuilds\n", name.c_str(), (unsigned)PlacedIds(f).size(), (unsigned)newStrategies,
@@ -784,7 +784,7 @@ static void TestModel(char const *path, bool *usedForCopy)
 			{
 				Id id;
 				std::vector<char> was, now;
-				unsigned const kept = f.Generation();
+				unsigned const kept = (unsigned)f.Identity().swap;
 
 				memcpy(id.data(), &each()->object_data.ID, 8);
 				f.BuildLevel(was);
@@ -792,14 +792,14 @@ static void TestModel(char const *path, bool *usedForCopy)
 				bool const many = host::AssignStrategyMany(&f, std::vector<Id>(1, id), 62, nullptr) == host::ObjectEditResult::NotPlaced;
 				bool const alone = host::AssignStrategy(&f, id.data(), 62) == host::ObjectEditResult::NotPlaced;
 
-				Check(many && alone && f.Generation() == kept && f.BuildLevel(now) && now == was, name + ": an object neither placed nor a module is refused (NotPlaced), as AssignStrategy refuses it, and nothing changes");
+				Check(many && alone && (unsigned)f.Identity().swap == kept && f.BuildLevel(now) && now == was, name + ": an object neither placed nor a module is refused (NotPlaced), as AssignStrategy refuses it, and nothing changes");
 
 				std::vector<unsigned char> const light = DefaultLight();
 				std::vector<host::PlacedLightChange> const change(1, host::PlacedLightChange{ id, true });
 				bool const lightMany = host::PutPlacedLightMany(&f, change, light.data(), light.size()) == host::ObjectEditResult::NotPlaced;
 				bool const lightAlone = host::PutPlacedLight(&f, id.data(), light.data(), light.size()) == host::ObjectEditResult::NotPlaced;
 
-				Check(lightMany && lightAlone && f.Generation() == kept && f.BuildLevel(now) && now == was, name + ": the same object's light is refused (NotPlaced) by PutPlacedLightMany, as PutPlacedLight refuses it, and nothing changes");
+				Check(lightMany && lightAlone && (unsigned)f.Identity().swap == kept && f.BuildLevel(now) && now == was, name + ": the same object's light is refused (NotPlaced) by PutPlacedLightMany, as PutPlacedLight refuses it, and nothing changes");
 				notPlacedTested = true;
 				break;
 			}
@@ -880,10 +880,10 @@ static void TestModel(char const *path, bool *usedForCopy)
 	Expect(h, &twinStrategies, &twinLights);
 	Check(PlacedIds(h).size() == PlacedIds(f).size() + 1 && twinStrategies == newStrategies, name + ": two objects named " + objectName + ", one more placed, the same objects to give a strategy");
 
-	unsigned const twinBefore = h.Generation();
+	unsigned const twinBefore = (unsigned)h.Identity().swap;
 	size_t twinSaved = 0, twinChanged = 0;
 	bool const twinDone = host::SimpleObject_SaveAll(&h, &twinSaved, &twinChanged) == host::SimpleObjectResult::Done;
-	unsigned const twinSteps = h.Generation() - twinBefore;
+	unsigned const twinSteps = (unsigned)h.Identity().swap - twinBefore;
 	size_t twinLoopSaved = 0;
 	bool const twinLoopDone = SaveOneAtATime(k, &twinLoopSaved);
 
@@ -906,7 +906,7 @@ static size_t const kLampsOut = 10;
 // The save on f: its result, the rebuilds it made, how many it saved and changed, and its seconds
 static bool SaveTimed(OpenLevelFile &f, unsigned *steps, size_t *saved, size_t *changed, double *seconds)
 {
-	unsigned const before = f.Generation();
+	unsigned const before = (unsigned)f.Identity().swap;
 	LARGE_INTEGER frequency, t0, t1;
 
 	QueryPerformanceFrequency(&frequency);
@@ -915,7 +915,7 @@ static bool SaveTimed(OpenLevelFile &f, unsigned *steps, size_t *saved, size_t *
 	bool const done = host::SimpleObject_SaveAll(&f, saved, changed) == host::SimpleObjectResult::Done;
 
 	QueryPerformanceCounter(&t1);
-	*steps = f.Generation() - before;
+	*steps = (unsigned)f.Identity().swap - before;
 	*seconds = (double)(t1.QuadPart - t0.QuadPart) / (double)frequency.QuadPart;
 	return done;
 }
@@ -1203,7 +1203,7 @@ static void TestMany(char const *path)
 	Id const unlit = noStrategy[0];         // a lamp whose light 5c took out
 	typedef std::vector<host::PlacedLightChange> Changes;
 	std::vector<char> was, now;
-	unsigned const kept = m.Generation();
+	unsigned const kept = (unsigned)m.Identity().swap;
 
 	m.BuildLevel(was);
 	Check(host::PutPlacedLightMany(&m, Changes(), light.data(), light.size()) == host::ObjectEditResult::Done, "PutPlacedLightMany: an empty list: done, nothing to do");
@@ -1216,7 +1216,7 @@ static void TestMany(char const *path)
 		"PutPlacedLightMany: no level: refused");
 	Check(host::PutPlacedLightMany(&m, Changes(1, host::PlacedLightChange{ lit, true }), light.data(), light.size()) == host::ObjectEditResult::Done,
 		"PutPlacedLightMany: a light put into an object that has one: done, nothing to do");
-	Check(m.Generation() == kept && m.BuildLevel(now) && now == was, "PutPlacedLightMany: the refusals, and the change with nothing to do, changed nothing");
+	Check((unsigned)m.Identity().swap == kept && m.BuildLevel(now) && now == was, "PutPlacedLightMany: the refusals, and the change with nothing to do, changed nothing");
 
 	// One object named twice: each change is judged against the level as it was, so a second one can't be judged as one at a time would. A take and then a put on a lit
 	// object leaves the default light one at a time, and would leave none here: refused, nothing changed.
@@ -1230,13 +1230,13 @@ static void TestMany(char const *path)
 	bool const twiceRefused = host::PutPlacedLightMany(&m, twice, light.data(), light.size()) == host::ObjectEditResult::ObjectNamedTwice;
 	bool const takePutRefused = host::PutPlacedLightMany(&m, takeThenPut, light.data(), light.size()) == host::ObjectEditResult::ObjectNamedTwice;
 
-	Check(twiceRefused && takePutRefused && m.Generation() == kept && m.BuildLevel(now) && now == was,
+	Check(twiceRefused && takePutRefused && (unsigned)m.Identity().swap == kept && m.BuildLevel(now) && now == was,
 		"PutPlacedLightMany: a list that names one object twice (two puts; a take, then a put) is refused (ObjectNamedTwice), and nothing changes");
 
 	bool const many = host::PutPlacedLightMany(&m, Changes(1, host::PlacedLightChange{ unlit, true }), light.data(), light.size()) == host::ObjectEditResult::Done;
 	bool const alone = host::PutPlacedLight(&n, unlit.data(), light.data(), light.size()) == host::ObjectEditResult::Done;
 
-	Check(many && alone && m.Generation() == kept + 1 && SameBytes(m, n), "PutPlacedLightMany: one put: one rebuild, the bytes of PutPlacedLight alone");
+	Check(many && alone && (unsigned)m.Identity().swap == kept + 1 && SameBytes(m, n), "PutPlacedLightMany: one put: one rebuild, the bytes of PutPlacedLight alone");
 
 	// 5e. A level with no name, no RIFFNAME or no REBENVDT at all: the game would give every object the all-0 ID (chunk_object.cpp CalculateID), which the strategy look-up
 	// refuses (NoName). Measured 2026-12-06: the game's loader refuses such a level (LoaderRefused), so the editor never holds one; checked here both ways. Should it ever take
@@ -1262,13 +1262,13 @@ static void TestMany(char const *path)
 			allZero = allZero && id == zero;
 		}
 
-		unsigned const zeroKept = z.Generation();
+		unsigned const zeroKept = (unsigned)z.Identity().swap;
 		size_t zeroSaved = 0, zeroChanged = 0;
 		bool const refused = host::SimpleObject_SaveAll(&z, &zeroSaved, &zeroChanged) == host::SimpleObjectResult::CantBuild;
 		std::vector<char> after;
 
 		Check(allZero && !PlacedIds(z).empty(), how + ": the loader takes it, and every placed object has the all-0 ID");
-		Check(refused && z.Generation() == zeroKept && z.BuildLevel(after) && after == nameless, how + ": the save refuses (CantBuild), as before, and nothing changes");
+		Check(refused && (unsigned)z.Identity().swap == zeroKept && z.BuildLevel(after) && after == nameless, how + ": the save refuses (CantBuild), as before, and nothing changes");
 	}
 
 	// 5f. THE LIGHT STEP REFUSED: the last lamp of 5b also made a module (an empty MODULEDT put into its chunk). Its draft, its strategy and its write in place go as
@@ -1289,19 +1289,19 @@ static void TestMany(char const *path)
 
 	Expect(r, &moduleStrategies, &moduleLights);
 
-	unsigned const moduleKept = r.Generation();
+	unsigned const moduleKept = (unsigned)r.Identity().swap;
 	size_t moduleSaved = 0, moduleChanged = 0;
 	host::SimpleObjectResult const moduleResult = host::SimpleObject_SaveAll(&r, &moduleSaved, &moduleChanged);
 
 	Expect(r, &moduleStrategies, &lightsAfter);
 	printf("%s with the lamp %s also a module: result %d, %u light changes before and %u after, saved %u of the %u written, %u rebuilds\n", name.c_str(), moduleName.c_str(),
-		(int)moduleResult, (unsigned)moduleLights, (unsigned)lightsAfter, (unsigned)moduleSaved, (unsigned)lampsSaved, r.Generation() - moduleKept);
+		(int)moduleResult, (unsigned)moduleLights, (unsigned)lightsAfter, (unsigned)moduleSaved, (unsigned)lampsSaved, (unsigned)r.Identity().swap - moduleKept);
 	Check(moduleResult != host::SimpleObjectResult::Done && moduleLights >= kLamps, name + " with a lamp that is also a module: the save stops at the lights' step, refused");
 	Check(LightsOwnWords(moduleResult, "module"), name + " with a lamp that is also a module: the refusal gives the light's own reason, not the strategy's (\"" +
 		host::SimpleObjectWords(moduleResult) + "\")");
 	Check(lampsSaved > moduleLights && moduleSaved == lampsSaved - moduleLights, name + " with a lamp that is also a module: the " + std::to_string(moduleLights) +
 		" objects listed for a light aren't counted as saved (" + std::to_string(moduleSaved) + " of the " + std::to_string(lampsSaved) + " written)");
-	Check(lightsAfter == moduleLights && r.Generation() == moduleKept, name + " with a lamp that is also a module: no light put in, and the level not made again");
+	Check(lightsAfter == moduleLights && (unsigned)r.Identity().swap == moduleKept, name + " with a lamp that is also a module: no light put in, and the level not made again");
 
 	// and the write of that lamp alone (SimpleObject_Write, which puts its light in at once): refused at its light, with the same reason
 	OpenLevelFile s;
@@ -1345,16 +1345,16 @@ static void TestMany(char const *path)
 	size_t const takes = !padName.empty() && lampStrategies == 0 ? MostCopiesTaken(u, padName, v, &onlyChunks) : 0;
 	bool const padOpen = takes > 0;
 	size_t const padPlaced = PlacedIds(v).size();
-	unsigned const padKept = v.Generation();
+	unsigned const padKept = (unsigned)v.Identity().swap;
 	size_t padSaved = 0, padChanged = 0;
 	double const padStart = Now();
 	host::SimpleObjectResult const padResult = padOpen ? host::SimpleObject_SaveAll(&v, &padSaved, &padChanged) : host::SimpleObjectResult::Done;
 	double const padSeconds = Now() - padStart;
 
 	printf("%s with %u copies of %s (the most the loader takes): %u placed, %u light changes, result %d, saved %u, %u rebuilds, %.2f s\n", name.c_str(), (unsigned)takes,
-		padName.c_str(), (unsigned)padPlaced, (unsigned)lampLights, (int)padResult, (unsigned)padSaved, v.Generation() - padKept, padSeconds);
+		padName.c_str(), (unsigned)padPlaced, (unsigned)lampLights, (int)padResult, (unsigned)padSaved, (unsigned)v.Identity().swap - padKept, padSeconds);
 	Check(padOpen && onlyChunks, name + ": 5b's level with " + std::to_string(takes) + " copies of " + padName + " is the most the loader takes; one more has too many chunks");
-	Check(padResult != host::SimpleObjectResult::Done && v.Generation() == padKept && lampLights >= kLamps,
+	Check(padResult != host::SimpleObjectResult::Done && (unsigned)v.Identity().swap == padKept && lampLights >= kLamps,
 		name + " at the loader's limit: the save stops at the lights' step, and the level isn't made again (no light put in)");
 	Check(padPlaced > lampLights && padSaved == padPlaced - lampLights, name + " at the loader's limit: the " + std::to_string(lampLights) + " objects listed for a light aren't counted as saved (" +
 		std::to_string(padSaved) + " of the " + std::to_string(padPlaced) + " written)");
@@ -1372,12 +1372,12 @@ static void TestMany(char const *path)
 	std::vector<char> partway;
 	bool const partwayOpen = most > 0 && WithCopiesOf(w, copied.c_str(), nineTenths, true, &partway) && x.ReplaceLevel(partway) == LevelOpenResult::Opened;
 	std::vector<Id> const partwayIds = partwayOpen ? PlacedIds(x) : std::vector<Id>();
-	unsigned const partwayKept = x.Generation();
+	unsigned const partwayKept = (unsigned)x.Identity().swap;
 	size_t partwaySaved = 0, partwayChanged = 0;
 	double const partwayStart = Now();
 	host::SimpleObjectResult const partwayResult = partwayOpen ? host::SimpleObject_SaveAll(&x, &partwaySaved, &partwayChanged) : host::SimpleObjectResult::Done;
 	double const partwaySeconds = Now() - partwayStart;
-	unsigned const partwayParts = x.Generation() - partwayKept;
+	unsigned const partwayParts = (unsigned)x.Identity().swap - partwayKept;
 	std::vector<bool> const withStrategy = StrategiesOfPlaced(x);
 	size_t firstWithout = 0;
 
@@ -1734,10 +1734,10 @@ static void TestAssignMany(char const *path)
 		return;
 	}
 
-	unsigned const before = f.Generation();
+	unsigned const before = (unsigned)f.Identity().swap;
 	std::vector<bool> assigned;
 
-	Check(host::AssignStrategyMany(&f, picked, 62, &assigned) == host::ObjectEditResult::Done && f.Generation() - before == 1, "AssignStrategyMany gives " +
+	Check(host::AssignStrategyMany(&f, picked, 62, &assigned) == host::ObjectEditResult::Done && (unsigned)f.Identity().swap - before == 1, "AssignStrategyMany gives " +
 		std::to_string(picked.size() - 1) + " objects the simple object in one rebuild");
 	Check(assigned.size() == picked.size() && !assigned.back() && std::count(assigned.begin(), assigned.end(), true) == (std::ptrdiff_t)(picked.size() - 1),
 		"each object once: the second ID of the first object is skipped");
@@ -1756,7 +1756,7 @@ static void TestAssignMany(char const *path)
 
 	f.BuildLevel(was);
 
-	unsigned const kept = f.Generation();
+	unsigned const kept = (unsigned)f.Identity().swap;
 	Id const zero = {};
 	Id nobody = {};
 
@@ -1775,7 +1775,7 @@ static void TestAssignMany(char const *path)
 
 	std::vector<char> now;
 
-	Check(f.Generation() == kept && f.BuildLevel(now) && now == was, "the refusals changed nothing");
+	Check((unsigned)f.Identity().swap == kept && f.BuildLevel(now) && now == was, "the refusals changed nothing");
 }
 
 // 7. TWO NAMES OF ONE ID (see the top of this file). md5("hnpcmarine" + either) starts 7c bc 5e 95 b0 3a 25, and the ID keeps those 7 bytes

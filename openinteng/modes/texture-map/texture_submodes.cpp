@@ -577,7 +577,7 @@ namespace
 			return;
 		}
 
-		DialogConfirm("Would you like to save the changes\nto this shape?.\nIf you don't the changes will be lost.", [then](bool yes)   // 0x600b98, inteng's own "?."
+		uint32_t const asked = DialogConfirm("Would you like to save the changes\nto this shape?.\nIf you don't the changes will be lost.", [then](bool yes)   // 0x600b98, inteng's own "?."
 		{
 			if (!yes)
 			{
@@ -615,6 +615,13 @@ namespace
 
 			MergeAskTheUsers(others, current, then);
 		});
+
+		// REFUSED (the number is 0: sixteen windows wait already, dialogs.h): the question is never asked and its answer never runs, so the shape's changes are
+		// still changes that were not saved, and the next leave asks again
+		if (asked == 0)
+		{
+			mergeChanged = true;
+		}
 	}
 
 	void MergeSay()

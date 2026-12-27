@@ -111,8 +111,7 @@ namespace
 	host::PickCamera hoverCamera = {};   // the camera the lit handle was found with
 
 	// the pose read last, kept while the level and the selection are the same (the read walks the level's objects)
-	OpenLevelFile *readOpen = nullptr;
-	unsigned readGeneration = 0;
+	LevelIdentity readOn;   // which open, and which swap of it (level_file.h), the pose was read from; none: read again
 	host::MovableRef readRef;         // the selection's ref the read was made for
 	host::MovableRef readScreenRef;   // and the screen's
 	host::MovableRef readUsed;        // the one that read
@@ -530,11 +529,10 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 	{
 		// the selection's placed object when it reads, else the screen's own thing (Movable_GetFirst); read again only when the level or either ref changed
 		// (a pose the editor holds in memory, not the level, is read every frame: Movable_PoseInLevel)
-		if (open != readOpen || open->Generation() != readGeneration || !SameRef(fromSelection, readRef) || !SameRef(fromScreen, readScreenRef) ||
+		if (!SameLevel(readOn, open->Identity()) || !SameRef(fromSelection, readRef) || !SameRef(fromScreen, readScreenRef) ||
 			(readDone && !host::Movable_PoseInLevel(readUsed.kind)))
 		{
-			readOpen = open;
-			readGeneration = open->Generation();
+			readOn = open->Identity();
 			readRef = fromSelection;
 			readScreenRef = fromScreen;
 			readDone = (SourceFirst(screen) ? host::Movable_GetFirst(open, fromScreen, fromSelection, &readUsed, &readPose) :
@@ -756,7 +754,7 @@ bool GizmoScreen_Release()
 	}
 
 	GiveUpTheDrag();   // the live copy away
-	readOpen = nullptr;   // read again
+	readOn = LevelIdentity();   // read again
 
 	if (result == host::MovableResult::Done)
 	{
@@ -803,7 +801,7 @@ bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl)
 		host::MovableResult const result = host::Movable_Set(LevelObjects_OpenForEdit(), undoRef, undoPose);
 
 		undoReady = false;
-		readOpen = nullptr;
+		readOn = LevelIdentity();
 		if (result == host::MovableResult::Done)
 		{
 			PutTheRealObject(undoRef, undoPose);

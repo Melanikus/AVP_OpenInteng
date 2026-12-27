@@ -96,8 +96,8 @@ namespace
 	std::string dragWords;
 	bool orbitsShown = true;              // Sky Map's main view: the orbits (W and the Sky menu swap it with the level)
 	bool hidden = false;                  // the level hidden by this view
-	OpenLevelFile *readFor = nullptr;     // the open level the record was read from
-	unsigned readAtGeneration = 0;        // and its generation then (a write swaps the level in again: OpenLevelFile::Generation)
+	LevelIdentity readOn;                 // which open, and which swap of it (level_file.h), the record was read from (a write swaps the level in again); none: no level, or read again
+	bool readForNoLevel = false;           // it was read with no level open: not again until there is one, or a read is asked for
 	uint32_t const kHomeColour = 0xFF30E060u;   // HOME: green, as nothing else on the orbits is
 	double const kHomeWider = 2.2;              // the home diamond's half-width, over the solid's
 	double const kHomeTick = 4.0;               // the tick's length, in the solid's half-widths
@@ -237,10 +237,8 @@ namespace
 	std::vector<host::StarOrbitMark> marks;   // where each body was drawn in the last frame (empty off the orbits)
 	int32_t const kStarProofClickSlack = 8;  // pixels round a body's drawn disc that a click still takes it
 	uint32_t const kSelectedBoxColour = 0xFFFFFFFFu;
-	// THE DRAFT (star_proof_view.h StarProof_SetDraft): the system the editor holds while the level has none, whether this frame draws it, and its own
+	// THE DRAFT (star_edit.h StarEdit_Draft: the editor holds it, for one open of a level, and is asked for it): whether this frame draws it, and its own
 	// selected body
-	bool draftSet = false;
-	StarSystem::System draftSystem = {};
 	bool drawingDraft = false;
 	int draftPicked = -1;
 	// THE SYSTEM'S MIDDLE, marked with a cross on the orbits (the empty view's too, so Sky Map opens pointing at it): magenta, as no orbit is drawn,
@@ -502,7 +500,10 @@ namespace
 	{
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-		if (open == readFor && (!open || open->Generation() == readAtGeneration))
+		LevelIdentity const levelNow = open ? open->Identity() : LevelIdentity();
+
+		// (read once for each open and swap; with no level, once)
+		if (SameLevel(readOn, levelNow) || (levelNow.open == 0 && readOn.open == 0 && readForNoLevel))
 		{
 			return;
 		}
@@ -518,8 +519,8 @@ namespace
 
 		skySelected = (openNow == clockForOpen) ? skySelected : -1;   // another level, or this one opened again: nothing selected
 		clockForOpen = openNow;
-		readFor = open;
-		readAtGeneration = open ? open->Generation() : 0;
+		readOn = levelNow;
+		readForNoLevel = levelNow.open == 0;
 		hasRecord = false;
 		reading = { false, "", 0 };
 		sys = {};
@@ -539,9 +540,11 @@ namespace
 		reading = host::StarOrbit_TakeRecord(block.records, &sys, &hasRecord);
 
 		// THE DRAFT, in the record's place while the level has no system the game takes (the record wins as soon as it has one)
-		if (!reading.read && draftSet)
+		StarSystem::System const *const draft = host::StarEdit_Draft();   // the draft of the level open now, if any (the editor holds it, not this view)
+
+		if (!reading.read && draft)
 		{
-			sys = draftSystem;
+			sys = *draft;
 			reading = { true, "", 0 };
 			drawingDraft = true;
 		}
@@ -2060,13 +2063,11 @@ std::string host::StarProof_NodeLabel(bool descending, int32_t viewWidth, int32_
 	return words;
 }
 
-void host::StarProof_SetDraft(StarSystem::System const *draft)
+void host::StarProof_DraftChanged()
 {
-	draftSet = draft != nullptr;
-	draftSystem = draft ? *draft : StarSystem::System{};
 	draftPicked = -1;
-	readFor = nullptr;   // read again at the next frame: the draft, or the record, in its place
-	readAtGeneration = 0;
+	readOn = LevelIdentity();   // read again at the next frame: the draft, or the record, in its place
+	readForNoLevel = false;
 }
 
 int host::StarProof_Selected()

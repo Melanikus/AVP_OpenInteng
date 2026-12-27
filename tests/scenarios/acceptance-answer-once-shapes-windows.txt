@@ -1,0 +1,41 @@
+# ACCEPTANCE (red first): EVERY WINDOW'S ANSWER IS GIVEN ONCE, BY THE PERSON: the two shapes windows at a start (the FOUND form, then the disclaimer of a map not by
+# Rebellion). Each keeps a stage that it is up until its answer comes. A window asked for while one is up used to be put up OVER it: its answer was gone, the stage stayed,
+# and the search never began or never went on for the rest of the sitting. Now the window waits behind each, and the person's answer starts the search and copies the shape.
+# The map and the steps are acceptance-shapes-disclaimer-continue-1's (Statue with one shape's first point moved 1 mm, made fresh: the repository holds no map).
+# On the build before the fix the form is no longer the open window after window-over, and the search never begins.
+# changes-data
+#ini ShapesInTests=1
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shapes-maker/make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 20000 shapes (the form is open)
+expect-dialog Open Inteng
+
+# ---- a window is asked for over the form: it waits, and the form's Yes is the person's
+window-over 1
+expect-dialog Open Inteng
+expect-field-has shapes (the form is open)
+expect-log-lines 1 dialog: waits behind the open one: Harness window 1
+click-button Yes
+wait 400
+state
+expect-dialog Harness window 1
+click-button Ok
+
+# ---- the disclaimer, when the search reaches the map opened; a window asked for over it waits too
+wait-moving 120000 shapes disclaimer open
+expect-field shapes disclaimer open: Statue-onenew.rif, 1 new shape
+expect-dialog Open Inteng
+expect-field-has dialogbuttons Continue
+window-over 2
+expect-dialog Open Inteng
+expect-field-has dialogbuttons Continue
+expect-log-lines 1 dialog: waits behind the open one: Harness window 2
+click-button Continue
+wait 400
+state
+expect-dialog Harness window 2
+click-button Ok
+wait-moving 120000 shapes done;
+expect-no-dialog
+expect-field shapes done; 87 new maps scanned, 344 new shapes in shape_rifs

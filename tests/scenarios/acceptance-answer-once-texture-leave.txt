@@ -1,0 +1,69 @@
+# ACCEPTANCE (red first): EVERY WINDOW'S ANSWER IS GIVEN ONCE, BY THE PERSON: the question when the Texture Map mode is left ("Would you like to save the changes you have
+# made?"). Its No undoes the edits, so an answer nobody gave must never reach it. A window asked for while the question is up used to be put up OVER it: the question was gone
+# with its answer, and the mark that it was up stayed set. Now the window waits behind the question, the person's Yes saves, and the next leave asks again.
+# The steps up to the question are acceptance-texture-leave-question's (Invasion's polygon at the view's middle, shifted 7 3).
+# On the build before the fix the question is no longer the open window after window-over, and nothing is saved.
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+save-copy
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x133
+expect-dialog-kind text
+type 7
+key Tab
+type 3
+click-button Ok
+expect-no-dialog
+expect-status were shifted
+item 0x2b
+wait 200
+state
+expect-status all polygons deselected
+
+# ---- the leave asks; a window is asked for over the question
+item 0x5
+expect-dialog-kind confirm
+expect-dialog save the changes
+window-over 1
+expect-dialog-kind confirm
+expect-dialog save the changes
+expect-log-lines 1 dialog: waits behind the open one: Harness window 1
+
+# ---- the question answered by the person: Yes. The edits are saved, never undone; only then is the window up
+click-button Yes
+wait 400
+state
+expect-dialog Harness window 1
+expect-screen Construction
+expect-status Saved a copy:
+expect-log-lines 0 are undone
+click-button Ok
+wait 400
+state
+expect-no-dialog
+
+# ---- the mode again, another shift, the leave: it asks again (its mark was cleared by the answer it got), and No undoes this one
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x133
+expect-dialog-kind text
+type 7
+key Tab
+type 3
+click-button Ok
+expect-no-dialog
+expect-status were shifted
+item 0x5
+expect-dialog-kind confirm
+expect-dialog save the changes
+click-button No
+expect-no-dialog
+expect-screen Construction
+expect-status were not saved, and are undone
