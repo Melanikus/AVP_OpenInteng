@@ -5599,6 +5599,8 @@ int main(int argc, char **argv)
 	// close below then finds the editor gone. Said in the run's log
 	if (s.editor.process.hProcess && s.editor.window && WaitForSingleObject(s.editor.process.hProcess, 0) != WAIT_OBJECT_0)
 	{
+		int const heldBefore = LogLinesWith(LogText(s.logPath), 0, "close: held: ");   // (a run's hold of the close, below)
+
 		PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
 
 		// THE STATE ASKED AGAIN (added 2026-12-15 by Melanikus): the editor answers an ask in its next frame, and one frame can take many
@@ -5630,6 +5632,21 @@ int main(int argc, char **argv)
 			HoldAKey(&s.editor, VK_ESCAPE, 120);
 			PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
 			stateCame = WaitForSingleObject(s.editor.process.hProcess, 2000) != WAIT_OBJECT_0 && AskState(&s, 5000);
+		}
+
+		// A RUN ON THE LEVEL HOLDS THE CLOSE (added 2026-12-27 with the close's own rule, editor_main.cpp kMsgClose: while a plot, All stock maps, AutoLink or a links
+		// delete runs, the close asks nothing and writes nothing, and the editor's log says "close: held: <the run>"; the run's own progress covers the status line).
+		// A scenario that ends while a run still works is ended here, as one whose answer never came is: it answered nothing and saves nothing at its end, so nothing a
+		// No would have kept is lost. Said as a NOTE, not a failure: the hold is the close doing what it must
+		if (stateCame && LogLinesWith(LogText(s.logPath), 0, "close: held: ") > heldBefore)
+		{
+			printf("  NOTE  the close was held by a run on the level (the close's own rule), so the editor is ended here\n");
+			TerminateProcess(s.editor.process.hProcess, 98);
+			WaitForSingleObject(s.editor.process.hProcess, 10000);
+			CloseHandle(s.editor.process.hProcess);
+			CloseHandle(s.editor.process.hThread);
+			s.editor.process = PROCESS_INFORMATION();
+			stateCame = false;
 		}
 
 		// CUT PIECES NOT APPLIED (Shape Mode, 2026-12-18): a scenario that ends with cut pieces on the Shape Mode screen is asked about them at the close; the harness answers Leave out, as a person leaving a
