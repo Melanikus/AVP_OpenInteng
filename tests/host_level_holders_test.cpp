@@ -161,7 +161,8 @@ int main()
 		int dones = 0;
 		bool doneOk = false;
 
-		LevelHolders_WriteAll(rows, held, [&](bool ok, std::string const &) { dones++; doneOk = ok; });
+		// (each callback's parameters are written const first: Snyk Code cannot read "std::string const &" in such a [&] lambda handed to a call, and leaves the whole file out)
+		LevelHolders_WriteAll(rows, held, [&](bool ok, const std::string &words) { dones++; doneOk = ok; });
 		rows.clear();   // the caller's table is gone: the chain has its own copies
 
 		Check(flight->written == 1 && gravity->written == 0 && track->written == 0 && dones == 0, "the first is written; the second waits for its callback");
@@ -193,7 +194,7 @@ int main()
 		bool doneOk = true;
 		std::string doneWords;
 
-		LevelHolders_WriteAll(rows, LevelHolders_Unwritten(rows), [&](bool ok, std::string const &words) { dones++; doneOk = ok; doneWords = words; });
+		LevelHolders_WriteAll(rows, LevelHolders_Unwritten(rows), [&](bool ok, const std::string &words) { dones++; doneOk = ok; doneWords = words; });
 		CallBack(flight, true, "");
 		CallBack(track, false, "Stop Track Edit: the track could not be written, the editing goes on");
 		Check(dones == 1 && !doneOk && doneWords == "Stop Track Edit: the track could not be written, the editing goes on" && adjacent->written == 0,
@@ -211,7 +212,7 @@ int main()
 		bool doneOk = false;
 
 		Check(held.size() == 3, "the three are listed (the draft only tells)");
-		LevelHolders_WriteAll(rows, held, [&](bool ok, std::string const &) { dones++; doneOk = ok; });
+		LevelHolders_WriteAll(rows, held, [&](bool ok, const std::string &words) { dones++; doneOk = ok; });
 		track->holds = false;   // the flight's write ended the track as well, say
 		CallBack(flight, true, "");
 		Check(track->written == 0 && draft->written == 0 && dones == 1 && doneOk, "the track, holding no more, and the draft are passed by; done once, ok");
@@ -225,15 +226,19 @@ int main()
 
 		rows[0].write = [a](LevelHolderDone const &then) { a->written++; then(true, ""); };
 		rows[1].write = [b](LevelHolderDone const &then) { b->written++; then(true, ""); };
-		LevelHolders_WriteAll(rows, LevelHolders_Unwritten(rows), [&](bool, std::string const &) { dones++; });
+		LevelHolders_WriteAll(rows, LevelHolders_Unwritten(rows), [&](bool ok, const std::string &words) { dones++; });
 		Check(a->written == 1 && b->written == 1 && dones == 1, "writes that call back at once run in order, done once");
 
 		dones = 0;
-		LevelHolders_WriteAll(rows, {}, [&](bool ok, std::string const &) { dones += ok ? 1 : 100; });
+		std::vector<LevelHeld> const nothingHeld;
+
+		LevelHolders_WriteAll(rows, nothingHeld, [&](bool ok, const std::string &words) { dones += ok ? 1 : 100; });
 		Check(dones == 1, "nothing held: done at once, ok");
 
 		dones = 0;
-		LevelHolders_WriteAll(rows, { { 7, "no such row" } }, [&](bool ok, std::string const &) { dones += ok ? 1 : 100; });
+		std::vector<LevelHeld> const noSuchRow = { { 7, "no such row" } };
+
+		LevelHolders_WriteAll(rows, noSuchRow, [&](bool ok, const std::string &words) { dones += ok ? 1 : 100; });
 		Check(dones == 1 && a->written == 1 && b->written == 1, "a place that is no row is passed by");
 	}
 
@@ -250,7 +255,7 @@ int main()
 		gravity->holds = true;
 		gravity->words = "gravity";
 		flight->holds = false;
-		LevelHolders_WriteWhatHolds(rows, [&](bool ok, std::string const &) { dones += ok ? 1 : 100; });
+		LevelHolders_WriteWhatHolds(rows, [&](bool ok, const std::string &words) { dones += ok ? 1 : 100; });
 
 		Check(flight->written == 0 && gravity->written == 1 && track->written == 0, "at the answer: Gravity, which began to hold under the question, is written first; the flight, let go of, is not");
 		CallBack(gravity, true, "");
