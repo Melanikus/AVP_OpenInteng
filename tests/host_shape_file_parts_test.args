@@ -7,6 +7,7 @@ openinteng/modes/shape-mode/shape_file_parts.cpp
 openinteng/renderer/shared/shape_thumb.cpp
 openinteng/engine/model/uv_model.cpp
 openinteng/engine/files/pred_models.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/engine/model/shape_model.cpp
 openinteng/engine/model/shape_maths.cpp
 openinteng/engine/model/shape_merge.cpp

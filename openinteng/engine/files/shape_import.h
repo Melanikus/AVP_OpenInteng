@@ -20,6 +20,8 @@
 //   - BMPLSTST is the file's REBENVDT's BMPNAMES, BMNAMEXT and BMNAMVER and RIFFNAME are the file's REBENVDT's, byte for byte, but for the pad bytes after
 //     the last name (the level has what was in memory there);
 //   - SHPHEAD1 has the flags 0x1000 and nothing else of the file's flags (all 1,136 outside shapes in the stock levels have exactly 0x1000).
+//   - ONE CHANGE OF NUMBERS (picture_zero.h): a picture the file numbers 0 has a free number of the list in the built shape, with every polygon (the shape's and
+//     its sub-shapes') and frame that named it. A file whose picture numbers can't be walked, or whose picture 0 can't be moved, is refused (BadFile, with the words).
 // What is NOT copied, each a NAMED GAP: SHPFRAGS (the stock levels' fragment lists are the level's own, not the file's FRAGTYPE: checked: they differ),
 // the lock user (empty), the header's number at +20 (here the level's highest shape number + 1; the stock numbers are the editor's counter), the header's
 // version number at +60 (the file's own: the stock values are an edit count), a SHPEXTFN case with a different capital (the name is the Quick-create
@@ -36,6 +38,8 @@
 
 #include <string>
 #include <vector>
+
+#include "picture_zero.h"   // PictureZeroDone: what the import moved
 
 namespace host
 {
@@ -262,5 +266,8 @@ namespace host
 
 	// Makes the level's shape chunk (a whole REBSHAPE, with its heading) from the bytes of a shape file, for the shape number newNumber. Its header lists
 	// no object yet (the caller puts the new object's name there). *why, when not null, says what was wrong with the file.
-	ShapeImportResult ShapeImport_Build(std::vector<char> const &rif, std::string const &fileName, int32_t newNumber, std::vector<char> *shapeChunk, std::string *why);
+	// NO PICTURE NUMBERED 0 (picture_zero.h): a picture the file numbers 0 has another number in the shape that comes out, with everything that named it;
+	// *zero, when not null, says what was moved (movedTo 0: nothing was). A file whose pictures cannot be made so is BadFile.
+	ShapeImportResult ShapeImport_Build(std::vector<char> const &rif, std::string const &fileName, int32_t newNumber, std::vector<char> *shapeChunk, std::string *why,
+		PictureZeroDone *zero = nullptr);
 }

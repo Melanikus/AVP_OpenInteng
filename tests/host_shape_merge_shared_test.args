@@ -18,6 +18,7 @@ openinteng/modes/object-placement/object_place_edit.cpp
 openinteng/modes/object-placement/quick_create.cpp
 openinteng/modes/shape-chooser/shape_chooser.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/modes/object-placement/simple_object_edit.cpp
 openinteng/engine/level/strategy_lookup.cpp
 openinteng/modes/object-placement/object_base.cpp

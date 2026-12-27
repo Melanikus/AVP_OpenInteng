@@ -3,4 +3,5 @@
 tests/host_shape_search_test.cpp
 openinteng/modes/shape-mode/shape_search.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/engine/files/game_folder.cpp

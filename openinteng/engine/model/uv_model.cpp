@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "real_numbers.h"   // IsRealNumber, by the bits: the editor is built with /fp:fast
+#include "textured_types.h"   // TexturedType: the game's eight textured types
 
 namespace model
 {
@@ -287,9 +288,7 @@ namespace model
 
 	bool EngineTypeIsTextured(int32_t engineType)
 	{
-		// shape.h's ShapeItems: I_2dTexturedPolygon 5, I_Gouraud2dTexturedPolygon 6, I_3dTexturedPolygon 7, I_ZB_2dTexturedPolygon 21,
-		// I_ZB_Gouraud2dTexturedPolygon 22, I_ZB_3dTexturedPolygon 23, I_Gouraud3dTexturedPolygon 24, I_ZB_Gouraud3dTexturedPolygon 25
-		return (engineType >= 5 && engineType <= 7) || (engineType >= 21 && engineType <= 25);
+		return TexturedType(engineType);   // textured_types.h: the one place that names the eight
 	}
 
 	int32_t PolygonPictureNumber(int32_t colour)

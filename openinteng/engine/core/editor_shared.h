@@ -1198,6 +1198,8 @@ void DialogLine(std::string const &title, std::string const &label, std::string 
 int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onlyObject, double *before, double *after, std::vector<std::string> *names = nullptr);
 extern std::string outsideShapesWords;
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed);
+// The status line's words for the pictures numbered 0 a level just opened still holds ("" when none): counted, never changed (editor_prompts.cpp; picture_zero.h)
+std::string PictureZeroWordsAtOpen(OpenLevelFile *open);
 OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why);
 
 // made in editor_main.cpp: the camera's step for the frame (BeginTheFrameStep's, in editor_keys_runner.cpp, works them out; MoveTheCamera and the orbit step read them)

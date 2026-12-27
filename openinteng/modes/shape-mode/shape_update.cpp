@@ -1158,7 +1158,8 @@ namespace host
 		return true;
 	}
 
-	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
+	// The update itself, on the file's bytes as they are handed to it (ShapeUpdate_Build, below, hands it the file with no picture numbered 0)
+	static ShapeUpdateResult BuildFromTheFile(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
 		double *before, double *after, bool keepLevelPieces)
 	{
 		newShape->clear();
@@ -1645,14 +1646,92 @@ namespace host
 		return ShapeUpdateResult::Done;
 	}
 
+	// NO PICTURE NUMBERED 0 (picture_zero.h). The update brings a shape in from outside at every open: its polygons, pieces and animations come from the
+	// file, its list is the file's (each entry with the flags of the level's entry of the same name), and its pieces are the level's own when they are kept. What the
+	// level keeps names its pictures by the LEVEL's list, what the file gives by the FILE's. So each is mended on its own first, by its own list, with the
+	// one function; the same list gives the same free number at both ends:
+	//   - the level's shape, in a copy: a picture its own list numbers 0 (a level made before this rule) gets a free number, with its polygons and pieces;
+	//   - the file, in a copy: the same for the file's list and every shape of the file;
+	//   - then what the update made is mended once more, as a net under the two.
+	// A shape, a file or a result whose pictures cannot be made so is refused (with the words). One whose chunks cannot be walked at all is left to the
+	// update's own refusal. When only the name was replaced (NameOnly) nothing came in from the file: the level's shape is then as it was, unmended.
+	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
+		double *before, double *after, bool keepLevelPieces, PictureZeroDone *zero)
+	{
+		newShape->clear();
+
+		if (zero)
+		{
+			*zero = PictureZeroDone();
+		}
+
+		Bytes level = shapeChunk;
+		Bytes file = outside;
+		PictureZeroSpace levelSpace, fileSpace;
+		PictureZeroDone inLevel, inFile, inResult;
+		bool levelOwnList = false, hasList = false;
+		std::string zeroWhy;
+
+		if (PictureZero_SpaceOfShape(level, 0, level.size(), &levelSpace, &levelOwnList, &zeroWhy) && levelOwnList &&
+			PictureZero_Renumber(&level, levelSpace, &inLevel, &zeroWhy) == PictureZeroResult::Refused)
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeUpdateResult::BadShape;
+		}
+
+		if (PictureZero_SpaceOfFile(file, &fileSpace, &hasList, &zeroWhy) && hasList && PictureZero_Renumber(&file, fileSpace, &inFile, &zeroWhy) == PictureZeroResult::Refused)
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeUpdateResult::BadFile;
+		}
+
+		ShapeUpdateResult const result = BuildFromTheFile(level, file, forced, levelUsers, newShape, why, before, after, keepLevelPieces);
+
+		if (result == ShapeUpdateResult::NameOnly && inLevel.movedTo != 0)
+		{
+			// nothing came in from the file: the level's shape keeps its own numbers
+			return BuildFromTheFile(shapeChunk, file, forced, levelUsers, newShape, why, before, after, keepLevelPieces);
+		}
+
+		if (result != ShapeUpdateResult::Done)
+		{
+			return result;
+		}
+
+		PictureZeroSpace space;
+		bool ownList = false;
+
+		if (!PictureZero_SpaceOfShape(*newShape, 0, newShape->size(), &space, &ownList, &zeroWhy) ||
+			(ownList && PictureZero_Renumber(newShape, space, &inResult, &zeroWhy) == PictureZeroResult::Refused))
+		{
+			newShape->clear();
+			Fail(why, zeroWhy.c_str());
+			return ShapeUpdateResult::BadFile;
+		}
+
+		if (zero)
+		{
+			// what was moved: the number the picture got (the file's, else the level's), and how much of THIS shape named 0: in the level's copy and in what
+			// was made (the file's own count is of every shape the file holds, so it is not this shape's and is left out). The made shape's polygons that
+			// name a number past 4095 are the ones the last walk counted
+			zero->movedTo = inFile.movedTo != 0 ? inFile.movedTo : inLevel.movedTo != 0 ? inLevel.movedTo : inResult.movedTo;
+			zero->entries = inLevel.entries + inResult.entries;
+			zero->polygons = inLevel.polygons + inResult.polygons;
+			zero->frames = inLevel.frames + inResult.frames;
+			zero->pastTwelveBits = inResult.pastTwelveBits;
+		}
+
+		return ShapeUpdateResult::Done;
+	}
+
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, std::vector<char> *newShape, std::string *why,
-		double *before, double *after, bool keepLevelPieces)
+		double *before, double *after, bool keepLevelPieces, PictureZeroDone *zero)
 	{
 		// the shape alone, its level not at hand: its header's object count (+64) stands for the objects of the level tied to it
 		LevelShape ls;
 		int32_t const users = ReadLevelShape(shapeChunk, &ls, nullptr) == ShapeUpdateResult::Done ? ls.objectCount : 0;
 
-		return ShapeUpdate_Build(shapeChunk, outside, forced, users, newShape, why, before, after, keepLevelPieces);
+		return ShapeUpdate_Build(shapeChunk, outside, forced, users, newShape, why, before, after, keepLevelPieces, zero);
 	}
 
 	bool ShapeUpdate_PiecesKey(std::vector<char> const &shapeChunk, std::string *key)
