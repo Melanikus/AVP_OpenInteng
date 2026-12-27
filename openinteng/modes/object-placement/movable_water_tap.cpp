@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "avpx_water_taps.h"
-#include "water_tap_gizmo.h"   // WaterTapGizmo_WhyOutsideTheLevel: a drag may not take a tap where the game would leave it out
+#include "water_tap_gizmo.h"   // WaterTapGizmo_WhyNotThere: a drag may not take a tap where the game would leave it out
 
 extern double local_scale;   // the level's scale: the game's units are the file's times it (editor_shared.h)
 
@@ -126,9 +126,17 @@ namespace host
 
 		for (WaterTapRecord::Tap const &tap : taps)
 		{
-			if (tap.id == ref.number && !WaterTapGizmo_WhyOutsideTheLevel(tap).empty())
+			if (tap.id != ref.number)
 			{
-				return MovableResult::WriterRefused;   // outside the level's box: the game leaves it out at the load
+				continue;
+			}
+
+			std::string const why = WaterTapGizmo_WhyNotThere(tap);
+
+			if (!why.empty())
+			{
+				Movable_GiveWhyNot(why.c_str());   // outside the level's box, or a source with no room under it: the game leaves it out or pours nothing
+				return MovableResult::WriterRefused;
 			}
 		}
 

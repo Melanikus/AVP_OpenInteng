@@ -1,0 +1,17 @@
+# CREATE'S PLACES, THE SOURCE (tap_places.h): a source needs a room under it (a real module's box overlapping its footprint in x and z and reaching down to its height). From a camera outside the rooms but inside the
+# level's box (x -60000, z 100000: the level's box is wider than the rooms) Create > Water Source (AvPx) is refused with the words, nothing is written. RED on the build before the rule: the source was made.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+camera -60000 0 100000 0
+camera-look 0 0
+wait 300
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-status Water source not made: no room lies under it, and the game pours nothing for it
+expect-field taps 0

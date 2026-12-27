@@ -1,6 +1,7 @@
 // water_tap_gizmo.h: THE WATER SOURCES AND DRAINS ON THE WEATHER SCREEN (weather_screen.h), the editor's side of a level's own taps (the record is avpx_water_taps.h: its reading and its writing). Written 2026-12-27
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
+// - CREATE'S PLACES are tap_places.h's: a drain only on a floor, a source only with a room under it (weather_screen.h).
 // - CREATE > Water Source (AvPx): a round source of radius 500 (1 m across) is made 4 m ahead of the view, facing down (unturned), pouring 100 litres a second. CREATE > Water Drain (AvPx): a round
 //   drain of radius 1000 (2 m across) is made where the view's middle meets the level (the pick ray surface placement uses); where nothing is met it is refused and nothing is written.
 // - Each tap is drawn as its outline (a circle at its place, in its own plane by its turn), a source with an arrow along its own +y turned by its turn (y is down, so the unturned arrow points down),
@@ -40,7 +41,7 @@ void WaterTapGizmo_StateLine();                                   // the harness
 void WaterTapGizmo_Forget();                                      // no tap current (a water surface or a waterfall was made current)
 bool WaterTapGizmo_OnWeather();                                   // the Weather screen is the one shown (editor_main.cpp draws the outlines only there)
 void WaterTapGizmo_ScreenChanged(size_t was, size_t now);         // the Weather screen entered or left: no tap is current, nothing else is (OnScreenChanged)
-std::string WaterTapGizmo_WhyOutsideTheLevel(WaterTapRecord::Tap const &tap);   // "" when the game's flood takes the tap inside the level's box at its scale, else the game's words (Create, Edit and the drag use it)
+std::string WaterTapGizmo_WhyNotThere(WaterTapRecord::Tap const &tap);   // "" when the game takes the tap where it stands (inside the level's box at its scale; a source with a room under it), else the words why (Create and the drag use it)
 void WaterTapGizmo_LevelGoes();                                   // the level the taps were read from goes (CloseTheLevel): none is current
 int32_t WaterTapGizmo_Current();                                  // the current tap's id, 0 when none (gizmo_sources.cpp gives it to the mouse gizmo)
 bool WaterTapGizmo_CurrentIsDrain();                              // whether the current tap is a drain (it turns no way: gizmo_sources.cpp)

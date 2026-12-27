@@ -769,7 +769,10 @@ bool GizmoScreen_Release()
 	}
 	else
 	{
-		Say(std::string("Gizmo: not moved: ") + host::Movable_ResultWords(result));
+		// the kind's own reason when it gave one (a water source with no room under it), else the general words
+		char const *const why = host::Movable_WhyNot();
+
+		Say(std::string("Gizmo: not moved: ") + (why[0] != 0 ? why : host::Movable_ResultWords(result)));
 	}
 
 	return true;

@@ -9,6 +9,9 @@ wait 400
 expect-screen Weather (AvPx)
 click-bar Create > Water Source (AvPx)
 wait 400
+camera 0 0 0 0
+camera-look 512 0
+wait 300
 click-bar Create > Water Drain (AvPx)
 wait 400
 state
@@ -19,4 +22,4 @@ wait 800
 expect-no-dialog
 state
 expect-screen Construction
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1|1 tap 1|source|0|-5|4000|500|100000| near 2|0|-25|22641|3 kept 0
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1|1 tap 1|source|0|-5|4000|500|100000| near 2|0|3867|3875|3 kept 0

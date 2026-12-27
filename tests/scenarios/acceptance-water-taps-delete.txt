@@ -8,6 +8,9 @@ expect-screen Weather (AvPx)
 wait 800
 click-bar Create > Water Source (AvPx)
 wait 400
+camera 0 0 0 0
+camera-look 512 0
+wait 300
 click-bar Create > Water Drain (AvPx)
 wait 400
 state

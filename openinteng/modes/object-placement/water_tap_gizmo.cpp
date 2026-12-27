@@ -25,6 +25,7 @@
 #include "selection.h"
 #include "shape_picker_screen.h"
 #include "special_mode.h"
+#include "tap_places.h"          // where a new tap may stand, so the game takes its water
 #include "state_line.h"
 #include "track_view.h"         // TrackLine
 #include "water_taps.h"          // AvPxWaterTaps::FromTap (the game's own, pure): the box refusal
@@ -511,6 +512,29 @@ namespace
 		return AvPxWaterTaps::FromTap(tap, Scale(), least, most, &ask, &why) ? std::string() : why;
 	}
 
+	// A SOURCE'S ROOM (tap_places.h): a room's box lies under the tap's footprint (the square round its radius, a rectangle's longer side) and reaches down to its height, in the world's millimetres
+	bool RoomUnder(Tap const &tap)
+	{
+		double const scale = Scale();
+		double const half = (double)(tap.shape == WaterTapRecord::kRectangle && tap.along > tap.across ? tap.along : tap.across) * scale;
+
+		return LevelView_AModuleUnderTap((double)tap.place[0] * scale, (double)tap.place[1] * scale, (double)tap.place[2] * scale, half, half);
+	}
+
+	// WHERE A TAP MAY STAND: inside the level's box (the game leaves one out of it), and a source also with a room under it (the game pours nothing for one with none). A drain has no further rule here: a
+	// drain raised after it is made is kept
+	std::string WhyNotThereHere(Tap const &tap)
+	{
+		std::string why = WhyOutsideTheLevelHere(tap);
+
+		if (why.empty() && tap.kind == WaterTapRecord::kSource && !RoomUnder(tap))
+		{
+			why = TapPlaces::kNoRoomWords;
+		}
+
+		return why;
+	}
+
 	bool Write(std::vector<Tap> const &taps, std::string *why)
 	{
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -532,9 +556,9 @@ namespace
 	}
 }
 
-std::string WaterTapGizmo_WhyOutsideTheLevel(WaterTapRecord::Tap const &tap)
+std::string WaterTapGizmo_WhyNotThere(WaterTapRecord::Tap const &tap)
 {
-	return WhyOutsideTheLevelHere(tap);
+	return WhyNotThereHere(tap);
 }
 
 void WaterTapGizmo_LevelGoes()
@@ -642,6 +666,13 @@ void WaterTapGizmo_Create(bool source)
 			return;
 		}
 
+		// a drain is made on a FLOOR only (tap_places.h): a wall or a ceiling is not one
+		if (!TapPlaces::IsFloor(under.hitNormal))
+		{
+			Say(what + " not made: " + TapPlaces::kNoFloorWords);
+			return;
+		}
+
 		for (int i = 0; i < 3; i++)
 		{
 			point[i] = (double)under.hitPoint[i];
@@ -671,7 +702,7 @@ void WaterTapGizmo_Create(bool source)
 
 	if (why.empty())
 	{
-		why = WhyOutsideTheLevelHere(tap);
+		why = WhyNotThereHere(tap);
 	}
 
 	if (!why.empty())
@@ -942,7 +973,7 @@ void WaterTapGizmo_StateLine()
 
 		taps += "|" + std::to_string(tap.id) + (drain ? " drain" : " source") + " at " + std::to_string(tap.place[0]) + " " + std::to_string(tap.place[1]) + " " + std::to_string(tap.place[2]) +
 			" r " + std::to_string(tap.across) + (tap.shape == WaterTapRecord::kRectangle ? " along " + std::to_string(tap.along) + " rectangle (pours nothing yet)" : std::string()) + " ml " + std::to_string(tap.flow) + " turn " +
-			(drain ? std::string("0 0 0 10000") : std::to_string(turn[0]) + " " + std::to_string(turn[1]) + " " + std::to_string(turn[2]) + " " + std::to_string(turn[3])) + " name " + tap.name;
+			(drain ? std::string("0 0 0 10000") : std::to_string(turn[0]) + " " + std::to_string(turn[1]) + " " + std::to_string(turn[2]) + " " + std::to_string(turn[3])) + " name " + tap.name + (!drain && !RoomUnder(tap) ? std::string(" ") + TapPlaces::kNoRoomLineWords : std::string());   // a saved source with no room under it is said on its line
 	}
 
 	StateLine_Add("taps", taps);

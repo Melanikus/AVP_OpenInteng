@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <string.h>
+#include <string>
 
 namespace host
 {
@@ -56,6 +57,21 @@ namespace host
 			memcpy(&bits, &value, sizeof(bits));
 			return (bits & 0x7f800000u) != 0x7f800000u;
 		}
+	}
+
+	namespace
+	{
+		std::string whyNot;   // the last Movable_Set's reason, "" for none
+	}
+
+	char const *Movable_WhyNot()
+	{
+		return whyNot.c_str();
+	}
+
+	void Movable_GiveWhyNot(char const *why)
+	{
+		whyNot = why ? why : "";
 	}
 
 	char const *Movable_ResultWords(MovableResult result)
@@ -253,6 +269,8 @@ namespace host
 
 	MovableResult Movable_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose)
 	{
+		whyNot.clear();
+
 		KindRow const *const row = RowOf(ref.kind);
 
 		if (!row || !row->set)

@@ -97,6 +97,11 @@ namespace host
 	// What an answer means, for the status line: static text, never null
 	char const *Movable_ResultWords(MovableResult result);
 
+	// THE REASON OF THE LAST REFUSAL, when the kind's own writer had one to give (a water source with no room under it): the words, or "" when the last Movable_Set gave none. Cleared at the start of every
+	// Movable_Set; a kind's Set gives it with Movable_GiveWhyNot before it answers WriterRefused. The status line says it in place of the general words
+	char const *Movable_WhyNot();
+	void Movable_GiveWhyNot(char const *why);
+
 	// Whether the kind holds a turn (the gizmo shows its rings): the table above
 	bool Movable_CanRotate(MovableKind kind);
 

@@ -670,6 +670,10 @@ bool LevelView_RoomLines(uint32_t colour, size_t most, std::vector<host::TrackLi
 // those modules is on screen, and leaves out one that touches none. False too when the game holds no module. (Added 2026-11-29 by Melanikus (Dietrich).)
 bool LevelView_AModuleHoldsSheet(int32_t along, int32_t lipFrom, int32_t lipTo, int32_t lipAt, int32_t topY, int32_t bottomY);
 
+// A ROOM UNDER A WATER SOURCE (tap_places.h: the rule of Create's places): true when one of those same modules (every one LevelView_LevelBox counts) has its box (m_world plus m_minx .. m_maxz) overlapping the
+// square round (x, z) of half sides halfX and halfZ in x and in z, and reaching down to the height y (its largest y at least y less 100). All in the game's world units. False too when the game holds no module.
+bool LevelView_AModuleUnderTap(double x, double y, double z, double halfX, double halfZ);
+
 // An object's box in the world (its place plus its shape's extents), found among the active blocks by its ID; false when it is not in play
 bool LevelView_ObjectBox(const uint8_t id[8], int32_t mins[3], int32_t maxs[3]);
 

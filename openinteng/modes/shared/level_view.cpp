@@ -49,6 +49,7 @@
 #include "level_view.h"
 #include "hierarchy_view.h"   // HierarchyView_GiveBackCopiedRifs: the model files the editor copied in, given back at the close
 #include "mempool.h"   // the level memory's use: what an opened level takes of its 40 blocks (LevelMemoryPool_Use; Frost 2026-11-21)
+#include "tap_places.h"   // TapPlaces::RoomUnder: a room under a water source (the rule of Create's places)
 
 // Declared in no header: the game declares them itself where it calls them, as here
 extern void ConstructOneOverSinTable(void);       // maths.cpp:69; io.cpp:55 declares it the same way
@@ -3703,6 +3704,37 @@ bool LevelView_AModuleHoldsSheet(int32_t along, int32_t lipFrom, int32_t lipTo, 
 		long long const b[3] = { (long long)m->m_world.vx + m->m_maxx, (long long)m->m_world.vy + m->m_maxy, (long long)m->m_world.vz + m->m_maxz };
 
 		if (lipFrom < b[lipAxis] && lipTo > a[lipAxis] && a[atAxis] <= lipAt && lipAt <= b[atAxis] && topY < b[1] && bottomY > a[1])
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool LevelView_AModuleUnderTap(double x, double y, double z, double halfX, double halfZ)
+{
+	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
+
+	if (!scene || !scene->sm_marray)
+	{
+		return false;
+	}
+
+	for (int32_t i = 0; i < ModuleArraySize; i++)
+	{
+		MODULE const *const m = scene->sm_marray[i];
+
+		if (!m || m->m_type != mtype_module || (m->m_flags & m_flag_infinite))
+		{
+			continue;
+		}
+
+		// in 64 bits, as LevelView_LevelBox: a place plus an extreme can pass 32 (a level is hostile input)
+		long long const a[3] = { (long long)m->m_world.vx + m->m_minx, (long long)m->m_world.vy + m->m_miny, (long long)m->m_world.vz + m->m_minz };
+		long long const b[3] = { (long long)m->m_world.vx + m->m_maxx, (long long)m->m_world.vy + m->m_maxy, (long long)m->m_world.vz + m->m_maxz };
+
+		if (TapPlaces::RoomUnder(a, b, x, y, z, halfX, halfZ))
 		{
 			return true;
 		}

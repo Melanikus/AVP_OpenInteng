@@ -7,6 +7,10 @@
 //   level changed since its last save is saved as a copy first (editor_main.cpp ExitTheMode).
 // - THE LEVEL'S WEATHER: Weather > The level's weather... opens its form (rain or snow, build-up, density, crystals: avpx_weather.h's parts, written by its Weather_Write on OK). It lives here and nowhere else:
 //   Sky Map's window holds the sun's pages alone.
+// - CREATE'S PLACES (tap_places.h): a new tap stands where the game takes water. A DRAIN is made only on a floor (the face the view's middle meets points up), at that floor's height; it may be raised afterwards.
+//   A SOURCE needs a room under it (a real module's box under its footprint, reaching down to it); above a room's top is a place. Without one Create is refused, a drag's release is refused and the tap put
+//   back, and a saved source says "no room under it" on its line in the taps field.
+// - THE NAMED LIMIT, which is no editor rule: the flood carries water on two floors a cell; a source or drain on a floor under two others does nothing yet.
 // - THE VIEW: the level, with the camera's keys as on Object Placement (they are the editor's, not a screen's). The water sources and drains (water_tap_gizmo.h) are drawn, picked and moved here and
 //   nowhere else: the taps live on this screen only, and Object Placement's Create has no row for them.
 
