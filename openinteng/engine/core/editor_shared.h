@@ -695,7 +695,7 @@ extern std::string linkMessageShown;
 
 // made in construction_modes_screen.cpp
 void DoWaypointCommand(int32_t command, EditorHostState &host);
-void MakeTheCurrentModuleCurrentAgain(int32_t current);
+std::string MakeTheCurrentModuleCurrentAgain(int32_t current);
 
 // made in editor_main.cpp
 extern int32_t visibleDistance;

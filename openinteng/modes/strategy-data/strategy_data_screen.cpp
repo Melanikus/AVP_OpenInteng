@@ -1280,9 +1280,11 @@ void LinkEdit(int32_t what)
 			// Only the first picked, and not the current module; then every pick is let go of
 			if (picked[0] != root)
 			{
-				done = linkTree->Branch(picked[0]) ? 1 : 0;
+				bool tooDeep = false;
+
+				done = linkTree->Branch(picked[0], &tooDeep) ? 1 : 0;
 				LinkPicksLetGo();
-				Answer(done ? "Branch Link made" : "Branch Link: not made (the last link's branch is closed)");
+				Answer(done ? "Branch Link made" : tooDeep ? "Branch Link: not made (branches nest at most " + std::to_string(host::kLinkMostNesting) + " deep)" : "Branch Link: not made (the last link's branch is closed)");
 			}
 
 			break;
