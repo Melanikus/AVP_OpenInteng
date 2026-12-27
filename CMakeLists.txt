@@ -165,6 +165,8 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_rain_level.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water_level.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water_taps.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water_taps_level.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_waterfall.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_waterfall_level.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/water_look.cpp
