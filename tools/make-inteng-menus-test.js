@@ -99,7 +99,7 @@ check(sky && sky.name === 'Sky Map' && sky.table === '' && sky0 && sky0.title ==
 check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)');
 check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
 	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
-// THE 11TH STAND-IN IS WEATHER (AVPX) (2026-12-27, asked that day: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather;
+// THE 11TH STAND-IN IS WEATHER (AVPX) (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather;
 // weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form), Create (the water source and the water drain), Object (Edit and Delete,
 // inteng's own commands 0x18 and 0x16) and the generator's Mode > Exit; the hub's Mode gains ours, Weather (AvPx) (0x1ff0c), after Shape Mode, which enters it
 const weather = screens[26];

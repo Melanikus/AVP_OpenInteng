@@ -41,7 +41,7 @@ namespace host
 			{ "Sky Map", 0x1ff08, 0x0, IntengTag::None, IntengWork::SkyMapEnter, -1, 1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): SHAPE MODE (2026-12-18, asked that day: a POC of shape mode, also reached by right-clicking a shape that may break in Object Placement; shape_mode.h): one shape alone, cut into pieces. Its number is ours; it has no inteng command
 			{ "Shape Mode", 0x1ff0b, 0x0, IntengTag::None, IntengWork::ShapeModeEnter, -1, 3 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): WEATHER (2026-12-27, asked that day: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather; water_tap_gizmo.h, weather_screen.h): the screen of what a level says about weather and water flow. Its number is ours; it has no inteng command
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): WEATHER (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather; water_tap_gizmo.h, weather_screen.h): the screen of what a level says about weather and water flow. Its number is ours; it has no inteng command
 			{ "Weather (AvPx)", 0x1ff0c, 0x0, IntengTag::None, IntengWork::WeatherEnter, -1, 4 },
 			{ "Strategy Data", 0x1000e, 0x38, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Normal", 0x1000f, 0x39, IntengTag::None, IntengWork::ToScreen, 19, 0, 2 },

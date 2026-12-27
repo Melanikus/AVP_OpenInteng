@@ -23,7 +23,7 @@ namespace host
 			{ "AvPx only: Waterfall", { "In Steam's AvP a player sees no waterfall here.", "Steam's AvP has no waterfall setting." } },
 			{ "AvPx only: Carries riders", { "In Steam's AvP the track object moves but carries no one.", "" } },
 			{ "AvPx only: Set Parent", { "In Steam's AvP the track object moves without the objects set on it.", "" } },
-			// the Weather screen's row is not among the words asked for on 2026-12-09: it is the Waterfall's words with the subject changed (2026-12-27)
+			// the Weather screen's row is not among the words set on 2026-12-09: it is the Waterfall's words with the subject changed (2026-12-27)
 			{ "AvPx only: Weather", { "In Steam's AvP a player sees no weather or water flow here.", "Steam's AvP has no weather or water setting." } },
 		};
 
