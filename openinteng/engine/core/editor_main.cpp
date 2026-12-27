@@ -13036,6 +13036,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// A PLAY ON SHAPE MODE ENDS FIRST (close-asks part 3b): the slicer's pieces it put into the level for the look read as a change, and a save now would keep them. Every way
+			// off the screen ends the play and takes them out; so does the close, before it asks or writes anything. Should they not come out, nothing is saved: the editor stays open
+			{
+				std::string trialWords;
+
+				if (!host::ShapeMode_EndPlay(&trialWords))
+				{
+					std::string const stayWords = "Shape Mode: the editor stays open" + trialWords;   // (status_words.h copies them)
+
+					statusWords = stayWords.c_str();
+					LogString("close: kept open: " + stayWords);
+					return 0;
+				}
+			}
+
 			{
 				// WHAT EACH SCREEN HOLDS that is not in the level's bytes (TheLevelHolders, level_holders.h), and whether the close would ask anything at all
 				std::vector<host::LevelHolder> const holders = TheLevelHolders();

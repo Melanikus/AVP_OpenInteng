@@ -1,0 +1,54 @@
+# ACCEPTANCE (2026-12-27, OI, Shape Mode: THE WINDOW'S CLOSE DURING A PLAY OF CUT PIECES). P puts the slicer's pieces into the level as a TRIAL for the look (never the
+# mapper's yes) and takes them out when the play ends; every way off the screen ends the play and its trial first. The window's close must too, before it asks anything:
+# else, while the trial is in, the level reads changed, "Save changes?" follows the cut pieces' question, and a Yes saves the trial pieces into the mapper's level. On
+# Sulaco_a's missile01 the slicer cuts 6; P plays them, and the window is closed at once. Expected: the play is over and the trial out (the level reads as it did before
+# the play) by the time the cut pieces' question is up; Go back keeps the editor open with the pieces still cut, the shape's own 19 as they were.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+# P plays what was cut: the trial is in the level
+key P
+wait 200
+state
+expect-field-has shapemode play=on
+# the window's close at once: the play ends and the trial comes out before the question
+close-editor asks Shape Mode: cut pieces not applied
+picture 1
+state
+expect-field-has shapemode play=off
+expect-field-same levelchanged
+expect-log-lines 1 a trial of the
+click-button Go_back
+wait 400
+state
+expect-no-dialog
+expect-screen Shape Mode
+expect-field-not-has shapemode sliced=0
+expect-field-has shapemode pieces=19
+expect-field-same levelchanged
