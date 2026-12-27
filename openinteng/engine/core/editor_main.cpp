@@ -3164,6 +3164,7 @@ static void MoveRelativeModuleStart()
 // each frame of the screen while Gravity is on (LevelView_GravityStep); PlacementGravityFlush writes the places the engine moved them to into the level before a save.
 bool placementGravity = false;
 void PlacementGravityFlush();   // editor_shared.h: the view's reload writes them too (ShowTheWorkingBytes)
+void PlacementFlyStop();        // (below, at THE FLY STOP) the Exit lets a flight go before its save writes the level
 
 bool PlacementGravityOn()
 {
@@ -5661,7 +5662,9 @@ void ExitTheMode()
 		return;
 	}
 
-	// OP-6: Object Placement's Exit saves every object (its block's place): the places Gravity moved them go into the level first, then every placed shape is saved
+	// OP-6: Object Placement's Exit saves every object (its block's place), in inteng's order (its leave, FUN_004d9820): a flight let go where it flew first (OP-F3: the flown place
+	// was written only on the frame after the save, so the save missed it), the places Gravity moved them to next, then every placed shape is saved
+	PlacementFlyStop();
 	PlacementGravityFlush();
 	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
 
@@ -6303,7 +6306,6 @@ std::vector<HierarchyTextLine> hierarchyTextNow;   // the lines of the frame bei
 std::string screenTextNow;   // every screen's top-left text of the frame being drawn (view-state-table.md H-1, H-2), lines joined by '|' (the state line says it as screentext)
 std::string pathLinesNow;    // the Path screen's drawn rows of the frame being drawn (FUN_004f9d10 0x4f9f70), lines joined by '|' (the state line says them as pathlines)
 static void PlacementFrame();
-void PlacementFlyStop();
 void AcousticTextLines(std::vector<HierarchyTextLine> *out);
 static void SnapLiveEnd(bool keep);
 // Acoustic Mode's state (the functions are after PickedModules)
@@ -6809,6 +6811,11 @@ void OnScreenChanged(size_t was, size_t now)
 	{
 		PlacementGravityLeave();
 		flyGlides.clear();
+
+		// and no current object of ANY kind outlives the screen (OP-F2; inteng's leave lets it go, FUN_004d9820): the selection goes with the Exit and the hub's leave, the
+		// current special object and placed hierarchy here, as Backspace lets them go
+		specialMode.haveCurrent = false;
+		placedHierarchyCurrent = -1;
 	}
 
 	// Object Placement STARTED (V-24, OP-1): inteng's entry FUN_004d68e0, called only by the hub (FUN_004452b0) and by the Shape Chooser's return, sets DAT_008f4f50 = 0 (0x4d83fe)
@@ -15564,6 +15571,11 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	PlacedHierarchy_LevelGoes();
 	HierarchyScreen_LevelGoes();
 	HierarchyView_LevelGoes();
+
+	// OBJECT PLACEMENT'S CURRENT SPECIAL OBJECT AND PLACED HIERARCHY go with their level (OP-F2): each is a NUMBER in this level's lists, and after a reopen on the screen
+	// it would name another object of the new level (the selection is let go by the reopen, LevelReopen_Open)
+	specialMode.haveCurrent = false;
+	placedHierarchyCurrent = -1;
 
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
