@@ -267,9 +267,13 @@ static void TestFiles()
 
 	why.clear();
 
-	bool const tooBig = MakeLongFile(bigPath, host::kVideoImportMostBytes + 1) && host::VideoImport_ReadFile(bigPath, &bytes, &why) == host::VideoImportResult::TooBig;
+	// the bound a read is given is held to the byte (a small one here, so the test makes no 2 GB file); the default bound is what a read can take, since the rule is the length
+	uint64_t const kSmallBound = 1024 * 1024;
+	bool const tooBig = MakeLongFile(bigPath, kSmallBound + 1) && host::VideoImport_ReadFile(bigPath, &bytes, &why, kSmallBound) == host::VideoImportResult::TooBig;
 
-	Check(tooBig && !why.empty(), "a file a byte over the bound is refused, with words (" + why + ")");
+	Check(tooBig && !why.empty(), "a file a byte over the bound it is given is refused, with words (" + why + ")");
+	Check(host::kVideoImportMostBytes == host::kVideoImportLongestBytes && host::kVideoImportMostBytes > 260ull * 1024 * 1024,
+		"the default bound is what a read can take, so a 260 MB film is not refused for its size (the rule is the length, 10 minutes)");
 
 	std::wstring const atPath = InFolder(L"at.avi");
 

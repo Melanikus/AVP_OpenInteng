@@ -1,0 +1,42 @@
+# ACCEPTANCE (red first): while the volume editor runs, the gizmo's keys are not the gizmo's.
+# A virtual object (ZoneVO) is made and given an Area Switch (acceptance-strategy-volume.txt), then dragged on page 0 by the gizmo's x arrow (released: gizmolast "move x N", the take-back kept);
+# its Edit view's "Edit volume..." button starts the volume editor, and Ctrl+Z is pressed in it: the drag is not taken back there (inteng's loops read only their own input).
+# On the unchanged build the status reads "Gizmo: the last drag was taken back" and gizmolast "undone", with the editor still up.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-win 640 300 right
+click-popup 6
+click-popup 1
+type ZoneVO
+key Enter
+expect-no-dialog
+camera 0 0 -1450 0
+wait 400
+click-win 504 610
+expect-selected 1
+click-win 504 610 right
+click-popup 4
+expect-dialog Select Strategy
+click-button Area_Switch
+expect-dialog ZoneVO : Area Switch
+key Esc
+wait 300
+expect-no-dialog
+wait 400
+drag-gizmo move x 60 0
+wait 400
+expect-field-has gizmolast move x
+remember-field gizmolast
+key E
+wait 400
+expect-dialog ZoneVO : Area Switch
+click-button Edit_volume...
+expect-status Edit Volume
+key Z ctrl
+wait 300
+expect-status-not the last drag was taken back
+expect-field-same gizmolast

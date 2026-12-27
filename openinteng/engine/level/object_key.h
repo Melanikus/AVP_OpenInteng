@@ -98,6 +98,12 @@ namespace host
 	// finds the same object either way). Null for none.
 	Object_Chunk *ObjectKey_FindOrFirst(File_Chunk *level, uint8_t const *key);
 
+	// THE ONE TEST FOR "IS THIS OBJECT A MODULE": the game's own rule, every object whose header has no placed flag (OBJECT_FLAG_PLACED_OBJECT, 0x400), whatever its module flag (0x200)
+	// holds: the loader makes a module of each, and the editor itself takes 0x200 off a module in normal use (WriteTheLinks, Add Reverse Links). An object with no header has no placed flag, so
+	// it is one. False for a null object. The editor's storage cube (avpx_cage.h) has no placed flag either, so this calls it a module: the map maker's lists leave it out themselves
+	// (level_chunks.cpp), and the gizmo gives it no pose, as a module gets none.
+	bool ObjectKey_IsAModule(Object_Chunk *object);
+
 	// WHAT AN OBJECT IS KNOWN BY IN THE LEVEL'S BYTES (for an edit that finds the object's RBOBJECT in the bytes the next save writes,
 	// level_file.h BuildLevel, rather than in the chunk library): its number, its kind and its name, as an editor key stands for them
 	struct ObjectKeyIdentity
