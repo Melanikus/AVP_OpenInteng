@@ -173,6 +173,9 @@ public:
 	// numbers were a first level's on a second one)
 	unsigned Generation() const { return generation; }
 
+	// The SHA-256 (64 small hex letters) of the level of the file this level stands for, as the open or the last save kept it: after a save, the bytes the save wrote. False when none is kept.
+	bool FileLevelSumHex(std::string *out) const;
+
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; Generation() alone misses a same-size edit.
 	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)

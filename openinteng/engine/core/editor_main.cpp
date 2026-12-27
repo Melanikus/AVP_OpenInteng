@@ -4836,6 +4836,17 @@ void SaveTheCopy()
 	}
 
 	statusWords = savedWords.c_str();
+
+	// the saved bytes carry the map's shapes answer over to the file written (a decline is kept: shapes_start_screen.h); the save has their SHA-256 already
+	{
+		std::string savedSum;
+
+		if (open->FileLevelSumHex(&savedSum))
+		{
+			host::ShapesStartScreen_LevelSaved(opened, savedSum);
+		}
+	}
+
 	copySavedChanges = open->Changes();
 	declinedChanges = ~0u;   // every change is saved: none is one a No was said for
 
@@ -15235,6 +15246,26 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	return true;
 }
 
+// THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no key or mouse button is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
+// The shapes questions open only then (shapes_start_screen.h), and anything else that waits for the hub asks the same
+bool TheHubIsQuiet()
+{
+	if (barScreen != host::kIntengHub || MenuLoopUp() || host::AllStockMaps_Busy() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
+	{
+		return false;
+	}
+
+	for (int key = 0; key < 256; key++)
+	{
+		if (keyDown[key])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
 // stock maps opens a level (level_reopen.h): only when nothing runs on it and it has no changes not saved; else the status line says how to see them
 static void ShapesReopenTheLevel()
@@ -16446,6 +16477,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		shapes.on = theGameFolder[0] && (!pictureAfter || testsAsk);
 		shapes.say = [](std::string const &words) { statusWords.Say(words.c_str(), StatusSayer::Other); };
 		shapes.reopen = ShapesReopenTheLevel;
+		shapes.hubIsQuiet = TheHubIsQuiet;
 		host::ShapesStartScreen_Begin(shapes);
 		ShapesSearchTheOpenedLevel();
 	}

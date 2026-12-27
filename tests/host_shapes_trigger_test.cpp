@@ -371,7 +371,7 @@ static void TheDisclaimer()
 		Check(!trigger.Asking() && fakes.searched.size() == 1, "and opened again: no question, no search");
 	}
 	{
-		// ESCAPE: nothing copied, nothing remembered: opened again, it asks again
+		// ESCAPE: nothing copied, nothing listed, nothing declined, the ini untouched; the map is known for the sitting, so opened again it asks no more
 		Fakes fakes = made();
 		ShapesTrigger trigger;
 		ShapesTriggerHooks const hooks = fakes.Hooks();
@@ -380,11 +380,115 @@ static void TheDisclaimer()
 		trigger.Add(fresh);
 		trigger.Step(hooks);
 		trigger.Answer(kDialogEscape, hooks);
-		Check(!trigger.Asking() && trigger.Done() && fakes.searched.empty() && trigger.List().empty() && trigger.Declined().empty(),
-			"Escape: nothing searched, nothing listed, nothing declined");
+		Check(!trigger.Asking() && trigger.Done() && fakes.searched.empty() && trigger.List().empty() && trigger.Declined().empty() && !trigger.Changed() && !trigger.DeclinedChanged(),
+			"Escape: nothing searched, nothing listed, nothing declined, nothing to write");
 		trigger.Add(fresh);
 		trigger.Step(hooks);
-		Check(trigger.Asking(), "opened again: it asks again");
+		Check(!trigger.Asking() && trigger.Done() && trigger.List().empty() && trigger.Declined().empty(), "opened again in the sitting: it asks no more, and still nothing is kept");
+
+		ShapesTrigger next;
+
+		next.Begin(ListOf({}), ListOf({}), {});
+		next.Add(fresh);
+		next.Step(hooks);
+		Check(next.Asking(), "the next start asks again: Escape kept nothing");
+	}
+	{
+		// THE EDITOR'S OWN SAVE carries the answer over to the bytes it wrote
+		std::string const saved = "C:\\Games\\AvP\\avp_rifs\\Custom\\New-saved.rif";
+		auto const madeWithSaved = [&](std::string const &sha)
+		{
+			Fakes fakes = made();
+
+			fakes.maps[saved] = { sha, "", { 3, false, "" } };
+			fakes.notRebellions.insert(sha);
+			fakes.fresh[saved] = 3;
+			return fakes;
+		};
+
+		{
+			// a declined map saved: its line on the declined list is REPLACED by the saved bytes', and the saved file asks no more
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({}), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
+			Check(trigger.Declined().size() == 1 && trigger.Declined()[0].sha256 == Sha(5), "Don't load: New.rif on the declined list");
+			trigger.Saved(fresh, Sha(20));
+			Check(trigger.Declined().size() == 1 && trigger.Declined()[0].sha256 == Sha(20) && trigger.Declined()[0].name == "New.rif" && trigger.DeclinedChanged(),
+				"saved: its line holds the saved bytes' SHA-256 instead (one line, the same name)");
+			trigger.Add(saved);
+			trigger.Step(hooks);
+			Check(!trigger.Asking() && trigger.Done() && fakes.searched.empty(), "the saved file, opened: no question, no search");
+		}
+		{
+			// three saves of one declined map: the list does not grow
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({ { Sha(7), "Declined.rif" } }), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
+
+			size_t const before = trigger.Declined().size();
+
+			trigger.Saved(fresh, Sha(20));
+			trigger.Saved(fresh, Sha(21));
+			trigger.Saved(fresh, Sha(22));
+			Check(trigger.DeclinedReplaced() == 3, "each save replaced the line once: the host writes the list again though its length is the same");
+			Check(before == 2 && trigger.Declined().size() == 2 && trigger.Declined()[1].sha256 == Sha(22) && trigger.Declined()[0].sha256 == Sha(7),
+				"three saves: the list has the same two lines before and after, the map's holding the last save's SHA-256, the other untouched");
+		}
+		{
+			// an Escaped map saved: the saved bytes are known for the sitting too
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({}), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kDialogEscape, hooks);
+			trigger.Saved(fresh, Sha(20));
+			trigger.Add(saved);
+			trigger.Step(hooks);
+			Check(!trigger.Asking() && trigger.Done() && trigger.Declined().empty() && trigger.List().empty() && !trigger.DeclinedChanged(),
+				"Escape, save, open the saved file: no question, and still nothing is kept");
+		}
+		{
+			// a map searched (Continue) saved: the declined list gets no line
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({}), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kShapesDisclaimerContinue, hooks);
+			trigger.Saved(fresh, Sha(20));
+			Check(trigger.List().size() == 1 && trigger.Declined().empty() && !trigger.DeclinedChanged(), "a map searched, then saved: no line added to the declined list");
+		}
+		{
+			// HOSTILE: a path never read, or a SHA-256 that is not 64 hex letters, changes nothing
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({}), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
+			trigger.Saved("C:\\nowhere.rif", Sha(20));
+			trigger.Saved(fresh, "not a sha");
+			trigger.Saved(fresh, std::string(64, 'z'));
+			trigger.Saved("", "");
+			Check(trigger.Declined().size() == 1 && trigger.Declined()[0].sha256 == Sha(5), "a path never read, a short or a not-hex SHA-256, nothing at all: the declined list is as it was");
+		}
 	}
 	{
 		// A MAP FOUND AT THE START AND OPENED before it is taken: taken as opened, so it asks (not passed over as a start-up map would be)
@@ -417,7 +521,7 @@ static void TheBytesAndAgain()
 {
 	std::string const rifs = "C:\\Games\\AvP\\avp_rifs\\";
 	std::string const genshd1 = rifs + "Genshd1.RIF", mine = rifs + "Custom\\Mine.rif", same = rifs + "Custom\\Same.rif", big = rifs + "Custom\\Big.rif",
-		broken = rifs + "Custom\\Broken.rif", unread = rifs + "Custom\\Unread.rif";
+		broken = rifs + "Custom\\Broken.rif", unread = rifs + "Custom\\Unread.rif", other = rifs + "Custom\\Other.rif";
 	Fakes fakes;
 
 	fakes.maps[genshd1] = { Sha(1), "", { 2, false, "" } };
@@ -426,7 +530,9 @@ static void TheBytesAndAgain()
 	fakes.maps[big] = { Sha(7), "", { 0, false, "" } };
 	fakes.maps[broken] = { Sha(9), "", { 0, false, "" } };
 	fakes.maps[unread] = { "", "it isn't a plain file", { 0, false, "" } };
-	fakes.notRebellions = { Sha(5), Sha(6), Sha(7), Sha(9) };
+	fakes.maps[other] = { Sha(10), "", { 0, false, "" } };
+	fakes.notRebellions = { Sha(5), Sha(6), Sha(7), Sha(9), Sha(10) };
+	fakes.fresh[other] = 3;
 	fakes.fresh[mine] = 3;
 	fakes.fresh[same] = 0;
 	fakes.fresh[big] = 4;
@@ -453,7 +559,7 @@ static void TheBytesAndAgain()
 	trigger.Answer(kDialogEscape, hooks);
 	Check(!fakes.holding, "Escape: its bytes let go");
 
-	trigger.Add(mine);
+	trigger.Add(other);
 	trigger.Step(hooks);
 	trigger.Answer(kShapesDisclaimerDontLoad, hooks);
 	Check(!fakes.holding && trigger.Declined().size() == 1, "Don't load: its bytes let go");

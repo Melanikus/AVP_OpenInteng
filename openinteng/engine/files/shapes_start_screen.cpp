@@ -40,6 +40,7 @@ namespace
 		host::ShapesScannedList kept;                    // the list as the ini held it at the start
 		host::ShapesScannedList declined;                // the maps whose shapes the player declined, as the ini held them ([ShapesDeclined])
 		size_t declinedWritten = 0;                      // that list's length when it was last written (or as read)
+		size_t replacedWritten = 0;                      // the trigger's count of declined lines replaced by a save, when the list was last written (a replaced line keeps the length)
 		std::vector<std::string> maps;                   // the maps found at the start
 		std::vector<std::string> waiting;                // levels opened while the form waited, searched after Yes
 		std::unique_ptr<host::ShapesStartSearch> search;
@@ -49,6 +50,7 @@ namespace
 		size_t writtenSize = 0;                          // the list's length when it was last written (or as read)
 		std::string said;                                // the last end words said, so a later end with nothing new says nothing again
 		bool searchedAgain = false;                      // a list was kept but shape_rifs held no shape: every map is searched again (shapes_start.h)
+		bool waitsForHub = false;                        // the form or the disclaimer is due, and the Construction hub is not the quiet screen: it waits (the state line says so)
 	};
 
 	// why every map is searched again, in the words the status line and the "shapes" field say
@@ -102,16 +104,17 @@ namespace
 
 		run.writtenSize = run.trigger.List().size();
 		run.declinedWritten = run.trigger.Declined().size();
+		run.replacedWritten = run.trigger.DeclinedReplaced();
 		return true;
 	}
 
 	bool ListsChanged()
 	{
-		return run.trigger.List().size() != run.writtenSize || run.trigger.Declined().size() != run.declinedWritten;
+		return run.trigger.List().size() != run.writtenSize || run.trigger.Declined().size() != run.declinedWritten || run.trigger.DeclinedReplaced() != run.replacedWritten;
 	}
 
 	// THE DISCLAIMER (the owner's, 2026-11-28): a map not by Rebellion, opened, holds shapes shape_rifs lacks. The map is open either way; the answer says only
-	// whether its shapes are copied, and is kept (Continue or Don't load; Escape decides nothing)
+	// whether its shapes are copied, and is kept (Continue or Don't load; Escape decides nothing for later: it holds for this sitting only)
 	void OpenTheDisclaimer()
 	{
 		bool const inteng = PanelPass_HasMenuFont();
@@ -140,7 +143,7 @@ namespace
 			}
 			else
 			{
-				Say("Shapes: " + file + ": its shapes are not loaded this time; it asks again when it is next opened");
+				Say("Shapes: " + file + ": its shapes are not loaded this time; it is not asked again in this sitting, and asks at the next start");
 			}
 		});
 	}
@@ -326,6 +329,18 @@ void host::ShapesStartScreen_Begin(ShapesStartSetting const &setting)
 
 void host::ShapesStartScreen_Frame()
 {
+	// THE QUESTIONS ARE THE HUB'S: the FOUND form and the disclaimer open only while the Construction hub is the screen and quiet; on any other screen they wait, and open at the
+	// first frame the hub is up (a map opened meanwhile queues as always). No window of ours may be open, as before.
+	bool const hubQuiet = !run.setting.hubIsQuiet || run.setting.hubIsQuiet();
+
+	run.waitsForHub = false;
+
+	if (run.stage == Stage::Asking && !hubQuiet)
+	{
+		run.waitsForHub = true;
+		return;
+	}
+
 	if (run.stage == Stage::Asking && !Dialogs_IsOpen() && Dialogs_ScreenWidth() > 0)
 	{
 		OpenTheForm();
@@ -350,10 +365,14 @@ void host::ShapesStartScreen_Frame()
 		LogString("shapes: " + scanWords);
 	}
 
-	// a map not by Rebellion, opened, with new shapes: the disclaimer, at the first frame no other dialog is open (the search waits for its answer)
+	// a map not by Rebellion, opened, with new shapes: the disclaimer, at the first frame the hub is quiet and no other dialog is open (the search waits for its answer)
 	if (run.trigger.Asking())
 	{
-		if (!Dialogs_IsOpen() && Dialogs_ScreenWidth() > 0)
+		if (!hubQuiet)
+		{
+			run.waitsForHub = true;
+		}
+		else if (!Dialogs_IsOpen() && Dialogs_ScreenWidth() > 0)
 		{
 			OpenTheDisclaimer();
 		}
@@ -395,6 +414,16 @@ void host::ShapesStartScreen_LevelOpened(std::string const &path)
 	}
 }
 
+void host::ShapesStartScreen_LevelSaved(std::string const &path, std::string const &savedSha256)
+{
+	if (!run.consented || path.empty())
+	{
+		return;
+	}
+
+	run.trigger.Saved(path, savedSha256);
+}
+
 void host::ShapesStartScreen_AtClose()
 {
 	if (!run.consented || !ListsChanged())
@@ -419,10 +448,17 @@ std::string host::ShapesStartScreen_StateWords()
 	{
 		case Stage::Off: return "off";
 		case Stage::Nothing: return "nothing to search";
-		case Stage::Asking: return "asking";
+		case Stage::Asking: return run.waitsForHub ? "asking (waits for the Construction hub)" : "asking";
 		case Stage::FormOpen: return "asking (the form is open)";
 		case Stage::NotNow: return "not now";
-		case Stage::Searching: return "searching " + std::to_string((unsigned long long)run.taken) + " of " + std::to_string((unsigned long long)run.found) + again;
+		case Stage::Searching:
+			if (run.waitsForHub && run.trigger.Asking())
+			{
+				return "disclaimer waits for the Construction hub: " + run.trigger.AskedFile() + ", " + std::to_string((unsigned long long)run.trigger.AskedNew()) +
+					(run.trigger.AskedNew() == 1 ? " new shape" : " new shapes");
+			}
+
+			return "searching " + std::to_string((unsigned long long)run.taken) + " of " + std::to_string((unsigned long long)run.found) + again;
 		case Stage::Disclaimer: return "disclaimer open: " + run.trigger.AskedFile() + ", " + std::to_string((unsigned long long)run.trigger.AskedNew()) +
 			(run.trigger.AskedNew() == 1 ? " new shape" : " new shapes");
 		case Stage::Done: return "done; " + std::to_string((unsigned long long)run.trigger.Scanned()) + " new maps scanned, " +
