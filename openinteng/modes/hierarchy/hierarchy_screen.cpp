@@ -581,12 +581,14 @@ bool HierarchyModeKey(WPARAM key)
 
 	// Dietrich's HierarchyKey (below) has the keys of the model's time, sequences, key frames, sounds, the turret and the delta variants; this one takes only the keys it lacks: T, W, C and Return
 	// U / I (Alter detail level) and Shift+D (Set distance for current detail level, FUN_00479a80) are this one's too
+	// and so are H and S (Select hierarchy, Select sequence): the first two keys of the screen's help
 	bool const detailKey = !shift && (key == 'U' || key == 'I');
 	bool const distanceKey = shift && key == 'D';
 	bool const vertexKey = key == 'V';   // V: Toggle vertex selection (0x63); Shift + V: Add selected vertices to selected bone (0x61)
 	bool const deltaKey = shift && (key == 'S' || key == 'P' || key == 'O');   // the keys marked * apply to the delta sequence (inteng's help): commands 0x9 (select it), 0xb / 0xc (play / stop it)
+	bool const selectKey = !shift && (key == 'H' || key == 'S');   // H: Select hierarchy (0x3); S: Select sequence (0x4): the key translator FUN_0048cde0's, the help's first two keys
 
-	if (!detailKey && !distanceKey && !deltaKey && !vertexKey && (shift || (key != 'T' && key != 'W' && key != 'C' && key != 'B' && key != kKeyEnter)))
+	if (!detailKey && !distanceKey && !deltaKey && !vertexKey && !selectKey && (shift || (key != 'T' && key != 'W' && key != 'C' && key != 'B' && key != kKeyEnter)))
 	{
 		return false;
 	}
@@ -710,50 +712,15 @@ bool HierarchyModeKey(WPARAM key)
 		return false;
 	}
 
-	// The main keyboard's =/+ and - only (inteng's slots 0xd87afb / 0xd87afd): the numpad's + and - are the camera's (down and up), taken by the camera before a key gets here
-	bool const plus = key == kKeyPlus;
-	bool const minus = key == kKeyMinus;
-
+	// The keys left here are only those the test at the top lets through and nothing above took: H, S, T, W, C and Return, each without Shift. Every other key of the screen is
+	// HierarchyKey's (editor_main.cpp): one place for a key
 	if (key == 'H')
 	{
-		HierarchyRunCommand(0x03);
-	}
-	else if (shift && (key == 'S' || plus || minus || key == 'P' || key == 'O'))
-	{
-		Answer("Shift + this key applies to the delta sequence: the delta sequence keys are not wired yet");
-		hierarchyAnswerUntil = GetTickCount() + 5000;
+		HierarchyRunCommand(0x03);   // Select hierarchy, as the menu's row
 	}
 	else if (key == 'S')
 	{
-		HierarchyRunCommand(0x04);
-	}
-	else if (plus || minus)
-	{
-		HierarchyRunCommand(plus ? 0xd : 0xe);
-		HierarchySyncView(true);
-	}
-	else if (key >= '0' && key <= '9')
-	{
-		HierarchyRunCommand((shift ? 0x26 : 0x15) + (int32_t)(key - '0'));
-	}
-	else if (key == 'Q')
-	{
-		HierarchyRunCommand(shift ? 0x51 : 0x50);
-	}
-	else if (key == 'D' || key == 'F')
-	{
-		HierarchyStepSequence(key == 'F' ? 1 : -1);
-	}
-	else if (HierarchyView_IsShown() && (key == 'P' || key == 'O'))
-	{
-		// P (case 5, FUN_0047b8b0) / O (case 6, FUN_0047b940): the main sequence; the turret and the deltas too only with Y's "Play commands affect all sequences" on (0x47b8c3, HP-4 / HP-5)
-		HierarchyView_Play(key == 'P', true, hierarchyPlayAll);
-		HierarchyStatus();
-	}
-	else if (HierarchyView_IsShown() && (key == 'N' || key == 'M'))
-	{
-		HierarchyView_StepFrame(key == 'M' ? 1 : -1, hierarchyPlayAll);
-		HierarchyStatus();
+		HierarchyRunCommand(0x04);   // Select sequence, as the menu's row
 	}
 	else if (!shift && key == 'T')
 	{
@@ -769,24 +736,11 @@ bool HierarchyModeKey(WPARAM key)
 		statusWords = ViewToggles_UseNow(hierarchyWire ? host::ViewToggle::Polyline : host::ViewToggle::Polygon);
 		hierarchyAnswerUntil = GetTickCount() + 5000;
 	}
-	else if (!shift && key == 'R' && HierarchyView_IsShown())
-	{
-		// R: Restart all sequences (set timer to 0)
-		HierarchyView_SetPosition(0);
-		HierarchyStatus();
-	}
 	else if (!shift && key == 'C')
 	{
 		// C: Toggle use of camera root (for hud weapons), command 0x37 (FUN_004889d0 0x488da5): flips DAT_006370f0 (see HierarchyCameraRootFrame)
 		hierarchyCameraRoot = !hierarchyCameraRoot;
 		Answer(hierarchyCameraRoot ? "Use Camera Root: on (the camera sits at the hierarchy's Camera Root section and looks level: the HUD camera's view of the gun)" : "Use Camera Root: off");
-		hierarchyAnswerUntil = GetTickCount() + 5000;
-	}
-	else if (!shift && key == 'Y')
-	{
-		// Y: the play commands affect the turret and delta sequences as well as the main one; press again to turn off
-		hierarchyPlayAll = !hierarchyPlayAll;
-		Answer(hierarchyPlayAll ? "Play commands affect the turret and delta sequences as well as the main sequence" : "Play commands affect the main sequence only");
 		hierarchyAnswerUntil = GetTickCount() + 5000;
 	}
 	else if (!shift && key == kKeyEnter)
