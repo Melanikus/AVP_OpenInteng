@@ -81,4 +81,9 @@ key Esc
 wait 800
 expect-status lining up done
 save-copy
-verify node {scenariodir}check-only-avpx-changed.js {save1} {copy} "0 0 9000 -109924 157761 -538415" sized
+# (both copies are saved packed, REBCRIF1, as the original editor saves: each is written plain first by verify_unpacked.exe, the editor's own decoder)
+verify verify_unpacked.exe {save1} "{exedir}AVP_OpenInteng\edited\plain-earlier.rif"
+verify verify_unpacked.exe {copy} "{exedir}AVP_OpenInteng\edited\plain-later.rif"
+verify node {scenariodir}check-only-avpx-changed.js "{exedir}AVP_OpenInteng\edited\plain-earlier.rif" "{exedir}AVP_OpenInteng\edited\plain-later.rif"
+# (and the ship as the game reads it: its rooms lined up in the hull, and sized to fit: verify_ship.exe, the game's loader, walk and ship reader)
+verify verify_ship.exe {copy} layout=3 roomsRoll=0 roomsPitch=0 roomsYaw=9000 roomsX=-109924 roomsY=157761 roomsZ=-538415 size!=1000

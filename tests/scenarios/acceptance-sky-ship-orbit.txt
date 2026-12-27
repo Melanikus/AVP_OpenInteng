@@ -24,16 +24,18 @@ drag-in skyshipgrips apoapsis apoapsisto
 wait 1500
 expect-status apoapsis
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(80)>n(76)?0:1)" {copy}
+# (each check of the saved copy reads its ship as the game does: verify_ship.exe opens the copy with the game's loader, packed as every save is,
+# walks its AvPx records and reads each ship with the game's own reader; a refused ship fails)
+verify verify_ship.exe {copy} farthestKm>closestKm
 picture 2
 drag-in skyshipgrips node nodeto
 wait 1500
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(96)!==0?0:1)" {copy}
+verify verify_ship.exe {copy} node!=0
 drag-in skyshipgrips tilt tiltto
 wait 1500
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(92)!==0?0:1)" {copy}
+verify verify_ship.exe {copy} tilt!=0
 picture 3
 click-in skyshipboxes Testship right
 wait 300
@@ -48,5 +50,5 @@ click-button Ok
 wait 1500
 expect-status periapsis 200000 km, apoapsis 900000 km, inclination 35.00, node 120.00
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(76)===200000&&n(80)===900000&&n(92)===3500&&n(96)===12000?0:1)" {copy}
+verify verify_ship.exe {copy} closestKm=200000 farthestKm=900000 tilt=3500 node=12000
 picture 4

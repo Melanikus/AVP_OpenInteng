@@ -21,5 +21,7 @@ drag-in skyshipgrips body bodyto
 wait 1500
 expect-status Testship moved along its orbit
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;console.log('start',b.readInt32LE(i+88));process.exit(b.readInt32LE(i+88)!==0?0:1)" {copy}
+# (each check of the saved copy reads its ship as the game does: verify_ship.exe opens the copy with the game's loader, packed as every save is,
+# walks its AvPx records and reads each ship with the game's own reader; a refused ship fails)
+verify verify_ship.exe {copy} startAngle!=0
 picture 2

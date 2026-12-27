@@ -1,14 +1,15 @@
 // check-only-avpx-changed.js: two copies of a level, each saved by the editor, one save apart, are the same level: every byte past the AvPx
 // records (the top chunk AVPXDATA, avpx_data.h) is the same, except the save counters the level's own chunk library moves by one at each
 // write (avpx avpx/engine/files/chunk_object.cpp Object_Header_Chunk::prepare_for_output, "version_no ++"; the shape's and the environment's
-// headers alike): each must be exactly one more in the later copy. Then the AVPXSHIP record's rooms numbers (avpx ship_record.h layout 3)
-// are checked against the ones given, and with "sized" its size must be other than the size as made (1000). Written 2026-12-14 for
-// acceptance-sky-ship-lineup.txt (lining the rooms up with the home ship).
-// USE: node check-only-avpx-changed.js <earlier copy> <later copy> "<roll pitch yaw x y z>" [sized]   (both copies .rif files in the run's shard)
+// headers alike): each must be exactly one more in the later copy. Written 2026-12-14 for acceptance-sky-ship-lineup.txt (lining the rooms up
+// with the home ship). The ship's own numbers are not read here: the scene reads them as the game does (verify_ship.exe).
+// USE: node check-only-avpx-changed.js <earlier copy> <later copy>   (both copies .rif files in the run's shard)
+// Both are PLAIN levels (REBINFF2): the editor saves packed (REBCRIF1, as the original editor saves), so a scenario writes each copy plain first
+// with verify_unpacked.exe (the editor's own decoder), and a packed one given here is refused, never compared byte by byte.
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const [earlierGiven, laterGiven, wantRooms, sized] = process.argv.slice(2);
+const [earlierGiven, laterGiven] = process.argv.slice(2);
 
 // THE TWO COPIES' PATHS come from the command line, so they are held to the run's own folder (as tools/tree-path.js holds a tool's to the
 // tree's root; Snyk Code's path traversal finding of 2026-12-14): this file is in the run's copy of the scenarios (run-shards.sh: <shard>/scen),
@@ -34,6 +35,12 @@ function aCopy(given, what) {
 }
 
 const earlier = fs.readFileSync(aCopy(earlierGiven, 'The earlier copy')), later = fs.readFileSync(aCopy(laterGiven, 'The later copy'));
+for (const [bytes, what] of [[earlier, 'The earlier copy'], [later, 'The later copy']]) {
+	if (bytes.length < 12 || bytes.toString('latin1', 0, 8) !== 'REBINFF2') {
+		console.log(what + ' is not a plain level (REBINFF2): a packed copy is written plain first (verify_unpacked.exe)');
+		process.exit(1);
+	}
+}
 
 // the save counter's place in each header chunk, from the chunk's start (its 12-byte heading counted)
 const kCounterAt = { OBJHEAD1: 64, SHPHEAD1: 72, ENDTHEAD: 32 };
@@ -92,11 +99,6 @@ for (let i = 0; i < kept[0].length && i < kept[1].length && wrong.length < 10; i
 	}
 }
 
-const ship = later.indexOf('AVPXSHIP') + 12;
-const header = ship >= 12 ? later.readInt32LE(ship + 4) : 0;
-const rooms = header >= 172 ? [144, 148, 152, 156, 160, 164].map((o) => later.readInt32LE(ship + o)).join(' ') : 'none';
-const size = header >= 172 ? later.readInt32LE(ship + 168) : 1000;
-
 console.log('top chunks past AVPXDATA: ' + kept[0].length + ', save counters one more: ' + counters + ', anything else changed: '
-	+ (wrong.length ? wrong.join('; ') : 'nothing') + ' | AVPXSHIP header ' + header + ', rooms ' + rooms + ', size ' + size);
-process.exit(wrong.length === 0 && counters > 0 && rooms === wantRooms && (sized !== 'sized' || size !== 1000) ? 0 : 1);
+	+ (wrong.length ? wrong.join('; ') : 'nothing'));
+process.exit(wrong.length === 0 && counters > 0 ? 0 : 1);
