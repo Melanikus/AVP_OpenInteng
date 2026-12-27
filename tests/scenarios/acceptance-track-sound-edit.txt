@@ -62,15 +62,16 @@ select-row 6
 expect-selected 1
 click-bar Object > Edit Track
 expect-screen Track Editing
-# 8. Start Sound > Edit: no start sound, so the window shows FUN_004f2a60's new one; Cancel. INTENG BUG TB-T1, FIXED: inteng keeps that "Not Set" sound on Cancel; ours adds nothing
+# 8. Start Sound > Edit: no start sound, so the window shows FUN_004f2a60's new one; Cancel. INTENG BUG TB-T1, FIXED: inteng keeps that "Not Set" sound on Cancel; ours adds nothing.
+# Its Sound Loops box is off: inteng clears a new start or end sound's loop bit before the window (0x4dcef8, 0x4dcf67: a start or end sound never loops, TE-F5)
 item 0x528
 expect-dialog Sound Edit -
 expect-dialog-text Not Set|5|10|0|100
-expect-dialog-checks off,on
+expect-dialog-checks off,off
 picture 3
 click-button Cancel
 expect-no-dialog
-# 9. End Sound > Edit: a new one again; a wav typed and OK: the new sound is made, as inteng's (5000 / 10000 in the file, 127, 0, loops)
+# 9. End Sound > Edit: a new one again; a wav typed and OK: the new sound is made, as inteng's (5000 / 10000 in the file, 127, 0, not looping: TE-F5)
 item 0x52a
 expect-dialog Sound Edit -
 expect-dialog-text Not Set|5|10|0|100
@@ -86,4 +87,4 @@ expect-no-dialog
 item 0x51c
 expect-screen Object Placement
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} tracksound Platlift|0|wil_viro_lift_03_mid_lp.wav|25000|35000|127|128|0 tracksound Platlift|1|wil_viro_lift_03_start.wav|20000|30000|127|0|0 tracksound Platlift|2|wil_viro_lift_03_end.wav|20000|30000|127|0|0 tracksound switch6|0|TURNSWITCH.wav|5000|10000|127|0|0 notracksound switch6|1 tracksound switch6|2|TURNSWITCH.wav|5000|10000|127|0|1
+verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} tracksound Platlift|0|wil_viro_lift_03_mid_lp.wav|25000|35000|127|128|0 tracksound Platlift|1|wil_viro_lift_03_start.wav|20000|30000|127|0|0 tracksound Platlift|2|wil_viro_lift_03_end.wav|20000|30000|127|0|0 tracksound switch6|0|TURNSWITCH.wav|5000|10000|127|0|0 notracksound switch6|1 tracksound switch6|2|TURNSWITCH.wav|5000|10000|127|0|0

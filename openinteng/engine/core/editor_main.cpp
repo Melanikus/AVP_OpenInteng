@@ -5680,6 +5680,39 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
 
+// SAVE A COPY, as File > Save a copy (S3d) and the bar's Save do it; the harness's save is this same one, so a scene's copy is the copy the mapper's save writes.
+// - A SHAPE MODE PLAY ENDS FIRST, as the window's close ends it (SM-7): its trial pieces are in the level only for the look, and a copy saved now would hold them as the
+//   mapper's. Should they not come out, nothing is saved, and the save's words say so (savedWords: an Exit or the harness read them as this save's).
+// - On Strategy Data the screen's own Save (FUN_005282d0: every switch's Links first, S-K61-3; the flag pages' too, FUN_00524e90 / FUN_00525700).
+// - Elsewhere every placed shape's save first (Object Placement's Save 0xe: OP-130a, TB-L2), then the copy; a refusal of theirs goes before the save's own words.
+static void SaveACopy()
+{
+	std::string trialWords;
+
+	if (!host::ShapeMode_EndPlay(&trialWords))
+	{
+		savedWords = "Save a copy: not saved" + trialWords;
+		statusWords = savedWords.c_str();   // (status_words.h copies them)
+		LogString(savedWords);
+		return;
+	}
+
+	if (OnStrategyScreen())
+	{
+		StrategySave();
+		return;
+	}
+
+	std::string const placedRefused = SaveEveryPlacedShape();
+
+	SaveTheCopy();
+
+	if (!placedRefused.empty())
+	{
+		statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
+	}
+}
+
 // "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form with these words, in the dialogs' own letters, and what is done with its answer (kDialogOk
 // Yes, kDialogNo No, anything else Cancel). Gives the window's number (dialogs.h; 0 when it could not be asked)
 static uint32_t AskSaveChangesWith(std::string const &words, std::function<void(int32_t)> const &then)
@@ -5757,9 +5790,12 @@ void ExitTheMode()
 		return;
 	}
 
-	// OP-6: Object Placement's Exit saves every object (its block's place): the places Gravity moved them go into the level first, then every placed shape is saved
+	// OP-6: Object Placement's Exit saves every object (its block's place), in inteng's order (its leave, FUN_004d9820): a flight let go where it flew first (OP-F3: the flown place
+	// was written only on the frame after the save, so the save missed it), the places Gravity moved them to next, then every placed shape is saved
+	std::string const flightRefused = PlacementFlyStop();   // a refused flown place is said in the Exit's words, before the save's own (they would write over the stop's)
 	PlacementGravityFlush();
-	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
+	std::string const shapesRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
+	std::string const placedRefused = AfterThePlacedSave(flightRefused, shapesRefused);
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
@@ -6399,7 +6435,6 @@ std::vector<HierarchyTextLine> hierarchyTextNow;   // the lines of the frame bei
 std::string screenTextNow;   // every screen's top-left text of the frame being drawn (view-state-table.md H-1, H-2), lines joined by '|' (the state line says it as screentext)
 std::string pathLinesNow;    // the Path screen's drawn rows of the frame being drawn (FUN_004f9d10 0x4f9f70), lines joined by '|' (the state line says them as pathlines)
 static void PlacementFrame();
-void PlacementFlyStop();
 void AcousticTextLines(std::vector<HierarchyTextLine> *out);
 static void SnapLiveEnd(bool keep);
 // Acoustic Mode's state (the functions are after PickedModules)
@@ -6905,6 +6940,11 @@ void OnScreenChanged(size_t was, size_t now)
 	{
 		PlacementGravityLeave();
 		flyGlides.clear();
+
+		// and no current object of ANY kind outlives the screen (OP-F2; inteng's leave lets it go, FUN_004d9820): the selection goes with the Exit and the hub's leave, the
+		// current special object and placed hierarchy here, as Backspace lets them go
+		specialMode.haveCurrent = false;
+		placedHierarchyCurrent = -1;
 	}
 
 	// Object Placement STARTED (V-24, OP-1): inteng's entry FUN_004d68e0, called only by the hub (FUN_004452b0) and by the Shape Chooser's return, sets DAT_008f4f50 = 0 (0x4d83fe)
@@ -7835,12 +7875,13 @@ static void FlySwitchKey(bool x)
 }
 
 // THE FLY STOP (FUN_004df090(0), OP-111): J again (inteng's F), and every other stop (another object made current, FUN_004d64a0; leaving the screen): the object stays where it flew (written into the level here), the
-// camera is let go of it (the link off: the view stays where it is), the fly speed is remembered and the camera speed given back, "Move Rel to Axes" and the box increase off
-void PlacementFlyStop()
+// camera is let go of it (the link off: the view stays where it is), the fly speed is remembered and the camera speed given back, "Move Rel to Axes" and the box increase off.
+// Gives back "" when nothing flew or the level took the place, else the words of the refusal (said on the status line too), so a caller that writes words after it (the Exit) keeps them
+std::string PlacementFlyStop()
 {
 	if (!flyOn)
 	{
-		return;
+		return std::string();
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -7856,13 +7897,17 @@ void PlacementFlyStop()
 	flyGlides[FlyGlideKey()] = flyGlide;   // the stop leaves the block's +0x168 as it is (THE FLOWN OBJECT'S GLIDE)
 	flyGlide = 0;
 
+	// every writer below says the one same sentence when the place is taken (host::kFlyStopTaken, special_objects_edit.h), and anything else when it is not
+	char const *const taken = host::kFlyStopTaken;
+	std::string words;
+
 	if (!open || !open->Level())
 	{
-		Answer("Fly selected object: no level");
+		words = "Fly selected object: no level";
 	}
 	else if (flyIsHierarchy)
 	{
-		Answer(PlacedHierarchyFly_Stop(open, (size_t)flyHierarchy, place));   // its PLACHIDT's place (Vasquez's writer; the turn kept); the list is read again on the level's change
+		words = PlacedHierarchyFly_Stop(open, (size_t)flyHierarchy, place);   // its PLACHIDT's place (placement_hierarchy_fly.h's writer; the turn kept); the list is read again on the level's change
 		flyIsHierarchy = false;
 	}
 	else if (flyIsSpecial)
@@ -7873,7 +7918,7 @@ void PlacementFlyStop()
 		flying.haveCurrent = true;
 		flying.kind = flyKind;
 		flying.number = flyNumber;
-		Answer(host::SpecialMode_MoveCurrent(open, &flying, place, true).answer);
+		words = host::SpecialMode_MoveCurrent(open, &flying, place, true).answer;
 	}
 	else if (flyReal)
 	{
@@ -7885,16 +7930,19 @@ void PlacementFlyStop()
 		flyReal = false;
 		LevelView_FlyEnd();
 		if (result == host::TrackEditResult::Done) { LevelView_PutObjectAt(flyId, flyWorld, flyTurnNow); }   // the real block where it flew: the level's bytes never move it (Vasquez 11-18)
-		Answer(result == host::TrackEditResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result));
+		words = result == host::TrackEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result);
 		LoadTheObjectListAgain();
 	}
 	else
 	{
 		host::MoveRelPolyEditResult const result = host::ObjectPlace_Set(open, open->Level(), flyId, place);
 
-		Answer(result == host::MoveRelPolyEditResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::MoveRelPolyEdit_Words(result));
+		words = result == host::MoveRelPolyEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::MoveRelPolyEdit_Words(result);
 		LoadTheObjectListAgain();
 	}
+
+	Answer(words);
+	return words == taken ? std::string() : words;
 }
 
 // SNAP TO VERTEX, LIVE (reassess/object-placement.md OP-43 and V-10; read 11-17 on dump-full-3 / listing-all-3): FUN_004dd280 starts it with the current object, FUN_004d9af0 0x4da855-0x4da944 runs
@@ -9437,24 +9485,10 @@ void RunAction(int32_t id)
 		TakeAScreenshot();
 	}
 
-	// Save a copy (S3d): says where it went itself. On Strategy Data (its bar's Save, the flag pages' too: FUN_00524e90 / FUN_00525700 -> FUN_005282d0) every switch's Links first (S-K61-3)
+	// Save a copy (S3d): says where it went itself (SaveACopy)
 	if (host.saveCopy)
 	{
-		if (OnStrategyScreen())
-		{
-			StrategySave();
-		}
-		else
-		{
-			std::string const placedRefused = SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
-
-			SaveTheCopy();
-
-			if (!placedRefused.empty())
-			{
-				statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
-			}
-		}
+		SaveACopy();
 	}
 
 	// The level's settings in the field panel (L)
@@ -10837,8 +10871,9 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	flight.write = [](host::LevelHolderDone const &then)
 	{
-		PlacementFlyStop();
-		then(true, std::string());
+		std::string const refused = PlacementFlyStop();   // a place the level refuses stops the close's writes with its words: nothing is saved over it unsaid
+
+		then(refused.empty(), refused);
 	};
 	rows.push_back(flight);
 
@@ -11531,7 +11566,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				screenKeySwallowChar = screenKeyDone && ((wParam >= 'A' && wParam <= 'Z') || (wParam >= '0' && wParam <= '9')) ? tolower((int)wParam) : 0;
 			}
 
-			if (!screenKeyDone && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
+			// ONE KEY, ONE TAKER (OP-K1, decided 2026-12-26): while an object flies on Object Placement, or the end marker on Track Editing, X and B are the flight's own
+			// (Move Rel to Axes, Inc Bounding Box: FlySwitchKey, run by the screens' keys below, which still read the key), so the editor's own B (the Gouraud switch,
+			// editor_actions.cpp) is not run too. Not flying, B is the editor's on every screen, as decided
+			bool const flightsKey = !altHeld && !ctrlHeld && !shiftHeld && (wParam == 'X' || wParam == 'B') && (flyOn || trackFly);
+
+			if (!screenKeyDone && !flightsKey && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
 			{
 				const EditorAction *const action =
 					EditorActions_ForKey(kEditorActions, kEditorActionCount, (uint8_t)wParam, shiftHeld, ctrlHeld, altHeld);
@@ -12881,24 +12921,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		case kHarnessSave:
 			if (NobodyWatching())
 			{
-				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
-				// refusal goes on the status line as theirs does. On Strategy Data the screen's own Save, which is the bar's, File > Save a copy's and Exit's Yes (StrategySave: the
-				// repair pass, the Links, then the copy), for the same reason (OI #159)
-				if (OnStrategyScreen())
-				{
-					StrategySave();
-				}
-				else
-				{
-					std::string const placedRefused = SaveEveryPlacedShape();
-
-					SaveTheCopy();
-
-					if (!placedRefused.empty())
-					{
-						statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
-					}
-				}
+				// the mapper's own save (SaveACopy: a Shape Mode play ended first, Strategy Data's own Save, every placed shape's save first), so a scenario's copy is the one the
+				// mapper's Save writes (OI #159)
+				SaveACopy();
 
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
 				// copy's full path ({copy}, {save1}, ...); the status line's copy of them has its path cut to the name (screen_names.h)
@@ -13159,6 +13184,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				statusWords = runHoldsWords.c_str();
 				LogString("close: held: " + runHoldsWords);   // the run's own progress replaces the status line at once, so the hold is said in the log too
 				return 0;
+			}
+
+			// A PLAY ON SHAPE MODE ENDS FIRST (close-asks part 3b): the slicer's pieces it put into the level for the look read as a change, and a save now would keep them. Every way
+			// off the screen ends the play and takes them out; so does the close, before it asks or writes anything. Should they not come out, nothing is saved: the editor stays open
+			{
+				std::string trialWords;
+
+				if (!host::ShapeMode_EndPlay(&trialWords))
+				{
+					std::string const stayWords = "Shape Mode: the editor stays open" + trialWords;   // (status_words.h copies them)
+
+					statusWords = stayWords.c_str();
+					LogString("close: kept open: " + stayWords);
+					return 0;
+				}
 			}
 
 			{
@@ -15681,6 +15721,11 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	PlacedHierarchy_LevelGoes();
 	HierarchyScreen_LevelGoes();
 	HierarchyView_LevelGoes();
+
+	// OBJECT PLACEMENT'S CURRENT SPECIAL OBJECT AND PLACED HIERARCHY go with their level (OP-F2): each is a NUMBER in this level's lists, and after a reopen on the screen
+	// it would name another object of the new level (the selection is let go by the reopen, LevelReopen_Open)
+	specialMode.haveCurrent = false;
+	placedHierarchyCurrent = -1;
 
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
