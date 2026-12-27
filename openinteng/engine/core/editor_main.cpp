@@ -9058,7 +9058,7 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	size_t const wasScreen = barScreen;
 
-	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2). Both callers see to it that the screen changes: the run-time one
+	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (CS-2). Both callers see to it that the screen changes: the run-time one
 	// changes screens only when host.screen differs from barScreen, and the start returns for the hub, so the hub is never left for the hub (that would save and clear the selection unasked)
 	if (wasScreen == host::kIntengHub)
 	{
