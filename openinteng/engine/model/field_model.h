@@ -65,8 +65,8 @@ namespace model
 	{
 		None,            // the game takes any value here, and so does the editor
 		Loader,          // the game's loader, at the pinned AvPx commit, refuses a level with a value outside the range
-		LoaderPlanned,   // a loader fix that's written but not yet in the pinned commit will refuse it; the editor already does
-		GameMeaning,     // the game takes any value, but only these mean something (others are clamped, or read as something else)
+		GameMeaning,     // the game takes any value, but only these mean something: its loader puts another at the nearer end and loads the level, or the
+		                 // game reads it as something else
 		Editor,          // the game would take more, but the editor keeps to the range the old editor or the game's code supports
 	};
 

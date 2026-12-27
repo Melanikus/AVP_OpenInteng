@@ -770,9 +770,9 @@ static void FragmentsAreTheGames()
 	      strcmp(Verdict(*quantity, 750), "") == 0 && Verdict(*quantity, 751) == quantity->why && Verdict(*quantity, -1) == quantity->why,
 	      "a quantity is cencon's \"Quantity\", from 0 to the 750 pieces a level has room for");
 	Check(strcmp(Verdict(*quantity, 30), "") == 0, "and the most any of the game's own levels uses, 30, is allowed");
-	Check(location->limit == Limit::Loader && strcmp(Verdict(*location, 16777216), "") == 0 && Verdict(*location, 16777217) == location->why &&
+	Check(location->limit == Limit::GameMeaning && strcmp(Verdict(*location, 16777216), "") == 0 && Verdict(*location, 16777217) == location->why &&
 	      Verdict(*location, -16777217) == location->why,
-	      "a shape's location is held to the loader's own 2^24 on each axis, though the game never uses it");
+	      "a shape's location is held to 2^24 on each axis, as the game holds it when the level loads, though the game never uses it");
 	Check(typePad1->limit == Limit::None && shapePad3->limit == Limit::None && typePad1->label[0] == 0 && shapePad3->label[0] == 0,
 	      "the spare numbers take any value and have no label, so the editor keeps them as they are");
 
@@ -1053,10 +1053,10 @@ static void OlderKindsFollowThePinnedLoader()
 	printf("The limits the pinned loader enforces:\n");
 
 	struct Expected { char const *chunk; char const *field; };
-	Expected const loader[] = { { "STDLIGHT", "location" }, { "STDLIGHT", "range" }, { "PLOBJLIT", "range" }, { "SOUNDOB2", "position" },
+	// (a light's place and range and a particle generator's turn left this list on 2026-12-26: the pinned loader holds them and loads, HeldLimitsSayWhatTheGameDoes below)
+	Expected const loader[] = { { "SOUNDOB2", "position" },
 	                            { "AVPGENER", "location" }, { "GENEXSET", "PulseMarine_Wt" }, { "GENEXSET", "PistolMarine_Wt" },
-	                            { "PARGENDA", "type" }, { "PARGENDA", "location" }, { "PARGENDA", "orientation_x" },
-	                            { "PARGENDA", "orientation_w" }, { "AVPSTART", "location" } };
+	                            { "PARGENDA", "type" }, { "PARGENDA", "location" }, { "AVPSTART", "location" } };
 	bool allLoader = true;
 	for (Expected const &e : loader)
 	{
