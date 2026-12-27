@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): the shapes question is asked on the Construction hub only; part 1 of acceptance-shapes-hub-adjacent: the list kept (the FOUND form answered Yes on the stock Statue), the made maps made.
 # changes-data
 #ini ShapesInTests=1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shapes-maker/make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
+make-level make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
 start-args {datadir}/avp_rifs/Statue.RIF
 state
 wait-moving 20000 shapes (the form is open)
