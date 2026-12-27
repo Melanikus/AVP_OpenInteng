@@ -1260,7 +1260,7 @@ extern uint8_t acousticPointerId[8];
 extern bool flyOn;
 void ZoomCancel();
 void RunExitSavePrompt(std::string const &typed);
-void PlacementFlyStop();
+std::string PlacementFlyStop();   // "" when nothing flew or the place was taken; else the refusal's words (the status line has them too)
 void FixTearsDo(std::string const &typed);
 void AdjacencyWithMessage(bool newOnly, std::function<void()> const &then = nullptr);   // then: run once the work and its questions are over (editor_main.cpp)
 

@@ -3164,7 +3164,6 @@ static void MoveRelativeModuleStart()
 // each frame of the screen while Gravity is on (LevelView_GravityStep); PlacementGravityFlush writes the places the engine moved them to into the level before a save.
 bool placementGravity = false;
 void PlacementGravityFlush();   // editor_shared.h: the view's reload writes them too (ShowTheWorkingBytes)
-void PlacementFlyStop();        // (below, at THE FLY STOP) the Exit lets a flight go before its save writes the level
 
 bool PlacementGravityOn()
 {
@@ -5664,9 +5663,10 @@ void ExitTheMode()
 
 	// OP-6: Object Placement's Exit saves every object (its block's place), in inteng's order (its leave, FUN_004d9820): a flight let go where it flew first (OP-F3: the flown place
 	// was written only on the frame after the save, so the save missed it), the places Gravity moved them to next, then every placed shape is saved
-	PlacementFlyStop();
+	std::string const flightRefused = PlacementFlyStop();   // a refused flown place is said in the Exit's words, before the save's own (they would write over the stop's)
 	PlacementGravityFlush();
-	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
+	std::string const shapesRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
+	std::string const placedRefused = AfterThePlacedSave(flightRefused, shapesRefused);
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
@@ -7740,12 +7740,13 @@ static void FlySwitchKey(bool x)
 }
 
 // THE FLY STOP (FUN_004df090(0), OP-111): J again (inteng's F), and every other stop (another object made current, FUN_004d64a0; leaving the screen): the object stays where it flew (written into the level here), the
-// camera is let go of it (the link off: the view stays where it is), the fly speed is remembered and the camera speed given back, "Move Rel to Axes" and the box increase off
-void PlacementFlyStop()
+// camera is let go of it (the link off: the view stays where it is), the fly speed is remembered and the camera speed given back, "Move Rel to Axes" and the box increase off.
+// Gives back "" when nothing flew or the level took the place, else the words of the refusal (said on the status line too), so a caller that writes words after it (the Exit) keeps them
+std::string PlacementFlyStop()
 {
 	if (!flyOn)
 	{
-		return;
+		return std::string();
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -7761,13 +7762,17 @@ void PlacementFlyStop()
 	flyGlides[FlyGlideKey()] = flyGlide;   // the stop leaves the block's +0x168 as it is (THE FLOWN OBJECT'S GLIDE)
 	flyGlide = 0;
 
+	// every writer below says the one same sentence when the place is taken, and anything else when it is not
+	char const *const taken = "Fly selected object: off, the object is where it flew to";
+	std::string words;
+
 	if (!open || !open->Level())
 	{
-		Answer("Fly selected object: no level");
+		words = "Fly selected object: no level";
 	}
 	else if (flyIsHierarchy)
 	{
-		Answer(PlacedHierarchyFly_Stop(open, (size_t)flyHierarchy, place));   // its PLACHIDT's place (Vasquez's writer; the turn kept); the list is read again on the level's change
+		words = PlacedHierarchyFly_Stop(open, (size_t)flyHierarchy, place);   // its PLACHIDT's place (placement_hierarchy_fly.h's writer; the turn kept); the list is read again on the level's change
 		flyIsHierarchy = false;
 	}
 	else if (flyIsSpecial)
@@ -7778,7 +7783,7 @@ void PlacementFlyStop()
 		flying.haveCurrent = true;
 		flying.kind = flyKind;
 		flying.number = flyNumber;
-		Answer(host::SpecialMode_MoveCurrent(open, &flying, place, true).answer);
+		words = host::SpecialMode_MoveCurrent(open, &flying, place, true).answer;
 	}
 	else if (flyReal)
 	{
@@ -7790,16 +7795,19 @@ void PlacementFlyStop()
 		flyReal = false;
 		LevelView_FlyEnd();
 		if (result == host::TrackEditResult::Done) { LevelView_PutObjectAt(flyId, flyWorld, flyTurnNow); }   // the real block where it flew: the level's bytes never move it (Vasquez 11-18)
-		Answer(result == host::TrackEditResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result));
+		words = result == host::TrackEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result);
 		LoadTheObjectListAgain();
 	}
 	else
 	{
 		host::MoveRelPolyEditResult const result = host::ObjectPlace_Set(open, open->Level(), flyId, place);
 
-		Answer(result == host::MoveRelPolyEditResult::Done ? "Fly selected object: off, the object is where it flew to" : std::string("Fly selected object: not moved: ") + host::MoveRelPolyEdit_Words(result));
+		words = result == host::MoveRelPolyEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::MoveRelPolyEdit_Words(result);
 		LoadTheObjectListAgain();
 	}
+
+	Answer(words);
+	return words == taken ? std::string() : words;
 }
 
 // SNAP TO VERTEX, LIVE (reassess/object-placement.md OP-43 and V-10; read 11-17 on dump-full-3 / listing-all-3): FUN_004dd280 starts it with the current object, FUN_004d9af0 0x4da855-0x4da944 runs
@@ -10735,8 +10743,9 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	flight.write = [](host::LevelHolderDone const &then)
 	{
-		PlacementFlyStop();
-		then(true, std::string());
+		std::string const refused = PlacementFlyStop();   // a place the level refuses stops the close's writes with its words: nothing is saved over it unsaid
+
+		then(refused.empty(), refused);
 	};
 	rows.push_back(flight);
 
