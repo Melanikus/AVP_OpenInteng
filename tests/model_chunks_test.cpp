@@ -1154,6 +1154,21 @@ static void HeldLimitsSayWhatTheGameDoes()
 		}
 	}
 
+	// the strategies' own fields the same
+	for (size_t k = 0; k < StrategyKindCount; k++)
+	{
+		for (size_t f = 0; f < StrategyKinds[k].fieldCount; f++)
+		{
+			Field const &field = StrategyKinds[k].fields[f];
+
+			if (field.limit != Limit::Loader && strstr(field.why, "refuses the level"))
+			{
+				printf("    says the loader refuses the level, and is not a loader limit: strategy kind %d %s\n", (int)StrategyKinds[k].number, field.name);
+				onlyLoaderRefuses = false;
+			}
+		}
+	}
+
 	Check(onlyLoaderRefuses, "only a loader limit's words say the loader refuses the level");
 }
 
