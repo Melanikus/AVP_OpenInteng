@@ -687,7 +687,7 @@ void ShowTheWorkingBytesAgain();   // the same, made even when the level was not
 void LetGoOfTheLevelsSounds();
 void PutTheNewObjectInPlay();   // OP-26c: a new object is in the game's view at once (ShowTheWorkingBytes, not while a live copy flies or a ghost shows)
 void AutoLinkLoadFileCommand();
-void GenerateAdjacency(bool newOnly);
+void GenerateAdjacency(bool newOnly, std::function<void()> const &then = nullptr);
 
 // made in editor_main.cpp
 extern std::string linkMessage;
@@ -1259,7 +1259,7 @@ void ZoomCancel();
 void RunExitSavePrompt(std::string const &typed);
 void PlacementFlyStop();
 void FixTearsDo(std::string const &typed);
-void AdjacencyWithMessage(bool newOnly);
+void AdjacencyWithMessage(bool newOnly, std::function<void()> const &then = nullptr);   // then: run once the work and its questions are over (editor_main.cpp)
 
 // made in editor_questions.cpp: Acoustic Mode's commands
 void AcousticEnter();

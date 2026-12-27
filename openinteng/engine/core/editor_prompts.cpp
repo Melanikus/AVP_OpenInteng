@@ -922,7 +922,7 @@ void RunStrategyFans(std::string const &typed)
 }
 
 // The questions inteng asks in a WINDOW (FUN_0057c800) are shown as that window (dialog_box.h) and the answer goes the way the typed one did:
-// - Exit + All Adjacencies (0x4c1eb7): the confirm box "Do you want to regenerate adjacent module data?\nThis will mess up any one-way adjacencies that have been set up." (0x5e3a28); only Yes (3) goes on
+// - Exit + All Adjacencies (0x4c1eb7): the confirm box "Do you want to regenerate adjacent module data?\nThis will mess up any one-way adjacencies that have been set up." (0x5e3a28): asked by the row itself, inside Module Linking (editor_main.cpp, kLinkExitAll), and the screen left after the answer
 // - Set Visibility (0xa4, FUN_004c3620): the text box "Visible distance in metres :" with the distance now (DAT_00704378 / 100000) in its field, Ok or Cancel (FUN_00474340, an input box of the FUN_00474350 family)
 // - Edge > Soft (FUN_004b0270): the text box "Type in the maximum angle for soft edges (flat is 0)." with Ok and Cancel (the field's first contents are not known: empty)
 // THE NAME OBJECT DIALOG (reassess/object-placement.md OP-24; Bishop checked the row 11-16): FUN_004d53d0 (0x4d53d0-0x4d560f) runs it for Create > AVP generator / Bad Guy / Sound / Particle Generator, and
@@ -1104,20 +1104,6 @@ std::string HexOf(const uint8_t *id);
 
 static bool OpenAsDialog(int32_t kind)
 {
-	if (kind == kPromptRegenAdjacency)
-	{
-		DialogConfirm("Do you want to regenerate adjacent module data?\nThis will mess up any one-way adjacencies that have been set up.", [](bool yes)
-		{
-			if (yes)
-			{
-				promptFor = kPromptRegenAdjacency;
-				promptText = "yes";
-				RunThePrompt();
-			}
-		});
-		return true;
-	}
-
 	// AutoLink > Delete Links > Environment (0xa8, FUN_004c1a90 0x4c35bf): the confirm box "Delete all module linking for this level?" (FUN_00474a40, FUN_0057c800); only Yes (3) calls FUN_004c8af0(0)
 	if (kind == kPromptDeleteAllLinks)
 	{

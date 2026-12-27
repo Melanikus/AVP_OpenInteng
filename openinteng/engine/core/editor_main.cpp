@@ -2159,22 +2159,25 @@ void DeleteLinksFrame();
 bool DeleteLinksRunning();
 void ShowTheWorkingBytes();   // the view gap: the game's view loads the editor's working bytes at a screen change (defined after Delete Links' run)
 void AutoLinkLoadFileCommand();
-void GenerateAdjacency(bool newOnly);
+void GenerateAdjacency(bool newOnly, std::function<void()> const &then);
 
 // MODULE LINKING'S ADJACENCY MESSAGE (module-linking-closeout-vasquez.md ML-T1; Vasquez 11-17): Exit + New Adjacencies puts "Calculating new module adjacency" (0x5e3a9c) and Exit + All
 // Adjacencies, after its Yes, "Calculating adjacency data" (0x5e3a0c) on the screen at (200, 100) (FUN_0057bd40, 0x4c1e56 / 0x4c1eb1) BEFORE FUN_004c5a30 works the data out, so they stay
 // while it works. Ours: the words are drawn, and the work is done two frames later (as Light Sourcing's save, lightSavePending); linkMessageShown is the last one drawn (the state line's
 // linkmessage, for the harness: the words are gone when the work is done). The work ends with FUN_00403d50's questions (AD-6): the words stay under the boxes until the last answer, so
-// GenerateAdjacency lets them go on each of its ways out (editor_screen_keys.cpp).
+// GenerateAdjacency lets them go on each of its ways out (editor_screen_keys.cpp). `then` (Exit + New, Exit + All: the screen's leave) is run once all of that is over, so the
+// words, the work, its questions and its save are all on Module Linking, as in the old editor, and the screen is left after them (module-linking-audit ML-3).
 std::string linkMessage;
 std::string linkMessageShown;
 static int linkAdjacencyPending = 0;
 static bool linkAdjacencyNewOnly = false;
+static std::function<void()> linkAdjacencyThen;
 
-void AdjacencyWithMessage(bool newOnly)
+void AdjacencyWithMessage(bool newOnly, std::function<void()> const &then)
 {
 	linkMessage = newOnly ? "Calculating new module adjacency" : "Calculating adjacency data";
 	linkAdjacencyNewOnly = newOnly;
+	linkAdjacencyThen = then;
 	linkAdjacencyPending = 2;
 }
 
@@ -2182,7 +2185,31 @@ static void AdjacencyEveryFrame()
 {
 	if (linkAdjacencyPending > 0 && --linkAdjacencyPending == 0)
 	{
-		GenerateAdjacency(linkAdjacencyNewOnly);
+		std::function<void()> const then = linkAdjacencyThen;   // (taken first: the work may ask for another)
+
+		linkAdjacencyThen = nullptr;
+		GenerateAdjacency(linkAdjacencyNewOnly, then);
+	}
+}
+
+// THE MODULE LINKING SCREEN LEFT BY ITS OWN EXIT ROW (0x64): the links written when changed, the level file saved when anything changed, the screen's state let go, the hub.
+// Exit + New and Exit + All end with it, after their work (ML-3); nothing is done when another screen is up by then. After the work (afterWork), what the work said (the pairs
+// of modules that don't touch, its save) stays on the status line over the hub's name, which the Exit row puts there: the leave changes the screen, not the report
+static void LeaveModuleLinkingByItsExit(bool afterWork)
+{
+	int32_t const exitItem = BarActionOfCommand(0x64);
+
+	if (exitItem && OnModuleLinkingScreen())
+	{
+		char const *const said = statusWords;
+		std::string const workSaid = afterWork && said ? std::string(said) : std::string();
+
+		RunAction(exitItem);
+
+		if (!workSaid.empty() && !OnModuleLinkingScreen())
+		{
+			statusWords = workSaid.c_str();   // (copied: status_words.h)
+		}
 	}
 }
 
@@ -9616,15 +9643,36 @@ void RunAction(int32_t id)
 	else if (host.linkOp == kLinkExitNew)
 	{
 		// Exit + New Adjacencies (0x66, FUN_004c1a90 0x4c1e3f-0x4c1e76): the current module's links are written (FUN_004c3b90), the adjacency is worked out for the modules with none,
-		// the screen's state is let go of. Ours: the exit first (LinkExit writes the links and lets go), then the work.
-		LinkExit();
-		AdjacencyWithMessage(true);   // "Calculating new module adjacency" (0x4c1e56), then FUN_004c5a30(1)
+		// and then the screen is left. The leave waits for the work and its questions (ML-3); a refused write keeps the screen, its words said.
+		host.screen = barScreen;
+		host.statusWords = nullptr;
+
+		if (WriteTheLinks())
+		{
+			AdjacencyWithMessage(true, []() { LeaveModuleLinkingByItsExit(true); });   // "Calculating new module adjacency" (0x4c1e56), then FUN_004c5a30(1)
+		}
 	}
 	else if (host.linkOp == kLinkExitAll)
 	{
-		// Exit + All Adjacencies (0x65, 0x4c1e77-0x4c1ed9): asks "Do you want to regenerate adjacent module data?"; only an OK works it out. The exit happens either way.
-		LinkExit();
-		OpenAPrompt(kPromptRegenAdjacency);
+		// Exit + All Adjacencies (0x65, 0x4c1e77-0x4c1ed9; row O3 of module-linking-audit, ML-3): the current module's links are written, then "Do you want to regenerate
+		// adjacent module data?" is asked INSIDE the screen; only an OK works the adjacency out, and the screen is left after the answer whatever it was. The leave waits for
+		// the answer here, so the question and the work run on Module Linking as in the old editor (they ran over the hub). A refused write keeps the screen, its words said.
+		host.screen = barScreen;
+		host.statusWords = nullptr;
+
+		if (WriteTheLinks())
+		{
+			DialogConfirm("Do you want to regenerate adjacent module data?\nThis will mess up any one-way adjacencies that have been set up.", [](bool yes)
+			{
+				if (yes)
+				{
+					AdjacencyWithMessage(false, []() { LeaveModuleLinkingByItsExit(true); });   // "Calculating adjacency data" (0x4c1eb1), then FUN_004c5a30(0); the leave after it
+					return;
+				}
+
+				LeaveModuleLinkingByItsExit(false);
+			});
+		}
 	}
 	else if (host.linkOp == kLinkAutoModule || host.linkOp == kLinkAutoEnvironment || host.linkOp == kLinkAutoModuleNew || host.linkOp == kLinkAutoEnvironmentNew)
 	{
