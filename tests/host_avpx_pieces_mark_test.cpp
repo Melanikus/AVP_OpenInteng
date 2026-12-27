@@ -1058,6 +1058,64 @@ static void TestKeptPiecesEdges()
 		Check(result == ShapeUpdateResult::Done && colours.size() == 2 && colours[0] == 5 && colours[1] == 7,
 			"a level list with three entries numbered 1 (x.bmp, a.bmp, and one the game passes over): the piece that named 1 names a.bmp's number in the file, 5 (" + why + ")");
 	}
+
+	// A KEPT POLYGON THAT SHOWED NO PICTURE (its number is one the level's list shows nothing for: the game draws it as a line) goes on showing none. Where the made
+	// list shows a picture under its number, it gets the lowest number from 1 that no entry of the made list holds.
+	{
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonOf(21, 0x00050007) })));
+		Bytes const fileWithSeven = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" }, { 7, "c.bmp" } }) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, fileWithSeven, &out, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(out);
+		int32_t const got = colours.size() == 1 ? colours[0] : -1;
+
+		Check(result == ShapeUpdateResult::Done && got == 0x00050003, "a kept polygon naming 7, which the level's list showed nothing for, and a file whose list shows c.bmp under 7: "
+			"it names 3, the lowest number the made list holds no entry for, its other bits kept (colour " + std::to_string(got) + "; " + why + ")");
+	}
+
+	{
+		// the level's list holds n.bmp as an entry the game passes over (0x800), and the made list's entry of that name takes the level's flags: the number it holds is not free
+		Bytes const passedOver = PictureListWithFlags("BMPLSTST", { std::make_tuple(2, 1, std::string("a.bmp")), std::make_tuple(2, 2, std::string("b.bmp")), std::make_tuple(0x802, 9, std::string("n.bmp")) });
+		Bytes const pieces = Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7) })), Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 78), PolygonNaming(3) })) }));
+		Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" }, { 3, "n.bmp" }, { 7, "c.bmp" } }) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const result = UpdateKeeping(passedOver, pieces, file, &out, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(out);
+		int32_t const first = colours.size() == 2 ? colours[0] : -1, second = colours.size() == 2 ? colours[1] : -1;
+
+		Check(result == ShapeUpdateResult::Done && first == 4, "the made list holds 3 as an entry the game passes over: the polygon that named 7 gets 4, not 3 (colour " + std::to_string(first) + "; " + why + ")");
+		Check(result == ShapeUpdateResult::Done && second == 3, "and a polygon naming 3, which neither list shows a picture for, is left (colour " + std::to_string(second) + ")");
+	}
+
+	{
+		// such a polygon in a piece that keeps its own picture names: it would have to be renumbered, so the shape is refused
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7), Blob("SHPTEXFN", 0) })));
+		Bytes const fileWithSeven = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" }, { 2, "b.bmp" }, { 7, "c.bmp" } }) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const refused = UpdateKeeping(levelList, pieces, fileWithSeven, &out, &why);
+
+		Check(refused == ShapeUpdateResult::BadFile && out.empty() && why.find("SHPTEXFN") != std::string::npos,
+			"a kept polygon that showed no picture, in a piece with its own picture names, and a file that shows a picture under its number: refused, the words say why (" + why + ")");
+	}
+
+	{
+		// no number left: the made list holds an entry under every number from 1 to 4095
+		std::vector<std::pair<int32_t, std::string> > every;
+
+		for (int32_t n = 1; n <= 4095; n++)
+		{
+			every.push_back(std::make_pair(n, "p" + std::to_string(n) + ".bmp"));
+		}
+
+		Bytes const oneList = PictureList("BMPLSTST", { { 1, "p1.bmp" } });
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(7) })));
+		Bytes const full = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", every) })), shape }));
+		Bytes out;
+		ShapeUpdateResult const refused = UpdateKeeping(oneList, pieces, full, &out, &why);
+
+		Check(refused == ShapeUpdateResult::BadFile && out.empty() && why.find("no number") != std::string::npos,
+			"a kept polygon that showed no picture, and a file whose list holds every number from 1 to 4095: refused, the words say why (" + why + ")");
+	}
 }
 
 // The kept pieces on LONG lists: a list is a stranger's and may hold tens of thousands of entries, and a piece thousands of polygons. The work must not grow with the
