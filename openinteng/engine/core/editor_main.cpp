@@ -10691,7 +10691,7 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 // it open with the words Quit says for the same failed save
 static void CloseAfterTheWrites(bool ok, std::string const &refused)
 {
-	static std::string stayWords;   // built here, before the line that sets them, never in a temporary (status_words.h keeps the pointer)
+	std::string stayWords;   // (status_words.h copies the words it is given, and DialogMessage its own)
 
 	if (!ok)
 	{
@@ -12929,9 +12929,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// (RunAction) does not cover it. While a run reads or writes the level nothing is asked and nothing is written: the status line says which run holds it
 			if (char const *const run = LevelRunNow())
 			{
-				static std::string runHoldsWords;   // (status_words.h keeps the pointer: the words live here)
+				std::string const runHoldsWords = std::string(run) + ": the editor stays open (close it when the run has ended)";   // (status_words.h copies them)
 
-				runHoldsWords = std::string(run) + ": the editor stays open (close it when the run has ended)";
 				statusWords = runHoldsWords.c_str();
 				LogString("close: held: " + runHoldsWords);   // the run's own progress replaces the status line at once, so the hold is said in the log too
 				return 0;
