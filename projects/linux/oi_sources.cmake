@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (455; the project names 452, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (457; the project names 454, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -460,7 +460,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (292 of the project's 316)
+# The game's compile units the editor takes that the game's Linux build compiles too (295 of the project's 319)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
