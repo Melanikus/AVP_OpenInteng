@@ -236,7 +236,7 @@ namespace host
 					return;
 				}
 
-				std::string const name = entry.name;
+				std::string const name = FileOf(savedPath);   // the copy's line names the saved file, as the lists keep names
 				auto const earlier = keyOfSavedPath.find(Lower(savedPath));
 
 				known.insert(now);

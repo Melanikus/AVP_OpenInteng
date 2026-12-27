@@ -471,8 +471,8 @@ static void TheDisclaimer()
 			trigger.Step(hooks);
 			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
 			trigger.Saved(fresh, Sha(20), saved, false);
-			Check(trigger.Declined().size() == 2 && trigger.Declined()[0].sha256 == Sha(5) && trigger.Declined()[1].sha256 == Sha(20) && trigger.Declined()[1].name == "New.rif" && trigger.DeclinedChanged(),
-				"saved to another file: the opened map keeps its line and the saved file has one of its own");
+			Check(trigger.Declined().size() == 2 && trigger.Declined()[0].sha256 == Sha(5) && trigger.Declined()[1].sha256 == Sha(20) && trigger.Declined()[1].name == "New-saved.rif" && trigger.Declined()[0].name == "New.rif" && trigger.DeclinedChanged(),
+				"saved to another file: the opened map keeps its line and the saved file has one of its own, named by the saved file");
 			trigger.Add(saved);
 			trigger.Step(hooks);
 			Check(!trigger.Asking() && trigger.Done() && fakes.searched.empty(), "the saved copy, opened: no question, no search");
@@ -495,7 +495,7 @@ static void TheDisclaimer()
 
 			trigger.Saved(fresh, Sha(21), saved, false);
 			trigger.Saved(fresh, Sha(22), saved, false);
-			Check(before == 2 && afterOne == 3 && trigger.Declined().size() == 3 && trigger.Declined()[1].sha256 == Sha(5) && trigger.Declined()[2].sha256 == Sha(22),
+			Check(before == 2 && afterOne == 3 && trigger.Declined().size() == 3 && trigger.Declined()[1].sha256 == Sha(5) && trigger.Declined()[2].sha256 == Sha(22) && trigger.Declined()[2].name == "New-saved.rif",
 				"three saves to one other path: that path's line is replaced by each, the list is two lines before, three after one save, and three after three");
 		}
 		{
