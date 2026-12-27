@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <new>
 #include <set>
 #include <string>
 #include <vector>
@@ -68,6 +69,44 @@ void LogErrorStringC(const char *)
 
 void Sound_ForgetAddressesInside(const void *, size_t)
 {
+}
+
+// THE OUT-OF-MEMORY SWITCH: when armed with N, the Nth allocation of at least kBig bytes from then on throws std::bad_alloc, once, as a 32-bit editor's would when a list or a level at the
+// limits needs more than is left. Off (0), every allocation is malloc's.
+static int failBigAllocationIn = 0;
+static size_t const kBig = 64 * 1024;
+
+static void *Allocate(size_t size)
+{
+	if (failBigAllocationIn > 0 && size >= kBig && --failBigAllocationIn == 0)
+	{
+		throw std::bad_alloc();
+	}
+
+	void *const p = malloc(size ? size : 1);
+
+	if (!p)
+	{
+		throw std::bad_alloc();
+	}
+
+	return p;
+}
+
+void *operator new(size_t size)
+{
+	return Allocate(size);
+}
+
+void *operator new[](size_t size)
+{
+	return Allocate(size);
+}
+
+// The ONE delete, giving malloc's memory back to free (the other forms of delete call this one)
+void operator delete(void *p) noexcept
+{
+	free(p);
 }
 
 static host::LinkItem Item(int32_t object, int32_t branchNo)
@@ -402,6 +441,56 @@ int main(int argc, char **argv)
 
 		Check(reopened.Open(after.c_str()) == LevelOpenResult::Opened && reopened.Level() && host::ReadModuleLinks(reopened.Level(), garage, &read) && Words(read) == Words(expected),
 			"the game's loader takes the copy, with gARAGDOR's stock links");
+
+		// ---- (2b) out of memory in the pass: no, in words, the level as it was. gARAGDOR gets a list of 20,000 links, half of them to no module; the Nth big allocation of the pass fails
+		{
+			std::vector<host::ModuleLinkItem> longList;
+
+			for (int i = 0; i < 20000; i++)
+			{
+				host::ModuleLinkItem const one = { (i % 2 == 0) ? garage : past, 0, 0, 0 };
+
+				longList.push_back(one);
+			}
+
+			Check(host::SetModuleLinks(&level, garageId, longList.data(), longList.size()) == host::ObjectEditResult::Done, "a list of 20,000 links written into gARAGDOR, half of them to no module");
+
+			unsigned const generation = level.Generation(), changes = level.Changes();
+			std::vector<host::LinkItem> held;
+
+			host::ReadModuleLinks(level.Level(), garage, &held);
+
+			for (int nth = 1; nth <= 5; nth++)
+			{
+				host::ModuleLinksCleaned cleaned;
+				std::string words;
+				bool ok = true, escaped = false;
+
+				try
+				{
+					failBigAllocationIn = nth;
+					ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+				}
+				catch (std::bad_alloc const &)
+				{
+					escaped = true;
+				}
+
+				failBigAllocationIn = 0;
+
+				std::vector<host::LinkItem> afterwards;
+
+				host::ReadModuleLinks(level.Level(), garage, &afterwards);
+				Check(!escaped && !ok && words.find("not enough memory") != std::string::npos && cleaned.modules == 0 && level.Generation() == generation && level.Changes() == changes &&
+					afterwards.size() == held.size(), "out of memory at the big allocation " + std::to_string(nth) + ": no, in words (\"" + words + "\"), the level as it was" +
+					(escaped ? "; THE EXCEPTION ESCAPED (it would end the editor)" : ""));
+			}
+
+			host::ModuleLinksCleaned cleaned;
+			std::string words;
+
+			Check(host::ModuleLinks_CleanLevel(&level, &cleaned, &words) && cleaned.itemsDropped == 10000 && cleaned.modules == 1, "and with memory, the pass takes the 10,000 out: " + words);
+		}
 	}
 
 	// ---- (3) the stock levels: how many links name no module (a count, not a check)
