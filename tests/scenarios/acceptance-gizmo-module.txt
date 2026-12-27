@@ -4,7 +4,7 @@
 # (item 0x12d) on the hub, then picked the same way.
 # On the unchanged build the module shows the gizmo, a held drag of its x arrow says "the placed object moved 275 mm along x" with gizmolive "none: the object has no display block in play"
 # (nothing drawn follows it), and the release writes the place (gizmolast "move x 275", levelchanged 1). A drag made on chair1 while it was a placed object is taken back after it is a module: on
-# the unchanged build Ctrl+Z writes the module's place (status "the last drag was taken back", gizmolast "undone").
+# the unchanged build Ctrl+Z writes the module's place (status "the last drag was taken back", gizmolast "undone"); with the change the take-back is forgotten, since the level changed since that drag.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -56,5 +56,5 @@ expect-field-same gizmolast
 # the drag made on chair1 while it was a placed object: Ctrl+Z writes nothing for it now (it is a module)
 key Z ctrl
 wait 300
-expect-status the last drag was not taken back
+expect-status the level changed since that drag: nothing was taken back
 expect-field-same gizmolast
