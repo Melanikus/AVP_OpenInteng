@@ -905,6 +905,9 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 				host->statusWords = kIntengScreens[host->screen].name;
 			}
 			break;
+		case host::IntengWork::Weather:
+			host->weatherCommand = item->command;
+			break;
 		case host::IntengWork::VideoBrowse:
 			host->videoBrowse = true;
 			break;

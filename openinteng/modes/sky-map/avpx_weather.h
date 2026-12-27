@@ -2,7 +2,7 @@
 // many of the snow's flakes are single crystals against clumps. Written 2026-12-22 for AVP_OpenInteng, on avpx_sun.h's pattern. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
-// WHERE IT IS SHOWN: a WEATHER tab on Sky Map's window (sky_map_screen.h), after the sun's tabs.
+// WHERE IT IS SHOWN: the Weather screen's form, Weather > The level's weather... (weather_screen.h), which uses these parts and this write.
 //
 // ONE LIST, THE GAME'S: the choices, their ranges and defaults, the record's writer and its hostile reader come from the game's own weather_settings.h
 // (WeatherSettings), never typed in here a second time.
@@ -95,7 +95,4 @@ namespace host
 
 	// The form's answers read into *settings. A box whose row is shown holding no whole number in its range: false, with *settings untouched and the words in *wrong
 	bool WeatherForm_Read(std::vector<DialogWidget> const &parts, size_t first, WeatherSettings::Settings const &base, WeatherSettings::Settings *settings, std::string *wrong);
-
-	// The tab's head
-	char const *WeatherForm_PageWords();
 }

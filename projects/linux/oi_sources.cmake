@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (463; the project names 460, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (464; the project names 461, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -272,6 +272,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/water_tap_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_sheet_gizmo.cpp
+	openinteng/modes/object-placement/weather_screen.cpp
 	openinteng/modes/path/path_mode.cpp
 	openinteng/modes/path/path_screen.cpp
 	openinteng/modes/point-editing/poly_edit.cpp

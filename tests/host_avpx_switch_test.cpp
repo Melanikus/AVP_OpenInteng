@@ -41,6 +41,7 @@ static bool AvpxOnlyWork(host::IntengWork work, int32_t command)
 	{
 		case host::IntengWork::SkyMapEnter:
 		case host::IntengWork::WeatherEnter:
+		case host::IntengWork::Weather:
 		case host::IntengWork::SkyMap:
 		case host::IntengWork::SkyClock:
 		case host::IntengWork::WaterSurface:

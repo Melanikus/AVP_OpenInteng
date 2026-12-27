@@ -177,21 +177,22 @@ static void TestTheScreens()
 		Check(entry != nullptr && entry->work == IntengWork::ShapeModeEnter && entry->action == 0x1ff0b, "and the hub has Mode > Shape Mode, ours (0x1ff0b), which enters it");
 	}
 	{
-		// THE WEATHER SCREEN (2026-12-27, weather_screen.h): the last, so every screen before it keeps its number; its bar is Create (the water source and the water drain), Object (Edit and
-		// Delete, inteng's own commands 0x18 and 0x16), then Mode > Exit; and the hub's Mode > Weather (AvPx), ours, right after Shape Mode, enters it
+		// THE WEATHER SCREEN (2026-12-27, weather_screen.h): the last, so every screen before it keeps its number; its bar is Weather (the level's weather form, 0x7370), Create (the water source and the water
+		// drain), Object (Edit and Delete, inteng's own commands 0x18 and 0x16), then Mode > Exit; and the hub's Mode > Weather (AvPx), ours, right after Shape Mode, enters it
 		IntengScreen const &weather = kIntengScreens[kIntengScreenCount - 1];
-		bool const bar = strcmp(weather.name, "Weather (AvPx)") == 0 && weather.count == 3 && strcmp(weather.menus[0].title, "Create") == 0 && weather.menus[0].count == 2 &&
-			strcmp(weather.menus[1].title, "Object") == 0 && weather.menus[1].count == 2 && strcmp(weather.menus[2].title, "Mode") == 0 && weather.menus[2].count == 1 &&
-			weather.menus[2].items[0].work == IntengWork::ExitMode;
-		bool const items = bar && strcmp(weather.menus[0].items[0].name, "Water Source (AvPx)") == 0 && weather.menus[0].items[0].work == IntengWork::WaterSource &&
-			strcmp(weather.menus[0].items[1].name, "Water Drain (AvPx)") == 0 && weather.menus[0].items[1].work == IntengWork::WaterDrain &&
-			strcmp(weather.menus[1].items[0].name, "Edit") == 0 && weather.menus[1].items[0].command == 0x18 && weather.menus[1].items[0].work == IntengWork::SpecialCommand &&
-			strcmp(weather.menus[1].items[1].name, "Delete") == 0 && weather.menus[1].items[1].command == 0x16 && weather.menus[1].items[1].work == IntengWork::DeleteObject;
+		bool const bar = strcmp(weather.name, "Weather (AvPx)") == 0 && weather.count == 4 && strcmp(weather.menus[0].title, "Weather") == 0 && weather.menus[0].count == 1 &&
+			strcmp(weather.menus[1].title, "Create") == 0 && weather.menus[1].count == 2 && strcmp(weather.menus[2].title, "Object") == 0 && weather.menus[2].count == 2 &&
+			strcmp(weather.menus[3].title, "Mode") == 0 && weather.menus[3].count == 1 && weather.menus[3].items[0].work == IntengWork::ExitMode;
+		bool const items = bar && strcmp(weather.menus[0].items[0].name, "The level's weather...") == 0 && weather.menus[0].items[0].command == 0x7370 && weather.menus[0].items[0].work == IntengWork::Weather &&
+			strcmp(weather.menus[1].items[0].name, "Water Source (AvPx)") == 0 && weather.menus[1].items[0].work == IntengWork::WaterSource &&
+			strcmp(weather.menus[1].items[1].name, "Water Drain (AvPx)") == 0 && weather.menus[1].items[1].work == IntengWork::WaterDrain &&
+			strcmp(weather.menus[2].items[0].name, "Edit") == 0 && weather.menus[2].items[0].command == 0x18 && weather.menus[2].items[0].work == IntengWork::SpecialCommand &&
+			strcmp(weather.menus[2].items[1].name, "Delete") == 0 && weather.menus[2].items[1].command == 0x16 && weather.menus[2].items[1].work == IntengWork::DeleteObject;
 		IntengItem const *const entry = ItemNamed(0, "Weather (AvPx)");
 		IntengItem const *const shapeEntry = ItemNamed(0, "Shape Mode");
 
-		Check(bar, "the last screen is Weather (AvPx), its bar Create, Object and Mode > Exit, nothing else");
-		Check(items, "its Create menu: Water Source (AvPx) and Water Drain (AvPx); its Object menu: Edit (0x18) and Delete (0x16), inteng's own commands");
+		Check(bar, "the last screen is Weather (AvPx), its bar Weather, Create, Object and Mode > Exit, nothing else");
+		Check(items, "its Weather menu: The level's weather... (0x7370); its Create menu: Water Source (AvPx) and Water Drain (AvPx); its Object menu: Edit (0x18) and Delete (0x16), inteng's own commands");
 		Check(entry != nullptr && entry->work == IntengWork::WeatherEnter && entry->action == 0x1ff0c && shapeEntry != nullptr && entry == shapeEntry + 1,
 			"and the hub has Mode > Weather (AvPx), ours (0x1ff0c), right after Shape Mode, which enters it");
 	}

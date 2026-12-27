@@ -1,5 +1,5 @@
 # THE WEATHER SCREEN, EVERY WAY IN AND OUT (the editor's Weather (AvPx) screen, weather_screen.h): the hub's Mode has the row Weather (AvPx), right after Shape Mode; it enters the screen "Weather (AvPx)", whose bar
-# is Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete) and Mode (Exit); Mode > Exit goes back to the hub; entering again works; the window's close from the screen with nothing changed closes
+# is Weather (The level's weather...), Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete) and Mode (Exit); Mode > Exit goes back to the hub; entering again works; the window's close from the screen with nothing changed closes
 # quietly (close-editor quiet passes only when no "Save changes?" is asked). The same with a tap made: acceptance-weather-screen-close-asks; AvPx off: acceptance-water-taps-avpx-off.
 # RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
@@ -16,7 +16,11 @@ click-bar Mode > Weather (AvPx)
 wait 400
 state
 expect-screen Weather (AvPx)
-expect-field bar1 Create|Object|Mode
+expect-field bar1 Weather|Create|Object|Mode
+click-bar Weather
+expect-field-has dropboxes The level's weather...
+key Esc
+wait 200
 click-bar Create
 expect-field-has dropboxes Water Source (AvPx)
 expect-field-has dropboxes Water Drain (AvPx)

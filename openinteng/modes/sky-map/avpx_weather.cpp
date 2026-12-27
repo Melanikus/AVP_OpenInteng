@@ -1,5 +1,5 @@
-// See avpx_weather.h: the level's own weather as BYTES (its AVPXWTHR record, read and written by the game's own weather_settings.h) and as the parts of the WEATHER tab (Sky Map's
-// window: sky_map_screen.h), with no level open and no window. Written 2026-12-22 for AVP_OpenInteng, on avpx_sun.cpp's pattern. AVP_OpenInteng's own code: see License.txt,
+// See avpx_weather.h: the level's own weather as BYTES (its AVPXWTHR record, read and written by the game's own weather_settings.h) and as the parts of the weather form (the Weather screen's:
+// weather_screen.h), with no level open and no window. Written 2026-12-22 for AVP_OpenInteng, on avpx_sun.cpp's pattern. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "avpx_weather.h"
@@ -456,10 +456,5 @@ namespace host
 
 		*settings = read;
 		return true;
-	}
-
-	char const *WeatherForm_PageWords()
-	{
-		return "WEATHER";
 	}
 }

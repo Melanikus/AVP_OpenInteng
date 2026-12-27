@@ -104,6 +104,7 @@ namespace host
 		{
 			case IntengWork::SkyMapEnter:
 			case IntengWork::WeatherEnter:
+			case IntengWork::Weather:
 			case IntengWork::SkyMap:
 			case IntengWork::SkyClock:
 			case IntengWork::WaterSurface:

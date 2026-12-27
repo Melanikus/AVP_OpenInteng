@@ -9466,6 +9466,12 @@ void RunAction(int32_t id)
 		statusWords = shapeModeWords.c_str();
 	}
 
+	// the Weather screen's Weather menu (weather_screen.h): the level's weather form
+	if (host.weatherCommand == host::kWeatherFormCommand)
+	{
+		host::WeatherScreen_OpenForm();
+	}
+
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
 	if (host.skyMapCommand == host::kSkyMapSunCommand)
 	{

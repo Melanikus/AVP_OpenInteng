@@ -2253,23 +2253,28 @@ namespace host
 		// 26: Weather (AvPx), a stand-in for a menu inteng builds in code
 		IntengItem const kItems26_0[] =
 		{
-			{ "Water Source (AvPx)", 0x1b0001, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
-			{ "Water Drain (AvPx)", 0x1b0002, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
+			{ "The level's weather...", 0x1b0001, 0x7370, IntengTag::None, IntengWork::Weather, -1, 12 },
 		};
 		IntengItem const kItems26_1[] =
 		{
-			{ "Edit", 0x1b0003, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			{ "Delete", 0x1b0004, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+			{ "Water Source (AvPx)", 0x1b0002, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
+			{ "Water Drain (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
 		};
 		IntengItem const kItems26_2[] =
+		{
+			{ "Edit", 0x1b0004, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
+			{ "Delete", 0x1b0005, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+		};
+		IntengItem const kItems26_3[] =
 		{
 			{ "Exit", 0x1b0000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
 		};
 		IntengMenu const kMenus26[] =
 		{
-			{ "Create", kItems26_0, 2, 0 },
-			{ "Object", kItems26_1, 2, 0 },
-			{ "Mode", kItems26_2, 1, -1 },
+			{ "Weather", kItems26_0, 1, 0 },
+			{ "Create", kItems26_1, 2, 0 },
+			{ "Object", kItems26_2, 2, 0 },
+			{ "Mode", kItems26_3, 1, -1 },
 		};
 
 	}
@@ -2302,7 +2307,7 @@ namespace host
 		{ "Video", "", kMenus23, 2, nullptr, 0, nullptr, 0 },
 		{ "Sky Map", "", kMenus24, 2, nullptr, 0, nullptr, 0 },
 		{ "Shape Mode", "", kMenus25, 2, nullptr, 0, nullptr, 0 },
-		{ "Weather (AvPx)", "", kMenus26, 3, nullptr, 0, nullptr, 0 },
+		{ "Weather (AvPx)", "", kMenus26, 4, nullptr, 0, nullptr, 0 },
 	};
 
 	size_t const kIntengScreenCount = sizeof(kIntengScreens) / sizeof(kIntengScreens[0]);

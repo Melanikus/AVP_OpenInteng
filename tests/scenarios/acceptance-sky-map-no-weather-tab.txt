@@ -1,0 +1,17 @@
+# SKY MAP HAS NO WEATHER TAB (weather_screen.h: the weather moved to the Weather screen, a move and not a copy): Sky > Sun, air and day (AvPx)... opens a window titled "Sun, air and day (AvPx)" whose tabs are the sun's
+# three pages alone (STAR, DAY, AIR), with no WEATHER tab to press. RED on the build with the weather tab: the window's title is "Sun, air, day and weather (AvPx)".
+start-args Temple -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 400
+click-bar Sky > Sun, air and day (AvPx)...
+expect-dialog Sun, air and day (AvPx)
+picture 1
+expect-field-not-has dialoglabels WEATHER
+click-button STAR
+click-button DAY
+click-button AIR
+click-button Cancel
+expect-no-dialog

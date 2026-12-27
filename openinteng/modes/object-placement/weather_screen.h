@@ -3,8 +3,10 @@
 //
 // - THE ENTRY: the hub's Mode > Weather (AvPx) (ours, after Shape Mode; IntengWork::WeatherEnter, 0x1ff0c). The screen is the stand-in "Weather (AvPx)", the 11th and last of inteng_menus.cpp's
 //   stand-ins, so every screen before it keeps its number. With AvPx=0 the row is left out (avpx_switch.h) and so is every item of the screen's bar.
-// - THE BAR: Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete: inteng's own commands 0x18 and 0x16) and Mode > Exit, which goes back to the hub as the other modes' Exits do: a
+// - THE BAR: Weather (The level's weather...), Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete: inteng's own commands 0x18 and 0x16) and Mode > Exit, which goes back to the hub as the other modes' Exits do: a
 //   level changed since its last save is saved as a copy first (editor_main.cpp ExitTheMode).
+// - THE LEVEL'S WEATHER: Weather > The level's weather... opens its form (rain or snow, build-up, density, crystals: avpx_weather.h's parts, written by its Weather_Write on OK). It lives here and nowhere else:
+//   Sky Map's window holds the sun's pages alone.
 // - THE VIEW: the level, with the camera's keys as on Object Placement (they are the editor's, not a screen's). The water sources and drains (water_tap_gizmo.h) are drawn, picked and moved here and
 //   nowhere else: the taps live on this screen only, and Object Placement's Create has no row for them.
 
@@ -35,4 +37,11 @@ namespace host
 	{
 		return screen < kIntengScreenCount && screen == WeatherScreen_Number();
 	}
+
+	// Weather > The level's weather...: the form of the level's weather (avpx_weather.h's parts; weather_screen.cpp). Ours, after the Shape Mode's commands (0x7360 to 0x736d)
+	int32_t const kWeatherFormCommand = 0x7370;
+
+	// opens the form on the open level: none, rain or snow on every module, how fast it builds up, how thick it falls and (for snow) the share of single crystals; OK writes the level's AVPXWTHR
+	// record when a choice changed. With no level, or a level whose weather this editor may not change, nothing opens and the status line says why
+	void WeatherScreen_OpenForm();
 }
