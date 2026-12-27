@@ -22,7 +22,9 @@ click-button Ok
 wait 1500
 expect-status Testship's apparent size is 2.50 degrees
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&b.readInt32LE(i+12+116)===250?0:1)" {copy}
+# (each check of the saved copy reads its ship as the game does: verify_ship.exe opens the copy with the game's loader, packed as every save is,
+# walks its AvPx records and reads each ship with the game's own reader; a refused ship fails)
+verify verify_ship.exe {copy} apparent=250
 click-win 950 100 right
 wait 300
 click-popup 8
@@ -31,4 +33,4 @@ click-choice Testship: remove
 wait 1500
 expect-status Testship removed from the sky
 save-copy
-verify node -e "process.exit(require('fs').readFileSync(process.argv[1]).includes('AVPXSHIP')?1:0)" {copy}
+verify verify_ship.exe {copy} ships=0

@@ -1,0 +1,55 @@
+# ACCEPTANCE (red first): EVERY WINDOW'S ANSWER IS GIVEN ONCE, BY THE PERSON: Shape Mode's question about cut pieces at the close. The close asks it before anything else and
+# keeps a mark that it is up. A window asked for while it is up used to be put up OVER it: the question was gone with its answer, the mark stayed set, and every later close did
+# nothing. Now the window waits behind the question. The steps up to the slice are acceptance-shapemode-unapplied-close's (Sulaco_a's missile01, 6 pieces).
+# On the build before the fix the question is no longer the open window after window-over, and the second close asks nothing.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+close-editor asks Shape Mode: cut pieces not applied
+window-over 1
+expect-dialog Shape Mode: cut pieces not applied
+expect-log-lines 1 dialog: waits behind the open one: Harness window 1
+
+# ---- the question answered by the person: Go back. Only then is the window up
+click-button Go_back
+wait 400
+state
+expect-dialog Harness window 1
+click-button Ok
+wait 400
+state
+expect-no-dialog
+expect-screen Shape Mode
+expect-field-not-has shapemode sliced=0
+
+# ---- the close again: it asks again (its mark was cleared by the answer it got)
+close-editor asks Shape Mode: cut pieces not applied
+click-button Go_back
+wait 400
+state
+expect-no-dialog
+expect-screen Shape Mode

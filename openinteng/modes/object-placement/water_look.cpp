@@ -65,8 +65,7 @@ namespace
 	// AVPXDATA records are handed to AvPx to read again (AvPxData_ReadWaterAgain), only when the water's own (AVPXWATR, AVPXFALL) differ from the last
 	// handed: an edit of anything else reads nothing (all the records were compared until 2026-12-14, so a change of a star read the water again).
 	// Not when the level's block is damaged or doubled: the editor can't change the water then, so AvPx keeps what the load read
-	OpenLevelFile *seenFor = nullptr;
-	unsigned seenChanges = ~0u, seenGeneration = ~0u;
+	LevelAsItWas seenLevel;   // the level as it stood when the look was last read from it (level_file.h); nothing kept: read again
 	std::vector<char> handedWater;   // the water and waterfall records AvPx last read (empty: none yet, or a level with no water)
 	// THE LEVEL'S OWN SUN FOLLOWS TOO (added 2026-12-06 for the AvP port; avpx_sun.h): when the level's AVPXSUNS records change, every record is handed
 	// to AvPx's sun to read again (AvPxData_ReadSkyAgain), so a sun chosen in Environment Settings shows at once. Only then: an edit of the water, or
@@ -117,18 +116,16 @@ namespace
 
 		if (!open || !open->Level())
 		{
-			seenFor = nullptr;
+			seenLevel.Forget();
 			return;
 		}
 
-		if (open == seenFor && open->Changes() == seenChanges && open->Generation() == seenGeneration)
+		if (seenLevel.Still(open))
 		{
 			return;
 		}
 
-		seenFor = open;
-		seenChanges = open->Changes();
-		seenGeneration = open->Generation();
+		seenLevel.Take(open);
 
 		std::vector<char> records;
 		std::vector<char> sun;
@@ -233,7 +230,7 @@ void host::WaterLook_TakeTheAvPxLookOff()
 	handedWater.clear();
 	handedSun.clear();
 	handedShips.clear();
-	seenFor = nullptr;
+	seenLevel.Forget();
 }
 
 void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
@@ -330,9 +327,7 @@ bool host::WaterLook_ReadTheSkyAgain()
 	}
 
 	// what was read is this level as it is now, so the next frame's follow has nothing to do
-	seenFor = open;
-	seenChanges = open->Changes();
-	seenGeneration = open->Generation();
+	seenLevel.Take(open);
 	return true;
 }
 

@@ -540,15 +540,14 @@ namespace
 	std::string NameOfObject(OpenLevelFile *open, int32_t index)
 	{
 		static std::map<int32_t, std::string> names;
-		static OpenLevelFile *namesOpen = nullptr;
-		static unsigned namesGeneration = ~0u, namesChanges = ~0u;
+		static LevelAsItWas namesLevel;   // the level as it stood when the names were read (level_file.h)
 
 		if (!open || !open->Level())
 		{
 			return std::string();
 		}
 
-		if (open != namesOpen || open->Generation() != namesGeneration || open->Changes() != namesChanges)
+		if (!namesLevel.Still(open))
 		{
 			names.clear();
 
@@ -568,9 +567,7 @@ namespace
 				names[(int32_t)each()->object_data.index_num] = std::string(each()->object_data.o_name, length);
 			}
 
-			namesOpen = open;
-			namesGeneration = open->Generation();
-			namesChanges = open->Changes();
+			namesLevel.Take(open);
 		}
 
 		const std::map<int32_t, std::string>::const_iterator found = names.find(index);   // const first: Snyk Code cannot parse an iterator declared "<type> const" (11-19, 11-20)

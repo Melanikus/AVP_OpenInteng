@@ -253,6 +253,11 @@ namespace
 	};
 
 	Stage stage = Stage::Idle;
+
+	// THE LEVEL AS IT WAS WHEN THE RUN BEGAN (level_file.h LevelAsItWas). The run's numbers (object indexes, module numbers) and its networks are that level's. Begin takes
+	// it; each plot frame compares the level at hand with it before any stage's work and takes it again at its end, so the plot's own write does not stop it, and anything
+	// else that changed the level between two frames does (AutoPlotCommand_Frame, StopForTheLevel)
+	LevelAsItWas plotLevel;
 	bool everyOne = false;
 	double plotScale = 1.0;
 	host::AutoPlotVolumeCounts runCounts;   // the run's tunables, set by AutoPlotCommand as the run starts (each job takes a copy)
@@ -267,7 +272,7 @@ namespace
 	// this thread, since it reads the open level, then BeginEnd starts the grid. Measured 11-22 on Colony (measure-plotstart-environment): Yes answered 5312 ms late
 	struct StartingRun
 	{
-		OpenLevelFile *open = nullptr;                      // the level the run was asked on: a frame on another stops the start, named
+		OpenLevelFile *open = nullptr;                      // the level file at hand: Begin's, then set by each plot frame after its compare (never trusted from an earlier frame)
 		std::vector<int32_t> heads;
 		std::map<int32_t, std::vector<int32_t> > groups;
 		std::map<int32_t, int32_t> gameNumbers;             // each module's game number (GameModuleNumbers), once for the run
@@ -1094,6 +1099,7 @@ namespace
 
 		starting = StartingRun();
 		starting.open = open;
+		plotLevel.Take(open);
 		starting.heads = heads;
 		starting.groups = groups;
 		host::GameModuleNumbers(open->Level(), &starting.gameNumbers);
@@ -1249,7 +1255,7 @@ namespace
 
 	struct Finishing
 	{
-		OpenLevelFile *open = nullptr;   // the level the networks go into (the one open when the writing began; another open since: the writing stops)
+		OpenLevelFile *open = nullptr;   // the level file at hand, which the networks go into: set by each plot frame after its compare (never trusted from an earlier frame)
 		size_t at = 0;                   // the next AI module to report
 		bool writtenAll = false;         // the one write is done
 		double writeMs = 0.0;            // how long the one write took
@@ -1259,6 +1265,27 @@ namespace
 	};
 
 	Finishing finishing;
+
+	// THE LEVEL AT HAND IS NOT THE ONE THE RUN BEGAN ON (changed since, or another level opened): the run stops here and writes nothing more. A worker still searching is
+	// stopped and waited for first (it reads the jobs and the grid, which the next run makes new); a grid still being built works on its own copy of the polygons, and the
+	// next run's start stops it
+	void StopForTheLevel(OpenLevelFile const *open)
+	{
+		char const *const during = stage == Stage::Starting ? "the AI modules were being prepared" : stage == Stage::Grid ? "the grid was being built" :
+			stage == Stage::Searching ? "the waypoints were being worked out" : "the networks were being saved";
+		std::string const what = std::string(plotLevel.SameOpenAs(open) ? "the level was changed while " : "another level was opened while ") + during;
+		bool const written = stage == Stage::Writing && finishing.writtenAll;
+
+		if (stage == Stage::Searching)
+		{
+			AutoPlotCommand_Stop();
+		}
+
+		stage = Stage::Idle;
+		plotLevel.Forget();
+		Say("Auto-plot: stopped: " + what + (written ? " (the networks were written; their reports stopped)" : " (nothing written); run it again"));
+		gLast = AutoPlotResult{ true, false, 0, 0, 0, what };
+	}
 
 	// Whether a job's network is written: what FinishOne refuses before the write, in its own order (no exits, not shaped, nothing planned, the checker's problems
 	// after rule 6 (a)'s exceptions), the checker's findings kept on the job for FinishOne's report
@@ -2006,18 +2033,43 @@ void AutoPlotCommand_Frame()
 		lastFrameStage = stage;
 	}
 
+	if (stage == Stage::Idle)
+	{
+		return;
+	}
+
+	// THE LEVEL AS IT WAS WHEN THE RUN BEGAN, or the run stops here (plotLevel, StopForTheLevel): asked in every stage, before the stage does anything. The stages get the
+	// file at hand from here, never one kept from an earlier frame. And when this frame ends the level is taken again, so what the plot itself wrote in it is the level
+	// the next frame expects
+	OpenLevelFile *const levelNow = LevelObjects_OpenForEdit();
+
+	if (!plotLevel.Still(levelNow))
+	{
+		StopForTheLevel(levelNow);
+		return;
+	}
+
+	starting.open = levelNow;
+	finishing.open = levelNow;
+
+	struct TakenAgain
+	{
+		~TakenAgain()
+		{
+			if (stage != Stage::Idle)
+			{
+				plotLevel.Take(LevelObjects_OpenForEdit());
+			}
+			else
+			{
+				plotLevel.Forget();
+			}
+		}
+	} const takenAgain;
+
 	// THE START, A SLICE A FRAME (see StartingRun): the jobs made on the level the run was asked on, kAutoPlotStartSliceMs a frame, then the grid started
 	if (stage == Stage::Starting)
 	{
-		if (!starting.open || LevelObjects_OpenForEdit() != starting.open)
-		{
-			stage = Stage::Idle;
-			Say("Auto-plot: stopped: another level was opened while the AI modules were being prepared (" + Number((long long)starting.at) + " of " +
-				Number((long long)starting.heads.size()) + " done, nothing written)");
-			gLast = AutoPlotResult{ true, false, 0, 0, 0, "another level was opened while the AI modules were being prepared" };
-			return;
-		}
-
 		auto const sliceFrom = std::chrono::steady_clock::now();
 
 		while (starting.at < starting.heads.size() && MsSince(sliceFrom) < kAutoPlotStartSliceMs)
@@ -2087,7 +2139,7 @@ void AutoPlotCommand_Frame()
 
 		worker.join();
 		finishing = Finishing();
-		finishing.open = LevelObjects_OpenForEdit();
+		finishing.open = levelNow;
 		stage = Stage::Writing;
 
 		// THE LAST MODULE SHOWN (Frost 11-21: a one-room plot never showed its module in the preview): the writing starts on the NEXT frame. Before, this frame
@@ -2102,16 +2154,7 @@ void AutoPlotCommand_Frame()
 		return;
 	}
 
-	// THE WRITING, A SLICE A FRAME: into the level open when it began, and only while that one is still open (the frames between let anything else happen)
-	if (!finishing.open || LevelObjects_OpenForEdit() != finishing.open)
-	{
-		stage = Stage::Idle;
-		Say("Auto-plot: stopped: another level was opened while the networks were being saved (" + Number((long long)finishing.written) + " of " +
-			Number((long long)jobs.size()) + " AI modules done)");
-		gLast = AutoPlotResult{ true, false, 0, 0, 0, "another level was opened while the networks were being saved" };
-		return;
-	}
-
+	// THE WRITING, A SLICE A FRAME: into the level at hand, which this frame's compare (above) found to be the run's own
 	// the writing's first frame: every network checked, the passed ones written in one go; the reports from the next frame on
 	if (!finishing.writtenAll)
 	{

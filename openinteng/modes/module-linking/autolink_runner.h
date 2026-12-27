@@ -71,11 +71,14 @@ namespace host
 			bool finished = false;
 		};
 
-		// The frame's step: everything the worker posted so far is put into the trees
-		void Step(Frame *out);
+		// The frame's step: everything the worker posted so far is put into the trees. open: the level file at hand NOW (the run keeps no file of its own, only the level as
+		// it was at its start: level_file.h LevelAsItWas). When that is no longer the very level, not swapped and not edited, the run is over: the worker is told to stop,
+		// nothing more is read from the level, and End writes nothing
+		void Step(OpenLevelFile *open, Frame *out);
 
-		// After finished: the worker joined, every module's tree written (AutoLink_WriteTrees). *why says why the run stopped early (cancelled, a picture that could not be drawn) or why
-		// the write failed.
+		// After finished: the worker joined, every module's tree written (AutoLink_WriteTrees) into `open`, the level file at hand now. *why says why the run stopped early
+		// (cancelled, a picture that could not be drawn) or why the write failed. LevelChanged, with nothing written, when `open` is not the level the run started on as it was
+		// then (its record numbers are that level's), or is no file: the run never falls back on a file it kept.
 		AutoLinkResult End(OpenLevelFile *open, AutoLinkRunCounts *counts, std::string *why);
 
 	private:

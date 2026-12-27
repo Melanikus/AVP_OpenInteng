@@ -832,6 +832,10 @@ static UINT const kHarnessInsetGround = kMsgOwn + 17;
 // - kHarnessSkyDistance (kMsgOwn + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
 //   scene zooms to the same place on a busy machine, which a zoom key held for a time does not. Answered with "sky-distance: <km> km", or "sky-distance: no orbit camera"
 static UINT const kHarnessSkyDistance = kMsgOwn + 18;
+// - kHarnessWindowOver (kMsgOwn + 19), wParam a number: a message box "Harness window <number>" is asked for, as any part of the editor asks for one, whatever is open.
+//   It is up at once, or it waits its turn behind the open window (dialogs.h: every answer is given once, by the person). For the proofs that a window asked for over
+//   an open question never takes its place. Answered with "window-over: ...". Only in a -picture run.
+static UINT const kHarnessWindowOver = kMsgOwn + 19;
 void HarnessPickModule(int32_t index);
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
@@ -956,7 +960,7 @@ static void SelectTheChosenObject()
 // (Dietrich), F3.)
 host::FieldPanelHost fieldHost;
 static host::FieldRecord shownRecord;
-static unsigned fieldsGeneration = 0;   // V-30b: the level generation (OpenLevelFile::Generation) the field panel's record, and the chunks it holds, are of
+static LevelIdentity fieldsOn;   // V-30b: which open of the level, and which swap of it (level_file.h), the field panel's record, and the chunks it holds, are of
 uint32_t fieldsSawChanges = 0;
 
 // What the shown record writes to when a field is changed (S3d): the chunk and its kind, empty when the record has nothing to edit. And whether
@@ -1041,7 +1045,7 @@ void ShowTheSelected(const host::Selected &selected)
 	}
 
 	shownRecord = std::move(next);
-	fieldsGeneration = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Generation() : 0;   // V-30b
+	fieldsOn = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Identity() : LevelIdentity();   // V-30b
 
 	ui::FieldListProblem problem = { 0, ui::FieldListRefusal::None };
 
@@ -1100,14 +1104,15 @@ bool ADialogHoldsTheView()
 	return host::Dialogs_IsOpen() && !host::Dialogs_ViewLive();
 }
 
-void DialogMessage(std::string const &text, std::function<void()> const &then)
+// (each gives the window's number, dialogs.h: 0 when the window was refused, so an asker that keeps a mark sets it only for a window that was taken)
+uint32_t DialogMessage(std::string const &text, std::function<void()> const &then)
 {
-	host::Dialogs_Message(text, then);
+	return host::Dialogs_Message(text, then);
 }
 
-void DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
+uint32_t DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
 {
-	host::Dialogs_Confirm(text, then);
+	return host::Dialogs_Confirm(text, then);
 }
 
 // Added 2026-12-08 (Sky Map's HOME, star_home.h): the words a home command leaves on the status line (a copy it owns)
@@ -1533,7 +1538,7 @@ static void SetParentTo(uint8_t const *parentId)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	std::string words = "Set Parent (AvPx): no level is open";
-	unsigned const generation = open ? open->Generation() : 0;
+	LevelIdentity const levelBefore = open ? open->Identity() : LevelIdentity();
 	bool written = false;
 
 	if (open && setParentChildIsASound)
@@ -1555,7 +1560,7 @@ static void SetParentTo(uint8_t const *parentId)
 		written = host::Parents_Set(open, setParentChild, parentId, &words);
 	}
 
-	if (open && open->Generation() != generation)
+	if (open && LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -1676,12 +1681,12 @@ static void ClearParentNow()
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::Selected const now = host::Selection_Get();
 	std::string words = "Clear Parent (AvPx): select a placed object first";
-	unsigned const generation = open ? open->Generation() : 0;
+	LevelIdentity const levelBefore = open ? open->Identity() : LevelIdentity();
 	host::ParentSound sound;
 	bool const written = CurrentPlacedSound(open, &sound) ? host::Parents_ClearSound(open, sound.name, &words) :
 		open && now.kind == host::SelectedKind::Object && host::Parents_Clear(open, now.objectId, &words);
 
-	if (open && open->Generation() != generation)
+	if (open && LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -2092,9 +2097,9 @@ void DialogText(std::string const &text, std::vector<host::DialogField> const &f
 	host::Dialogs_Text(text, fields, then);
 }
 
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
 {
-	host::Dialogs_List(title, rows, then, onRight);
+	return host::Dialogs_List(title, rows, then, onRight);
 }
 
 static void DialogPress(int32_t x, int32_t y)
@@ -2119,7 +2124,7 @@ void OpenAPrompt(int32_t kind);
 bool onHierarchy = false;                // the Hierarchy screen is the one shown (hierarchy_mode.h)
 OpenLevelFile hierarchyModelFile;         // the model file (avp_huds\<name>.rif) Hierarchy mode works on once one is opened: hierarchies live in models, not levels
 bool hierarchyModelOpen = false;
-unsigned hierarchyModelSavedGeneration = ~0u;   // the model's generation when it was opened or last saved as a copy: inteng's "changed" DAT_00637134 is the model differing from it
+LevelIdentity hierarchyModelSavedOn;   // the model file's identity (which open, which swap: level_file.h) when it was opened or last saved as a copy: inteng's "changed" DAT_00637134 is the model differing from it
 int hierarchySaveAsked = 0;   // Return (C-47): 2 = "Saving" is drawn this frame, 1 = the frame with it was drawn, so the save runs now (HierarchySaveIfAsked); 0 = none
 std::string openLevelName;   // the level the editor opened (its file is avp_rifs\<name>.rif in the data folder): inteng's Hierarchy mode works on the OPENED FILE
 // The model and hierarchy the view shows now (so a change of either shows it again, and a change of sequence only switches it)
@@ -2598,7 +2603,7 @@ static void ShowTheLevelSettings()
 	}
 
 	shownRecord = std::move(next);
-	fieldsGeneration = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Generation() : 0;   // V-30b
+	fieldsOn = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Identity() : LevelIdentity();   // V-30b
 
 	ui::FieldListProblem problem = { 0, ui::FieldListRefusal::None };
 
@@ -2635,7 +2640,7 @@ static bool FieldsFresh()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	return (shownRecord.title.empty() && shownRecord.list.empty()) || !open || fieldsGeneration == open->Generation();
+	return (shownRecord.title.empty() && shownRecord.list.empty()) || !open || SameLevel(fieldsOn, open->Identity());
 }
 
 void LoadTheObjectListAgain()
@@ -3188,8 +3193,24 @@ static void GravityToggleCommand()
 	Answer(placementGravity ? (running ? "Toggle Gravity: on" : "Toggle Gravity: on (the game's dynamics can't run on this level: it has no player body)") : "Toggle Gravity: off");
 }
 
+// Where an object Gravity's engine moved is now, in the file's form: its place in the file's units (the level's scale turns the game's units into the file's) and its turn.
+// What the flush writes, and what the window's close compares with the level (PlacementGravityHolds): one way to say it, so the two never differ
+static model::AltLocation GravityPlaceInTheFile(LevelViewMovedObject const &one)
+{
+	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+	model::AltLocation where;
+
+	for (int k = 0; k < 3; k++)
+	{
+		where.place[k] = (int32_t)((double)one.world[k] / scale);
+	}
+
+	host::ObjectMake_TurnFromMatrix(one.matrix, where.turn);
+	return where;
+}
+
 // The places Gravity's engine moved objects to, written into the level (each object's OBJHEAD1 place and turn, as Move relative writes them), before a save: inteng's object save writes its
-// block's place (Mode > Save, Exit, Tab), and before the view reloads (ShowTheWorkingBytes). The level's scale turns the game's units into the file's.
+// block's place (Mode > Save, Exit, Tab), and before the view reloads (ShowTheWorkingBytes).
 void PlacementGravityFlush()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -3202,20 +3223,40 @@ void PlacementGravityFlush()
 
 	LevelView_GravityMoved(&moved);
 
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+	for (LevelViewMovedObject const &one : moved)
+	{
+		host::AlternateLocations_PutOnObject(open, one.id, GravityPlaceInTheFile(one));
+	}
+}
+
+// WHAT GRAVITY HOLDS THAT THE LEVEL DOES NOT (level_holders.h, for the window's close): an object its engine moved whose place or turn in the level is not where it is now.
+// The flush writes the very numbers compared here (GravityPlaceInTheFile), so after a flush nothing is held until an object moves again. An object whose place the level
+// cannot say counts as held: the question then names Gravity rather than lose a place unsaid
+static bool PlacementGravityHolds()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	std::vector<LevelViewMovedObject> moved;
+
+	if (!placementGravity || !open)
+	{
+		return false;
+	}
+
+	LevelView_GravityMoved(&moved);
 
 	for (LevelViewMovedObject const &one : moved)
 	{
-		model::AltLocation where;
+		model::AltLocation const now = GravityPlaceInTheFile(one);
+		model::AltLocation inTheLevel;
 
-		for (int k = 0; k < 3; k++)
+		if (host::AlternateLocations_ObjectNow(open, one.id, &inTheLevel) != host::AltLocationsResult::Done ||
+			memcmp(now.place, inTheLevel.place, sizeof(now.place)) != 0 || memcmp(now.turn, inTheLevel.turn, sizeof(now.turn)) != 0)
 		{
-			where.place[k] = (int32_t)((double)one.world[k] / scale);
+			return true;
 		}
-
-		host::ObjectMake_TurnFromMatrix(one.matrix, where.turn);
-		host::AlternateLocations_PutOnObject(open, one.id, where);
 	}
+
+	return false;
 }
 
 // Leaving the screen (Exit, Tab, another mode): the moved places written, the blocks given back (inteng's DAT_008f4f50 is 0 again at the next entry, 0x4d8409)
@@ -4502,6 +4543,7 @@ bool strategyFromPlacement = false;   // Strategy mode was entered from Object P
 bool strategyMarkedChanged = false;   // inteng's "changed" mark DAT_00914950 for what changes no bytes (an Edit view opened: FUN_005286b0 0x5286cc): Exit asks "Would you like to save first?"; Save (0x52831b) and leaving the screen clear it
 uint32_t strategyViewBit = 0;   // Strategy mode's View Flag (FUN_0052f680 sets DAT_00914944 to the bit, FUN_00522650 colours the modules that hold it): 0 is none
 static unsigned copySavedChanges = ~0u;   // defined with the mode's Exit below: the level's Changes() at the opening, then at each Save a copy (its Generation() until 2026-11-17: a same-size edit, SetPayload, moves only Changes(), so the Exit did not save it; the view gap, Dietrich)
+// (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()))
 // the level's Changes() when "Save changes?" was answered No on leaving Sky Map (~0u: never): the changes the person chose not to save yet. Let go
 // where copySavedChanges is taken, at a level's open and at each save: a level's count starts again at its open, so a No kept past it could match
 // another level's count (save_changes_form.h; let go there since 2026-12-11, the AvP port's release review)
@@ -4516,14 +4558,14 @@ host::LevelSaveSitting &EditorSaveSitting()
 
 // STRATEGY DATA'S "CHANGED" (strategy-data.md S-10, S-5; reassess/strategy-data-verify-frost.md W-3): inteng's mark DAT_00914950 is cleared on EVERY entry of the mode (FUN_00522ab0 0x522ae2,
 // Object Placement's Tab included) and by its Save (FUN_005282d0 0x52831b), and set only by the mode's own edits (its 30 writers, all in 0x5286b0-0x53b7a9). So a change made before the mode
-// was entered (Object Placement's, carried in by Tab) does not make Exit ask. Ours: the level's generation at the entry or the last Save, and strategyMarkedChanged for the marks that change no bytes.
-unsigned strategyCleanGeneration = ~0u;
+// was entered (Object Placement's, carried in by Tab) does not make Exit ask. Ours: the level's identity (which open, which swap: level_file.h) at the entry or the last Save, and strategyMarkedChanged for the marks that change no bytes.
+LevelIdentity strategyCleanOn;   // none: no level then
 
 void StrategyCleanNow()   // W-3: the entry (FUN_00522ab0 0x522ae2) and Save (0x52831b)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	strategyCleanGeneration = open ? open->Generation() : ~0u;
+	strategyCleanOn = open ? open->Identity() : LevelIdentity();
 	strategyMarkedChanged = false;
 }
 
@@ -4531,7 +4573,7 @@ bool StrategyChanged()   // W-3: DAT_00914950 as FUN_00524d00 0x524d1d reads it
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	return strategyMarkedChanged || (open && strategyCleanGeneration != ~0u && open->Generation() != strategyCleanGeneration);
+	return strategyMarkedChanged || (open && strategyCleanOn.open != 0 && !SameLevel(strategyCleanOn, open->Identity()));
 }
 
 void TextureAnimFlush();
@@ -4885,7 +4927,7 @@ void SaveTheCopy()
 
 	if (saveTheModel)
 	{
-		hierarchyModelSavedGeneration = open->Generation();
+		hierarchyModelSavedOn = open->Identity();
 
 		if (copyFolderUsable)
 		{
@@ -5237,6 +5279,7 @@ static bool closeAsking = false;
 static bool closeAnswered = false;
 static bool shapeCloseAsking = false;      // the question about cut pieces not applied (Shape Mode) is up, or was answered Leave out / Apply: the close goes on to its own questions
 static bool shapeCloseAnswered = false;
+static LevelAsItWas closeAskedOn;           // the level "Save changes?" was asked on: an answer that comes on another open of a level is not taken (the list it named is that level's)
 
 bool LevelChangedSinceSave()
 {
@@ -5514,11 +5557,11 @@ static std::string SaveEveryPlacedShape()
 		return std::string();
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 	size_t saved = 0, changed = 0;
 	host::SimpleObjectResult const result = host::SimpleObject_SaveAll(open, &saved, &changed);
 
-	if (open->Generation() != generation)
+	if (LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -5541,15 +5584,20 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
 
-// "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form, in the dialogs' own letters, and what is done with its answer (kDialogOk Yes,
-// kDialogNo No, anything else Cancel)
-static void AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+// "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form with these words, in the dialogs' own letters, and what is done with its answer (kDialogOk
+// Yes, kDialogNo No, anything else Cancel). Gives the window's number (dialogs.h; 0 when it could not be asked)
+static uint32_t AskSaveChangesWith(std::string const &words, std::function<void(int32_t)> const &then)
 {
 	bool const ownLetters = PanelPass_HasMenuFont();
 	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
 
-	host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
+	return host::Dialogs_Form(host::SaveChanges_FormOf(words, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
 		[then](int32_t answer, std::vector<host::DialogWidget> const &) { then(answer); });
+}
+
+static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+{
+	return AskSaveChangesWith(host::SaveChanges_Words(when), then);
 }
 
 void ExitTheMode()
@@ -5619,7 +5667,7 @@ void ExitTheMode()
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
-	bool const hierarchyChanged = IsTheHierarchyScreen(barScreen) && hierarchyModelOpen && hierarchyModelFile.Generation() != hierarchyModelSavedGeneration;
+	bool const hierarchyChanged = IsTheHierarchyScreen(barScreen) && hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, hierarchyModelFile.Identity());
 	// Strategy Data: ONLY its own mark (FUN_00524d00 0x524d1d: DAT_00914950, W-3): a change carried in from Object Placement is not asked about, and the mode's Exit writes nothing
 	// silently (FUN_00524d80 calls no FUN_004719e0). The other modes: the level changed since the last save (their Exits write the level).
 	bool const changed = strategy ? StrategyChanged() : (LevelChangedSinceSave() || hierarchyChanged);
@@ -6553,9 +6601,8 @@ static bool attachedWasChanged = false;       // and whether it was changed sinc
 static unsigned attachedSavedChanges = ~0u;   // and the count of the last save then (copySavedChanges): a save while it follows moves it, and the level put back is a change then
 static host::Selected attachedSelection = {}; // what was selected then, and whether a special object was current (MakePlacedObjectCurrent lets it go)
 static bool attachedSpecialCurrent = false;
-static OpenLevelFile *attachedLevel = nullptr;  // the level it was made in, which swap of it (Generation) and its count of edits (Changes) once it was made: the level is put
-static unsigned attachedGeneration = 0;         // back only while all three are the same, so another level, or an edit made while it follows, is never undone by a give-up
-static unsigned attachedChanges = 0;
+static LevelAsItWas attachedAsLeft;            // the level as the making left it (level_file.h: which open, which swap of it, its count of edits): the level is put back only
+                                               // while it is that very level, so another level, or an edit made while it follows, is never undone by a give-up
 static std::string attachedName;              // the new object's name (its automatic one)
 static std::string attachedPlacedAs;          // which game object it was made as (shape_identity.h ShapeIdentity_PlacedAsWords), and where its shape came from when brought in
 static std::string attachedWords;             // the status line's words while it follows, and after
@@ -6851,10 +6898,10 @@ static void ScaleKeysFrame(bool up, bool down)
 		}
 
 		std::string why;
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 		host::ShapeRescaleResult const result = host::ShapeRescale_ByFactor(open, LevelObjects_Level(), current.objectId, factors[k], &why);
 
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();   // V-30b: the SHPCENTR was made by putting the level together again (the first frame of a shape that had none)
 		}
@@ -6940,11 +6987,11 @@ static void PlacementFrame()
 		}
 
 		// the screen left: its sounds stop and are let go (placed_sounds_game.h)
-		if (placedSoundsOpen)
+		if (placedSoundsLevel.Holds())
 		{
 			host::PlacedSounds_LetGo();
 			host::HierarchySounds_LetGo();
-			placedSoundsOpen = nullptr;
+			placedSoundsLevel.Forget();
 		}
 
 		return;
@@ -7053,8 +7100,8 @@ static void PlacementFrame()
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	// read again on every change of the level (Changes(): Generation() misses a same-size edit, as a moved special object or placed hierarchy is)
-	if (open && (placementRowsOpen != open || placementRowsFor != open->Changes() || placementRowsGeneration != open->Generation()))
+	// read again on every change of the level (LevelAsItWas counts Changes() too: a same-size edit, as a moved special object or placed hierarchy is, swaps nothing)
+	if (open && !placementRowsLevel.Still(open))
 	{
 		placementRows.clear();
 		placementSpecials.clear();
@@ -7066,20 +7113,16 @@ static void PlacementFrame()
 
 		host::SpecialObjects_Read(open, &placementSpecials);
 		host::PlacedHierarchies_Read(open, &placementHierarchies);
-		placementRowsOpen = open;
-		placementRowsFor = open->Changes();
-		placementRowsGeneration = open->Generation();
+		placementRowsLevel.Take(open);
 	}
 
 	// THE PLACED SOUNDS (placed_sounds_game.h): made when the screen shows them (FUN_004d68e0 -> FUN_004ecd40) and when the level's objects changed, then FUN_004ed7e0 for each, every frame
-	if (open && placementRowsOpen == open && (placedSoundsOpen != open || placedSoundsFor != placementRowsFor || placedSoundsGeneration != placementRowsGeneration))
+	if (open && placementRowsLevel.Still(open) && !placedSoundsLevel.Still(open))
 	{
 		host::SoundGame_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 		host::SoundGame_UseSoundDirectory(host::TrackLevelSoundDirectory(open));
 		host::PlacedSounds_Sync(PlacedSoundsOfLevel(placementSpecials));
-		placedSoundsOpen = open;
-		placedSoundsFor = placementRowsFor;
-		placedSoundsGeneration = placementRowsGeneration;
+		placedSoundsLevel = placementRowsLevel;
 	}
 
 	int32_t eye[3];
@@ -7818,7 +7861,7 @@ static void SnapLiveEnd(bool keep)
 	// given up: the level put back, only if it is still the one the object was made in, with no edit made since (another level, or an edit made while it followed, is never undone)
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (!open || open != attachedLevel || open->Generation() != attachedGeneration || open->Changes() != attachedChanges || before.empty())
+	if (!attachedAsLeft.Still(open) || before.empty())
 	{
 		attachedWords = "Placement: given up, but the level was edited while " + attachedName + " followed the pointer, so it is left as it is now (nothing put back)";
 		statusWords = attachedWords.c_str();
@@ -8245,9 +8288,7 @@ bool PlacementAttachStart(std::string const &shownName, std::string const &place
 	}
 
 	attachedNew = true;
-	attachedLevel = open;
-	attachedGeneration = open->Generation();
-	attachedChanges = open->Changes();
+	attachedAsLeft.Take(open);
 	attachedWords = "Placing " + shownName + ": it follows the surface under the pointer; left click puts it down, right click or Esc gives it up";
 	statusWords = attachedWords.c_str();
 	return true;
@@ -10651,6 +10692,143 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 	}
 }
 
+// THE RUNS ON THE LEVEL, one list for every door that must wait for them (the window's close, the editor's own reopen, the harness's reopen): a plot's worker, All stock
+// maps, AutoLink and a links delete each read or write the level while they run. Their words, or null when none runs
+static char const *LevelRunNow()
+{
+	return host::AllStockMaps_Busy() ? "All stock maps runs on the level" : AutoPlotCommand_Busy() ? "a plot runs on the level" :
+		AutoLinkRunning() ? "AutoLink runs on the level" : DeleteLinksRunning() ? "a links delete runs on the level" : nullptr;
+}
+
+// WHAT EACH SCREEN HOLDS OF THE LEVEL, for the window's close (level_holders.h has the rule): one row for each holder, in the order of writing (a sub-mode before its
+// screen). Each row reads its holder's own state, never which screen is shown, and writes with the holder's own write, never a second way to write it. The close knows
+// no screen by name, only these rows. (Shape Mode's cut pieces, which ask a question of their own, are asked first by the close itself, as before.)
+static std::vector<host::LevelHolder> TheLevelHolders()
+{
+	std::vector<host::LevelHolder> rows;
+
+	// Object Placement's flight (OP-111): the flown object's place is in the level only once the flight is let go, by J again or any other stop (PlacementFlyStop, which
+	// says on the status line when the level refused the place)
+	host::LevelHolder flight;
+
+	flight.who = "Object Placement's flight";
+	flight.holds = [](std::string *what)
+	{
+		if (!flyOn)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the place of the object you are flying";
+		}
+
+		return true;
+	};
+	flight.write = [](host::LevelHolderDone const &then)
+	{
+		PlacementFlyStop();
+		then(true, std::string());
+	};
+	rows.push_back(flight);
+
+	// Object Placement's Gravity (OP-47): the places its engine moved objects to are in the level only once a save or the screen's leave writes them
+	host::LevelHolder gravity;
+
+	gravity.who = "Object Placement's Gravity";
+	gravity.holds = [](std::string *what)
+	{
+		if (!PlacementGravityHolds())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the places the objects fell to (Gravity is on)";
+		}
+
+		return true;
+	};
+	gravity.write = [](host::LevelHolderDone const &then)
+	{
+		PlacementGravityFlush();
+		then(true, std::string());
+	};
+	rows.push_back(gravity);
+
+	rows.push_back(TrackEditing_Holder());
+	rows.push_back(AdjacentModules_Holder());
+
+	// Sky Map's draft (star_edit.h): stars added that are not yet a system (it needs a planet), so nothing of it can be written. Its line only tells, so that it is never
+	// lost without a word
+	host::LevelHolder draft;
+
+	draft.who = "Sky Map's draft";
+	draft.tellsOnly = true;
+	draft.holds = [](std::string *what)
+	{
+		if (!host::StarEdit_ChangedDraftHeld())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the stars added on Sky Map are not kept: a system needs a planet before it can be written";
+		}
+
+		return true;
+	};
+	rows.push_back(draft);
+
+	return rows;
+}
+
+// THE CLOSE'S YES, once every held thing has been written (level_holders.h LevelHolders_WriteAll calls this once): a write refused keeps the editor open, with its words in a
+// message box as well (the screen the close came from may draw no status line). Else the level is saved when its bytes changed, and the editor closes; a save refused keeps
+// it open with the words Quit says for the same failed save
+static void CloseAfterTheWrites(bool ok, std::string const &refused)
+{
+	std::string stayWords;   // (status_words.h copies the words it is given, and DialogMessage its own)
+
+	if (!ok)
+	{
+		stayWords = "The editor stays open: " + (refused.empty() ? std::string("a screen's work could not be written") : refused);
+		statusWords = stayWords.c_str();
+		DialogMessage(stayWords);
+		shapeCloseAnswered = false;
+		return;
+	}
+
+	if (LevelChangedSinceSave())
+	{
+		const std::string saved = SaveAtIntengsPoint();
+
+		if (LevelChangedSinceSave())
+		{
+			bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
+
+			stayWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+
+			if (wordsCut)
+			{
+				LogString("not saved: the save's whole words, said cut on the screen: " + saved);
+			}
+
+			statusWords = stayWords.c_str();
+			DialogMessage(stayWords);
+			shapeCloseAnswered = false;
+			return;
+		}
+	}
+
+	closeAnswered = true;
+	running = false;
+	bRunning = false;
+}
+
 static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	if (noFileScreenOn)
@@ -12658,17 +12836,31 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				// REFUSED WHILE SOMETHING RUNS ON THE LEVEL, as the editor's own reopen is (ShapesReopenTheLevel): a plot's worker, AutoLink, a links delete or All
 				// stock maps reads the level, and a plot's worker is only stopped at the program's end (CloseTheLevel), so the level is never freed under one
 				// (Vasquez's MUST 1 on 5422d4f3). Changes not saved don't refuse it: a test may throw its changes away
-				char const *const running = host::AllStockMaps_Busy() ? "All stock maps runs on the level" : AutoPlotCommand_Busy() ? "a plot runs on the level" :
-					AutoLinkRunning() ? "AutoLink runs on the level" : DeleteLinksRunning() ? "a links delete runs on the level" : nullptr;
+				// The runs are the one list (LevelRunNow)
+				char const *const running = LevelRunNow();
 
 				if (running)
 				{
 					why = running;
 				}
 
-				bool const reopened = !running && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
+				// and while a window WAITS its turn (level_reopen.h LevelReopen_MayGo): asked here so the level is not tried twice; LevelReopen_Open asks it too
+				bool const mayGo = running || LevelReopen_MayGo(&why);
+
+				bool const reopened = !running && mayGo && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
 
 				printf("AVP_OpenInteng: reopen: %s\n", reopened ? ("the level " + name + " opened again").c_str() : ("not opened again: " + (name.empty() ? std::string("no level is open") : why)).c_str());
+				fflush(stdout);
+				harnessScenarioAsked = true;
+			}
+			return 0;
+		case kHarnessWindowOver:
+			if (NobodyWatching())
+			{
+				std::string const words = "Harness window " + std::to_string((unsigned long long)wParam);
+				uint32_t const number = host::Dialogs_Message(words);
+
+				printf("AVP_OpenInteng: window-over: %s\n", number == 0 ? "refused" : (words + " asked for").c_str());
 				fflush(stdout);
 				harnessScenarioAsked = true;
 			}
@@ -12833,80 +13025,121 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
-			// CUT PIECES NOT APPLIED on the Shape Mode screen are asked about first (shape_mode_window.h): closing threw them away unsaid. Go back keeps the editor open; the close goes on after Apply or Leave out
-			if (!shapeCloseAnswered && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_HasUnapplied())
+			// A RUN ON THE LEVEL HOLDS THE CLOSE (close-asks part 3c): the close is a window message, not a menu item, so the wait that makes every item wait for a run
+			// (RunAction) does not cover it. While a run reads or writes the level nothing is asked and nothing is written: the status line says which run holds it
+			if (char const *const run = LevelRunNow())
 			{
-				if (!shapeCloseAsking)
-				{
-					shapeCloseAsking = true;
-					host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
-					{
-						shapeCloseAsking = false;
+				std::string const runHoldsWords = std::string(run) + ": the editor stays open (close it when the run has ended)";   // (status_words.h copies them)
 
-						if (go)
-						{
-							shapeCloseAnswered = true;
-							EditorWindow_Post(editorWindow, kMsgClose, 0, 0);
-						}
-						else
-						{
-							statusWords = "The editor stays open: the cut pieces are not applied yet";
-						}
-					});
-				}
-
+				statusWords = runHoldsWords.c_str();
+				LogString("close: held: " + runHoldsWords);   // the run's own progress replaces the status line at once, so the hold is said in the log too
 				return 0;
 			}
 
-			// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved asks
-			// before the editor closes. Yes saves (the editor's own save) and closes, or says why not and stays open; No closes; Cancel stays. Asked
-			// once: a second close while the question is up waits for its answer
-			if (!closeAnswered && LevelChangedSinceSave())
 			{
-				if (!closeAsking)
+				// WHAT EACH SCREEN HOLDS that is not in the level's bytes (TheLevelHolders, level_holders.h), and whether the close would ask anything at all
+				std::vector<host::LevelHolder> const holders = TheLevelHolders();
+				std::vector<host::LevelHeld> const held = host::LevelHolders_Unwritten(holders);
+				bool const shapeAsks = !shapeCloseAnswered && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_HasUnapplied();
+				bool const levelAsks = !closeAnswered && (LevelChangedSinceSave() || !held.empty());
+
+				// A WINDOW OPEN OR WAITING ITS TURN, OR A TYPED QUESTION OPEN, is answered first when the close would ask: its answer may still change what the question
+				// would list (dialogs.h: the question would wait behind it). A close with nothing to ask closes, a window open or not, as before
+				if ((shapeAsks || levelAsks) && (host::Dialogs_Busy() || promptFor != kPromptNone))
 				{
-					closeAsking = true;
-					AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
+					statusWords = "Answer the open question first, then close the editor again";
+					return 0;
+				}
+
+				// CUT PIECES NOT APPLIED on the Shape Mode screen are asked about first (shape_mode_window.h): closing threw them away unsaid. Go back keeps the editor open;
+				// the close goes on after Apply or Leave out
+				if (shapeAsks)
+				{
+					if (!shapeCloseAsking)
 					{
-						closeAsking = false;
-
-						if (answer == host::kDialogOk)
+						shapeCloseAsking = true;
+						bool const asked = host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
 						{
-							std::string const saved = SaveAtIntengsPoint();
+							shapeCloseAsking = false;
 
-							if (LevelChangedSinceSave())
+							if (go)
 							{
-								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
+								shapeCloseAnswered = true;
+								EditorWindow_Post(editorWindow, kMsgClose, 0, 0);
+							}
+							else
+							{
+								statusWords = "The editor stays open: the cut pieces are not applied yet";
+							}
+						});
 
-								// the words Quit says for the same failed save, in a message box as there: the screen the close came from may draw no status line
-								bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
-								notSavedWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+						if (!asked)
+						{
+							shapeCloseAsking = false;   // the question could not be asked: no mark is left behind
+						}
+					}
 
-								if (wordsCut)
-								{
-									LogString("not saved: the save's whole words, said cut on the screen: " + saved);
-								}
+					return 0;
+				}
 
-								statusWords = notSavedWords.c_str();
-								DialogMessage(notSavedWords);
+				// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved, or a screen that
+				// holds work not yet in the level's bytes (TheLevelHolders), asks before the editor closes, and its words name each thing held. Yes writes each one as its
+				// own Exit would, in the table's order, then saves (CloseAfterTheWrites), or says why not and stays open; No closes, and the log names what was left
+				// unwritten; Cancel stays. Asked once: a second close while the question is up waits for its answer (the window test above). Yes and No go by what holds AT
+				// THE ANSWER, taken again (the review of 2026-12-27): a screen can begin to hold while the question is up (Gravity keeps stepping under it), and Yes means
+				// "write my work", so what began to hold is written too, and No names it in the log
+				if (levelAsks)
+				{
+					if (!closeAsking)
+					{
+						closeAsking = true;
+						closeAskedOn.Take(LevelObjects_OpenForEdit());
+
+						std::string const words = held.empty() ? host::SaveChanges_Words(host::SaveChangesWhen::ClosingTheEditor) :
+							host::SaveChanges_HeldWords(host::LevelHolders_Words(held, LevelChangedSinceSave(), std::string(), host::SaveChanges_HeldAnswers()));
+						uint32_t const asked = AskSaveChangesWith(words, [holders](int32_t answer)
+						{
+							closeAsking = false;
+
+							// an answer that comes on another open of a level (opened again while the question was up) is not taken: what it named was that level's
+							if (!closeAskedOn.SameOpenAs(LevelObjects_OpenForEdit()))
+							{
+								statusWords = "The editor stays open: another level was opened while the question was up (close it again to be asked about this one)";
 								shapeCloseAnswered = false;
 								return;
 							}
-						}
-						else if (answer != host::kDialogNo)
+
+							if (answer == host::kDialogOk)
+							{
+								host::LevelHolders_WriteWhatHolds(holders, &CloseAfterTheWrites);
+								return;
+							}
+
+							if (answer != host::kDialogNo)
+							{
+								statusWords = "The editor stays open: its changes are not saved yet";
+								shapeCloseAnswered = false;
+								return;
+							}
+
+							for (host::LevelHeld const &one : host::LevelHolders_Unwritten(holders))
+							{
+								LogString("close: left unwritten (No): " + one.what);
+							}
+
+							closeAnswered = true;
+							running = false;
+							bRunning = false;
+						});
+
+						if (asked == 0)
 						{
-							statusWords = "The editor stays open: its changes are not saved yet";
-							shapeCloseAnswered = false;
-							return;
+							closeAsking = false;   // the question could not be asked (dialogs.h: sixteen windows wait): no mark is left behind, and the next close asks again
 						}
+					}
 
-						closeAnswered = true;
-						running = false;
-						bRunning = false;
-					});
+					return 0;
 				}
-
-				return 0;
 			}
 
 			// The game's own wait for a lost device (R_BeginScene, d3_func.cpp:352) pumps the messages and ends only on !bRunning, so
@@ -12962,7 +13195,8 @@ static bool Held(EditorMove move)
 // place, / 100: mm) becomes the level (FUN_00477fb0); none: no change. The table is read again only when the model's bytes changed (Shift+D writes it).
 static void HierarchyAdaptivePick()
 {
-	static unsigned readGeneration = ~0u;
+	static LevelIdentity readOn;   // the model file's identity (level_file.h) the distances were read from
+	static bool readOnce = false;
 	static std::string readModel;
 	static int32_t distances[10] = { 0, 10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000 };
 
@@ -12971,7 +13205,7 @@ static void HierarchyAdaptivePick()
 		return;
 	}
 
-	if (hierarchyModelFile.Generation() != readGeneration || hierarchyMode.modelName != readModel)
+	if (!readOnce || LevelMoved(readOn, hierarchyModelFile.Identity()) || hierarchyMode.modelName != readModel)
 	{
 		bool present = false;
 
@@ -12980,7 +13214,8 @@ static void HierarchyAdaptivePick()
 			return;
 		}
 
-		readGeneration = hierarchyModelFile.Generation();
+		readOn = hierarchyModelFile.Identity();
+		readOnce = true;
 		readModel = hierarchyMode.modelName;
 	}
 
@@ -14038,7 +14273,7 @@ struct EntryRecalcRun
 	std::vector<size_t> asks;                 // the changes whose modules don't touch, in the run's order
 	std::vector<bool> takeOut;                // per change: the mapper answered Yes
 	host::EntryRecalcCounts counts;
-	unsigned generation;                      // the level's swap count when the run was worked out: the chunks it names are still the level's
+	LevelIdentity level;                      // which open, and which swap of it (level_file.h), the run was worked out on: the chunks it names are still the level's
 	std::string who;                          // the command, for the words when the run cannot be written
 	std::function<void(std::string const &)> done;   // the caller's way on, with the run's words (AD-6)
 };
@@ -14047,7 +14282,7 @@ static void RecalculateEntryPointsFinish(std::shared_ptr<EntryRecalcRun> const &
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (!open || !LevelObjects_Level() || open->Generation() != run->generation)
+	if (!open || !LevelObjects_Level() || !SameLevel(run->level, open->Identity()))
 	{
 		Answer(run->who + ": the level changed while it asked; nothing was written");
 		return;
@@ -14254,7 +14489,7 @@ bool StartEntryRecalc(std::string const &who, std::function<void(std::string con
 		return false;
 	}
 
-	run->generation = open->Generation();
+	run->level = open->Identity();
 	run->takeOut.assign(run->changes.size(), false);
 	run->who = who;
 	run->done = done;
@@ -14331,20 +14566,58 @@ static void StrategyViewDistanceEveryFrame()
 // each frame H is held (slot 0xd87a88, 0x446ada-0x446ae3) and takes 500,000 away for N (0xd87a8e, 0x446af3-0x446af7, never below 0); then EVERY frame, with no switch, FUN_00444b70
 // (LAB_00446c46) hides each record whose distance from the camera, less its radius, is at least the distance (the same rule as Module Linking's FUN_004c36f0; 100 to the millimetre,
 // row ML-E-7): 1,000,000 = 10 m. (Until 2026-11-16 ours' hub drew every module at any distance and had no H / N: going hub -> Module Linking looked as if the map vanished.)
+// SHAPE MODE'S SHAPE BELONGS TO ONE OPEN OF A LEVEL (shape_mode.h ShapeMode_LetGoOfAnotherOpens): when the level was opened again under the screen, what Shape Mode held is let go,
+// with the words, and the screen is left as its Exit leaves it (back to Object Placement when it was entered from there). Once a frame
+static void ShapeModeLevelWentEveryFrame()
+{
+	static std::string words;   // (the status line keeps a pointer to its words)
+	std::string said;
+
+	if (!host::ShapeMode_LetGoOfAnotherOpens(&said))
+	{
+		return;
+	}
+
+	words = said;
+
+	if (host::ShapeModeScreen_Is(barScreen))
+	{
+		LeaveTheMode(words.c_str(), false, host::ShapeMode_CameFromPlacement() ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+	}
+
+	statusWords = words.c_str();
+}
+
 static bool hubDistanceApplied = false;
 
 static void HubViewDistanceEveryFrame()
 {
 	// THE HUB'S START (FUN_00447550: the editor's first screen, and every mode's way back to it): the read-only box (TB-C10) once each time the hub begins with a level
+	// A start is the screen becoming the hub, or ANOTHER OPEN of a level under it (level_file.h LevelSeen). An edit swaps the level in memory and is the same open: no start
 	static size_t hubStartScreen = (size_t)-1;
-	static File_Chunk *hubStartLevel = nullptr;
-	bool const hubStarts = barScreen == host::kIntengHub && LevelObjects_Level() && (hubStartScreen != host::kIntengHub || hubStartLevel != LevelObjects_Level());
+	static LevelSeen hubStartSeen;
+	static bool hubStartOwed = false;   // another open was seen and the hub has not started on it yet
+
+	// (asked every frame: it remembers the level it looked at. A frame can come in the middle of an open, when the new level is held and the hub cannot start
+	// yet: the start is then owed, and made at the first frame it can be)
+	if (hubStartSeen.Look(LevelObjects_OpenForEdit()) == LevelSeenAs::AnotherOpen)
+	{
+		hubStartOwed = true;
+	}
+
+	bool const hubWithLevel = barScreen == host::kIntengHub && LevelObjects_Level();
+	bool const hubStarts = hubWithLevel && (hubStartScreen != host::kIntengHub || hubStartOwed);
+
+	if (hubWithLevel)
+	{
+		hubStartOwed = false;
+	}
 
 	hubStartScreen = barScreen;
-	hubStartLevel = LevelObjects_Level();
 
 	if (hubStarts)
 	{
+		LogString("hub: the hub starts on the level");   // (a hidden run counts the starts by this line)
 		HubReadOnlyBox();
 	}
 
@@ -14387,14 +14660,12 @@ void SpecialIconTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 		return;
 	}
 
-	// read again on every change of the level (Changes(): Generation() misses a same-size edit, and a moved place is one: the icon stayed where it was until a save)
-	if (specialMarkersOpen != open || specialMarkersFor != open->Changes() || specialMarkersGeneration != open->Generation())
+	// read again on every change of the level (LevelAsItWas counts Changes() too: a same-size edit swaps nothing, and a moved place is one: the icon stayed where it was until a save)
+	if (!specialMarkersLevel.Still(open))
 	{
 		specialMarkers.clear();
 		host::SpecialObjects_Read(open, &specialMarkers);
-		specialMarkersOpen = open;
-		specialMarkersFor = open->Changes();
-		specialMarkersGeneration = open->Generation();
+		specialMarkersLevel.Take(open);
 	}
 
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
@@ -14734,14 +15005,12 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 	WaterGizmo_AddOutlines(camera, &specialWorldLines);   // the water surfaces' outlines and crosses (water_gizmo.h)
 	WaterfallGizmo_AddOutlines(camera, &specialWorldLines);   // the waterfalls' outlines, pour arrows and crosses (waterfall_gizmo.h)
 
-	// read again on every change of the level (Changes(): Generation() misses a same-size edit, and a moved place is one: the icon stayed where it was until a save)
-	if (specialMarkersOpen != open || specialMarkersFor != open->Changes() || specialMarkersGeneration != open->Generation())
+	// read again on every change of the level (LevelAsItWas counts Changes() too: a same-size edit swaps nothing, and a moved place is one: the icon stayed where it was until a save)
+	if (!specialMarkersLevel.Still(open))
 	{
 		specialMarkers.clear();
 		host::SpecialObjects_Read(open, &specialMarkers);
-		specialMarkersOpen = open;
-		specialMarkersFor = open->Changes();
-		specialMarkersGeneration = open->Generation();
+		specialMarkersLevel.Take(open);
 	}
 
 	struct Seen
@@ -15227,7 +15496,7 @@ void LetGoOfTheLevelsSounds()
 	host::PlacedSounds_LetGo();
 	host::HierarchySounds_LetGo();   // (they play only while the hierarchy view is shown, when the view never reloads, and are synced each frame then)
 	host::TrackPlay_EndSounds();
-	placedSoundsOpen = nullptr;      // made again on the new table the next frame
+	placedSoundsLevel.Forget();      // made again on the new table the next frame
 }
 
 // main()'s leaving, as it was, the order kept: the camera file written, the editor's hold of the level let go before the game's level, the sounds
@@ -15312,9 +15581,29 @@ static void ShapesSearchTheOpenedLevel()
 	}
 }
 
+bool LevelReopen_MayGo(std::string *why)
+{
+	// a window WAITING its turn would be put up on the next level, and an open BOX (a message, a question, a form) answered after the level has gone: either one was
+	// asked for on this level, and its answer holds this level's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered (Dialogs_DismissList)
+	char const *const no = host::Dialogs_Waiting() > 0 ? "a window waits its turn" : host::Dialogs_OpenBox() != 0 ? "a window is open" : nullptr;
+
+	if (no && why)
+	{
+		*why = no;
+	}
+
+	return !no;
+}
+
 bool LevelReopen_Open(char const *levelName, std::string *why)
 {
 	char ownFolder[MAX_PATH];
+
+	// asked here, where the level goes, whoever calls: before anything is let go, so a no leaves the level as it was
+	if (!LevelReopen_MayGo(why))
+	{
+		return false;
+	}
 
 	if (!theCamera || !levelName || !levelName[0] || !ProgramFolder(ownFolder, sizeof(ownFolder)))
 	{
@@ -15340,7 +15629,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	DeleteLinks_ForgetLevel();
 	host::Selection_Clear();
 	levelSourcePath.clear();
-	host::Dialogs_DismissList();
+	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
 
 	// opened by its name from the data folder, as main() opens one named with Level=: the outside shapes refreshed in memory, lighting off as
 	// inteng starts every file
@@ -15364,12 +15653,21 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
 // stock maps opens a level (level_reopen.h): only when nothing runs on it and it has no changes not saved; else the status line says how to see them
-static void ShapesReopenTheLevel()
+// Gives back "" when the level was opened again, else why not, for the search's end words (shapes_start_screen.h: said here, they would be put out of sight at once)
+static std::string ShapesReopenTheLevel()
 {
-	if (host::AllStockMaps_Busy() || host::AllStockMaps_ChangesNotSaved() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
+	if (LevelRunNow() || host::AllStockMaps_ChangesNotSaved())   // (the runs: the one list, LevelRunNow)
 	{
-		statusWords.Say("Shapes: new object shapes written; open the level again to see them (it has changes not saved, or something runs on it)", StatusSayer::Other);
-		return;
+		return "open the level again to see the new shapes (it has changes not saved, or something runs on it)";
+	}
+
+	// nor while a window waits its turn or a box is open (level_reopen.h LevelReopen_MayGo): it was asked for on this level. The same way out: the person opens the level
+	// again; the brackets say MayGo's own why
+	std::string mayNot;
+
+	if (!LevelReopen_MayGo(&mayNot))
+	{
+		return "open the level again to see the new shapes (" + mayNot + ")";
 	}
 
 	// THE SHAPE CHOOSER is left FIRST (Vasquez's NIT on ee706f38, Frost 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
@@ -15403,8 +15701,7 @@ static void ShapesReopenTheLevel()
 
 	if (!opened)
 	{
-		statusWords.Say(("Shapes: the level couldn't be opened again to show its new shapes: " + why).c_str(), StatusSayer::Other);
-		return;
+		return "the level couldn't be opened again to show its new shapes: " + why;
 	}
 
 	if (theCamera)
@@ -15422,6 +15719,8 @@ static void ShapesReopenTheLevel()
 	{
 		ViewToggles_UseNow(host::ViewToggle::GouraudSwitch);
 	}
+
+	return std::string();   // opened again
 }
 
 static int MainAsItWas(int, char **);
@@ -16719,8 +17018,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				videoSaveStep = videoPreviewInstead ? 3 : 2;
 				videoSaveWaitFrames = 0;
 			}
-			else if (videoSaveStep == 2 && host::Dialogs_IsOpen())
+			else if (videoSaveStep == 2 && host::VideoMode_SaveForm() != 0 && host::Dialogs_OpenBox() == host::VideoMode_SaveForm())
 			{
+				// (only when the open window IS the Save form, by its number: another asker's window may be up while the form waits its turn)
 				host::Dialogs_Key(false, 0x0D);   // Return: Ok, with the first number the form lists
 				LogString("videosave: the Save form answered Ok");
 				videoSaveStep = 3;
@@ -17259,6 +17559,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			{
 				StrategyViewDistanceEveryFrame();
 				HubViewDistanceEveryFrame();
+				ShapeModeLevelWentEveryFrame();
 			}
 
 			// Path mode's H and N (FUN_004f9d10 0x4f9e74: slots 0xd87a88 / 0xd87a8e): the view distance +500000 for each frame H is held, -500000 for N (never below 0)
@@ -18040,6 +18341,28 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+		{
+			// a draft of stars belongs to one open of a level: one the user had changed is let go when another level is open, and that is said, once (star_edit.h)
+			static std::string draftGone;   // a copy: the status line never points into a temporary
+
+			if (host::StarEdit_DraftLetGo(&draftGone))
+			{
+				statusWords.Say(draftGone.c_str(), StatusSayer::Other);
+			}
+		}
+		{
+			// a window that could not even wait (sixteen wait already: dialogs.h) is never dropped unsaid
+			static std::string windowRefused;   // a copy: the status line never points into a temporary
+			std::string words;
+			size_t howMany = 0;
+
+			if (host::Dialogs_TakeRefused(&words, &howMany))
+			{
+				windowRefused = "A window could not be shown, too many wait already: " + words.substr(0, 80) +
+					(howMany > 1 ? " (and " + std::to_string((unsigned long long)(howMany - 1)) + " more)" : std::string());
+				statusWords.Say(windowRefused.c_str(), StatusSayer::Other);
+			}
+		}
 		if (host::ShapeModeScreen_Is(barScreen))
 		{
 			static std::string playSaid;   // a copy: the status line never points into a temporary

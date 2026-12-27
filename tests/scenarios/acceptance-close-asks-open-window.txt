@@ -1,0 +1,38 @@
+# ACCEPTANCE (red first): A WINDOW OPEN WHEN THE EDITOR'S WINDOW IS CLOSED IS ANSWERED FIRST (level_holders.h; close-asks part 3). With the windows' turns (dialogs.h),
+# "Save changes?" asked while another window is up waits behind it, and the words it was asked with may no longer be true by the time it comes up: the open window's
+# answer may still change the level. So a close that would ask, while a window is open or waits, asks nothing yet: the status line says to answer the open window first,
+# and the window stays up. Once it is answered, the close asks as usual. (A close with nothing to ask still closes, a window open or not.)
+# Invasion: a change (Change Object Type on a module, as acceptance-answer-once-save-changes), then Object > Find's list left open.
+# RED on the build before: the close's question waits behind the list, so the close neither closes nor shows its question.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+item 0x52
+expect-dialog Select Object
+click-choice-is TopLiftS01
+expect-no-dialog
+item 0x12e
+expect-dialog-kind confirm
+click-button Yes
+wait 600
+state
+expect-no-dialog
+expect-field levelchanged 1
+
+# ---- a list window open: the close asks nothing yet, and the list is still the open window
+item 0x52
+expect-dialog Select Object
+close-editor stays
+expect-dialog Select Object
+expect-status Answer the open question first
+
+# ---- the list answered (its Escape): then the close asks
+key Esc
+wait 400
+expect-no-dialog
+close-editor
+expect-dialog Save changes?
+click-button Cancel
+wait 400
+expect-no-dialog

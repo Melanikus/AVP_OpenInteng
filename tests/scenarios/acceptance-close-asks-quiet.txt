@@ -1,0 +1,27 @@
+# ACCEPTANCE, the control of the close-asks scenes (level_holders.h): where nothing is held and nothing changed, the window's close asks nothing, as before. Sky Map entered
+# and left with only its start sun (a draft nobody changed, so nothing is lost), then Object Placement with an object selected (no flight, no Gravity): the close ends the
+# editor with no question. GREEN on the build before, and must stay so.
+start-args genshd1 -at 0 0 0 0 0
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field-has starproof draft: NEW SYSTEM: 1 bodies
+click-bar Mode > Exit
+wait 400
+expect-no-dialog
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice chair01
+expect-no-dialog
+wait 300
+state
+expect-status Selected: chair01
+expect-field levelchanged 0
+close-editor quiet

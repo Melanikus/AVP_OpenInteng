@@ -8,7 +8,7 @@
 //   the level then holds the path with those nodes, exactly once.
 // - Properties: "Go back and forth" sets bit 2, "Loop path" clears it, bit 1 is never touched; the path is written again under the same number and there is still one chunk of it.
 // - Delete Module takes the last node and the route's nodes before it; a path with no node is deleted from the level.
-// - A number the game's loader refuses (256) is refused with the level's bytes and Generation() as they were.
+// - A number the game's loader refuses (256) is refused with the level's bytes and its swap count as they were.
 // - The edited level is SAVED, and a second OpenLevelFile reads it through the game's own loader and finds the same paths.
 //
 // HOW IT RUNS: tests/host_path_mode_test.args builds it; run as host_path_mode_test <level file> [<level file> ...]. A non-zero result means a check failed.
@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <memory>
 #include <new>
 #include <string>
 #include <vector>
@@ -195,12 +196,12 @@ static void TestFile(std::string const & path, std::string const & folder)
 		(nodes[1].flags & 1) != 0, "a module two steps away adds the module between (flags 1) and itself (flags 0)");
 
 	// writing the path
-	unsigned const generation = file.Generation();
+	unsigned const generation = (unsigned)file.Identity().swap;
 	std::string const name = "Zz test path";
 	PathModeResult const written = PathMode_Write(&file, number, name.c_str(), 0, 0, nodes.data(), nodes.size());
 
 	Check(written == PathModeResult::Done, std::string("the path is written: ") + PathModeWords(written));
-	Check(file.Generation() == generation + 1, "the level was rebuilt once");
+	Check((unsigned)file.Identity().swap == generation + 1, "the level was rebuilt once");
 
 	std::vector<PathInfo> after;
 
@@ -223,9 +224,9 @@ static void TestFile(std::string const & path, std::string const & folder)
 
 	// a number the loader refuses
 	Bytes const withPath = Built(&file);
-	unsigned const generationNow = file.Generation();
+	unsigned const generationNow = (unsigned)file.Identity().swap;
 
-	Check(PathMode_Write(&file, 256, "x", 0, 0, nodes.data(), nodes.size()) == PathModeResult::BadNumber && file.Generation() == generationNow && Built(&file) == withPath,
+	Check(PathMode_Write(&file, 256, "x", 0, 0, nodes.data(), nodes.size()) == PathModeResult::BadNumber && (unsigned)file.Identity().swap == generationNow && Built(&file) == withPath,
 		"a number past 255 is refused, nothing changed");
 
 	// saved, and read by the game's own loader
@@ -267,6 +268,75 @@ static void TestFile(std::string const & path, std::string const & folder)
 }
 
 // PathMode_NearestStep (FUN_004f9650 with FUN_004f89f0's distances): an Enemy's / Generator's path start, on graphs made here (no level needed)
+// THE WORKING PATH BELONGS TO ONE OPEN OF A LEVEL (path_mode.h WorkingPath). A path is made on one open of the level and written; the level is opened again as a reopen under the
+// screen does it (the first open is closed, another begins); a node is added and the path written: NOTHING is written into the level open now (its nodes name the other level's
+// modules), the path is let go, and the answer says so. The control: on its own open the same change is written, and the path lives through its own writes (each swaps the level).
+static void TestAnotherOpen(std::string const & path)
+{
+	std::unique_ptr<OpenLevelFile> first(new OpenLevelFile);   // (its own, so it can be closed before the level is opened again)
+
+	if (first->Open(path.c_str()) != LevelOpenResult::Opened)
+	{
+		Check(false, "the level opens for the working path and another open: " + path);
+		return;
+	}
+
+	int32_t number = -1;
+	std::vector<PathInfo> paths;
+
+	if (!PathMode_NextNumber(first.get(), &number) || !PathMode_ReadPaths(first.get(), &paths))
+	{
+		Check(false, "the level's paths are read for the working path and another open");
+		return;
+	}
+
+	// a node on a module the level has (the first of its graph)
+	PathGraph graph;
+	std::vector<int32_t> numbers;
+	std::vector<std::string> names;
+
+	if (!PathMode_BuildGraph(first.get(), &graph, &numbers, &names) || numbers.empty())
+	{
+		printf("  (no module to put a node on)\n");
+		return;
+	}
+
+	PathNode const node = { numbers[0], { 0, 0, 0 }, 0, 0 };
+	WorkingPath working;
+
+	PathMode_Hold(&working, first.get(), number, "Zz working path", 0, 0, std::vector<PathNode>(1, node));
+
+	// the control first: written on its own open, twice (the first write swaps the level in memory: the path is still this open's)
+	Check(PathMode_WriteWorking(first.get(), &working) == PathModeResult::Done && working.number == number, "the control: the working path is written into the open it was made in");
+	working.nodes.push_back(node);
+	Check(PathMode_WriteWorking(first.get(), &working) == PathModeResult::Done && working.number == number && working.nodes.size() == 2,
+		"the control: and again after that write swapped the level: the path lives through its own writes");
+
+	first.reset();   // the open the path was made in is over
+
+	OpenLevelFile again;
+
+	if (again.Open(path.c_str()) != LevelOpenResult::Opened)
+	{
+		Check(false, "the level opens again: " + path);
+		return;
+	}
+
+	unsigned const generation = (unsigned)again.Identity().swap;
+	std::vector<PathInfo> before, after;
+
+	PathMode_ReadPaths(&again, &before);
+
+	PathModeResult const result = PathMode_WriteWorking(&again, &working);
+
+	PathMode_ReadPaths(&again, &after);
+	Check(result == PathModeResult::AnotherOpen, std::string("a write after the level was opened again is refused as another open's (") + PathModeWords(result) + ")");
+	Check((unsigned)again.Identity().swap == generation && after.size() == before.size() && CountNumber(after, number) == CountNumber(before, number),
+		"and nothing was written into the level open now: no swap, the same paths");
+	Check(working.number == -1 && working.nodes.empty() && working.name.empty(), "and the working path is let go");
+	Check(!PathMode_LetGoOfAnotherOpens(&again, &working) && PathMode_WriteWorking(&again, &working) == PathModeResult::NothingToDo, "with no path held there is nothing to let go and nothing to write");
+}
+
 static void TestNearestStep()
 {
 	auto steps = [](std::vector<int32_t> const &modules) { std::vector<PathNode> out; for (int32_t m : modules) { PathNode n = {}; n.module = m; out.push_back(n); } return out; };
@@ -322,6 +392,11 @@ int main(int argc, char ** argv)
 	for (int i = 1; i < argc; i++)
 	{
 		TestFile(argv[i], folder);
+
+		if (i <= 2)
+		{
+			TestAnotherOpen(argv[i]);   // (it opens the level twice and writes it twice: the first two levels)
+		}
 	}
 
 	RemoveDirectoryA(folder.c_str());

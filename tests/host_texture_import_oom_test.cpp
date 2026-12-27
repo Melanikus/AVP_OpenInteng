@@ -40,7 +40,7 @@ static int refusals = 0;
 
 void *operator new(size_t bytes)
 {
-	if (armed && refusals == 0 && (!onlyAfterTheSwap || watched->Generation() != generationBefore))
+	if (armed && refusals == 0 && (!onlyAfterTheSwap || (unsigned)watched->Identity().swap != generationBefore))
 	{
 		refusals++;
 		throw std::bad_alloc();
@@ -241,7 +241,7 @@ int main(int argc, char **argv)
 		std::string why;
 
 		choice.name = "OomControl";
-		generationBefore = level.Generation();
+		generationBefore = (unsigned)level.Identity().swap;
 		onlyAfterTheSwap = false;
 		refusals = 0;
 		armed = true;
@@ -249,7 +249,7 @@ int main(int argc, char **argv)
 		TextureImportResult const result = TextureImport_Make(&level, levelPath, data, choice, &done, &why);
 
 		armed = false;
-		Check(refusals == 1 && result != TextureImportResult::Imported && level.Generation() == generationBefore,
+		Check(refusals == 1 && result != TextureImportResult::Imported && (unsigned)level.Identity().swap == generationBefore,
 			"control: the first request refused: not imported, the level as it was (" + why + ")");
 		Check(GetFileAttributesA(file.c_str()) == INVALID_FILE_ATTRIBUTES, "control: no file is left");
 	}
@@ -262,7 +262,7 @@ int main(int argc, char **argv)
 		std::string why;
 
 		choice.name = "OomAfter";
-		generationBefore = level.Generation();
+		generationBefore = (unsigned)level.Identity().swap;
 		onlyAfterTheSwap = true;
 		refusals = 0;
 		armed = true;
@@ -272,7 +272,7 @@ int main(int argc, char **argv)
 		armed = false;
 		printf("  memory asked for after the level took the texture: %s\n", refusals ? "yes, and it was refused" : "none");
 
-		bool const taken = level.Generation() != generationBefore;
+		bool const taken = (unsigned)level.Identity().swap != generationBefore;
 		bool const named = LevelNames(level, entry);
 
 		Check(taken && named, "the level took the new texture and names " + entry);

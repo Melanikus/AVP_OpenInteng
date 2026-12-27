@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first): THE WINDOW'S CLOSE ASKS FOR WHAT A SCREEN HOLDS UNWRITTEN: here a changed adjacent-modules list (level_holders.h).
+# Adjacent Modules writes the current module's list into the level only at Set Current, Find Not Done and Exit (WriteTheAdjacentListThen). The close asked only when the
+# level's bytes had changed, so closing the window with a changed list lost it with no question. Now the close's question names it, and Yes writes it as Exit does (its
+# own questions first, if any), saves and closes.
+# Invasion, as acceptance-adjacent-add: module 54 made current, module 80 taken off its list and put on again (it goes on the END of the list: 81 82 55 80).
+# RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
+screen Adjacent Modules
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+# a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif.bak" 2>nul & exit 0
+expect-screen Adjacent Modules
+pick-module 54
+item 0x64
+expect-status Current module
+pick-module 80
+item 0x34
+expect-status Delete
+pick-module 80
+item 0x32
+expect-status Add
+state
+expect-field levelchanged 0
+
+# ---- the close asks, and names the list
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the adjacent modules of
+click-button-closes Yes
+verify verify_adjacent.exe {orig} "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" reorder 54 80
