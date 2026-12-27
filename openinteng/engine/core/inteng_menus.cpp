@@ -408,6 +408,10 @@ namespace host
 			{ "Water Surface (AvPx)", 0x7ff02, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop, after the waterfall study: "a curtain with spray at the foot", "placed and sized with mouse handles like Water Surface"): a waterfall made ahead of the view and sized with the mouse (waterfall_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_waterfall.h). Its number is ours; it has no inteng command
 			{ "Waterfall (AvPx)", 0x7ff03, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-27, asked that day: a level's own water sources): a round source of water made 4 m ahead of the view, facing down, with its radius, flow and name in the level's AVPXDATA chunk, which only AvPx reads (avpx_water_taps.h), moved by the mouse gizmo (movable_water_tap.cpp). Its number is ours; it has no inteng command
+			{ "Water Source (AvPx)", 0x7ff06, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-27, asked that day: a level's own water drains): a round drain that takes water away, made where the view's middle meets the level, kept as a source is kept (avpx_water_taps.h). Its number is ours; it has no inteng command
+			{ "Water Drain (AvPx)", 0x7ff07, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): AvP #430 (added 2026-12-09): a Predator weapon pick-up made at the view, a data tape named WP<WORD><n> with the weapon's own model and a parent-none link, so AvPx alone places it and a save keeps it in the storage cube (avpx_parents.h). The disc, the pistol and the speargun have their models; the Plasma Caster and the Medicomp not yet. Its number is ours; it has no inteng command
 			{ "Predator Pick-up (AvPx)...", 0x7ff05, 0x0, IntengTag::None, IntengWork::PredatorPickup, -1, 12 },
 		};
@@ -444,7 +448,7 @@ namespace host
 		{
 			{ "Mode", kItems6_0, 3, 0 },
 			{ "Object", kItems6_1, 10, 0 },
-			{ "Create", kItems6_2, 12, 0 },
+			{ "Create", kItems6_2, 14, 0 },
 			{ "Alt Locations", kItems6_3, 6, 0 },
 			{ "Misc", kItems6_4, 7, 1 },
 			{ "Water Options (AvPx)", kItems6_5, 1, -1 },

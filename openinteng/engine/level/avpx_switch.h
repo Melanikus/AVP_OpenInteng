@@ -107,6 +107,8 @@ namespace host
 			case IntengWork::SkyClock:
 			case IntengWork::WaterSurface:
 			case IntengWork::Waterfall:
+			case IntengWork::WaterSource:
+			case IntengWork::WaterDrain:
 			case IntengWork::WaterOptions:
 			case IntengWork::PredatorPickup:
 				return true;

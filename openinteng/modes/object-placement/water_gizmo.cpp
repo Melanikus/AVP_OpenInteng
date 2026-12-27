@@ -33,6 +33,7 @@
 #include "water_gizmo.h"
 #include "texture_add.h"       // TextureAdd_GamePicture: a picture of the game's added to the level's list, picked from the grid
 #include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
+#include "water_tap_gizmo.h"
 #include "waterfall_gizmo.h"    // WaterfallGizmo_Forget: a water surface made current, no waterfall is
 #include "avpx_water.h"
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
@@ -407,6 +408,7 @@ namespace
 		specialMode.haveCurrent = false;
 		placedHierarchyCurrent = -1;
 		host::Selection_Clear();
+		WaterTapGizmo_Forget();   // and no tap (water_tap_gizmo.h)
 		WaterfallGizmo_Forget();   // and no waterfall (waterfall_gizmo.h: a water surface and a waterfall are never current together)
 	}
 

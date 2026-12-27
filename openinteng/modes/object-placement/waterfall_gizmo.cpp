@@ -31,6 +31,7 @@
 #include "state_line.h"
 #include "text_scale.h"
 #include "water_gizmo.h"        // WaterGizmo_Forget: a waterfall made current, no water surface is
+#include "water_tap_gizmo.h"
 #include "waterfall_gizmo.h"
 #include "texture_add.h"       // TextureAdd_GamePicture: a picture of the game's added to the level's list, picked from the grid
 #include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
@@ -294,6 +295,7 @@ namespace
 		placedHierarchyCurrent = -1;
 		host::Selection_Clear();
 		WaterGizmo_Forget();
+		WaterTapGizmo_Forget();   // and no tap (water_tap_gizmo.h)
 	}
 
 	void GiveUp()

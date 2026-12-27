@@ -28,6 +28,7 @@
 #include "special_mode.h"
 #include "special_objects_edit.h"
 #include "track_editor.h"
+#include "water_tap_gizmo.h"
 
 namespace
 {
@@ -52,6 +53,14 @@ namespace
 		// a question of the special object's (Find's list, Edit's fields) holds the screen
 		if (specialMode.ask != host::SpecialAsk::None)
 		{
+			return ref;
+		}
+
+		// a water source or drain made current (water_tap_gizmo.h): the mouse gizmo moves it through movable_water_tap.cpp, by its ID
+		if (int32_t const tap = WaterTapGizmo_Current())
+		{
+			ref.kind = WaterTapGizmo_CurrentIsDrain() ? host::MovableKind::WaterDrain : host::MovableKind::WaterSource;
+			ref.number = tap;
 			return ref;
 		}
 

@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (454; the project names 451, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (456; the project names 453, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -236,6 +236,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/movable_placed_hierarchy.cpp
 	openinteng/modes/object-placement/movable_placed_object.cpp
 	openinteng/modes/object-placement/movable_special.cpp
+	openinteng/modes/object-placement/movable_water_tap.cpp
 	openinteng/modes/object-placement/move_rel_poly.cpp
 	openinteng/modes/object-placement/move_rel_poly_edit.cpp
 	openinteng/modes/object-placement/object_base.cpp
@@ -264,6 +265,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/water_options.cpp
 	openinteng/modes/object-placement/water_picture_grid.cpp
 	openinteng/modes/object-placement/water_surface_gizmo.cpp
+	openinteng/modes/object-placement/water_tap_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_sheet_gizmo.cpp
 	openinteng/modes/path/path_mode.cpp
