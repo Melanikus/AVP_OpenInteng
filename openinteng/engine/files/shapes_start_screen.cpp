@@ -414,14 +414,14 @@ void host::ShapesStartScreen_LevelOpened(std::string const &path)
 	}
 }
 
-void host::ShapesStartScreen_LevelSaved(std::string const &path, std::string const &savedSha256)
+void host::ShapesStartScreen_LevelSaved(std::string const &path, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile)
 {
 	if (!run.consented || path.empty())
 	{
 		return;
 	}
 
-	run.trigger.Saved(path, savedSha256);
+	run.trigger.Saved(path, savedSha256, savedPath, overTheOpenedFile);
 }
 
 bool host::ShapesStartScreen_WantsSavedSum(std::string const &path)

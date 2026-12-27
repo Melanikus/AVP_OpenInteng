@@ -200,7 +200,7 @@ namespace host
 		askedNew = scan.fresh;
 	}
 
-	void ShapesTrigger::Saved(std::string const &openedPath, std::string const &savedSha256)
+	void ShapesTrigger::Saved(std::string const &openedPath, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile)
 	{
 		auto const read = keyOfPath.find(Lower(openedPath));
 
@@ -216,17 +216,55 @@ namespace host
 			return;
 		}
 
-		read->second = now;
+		if (overTheOpenedFile)
+		{
+			read->second = now;
+		}
 
-		// a declined map's line holds the saved bytes' SHA-256 instead of the old one: one line, never two
+		// a declined map saved over itself: its line holds the saved bytes' SHA-256 instead of the old one, one line never two
+		// saved to another file: it keeps its line, and the saved file has a line of its own (one for each saved path)
 		for (ShapesScannedEntry &entry : declined)
 		{
 			if (entry.sha256 == was)
 			{
-				entry.sha256 = now;
+				if (overTheOpenedFile)
+				{
+					entry.sha256 = now;
+					declinedChanged = true;
+					declinedReplaced++;
+					known.insert(now);
+					return;
+				}
+
+				std::string const name = entry.name;
+				auto const earlier = keyOfSavedPath.find(Lower(savedPath));
+
+				known.insert(now);
+
+				if (earlier != keyOfSavedPath.end())
+				{
+					for (ShapesScannedEntry &other : declined)
+					{
+						if (other.sha256 == earlier->second)
+						{
+							other.sha256 = now;
+							declinedChanged = true;
+							declinedReplaced++;
+							earlier->second = now;
+							return;
+						}
+					}
+				}
+
+				if (declined.size() >= kShapesScannedMost)
+				{
+					return;
+				}
+
+				declined.push_back({ now, name });
+				keyOfSavedPath[Lower(savedPath)] = now;
 				declinedChanged = true;
 				declinedReplaced++;
-				known.insert(now);
 				return;
 			}
 		}

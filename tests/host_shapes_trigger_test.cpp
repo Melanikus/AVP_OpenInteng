@@ -417,7 +417,7 @@ static void TheDisclaimer()
 			trigger.Step(hooks);
 			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
 			Check(trigger.Declined().size() == 1 && trigger.Declined()[0].sha256 == Sha(5), "Don't load: New.rif on the declined list");
-			trigger.Saved(fresh, Sha(20));
+			trigger.Saved(fresh, Sha(20), saved, true);
 			Check(trigger.Declined().size() == 1 && trigger.Declined()[0].sha256 == Sha(20) && trigger.Declined()[0].name == "New.rif" && trigger.DeclinedChanged(),
 				"saved: its line holds the saved bytes' SHA-256 instead (one line, the same name)");
 			trigger.Add(saved);
@@ -437,9 +437,9 @@ static void TheDisclaimer()
 
 			size_t const before = trigger.Declined().size();
 
-			trigger.Saved(fresh, Sha(20));
-			trigger.Saved(fresh, Sha(21));
-			trigger.Saved(fresh, Sha(22));
+			trigger.Saved(fresh, Sha(20), saved, true);
+			trigger.Saved(fresh, Sha(21), saved, true);
+			trigger.Saved(fresh, Sha(22), saved, true);
 			Check(trigger.DeclinedReplaced() == 3, "each save replaced the line once: the host writes the list again though its length is the same");
 			Check(before == 2 && trigger.Declined().size() == 2 && trigger.Declined()[1].sha256 == Sha(22) && trigger.Declined()[0].sha256 == Sha(7),
 				"three saves: the list has the same two lines before and after, the map's holding the last save's SHA-256, the other untouched");
@@ -454,11 +454,49 @@ static void TheDisclaimer()
 			trigger.Add(fresh);
 			trigger.Step(hooks);
 			trigger.Answer(kDialogEscape, hooks);
-			trigger.Saved(fresh, Sha(20));
+			trigger.Saved(fresh, Sha(20), saved, true);
 			trigger.Add(saved);
 			trigger.Step(hooks);
 			Check(!trigger.Asking() && trigger.Done() && trigger.Declined().empty() && trigger.List().empty() && !trigger.DeclinedChanged(),
 				"Escape, save, open the saved file: no question, and still nothing is kept");
+		}
+		{
+			// a declined map saved to ANOTHER file (a copy): it keeps its line, and the saved file has a line of its own
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({}), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
+			trigger.Saved(fresh, Sha(20), saved, false);
+			Check(trigger.Declined().size() == 2 && trigger.Declined()[0].sha256 == Sha(5) && trigger.Declined()[1].sha256 == Sha(20) && trigger.Declined()[1].name == "New.rif" && trigger.DeclinedChanged(),
+				"saved to another file: the opened map keeps its line and the saved file has one of its own");
+			trigger.Add(saved);
+			trigger.Step(hooks);
+			Check(!trigger.Asking() && trigger.Done() && fakes.searched.empty(), "the saved copy, opened: no question, no search");
+		}
+		{
+			// three saves to the SAME other path: the list does not grow past the one line for that path
+			Fakes fakes = madeWithSaved(Sha(20));
+			ShapesTrigger trigger;
+			ShapesTriggerHooks const hooks = fakes.Hooks();
+
+			trigger.Begin(ListOf({}), ListOf({ { Sha(7), "Declined.rif" } }), {});
+			trigger.Add(fresh);
+			trigger.Step(hooks);
+			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
+
+			size_t const before = trigger.Declined().size();
+
+			trigger.Saved(fresh, Sha(20), saved, false);
+			size_t const afterOne = trigger.Declined().size();
+
+			trigger.Saved(fresh, Sha(21), saved, false);
+			trigger.Saved(fresh, Sha(22), saved, false);
+			Check(before == 2 && afterOne == 3 && trigger.Declined().size() == 3 && trigger.Declined()[1].sha256 == Sha(5) && trigger.Declined()[2].sha256 == Sha(22),
+				"three saves to one other path: that path's line is replaced by each, the list is two lines before, three after one save, and three after three");
 		}
 		{
 			// a map searched (Continue) saved: the declined list gets no line
@@ -470,7 +508,7 @@ static void TheDisclaimer()
 			trigger.Add(fresh);
 			trigger.Step(hooks);
 			trigger.Answer(kShapesDisclaimerContinue, hooks);
-			trigger.Saved(fresh, Sha(20));
+			trigger.Saved(fresh, Sha(20), saved, true);
 			Check(trigger.List().size() == 1 && trigger.Declined().empty() && !trigger.DeclinedChanged(), "a map searched, then saved: no line added to the declined list");
 		}
 		{
@@ -483,10 +521,10 @@ static void TheDisclaimer()
 			trigger.Add(fresh);
 			trigger.Step(hooks);
 			trigger.Answer(kShapesDisclaimerDontLoad, hooks);
-			trigger.Saved("C:\\nowhere.rif", Sha(20));
-			trigger.Saved(fresh, "not a sha");
-			trigger.Saved(fresh, std::string(64, 'z'));
-			trigger.Saved("", "");
+			trigger.Saved("C:\\nowhere.rif", Sha(20), saved, true);
+			trigger.Saved(fresh, "not a sha", saved, true);
+			trigger.Saved(fresh, std::string(64, 'z'), saved, true);
+			trigger.Saved("", "", "", true);
 			Check(trigger.Declined().size() == 1 && trigger.Declined()[0].sha256 == Sha(5), "a path never read, a short or a not-hex SHA-256, nothing at all: the declined list is as it was");
 		}
 	}

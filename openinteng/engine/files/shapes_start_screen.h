@@ -52,9 +52,9 @@ namespace host
 	// A level the editor opened (its file as the game read it, level_view.h LevelView_FilePath): searched too, once a list is kept or Yes said
 	void ShapesStartScreen_LevelOpened(std::string const &path);
 
-	// The editor saved the level it opened as path (the file as the game read it): the saved bytes' SHA-256 (64 hex letters, the level sum the save keeps) carries the map's answer
+	// The editor saved the level it opened as path (the file as the game read it): the SHA-256 (64 hex letters) of the bytes the save wrote to savedPath carries the map's answer
 	// over: a map declined keeps its decline, an Escaped one stays known for the sitting (shapes_trigger.h Saved)
-	void ShapesStartScreen_LevelSaved(std::string const &path, std::string const &savedSha256);
+	void ShapesStartScreen_LevelSaved(std::string const &path, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile);
 
 	// Whether a save of this path has an answer to carry over (it was read by the search): the editor works the saved file's SHA-256 out only then
 	bool ShapesStartScreen_WantsSavedSum(std::string const &path);

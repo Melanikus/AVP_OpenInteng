@@ -432,6 +432,7 @@ static ui::PanelLayout PlaceTheView(int windowWidth, int windowHeight)
 }
 
 bool keyDown[256];
+static bool mouseDown[256];   // the mouse buttons the messages say are down, by virtual key (1 left, 2 right): KeyReader_Held's table for the buttons (TheHubIsQuiet)
 
 // Shift is down: the real key, or the harness's (a hidden run posts messages, which never move GetKeyState: the scenario's `chord Shift D` posts a Shift key-down the table above records, and a posted click carries kHeldShift)
 // A key held now (key_reader.h): the editor's own table, and the real keyboard only when no scenario drives the editor (a -picture run: then the person at the computer
@@ -4843,7 +4844,8 @@ void SaveTheCopy()
 
 		if (host::ShapesStartScreen_WantsSavedSum(opened) && open->FileBytesSumHex(&savedSum))
 		{
-			host::ShapesStartScreen_LevelSaved(opened, savedSum);
+			// over the file it was opened from, the saved bytes take the place of the map's decline; to another file (a hidden run's copy) both stay
+			host::ShapesStartScreen_LevelSaved(opened, savedSum, target, _stricmp(target.c_str(), openedFile.c_str()) == 0);
 		}
 	}
 
@@ -10624,6 +10626,16 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	if (message == kMsgSetCursor && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
 #endif
 
+	// the mouse buttons held, from their messages (read by TheHubIsQuiet): VK_LBUTTON and VK_RBUTTON in the table of held keys the key reader takes
+	if (message == kMsgLeftDown || message == kMsgLeftUp)
+	{
+		mouseDown[1] = message == kMsgLeftDown;
+	}
+	else if (message == kMsgRightDown || message == kMsgRightUp)
+	{
+		mouseDown[2] = message == kMsgRightDown;
+	}
+
 	if (message == kMsgMouseMove || message == kMsgLeftDown || message == kMsgLeftUp || message == kMsgRightDown || message == kMsgRightUp)
 	{
 		barPointerY = InThePanels(window, lParam).y;
@@ -15246,11 +15258,17 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	return true;
 }
 
-// THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no key is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
+// THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no typed prompt is up, no key or mouse button is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
 // The shapes questions open only then (shapes_start_screen.h), and anything else that waits for the hub asks the same
 bool TheHubIsQuiet()
 {
-	if (barScreen != host::kIntengHub || MenuLoopUp() || host::AllStockMaps_Busy() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
+	if (barScreen != host::kIntengHub || MenuLoopUp() || promptFor != kPromptNone || host::AllStockMaps_Busy() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
+	{
+		return false;
+	}
+
+	// a button held: the messages say so, and in a shown run the mouse itself (key_reader.h)
+	if (host::KeyReader_Held(1, mouseDown, NobodyWatching()) || host::KeyReader_Held(2, mouseDown, NobodyWatching()))
 	{
 		return false;
 	}

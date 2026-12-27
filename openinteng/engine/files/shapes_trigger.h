@@ -85,10 +85,11 @@ namespace host
 		std::string AskedFile() const;
 		size_t AskedNew() const;
 
-		// THE EDITOR'S OWN SAVE carries a map's answer over to the file it wrote: the map the editor opened (the path given to Add) now has the bytes whose SHA-256 is given. A map
-		// that was declined has its line on the declined list REPLACED by the saved bytes' (never one added beside it: the list would grow a line a save); a map that was Escaped is
-		// known for the sitting by its saved bytes too. A path the trigger never read, or a SHA-256 that is not 64 hex letters, changes nothing.
-		void Saved(std::string const &openedPath, std::string const &savedSha256);
+		// THE EDITOR'S OWN SAVE carries a map's answer over to the file it wrote (savedPath, whose bytes' SHA-256 is given): the map the editor opened (the path given to Add). Over the
+		// opened file itself, the map now has those bytes: a map that was declined has its line REPLACED by the saved bytes' (never one added beside it). To another file (a copy), the
+		// opened map keeps its line and the saved file gets one of its own, one line for each saved path, replaced by a later save of that path (the list grows a line for each file
+		// saved to, not for each save). A map that was Escaped is known for the sitting by its saved bytes in both cases. A path the trigger never read, or a SHA-256 that is not 64 hex letters, changes nothing.
+		void Saved(std::string const &openedPath, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile);
 
 		// Whether a path was read (so a save of it has an old SHA-256 to carry over)
 		bool Knows(std::string const &path) const;
@@ -121,7 +122,8 @@ namespace host
 		std::vector<ShapesScannedEntry> list;
 		std::vector<ShapesScannedEntry> declined;
 		std::set<std::string> known;
-		std::map<std::string, std::string> keyOfPath;   // each path read: the SHA-256 of what it held when it was last read or saved (lower case)
+		std::map<std::string, std::string> keyOfPath;
+		std::map<std::string, std::string> keyOfSavedPath;   // each other file saved to: the SHA-256 its line on the declined list holds (lower case)   // each path read: the SHA-256 of what it held when it was last read or saved (lower case)
 		std::vector<Waiting> paths;
 		size_t next = 0;
 		size_t scanned = 0;
