@@ -1,0 +1,27 @@
+# ACCEPTANCE (red first): THE WINDOW'S CLOSE NAMES WORK THAT CANNOT BE KEPT: Sky Map's draft (level_holders.h, a row that only tells). A star system is written into the
+# level only once it has a planet (the game's reader refuses a system with nothing to stand on); until then the stars added are a draft the editor holds, never written.
+# The close asked only when the level's bytes had changed, so closing the window lost the draft with no word. Now the close's question says the stars added are not kept;
+# Yes writes everything else (here nothing) and closes.
+# genshd1, a stock level with no AvPx data: Sky Map opens on a drafted sun (one body); Add a star makes a binary (two bodies), still a draft.
+# RED on the build before: the close asks nothing and the editor closes (the steps after the close find no editor).
+start-args genshd1 -at 0 0 0 0 0
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field-has starproof draft: NEW SYSTEM: 1 bodies
+click-win 950 100 right
+wait 300
+click-popup 1
+wait 900
+state
+expect-field-has starproof draft: NEW SYSTEM: 2 bodies
+expect-field levelchanged 0
+
+# ---- the close asks, and says the draft is not kept
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the stars added on Sky Map are not kept
+click-button-closes Yes

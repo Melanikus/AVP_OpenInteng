@@ -1,0 +1,30 @@
+# ACCEPTANCE (red first): A RUN ON THE LEVEL HOLDS THE WINDOW'S CLOSE (level_holders.h; close-asks part 3c). The close is a window message, not a menu item, so the wait
+# that makes every item wait for a run (RunAction) did not cover it: a close during a plot went on to "Save changes?", and a Yes saved the level in the middle of the plot's
+# writes. Now, while the plot, All stock maps, AutoLink or a links delete runs, the close asks nothing and writes nothing: the status line says which run holds it, and
+# the editor stays open. Once the run has ended, the close asks as usual.
+# Statue's plot (acceptance-harness-reopen-busy's way in).
+# RED on the build before: the close during the plot asks "Save changes?" (or closes).
+#ini AutoPlot=1
+# timeout 900
+screen Waypoint
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+pictures off
+state
+click-bar Alien auto waypoint > Environment
+expect-dialog Alien auto waypoint
+click-button Ok
+wait 300
+
+# ---- the plot running: the close asks nothing, and says why the editor stays open
+close-editor stays
+expect-no-dialog
+expect-status a plot runs on the level: the editor stays open
+
+# ---- the plot ends as always; then the close asks
+wait-moving 300000 status AI modules written
+expect-status Auto-plot:
+close-editor
+expect-dialog Save changes?
+click-button Cancel
+wait 400
+expect-no-dialog
