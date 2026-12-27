@@ -12759,6 +12759,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (!(wParam & kHeldLeft)) { WaterPictureGrid_Release(); }   // and the picture grid's, let go outside the window
 			if (!(wParam & kHeldLeft)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
 			if (!(wParam & kHeldLeft)) { WaterfallGizmo_ButtonUp(); }   // and a waterfall's (waterfall_gizmo.h)
+			if (!(wParam & kHeldLeft)) { GizmoScreen_Release(); }   // and the mouse gizmo's drag, ended as a release: written where it was last shown (gizmo_screen.h; nothing without a drag)
+			if (!(wParam & kHeldLeft)) { WaypointGizmo_Release(); }   // and a waypoint box's drag (waypoint_gizmo.h)
+			if (!(wParam & kHeldLeft) && host::ShapeModeScreen_Is(barScreen)) { host::ShapeMode_EditRelease(); }   // and the piece gizmo's (shape_mode.h)
 			if (!(wParam & kHeldLeft)) { host::WaterLook_Release(); }   // and the water's drag let go outside the window (water_look.h)
 			if (!(wParam & kHeldLeft)) { SkyMapHandleRelease(); }   // and Sky Map's handle drag, let go outside the window: kept as a release keeps it (star_proof_view.h)
 			if (!(wParam & kHeldLeft)) { host::GroundInset_LookRelease(); }   // and a press in the ground inset's box (ground_proof_view.h)

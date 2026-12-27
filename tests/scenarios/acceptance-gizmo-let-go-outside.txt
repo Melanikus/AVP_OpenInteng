@@ -1,0 +1,50 @@
+# ACCEPTANCE (red first): A GIZMO DRAG LET GO OUTSIDE THE WINDOW ENDS THERE. The editor never captures the mouse, so a left button let go outside the window sends it no
+# button-up: the next message it gets is a move with the left button up. That move ends the drag as a release does: the pose is written where the drag last showed it, and
+# the object no longer follows the pointer (the editor's rule for every drag: the water surface's, the waterfall's, the picker's thumb, Sky Map's handle).
+# Invasion's Fan1 on Object Placement: its x arrow dragged 60 px and held, then the pointer moved with no button (move-win), as the move after a release outside the window
+# is. The drag ends, written (the release's words, "... (Ctrl+Z takes it back)": the drag's own words say "let go to keep it"), the level changed; a second move with no
+# button moves nothing. Ctrl+Z takes it back, as after any release.
+# On the build before the fix the drag stays on after the move with no button (gizmo "dragging move x"), and nothing is written.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+camera-orbit Fan1
+wait 600
+state
+expect-field-has gizmopoints move x
+expect-field levelchanged 0
+
+# ---- the x arrow dragged and held: the drag is on
+drag-gizmo move x 60 0 hold
+expect-field-has gizmo dragging move x
+expect-field levelchanged 0
+
+# ---- the pointer moves with no button (the move after a release outside the window): the drag ends, written as a release
+move-win 40 40
+wait 300
+state
+expect-field-not-has gizmo dragging
+expect-status (Ctrl+Z takes it back)
+expect-field levelchanged 1
+remember-field gizmodrawn
+picture 1
+
+# ---- a second move with no button: nothing follows the pointer, the object stays where the drag wrote it
+move-win 300 200
+wait 300
+state
+expect-field-not-has gizmo dragging
+expect-field-same gizmodrawn
+
+# ---- Ctrl+Z takes the drag back, as after any release
+key Z ctrl
+wait 300
+expect-status the last drag was taken back
