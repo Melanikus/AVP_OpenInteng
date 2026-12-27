@@ -9,6 +9,7 @@ openinteng/renderer/opengl/shape_thumb_render_gl.cpp   # the shape thumbnails, O
 openinteng/renderer/shared/shader_text_glsl_data.cpp   # the OpenGL renderer's shaders built into the editor: the table (tools/make-shader-text.js makes it)
 openinteng/renderer/shared/shader_text_glsl_data_1.cpp   # and its parts, the texts
 openinteng/renderer/shared/shader_text_glsl_data_2.cpp
+openinteng/renderer/shared/shader_text_glsl_data_3.cpp
 openinteng/renderer/opengl/autolink_render_gl.cpp   # picking by colour, OpenGL side
 openinteng/renderer/opengl/shape_pane_gpu_gl.cpp   # the live shape panes, OpenGL side
 openinteng/renderer/opengl/editor_gl.cpp   # the OpenGL helper the two share

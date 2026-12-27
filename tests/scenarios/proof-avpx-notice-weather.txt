@@ -1,0 +1,27 @@
+# A proof (2026-12-27): the AvPx-only notice for the Weather screen (avpx_only_notice.h), one look: with -avpxnotices (a scene has nobody watching, and shows none without it), the first Mode > Weather (AvPx) shows
+# "AvPx only: Weather" with its two lines and Ok; Ok goes on to the Weather screen; the second Mode > Weather (AvPx) shows none. Pictures, for the eyes.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -avpxnotices
+pictures on
+state
+click-bar Mode > Weather (AvPx)
+wait 500
+state
+expect-dialog AvPx only: Weather
+expect-dialog-kind form
+expect-field-has dialoglabels In Steam's AvP a player sees no weather or water flow here.
+expect-field-has dialoglabels Steam's AvP has no weather or water setting.
+picture 1
+click-button Ok
+wait 800
+state
+expect-no-dialog
+expect-screen Weather (AvPx)
+click-bar Mode > Exit
+wait 500
+state
+click-bar Mode > Weather (AvPx)
+wait 800
+state
+expect-no-dialog
+expect-screen Weather (AvPx)
+picture 2

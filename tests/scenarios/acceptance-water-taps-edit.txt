@@ -1,0 +1,42 @@
+# WATER SOURCES AND DRAINS, A PROOF: Object > Edit on the current tap opens "Water source <id>": Litres a second (shown with up to 3 decimals, kept in whole millilitres), Radius (mm), Name. OK writes
+# 2.5 litres (ml 2500), radius 750, name pipe; Cancel changes nothing; a radius of 20 is refused with the record's own words and nothing is written. RED on the build before the code.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+click-bar Create > Water Source (AvPx)
+wait 400
+click-bar Object > Edit
+expect-dialog Water source 1
+picture 1
+form-field 1 2.5
+form-field 2 750
+form-field 3 pipe
+click-button OK
+wait 300
+state
+expect-no-dialog
+expect-field-has taps r 750 ml 2500 turn 0 0 0 10000 name pipe
+# Cancel changes nothing
+click-bar Object > Edit
+expect-dialog Water source 1
+form-field 2 900
+click-button Cancel
+wait 200
+state
+expect-no-dialog
+expect-field-has taps r 750 ml 2500
+# a radius of 20: refused, nothing written
+click-bar Object > Edit
+expect-dialog Water source 1
+form-field 2 20
+click-button OK
+wait 300
+state
+expect-field-has taps r 750 ml 2500
+# the saved copy holds the edited tap
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 0 tap 1 source 0 -5 4000 750 2500 pipe

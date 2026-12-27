@@ -1,0 +1,21 @@
+# THE WEATHER SCREEN, THE CLOSE WITH WORK NOT SAVED: with a water source made on the Weather screen (the level changed and not saved), the window's close asks "Save changes?"; Cancel keeps the editor open on the
+# screen with the source still there; Mode > Exit then saves the level as the other modes' Exits do (a copy), and the source is in it. RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-status Water source 1 made ahead of the view
+close-editor
+expect-dialog Save changes?
+picture 1
+click-button Cancel
+wait 400
+expect-no-dialog
+expect-screen Weather (AvPx)
+expect-field-has taps 1|1 source at

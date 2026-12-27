@@ -32,6 +32,7 @@ namespace host
 		Waterfall,
 		CarriesRiders,
 		SetParent,
+		Weather,
 		Count,   // not one of them
 	};
 

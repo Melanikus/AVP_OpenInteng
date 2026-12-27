@@ -61,7 +61,7 @@ const menus = tool.readMenus(goodBytes, tool.kMenusSha256);
 const built = tool.readBuilt(builtBytes, tool.kBuiltSha256);
 const screens = tool.build(menus, tool.readStatus(statusBytes, menus), built);
 
-check(menus.tables.length === 16 && screens.length === 26, 'its 16 tables make 16 screens, and the status file adds 10 stand-ins');
+check(menus.tables.length === 16 && screens.length === 27, 'its 16 tables make 16 screens, and the status file adds 11 stand-ins');
 
 // WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" (ours, alien_auto_waypoint.h) ENDS WITH "ALL STOCK MAPS" (the owner's wishlist item 5, 2026-11-22; Drake): after
 // Environment and Modules, its command 0x7338 (all_stock_maps_ui.h), handed to the Waypoint screen's commands as the other two are
@@ -81,7 +81,7 @@ check(video && video.name === 'Video' && video.table === '' && video.menus.lengt
 	video.menus[0].items[0].name === 'Browse...' && video.menus[0].items[0].work === 'videobrowse' && video.menus[1].title === 'Mode' && video.menus[1].items.length === 1 &&
 	video.menus[1].items[0].name === 'Exit' && video.menus[1].items[0].work === 'exitmode', 'the 8th stand-in, screen 23, is Video: Load > Browse... and Mode > Exit, nothing else');
 check(screens.slice(16, 23).map((s) => s.name).join('|') === 'Waypoint|Path|Hierarchy|Strategy Data|Acoustic|Flag View|Texture Map', 'the 7 stand-ins before it keep their places (16 to 22)');
-check(hubMode && hubMode.items.length === 14 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
+check(hubMode && hubMode.items.length === 15 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
 	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy, and Sky Map and Shape Mode (below)");
 
 // THE 9TH STAND-IN IS SKY MAP (2026-12-08, his words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set
@@ -99,6 +99,21 @@ check(sky && sky.name === 'Sky Map' && sky.table === '' && sky0 && sky0.title ==
 check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)');
 check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
 	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
+// THE 11TH STAND-IN IS WEATHER (AVPX) (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather;
+// weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form), Create (the water source and the water drain), Object (Edit and Delete,
+// inteng's own commands 0x18 and 0x16) and the generator's Mode > Exit; the hub's Mode gains ours, Weather (AvPx) (0x1ff0c), after Shape Mode, which enters it
+const weather = screens[26];
+
+check(weather && weather.name === 'Weather (AvPx)' && weather.table === '' && weather.menus.map((m) => m.title).join('|') === 'Weather|Create|Object|Mode' &&
+	weather.menus[0].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'The level\'s weather...=7370=weather' &&
+	weather.menus[1].items.map((i) => i.name + '=' + i.work).join('|') === 'Water Source (AvPx)=watersource|Water Drain (AvPx)=waterdrain' &&
+	weather.menus[2].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'Edit=18=special|Delete=16=delete' &&
+	weather.menus[3].items.length === 1 && weather.menus[3].items[0].name === 'Exit' && weather.menus[3].items[0].work === 'exitmode',
+	'the 11th stand-in, screen 26, is Weather (AvPx): Weather (the level\'s weather form, 0x7370), Create (Water Source, Water Drain), Object (Edit 0x18, Delete 0x16) and Mode > Exit, nothing else');
+const shapeAt = hubMode ? hubMode.items.findIndex((i) => i.name === 'Shape Mode') : -1;
+
+check(hubMode && shapeAt >= 0 && hubMode.items[shapeAt + 1].name === 'Weather (AvPx)' && hubMode.items[shapeAt + 1].action === 0x1ff0c && hubMode.items[shapeAt + 1].work === 'weatherenter',
+	"the hub's Mode has ours, Weather (AvPx) (0x1ff0c), right after Shape Mode");
 check(sha(builtBytes) === tool.kBuiltSha256, 'docs/inteng/inteng-menus-built.json is the pinned file');
 
 const strategy = screens.find((s) => s.name === 'Strategy Data');

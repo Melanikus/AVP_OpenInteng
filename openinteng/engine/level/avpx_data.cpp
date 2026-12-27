@@ -28,14 +28,23 @@ namespace host
 		// in one packed record whose items are today's records' bodies as they are. AVPXSUNS and AVPXSYST are never packed
 		bool IsAPackedKind(std::string const &kind)
 		{
-			return kind == "AVPXWATR" || kind == "AVPXRAIN" || kind == "AVPXFALL" || kind == "AVPXRIDE" || kind == "AVPXPRNT";
+			return kind == "AVPXWATR" || kind == "AVPXRAIN" || kind == "AVPXFALL" || kind == "AVPXRIDE" || kind == "AVPXPRNT" || kind == "AVPXTAPS";
 		}
 
 		// BORN PACKED: a kind the game reads only as the items of one packed record (avpx_data_rules.h; AVPXPRNT, Set Parent's links, added 2026-12-08),
-		// so every write packs it, even in a level that held none before: a link written as a record of its own would never be read
+		// so every write packs it, even in a level that held none before: a link written as a record of its own would never be read.
+		// AVPXTAPS, the water sources and drains (avpx_water_taps.h; added 2026-12-27), is born packed too, as the game writes it; the game reads it either way
 		bool IsBornPacked(std::string const &kind)
 		{
-			return kind == "AVPXPRNT";
+			return kind == "AVPXPRNT" || kind == "AVPXTAPS";
+		}
+
+		// AN ITEM THE GAME'S PackKind CAN TAKE: a body of 4 to kPackedItemMostBytes bytes (an item's length is 2 bytes, and it holds its version first). One it
+		// can't take (a hostile record of a packed kind, an empty one or one past 65,535 bytes) is kept as a record of its own, in its place, as the game reads it
+		// then (it leaves it out, in words): so one such record never stops every AvPx write of its level (the review of 2026-12-27)
+		bool PacksAsAnItem(AvpxRecord const &record)
+		{
+			return record.bytes.size() >= kHeadingBytes + 4 && record.bytes.size() - kHeadingBytes <= (size_t)AvPxRules::kPackedItemMostBytes;
 		}
 
 		// A record already in the packed form: a kind that has items, its body's first number the packed version
@@ -383,7 +392,7 @@ namespace host
 
 			bool const packThisKind = packAll || IsBornPacked(record.kind) || std::find(packedBefore.begin(), packedBefore.end(), record.kind) != packedBefore.end();
 
-			if (!IsAPackedKind(record.kind) || IsPacked(record.bytes) || !packThisKind)
+			if (!IsAPackedKind(record.kind) || IsPacked(record.bytes) || !packThisKind || !PacksAsAnItem(record))
 			{
 				packed.push_back(record);
 				continue;
@@ -393,7 +402,7 @@ namespace host
 
 			for (size_t before = 0; before < i && firstOfItsKind; before++)
 			{
-				firstOfItsKind = !(records[before].kind == record.kind && !IsPacked(records[before].bytes));
+				firstOfItsKind = !(records[before].kind == record.kind && !IsPacked(records[before].bytes) && PacksAsAnItem(records[before]));
 			}
 
 			if (!firstOfItsKind)
@@ -405,7 +414,7 @@ namespace host
 
 			for (size_t j = i; j < records.size(); j++)
 			{
-				if (records[j].kind == record.kind && !IsPacked(records[j].bytes) && AvpxDataRecordIsWhole(records[j]))
+				if (records[j].kind == record.kind && !IsPacked(records[j].bytes) && AvpxDataRecordIsWhole(records[j]) && PacksAsAnItem(records[j]))
 				{
 					bodies.push_back(Bytes(records[j].bytes.begin() + (std::ptrdiff_t)kHeadingBytes, records[j].bytes.end()));
 				}

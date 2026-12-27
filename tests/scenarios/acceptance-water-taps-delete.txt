@@ -1,0 +1,28 @@
+# WATER SOURCES AND DRAINS, A PROOF: two taps made, the second is current; Object > Delete takes the current one away and the other stays, unchanged. RED on the build before the code.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+click-bar Create > Water Source (AvPx)
+wait 400
+camera 0 0 0 0
+camera-look 512 0
+wait 300
+click-bar Create > Water Drain (AvPx)
+wait 400
+state
+expect-field-has taps 2|1 source at
+expect-field-has taps |2 drain at
+expect-field tapcurrent 2
+click-bar Object > Delete
+wait 300
+state
+expect-status Water drain 2 deleted
+expect-field-has taps 1|1 source at
+expect-field-not-has taps |2 drain
+# the saved copy holds the source only
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 0 gone 2

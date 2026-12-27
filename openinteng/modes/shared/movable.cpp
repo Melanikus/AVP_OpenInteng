@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <string.h>
+#include <string>
 
 namespace host
 {
@@ -35,6 +36,8 @@ namespace host
 			{ "entry point", false, true, MovableEntryPoint_Get, MovableEntryPoint_Set },
 			{ "waypoint box", false, false, MovableWaypoint_Get, MovableWaypoint_Set },
 			{ "track section end", true, false, MovableTrackEnd_Get, MovableTrackEnd_Set },
+			{ "water source", true, true, MovableWaterTap_Get, MovableWaterTap_Set },
+			{ "water drain", false, true, MovableWaterTap_Get, MovableWaterTap_Set },
 		};
 
 		static_assert(sizeof(kKinds) / sizeof(kKinds[0]) == (size_t)MovableKind::Count, "one row of kKinds for every MovableKind");
@@ -54,6 +57,21 @@ namespace host
 			memcpy(&bits, &value, sizeof(bits));
 			return (bits & 0x7f800000u) != 0x7f800000u;
 		}
+	}
+
+	namespace
+	{
+		std::string whyNot;   // the last Movable_Set's reason, "" for none
+	}
+
+	char const *Movable_WhyNot()
+	{
+		return whyNot.c_str();
+	}
+
+	void Movable_GiveWhyNot(char const *why)
+	{
+		whyNot = why ? why : "";
 	}
 
 	char const *Movable_ResultWords(MovableResult result)
@@ -251,6 +269,8 @@ namespace host
 
 	MovableResult Movable_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose)
 	{
+		whyNot.clear();
+
 		KindRow const *const row = RowOf(ref.kind);
 
 		if (!row || !row->set)

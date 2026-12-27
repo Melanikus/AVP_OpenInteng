@@ -1,0 +1,22 @@
+# CREATE'S PLACES, THE DRAIN (tap_places.h): a drain made on a floor may be RAISED afterwards (an overflow is a wanted thing): the mouse gizmo moves it up along y and nothing refuses it; the saved copy holds it at the raised height.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+camera 0 0 0 0
+camera-look 512 0
+wait 300
+click-bar Create > Water Drain (AvPx)
+wait 400
+state
+expect-field-has taps 1|1 drain at 0 3867 3875 r 1000
+drag-gizmo move y 0 -100 hold
+release-gizmo
+state
+expect-status Gizmo: the water drain moved -1509 mm along y
+expect-field-has taps 1|1 drain at 0 2358 3875 r 1000
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 0 1 tap 1 drain 0 2358 3875 1000 100000 ""

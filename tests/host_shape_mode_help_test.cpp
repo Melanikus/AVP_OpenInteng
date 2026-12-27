@@ -31,9 +31,28 @@ static void Check(bool good, std::string const &what)
 
 int main()
 {
-	IntengScreen const &shape = kIntengScreens[kIntengScreenCount - 1];
+	// Shape Mode is found by its name, wherever it stands: a screen added after it (Weather was) moves no row of this test
+	int shapeAt = -1;
 
-	Check(strcmp(shape.name, "Shape Mode") == 0 && shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && strcmp(shape.menus[1].title, "Mode") == 0, "the last screen is Shape Mode, with the Shape menu and the Mode menu");
+	for (int s = 0; s < kIntengScreenCount; s++)
+	{
+		if (strcmp(kIntengScreens[s].name, "Shape Mode") == 0)
+		{
+			shapeAt = s;
+		}
+	}
+
+	Check(shapeAt >= 0, "a screen is named Shape Mode");
+
+	if (shapeAt < 0)
+	{
+		printf("SOME CHECKS FAILED\n");
+		return 1;
+	}
+
+	IntengScreen const &shape = kIntengScreens[shapeAt];
+
+	Check(shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && strcmp(shape.menus[1].title, "Mode") == 0, "Shape Mode has the Shape menu and the Mode menu");
 
 	IntengMenu const &menu = shape.menus[0];
 	std::vector<host::ShapeModeHelpRow> const &rows = host::ShapeModeHelp_Rows();

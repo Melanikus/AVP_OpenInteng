@@ -1,0 +1,53 @@
+# THE WEATHER SCREEN'S LEVEL WEATHER (weather_screen.h, avpx_weather.h): Weather > The level's weather... opens its own form (the weather's kind, how fast it builds up, how thick it falls, and for snow the share of
+# single crystals). Snow with a build-up of 60, a density of 500 and 40 percent crystals, OK: the weather is written ("the weather written: snow"); Cancel changes nothing; OK with nothing changed writes nothing.
+# Mode > Exit saves it, the level opened again from that saved copy (reopen-level), and the form shows snow with the same numbers. RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's weather...
+expect-dialog The level's weather (AvPx)
+picture 1
+expect-dialog-text NO WEATHER
+# Cancel: nothing written
+click-button Cancel
+expect-no-dialog
+# OK with nothing changed: nothing written
+click-bar Weather > The level's weather...
+expect-dialog The level's weather (AvPx)
+click-button OK
+expect-no-dialog
+expect-status nothing changed, so nothing was written
+# snow, with its numbers
+click-bar Weather > The level's weather...
+expect-dialog The level's weather (AvPx)
+click-combo 1
+click-combo-row SNOW
+form-field 1 60
+form-field 2 500
+form-field 3 40
+picture 2
+click-button OK
+expect-no-dialog
+wait 400
+expect-status the weather written: snow
+# Mode > Exit saves the level as a copy; the level opened again is that copy
+click-bar Mode > Exit
+wait 800
+expect-no-dialog
+expect-screen Construction
+reopen-level
+wait 1500
+state
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's weather...
+expect-dialog The level's weather (AvPx)
+picture 3
+expect-dialog-text SNOW|60|500|40
+click-button Cancel
+expect-no-dialog
