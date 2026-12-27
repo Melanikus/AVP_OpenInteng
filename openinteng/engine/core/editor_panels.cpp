@@ -1416,6 +1416,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			}
 
 			StateLine_Add("lightblock", lightBlockNow);
+			StateLine_Add("litlights", LitLightsWords());   // the lights the last lighting counted on (RelightTheView)
 		}
 	}
 

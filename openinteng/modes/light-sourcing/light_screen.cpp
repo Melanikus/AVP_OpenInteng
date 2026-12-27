@@ -250,12 +250,6 @@ void LeaveLightSourcing()
 host::LightState lightState;
 static std::string lightStateOfLevel;
 
-// The SELECTED light's own part of the lit view is taken away while it is selected: FUN_004aab60 0x4aaeb0 sets the selection and calls FUN_004fe9d0 (takes the light's contribution off every vertex sum, sets the light's engine flag 0x20),
-// FUN_004af660 (let go of, or another picked) calls FUN_004fe9d0 again and then FUN_004feb00 (puts it back) when the light's own on flag is set. S and X while it is selected are FUN_004ac240: on = FUN_004feb00 (back), off = FUN_004fe9d0.
-// lightContributionOff is the light (index) whose part is taken off by that, -1 none; lightSelectionSeen the light the last frame had selected.
-int32_t lightContributionOff = -1;
-static int32_t lightSelectionSeen = -1;
-
 void LightStateOfThisLevel()
 {
 	char path[MAX_PATH] = "";
@@ -266,8 +260,6 @@ void LightStateOfThisLevel()
 	{
 		lightState.Reset();
 		lightStateOfLevel = path;
-		lightContributionOff = -1;
-		lightSelectionSeen = -1;
 	}
 }
 
@@ -303,6 +295,12 @@ static size_t GiveTheViewTheseColours(std::vector<host::LitObject> const &lit)
 // owner-path walk on his Genshd1): a pick that changed the selected light re-lit the view in the next frame (LightKeysEveryFrame), so the status line read freed memory ("Atten: y", "?????").
 // Only the key F (lighting again) shows them.
 static std::string relitWords;
+static std::string litLightsWords = "none of 0";   // the numbers (from 1) of the lights the last lighting counted on, each with a comma on both sides, and how many lights the level has: ",1,2,4, of 9", "none of 9"
+
+std::string LitLightsWords()
+{
+	return litLightsWords;
+}
 
 // SET PARENT (AvPx; avpx_parents.h; added 2026-12-08): the placed lights whose object follows a track object, by its index and name. The
 // game lights such a light where its parent carries it and never prelights it, so neither the view nor Save intensities bakes it where it was placed
@@ -340,7 +338,23 @@ void RelightTheView()
 
 	for (size_t i = 0; i < lights.lights.size(); i++)
 	{
-		lights.lights[i].on = lightState.IsOn(i) && (int32_t)i != lightContributionOff;
+		// NAMED DEVIATION: inteng takes the selected light's part off the vertex sums and shines it live from its marker (FUN_004aab60 0x4aaeb0, FUN_004fe9d0 / FUN_004feb00); the editor has no
+		// live light, so a selected light that is on stays in the sums, worked out from its numbers as they are, and the view is lit again after its numbers change
+		lights.lights[i].on = lightState.IsOn(i);
+	}
+
+	{
+		std::string numbers;
+
+		for (size_t i = 0; i < lights.lights.size(); i++)
+		{
+			if (lights.lights[i].on)
+			{
+				numbers += (numbers.empty() ? std::string(",") : std::string()) + std::to_string((unsigned long long)i + 1) + ",";
+			}
+		}
+
+		litLightsWords = (numbers.empty() ? std::string("none") : numbers) + " of " + std::to_string((unsigned long long)lights.lights.size());
 	}
 
 	std::vector<host::LitObject> lit;
@@ -1168,40 +1182,8 @@ bool RunLightKey(int32_t command)
 // Every frame on a Light screen: + and - change the selected light's attribute (FUN_004acf30: a step of 1, 10 after 4 frames, 100 after 31); with Shift they change the ambience by a hundredth (FUN_004aab60 0x4ab020).
 static bool lightViewApplied = false;
 
-// Every frame: a light just picked has its part taken off the lit view (FUN_004aab60 0x4aaeb0 -> FUN_004fe9d0); the one let go of (or another picked) has it put back when it is on (FUN_004af660). Leaving the Light screens lets go of it.
-static void LightSelectionContributionEveryFrame()
-{
-	int32_t now = -1;
-
-	if (OnALightScreen())
-	{
-		host::Selected const picked = host::Selection_Get();
-
-		if (picked.kind == host::SelectedKind::Light && picked.lightIndex >= 0)
-		{
-			now = picked.lightIndex;
-		}
-	}
-
-	if (now == lightSelectionSeen)
-	{
-		return;
-	}
-
-	lightSelectionSeen = now;
-	LightStateOfThisLevel();
-	lightContributionOff = now;
-
-	if (LevelObjects_OpenForEdit())
-	{
-		RelightTheView();
-	}
-}
-
 void LightKeysEveryFrame()
 {
-	LightSelectionContributionEveryFrame();
-
 	if (lightSavePending > 0 && --lightSavePending == 0)
 	{
 		SaveTheIntensities(lightSaveTools);
@@ -1406,7 +1388,6 @@ void RunLightWork(int32_t work)
 			}
 
 			bool const now = lightState.Toggle((size_t)picked.lightIndex);
-			lightContributionOff = now ? -1 : picked.lightIndex;   // FUN_004ac240: on puts the part back (FUN_004feb00), off takes it off (FUN_004fe9d0)
 			RelightTheView();
 			lightWords = "Light " + std::to_string(picked.lightIndex + 1) + (now ? " is on" : " is off") + " (the editor's state: the light's chunk is not changed)";
 			statusWords = lightWords.c_str();
