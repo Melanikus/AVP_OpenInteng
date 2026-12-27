@@ -1099,7 +1099,7 @@ void LinkSetCurrent()
 	}
 
 	// 0x4c2604-0x4c2634: the old current tree, changed, was written into the level, and then the level FILE (FUN_004719e0)
-	std::string const saved = open && open->Level() && !SameLevel(before, open->Identity()) ? SaveAtIntengsPoint() : std::string();
+	std::string const saved = open && open->Level() && LevelMoved(before, open->Identity()) ? SaveAtIntengsPoint() : std::string();
 
 	LinkPicksLetGo();
 	Answer("Current module: " + ModuleNameOfIndex(picked[0]) + " (" + std::to_string(linkTree->Count()) + " links)" + (saved.empty() ? std::string() : "; " + saved));

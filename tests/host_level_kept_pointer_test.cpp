@@ -5,6 +5,12 @@
 // (a line that declares one and ends there, with or without "= nullptr": a local set from a call, and a function's parameter, are not kept and do not match). Each one found
 // has to be on the list below, with its reason; any other fails the test with its file and line. Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
+// WHICH POINTERS: to OpenLevelFile, and to any chunk of the game's library: Chunk, Chunk_With_Children and every type whose name ends in _Chunk (File_Chunk, Object_Chunk, ...).
+// WHAT "KEPT" IS, as this test tells it: a declaration that is NOT inside the body of a function (a member of a struct or class, a variable of a file or a namespace), or one
+// marked static, extern or thread_local wherever it stands. A plain local of a function is not kept, though it may be set to nothing and filled later. The test follows the
+// braces of each file to know where it is (KeptPointersIn, with its own rows on a made text, below).
+// WHAT IT DOES NOT SEE: a pointer inside another type (a std::vector, std::map or unique_ptr of them, a std::pair, an array), a reference, a pointer held as void * or as a
+// number, one declared with others on a line or by a macro or a typedef, and a declaration cut over two lines. Those are a reader's to catch in review.
 
 #include <windows.h>
 #include <stdio.h>
@@ -47,6 +53,23 @@ static Allowed const kAllowed[] =
 	{ "modes/waypoint/autoplot_command.cpp", "open", "the file at hand, set by each plot frame after its compare with the level the run began on" },
 	{ "modes/waypoint/waypoint_mode.h", "open", "a command's own arguments: one call" },
 	{ "modes/waypoint/waypoint_mode.h", "lastOpen", "the level of the last command, for the snap places; let go when the level goes (LevelReopen_Open: waypointMode.Enter)" },
+	// records and bundles that hold a chunk of the level: types, not variables. What matters is who keeps one, and for how long
+	{ "engine/files/level_file.cpp", "before", "the library's own \"file being loaded\", put back when a load ends (ParentFileGuard): it lives for one load" },
+	{ "engine/files/level_file.h", "chunk", "the file object's own table of its loaded chunks and their bytes: it is the level, and is made again at every open and swap" },
+	{ "engine/level/shape_edit.cpp", "header", "a bundle made and used inside one call (a shape's chunks; an object whose place moves)" },
+	{ "engine/level/shape_edit.cpp", "points", "a bundle made and used inside one call" },
+	{ "engine/level/shape_edit.cpp", "polygons", "a bundle made and used inside one call" },
+	{ "engine/level/shape_edit.cpp", "polyNormals", "a bundle made and used inside one call" },
+	{ "engine/level/shape_edit.cpp", "pointNormals", "a bundle made and used inside one call" },
+	{ "engine/level/strategy_lookup.h", "chunk", "a record a lookup hands back: who keeps one over a frame keeps the level's identity beside it (an object's strategy)" },
+	{ "engine/level/strategy_lookup.h", "viobject", "a record a lookup hands back: who keeps one over a frame keeps the level's identity beside it (a virtual object)" },
+	{ "engine/level/strategy_lookup.h", "generator", "a record a lookup hands back: who keeps one over a frame keeps the level's identity beside it (a generator)" },
+	{ "engine/level/strategy_lookup.h", "placed", "a record a lookup hands back: who keeps one over a frame keeps the level's identity beside it (a placed hierarchy)" },
+	{ "modes/adjacent-modules/entry_recalc.h", "adjacency", "one entry of a recalculation's list, made and written in one command" },
+	{ "modes/object-placement/move_rel_poly_edit.cpp", "chunk", "a bundle made and used inside one call (an object's header)" },
+	{ "modes/shared/fields/field_adapters.h", "chunk", "one run of an editable record's fields: the record is made again for the level at hand each time it is shown" },
+	{ "modes/texture-map/uv_edit.cpp", "polygonsChunk", "a bundle made and used inside one call (one polygon's read or write)" },
+	{ "modes/texture-map/uv_edit.cpp", "uvChunk", "a bundle made and used inside one call" },
 };
 
 static std::string FileText(std::string const &path)
@@ -104,47 +127,236 @@ static void Walk(std::string const &folder, std::string const &shown, std::vecto
 	FindClose(find);
 }
 
+// One kept pointer found in a text: its line (from 1) and its name
+struct Kept
+{
+	size_t line;
+	std::string name;
+};
+
+// A line of code with what is not code taken out: // comments, the insides of "strings" and 'c' letters, and /* comments */ (inBlock goes from line to line)
+static std::string CodeOf(std::string const &line, bool *inBlock)
+{
+	std::string code;
+
+	for (size_t i = 0; i < line.size(); i++)
+	{
+		if (*inBlock)
+		{
+			if (line[i] == '*' && i + 1 < line.size() && line[i + 1] == '/')
+			{
+				*inBlock = false;
+				i++;
+			}
+
+			continue;
+		}
+
+		if (line[i] == '/' && i + 1 < line.size() && line[i + 1] == '/')
+		{
+			break;
+		}
+
+		if (line[i] == '/' && i + 1 < line.size() && line[i + 1] == '*')
+		{
+			*inBlock = true;
+			i++;
+			continue;
+		}
+
+		if (line[i] == '"' || line[i] == '\'')
+		{
+			char const quote = line[i];
+
+			for (i++; i < line.size() && line[i] != quote; i++)
+			{
+				i += line[i] == '\\' ? 1 : 0;
+			}
+
+			code += quote == '"' ? "\"\"" : "' '";
+			continue;
+		}
+
+		code += line[i];
+	}
+
+	return code;
+}
+
+// THE KEPT POINTERS OF ONE FILE'S TEXT. The braces are followed: a brace opened after a function's head, or after a statement's (if, else, for, a lambda ...), opens CODE, where
+// a plain declaration is a local and is not kept; a brace opened after struct, class, union, enum or namespace, or one that opens a list of values, does not. A declaration
+// marked static, extern or thread_local is kept wherever it stands.
+static std::vector<Kept> KeptPointersIn(std::string const &text)
+{
+	// [static|extern|thread_local|mutable|const ...] [class|struct] OpenLevelFile|Chunk|Chunk_With_Children|<Name>_Chunk [const] * [const] name [= nullptr|0|NULL];
+	static std::regex const declared("^\\s*((?:(?:static|extern|thread_local|mutable|const)\\s+)*)(?:(?:class|struct)\\s+)?(?:OpenLevelFile|Chunk|Chunk_With_Children|[A-Za-z_][A-Za-z0-9_]*_Chunk)"
+		"(?:\\s+const)?\\s*\\*\\s*(?:const\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=\\s*(?:nullptr|0|NULL)\\s*)?;");
+	static std::regex const typeHead("\\b(?:struct|class|union|enum|namespace)\\b");
+	static std::regex const marked("\\b(?:static|extern|thread_local)\\b");
+
+	std::vector<Kept> found;
+	std::vector<bool> scopeIsCode;   // one for each brace that is open: whether it opened code
+	std::string head;                // the code since the last ';', '{' or '}': what stands before the next brace
+	bool inBlock = false;
+	size_t lineNumber = 0, codeDepth = 0;
+
+	for (size_t at = 0; at < text.size(); )
+	{
+		size_t const end = text.find('\n', at);
+		std::string const line = text.substr(at, (end == std::string::npos ? text.size() : end) - at);
+
+		at = end == std::string::npos ? text.size() : end + 1;
+		lineNumber++;
+
+		if (line.size() > 4000)
+		{
+			continue;   // (no declaration is that long; a table's line may be)
+		}
+
+		std::string const code = CodeOf(line, &inBlock);
+		size_t const first = code.find_first_not_of(" \t\r");
+
+		if (first == std::string::npos || code[first] == '#')
+		{
+			continue;   // nothing, or a line for the preprocessor
+		}
+
+		std::smatch match;
+
+		if (code.size() <= 400 && std::regex_search(code, match, declared) && (codeDepth == 0 || std::regex_search(match[1].first, match[1].second, marked)))
+		{
+			found.push_back({ lineNumber, match[2].str() });
+		}
+
+		for (char const c : code)
+		{
+			if (c == '{')
+			{
+				size_t last = head.find_last_not_of(" \t\r");
+				bool isCode = false;
+
+				if (last == std::string::npos)
+				{
+					isCode = codeDepth > 0;   // a brace of its own: what it stands in
+				}
+				else if (head[last] == '=' || head[last] == ',' || head[last] == '(')
+				{
+					isCode = codeDepth > 0;   // a list of values
+				}
+				else if (head[last] == ')' || !std::regex_search(head, typeHead))
+				{
+					isCode = true;            // a function's head (also one that gives back a struct), a statement's, a lambda's
+				}
+
+				scopeIsCode.push_back(isCode);
+				codeDepth += isCode ? 1 : 0;
+				head.clear();
+			}
+			else if (c == '}')
+			{
+				if (!scopeIsCode.empty())
+				{
+					codeDepth -= scopeIsCode.back() ? 1 : 0;
+					scopeIsCode.pop_back();
+				}
+
+				head.clear();
+			}
+			else if (c == ';')
+			{
+				head.clear();
+			}
+			else
+			{
+				head += c;
+			}
+		}
+
+		head += ' ';
+	}
+
+	return found;
+}
+
+static std::string NamesOf(std::vector<Kept> const &kept)
+{
+	std::string names;
+
+	for (Kept const &one : kept)
+	{
+		names += (names.empty() ? "" : " ") + one.name + "@" + std::to_string(one.line);
+	}
+
+	return names;
+}
+
+// The reader's own rows, on a made text: what is kept is found, with its line, and what is not kept is not
+static void TheReaderTellsKeptFromLocal()
+{
+	char const made[] =
+		"namespace host\n"                                           // 1
+		"{\n"                                                        // 2
+		"	Object_Chunk *atNamespace = nullptr;\n"                    // 3  kept: a variable of a namespace
+		"	struct Run\n"                                             // 4
+		"	{\n"                                                      // 5
+		"		OpenLevelFile *member;\n"                               // 6  kept: a member
+		"		Shape_Chunk const *constMember = 0;\n"                  // 7  kept: a member
+		"		int Count() const { Chunk *inBody = nullptr; return inBody ? 1 : 0; }\n"   // 8  a local of a function written in the struct
+		"		Chunk_With_Children *afterBody;\n"                      // 9  kept: the member after it
+		"	};\n"                                                     // 10
+		"	static int const kTable[] =\n"                            // 11
+		"	{\n"                                                      // 12
+		"		1, 2,\n"                                                // 13
+		"	};\n"                                                     // 14
+		"	bool Find(File_Chunk *parameter, Object_Chunk **out)\n"   // 15 a parameter
+		"	{\n"                                                      // 16
+		"		Object_Chunk *local = nullptr;\n"                       // 17 a local, set to nothing and filled later
+		"		static Object_Chunk *keptInAFunction = nullptr;\n"      // 18 kept: static, though inside a function
+		"		if (parameter)\n"                                       // 19
+		"		{\n"                                                    // 20
+		"			Sound_Object_Chunk *deeper;\n"                         // 21 a local, deeper
+		"			local = FindIt(parameter); // Object_Chunk *inAComment;\n"   // 22
+		"		}\n"                                                    // 23
+		"		char const *words = \"File_Chunk *inAString;\";\n"       // 24
+		"		auto each = [&](int n) { Light_Chunk *inALambda = nullptr; };\n"   // 25
+		"		return local != nullptr;\n"                             // 26
+		"	}\n"                                                      // 27
+		"	Light_Chunk *afterTheFunction;\n"                         // 28 kept: the namespace's again
+		"	int NotAChunk *other;\n"                                  // 29 another type
+		"}\n"                                                        // 30
+		"extern File_Chunk *declaredElsewhere;\n";                   // 31 kept
+
+	std::string const names = NamesOf(KeptPointersIn(made));
+
+	Check(names == "atNamespace@3 member@6 constMember@7 afterBody@9 keptInAFunction@18 afterTheFunction@28 declaredElsewhere@31",
+		"on a made text the reader finds the members, the variables of a namespace and the static one, and no local, parameter, comment or string (" + names + ")");
+}
+
 int main()
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
+
+	TheReaderTellsKeptFromLocal();
 
 	std::vector<std::pair<std::string, std::string> > files;
 
 	Walk("openinteng", "", &files);
 	Check(files.size() > 300, "the editor's sources are found from the tree's root (" + std::to_string(files.size()) + " .cpp and .h under openinteng)");
 
-	// a declaration of a kept pointer: [static|extern|thread_local] OpenLevelFile|File_Chunk [const] * [const] name [= nullptr|0|NULL];
-	std::regex const kept("^\\s*(?:(?:static|extern|thread_local)\\s+)*(?:OpenLevelFile|File_Chunk)(?:\\s+const)?\\s*\\*\\s*(?:const\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=\\s*(?:nullptr|0|NULL)\\s*)?;");
 	std::vector<bool> used(sizeof(kAllowed) / sizeof(kAllowed[0]), false);
 	size_t foundAll = 0, notAllowed = 0;
 
 	for (std::pair<std::string, std::string> const &file : files)
 	{
-		std::string const text = FileText(file.first);
-		size_t lineNumber = 0;
-
-		for (size_t at = 0; at < text.size(); )
+		for (Kept const &one : KeptPointersIn(FileText(file.first)))
 		{
-			size_t const end = text.find('\n', at);
-			std::string const line = text.substr(at, (end == std::string::npos ? text.size() : end) - at);
-
-			at = end == std::string::npos ? text.size() : end + 1;
-			lineNumber++;
-
-			std::smatch match;
-
-			if (line.size() > 400 || !std::regex_search(line, match, kept))
-			{
-				continue;
-			}
-
 			foundAll++;
 
 			bool allowed = false;
 
 			for (size_t i = 0; i < used.size(); i++)
 			{
-				if (file.second == kAllowed[i].file && match[1].str() == kAllowed[i].name)
+				if (file.second == kAllowed[i].file && one.name == kAllowed[i].name)
 				{
 					allowed = true;
 					used[i] = true;
@@ -154,7 +366,7 @@ int main()
 			if (!allowed)
 			{
 				notAllowed++;
-				Check(false, file.second + ":" + std::to_string(lineNumber) + ": the pointer \"" + match[1].str() + "\" is kept: keep the level's identity (level_file.h) and take the file at hand, or put it on this test's list with its reason");
+				Check(false, file.second + ":" + std::to_string(one.line) + ": the pointer \"" + one.name + "\" is kept: keep the level's identity (level_file.h) and take the file at hand, or put it on this test's list with its reason");
 			}
 		}
 	}
