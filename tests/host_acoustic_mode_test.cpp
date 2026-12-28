@@ -2,7 +2,7 @@
 // by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_acoustic_mode_test.exe <Invasion .rif> <a level with no ENVACOUS: Battle .rif>. The levels are only read. Their edited copies are written into a folder of the test's own,
-// acoustic_mode_test_<process id>, made in the folder it runs in (it stops if that folder is already there) and deleted at the end.
+// acoustic_mode_test_<process id>, made in the runner's scratch folder (its first word; it stops if that folder is already there) and deleted at the end.
 // THE CASES:
 //  1. the 26 names (FUN_004f69e0) and "Invalid type" around them; a typed reverb kept as inteng keeps it (above 1.0: 2.0, at or below 0.0: 0.0);
 //  2. on Invasion: a module A that has a MODACOUS, a module B with a MODULEDT and none, a module C with neither (each found in the level, or

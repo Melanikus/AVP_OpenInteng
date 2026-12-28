@@ -2,7 +2,7 @@
 // Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_autolink_file_test.exe <Invasion .rif> [keep]. The level is only read. A copy of it and a module file beside it are written into a folder of the test's own,
-// autolink_file_test_<process id>, which it makes in the folder it runs in (it stops if that folder is already there), and deleted at the end; with "keep" they stay, for
+// autolink_file_test_<process id>, which it makes in the runner's scratch folder (its first word; it stops if that folder is already there), and deleted at the end; with "keep" they stay, for
 // acceptance-autolink-file (copied into dietrich-proofs\mlf). No path from the command line is ever written to.
 // THE CASES: (1) MlfView: the camera's place is the record's view x 100 (0x4c8dc3-0x4c8dd8) and its matrix the record's TRANSPOSED (FUN_004b3710, 0x4c8dd4); (2) on Invasion, a module file
 // of ONE record (gARAGDOR, at its place, with the first view AutoLink itself draws for it, written back the way FUN_004c8be0 reads it) beside a copy of the level, for
@@ -211,7 +211,7 @@ int main(int argc, char **argv)
 		PutInt(&bytes, first.place[i] / 100);
 	}
 
-	// the test's own folder, in the folder it runs in, with names it makes itself: nothing from the command line says where it writes
+	// the test's own folder, in the runner's scratch folder, with names it makes itself: only the scratch folder comes from the command line, made whole and checked
 	std::string const folder = scratchFolder + "\\autolink_file_test_" + std::to_string(GetCurrentProcessId());
 	std::string const copy = folder + "\\Invasion-mlf.rif", mlf = folder + "\\Invasion-mlf.mlf";
 
