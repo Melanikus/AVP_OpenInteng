@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (477; the project names 473, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (479; the project names 475, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -365,6 +365,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/strategy-data/strategy_mode.cpp
 	openinteng/modes/strategy-data/strategy_repair.cpp
 	openinteng/modes/strategy-data/strategy_screen.cpp
+	openinteng/modes/strategy-data/strategy_tab.cpp
+	openinteng/modes/strategy-data/strategy_tab_screen.cpp
 	openinteng/modes/strategy-data/strategy_views.cpp
 	openinteng/modes/strategy-data/virtual_object.cpp
 	openinteng/modes/texture-map/anim_front.cpp

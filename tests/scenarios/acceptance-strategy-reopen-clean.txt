@@ -1,0 +1,48 @@
+# ACCEPTANCE (red first): A LEVEL OPENED AGAIN IS CLEAN FOR STRATEGY DATA. Its Exit asks "Would you like to save first?" only when something of Strategy Data changed (StrategyChanged:
+# its own mark, or the level changed since the entry or the last Save, told by the open level's identity). A reopen makes a new open, so the entry's identity no longer matched and
+# the Exit asked with nothing changed. The level opened again is its file: Strategy Data is clean on it (LevelReopen_Open: StrategyCleanNow), and the Exit asks nothing. The
+# control: after a reopen, a strategy assigned changes the level, and the Exit asks.
+# Invasion: Strategy Data from the hub, the level opened again, Mode > Exit: the hub, no question. Strategy Data again, the level opened again, the module APCmod given a Door
+# (as acceptance-strategy-edit does it), Escape, Mode > Exit: the question; No: the hub.
+# RED before (66b5a0bbe): the first Exit asks "Would you like to save first?".
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+
+# ---- the level opened again on Strategy Data, nothing changed: the Exit asks nothing
+reopen-level
+wait 800
+state
+expect-screen Strategy Data
+click-bar Mode > Exit
+wait 400
+state
+expect-no-dialog
+expect-screen Construction
+
+# ---- the control: after a reopen, a strategy assigned is a change, and the Exit asks
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+reopen-level
+wait 800
+state
+expect-screen Strategy Data
+click-win 120 500
+expect-selected 1
+click-win 120 500 right
+click-popup 4
+expect-dialog Select Strategy
+click-button Door
+expect-dialog APCmod : Door
+key Esc
+wait 400
+click-bar Mode > Exit
+expect-dialog Would you like to save first?
+click-button No
+wait 400
+state
+expect-no-dialog
+expect-screen Construction

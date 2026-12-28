@@ -2365,7 +2365,7 @@ static std::string ScreenLookGroup(size_t screen)
 // change tells it where the screen went (OnScreenChanged: the bar's picks, a mode's own Exit, Tab), and ScreenLookPass hands the answer to the view every frame.
 static host::StrategyLook strategyLook;
 
-static bool IsTheStrategyDataScreen(size_t screen)
+bool IsTheStrategyDataScreen(size_t screen)
 {
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Strategy Data") == 0;
 }
@@ -2912,7 +2912,7 @@ static bool RotationPickAnswer(host::PickReport const &picked)
 }
 
 // After the mode's Exit has saved or not: the mode's own state is let go, the camera position is said to be saved, the hub is shown
-static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t target = host::kIntengHub)
+void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t target = host::kIntengHub)
 {
 	size_t const was = barScreen;
 
@@ -3165,7 +3165,7 @@ bool OnAPlacementScreen();   // (editor_shared.h too: editor_commands.cpp asks i
 // OBJECT PLACEMENT'S EXIT (0xa) AND SAVE (0xe) run every placed shape's save first (FUN_004d9af0 0x4d9d66 / 0x4d9eba: each object of the placement list, its +0xc = FUN_004e1f90; OP-130a), which also
 // gives an object of Type "Placed light" its default light and takes a light off any other Type (light-closeout-frost.md TB-L2): simple_object_edit.h SimpleObject_SaveAll. A refusal is said and
 // the Exit / Save goes on with the objects saved before it. Gives the refusal's words, for the Exit and the Save to put on the status line (AfterThePlacedSave); "" when there was none.
-static std::string SaveEveryPlacedShape()
+std::string SaveEveryPlacedShape()
 {
 	if (!OnAPlacementScreen())
 	{
@@ -3201,7 +3201,7 @@ static std::string SaveEveryPlacedShape()
 
 // The status line's words after the Exit's or the Save's own save: a refusal of the placed objects' save first (SaveEveryPlacedShape), so it is seen even when the line is cut at
 // the window's edge, then the save's own words (none when the Exit had nothing to save)
-static std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
+std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
 {
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
@@ -3254,6 +3254,8 @@ static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(in
 {
 	return AskSaveChangesWith(host::SaveChanges_Words(when), then);
 }
+
+// (THE TAB BETWEEN OBJECT PLACEMENT AND STRATEGY DATA: in strategy_tab_screen.cpp)
 
 void ExitTheMode()
 {
@@ -3402,7 +3404,7 @@ void ExitTheMode()
 		return;
 	}
 
-	LeaveTheMode(placedRefused.c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+	LeaveTheModeOrGoBack(back, placedRefused.c_str());
 }
 
 // "Would you like to save first?": yes saves a copy and leaves, no leaves, anything else stays
@@ -3416,16 +3418,15 @@ void RunExitSavePrompt(std::string const &typed)
 	}
 
 	bool const back = strategyFromPlacement;   // only Strategy Data asks
-	size_t const target = back ? ScreenOfTable("0x5e51b8") : host::kIntengHub;
 
 	if (lower == "yes" || lower == "y")
 	{
 		StrategySave();   // FUN_00524d00: Yes -> FUN_005282d0 (the Links made again, S-K61-3)
-		LeaveTheMode(savedWords.c_str(), !back, target);
+		LeaveTheModeOrGoBack(back, savedWords.c_str());
 	}
 	else if (lower == "no" || lower == "n")
 	{
-		LeaveTheMode("not saved", !back, target);
+		LeaveTheModeOrGoBack(back, "not saved");
 	}
 	else
 	{
@@ -4354,7 +4355,7 @@ bool trackFly = false;
 // not +0x64 bit 0x1000000) that are within the view distance (the camera's distance to the block less its radius +0x100, under DAT_005fd678). Was: one switch for every object (11-17).
 // NAMED: Gravity on clears it on the shapes of kinds 1-5 and 15 (FUN_004e3e30), which needs the objects' kinds (with OP-47's physics); Track Editing's markers and FUN_004f49f0's hidden shapes set
 // it on blocks that are not level objects (0x4f03c2, 0x4f4be5); the radius here is half the object's drawn box's diagonal (inteng's +0x100, the shape's radius)
-static std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
+std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
 
 // The current object of Object Placement as a key (inteng's DAT_008f4f3c: the special object just made or found, a placed hierarchy, else the selected placed object); empty for none
 static std::string PlacementCurrentKey()
@@ -4464,9 +4465,15 @@ void OnScreenChanged(size_t was, size_t now)
 			strcmp(host::kIntengScreens[screen].name, "Track Editing") == 0 || strcmp(host::kIntengScreens[screen].name, "Shape Chooser") == 0);
 	};
 
+	bool const tabCrossing = StrategyTab_ScreenChanges(was);   // GRAVITY ACROSS THE TAB, and the hand-over let go (strategy_tab_screen.cpp)
+
 	if (placementFamily(was) && !placementFamily(now))
 	{
-		PlacementGravityLeave();
+		if (!tabCrossing)
+		{
+			PlacementGravityLeave();
+		}
+
 		flyGlides.clear();
 
 		// and no current object of ANY kind outlives the screen (OP-F2; inteng's leave lets it go, FUN_004d9820): the selection goes with the Exit and the hub's leave, the
@@ -4497,8 +4504,13 @@ void OnScreenChanged(size_t was, size_t now)
 
 	if (placementAny(now) && !placementAny(was))
 	{
-		placementGravity = false;
-		placementNoCollide.clear();   // and every block collides again (0x4d847d: +0x5c bit 0x2000 cleared; V-7)
+		// (the Tab's way back keeps Gravity and its blocks as they were: above)
+		if (!tabCrossing)
+		{
+			placementGravity = false;
+			placementNoCollide.clear();   // and every block collides again (0x4d847d: +0x5c bit 0x2000 cleared; V-7)
+		}
+
 		PlacementLighting_Start();   // the modules unlit, the objects as Lighting says (OP-3)
 	}
 }
@@ -6392,14 +6404,7 @@ static bool PlacementKey(WPARAM key, bool shift)
 
 	if (key == kKeyTab)
 	{
-		// Tab: Enter Strategy Mode (inteng's help): the Construction hub's Strategy Data item
-		ShowTheScreen(host::kIntengHub);
-
-		bool const entered = PressTheBarItem("Strategy Data: Normal");
-
-		// entered from Object Placement (DAT_0091493c): Tab and Exit there go back to Object Placement, not to the hub (FUN_00524e90 0x524eca)
-		strategyFromPlacement = entered;
-		Answer(entered ? "Strategy mode" : "Strategy mode: the item is not on the bar");
+		EnterStrategyFromPlacement();   // Tab: Enter Strategy Mode (inteng's help), straight across
 		return true;
 	}
 
@@ -9569,12 +9574,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 && wParam == kKeyTab)
 					{
-						// Object Placement's Tab: "Enter Strategy Mode" (inteng's help): Strategy mode, which Exit and Tab give back Object Placement
-						size_t const strategyScreen = ScreenOfName("Strategy Data");
-
-						strategyFromPlacement = true;
-						ShowTheScreen(strategyScreen);
-						statusWords = "Strategy Data: Tab or Exit goes back to Object Placement";
+						EnterStrategyFromPlacement();   // Ctrl+Tab on Object Placement (PlacementKey takes Tab): the same entry
 					}
 					else if (OnTheTrackScreen() && trackEd.state == host::TrackState::EndEdit && wParam == 'V' && !shiftHeld)
 					{
@@ -13477,6 +13477,8 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	specialMode.haveCurrent = false;
 	placedHierarchyCurrent = -1;
 
+	PlacementGravityAndTab_LevelGoes();   // OBJECT PLACEMENT'S GRAVITY AND THE TAB'S HAND-OVER go with their level too (strategy_tab_screen.cpp)
+
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
 	host::StarAir_ForgetWinds();
@@ -13597,6 +13599,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	}
 
 	ShapesSearchTheOpenedLevel();   // a level opened again joins the search for object shapes (shapes_start_screen.h)
+	StrategyCleanNow();   // and is its file again, so nothing of Strategy Data is unsaved (its clean mark named the open let go of, so its Exit asked to save with nothing changed)
 	return true;
 }
 
@@ -15597,6 +15600,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			snprintf(selectedColourWord, sizeof(selectedColourWord), "%06x", (unsigned)(selectedColour & 0xFFFFFFu));
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
 			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
+			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
 

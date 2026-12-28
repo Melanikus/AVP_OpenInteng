@@ -1617,7 +1617,7 @@ static void TestSaidOnTheScreen()
 	Check(calls == 2 && kept == 2, "the two places that save the placed objects, Object Placement's Exit and the one save a copy, both keep those words (" + std::to_string(kept) +
 		" of " + std::to_string(calls) + " calls)");
 	Check(editor.find("LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), ") != std::string::npos &&
-		editor.find("LeaveTheMode(placedRefused.c_str(), ") != std::string::npos,
+		editor.find("LeaveTheModeOrGoBack(back, placedRefused.c_str());") != std::string::npos,
 		"the Exit says them on the status line, with the save's words or alone when there was nothing to save (editor_main.cpp ExitTheMode)");
 
 	// THE ONE SAVE A COPY (SaveACopy): every placed shape's save before the copy, and its refusal on the status line after it, inside the function
