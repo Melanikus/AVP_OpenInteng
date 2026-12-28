@@ -1204,6 +1204,7 @@ void DialogLine(std::string const &title, std::string const &label, std::string 
 int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onlyObject, double *before, double *after, std::vector<std::string> *names = nullptr);
 extern std::string outsideShapesWords;
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed);
+bool OutsideShapes_RefusedSome();   // the last update refused a shape, or the whole update (editor_prompts.cpp): its words say so even when nothing was brought up to date
 // The status line's words for the pictures numbered 0 a level just opened still holds ("" when none): counted, never changed (editor_prompts.cpp; picture_zero.h)
 std::string PictureZeroWordsAtOpen(OpenLevelFile *open);
 OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why);

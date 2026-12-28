@@ -15484,7 +15484,8 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	{
 		std::vector<std::string> refreshed;
 
-		if (OutsideShapesUpdate(openLevel, false, std::string(), nullptr, nullptr, &refreshed) > 0)
+		// said when a shape was brought up to date OR one was refused (outside_shape_words.h): a refusal is never only in the log
+		if (OutsideShapesUpdate(openLevel, false, std::string(), nullptr, nullptr, &refreshed) > 0 || OutsideShapes_RefusedSome())
 		{
 			*outsideShapesWords = OutsideShapesWordsOf(refreshed);
 		}
@@ -16998,7 +16999,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		std::string const ownCopy = std::string(dataFolder) + "\\avp_rifs\\" + levelName + ".rif";
 		std::string refreshWords;
 
-		if (OutsideShapes_RefreshFile(ownCopy.c_str(), &refreshWords) == OutsideRefresh::Changed)
+		// said when the file was brought up to date, when its refresh was refused, and when a shape of it was refused (outside_shape_words.h): a refusal is never only in the log
+		if (OutsideShapes_RefreshFile(ownCopy.c_str(), &refreshWords) != OutsideRefresh::Unchanged || OutsideShapes_RefusedSome())
 		{
 			outsideShapesWords = refreshWords;
 		}
