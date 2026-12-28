@@ -13822,6 +13822,19 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	specialMode.haveCurrent = false;
 	placedHierarchyCurrent = -1;
 
+	// OBJECT PLACEMENT'S GRAVITY AND THE TAB'S HAND-OVER go with their level too. A reopen stays on the screen shown (LevelReopen_Open), so no screen change lets them go
+	// (OnScreenChanged): with Gravity on and nothing left to write (PlacementGravityHolds), a reopen went through and the next level came up with the switch still on and its
+	// blocks given to no engine, and a hand-over naming the old level's object. Gravity's blocks are given back to the view before it goes and the switch is off, with every block
+	// colliding again, as a new start of Object Placement has it; its places are not written into the level that goes (nothing saves that level after this)
+	if (placementGravity)
+	{
+		LevelView_SetGravity(false);
+		placementGravity = false;
+	}
+
+	placementNoCollide.clear();
+	host::StrategyTab_Forget(strategyTab);
+
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
 	host::StarAir_ForgetWinds();
