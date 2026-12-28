@@ -12449,6 +12449,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// the Shape Chooser has a press outside the panels and does nothing with it, as with its keys (inteng reads no mouse word there: SC-F2)
+			if (answer == ui::MenuAnswer::Nothing && chooserActive && !OnAPanel(at.x, at.y))
+			{
+				return 0;
+			}
+
 			// THE SHAPE MODE SCREEN (shape_mode.h): the level is hidden, so a press outside the panels reaches nothing of it: no pick (the module lying behind the shape was picked before this),
 			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (kMsgMouseMove) and is not touched
 			if (answer == ui::MenuAnswer::Nothing && host::ShapeModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
