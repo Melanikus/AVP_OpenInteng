@@ -378,22 +378,22 @@
 			]
 		},
 		{
-			"name": "a scale of 0.4 is let through",
+			"name": "a scale of 0.06 is let through",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.5, 1, ScaleWhy,",
-					"to": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.4, 1, ScaleWhy,"
+					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 1.0 / 16.0, 16, ScaleWhy,",
+					"to": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.05, 16, ScaleWhy,"
 				}
 			]
 		},
 		{
-			"name": "a scale of 1.5 is let through",
+			"name": "a scale of 16.5 is let through",
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.5, 1, ScaleWhy,",
-					"to": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.5, 1.5, ScaleWhy,"
+					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 1.0 / 16.0, 16, ScaleWhy,",
+					"to": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 1.0 / 16.0, 17, ScaleWhy,"
 				}
 			]
 		},
@@ -402,8 +402,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/model/chunk_fields.cpp",
-					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.5, 1, ScaleWhy,",
-					"to": "Storage::Float64, Unit::Plain, 0, Limit::LoaderPlanned, 0.5, 1, ScaleWhy,"
+					"from": "Storage::Float64, Unit::Plain, 0, Limit::Loader, 1.0 / 16.0, 16, ScaleWhy,",
+					"to": "Storage::Float64, Unit::Plain, 0, Limit::LoaderPlanned, 1.0 / 16.0, 16, ScaleWhy,"
 				}
 			]
 		},

@@ -280,7 +280,12 @@ int main(int argc, char **argv)
 	}
 
 	// the test's own folder, in the folder it runs in, with a name it makes itself
-	std::string const folder = "host_level_save_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder);
+
+	std::string const folder = std::string(tempFolder) + "host_level_save_test_" + std::to_string(GetCurrentProcessId());
 
 	if (GetFileAttributesA(folder.c_str()) != INVALID_FILE_ATTRIBUTES || !CreateDirectoryA(folder.c_str(), nullptr))
 	{

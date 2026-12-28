@@ -1371,9 +1371,18 @@ static void TestFile(std::string const & path, std::string const & folder)
 			Check(sounds.back().wav == "hit.wav" && sounds.back().inner == 1000 && sounds.back().outer == 9000 && sounds.back().volume == 90 && sounds.back().pitch == 12 && (sounds.back().flags & 1) == 0,
 				"the edit is in the list, loop bit clear");
 
-			std::string const saved = folder + "\frames_saved.rif";
+			Check(HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Done && HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Refused, "Delete sound, and a second delete has nothing to take");
+			Check(Built(&framesFile) == beforeSoundList, "with the sound deleted the level's bytes are what they were before the sound was made");
 
-			if (framesFile.SaveAs(saved.c_str()) == LevelSaveResult::Saved)
+			// the file with a sound in it is saved and taken by the game's own loader (the sound is made again here: a save moves the chunks' revision numbers, so the check of the bytes above comes first)
+			Check(HierarchyEdit_NewSound(&framesFile, free, 1.0, &why) == HierarchyEditResult::Done && HierarchyEdit_EditSound(&framesFile, free, "hit.wav", 1000, 9000, 90, 12, &why) == HierarchyEditResult::Done, "the sound is made again, for the save");
+
+			std::string const saved = folder + "\\frames_saved.rif";
+			bool const savedWithSound = framesFile.SaveAs(saved.c_str()) == LevelSaveResult::Saved;
+
+			Check(savedWithSound, "the file with the sound is saved to a file of the test's own");
+
+			if (savedWithSound)
 			{
 				OpenLevelFile again;
 
@@ -1387,8 +1396,7 @@ static void TestFile(std::string const & path, std::string const & folder)
 				DeleteFileA((saved + ".bak").c_str());
 			}
 
-			Check(HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Done && HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Refused, "Delete sound, and a second delete has nothing to take");
-			Check(Built(&framesFile) == beforeSoundList, "with the sound deleted the level's bytes are what they were before the sound was made");
+			Check(HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Done, "and deleted again");
 		}
 	}
 
@@ -1551,7 +1559,12 @@ int main(int argc, char ** argv)
 
 	setvbuf(stdout, 0, _IONBF, 0);
 
-	std::string const folder = "hierarchy_edit_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char temp[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, temp);
+
+	std::string const folder = std::string(temp) + "hierarchy_edit_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

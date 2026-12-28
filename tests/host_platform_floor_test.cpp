@@ -161,7 +161,12 @@ int main()
 	Check(!host::PlatformFloor_Corners(0, 0, 128, u, v) && !host::PlatformFloor_Corners(0, 128, 0, u, v) && !host::PlatformFloor_Corners(0, -4, 4, u, v), "(2) a picture with no size: no corners");
 
 	// ---- (3) THE FILE
-	std::string const folder = "platform_floor_test_" + std::to_string(GetCurrentProcessId()) + "\\";
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder);
+
+	std::string const folder = std::string(tempFolder) + "platform_floor_test_" + std::to_string(GetCurrentProcessId()) + "\\";
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))
 	{

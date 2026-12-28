@@ -328,6 +328,15 @@ jobs:
       - name: Every outside file a scenario names has a row in the list, and nothing a scenario names is left unread
         run: node tools/check-scenario-inputs.js rows --inputs-root "C:/Users/Melanikus/source/AvP-builds-excluded" --game-root "C:/Program Files (x86)/Fox/Aliens versus Predator"
 
+      # The take-outs (tests/takeouts/*.json): each change names the text of a source file that a check of the test must turn red. When the source changes and a change's text is no longer in its file, the
+      # take-out cannot be applied and its check is tried by nothing. The checker (tools/check-takeouts.js) reads the rows as hostile text, from this tree only, and refuses every such change in words; its test
+      # makes its own little tree. No take-out is run by either.
+      - name: The take-outs checker refuses a change whose text is not in its file, a path out of the tree and a file that is not JSON
+        run: node tools/check-takeouts-test.js
+
+      - name: Every change of every take-out names text that is in its file
+        run: node tools/check-takeouts.js
+
       # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
       # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it
       # makes and before it opens a package. They use the runner's own bash, tar and gzip.
