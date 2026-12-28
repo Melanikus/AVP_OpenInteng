@@ -38,6 +38,8 @@
 #include "light_intensities_edit.h"
 #include "light_state.h"
 #include "light_pick.h"
+#include "movable_live.h"
+#include "movable_matrix.h"
 #include "level_objects.h"
 #include "level_view.h"
 #include "uv_project.h"
@@ -1769,7 +1771,20 @@ void LightMarkerTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 
 	for (size_t i = 0; i < markers.size(); i++)
 	{
-		host::LightMarker const &m = markers[i];
+		host::LightMarker m = markers[i];
+		host::MovablePose liveLight;
+		bool const dragged = host::MovableLive_PoseOfLight(i, &liveLight);   // the light the gizmo is dragging: its marker goes with the drag, not with the level
+
+		if (dragged)
+		{
+			for (int a = 0; a < 3; a++)
+			{
+				m.place[a] = (double)liveLight.place[a];
+			}
+
+			host::Movable_MatrixOfTurn(liveLight.turn, m.matrix);
+		}
+
 		bool const spins = m.changed && !(lightFlying && haveSelected && selected == i);
 
 		if (!spins)
@@ -1796,6 +1811,14 @@ void LightMarkerTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 		{
 			// the state line's lightspin: "<light from 1>:<its turn, tenths of a degree>" for each turning marker
 			lightSpinWord += (lightSpinWord.empty() ? "" : "|") + std::to_string(i + 1) + ":" + std::to_string((long long)(fmod(angle * 180.0 / 3.14159265358979323846, 360.0) * 10.0));
+		}
+
+		// where the selected light's marker is drawn, for the harness (the state line's currenticon): its place in the world and its axes
+		if (flashing)
+		{
+			double const drawnAt[3] = { m.place[0] * scale, m.place[1] * scale, m.place[2] * scale };
+
+			host::MovableLive_NoteDrawn("light", drawnAt, axes);
 		}
 
 		// how far the marker's light is from the camera (squared, as only the order counts)

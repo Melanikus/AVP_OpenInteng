@@ -26,6 +26,8 @@ namespace host
 	bool MovableLive_PoseOfSpecial(SpecialKind kind, size_t number, MovablePose *pose);
 	bool MovableLive_PoseOfHierarchy(uint8_t const id[8], size_t number, MovablePose *pose);
 	bool MovableLive_PoseOfVirtual(uint8_t const id[8], MovablePose *pose);
+	// a Light Sourcing light, by its place in the light set (the marker's number): its marker is drawn at the drag's pose, with the drag's turn's axes
+	bool MovableLive_PoseOfLight(size_t number, MovablePose *pose);
 	// a track section end (movable_track_end.cpp): the tracked object's ID and the section; Track Editing draws its live copy of the object there (track_edit_screen.cpp
 	// TrackWorldLines). Added 2026-12-17 for AVP_OpenInteng: the object followed the gizmo only when the drag was let go
 	bool MovableLive_PoseOfTrackEnd(uint8_t const id[8], size_t section, MovablePose *pose);
