@@ -337,6 +337,52 @@ statusRefusedFor((f) => { f.corrections[0].note = 'what??/'; }, 'holds a "\\" or
 statusRefusedFor((f) => { f.corrections[0].note = 'line one\nline two'; }, 'outside 0x20 to 0x7E', "a correction's note of two lines");
 statusRefusedFor((f) => { f.corrections[0].note = 'N'.repeat(401); }, 'longer than 400', "a correction's note longer than 400 letters");
 
+// EVERY ROW OF inteng's HAS ITS PLACE in the table made: for each menu, the made items that are inteng's (their action is (screen + 1) * 0x10000 + a record's place in its table) are the
+// menu's records, all of them, in the records' order, with nothing of inteng's missing and none between that is not a record. Rows of ours may stand anywhere (a later piece moves them
+// below inteng's last row). A blank record is a row too (inteng's AutoLink has one, between "Environment (delete old)" and "Delete Links": the bar draws it as an empty row and never picks it).
+console.log('Every row of inteng\'s has its place in the made table:');
+{
+	const read = tool.readMenus(goodBytes, tool.kMenusSha256);
+	const made = tool.build(read, tool.readStatus(statusBytes, read), tool.readBuilt(builtBytes, tool.kBuiltSha256));
+	let rows = 0;
+	let blanks = 0;
+	const wrong = [];
+	let blankItems = 0;
+
+	read.tables.forEach((table, ti) => {
+		const screenAt = ti;   // the first 16 screens are the 16 tables, in order
+		const screen = made[screenAt];
+		let menuAt = -1;
+		const menus = [];
+
+		table.records.forEach((record, r) => {
+			if (record.kind === 0) {
+				menuAt++;
+				menus.push([]);
+				return;
+			}
+
+			rows++;
+			blanks += record.words === '' ? 1 : 0;
+			menus[menuAt].push((screenAt + 1) * 0x10000 + r);
+		});
+
+		menus.forEach((wanted, mi) => {
+			const ours = screen && screen.menus[mi] ? screen.menus[mi].items.filter((item) => item.action >= (screenAt + 1) * 0x10000 && item.action < (screenAt + 1) * 0x10000 + table.records.length) : [];
+			const same = ours.length === wanted.length && ours.every((item, k) => item.action === wanted[k]);
+
+			if (wanted.length > 0 && !same) {
+				wrong.push(`table ${ti} menu ${mi} (${wanted.length} records, ${ours.length} made)`);
+			}
+
+			blankItems += ours.filter((item) => item.blank === true).length;
+		});
+	});
+
+	check(wrong.length === 0, `every one of the ${rows} rows of inteng's tables (${blanks} of them blank) is in the made table, in the records' order${wrong.length ? ': not so for ' + wrong.join(', ') : ''}`);
+	check(blanks === 1 && blankItems === 1, `the blank record is one, and the made table has one blank row (${blankItems})`);
+}
+
 console.log('The C++ written can\'t be broken out of:');
 check(tool.cpp('a"b') === '"a\\"b"', 'a double quote is escaped');
 check(tool.cpp('a\\b') === '"a\\\\b"', 'a backslash is escaped');

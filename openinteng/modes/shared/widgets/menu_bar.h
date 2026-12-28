@@ -63,6 +63,10 @@ namespace ui
 		// kind-1 one; null for none. 1 to kMenuMostSubItems rows, each a plain item (no cascade of its own). An item with them shows the mark and picks nothing itself (BAR-12).
 		const MenuItem *subItems = nullptr;
 		size_t subCount = 0;
+		// A BLANK ROW (inteng's menu records hold one: AutoLink's, between "Environment (delete old)" and "Delete Links"): a row of the menu's row height that shows nothing and does nothing.
+		// It has no words (name ""), no keys, no tag, no cascade and no action (0); it is off for good (never lit, never picked, never turned on), and a press on it picks nothing and
+		// leaves the menu open, with no word about an item that is off.
+		bool blank = false;
 	};
 
 	struct Menu
