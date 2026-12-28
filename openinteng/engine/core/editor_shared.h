@@ -511,6 +511,7 @@ bool StrategyOfObject(uint8_t const *id, int32_t *kind, std::vector<uint8_t> *pa
 std::string StrategyTargetWords(uint8_t const *id);
 bool StrategyViewOpen();
 void StrategyFlyTo(uint8_t const *id);
+void StrategySoundsAndParticles(std::vector<host::SpecialObject> *out);
 void StrategyViewPickClicked(host::PickReport const &report, int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
 int32_t EnemySpeciesOf(uint8_t const *id);
 bool LevelPathNamed(int32_t number, std::string *name);

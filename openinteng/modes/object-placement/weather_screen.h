@@ -3,10 +3,12 @@
 //
 // - THE ENTRY: the hub's Mode > Weather (AvPx) (ours, after Shape Mode; IntengWork::WeatherEnter, 0x1ff0c). The screen is the stand-in "Weather (AvPx)", the 11th and last of inteng_menus.cpp's
 //   stand-ins, so every screen before it keeps its number. With AvPx=0 the row is left out (avpx_switch.h) and so is every item of the screen's bar.
-// - THE BAR: Weather (The level's weather...), Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete: inteng's own commands 0x18 and 0x16) and Mode > Exit, which goes back to the hub as the other modes' Exits do: a
+// - THE BAR: Weather (The level's weather..., The level's look and play...), Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete: inteng's own commands 0x18 and 0x16) and Mode > Exit, which goes back to the hub as the other modes' Exits do: a
 //   level changed since its last save is saved as a copy first (editor_main.cpp ExitTheMode).
 // - THE LEVEL'S WEATHER: Weather > The level's weather... opens its form (rain or snow, build-up, density, crystals: avpx_weather.h's parts, written by its Weather_Write on OK). It lives here and nowhere else:
 //   Sky Map's window holds the sun's pages alone.
+// - THE LEVEL'S LOOK AND PLAY: Weather > The level's look and play... opens its form (what builds up, snow or water, and the eleven settings of how it looks and plays, each the game's own
+//   or the level's: avpx_flood.h's parts, written by its Flood_Write on OK). Water builds up only where the level's weather is rain, and the form says so.
 // - CREATE'S PLACES (tap_places.h): a new tap stands where the game takes water. A DRAIN is made only on a floor (the face the view's middle meets points up), at that floor's height; it may be raised afterwards.
 //   A SOURCE needs a room under it (a real module's box under its footprint, reaching down to it); above a room's top is a place. Without one Create is refused, a drag's release is refused and the tap put
 //   back, and a saved source says "no room under it" on its line in the taps field.
@@ -49,4 +51,11 @@ namespace host
 	// opens the form on the open level: none, rain or snow on every module, how fast it builds up, how thick it falls and (for snow) the share of single crystals; OK writes the level's AVPXWTHR
 	// record when a choice changed. With no level, or a level whose weather this editor may not change, nothing opens and the status line says why
 	void WeatherScreen_OpenForm();
+
+	// Weather > The level's look and play...: the form of the level's look and play (avpx_flood.h's parts; weather_screen.cpp), after the level's weather
+	int32_t const kFloodFormCommand = 0x7371;
+
+	// opens the form on the open level: snow or water building up, and each of the game's eleven settings of how it looks and plays as the game's own or the level's; OK writes the level's
+	// AVPXFLOD record when a choice changed. With no level, or a level whose look and play this editor may not change, nothing opens and the status line says why
+	void WeatherScreen_OpenFloodForm();
 }

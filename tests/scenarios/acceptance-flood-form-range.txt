@@ -1,0 +1,39 @@
+# THE LEVEL'S LOOK AND PLAY FORM, A NUMBER OUT OF ITS RANGE (avpx_flood.h FloodForm_Read), AND WATER WITHOUT RAIN. Temple's own weather is none: water picked shows the note under
+# the rows (the game keeps the build-up as snow, its rule, said and not refused), and snow picked again hides it. Then the mirror made this level's and 101 typed (its range is the game's, 0 to 100): OK is refused in words
+# that name the row and the range, the window comes back as it was left, and nothing is written (levelchanged stays 0). Then 60, OK: written. RED on the build before the form: the Weather
+# menu has no "The level's look and play..." row.
+start-args Temple -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's look and play...
+expect-dialog The level's look and play (AvPx)
+expect-field-not-has dialoglabels the game keeps the build-up as snow
+click-combo 1
+click-combo-row WATER
+expect-field-has dialoglabels The level's own weather is not rain: the game keeps the build-up as snow (Weather > The level's weather...).
+click-combo 1
+click-combo-row SNOW
+expect-field-not-has dialoglabels the game keeps the build-up as snow
+click-combo 7
+click-combo-row THIS LEVEL'S
+form-field 1 101
+picture 1
+click-button OK
+wait 300
+expect-status MIRROR (WATER) must be a whole number, 0 TO 100
+expect-field levelchanged 0
+# the refusal's message, then the window again as it was left
+click-button Ok
+wait 300
+expect-dialog The level's look and play (AvPx)
+picture 2
+expect-dialog-text SNOW|THE GAME'S OWN (YES)|THE GAME'S OWN (OFF)|THE GAME'S OWN (40)|THE GAME'S OWN (5)|THE GAME'S OWN (40)|THIS LEVEL'S|100|THE GAME'S OWN (25)|THE GAME'S OWN (AS IT FALLS)|THE GAME'S OWN (8)|THE GAME'S OWN (KEEP)|THE GAME'S OWN (WORLD)
+form-field 1 60
+click-button OK
+expect-no-dialog
+wait 400
+expect-status written: snow builds up, 1 of 11 settings the level's own
+expect-field levelchanged 1
