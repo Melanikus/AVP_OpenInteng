@@ -2958,7 +2958,7 @@ void TextureMapCommand(int32_t command)
 		case 0xbf: case 0xc0: case 0xc1: case 0xc2: TextureNodes_Command(command); break;   // O / Shift+O / V / Shift+V: FUN_00571310 / FUN_00571910 (texture_nodes.h, TM-C H5)
 		case 0x101:
 			textureInvertPending = true;
-			statusWords = "Invert selection for which object? Click one. A : All Shapes, Esc : Cancel";
+			statusWords = "Invert selection for which object? Click one. A : All Shapes, RMB or Esc : Cancel";
 			break;
 		default:
 			statusWords = "Texture Map: that item is not built yet";
