@@ -208,7 +208,7 @@ int main()
 	hasForm[61] = true;
 	hasForm[66] = true;
 	hasForm[68] = true;
-	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): The since 11-25 (the split)
+	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): a form since 11-25 (the split)
 	// modules: 51, 50, 57, 59, 54, 75, 64
 	hasForm[75] = true;   // Fan (2026-11-24)
 	hasForm[54] = true;   // Platform Lift (2026-11-24)

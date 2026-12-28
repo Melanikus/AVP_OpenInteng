@@ -1,5 +1,5 @@
 // autoplot_volume_repair.h: THE VOLUME REPAIR, after the volume planner (autoplot_volumes.h) and before the checker (waypoint_net_check.h). Written 2026-11-20 by
-// Melanikus for AVP_OpenInteng, on the seam agreed (the planner is his; the refusals are mine: 11-20, "the 23 refusals"). AVP_OpenInteng's own
+// Melanikus for AVP_OpenInteng, on the seam agreed (11-20, "the 23 refusals"). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY. The auto-plot writes an AI module's list only when the checker finds nothing wrong with it. On Genshd1's whole level (the a8ed1781) 43 modules were refused,

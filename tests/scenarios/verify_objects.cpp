@@ -17,8 +17,8 @@
 // time (NormalFrameTime), so where a dropped object lands varies a little from run to run (added 2026-11-17, OP-47: Gravity's landing place reaches the save).
 // For "nostrategy <name>" the copy has a holder of that exact name (a module or placed object, a virtual object, an enemy or generator, or a placed hierarchy: the first in that order, as the
 // strategy lookup finds them) and it holds no strategy: Delete Strategy took its AVPSTRAT and kept the holder (added 2026-11-17, S-39 on virtual objects and placed hierarchies).
-// For "starts <count>" the copy holds that many player starts; for "startnear <n>|<x>|<y>|<z>|<within>" the n-th (from 1, the file's order) is within <within> of (x y z) (added 2026-11-18 by
-// Drake, OP-29); for "startmatrix <n>|<m11>|...|<m33>" the n-th holds exactly that 3 x 3 of 16.16 numbers, row by row (added 2026-11-29).
+// For "starts <count>" the copy holds that many player starts; for "startnear <n>|<x>|<y>|<z>|<within>" the n-th (from 1, the file's order) is within <within> of (x y z) (added 2026-11-18,
+// OP-29); for "startmatrix <n>|<m11>|...|<m33>" the n-th holds exactly that 3 x 3 of 16.16 numbers, row by row (added 2026-11-29).
 // For "modflags <name>|<mask>|<word>" (two hex numbers, 1 to 8 digits) the module of that exact name has a MODFLAGS (in its MODULEDT) whose flag word, ANDed with the mask, is the word: what Strategy
 // Data's flag page sets (Airduct 80000000, Stair 40000000, Sky Visible 20000000, Fogged 10000000) reached the save (added 2026-11-18, strategy-data.md S-28 / S-29 / S-30).
 // For "sameshape <a>|<b>" both objects are in the copy and the game's loader gives them the SAME shape (Object_Chunk::get_assoc_shape: one shape chunk, its SHPHEAD1 number said in the

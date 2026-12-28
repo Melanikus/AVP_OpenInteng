@@ -282,8 +282,8 @@ int main(int argc, char **argv)
 			continue;
 		}
 
-		// A point-effect list (72 / 80 a track's points, 76 a placed hierarchy's key frame flags; read as the views read it: host::StrategyView_TrackEffects; added 2026-11-17 by
-		// Drake for the 76 read-back): "effect.<i>.flag <n>" (or .point: the effect's flag / point number), "effect.<i>.targets <n>", "effect.<i>.target.<j> <name|none>",
+		// A point-effect list (72 / 80 a track's points, 76 a placed hierarchy's key frame flags; read as the views read it: host::StrategyView_TrackEffects; added 2026-11-17,
+		// for the 76 read-back): "effect.<i>.flag <n>" (or .point: the effect's flag / point number), "effect.<i>.targets <n>", "effect.<i>.target.<j> <name|none>",
 		// "effect.<i>.target_request.<j> <n>" (the on / off word), "effect.<i>.target_direction.<j> <n>" (bit 1 forward, 2 backward, 4 opposite back)
 		if (field.compare(0, 7, "effect.") == 0)
 		{

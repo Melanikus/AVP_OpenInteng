@@ -33,7 +33,7 @@
 //                               editor is not started. (Added 2026-11-17, strategy-closeout-drake.md E-5: made levels are made by a tool, never by hand.)
 //   from-shot <png>             first: the editor starts FROM A SCREENSHOT (#78's PNG; a * in the name takes the newest that matches; {exedir} and {scenariodir} as in start-args), by
 //                               its own -shot (open_at.h): the shot's map from its data folder (refused, both named, when the file's sha256 is not the shot's), the shot's screen,
-//                               camera and first selected object. The PNG is hostile: every field bounded (shot_read.h). (Added 2026-11-18, Bishop from the owner.)
+//                               camera and first selected object. The PNG is hostile: every field bounded (shot_read.h). (Added 2026-11-18.)
 //                               The same by numbers: start-args <level name> -at <x> <y> <z> <turn> <look> ["<screen>"].
 //   env <AVP_NAME> <value>      before the editor starts: that variable in the editor's environment (it inherits the harness's), so a scenario carries the test hook it needs whatever runs it
 //                               (hierarchy-turret-sentry: AVP_HV_TURRET pivot, hierarchy_view.cpp). Only names that start with AVP_ are taken: a scenario never changes PATH or any

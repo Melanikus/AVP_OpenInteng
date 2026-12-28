@@ -5,7 +5,7 @@
 //
 // WHERE THEY LIVE: one AVPXFALL record for each waterfall, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water (AVPXWATR) and the rain. Only AvPx reads it;
 // Steam's AvP never looks inside.
-//   AVPXFALL version 1 (agreed 2026-11-29): 192 bytes, its 12-byte heading included; thirteen whole numbers (32 bits,
+//   AVPXFALL version 1 (agreed with AvPx's reader, 2026-11-29): 192 bytes, its 12-byte heading included; thirteen whole numbers (32 bits,
 //   little-endian), then the texture's name:
 //     version (1), along, lip from, lip to, lip at, top y, bottom y, pours, scroll, alpha, spray, texture repeat, stock water, then 128 bytes: the texture's name,
 //     a NUL, and zeros

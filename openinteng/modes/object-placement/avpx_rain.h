@@ -185,7 +185,7 @@ namespace host
 	std::vector<RainModule> RainModules_Pick(RainRead const &read, std::map<int32_t, std::string> const &liveNames, std::vector<RainModule> const &picked, bool add,
 	                                         RainAsk const &asked, size_t *changed, size_t *leftAsTheyAre);
 
-	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01; "the preview shows exactly what the game rains"): of the records AvPx
+	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01: the preview shows exactly what the game rains): of the records AvPx
 	// keeps (RainRead::asAvPx), in file order, the first of each number whose name is its module's now (liveNames: object number to name). A room with no such
 	// record rains nothing. In the order the game takes them; a held-back one is as AvPx rains it, straight down
 	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames);

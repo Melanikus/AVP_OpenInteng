@@ -5716,7 +5716,7 @@ bool SnapLiveStart()
 	return true;
 }
 
-// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; the start
+// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; it is for the start
 // ONLY, the other special objects on a card): false when the current thing is no player start, or a question of Find's or Edit's holds the screen. Its pose is read through
 // Movable (movable_special.cpp: AVPSTART's place, and its matrix as a turn); nothing flies, as nothing does for the gizmo's own drag of a start: its icon is drawn where the
 // slide has it (SnapLiveShow, MovableLive_Show). snapId stays all zero: the pick's "the object itself" is never asked for a start (SurfaceLiveFrame).

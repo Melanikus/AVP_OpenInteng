@@ -185,7 +185,7 @@ static bool PopupMenusOf(size_t screen, const host::IntengMenu **menus, size_t *
 // One inteng menu's items as rows of the room, from items[*used]: an item of level 1 opens a CASCADE (inteng's kind 1 with kind-2 records under it, BAR-10), its rows the level-2 items after it, put in
 // room->subItems from *subUsed; a level-2 item is taken only so. *added counts the rows. False when the room, or a cascade, would hold more than it can.
 // EVERY ROW AS INTENG DRAWS IT: its words alone, in the menu's one colour (FUN_004b6f70), so no tag goes after an item's name, also for an item we have not built (the owner, 2026-11-18:
-// "I dont think the color gray is in inteng at all"; "menus look exactly like inteng's"). Such an item still says why when it is clicked: EditorBar_Run puts IntengMenus_Why on the
+// "I dont think the color gray is in inteng at all"; the menus are to look exactly like inteng's). Such an item still says why when it is clicked: EditorBar_Run puts IntengMenus_Why on the
 // status line. (Until 2026-11-18 the row showed IntengMenus_TagWords after the name: " [wip]", " [Blender]", " [no AvP]", " [unfinished in inteng]".)
 static bool AddIntengItems(EditorBarRoom *room, const host::IntengItem *items, size_t count, size_t most, size_t *used, size_t *subUsed, size_t *added)
 {
