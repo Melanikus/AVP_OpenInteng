@@ -11049,6 +11049,26 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	rows.push_back(shapeMode);
 
+	// Acoustic Mode's picked modules (by their objects' IDs): not let go by a reopen, so they would name objects of the level that went; leaving the mode lets every pick go
+	host::LevelHolder acoustic;
+
+	acoustic.who = "Acoustic Mode";
+	acoustic.holds = [](std::string *what)
+	{
+		if (acousticPicks.empty())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "modules are picked in Acoustic Mode";
+		}
+
+		return true;
+	};
+	rows.push_back(acoustic);
+
 	return rows;
 }
 
