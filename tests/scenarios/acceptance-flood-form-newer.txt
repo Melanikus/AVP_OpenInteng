@@ -1,0 +1,19 @@
+# THE LEVEL'S LOOK AND PLAY FORM ON A RECORD OF A NEWER LAYOUT (avpx_flood.h, REFUSED): the level holds an AVPXFLOD of layout 2, newer than the game and the editor write (made fresh by
+# make-water-level.js flood-layout2-derelict from the game's own Derelict). Writing layout 1 over it would drop the fields this editor can't read, so the form does not open: the status line
+# and a message say why, and nothing is written (levelchanged stays 0). RED on the build before the form: the Weather menu has no "The level's look and play..." row.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" flood-layout2-derelict
+level {datadir}/water-made/flood-layout2/Derelict.RIF
+start-args {datadir}/water-made/flood-layout2/Derelict.RIF
+pictures on
+state
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's look and play...
+wait 300
+picture 1
+expect-status this level's own look and play can't be changed here: the level holds a look and play record of a newer layout than this Open Inteng writes
+expect-dialog-kind message
+click-button Ok
+expect-no-dialog
+expect-field levelchanged 0

@@ -9681,10 +9681,14 @@ void RunAction(int32_t id)
 		statusWords = shapeModeWords.c_str();
 	}
 
-	// the Weather screen's Weather menu (weather_screen.h): the level's weather form
+	// the Weather screen's Weather menu (weather_screen.h): the level's weather form, and its look and play form
 	if (host.weatherCommand == host::kWeatherFormCommand)
 	{
 		host::WeatherScreen_OpenForm();
+	}
+	else if (host.weatherCommand == host::kFloodFormCommand)
+	{
+		host::WeatherScreen_OpenFloodForm();
 	}
 
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's

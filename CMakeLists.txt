@@ -161,6 +161,8 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/files;-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/level")
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core/editor_screen_keys.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_flood.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_flood_level.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_rain.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_rain_level.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water.cpp
