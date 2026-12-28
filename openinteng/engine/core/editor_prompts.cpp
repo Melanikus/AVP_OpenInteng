@@ -137,6 +137,7 @@
 #include "shape_import.h"
 #include "shape_search.h"     // the refresh's order: ShapeFolder= and the game's Tools\shape_rifs, never the game's shape_rifs
 #include "shape_update.h"
+#include "outside_shape_words.h"   // OutsideShapes_Words: what an update brought up to date, and what it refused, for the status line
 #include "avpx_pieces_mark.h"   // the mark that an outside shape's pieces were set in Shape Mode: its update leaves them
 #include "module_site.h"
 #include "shape_soften_edit.h"
@@ -1416,6 +1417,9 @@ static size_t const kOutsideMostLevelBytes = 32u << 20;   // what the game's loa
 // NO PICTURE NUMBERED 0 (picture_zero.h): what the last update moved, one line a shape ("picture 0 of <file>.rif is numbered <n> here"), for the words of whoever asked for the update.
 // Each line is in the log too. Emptied when an update begins.
 static std::vector<std::string> outsidePictureNotes;
+// The shapes the last update REFUSED (outside_shape_words.h), each said on the status line with a short reason, the log keeping the whole of it; one with no name is the
+// whole update's refusal. Cleared at each update's start, as the picture notes are
+static std::vector<OutsideShapeRefused> outsideRefused;
 
 static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::string const &onlyObject, double *before, double *after, std::vector<std::string> *names)
 {
@@ -1427,6 +1431,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 	std::vector<host::ShapeSearchFolder> const order = host::ShapeSearch_RefreshOrder(shapeFolderSetting, theGameFolder);
 
 	outsidePictureNotes.clear();
+	outsideRefused.clear();
 
 	std::vector<std::pair<std::string, std::string> > pictureNotes;   // each shape's name and its note, said only once the update is taken (below)
 
@@ -1490,6 +1495,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		if (searched != host::ShapeSearchResult::Found)
 		{
 			LogString("outside shape " + name + ": refused, " + searchWhy + "; the level's own copy is kept");
+			outsideRefused.push_back({ name, "its folder could not be looked in" });
 			continue;
 		}
 
@@ -1504,6 +1510,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		if (read != host::ShapeImportResult::Done)
 		{
 			LogString("outside shape " + name + ": refused, " + host::ShapeImportWords(read) + "; the level's own copy is kept");
+			outsideRefused.push_back({ name, host::ShapeImportWords(read) });
 			continue;
 		}
 
@@ -1526,6 +1533,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 			if (wouldBe > kOutsideMostLevelBytes)
 			{
 				LogString("outside shapes: the level would be bigger than the game's loader takes (" + std::to_string(kOutsideMostLevelBytes >> 20) + " MB) with them; its own shapes are kept");
+				outsideRefused.push_back({ std::string(), "the level would be bigger than the game's loader takes with them" });
 
 				if (names)
 				{
@@ -1552,6 +1560,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		{
 			made[i].clear();
 			LogString("outside shape " + name + ": refused, " + host::ShapeUpdateWords(result) + (why.empty() ? std::string() : " (" + why + ")") + "; the level's own copy is kept");
+			outsideRefused.push_back({ name, OutsideShapes_ShortReason(why, host::ShapeUpdateWords(result)) });   // (its own words' first clause: the result alone can mislead)
 		}
 	}
 
@@ -1586,6 +1595,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 	if (level.size() > 0x7fffffff)
 	{
 		LogString("outside shapes: the level would be too big; its own shapes are kept");
+		outsideRefused.push_back({ std::string(), "the level would be too big" });
 		return 0;
 	}
 
@@ -1594,6 +1604,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 	if (open->ReplaceLevel(level) != LevelOpenResult::Opened)
 	{
 		LogString("outside shapes: the game's own loader refused the level with them; its own shapes are kept");
+		outsideRefused.push_back({ std::string(), "the game's own loader refused the level with them" });
 		return 0;
 	}
 
@@ -1629,6 +1640,17 @@ int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onl
 	catch (std::bad_alloc const &)
 	{
 		LogString("outside shapes: not enough memory to bring them up to date; the level's own shapes are kept");
+
+		// said on the status line too; the words are themselves memory, so a second refusal of memory leaves the status line without them, never the editor out
+		try
+		{
+			outsideRefused.clear();
+			outsideRefused.push_back({ std::string(), "not enough memory to bring them up to date" });
+		}
+		catch (std::bad_alloc const &)
+		{
+			outsideRefused.clear();
+		}
 
 		if (names)
 		{
@@ -1671,37 +1693,12 @@ static std::string OutsidePictureNotesWords()
 // at most 8, so the line stays readable
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed)
 {
-	std::string words;
+	return OutsideShapes_Words(refreshed, OutsidePictureNotesWords(), outsideRefused);   // (outside_shape_words.h: the refused ones too)
+}
 
-	std::vector<std::pair<std::string, int>> named;
-
-	for (std::string const &one : refreshed)
-	{
-		auto const same = std::find_if(named.begin(), named.end(), [&one](std::pair<std::string, int> const &n) { return n.first == one; });
-
-		if (same == named.end())
-		{
-			named.push_back(std::make_pair(one, 1));
-		}
-		else
-		{
-			same->second++;
-		}
-	}
-
-	words = "Outside shapes brought up to date from their own files:";
-
-	for (size_t i = 0; i < named.size() && i < 8; i++)
-	{
-		words += (i ? ", " : " ") + named[i].first + (named[i].second > 1 ? " (" + std::to_string(named[i].second) + " shapes)" : std::string());
-	}
-
-	if (named.size() > 8)
-	{
-		words += " and " + std::to_string(named.size() - 8) + " more files";
-	}
-
-	return words + OutsidePictureNotesWords();
+bool OutsideShapes_RefusedSome()
+{
+	return !outsideRefused.empty();
 }
 
 // PICTURE 0 LEFT IN A LEVEL JUST OPENED (picture_zero.h). What the outside-shape update mended it says itself (above); what is LEFT is counted here, on the level as it is
@@ -1799,7 +1796,8 @@ OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why)
 	}
 	else if (OutsideShapesUpdate(&file, false, std::string(), nullptr, nullptr, &refreshed) == 0)
 	{
-		words = "outside shapes: nothing to bring up to date";
+		// nothing brought up to date: a shape refused is said all the same (the file is not written, its shapes are its own)
+		words = OutsideShapes_RefusedSome() ? OutsideShapesWordsOf(refreshed) : "outside shapes: nothing to bring up to date";
 	}
 	else if (file.SaveAs(rifPath) != LevelSaveResult::Saved)
 	{

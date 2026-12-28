@@ -9191,6 +9191,17 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 	bool const intoLight = !IsALightScreen(barScreen) && IsALightScreen(host.screen), outOfLight = IsALightScreen(barScreen) && !IsALightScreen(host.screen);
 	bool const intoHierarchy = !IsTheHierarchyScreen(barScreen) && IsTheHierarchyScreen(host.screen), outOfHierarchy = IsTheHierarchyScreen(barScreen) && !IsTheHierarchyScreen(host.screen);
 
+	// TE-F6: leaving Track Editing for another screen with a track open writes the track FIRST, before any mode's leave and before barScreen changes: a write the game's loader refuses keeps the screen, the
+	// track and the editing (the words say why), and the change is given up with nothing of it run
+	if (IsTheTrackScreen(barScreen) && !IsTheTrackScreen(host.screen) && trackEd.state != host::TrackState::Off)
+	{
+		if (!TrackEditLeftByOtherWay())
+		{
+			host.screen = barScreen;
+			return;
+		}
+	}
+
 	// the mode left lets go of its own first (Texture Map's removed polygons go into the bytes), then the view loads the working bytes when they changed (the view gap), then the mode
 	// entered starts on that view
 	if (outOfTextureMap)
@@ -9276,10 +9287,6 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 		}
 
 		host.statusWords = nullptr;   // Edit Track's own words stay on the status line
-	}
-	else if (!OnTheTrackScreen() && trackEd.state != host::TrackState::Off)
-	{
-		TrackEditLeftByOtherWay();
 	}
 
 	// Acoustic Mode: entered (AC-1, FUN_004f5620), or left by its Exit or any other way (AC-8, FUN_004f56c0: the picks let go of)
@@ -15536,7 +15543,8 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	{
 		std::vector<std::string> refreshed;
 
-		if (OutsideShapesUpdate(openLevel, false, std::string(), nullptr, nullptr, &refreshed) > 0)
+		// said when a shape was brought up to date OR one was refused (outside_shape_words.h): a refusal is never only in the log
+		if (OutsideShapesUpdate(openLevel, false, std::string(), nullptr, nullptr, &refreshed) > 0 || OutsideShapes_RefusedSome())
 		{
 			*outsideShapesWords = OutsideShapesWordsOf(refreshed);
 		}
@@ -17076,7 +17084,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		std::string const ownCopy = std::string(dataFolder) + "\\avp_rifs\\" + levelName + ".rif";
 		std::string refreshWords;
 
-		if (OutsideShapes_RefreshFile(ownCopy.c_str(), &refreshWords) == OutsideRefresh::Changed)
+		// said when the file was brought up to date, when its refresh was refused, and when a shape of it was refused (outside_shape_words.h): a refusal is never only in the log
+		if (OutsideShapes_RefreshFile(ownCopy.c_str(), &refreshWords) != OutsideRefresh::Unchanged || OutsideShapes_RefusedSome())
 		{
 			outsideShapesWords = refreshWords;
 		}
@@ -18381,10 +18390,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				}
 				else if (levelHiddenForHierarchy)
 				{
-					LevelView_HideModules(nullptr, 0, false);
+					HiddenModules_ShowAgain();
 					LevelView_HideObjects(nullptr, 0, false);
 					LevelView_HideBlocks(nullptr, 0);
-					hiddenModulesStale = true;   // Module Linking's hidden set comes back on the next frame
 				}
 
 				levelHiddenForHierarchy = want;
@@ -19254,6 +19262,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("surfaceflip", !(snapLive && snapForSurface) ? std::string() : std::to_string(surfaceFlip) + " " + host::SurfaceFlip_Words(surfaceFlip) + (surfaceAlignUp ? " up" : " closest"));   // F: the flip's index, its words and the align (CLOSEST once F is pressed)
 			StateLine_Add("surfacelive", !(snapLive && snapForSurface) ? std::string() : (surfaceCopy.empty() ? std::string("on") : surfaceCopy));   // P3: while the object follows the surface (SurfaceLiveStart), its live copy: "x y z drawn 0|1" (as gizmolive)
 			StateLine_Add("pickerattach", attachedNew && snapLive ? attachedName + " following" : std::string("off"));   // the picker's new object following the mouse (PlacementAttachStart)
+			{
+				bool viewHidesEveryModule = false;
+				size_t const viewHidesModules = LevelView_HiddenModuleCount(&viewHidesEveryModule);
+
+				StateLine_Add("viewhiddenmodules", viewHidesEveryModule ? std::string("all") : std::to_string((unsigned long long)viewHidesModules));   // the modules the level view hides now (hidden_objects.h is the truth; the view is handed it): "all" while a pass hides every module
+			}
 			StateLine_Add("splitscreen", placementSplit ? "1" : "0");   // the split screen (S)
 			StateLine_Add("placementtext", placementText ? "1" : "0");   // the frame's text (T)
 			StateLine_Add("levelchanged", LevelChangedSinceSave() ? "1" : "0");   // the level changed since its last save: the very mark Exit's save reads (LevelChangedSinceSave)

@@ -444,7 +444,7 @@ static void ShapeChooserLeave(bool withShape, size_t *screen)
 	}
 
 	ShapePreview_Close();
-	LevelView_HideModules(nullptr, 0, false);
+	HiddenModules_ShowAgain();
 	LevelView_HideObjects(nullptr, 0, false);
 
 	if (theCamera && chooserActive)

@@ -1,0 +1,20 @@
+# ACCEPTANCE (red first): Module Linking's Object > Hide hides the modules PICKED on that screen. A click on a module there is a pick of the screen's own list (the one the link commands read), so
+# Hide must read that list, as Delete Links and the other link commands do; with nothing picked it says so and hides nothing. The state field viewhiddenmodules is how many modules the level view hides.
+# Steps: Hide with nothing picked (the control: the words and 0 hidden), one module clicked, Hide: its words, and the view hides 1.
+# RED on the build of the commit that adds this scene (the Hide after the click still answers "pick modules first" and the view hides 0); the control is green there.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-bar Object > Hide
+wait 200
+expect-status Hide: pick modules first
+expect-field viewhiddenmodules 0
+click-view 0.5 0.5
+expect-status Picked: module
+click-bar Object > Hide
+wait 300
+expect-status Hide: 1 picked module(s), 1 newly hidden
+expect-field viewhiddenmodules 1

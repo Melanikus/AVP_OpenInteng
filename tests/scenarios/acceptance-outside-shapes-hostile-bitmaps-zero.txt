@@ -1,0 +1,24 @@
+# ACCEPTANCE (red first; OP-141, HOSTILE INPUT): AN OUTSIDE SHAPE WHOSE PICTURE LIST CANNOT BE MENDED IS REFUSED WHOLE. The shape's SHPEXTFL holds a BMPLSTST of 65535 names
+# and its outside file a REBENVDT > BMPNAMES of the same 65535, numbered from 0 (0 to 32767 and round again): a picture numbered 0, and every number from 1 to 4095 taken.
+# The editor writes no picture 0 (picture_zero.h), and here it has no free number to give it, so the outside-shape update refuses that shape whole: nothing of the file is
+# taken in, the level keeps its own copy, and the open is not held up. The status line says the list's problem ("no number from 1 to 4095 is free"); the saved copy's shape
+# is the stock one, point for point (verify_outside_shape bitmaps-zero). AND THE STATUS LINE SAYS THE REFUSAL (Tao 3: reject whole, say so, continue): which outside shape was
+# not brought up to date and that the level keeps its own copy, the short reason there and the whole of it in the log.
+# acceptance-outside-shapes-hostile-bitmaps is the same files numbered from 1, which the rule lets through to the names' compare.
+# Red on a build without the rule in the update (before 5d5d34e1b): there the shape is brought up to date from the file. Red on main 070299c6e1 at the status line's
+# words: the refusal was said in the log only.
+# THE SHARD MADE AFRESH AFTER IT, as acceptance-outside-shapes-hostile-bitmaps: its made Hangar level stays in the data copy.
+# changes-data
+#ini ShapeFolder={datadir}-outside-hostile-bitmaps-zero-shapes
+make-level verify_outside_shape.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}Hangar-bitmaps-zero.made.rif {datadir}-outside-hostile-bitmaps-zero-shapes bitmaps-zero
+start-args {exedir}Hangar-bitmaps-zero.made.rif
+pictures on
+state
+expect-screen Construction
+expect-status no number from 1 to 4095 is free
+expect-status-not Outside shapes brought up to date
+expect-status Outside shapes not brought up to date
+expect-status OpenOutsideTest
+picture 1
+save-copy
+verify verify_outside_shape.exe check C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {copy} bitmaps-zero
