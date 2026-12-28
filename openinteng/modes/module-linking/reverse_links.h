@@ -43,6 +43,7 @@ namespace host
 		size_t linksAdded;  // links that were not there before, summed
 		size_t written;     // modules whose links were written
 		size_t skipped;     // modules with links that could not be written (no MODULEDT: inteng makes one; named)
+		size_t pathsCut;    // reverse paths that went in only as far as the nesting limit lets a list go (module_links.h kLinkMostNesting)
 	};
 
 	// What an answer means, in plain words: static text, never null

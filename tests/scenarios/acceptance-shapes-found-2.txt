@@ -3,7 +3,8 @@
 # on the list already, so nothing is searched again and nothing new is said (the owner: a map is searched once; a changed one has another SHA-256).
 # RED on exe-cache/68b2b059.exe (Option C up to frost-shapes' HAND f84ecb5d, without part 3): no "shapes" field.
 #ini-keep
-screen Waypoint
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 state
 wait-moving 60000 shapes done;

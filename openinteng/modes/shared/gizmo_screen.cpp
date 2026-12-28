@@ -148,6 +148,12 @@ namespace
 	bool undoReady = false;
 	host::MovableRef undoRef;
 	host::MovablePose undoPose;
+	// WHEN THE TAKE-BACK IS GOOD: only while the level is the same open with the same swap (level_file.h SameLevel) and its count of changes is as it was right after the drag's own write (a thing named by a number
+	// would otherwise be written over by whichever thing has that number later); a kind whose pose the editor holds, not the level (movable.h Movable_PoseInLevel), only while
+	// it is still the gizmo's current thing on the same screen
+	LevelIdentity undoFor;      // the level the drag wrote to, right after the write; none: no level
+	unsigned undoChanges = 0;   // its count of changes then (Changes(): a same-size edit keeps the identity)
+	std::string undoScreen;
 
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // gizmolast: the last drag written
@@ -275,6 +281,25 @@ namespace
 		bool const turned = host::Gizmo_IsTurn(handle) && host::Movable_HeadingOfMatrix(matrix, &heading);
 
 		LevelView_BadGuyLivePut(startWorld, nowWorld, turned, heading);
+	}
+
+	// Whether a pose is the one the press was made on: the same place, and the same turn to a millionth (a turn and its negative are one turn)
+	bool SamePose(host::MovablePose const &a, host::MovablePose const &b)
+	{
+		if (a.place[0] != b.place[0] || a.place[1] != b.place[1] || a.place[2] != b.place[2])
+		{
+			return false;
+		}
+
+		double same = 0.0, opposite = 0.0;
+
+		for (int i = 0; i < 4; i++)
+		{
+			same += fabs((double)a.turn[i] - (double)b.turn[i]);
+			opposite += fabs((double)a.turn[i] + (double)b.turn[i]);
+		}
+
+		return same < 1e-6 || opposite < 1e-6;
 	}
 
 	void GiveUpTheDrag()
@@ -744,6 +769,15 @@ bool GizmoScreen_Release()
 		return false;
 	}
 
+	// A release on the pose the press was made on writes nothing: the drag is given up, no take-back is kept, and the last drag stays as it was
+	if (SamePose(start, now))
+	{
+		GiveUpTheDrag();
+		readOn = LevelIdentity();   // read again
+		Say(std::string("Gizmo: the ") + host::Movable_KindName(dragRef.kind) + " is where it was (nothing was written)");
+		return true;
+	}
+
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::MovableResult const result = host::Movable_Set(open, dragRef, now);
 
@@ -762,6 +796,9 @@ bool GizmoScreen_Release()
 		undoRef = dragRef;
 		undoPose = start;
 		PutTheRealObject(dragRef, now);   // the real block where the level now has it (Vasquez 11-18: the level's bytes alone never move it)
+		undoFor = open ? open->Identity() : LevelIdentity();
+		undoChanges = open ? open->Changes() : 0;
+		undoScreen = frameScreen ? frameScreen : "";
 		last = std::string(host::Gizmo_HandleName(handle)) + " " + std::to_string((long long)floor(amount + 0.5)) + (snapped ? " snapped" : "");
 		Say(std::string("Gizmo: the ") + host::Movable_KindName(dragRef.kind) + " " + Amount() + " (Ctrl+Z takes it back)");
 	}
@@ -801,6 +838,17 @@ bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl)
 
 	if (key == 'Z' && ctrl && undoReady)
 	{
+		OpenLevelFile *const now = LevelObjects_OpenForEdit();
+		bool const good = host::Movable_PoseInLevel(undoRef.kind) ? (now != nullptr && SameLevel(undoFor, now->Identity()) && now->Changes() == undoChanges) :
+			(shown && SameRef(ref, undoRef) && undoScreen == (frameScreen ? frameScreen : ""));
+
+		if (!good)
+		{
+			undoReady = false;
+			Say(host::Movable_PoseInLevel(undoRef.kind) ? "Gizmo: the level changed since that drag: nothing was taken back" : "Gizmo: that thing is no longer the one dragged: nothing was taken back");
+			return true;
+		}
+
 		host::MovableResult const result = host::Movable_Set(LevelObjects_OpenForEdit(), undoRef, undoPose);
 
 		undoReady = false;

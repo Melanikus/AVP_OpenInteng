@@ -1,6 +1,7 @@
 # The steps of acceptance-shapes-reopen-refused-save.sh (in a folder of their own: a full sweep runs every tests/scenarios/*.txt, and these run only there).
 # {data} is written in by the script: the data folder of shard 1's stock run, the one its ini's DataFolder= names.
-screen Object Placement
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level {data}/avp_rifs/Genshd1.RIF
 state
 
@@ -11,6 +12,9 @@ expect-field levelchanged 0
 click-button Yes
 expect-no-dialog
 expect-field-has shapes searching
+# the search goes on in Object Placement, the screen the steps below are about (the form itself opens on the Construction hub only)
+click-bar Mode > Object Placement
+expect-screen Object Placement
 
 # ---- the edit, while the search goes on: bypass's shape rescaled to 2 (acceptance-view-gap-same-size's edit)
 click-bar Object > Find
