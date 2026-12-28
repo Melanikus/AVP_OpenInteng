@@ -1417,6 +1417,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 			StateLine_Add("lightblock", lightBlockNow);
 			StateLine_Add("litlights", LitLightsWords());   // the lights the last lighting counted on (RelightTheView)
+			StateLine_Add("lightdoors", lightState.DoorsClosed() ? "closed" : "open");   // Doors > Close / Open, as the light state holds it (light_state.h)
+			StateLine_Add("lightnormals", lightState.FlatNormals() ? "flat" : "file");   // the vertex normals the lighting uses: the file's, or made again by a Hierarchy or Sequence pick
 		}
 	}
 

@@ -1,0 +1,44 @@
+# ACCEPTANCE (red first): AT EVERY ENTRY OF LIGHT SOURCING THE DOORS ARE OPEN (LS-6, decided 2026-12-26, as inteng: its start opens the doors, DAT_00703e54 = 0 at 0x4aa60b, and
+# loads the level again, FUN_004ae5d0 at 0x4aa857). WHICH LIGHTS ARE ON STAYS between visits of a level: ours, on purpose; the light switched off here is the pin of it.
+# Invasion: a light switched off and the doors closed, Mode > Exit, Light Sourcing again: the state says the doors are open, Save Intensities lights them open, and the light is still
+# off (a toggle then turns it ON).
+# RED on the build before the fix (editor main 51d215f2d8): the doors stayed closed across the visit, so Save Intensities said "(doors closed)" (and that build has no lightdoors field).
+# changes-data
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Light Sourcing
+expect-screen Light Sourcing (with Doors)
+wait 400
+state
+expect-field lightdoors open
+
+# ---- a light off, the doors closed
+face-light 62
+item 0x6f
+expect-status is off
+item 0x14
+expect-status Doors closed
+state
+expect-field lightdoors closed
+
+# ---- out and in again
+click-bar Mode > Exit
+expect-screen Construction
+wait 400
+click-bar Mode > Light Sourcing
+expect-screen Light Sourcing (with Doors)
+wait 400
+state
+expect-field lightdoors open
+
+# ---- what Save Intensities lights: the doors open
+item 0xc
+wait 600
+expect-status Intensities saved for the game (doors open)
+
+# ---- the light switched off before is off still: a toggle turns it on
+face-light 62
+item 0x6f
+expect-status Light 62 is on
