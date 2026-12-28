@@ -263,7 +263,12 @@ int main()
 		"another program's iTXt is not ours: NotFound");
 
 	// ---- the file helpers, on copies in a folder of the test's own
-	std::string const folder = "png_meta_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder);
+
+	std::string const folder = std::string(tempFolder) + "png_meta_test_" + std::to_string(GetCurrentProcessId());
 	std::string const file = folder + "\\shot.png";
 
 	CreateDirectoryA(folder.c_str(), nullptr);

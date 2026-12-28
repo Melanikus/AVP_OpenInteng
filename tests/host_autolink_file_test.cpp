@@ -199,7 +199,12 @@ int main(int argc, char **argv)
 	}
 
 	// the test's own folder, in the folder it runs in, with names it makes itself: nothing from the command line says where it writes
-	std::string const folder = "autolink_file_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder);
+
+	std::string const folder = std::string(tempFolder) + "autolink_file_test_" + std::to_string(GetCurrentProcessId());
 	std::string const copy = folder + "\\Invasion-mlf.rif", mlf = folder + "\\Invasion-mlf.mlf";
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))

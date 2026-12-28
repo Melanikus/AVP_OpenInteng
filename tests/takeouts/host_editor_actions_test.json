@@ -73,8 +73,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/core/editor_actions.cpp",
-					"from": "{ EditorMove::Up,        \"up\",         VK_SUBTRACT },",
-					"to": "{ EditorMove::Up,        \"up\",         VK_ADD },"
+					"from": "{ EditorMove::Up,        \"up\",         kKeyPadMinus },",
+					"to": "{ EditorMove::Up,        \"up\",         kKeyPadPlus },"
 				}
 			]
 		},
@@ -83,8 +83,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/core/editor_actions.cpp",
-					"from": "\"Num %d\", key - VK_NUMPAD0",
-					"to": "\"Num %d\", key - VK_NUMPAD0 + 1"
+					"from": "\"Num %d\", key - kKeyPad0",
+					"to": "\"Num %d\", key - kKeyPad0 + 1"
 				}
 			]
 		},
@@ -93,8 +93,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/core/editor_actions.cpp",
-					"from": "key == VK_ADD ? '+' : '-'",
-					"to": "key == VK_ADD ? '-' : '+'"
+					"from": "key == kKeyPadPlus ? '+' : '-'",
+					"to": "key == kKeyPadPlus ? '-' : '+'"
 				}
 			]
 		},

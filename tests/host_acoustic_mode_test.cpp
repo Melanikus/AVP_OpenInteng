@@ -270,7 +270,12 @@ int main(int argc, char **argv)
 	Check(Lines(lines).find("16@32:Default Type : Hangar") == 0, "\"Default Type : Hangar\"");
 
 	// ---- 7. the copy, read again by the game's loader
-	std::string const folder = "acoustic_mode_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder);
+
+	std::string const folder = std::string(tempFolder) + "acoustic_mode_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))
 	{

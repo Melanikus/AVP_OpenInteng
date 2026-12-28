@@ -287,7 +287,12 @@ static void TestRename(OpenLevelFile *open)
 	// into the old room, so the header's bytes (72) and the library's chunk (64) were of different sizes: after a save the level paired with nothing, and the next save was
 	// refused (NothingOpen). Now the header is written at the library's size, and the level is saved twice.
 	FoundObject door;
-	std::string const folder = "object_edit_test_rename_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder);
+
+	std::string const folder = std::string(tempFolder) + "object_edit_test_rename_" + std::to_string(GetCurrentProcessId());
 	std::string const first = folder + "\\first.rif", second = folder + "\\second.rif";
 
 	CreateDirectoryA(folder.c_str(), 0);
@@ -360,7 +365,12 @@ static void TestRename(OpenLevelFile *open)
 
 int main()
 {
-	std::string const folder = "object_edit_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
+	char tempFolder2[MAX_PATH] = "";
+
+	GetTempPathA(MAX_PATH, tempFolder2);
+
+	std::string const folder = std::string(tempFolder2) + "object_edit_test_" + std::to_string(GetCurrentProcessId());
 	std::string const path = folder + "\\a.rif";
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
