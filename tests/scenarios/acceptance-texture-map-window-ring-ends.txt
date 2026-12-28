@@ -24,6 +24,8 @@ state
 expect-field-has texturerings window=1/0
 
 # ---- part 1: Texture Map left and entered again
+key Tab
+wait 300
 item 0x5
 expect-no-dialog
 expect-screen Construction
@@ -47,6 +49,8 @@ item 0x9
 wait 300
 state
 expect-field-has texturerings window=1/0
+key Tab
+wait 300
 item 0x5
 expect-no-dialog
 expect-screen Construction
