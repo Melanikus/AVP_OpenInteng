@@ -45,7 +45,7 @@ click-button Yes
 # WHILE IT PLOTS: the inset at the view's bottom right, 40% of each side
 wait-field plotpreview redraws_ 1 120000
 expect-field-has plotpreview on left 614 top 461 width 410 height 307
-# THE NEW SHAPE (the owner 11-21: "Full map + inset on top"; Frost): the inset is drawn OVER the whole main view ("main 1"), and the main view stays usable while the plot
+# THE NEW SHAPE (the owner 11-21: "Full map + inset on top";): the inset is drawn OVER the whole main view ("main 1"), and the main view stays usable while the plot
 # runs: a number-pad fly key held mid-plot moves the editor's camera (the state line's camera is the main view's: The view gives it back every frame), the inset still on.
 # (Since the live plot's part 2, 11-21, the main view draws its world lines while the inset shows: the plot's modules so far, on the renderer slots; the inset
 # has its own. The named difference that stood here is gone.) RED on a6d98a0f: no "main" word.

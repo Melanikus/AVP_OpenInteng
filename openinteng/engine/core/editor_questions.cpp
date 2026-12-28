@@ -1736,7 +1736,7 @@ static int32_t ModuleGameIndexOfObject(uint8_t const *id)
 	return -1;
 }
 
-// S-9 (traced 11-18, Vasquez): case 0x37 runs FUN_00527370 on the CURRENT record, whatever it is (0x524f53); FUN_00527020 reads the six stability bits from that record's SHAPE header
+// S-9 (traced 11-18): case 0x37 runs FUN_00527370 on the CURRENT record, whatever it is (0x524f53); FUN_00527020 reads the six stability bits from that record's SHAPE header
 // (FUN_004d0fd0 -> FUN_0050e9e0, SHPHEAD1 +0x50), so a placed object's shape takes them as a module's does. Ours took modules only. A virtual object has no shape: refused with words
 // (inteng would read a header that is not there).
 void StabilityBegin()

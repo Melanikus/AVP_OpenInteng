@@ -2,7 +2,7 @@
 // drawn small, textured and lit, into 96 x 96 pixels read back into memory. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
-// AS AUTOLINK'S PICTURES ARE (autolink_render.h, Drake): a Direct3D 9 device of its OWN on a hidden window of its own, so it shares nothing with the editor's
+// AS AUTOLINK'S PICTURES ARE (autolink_render.h): a Direct3D 9 device of its OWN on a hidden window of its own, so it shares nothing with the editor's
 // view (no texture of the level's is touched, none of the picker's is the level's), and the window never takes the front. One thread at a time uses one
 // renderer (the editor's own, a few pictures a frame). Each picture is drawn twice as large (192 x 192) with a depth buffer, no culling (both sides drawn),
 // the shade worked out already in the corners (shape_thumb.h), each picture's pixels a texture for that drawing only, a texel whose alpha is under half left

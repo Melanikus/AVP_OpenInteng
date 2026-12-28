@@ -17,7 +17,7 @@ const fs = require('fs');
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
 const kRainNameBytes = 64;                           // AVPXRAIN's name field: the name, a NUL, then zeros
-const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes; // AVPXRAIN version 1, 84 bytes (openinteng/modes/object-placement/avpx_rain.h, agreed with Frost)
+const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes; // AVPXRAIN version 1, 84 bytes (openinteng/modes/object-placement/avpx_rain.h, agreed)
 
 function refuse(why) {
 	console.log('check-rain: FAILED: ' + why);

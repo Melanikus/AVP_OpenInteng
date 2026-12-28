@@ -1248,7 +1248,7 @@ int main()
 			" LOW, " + std::to_string((long long)westLows) + " west)");
 	}
 
-	// ---- A DOORWAY PAST THE FLOOR'S CORNER (Drake on 544831f0: EXT-01, yard19; EXT-01's exit x -31844 z 47759, its floor x -26100..-22500 z 41400..46200): the band's west
+	// ---- A DOORWAY PAST THE FLOOR'S CORNER (on 544831f0: EXT-01, yard19; EXT-01's exit x -31844 z 47759, its floor x -26100..-22500 z 41400..46200): the band's west
 	// doorway 5 m out past its west side and 1.5 m past its north side, outside both sides' spans, so neither faced it and the LOW climbed west toward it, under the
 	// entry that reaches out to it. The doorway is on the side it lies farthest out past (west): no climb there
 	{

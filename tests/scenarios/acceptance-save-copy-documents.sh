@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# acceptance-save-copy-documents.sh <editor exe>: Melanikus 2026-11-16 ~11:2x (through Bishop): OpenInteng is installed in the game's own Tools folder, as inteng was (<AvP>\Tools\), so the
+# acceptance-save-copy-documents.sh <editor exe>: Melanikus 2026-11-16 ~11:2x (through): OpenInteng is installed in the game's own Tools folder, as inteng was (<AvP>\Tools\), so the
 # program's folder is inside the game's; Save a copy writes to <Documents>\AVP_OpenInteng\edited\ and never inside the game's folder (save_copy.h). This run puts the editor in a FAKE game
 # folder's Tools folder (the exe, its DLLs and its ini with DataFolder = the fake game folder, whose name has a space as "Aliens versus Predator Classic" has), opens Invasion from that
 # folder's avp_rifs as a double click does, and does Save a copy (the harness's save-copy: File > Save a copy) with a TEST Documents folder (-documents, taken only by a hidden -picture
 # run, so a test never writes into the user's own Documents). PASS: the copy is <test Documents>\AVP_OpenInteng\edited\Invasion-edited.rif, the game's loader took it (the editor checks
 # every copy with it before it is put in place), and no .rif and no "edited" folder was made anywhere in the fake game folder, but the editor's own working copies named in
 # ALLOWED below, each with its reason; and the opened level itself is exactly as it was.
-# EXACT, BY NAME (2026-11-27, alpha.8's round RED, settled with Vasquez): the check was by write time alone (find -newer), and CopyFile keeps the source's time,
+# EXACT, BY NAME (2026-11-27, alpha.8's round RED, settled): the check was by write time alone (find -newer), and CopyFile keeps the source's time,
 # so the open's own copy (avp_rifs\OpenedByEditor\Invasion.rif, made at every open since 11-14) was never seen. Now every .rif and "edited" in the fake game folder is
 # listed by name before and after the run, with any one written after the marker, and the editor's OpenedByEditor folder is taken away first, as a fresh install has none.
 # The harness: $DRIVE, else AvP-builds-excluded\bishop-harness-out\drive_scenario.exe. Written 2026-11-16.

@@ -55,7 +55,7 @@ namespace host
 	                                                   // lands with its up axis 60-80 degrees behind the face: an aim far up it is turned into it (11 frames, Avoidance).
 	                                                   // At 400 the body (450 across) was in the other half, the game's own box, so it never moved on (5444c5b4); at 600
 	                                                   // (1fc3dd51) and 1500 a climber that JUMPED into the climb wedges in the crease, its y row behind, and gets Avoidance
-	                                                   // (Vasquez on the run 174100, a10, both arrivals replayed); 2500 along, its move runs along the crease while the
+	                                                   // (on the run 174100, a10, both arrivals replayed); 2500 along, its move runs along the crease while the
 	                                                   // y row turns, and both arrivals pass the entry
 	int32_t const kAutoPlotVolumeHighEndClear = 1050;  // a split piece's aim at least this far in from its ends (600, an exit box's reach inside its doorway, and the body's
 	                                                   // 450): on a short half it comes back toward the middle, never into the exit's box or the other half

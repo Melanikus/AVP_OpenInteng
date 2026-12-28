@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): Strategy Data's Edit Strategy on a generator and on the objects round it (Melanikus 11-16 on the Tools build: "the main edit strategy [on generators is] not working (just show a grey
-# useless parameter up/down)"; strategy-data-kinds.md S-K79-1..5, S-K69, S-K66-1, S-K68-1, S-KC-6; Vasquez). FOUND (11-16): the generator (kind 79) and the enemy (kind 69) open their views on every route; the grey
+# useless parameter up/down)"; strategy-data-kinds.md S-K79-1..5, S-K69, S-K66-1, S-K68-1, S-KC-6;). FOUND (11-16): the generator (kind 79) and the enemy (kind 69) open their views on every route; the grey
 # panel is our stand-in for the two kinds with no view yet, the Multi Switch (66) and the Area Switch (68): the big green V in front of Stat101's generator02 is the virtual object trigtospidgen, a Multi Switch
 # that switches the generator on. Routes: the bar's Edit Strategy (command 0x7), the key E, the pop-up's Edit Strategy (third row), each after Find Object; red until the 66 and 68 views.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF

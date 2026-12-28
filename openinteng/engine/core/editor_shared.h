@@ -534,7 +534,7 @@ void RunTheSClickProof(long frame);
 void RunTheExitProof(long frame);
 void RunTheMovementProof(long frame);
 
-// ---- THE SECOND SPLIT (2026-11-17, Dietrich): Snyk Code reads a file only up to about 1 MiB, and editor_main.cpp had grown past it again. These are
+// ---- THE SECOND SPLIT (2026-11-17): Snyk Code reads a file only up to about 1 MiB, and editor_main.cpp had grown past it again. These are
 // the names light_screen.cpp, construction_modes_screen.cpp, editor_screen_keys.cpp, strategy_data_screen.cpp, path_screen.cpp, editor_panels.cpp share with the other files: the same rules as above.
 
 // made in editor_main.cpp
@@ -1078,7 +1078,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 // made in editor_main.cpp
 int main(int, char **);
 
-// ---- THE THIRD SPLIT (2026-11-18, Frost): editor_main.cpp was 920 KB, near the 900 KB that checks.yml stops at (Snyk Code skips a file over about 1 MiB without a
+// ---- THE THIRD SPLIT (2026-11-18): editor_main.cpp was 920 KB, near the 900 KB that checks.yml stops at (Snyk Code skips a file over about 1 MiB without a
 // word). These are the names special_windows.cpp, track_edit_screen.cpp, hierarchy_screen.cpp, placed_hierarchy_screen.cpp and editor_prompts.cpp share with the other
 // files: the same rules as above.
 

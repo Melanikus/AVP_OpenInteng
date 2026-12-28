@@ -989,7 +989,7 @@ namespace host
 				}
 			}
 
-			if (plan.volumeKind != "corridor" && plan.volumeKind != "corner" && plan.volumeKind != "dead end" && plan.volumeKind != "junction (T)" && plan.volumeKind != "junction or room" && plan.volumeKind != "room with 2 doorways")   // a room: the same rules, with the wall test (autoplot_rooms.h, Drake)
+			if (plan.volumeKind != "corridor" && plan.volumeKind != "corner" && plan.volumeKind != "dead end" && plan.volumeKind != "junction (T)" && plan.volumeKind != "junction or room" && plan.volumeKind != "room with 2 doorways")   // a room: the same rules, with the wall test (autoplot_rooms.h)
 			{
 				std::string floorsSaid;
 

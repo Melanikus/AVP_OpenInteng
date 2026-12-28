@@ -1,7 +1,7 @@
 // editor_ended.h: how the scenario harness knows the editor it started is DEAD, and says so in words. Written 2026-11-23 for
 // AVP_OpenInteng, on the card. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY: in the alpha.6 final round (Dietrich, on the cut b0e2f932) the editor CRASHED while All stock maps plotted Caverns: its log, avp_log.txt, says
+// WHY: in the alpha.6 final round (on the cut b0e2f932) the editor CRASHED while All stock maps plotted Caverns: its log, avp_log.txt, says
 // "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0". But wait-moving counts a state the editor doesn't answer as no change, so it sat out its whole
 // 300 s and then said STALLED: the crash read as a stuck run, and the crash's own lines were left in a log nobody quoted.
 // WHAT IT DOES: the editor is dead when its process has ended, OR when its log has a crash line written since the harness started it. (The game's crash

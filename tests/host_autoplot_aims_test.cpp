@@ -2,7 +2,7 @@
 // rule b), the FAR entry's aim stays inside its own half (its own entry box), never landing where no candidate fits. A corridor's entries are its floor's two halves, one a
 // doorway, and each aims at the climb-in's end nearer its doorway: a whole side's climb (2.4 m at the side's middle) reaches into both halves, but a wall part's climb can
 // lie wholly in one half, and the other half's entry then aimed at a point in the first one's box (none fits: the volume repair moves it). new01 (Genshd1 AI module 396):
-// Hudson's floor-only round 1 (Frost, run 123630): 449 stalled frames on its wall part, one run.
+// Hudson's floor-only round 1 (run 123630): 449 stalled frames on its wall part, one run.
 // The cells are the planner's own (its cell map on a hidden whole Genshd1 plot of 0907c886, dietrich-proof/whole-map-0907c886): '#' a cell at the floor (y 1948), 'h' a
 // raised object's top (any height over 100 above the floor reads the same: a fitting), '.' none; the ceiling y -1363 over z 89850 .. 93450 (a lower band) and -1948 north
 // of it (lanes.exe cells on a stock copy). The exits, the doorways' middles and the AI module's box are lanes.exe exits on the same copy.

@@ -529,7 +529,7 @@ static void TheWater()
 		host::WaterSurfaces_ToImage(two, read.surfaces, &made, &why) == host::WaterResult::TwoContainers, "two AVPXDATA: the first's surface shown, a write refused");
 }
 
-// An AVPXRAIN version 2 (the owner's rain intensity, 11-30; agreed with Frost and Dietrich): version 1's fields at their places, then the intensity in hundredths
+// An AVPXRAIN version 2 (the owner's rain intensity, 11-30; agreed): version 1's fields at their places, then the intensity in hundredths
 // of a drop per 100 square metres. size: the body's own, or another to make a record of the wrong size
 static Bytes RainV2(int32_t index, char const *name, int32_t intensity, int32_t version = 2)
 {
@@ -887,7 +887,7 @@ static void TheWind()
 
 // THE RECORD THE GAME TAKES, AND THE WIND GIVEN ONLY TO IT (the NIT 1 on acce9e99, the order 12-01: "make it change the record the game reads (the
 // first), and leave the other as it is, with words"). AvPx takes, for each number, the first record in file order that passes every check, its name its
-// module's included (Frost, from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
+// module's included (from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
 // wind AvPx rains straight down is such a record (held back by the editor), a version 4 isn't. Two records for one module are hand-made or hostile (Tao 3).
 // Added 2026-12-01
 static void TheRecordTheGameTakes()

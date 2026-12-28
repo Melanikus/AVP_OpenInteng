@@ -63,7 +63,7 @@ const screens = tool.build(menus, tool.readStatus(statusBytes, menus), built);
 
 check(menus.tables.length === 16 && screens.length === 27, 'its 16 tables make 16 screens, and the status file adds 11 stand-ins');
 
-// WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" (ours, alien_auto_waypoint.h) ENDS WITH "ALL STOCK MAPS" (the owner's wishlist item 5, 2026-11-22; Drake): after
+// WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" (ours, alien_auto_waypoint.h) ENDS WITH "ALL STOCK MAPS" (the owner's wishlist item 5, 2026-11-22;): after
 // Environment and Modules, its command 0x7338 (all_stock_maps_ui.h), handed to the Waypoint screen's commands as the other two are
 const waypointScreen = screens.find((s) => s.name === 'Waypoint');
 const autoMenu = waypointScreen ? waypointScreen.menus.find((m) => m.title === 'Alien auto waypoint') : null;

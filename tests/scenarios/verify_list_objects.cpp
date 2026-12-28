@@ -5,7 +5,7 @@
 // USE: verify_list_objects.exe <level .rif>
 // PRINTS one line per holder, in the level's order, then a count line:
 //   object | <name> | id <8 bytes hex> | flags <OBJHEAD1 flags hex> | track yes|no | strategy <kind>|none | at <x y z> | box <w h d>|none   (modules and placed objects:
-//            File_Chunk::list_objects; at = the OBJHEAD1 place, box = its shape's extents, max - min on each axis, so objects on top of each other show at once; added 11-18 for Bishop)
+//            File_Chunk::list_objects; at = the OBJHEAD1 place, box = its shape's extents, max - min on each axis, so objects on top of each other show at once; added 11-18)
 //            | imported no|yes|yes, own pictures|no shape   (imported_shape.h: its shape's outside file, and its own picture list there, which S + click refuses; added 11-19)
 //   virtual | <name> | id ... | strategy <kind>|none                                                            (virtual objects)
 //   generator | <name> | id ... | type <n> | strategy <kind>|none                                               (enemies and generators)

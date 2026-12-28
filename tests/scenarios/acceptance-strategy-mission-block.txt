@@ -14,7 +14,7 @@ expect-dialog Type name for new virtual object
 type MO1
 key Enter
 expect-no-dialog
-# picked by NAME (Find Object), not by a click on the view: a click there could take a module, whose Select Strategy lists Lift / Door / Airlock ... (Bishop, red on 3eb0487)
+# picked by NAME (Find Object), not by a click on the view: a click there could take a module, whose Select Strategy lists Lift / Door / Airlock ... (red on 3eb0487)
 click-bar Find Object
 expect-dialog Select Object
 click-choice-is MO1

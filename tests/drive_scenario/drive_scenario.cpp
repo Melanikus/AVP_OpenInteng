@@ -228,7 +228,7 @@ static bool PlainFileFullPath(std::string const &given, std::string *full)
 	return true;
 }
 
-// LEVEL IS A NAME (2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
+// LEVEL IS A NAME (2026-11-18): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
 // verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (the owner's-path walk on 11-18 ran the stock Genshd1
 // where it named the mapper's own copy, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
 // command line opens <path> itself (start-args <path>, as a double click does). Otherwise false, and why says which file the editor opens and what to write instead.
@@ -2837,7 +2837,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// THE RIGHT-CLICK POP-UP (inteng's second table of a screen, FUN_004b7c50's right press -> FUN_004b8350; Vasquez): while one is open
+	// THE RIGHT-CLICK POP-UP (inteng's second table of a screen, FUN_004b7c50's right press -> FUN_004b8350;): while one is open
 	// the state line carries popup "<a|b|...>" (its top-level entries), popuprow1 "<x> <y> <w> <h>" and popupstep "<dx> <dy>".
 	//   expect-popup-rows <a|b|...>   the open pop-up's top-level entries, exactly the rest of the line
 	//   click-popup <n>               a click in the middle of entry n (from 1) where it is drawn
@@ -3411,7 +3411,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	if (verb == "drag-win" && w.size() >= 5)
 	{
-		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (Dietrich, TM-B 2026-11-18: the texture windows' right drag); shift: Shift
+		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (TM-B 2026-11-18: the texture windows' right drag); shift: Shift
 		// held at the press (11-18, P4: Waypoint by mouse's Shift drag, an aliens-only link). The words in any order after the four numbers.
 		// hold, among those words: the button stays down (release-gizmo lets it go)
 		bool right = false, control = false, shift = false, held = false;
@@ -3543,7 +3543,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// THE TEXTURE MAP WINDOW (Dietrich, TM-B T 2026-11-18): inteng lays it out in the screen's bottom-right corner, its size the view's times the scale, so its places follow the frame's
+	// THE TEXTURE MAP WINDOW (TM-B T 2026-11-18): inteng lays it out in the screen's bottom-right corner, its size the view's times the scale, so its places follow the frame's
 	// size; the editor's texwin field says where it is: left top right bottom, the view's left top right bottom (texels), the scale's number, "resizing" while Texture Resize is on.
 	// drag-texwin / click-texwin take places from its top left; expect-texwin checks the size, the view and the scale, and that its far edges are the frame's right and the frame's
 	// bottom less the status line (36)

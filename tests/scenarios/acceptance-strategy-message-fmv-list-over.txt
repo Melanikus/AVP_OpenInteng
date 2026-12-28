@@ -9,7 +9,7 @@
 # run-shards mirrors the data afresh after it.
 # changes-data
 make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
-# THE DECODER IS LINKED IN (libsmackerdec_static, the owner's order 11-21, Drake): no libsmackerdec.dll is copied in and no SmackerDecoderSha256 is written; one left in the
+# THE DECODER IS LINKED IN (libsmackerdec_static, the owner's order 11-21): no libsmackerdec.dll is copied in and no SmackerDecoderSha256 is written; one left in the
 # run folder is deleted first, so the film can play only through the decoder linked into the editor (RED on 57f73907, which loads the DLL: "No FMV preview").
 make-level cmd /c if exist "{exedir}libsmackerdec.dll" del /q "{exedir}libsmackerdec.dll"
 screen Construction

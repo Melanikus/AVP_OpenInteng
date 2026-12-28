@@ -5,7 +5,7 @@
 //   Both ask, in a dialog of inteng's own parts, how many CLIMB-INS and GET-OUTS each AI module gets (the owner's tunable counts 11-20, autoplot_volumes.h: started with the
 //   planner's defaults) and whether the plotted modules get AIRDUCT (a tick box, unticked as it opens: the owner 11-20 19:06, "Let's not auto set it anymore"), and Ok runs the planner (AutoPlotCommand_Run). A name the level has no module for, one that is not a module, or a count out of range, is NAMED
 //   on the status line and NOTHING is plotted.
-// Both stay hidden unless AutoPlot=1 (autoplot_switch.h, Drake's). This file is the pure part: the typed words to module object indices, and the start words. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Both stay hidden unless AutoPlot=1 (autoplot_switch.h). This file is the pure part: the typed words to module object indices, and the start words. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOSTILE INPUT: the typed line and the level's names (a name may be empty, long, of any bytes, or two objects may share one). The line is read up to kAlienAutoWaypointMostLetters
 // letters; a word over kAlienAutoWaypointMostWordLetters letters is refused by name (cut, with "..."), and at most kAlienAutoWaypointMostRefusalsNamed refusals are named (the

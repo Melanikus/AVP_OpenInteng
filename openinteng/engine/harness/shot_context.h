@@ -3,7 +3,7 @@
 // part. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE OWNER'S ADDITION: inteng has no such key and writes no such file (Print Screen and Shift+F12 do nothing on any of its screens: FUN_004705a0 saves camera slots with Shift + F1 to
-// F10 only, and no code reads the Print Screen key's slot). The JSON goes into the PNG's iTXt chunk "AVP_OpenInteng" (png_meta.h, Dietrich).
+// F10 only, and no code reads the Print Screen key's slot). The JSON goes into the PNG's iTXt chunk "AVP_OpenInteng" (png_meta.h).
 //
 // THE JSON ("format": 1; every field always there, empty when it does not apply; the field names are fixed, a reader keys on them):
 //   format, privacy ("paths and user names removed"), build, map (the level's file NAME only), level_bytes, level_sha256, screen, pos {x, y, z} (game units: millimetres), pos_metres

@@ -3,7 +3,7 @@
 # Strategy's, FUN_00528340) and the object pick FUN_00527540 (the Lift's Door, FUN_0052bd70 0x52bde8) are loops of the screen's: each runs FUN_00529370 every frame (0x526faa / 0x527644), which draws
 # "View Distance :%d" at (16, 32) (0x52944b), adds or takes 500000 for H / N held (0x52940b / 0x529420), and zooms on Insert (0x5293b0 FUN_00471cb0) and Home (0x5293a2 FUN_004721a0). Ours tested the
 # view's flag first, so none of them worked there. (The pick draws its "View Distance" among its own lines, the state line's strategyview; the collector's is the screen's text, screentext.)
-# SINCE 11-25 the Lift edits in a FORM (strategy_forms.h; Vasquez): its Door row's Pick is the same object pick, and its positions are picked one at a time, so the collector is reached through
+# SINCE 11-25 the Lift edits in a FORM (strategy_forms.h;): its Door row's Pick is the same object pick, and its positions are picked one at a time, so the collector is reached through
 # Copy Strategy (dropswitch, an Area Switch, can be copied): the same loop, the same keys.
 # RED on bishop-int e378833e: the collector has no "View Distance" line; in the collector and in the pick H / N move nothing (the pick's line stays at 2), Insert starts no zoom, Home says nothing.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

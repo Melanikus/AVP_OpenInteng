@@ -1269,7 +1269,7 @@ void StrategyFlyTo(uint8_t const *id)
 		}
 	}
 
-	// an enemy or a generator (bishop-int's Find rows, Drake): its AVPGENER's place
+	// an enemy or a generator (bishop-int's Find rows): its AVPGENER's place
 	host::GeneratorRef generator;
 
 	if (!have && host::FindGenerator(LevelObjects_Level(), id, &generator))

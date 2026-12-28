@@ -122,7 +122,7 @@ expect-hierarchy-text Detail level 0
 click-bar View mode > Adaptive Degradation
 # ---- N / M (K-16; 0x3b / 0x3a): M goes to the start of the frame after the one that holds the time (FUN_00480ff0); N finds the frame i that holds the time (FUN_00481040 0x481057:
 # start <= t < next) and goes to frame i-1's START (0x481073), below 0 round to the last (0x481076). So from the very start of frame 2, N goes to frame 1, not to frame 2's own start
-# (Vasquez, Bishop). The sequence is frozen at its start (FUN_0047d6f0); inteng's text "Key frame :%d" says which frame holds the time.
+# (Vasquez). The sequence is frozen at its start (FUN_0047d6f0); inteng's text "Key frame :%d" says which frame holds the time.
 expect-hierarchy-text Key frame :0
 key M
 expect-hierarchy-text Key frame :1

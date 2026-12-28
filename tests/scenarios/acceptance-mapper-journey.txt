@@ -1,4 +1,4 @@
-# ACCEPTANCE (11-18, the owner's "can a mapper make a playable map", Bishop): THE MAPPER'S JOURNEY on the path, Invasion opened as a double click.
+# ACCEPTANCE (11-18, the owner's "can a mapper make a playable map"): THE MAPPER'S JOURNEY on the path, Invasion opened as a double click.
 # The level is made one nobody can start in (its one player start deleted: Object > Find, Object > Delete), then the mapper gives it what a map needs, each by the bars and the view:
 # a player start (Create > Player starting position, at the view, where the level's own was: a place the game starts a player in), an object (Create > With shape: Choose, a shape from
 # the list, named), a texture on a polygon (Texture Map: the polygon in the middle of the view, Texture > Select, a picture of the chooser), a light (Light Sourcing: D, at the view),

@@ -1,4 +1,4 @@
-// avpx_riders.h: A TRACK OBJECT THAT CARRIES ITS RIDERS (AvPx), the owner's goal (2026-12-02, through Bishop): "animate an APC or a dropship arriving with AvPx
+// avpx_riders.h: A TRACK OBJECT THAT CARRIES ITS RIDERS (AvPx), the owner's goal (2026-12-02, through): "animate an APC or a dropship arriving with AvPx
 // players while AvP players have to walk"; his ruling: only track objects a mapper flags in Open Inteng carry riders, AvPx only, so Steam ignores the flag.
 // Track Properties (Track Editing, Properties > Track) ticks it, as a fifth box after inteng's four: "Carries riders (AvPx)". Written 2026-12-02 for AVP_OpenInteng, on avpx_rain.h's pattern. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". (Named avpx_riders, not
 // avpx_ride: the game has its own avpx_ride.h.)

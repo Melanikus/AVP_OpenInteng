@@ -305,7 +305,7 @@ static size_t GiveTheViewTheseColours(std::vector<host::LitObject> const &lit)
 
 // inteng's view is lit live by the lights that are on (FUN_004ac240 adds or takes away one light's part of every colour), so after a light is switched the view is lit again the
 // same way, from the lights as the state holds them. Nothing is written to the level (Save Intensities does that).
-// Its words go to relitWords, NEVER to lightWords: the status line may point at lightWords, and giving lightWords new words frees what it pointed at. OUR BUG, FIXED 2026-11-18 (Dietrich, the
+// Its words go to relitWords, NEVER to lightWords: the status line may point at lightWords, and giving lightWords new words frees what it pointed at. OUR BUG, FIXED 2026-11-18 (the
 // owner-path walk on his Genshd1): a pick that changed the selected light re-lit the view in the next frame (LightKeysEveryFrame), so the status line read freed memory ("Atten: y", "?????").
 // Only the key F (lighting again) shows them.
 static std::string relitWords;

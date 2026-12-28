@@ -5,7 +5,7 @@
 # modules are not hidden (inteng hides all but the AI module, FUN_00583b40) and their alien networks are drawn in inteng's colours. Only the current one is edited. The state line's
 # "waypointselection" names the set (mode 0); "waypointnets" names each AI module whose network the view draws, with its boxes and links (modes 1 to 3; the current one first).
 # THE SUBJECT (genshd1-corridors.md, chain A): stock Genshd1's opscen03 (#153) - Ops01 (#158) - opscen02 (#154), the straight 53 m ceiling. Stock has no alien networks there, so the
-# setup gives each one with the auto-plot (Dietrich's, behind AutoPlot=1), picked by the harness; the selection itself is made by clicks, as the user makes it.
+# setup gives each one with the auto-plot (behind AutoPlot=1), picked by the harness; the selection itself is made by clicks, as the user makes it.
 # RED on the bishop-int before it (18cd3023): no set (a Ctrl+click is a plain pick), and Show Alien Waypoints shows one AI module.
 #ini AutoPlot=1
 screen Waypoint

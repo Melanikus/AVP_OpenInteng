@@ -2,7 +2,7 @@
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It runs on the stock copy's data folder (the folder above {LEVEL:Battle}'s
 // avp_rifs), its pictures read from the game's own fastfile archives by the game's own FileStream and RimLoader, as the editor's level open reads them:
 //   (1) a stock picture (Common\Pikup.rim, Tex1.FFL's graphics/common/pikup.rim) is read and decoded: its size, 4 bytes a pixel, its pixels not all one
-//   (2) NEVER READ: a picture with no path (Frost on ec8a4d0e: not even "graphics/" alone), one whose path shape_thumb refused, and one the level open's rule refuses
+//   (2) NEVER READ: a picture with no path (on ec8a4d0e: not even "graphics/" alone), one whose path shape_thumb refused, and one the level open's rule refuses
 //       even if the caller didn't say so; and none at all while the picker holds no allowance
 //   (3) a file that isn't there: RimLoader's words, nothing given
 //   (4) THE VISIT'S ONE ALLOWANCE (the game's RimLoaderToolAllowance, Melanikus/AvP #293): its pictures counted apart from the level's, and once used up the rest

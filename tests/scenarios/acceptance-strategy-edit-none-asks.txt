@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-24, the owner's ask for alpha.7, through Bishop): Edit Strategy on an object that has NO strategy ASKS to assign one.
+# ACCEPTANCE (red first; 2026-11-24, the owner's ask for alpha.7, through): Edit Strategy on an object that has NO strategy ASKS to assign one.
 # The owner: "'edit strategy' does nothing and gives no feedback if no strategy is assigned so, if no strategy is assigned you say 'no strategy assigned to this
 # object, assign one?' and take them to the assign strategy page".
 # INTENG: FUN_005286b0 drew "Selected object has no strategy" (0x5ee174) at (200, 100) for 700 ms and did nothing more; ours did the same (strategy_screen.cpp,

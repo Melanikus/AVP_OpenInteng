@@ -460,7 +460,7 @@ void StrategySelectByTexture(host::PickReport const &report)
 
 	LevelObjects_Read(&rows);
 
-	// THE OBJECTS THAT JOIN (0x525e1e-0x525e43, S-69's TO CHECK traced 11-18, Vasquez): every record whose block's shape is a LEVEL shape (ObShape >= DAT_008f588c) with an RBOBJECT (+0x154)
+	// THE OBJECTS THAT JOIN (0x525e1e-0x525e43, S-69's TO CHECK traced 11-18): every record whose block's shape is a LEVEL shape (ObShape >= DAT_008f588c) with an RBOBJECT (+0x154)
 	// and not 0x400: modules AND placed objects (as the flag page's plain click takes either). Ours took modules only. A virtual object has no shape of its own (ShapeEdit_Read refuses it).
 	for (host::LevelObject const &row : rows)
 	{

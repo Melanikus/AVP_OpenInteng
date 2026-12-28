@@ -1018,7 +1018,7 @@ void RunTheAllKindsProof(long frame)
 // -> Save a copy -> the game's loader on the copy: the object's track has the new section, with its end where the cursor was, its time and its sound -> Edit Track again -> Next Section to
 // the new one -> Delete > Section -> Stop Track Edit (back on Object Placement). The windows on the way (the time, Track Properties, Sound Edit) are answered with their own keys and presses. One line per step is printed
 // ("AVP_OpenInteng: track proof: ..."), and the last says whether the main job works. (Added 2026-11-15.)
-// -autolinkshowfeed (a hidden run): STANDS IN FOR THE AUTOLINK DRIVER (Dietrich's, not in yet), feeding the display the way it will (AvP-docs/director/autolink-interfaces-2026-11-16.md
+// -autolinkshowfeed (a hidden run): STANDS IN FOR THE AUTOLINK DRIVER (not in yet), feeding the display the way it will (AvP-docs/director/autolink-interfaces-2026-11-16.md
 // section 3): on the fifth frame Begin (the words at (200, 220)), the counter at record 7, and five pictures of stripes of the IDs 1 to 6 (picture k: the stripe 40 pixels wide at x has the ID
 // 1 + (x / 40 + k) % 6), one more than a 2 x 2 grid holds, so the fifth goes round into the first tile; then, as the driver asks before each step, a right press (AutoLinkShow_Cancelled)
 // ends the run and the display goes. The status line says each, for the harness (acceptance-autolink-show.txt).

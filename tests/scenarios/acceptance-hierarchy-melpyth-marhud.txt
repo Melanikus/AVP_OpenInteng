@@ -15,7 +15,7 @@ picture 1
 # B1: the file opens with inteng's start: camera slot 10 at 0,0,0 looking +z, Lighting off (the trace: FUN_00447550 ->
 # FUN_00470550(10)); the guns lie around the origin, mostly beside and behind that camera, so only a little is in view at first
 expect-not-empty 0.01
-# B1: as a user did, moves back with Z (inteng's "Move backwards"): inteng moves about 1 m a second (FUN_0053d7f0: speed 6, DAT_005f071c, x the frame time clamped at 0.1 s, Frost), so 1.5 s reaches the guns
+# B1: as a user did, moves back with Z (inteng's "Move backwards"): inteng moves about 1 m a second (FUN_0053d7f0: speed 6, DAT_005f071c, x the frame time clamped at 0.1 s), so 1.5 s reaches the guns
 hold Z 1500
 picture 4
 # the hub is inteng's white wireframe (FUN_00447550, view-state-table.md R-1): thin lines on black, so 1% (the textured level filled 5%)
@@ -29,7 +29,7 @@ picture 2
 click-win 500 300 right
 expect-popup-rows Select Hierarchy|Select Sequence|Add delta|Remove delta|Flag delta|Add keyframe flag|Remove keyframe flag
 click-popup 1
-# inteng CENTRES every dialog (FUN_0057c800, 0x57c80e: (screen - size) / 2; Dietrich): the 500 x 400 list dialog sits in the middle
+# inteng CENTRES every dialog (FUN_0057c800, 0x57c80e: (screen - size) / 2;): the 500 x 400 list dialog sits in the middle
 expect-pixels-changed panels 254 164 500 400
 expect-prompt 0
 expect-dialog Select Hierarchy
@@ -61,13 +61,13 @@ picture 11
 expect-not-empty 0.03
 expect-pixels-same picture 0 0 2000 2000 0.01
 key P
-# Standard_Reload rests at both ends of its 1.3 s loop (timer 0 and 16000 of 65536 look the same, Frost): look at 0.6 s and 0.9 s, mid-reload
+# Standard_Reload rests at both ends of its 1.3 s loop (timer 0 and 16000 of 65536 look the same): look at 0.6 s and 0.9 s, mid-reload
 wait 600
 picture 12
 wait 300
 picture 13
 # inteng draws the player's "Timer :%d" over the view every frame (FUN_004889d0 0x48a688): while it runs, the numbers on the screen change (the text block at the top left)
-# (over a series: two single pictures can catch the Timer with the same look of its digits; Frost)
+# (over a series: two single pictures can catch the Timer with the same look of its digits;)
 expect-moving panels 0 48 300 200 8 100 0.0005
 # the gun itself moves: Standard_Reload rests near both ends of its loop, so 12 pictures 100 ms apart, some pair in a row must differ
 expect-moving picture 0 0 2000 2000 12 200 0.01

@@ -3021,7 +3021,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 		afterEyes(afterEyesContext);
 	}
 
-	// THE PLOT'S PREVIEW's INSET (LevelView_Inset), on the live plot's renderer calls (Frost's, renderer.h 2026-11-21): the main view's lists drawn NOW WITH ITS
+	// THE PLOT'S PREVIEW's INSET (LevelView_Inset), on the live plot's renderer calls (renderer.h 2026-11-21): the main view's lists drawn NOW WITH ITS
 	// WORLD LINES (slot 0: the modules the plot has made so far, the owner's "modules updating on the map as they are build"), into its box or the whole window, and
 	// its eyes kept for after the frame. Then the inset's box alone is cleared, its colour black (the inside of inteng's dialog windows, DL-2) and its depth, so the
 	// main view keeps its own everywhere else; then the inset's camera, its hidden set and its box: its lists go in the frame's last drawing, with the INSET'S lines

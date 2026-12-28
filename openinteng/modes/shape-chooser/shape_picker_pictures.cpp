@@ -142,7 +142,7 @@ bool ShapePickerScreen_ReadPicture(host::ShapeThumbPicture const &picture, host:
 	why = why ? why : &notSaid;
 	*out = host::ShapeThumbTexture();
 
-	// a picture whose path was refused, or that has none, is never read: not even as "graphics/" alone (Frost on ec8a4d0e); and the rule held here again
+	// a picture whose path was refused, or that has none, is never read: not even as "graphics/" alone (on ec8a4d0e); and the rule held here again
 	char const *const refused = picture.path.empty() ? nullptr : LevelFileName_WhyRefused(picture.path.c_str());
 
 	if (picture.path.empty() || !picture.refused.empty() || refused)
