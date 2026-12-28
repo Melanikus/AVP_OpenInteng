@@ -96,7 +96,9 @@ static Bytes BitmapList()
 
 		snprintf(name, sizeof(name), "t%05d", (int)i);
 		AddInt(&list, 0);
-		AddInt(&list, i % 32768);
+		// NO PICTURE IS NUMBERED 0: the open renumbers a picture 0 before the outside update (and refuses the update when the list leaves no free number), so a list with a 0 in it
+		// would never reach the sorted compare this list exists to time. The numbers run 1 to 32767; the list keeps its 65535 names and the same compare work
+		AddInt(&list, 1 + i % 32767);
 		AddInt(&list, 0);
 		AddInt(&list, 0);
 		AddInt(&list, 0);
