@@ -4,7 +4,7 @@
 # off (a toggle then turns it ON).
 # RED on the build before the fix (editor main 51d215f2d8): the doors stayed closed across the visit, so Save Intensities said "(doors closed)" (and that build has no lightdoors field).
 # changes-data
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction
