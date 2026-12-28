@@ -5,7 +5,7 @@
 # The steps: Invasion, Mode > Texture Map, a triangle (the click at 0.50 0.60), Tab: the window; Reset Source Rect (the ring holds one); Tab out; another triangle (the click at 0.30 0.60) selected; Tab: the
 # window of the new polygon: the ring still holds one; , takes a step (the ring: none held, one forward open).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

@@ -5,7 +5,7 @@
 # The steps: Invasion, Mode > Texture Map, the polygon at 0.50 0.60 (a 128 x 128 picture), Select Number of Repeats 2 2 (the area 0,0 to 256,256), Tab: the window; Reset Source Rect (the area is 0,0 to 128,128;
 # the window's ring holds one); then , : the area is 0,0 to 256,256 again, the ring has one forward open, and the edits ring (main) is as it was; then . : the reset again.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46
