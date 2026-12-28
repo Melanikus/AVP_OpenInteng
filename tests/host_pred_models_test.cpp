@@ -499,7 +499,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// 5. THE OWN FILE, when the game's model folder is given: unpacked by the level open path's reader, cut as Create cuts it
+	// 5. THE FILE, when the game's model folder is given: unpacked by the level open path's reader, cut as Create cuts it
 	for (int a = 1; a < argc; a++)
 	{
 		std::string const path = argv[a];

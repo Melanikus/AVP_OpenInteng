@@ -9,7 +9,7 @@
 //   (4) HOSTILE CHUNKS, each refused in words with the parts untouched: no bytes, cut inside the heading, another name, a size word past the bytes or short
 //       of them or below a heading, a child shorter than a heading, a child past the shape, a tail too short to be a chunk, an SHPEXTFL whose children
 //       don't walk
-//   (5) THE OWN FILES, when the game's model folder is given (its .runargs: {MODELS}, so it runs here, not in CI): the pistol and the speargun cut from
+//   (5) THE FILES, when the game's model folder is given (its .runargs: {MODELS}, so it runs here, not in CI): the pistol and the speargun cut from
 //       hnpcpredator.rif (pred_models.h, unpacked by the level open's reader) made into files and drawn by ShapeThumb_Read, every textured polygon finding
 //       its picture; Disk.RIF unpacked and drawn as it is. The time each step took is printed (not checked): what the picker's opening would spend.
 // RED FIRST: on a stand-in that makes nothing, (1) to (3) and (5)'s weapon rows fail; (4) passes on it by its nature (a refusal), and fails on a walk
@@ -493,7 +493,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// ---- (5) THE OWN FILES
+	// ---- (5) THE FILES
 	for (int a = 1; a < argc; a++)
 	{
 		std::string const path = argv[a];
