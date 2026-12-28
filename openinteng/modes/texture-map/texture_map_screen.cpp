@@ -2730,7 +2730,13 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x3:
-			statusWords = "Texture Map: Mode > Texture: the texture window edits the polygon's nodes (Tab opens it, and Tab again leaves it)";
+			// Mode > Texture (FUN_0054d260 0x54d2c6, dump-full-4:6895-6903): with polygons selected it enters the texture window, or the multiple node mode while All Nodes Shown is on
+			// (FUN_0054caf0(1) or (3)), as Tab does; with none selected it does nothing, and the status line stays as it was
+			if (!texturePolygons.empty())
+			{
+				TextureTab();
+			}
+
 			break;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
 			TextureMapEdit(command);
