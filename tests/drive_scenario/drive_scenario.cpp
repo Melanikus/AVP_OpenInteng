@@ -1464,34 +1464,35 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			return true;
 		}
 
-		// THE CLOSE'S TIME IS MEASURED, NEVER WAITED FOR TO PASS (2026-12-28; close_wait.h): the wait was a guessed 3000 ms, and a close slower than that, on a machine under load, was a FAILED step that
-		// said nothing of the time. Now a close that has neither ended the editor nor asked its question by close_wait::kLimitMs is waited for on, up to kMeasureMostMs, looking at the dialog every
-		// 250 ms, only to measure it: its time is on the step's line, ok or FAILED alike, and a close that took longer than the limit is FAILED however it ended. A close that has to stay
-		// (close-editor stays) has no end to wait for: it is looked at once, after the limit, as before.
+		// THE CLOSE IS TIMED, NEVER WAITED OUT (close_wait.h WaitForTheClose): from the moment it is sent, the process for one slice, then the state line for one, until the editor has ended or
+		// shows its question, so the time on the step's line is the close's own; past close_wait::kLimitMs it is looked at only to measure it, and a close that took longer than the limit is FAILED
+		// however it ended. A close that has to stay (close-editor stays) has no end to wait for: it is looked at once, after the limit.
 		ULONGLONG const closeAsked = GetTickCount64();
 
 		PostMessageW(s->editor.window, WM_CLOSE, 0, 0);
 
-		bool closed = WaitForSingleObject(s->editor.process.hProcess, (DWORD)close_wait::kLimitMs) == WAIT_OBJECT_0;
+		bool closed = false;
 		std::string atLimit;   // what the editor says the moment the limit has passed with the close not done: alive and answering, or not answering (its state, in words)
 
-		if (!closed && !stays)
+		if (stays)
 		{
-			bool const answered = AskState(s, 500);
-
-			atLimit = answered ? " (at the limit the editor answered: status \"" + Field(s->last, "status") + "\", dialog \"" + Field(s->last, "dialog") + "\")" : std::string(" (at the limit the editor answered no state line in 500 ms)");
+			closed = WaitForSingleObject(s->editor.process.hProcess, (DWORD)close_wait::kLimitMs) == WAIT_OBJECT_0;
 		}
-
-		while (!closed && !stays && GetTickCount64() - closeAsked < close_wait::kMeasureMostMs)
+		else
 		{
-			// a short ask (250 ms): an editor that is alive but not answering must not hold the loop for the ask's default 10 s before the process is looked at again, or the time printed would be
-			// off by that much; with no line the ask only says "look again", and s->last (the line before) is not read
-			if (AskState(s, 250) && Field(s->last, "dialog") == expectedDialog)
-			{
-				break;   // it asks, as a close with changes not saved does
-			}
+			bool answered = false;   // whether the last ask got a state line: with none, s->last is the line before, and is not read
 
-			closed = WaitForSingleObject(s->editor.process.hProcess, 250) == WAIT_OBJECT_0;
+			// a short ask (one slice): an editor that is alive but not answering must not hold the wait for the ask's default 10 s before the process is looked at again, or the time printed
+			// would be off by that much
+			closed = close_wait::WaitForTheClose(
+				[s](uint64_t ms) { return WaitForSingleObject(s->editor.process.hProcess, (DWORD)ms) == WAIT_OBJECT_0; },
+				[s, &answered, &expectedDialog](uint64_t ms) { answered = AskState(s, (DWORD)ms); return answered && Field(s->last, "dialog") == expectedDialog; },
+				[closeAsked]() { return (uint64_t)(GetTickCount64() - closeAsked); },
+				[s, &answered, &atLimit]()
+				{
+					atLimit = answered ? " (at the limit the editor answered: status \"" + Field(s->last, "status") + "\", dialog \"" + Field(s->last, "dialog") + "\")" :
+						std::string(" (at the limit the editor answered no state line in ") + std::to_string((unsigned long long)close_wait::kSliceMs) + " ms)";
+				}) == close_wait::CloseEnd::Ended;
 		}
 
 		uint64_t const tookMs = (uint64_t)(GetTickCount64() - closeAsked);
