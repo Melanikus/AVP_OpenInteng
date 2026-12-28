@@ -1,4 +1,4 @@
-// hidden_objects.h: the editor's set of HIDDEN objects (Module Linking's Object > Hide, Un-hide last, Un-hide all), as plain functions. Written 2026-11-15 by Melanikus (Frost)
+// hidden_objects.h: the editor's set of HIDDEN objects (Module Linking's Object > Hide, Un-hide last, Un-hide all), as plain functions. Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004c1a90, menu-reads-1-full.txt:8362-8396): hidden is bit 4 at +0x5c of the object's record in inteng's own memory, a VIEW flag: nothing is

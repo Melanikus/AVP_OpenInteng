@@ -1,5 +1,5 @@
 // editor_prompts.cpp: THE PROMPTS AND BOXES: Delete Multiple, Assign and Destroy, Strategy's pick, stability, message and fans, the name boxes, the one-line
-// dialog, Open As, the outside shapes' update and Rescale Shape. Moved here whole from editor_main.cpp on 2026-11-18 by Melanikus (Frost), so that each file
+// dialog, Open As, the outside shapes' update and Rescale Shape. Moved here whole from editor_main.cpp on 2026-11-18, so that each file
 // stays within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
@@ -1427,7 +1427,7 @@ static bool OpenAsDialog(int32_t kind)
 // its named deviations). Take scale (FUN_004e1970) brings the shape up to date from its own .rif, forced (OutsideShapesUpdate, OP-137..OP-141), then rescales it by new / old (FUN_004e1340).
 static std::string rescaleWords;
 
-// THE OUTSIDE SHAPES' UPDATE (inteng FUN_00512fc0; reassess/object-placement.md section 7, OP-137..OP-141; shape_update.h). Added 2026-11-16 by Melanikus (Vasquez).
+// THE OUTSIDE SHAPES' UPDATE (inteng FUN_00512fc0; reassess/object-placement.md section 7, OP-137..OP-141; shape_update.h). Added 2026-11-16.
 // Every outside shape of the held level (forced false: inteng does it at every load, silently), or the one the named object uses (forced true: Take scale), is brought up to date from its own
 // file, found in THE REFRESH'S ORDER (shape_search.h ShapeSearch_RefreshOrder, Frost's ruling 2026-11-23: ShapeFolder=, then the game's Tools\shape_rifs; NEVER the game's shape_rifs, where
 // Option C's files would swap a level's own copy for another level's variant; before: ShapeFolder= or shape_rifs beside the program). A file in no folder changes nothing, as in inteng. A
@@ -1667,7 +1667,7 @@ int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onl
 // outside shapes): the refresh of a whole level FILE, for the open path to call on the editor's OWN copy (avp_rifs\OpenedByEditor\...) before the game loads it for the view (agreed with
 // Frost 11-16: the open path is his). The file is opened by the game's hardened loader (OpenLevelFile::Open: hostile input), every outside shape is brought up to date (OutsideShapesUpdate,
 // not forced), and only when one changed is the file written again, over THAT path (SaveAs: the game's loader checks the new bytes first). Never called with his own file. Silent as in
-// inteng (OP-139): each refusal goes to the log only. *why (when given) says what happened. Added 2026-11-16 by Melanikus (Vasquez).
+// inteng (OP-139): each refusal goes to the log only. *why (when given) says what happened. Added 2026-11-16.
 // (its answer, OutsideRefresh, is in editor_shared.h: editor_main.cpp reads it too)
 
 std::string outsideShapesWords;   // OP-140: the open's refresh, for the status line (empty: nothing changed)

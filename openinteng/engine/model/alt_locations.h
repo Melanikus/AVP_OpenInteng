@@ -1,5 +1,5 @@
 // alt_locations.h: an object's alternate locations (ALTLOCAT) as inteng keeps them while it edits: a list of places with a CURRENT one, a group
-// number, and the exact things inteng's Alt Locations items do to that list, with no screen and no game. Written 2026-11-15 by Melanikus (Frost)
+// number, and the exact things inteng's Alt Locations items do to that list, with no screen and no game. Written 2026-11-15
 // for AVP_OpenInteng (P9, the data side). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE EVERY RULE COMES FROM (out\ = re-tools\projects\vasquez-inteng\out):

@@ -1,4 +1,4 @@
-// entry_markers.h: Waypoint mode's ENTRY POINT MARKERS and Entry points > Fly: the markers (FUN_00588260), and the write-back of a marker that was moved (FUN_0058a6b0). Written 2026-11-15 by Melanikus (Drake)
+// entry_markers.h: Waypoint mode's ENTRY POINT MARKERS and Entry points > Fly: the markers (FUN_00588260), and the write-back of a marker that was moved (FUN_0058a6b0). Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-waypoint-facts.md section 5 (dump-all-4.txt FUN_00588260 / FUN_0058a6b0 /
 // FUN_0058b550 / FUN_0058b5e0).
 //

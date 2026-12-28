@@ -71,7 +71,7 @@ void PutSizeAt(std::vector<char> & bytes, size_t at, int size)
 // the library doesn't know it keeps as plain bytes, whatever is inside, as a Miscellaneous_Chunk, the one kind whose r_u_miscellaneous()
 // says so (chunk.hpp). That kind isn't a Chunk_With_Children, so the first test already leaves it out today; the second is asked too,
 // so that if a holder ever answers r_u_miscellaneous(), it's taken as the plain bytes the library would write it as. (Comment
-// rewritten 2026-11-14 by Melanikus (Drake), F7 N5.)
+// rewritten 2026-11-14, F7 N5.)
 bool HoldsChunks(Chunk * chunk)
 {
 	return dynamic_cast<Chunk_With_Children *>(chunk) != 0 && !chunk->r_u_miscellaneous();
@@ -103,7 +103,7 @@ bool LoaderReadThese(File_Chunk const & loaded, std::vector<char> const & bytes)
 }
 
 // Whether an open file is a plain file on a disk with one name only: not a device, a pipe or a folder, not a link (a reparse point),
-// and not a hard link's second name, so that writing to it writes to this file alone. (Added 2026-11-14 by Melanikus (Drake), F7 L7.)
+// and not a hard link's second name, so that writing to it writes to this file alone. (Added 2026-11-14, F7 L7.)
 bool IsPlainDiskFile(HANDLE file)
 {
 	if (GetFileType(file) != FILE_TYPE_DISK)
@@ -123,7 +123,7 @@ bool IsPlainDiskFile(HANDLE file)
 
 // Reads a whole file, if it's no bigger than the largest level the game reads (level_file_sum.h). With plainOnly, a link of that name
 // isn't followed (FILE_FLAG_OPEN_REPARSE_POINT) and the file has to be a plain file on a disk with one name only (IsPlainDiskFile): that's
-// how the save reads the file it copies into the one-time .bak. (plainOnly added 2026-11-14 by Melanikus (Drake), F7 L7.) When asked
+// how the save reads the file it copies into the one-time .bak. (plainOnly added 2026-11-14, F7 L7.) When asked
 // (identity), it also gives which file it read on its disk (FILE_ID_INFO, 24 bytes), from the very handle it read through, and
 // *identityKnown says whether that could be read. (Added 2026-11-14, F7 N3.)
 bool ReadWhole(const char * path, std::vector<char> & bytes, bool plainOnly, bool * identityKnown = 0, unsigned char * identity = 0)
@@ -204,7 +204,7 @@ bool ReadWhole(const char * path, std::vector<char> & bytes, bool plainOnly, boo
 
 // The picked path made whole by GetFullPathNameW, which tidies a path the same way opening it does, so it names the same file
 // CreateFileA would open: read in the code page the "A" file functions read it in. Gives back false if it can't be made.
-// (Taken out of RenameHeld 2026-11-14 by Melanikus (Drake), F7 N3, which compares it too.)
+// (Taken out of RenameHeld 2026-11-14, F7 N3, which compares it too.)
 bool WholePath(const char * path, std::wstring & whole)
 {
 	whole.clear();
@@ -246,7 +246,7 @@ bool WholePath(const char * path, std::wstring & whole)
 
 // Whether a path made whole (WholePath) names a plain file. Not a device: a path starting "\\.\", which is also what a reserved name
 // such as NUL or COM1 is made into. And not one of a file's streams ("level.rif:more"): its only colon may be the one after a drive
-// letter, read past a "\\?\" at its start. (Added 2026-11-14 by Melanikus (Drake), F7 N7.)
+// letter, read past a "\\?\" at its start. (Added 2026-11-14, F7 N7.)
 bool IsPlainPath(std::wstring const & whole)
 {
 	if (whole.compare(0, 4, L"\\\\.\\") == 0)
@@ -272,7 +272,7 @@ bool IsPlainPath(std::wstring const & whole)
 
 // Whether a file that's there is a plain file on a disk with one name only (IsPlainDiskFile): not a device or a pipe, not a link, not a
 // folder, and not a hard link's second name. It's asked with nothing but its attributes, which another program having it open doesn't
-// stop, and a link of that name isn't followed. (Added 2026-11-14 by Melanikus (Drake), F7 N7, as on a disk; a plain file, the same
+// stop, and a link of that name isn't followed. (Added 2026-11-14, F7 N7, as on a disk; a plain file, the same
 // day, so a save refuses every file that isn't one the same way.)
 bool IsPlainFileThere(const char * path)
 {
@@ -311,11 +311,11 @@ bool WriteAllAndFlush(HANDLE file, std::vector<char> const & bytes)
 }
 
 // LeftFile keeps Windows' numbers for a file on its disk (FILE_ID_INFO): they stay the same whatever the file is called, and a new file
-// made under the same name doesn't have them. (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+// made under the same name doesn't have them. (Added 2026-11-14, F7 L10.)
 static_assert(sizeof(FILE_ID_INFO) == sizeof(LeftFile::identity), "LeftFile::identity holds a FILE_ID_INFO");
 
 // Reads a file's numbers on its disk, without following a link of that name, and asking for nothing but its attributes, which another
-// program having it open doesn't stop. (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+// program having it open doesn't stop. (Added 2026-11-14, F7 L10.)
 bool IdentityOf(std::string const & name, unsigned char (&identity)[sizeof(FILE_ID_INFO)])
 {
 	HANDLE const file = CreateFileA(name.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0,
@@ -339,7 +339,7 @@ bool IdentityOf(std::string const & name, unsigned char (&identity)[sizeof(FILE_
 }
 
 // Takes a name off the list of files left behind: once a new file of the editor's own is made under that name, the old one is gone.
-// The name is plain text, so nothing here sets memory aside, and nothing can fail. (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+// The name is plain text, so nothing here sets memory aside, and nothing can fail. (Added 2026-11-14, F7 L10.)
 void ForgetLeftover(const char * name, std::vector<LeftFile> & leftBehind) noexcept
 {
 	leftBehind.erase(std::remove_if(leftBehind.begin(), leftBehind.end(), [name](LeftFile const & left) { return left.name == name; }),
@@ -348,7 +348,7 @@ void ForgetLeftover(const char * name, std::vector<LeftFile> & leftBehind) noexc
 
 // Deletes a file the editor made itself, and gives back whether it's gone. One that can't be deleted, and is still there, goes on the
 // list of files left behind, with its numbers on the disk, so the editor can tell later that it's its own (LeftBehind). This never
-// throws: if even the list can't grow, the file isn't listed. (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+// throws: if even the list can't grow, the file isn't listed. (Added 2026-11-14, F7 L10.)
 bool DeleteOwn(const char * name, std::vector<LeftFile> & leftBehind) noexcept
 {
 	if (DeleteFileA(name))
@@ -379,7 +379,7 @@ bool DeleteOwn(const char * name, std::vector<LeftFile> & leftBehind) noexcept
 }
 
 // Whether the file there now under this name is one the editor made and couldn't delete: the name is on the list of files left behind,
-// and it's the very same file on the disk (its numbers match). (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+// and it's the very same file on the disk (its numbers match). (Added 2026-11-14, F7 L10.)
 bool IsOwnLeftover(std::string const & name, std::vector<LeftFile> const & leftBehind)
 {
 	for (LeftFile const & left : leftBehind)
@@ -398,7 +398,7 @@ bool IsOwnLeftover(std::string const & name, std::vector<LeftFile> const & leftB
 // Makes a new file of the save's own, open to write: it must not be there already (CREATE_NEW, so *wasThere says whether it was), a link
 // of that name is never followed (FILE_FLAG_OPEN_REPARSE_POINT), and what's made has to be a plain file on a disk with one name only.
 // Gives back INVALID_HANDLE_VALUE when it can't; a file it made that turned out not to be plain is deleted again (DeleteOwn). A file
-// left behind under that name earlier is gone once this one is made, so it comes off that list. (Added 2026-11-14 by Melanikus (Drake),
+// left behind under that name earlier is gone once this one is made, so it comes off that list. (Added 2026-11-14,
 // F7 L7; the list, L10.)
 HANDLE MakeOwnFile(const char * path, bool * wasThere, std::vector<LeftFile> & leftBehind)
 {
@@ -424,7 +424,7 @@ HANDLE MakeOwnFile(const char * path, bool * wasThere, std::vector<LeftFile> & l
 }
 
 // A file the save keeps open until it's done with it, closed whichever way the save ends, even when memory runs out midway.
-// (Added 2026-11-14 by Melanikus (Drake), F7 L8.)
+// (Added 2026-11-14, F7 L8.)
 class HeldFile
 {
 public:
@@ -464,7 +464,7 @@ private:
 };
 
 // Whether an open file holds exactly these bytes: the same size, and the same bytes from its start, compared a piece at a time.
-// (Added 2026-11-14 by Melanikus (Drake), F7 L8.)
+// (Added 2026-11-14, F7 L8.)
 bool HoldsTheseBytes(HANDLE file, std::vector<char> const & bytes)
 {
 	LARGE_INTEGER size;
@@ -497,7 +497,7 @@ bool HoldsTheseBytes(HANDLE file, std::vector<char> const & bytes)
 
 // Renames an open file to the picked path through its handle (which needs DELETE access), so the file renamed is the one held, whatever
 // has its old name by then. A file already at the picked path is replaced only when replace says so. The new name is the picked path
-// made whole (WholePath), so it names the same file CreateFileA would open. (Added 2026-11-14 by Melanikus (Drake), F7 L8; the path
+// made whole (WholePath), so it names the same file CreateFileA would open. (Added 2026-11-14, F7 L8; the path
 // made whole by the caller since N3.)
 //
 // It's asked first as a POSIX rename (FileRenameInfoEx with FILE_RENAME_FLAG_POSIX_SEMANTICS, Windows 10 1607 and later). That
@@ -506,7 +506,7 @@ bool HoldsTheseBytes(HANDLE file, std::vector<char> const & bytes)
 // the plain rename was refused 23 times in 3,000 (MoveFileExA 13 in 3,000), the POSIX rename 0 times. A program that has the file open
 // without sharing delete still stops it, and the save is refused with the file as it was. When Windows doesn't know that kind of
 // rename (older than Windows 10 1607, or a file system without it: ERROR_INVALID_PARAMETER or ERROR_NOT_SUPPORTED), the plain rename
-// (FileRenameInfo) is asked instead. (POSIX rename added 2026-11-14 by Melanikus (Drake), at Hicks's word.)
+// (FileRenameInfo) is asked instead. (POSIX rename added 2026-11-14, at Hicks's word.)
 bool RenameHeld(HANDLE file, std::wstring const & whole, bool replace)
 {
 	if (whole.empty())
@@ -551,7 +551,7 @@ bool RenameHeld(HANDLE file, std::wstring const & whole, bool replace)
 }
 
 // Gives up a save's ".saving" file. While it's held, it's deleted through the handle (which needs DELETE access), so the file deleted is
-// the save's own; otherwise by its name (DeleteOwn). (Added 2026-11-14 by Melanikus (Drake), F7 L8; DeleteOwn, L10.)
+// the save's own; otherwise by its name (DeleteOwn). (Added 2026-11-14, F7 L8; DeleteOwn, L10.)
 void DropSaving(HeldFile & held, std::string const & saving, std::vector<LeftFile> & leftBehind)
 {
 	if (held.IsOpen())
@@ -654,7 +654,7 @@ private:
 // The library's "file being loaded" (Parent_File), put back as it was when this goes out of reach, whichever way that is, running out
 // of memory included, unless Keep says the new one stays. Loading a level sets it to the level being loaded, and the library's readers
 // use it as they read; left pointing at a level that's been deleted, the next reader would use memory that's been given back.
-// (Added 2026-11-14 by Melanikus (Drake), F7 L11.)
+// (Added 2026-11-14, F7 L11.)
 class ParentFileGuard
 {
 public:
@@ -826,7 +826,7 @@ OpenLevelFile::~OpenLevelFile()
 void OpenLevelFile::Close()
 {
 	// The library's "file being loaded" is emptied first if it's this level, so it never points at a level that's been deleted.
-	// (Added 2026-11-14 by Melanikus (Drake), F7 L12.)
+	// (Added 2026-11-14, F7 L12.)
 	if (level && Parent_File == level)
 	{
 		Parent_File = 0;
@@ -956,13 +956,13 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 	}
 
 	// The loader makes the level the library's "file being loaded". That stays so only once the level is open for editing; on every
-	// other way out, running out of memory included, it's put back as it was (ParentFileGuard). (Added 2026-11-14 by Melanikus (Drake),
+	// other way out, running out of memory included, it's put back as it was (ParentFileGuard). (Added 2026-11-14,
 	// F7 L11.)
 	ParentFileGuard loading;
 	level = new File_Chunk(forTheLoader.Path());
 
 	// CHUNK_FAILED_ON_LOAD is the loader saying it couldn't open or read the file whole, so that's a file that couldn't be read
-	// (CantRead); any other code is the loader refusing what it read. (Added 2026-11-14 by Melanikus (Drake), F7 N1.)
+	// (CantRead); any other code is the loader refusing what it read. (Added 2026-11-14, F7 N1.)
 	if (level->error_code)
 	{
 		bool const unread = level->error_code == CHUNK_FAILED_ON_LOAD;
@@ -1341,7 +1341,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 			holderOf[chunk] = holder;
 
 			// Whether it holds other chunks is asked here, while it's certainly the library's, and kept (holders), so nothing later has to
-			// ask the chunk itself. (Added 2026-11-14 by Melanikus (Drake), F7, at Hicks's word.)
+			// ask the chunk itself. (Added 2026-11-14, F7, at Hicks's word.)
 			if (HoldsChunks(chunk))
 			{
 				holders.insert(chunk);
@@ -1386,7 +1386,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 	// Every chunk the library holds in this holder has to be one of those paired. The library can't be asked for all of a holder's chunks,
 	// only for those of a name, so it's asked for the holder's size instead: its 12-byte heading and the size of every chunk it holds
 	// (Chunk_With_Children::size_chunk, chunk.cpp), worked out from what it holds. A chunk it holds that the file doesn't would make that
-	// larger than the holder's bytes, as every chunk is at least its 12-byte heading. (Added 2026-11-14 by Melanikus (Drake), F7 L2.)
+	// larger than the holder's bytes, as every chunk is at least its 12-byte heading. (Added 2026-11-14, F7 L2.)
 	// SINCE 2026-12-26 the sizes added up below are the library's own for each paired chunk, not the holder's bytes in the file: a chunk paired across padding has
 	// another size in the file, and the proof is the same (a chunk the library holds that the file doesn't makes the library's holder larger than the paired chunks' sum).
 	size_t asTheLibrary = HeadingBytes;
@@ -1405,7 +1405,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 }
 
 // The chunk handed in is never used, only looked up: whether it's paired (holderOf) and whether it holds others (holders) were both
-// found when it was paired, so a chunk the library has deleted since is never read. (Changed 2026-11-14 by Melanikus (Drake), F7, at
+// found when it was paired, so a chunk the library has deleted since is never read. (Changed 2026-11-14, F7, at
 // Hicks's word: it was asked HoldsChunks itself.)
 bool OpenLevelFile::MarkChanged(Chunk * chunk)
 {
@@ -1429,7 +1429,7 @@ void OpenLevelFile::NoteChange(Chunk * chunk)
 	changed.insert(chunk);
 
 	// Every chunk on the way out from it to the level holds a change now, so its size is worked out again at the save. Each step out is
-	// looked up with find, so nothing is ever added to holderOf here. (find since 2026-11-14 by Melanikus (Drake), F7 N6.)
+	// looked up with find, so nothing is ever added to holderOf here. (find since 2026-11-14, F7 N6.)
 	for (auto up = holderOf.find(chunk); up != holderOf.end() && up->second && up->second != level; up = holderOf.find(up->second))
 	{
 		holdsAChange.insert(up->second);
@@ -1612,7 +1612,7 @@ bool OpenLevelFile::Write(size_t from, size_t to, std::vector<char> & out)
 // added would never be written. So, for each name, the library's chunks of that name have to be the very ones paired, in the same
 // order, before anything inside them is looked at, so a chunk that's been removed is never used. And the holder's size, which the
 // library works out from every chunk it holds, has to be the paired chunks' sizes added up, so no chunk of any other name is in it
-// either. (Added 2026-11-14 by Melanikus (Drake), F7 L13.)
+// either. (Added 2026-11-14, F7 L13.)
 bool OpenLevelFile::TreeIsAsPaired(Chunk_With_Children * holder, size_t from, size_t to, size_t * bytesNow)
 {
 	// The paired chunks in the holder, grouped by name, in the file's order
@@ -1777,7 +1777,7 @@ LevelSaveResult OpenLevelFile::SaveAs(const char * path)
 // tree (every Object_Header's version_no goes up, as do the environment, enum and sprite headers'; a Shape_Header gets its file_id_num when it has none, its list of
 // the names of the objects that use it is made again and each of those objects' headers is given its shape_id_no; the morphing chunks prepare too), then writes the
 // whole tree. This does the same on the level the editor holds: the image is read by the game's own loader, the tree is prepared, and the tree's own bytes are the
-// level that is saved. Gives GameWouldRefuse when the loader refuses the image, CantBuild when the tree can't be made or written, Saved when it is made. (Added 2026-11-15 by Melanikus (Drake), Bishop's audit.)
+// level that is saved. Gives GameWouldRefuse when the loader refuses the image, CantBuild when the tree can't be made or written, Saved when it is made. (Added 2026-11-15, Bishop's audit.)
 static LevelSaveResult PrepareAsIntengDoes(std::vector<char> const & image, std::vector<LeftFile> & leftBehind, std::vector<char> & prepared)
 {
 	prepared.clear();
@@ -1891,7 +1891,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	}
 
 	// The level is held to MostUnpackedBytes before it's packed, the most the editor opens, so it never saves a level it couldn't open
-	// again, and the packer never gets more than that. (Added 2026-11-14 by Melanikus (Drake), F7 N4.)
+	// again, and the packer never gets more than that. (Added 2026-11-14, F7 N4.)
 	if (newLevel.size() > MostUnpackedBytes)
 	{
 		return LevelSaveResult::CantBuild;
@@ -1958,7 +1958,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	{
 		// The packer's package is memory of its own (AllocMem, which is malloc), held here so it's freed on every way out, running out
 		// of memory included. The packer never gives back nothing: when it can't have its memory, AllocMem stops the program, before
-		// any file is made. (Changed 2026-11-14 by Melanikus (Drake), F7 N4; there was a test for nothing, which couldn't be reached.)
+		// any file is made. (Changed 2026-11-14, F7 N4; there was a test for nothing, which couldn't be reached.)
 		// (Since 2026-12-26 the packing is LevelFile_Pack, the one place a level is packed, shared with Export Map: the package is held there.)
 		if (!LevelFile_Pack(newLevel, &newFile))
 		{
@@ -1975,7 +1975,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	// to the disk. Its name is kept in savingMade before it's made, as keeping a name can run out of memory, and nothing may fail
 	// between making the file and SaveAs knowing it's this save's. A file in the way is never this save's, so savingMade is emptied;
 	// it's said to be the editor's own only if it's the very file an earlier save left behind (IsOwnLeftover). (Changed 2026-11-14
-	// by Melanikus (Drake), F7 L10.)
+	//, F7 L10.)
 	savingMade = saving;
 	bool savingWasThere = false;
 	HANDLE const file = MakeOwnFile(saving.c_str(), &savingWasThere, leftBehind);
@@ -2002,10 +2002,10 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	}
 
 	// 3. Loaded back through the game's own loader, as the game would load it, from a private copy of the new file's bytes
-	// (PrivateCopy), so the loader reads exactly those. (Changed 2026-11-14 by Melanikus (Drake), F7 L9; it was the .saving, by name.)
+	// (PrivateCopy), so the loader reads exactly those. (Changed 2026-11-14, F7 L9; it was the .saving, by name.)
 	// Loading sets the library's "file being loaded" (it's how its readers refuse a file), so that's put back to this level's on every
 	// way out of this block, running out of memory included (ParentFileGuard), after the level loaded back is deleted (unique_ptr; the
-	// two are given back in the opposite order to the one they're made in). (Changed 2026-11-14 by Melanikus (Drake), F7 L11.)
+	// two are given back in the opposite order to the one they're made in). (Changed 2026-11-14, F7 L11.)
 	{
 		PrivateCopy const forTheLoader(newFile, leftBehind);
 
@@ -2018,7 +2018,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 		ParentFileGuard const putBack;
 		std::unique_ptr<File_Chunk> const loadedBack(new File_Chunk(forTheLoader.Path()));
 		// The loader couldn't open or read the copy whole (CHUNK_FAILED_ON_LOAD): the new file couldn't be checked, which is CantWrite,
-		// not the game refusing it; any other code is the game's loader refusing it. (Added 2026-11-14 by Melanikus (Drake), F7 N1.)
+		// not the game refusing it; any other code is the game's loader refusing it. (Added 2026-11-14, F7 N1.)
 		bool const unread = loadedBack->error_code == CHUNK_FAILED_ON_LOAD;
 		bool const refused = loadedBack->error_code != 0 && !unread;
 		bool const sameBytes = loadedBack->error_code == 0 && LoaderReadThese(*loadedBack, newFile);
@@ -2034,7 +2034,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	// It's shared for reading only (FILE_SHARE_READ), so while it's held nothing else can write to it, rename it or delete it. A link of
 	// that name isn't followed, it has to be a plain file on a disk with one name only, and it has to hold exactly the new file's bytes,
 	// which the game's loader read above: so the file put in place in step 5 is that file. FILE_FLAG_WRITE_THROUGH asks for its rename to
-	// be on the disk before the rename says it's done. (Added 2026-11-14 by Melanikus (Drake), F7 L8.)
+	// be on the disk before the rename says it's done. (Added 2026-11-14, F7 L8.)
 	HeldFile held(CreateFileA(saving.c_str(), GENERIC_READ | DELETE, FILE_SHARE_READ, 0, OPEN_EXISTING,
 		FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_WRITE_THROUGH, 0));
 
@@ -2057,7 +2057,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 
 		// When the file picked is the one the level stands for (the same whole path, compared as the file system compares names, or the
 		// very same file on its disk), it has to be as it was when it was opened, or last saved: the same bytes, read as a plain file.
-		// If something else has changed it since, it isn't replaced (ChangedOnDisk). (Added 2026-11-14 by Melanikus (Drake), F7 N3.)
+		// If something else has changed it since, it isn't replaced (ChangedOnDisk). (Added 2026-11-14, F7 N3.)
 		unsigned char now[sizeof(FILE_ID_INFO)];
 		bool const samePath = !standsForPath.empty() &&
 			CompareStringOrdinal(whole.c_str(), (int)whole.size(), standsForPath.c_str(), (int)standsForPath.size(), TRUE) == CSTR_EQUAL;
@@ -2094,7 +2094,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 		if (!backupThere)
 		{
 			// The file as it is now, read as a plain file, then written into a .bak made the same way as the .saving (MakeOwnFile), and
-			// flushed, so the .bak is a plain file holding this file's bytes and nothing else. (Changed 2026-11-14 by Melanikus (Drake),
+			// flushed, so the .bak is a plain file holding this file's bytes and nothing else. (Changed 2026-11-14,
 			// F7 L7; it was CopyFileA.)
 			bool backupWasThere = false;
 			bool const read = !backupCantTell && (asItIsRead || ReadWhole(path, asItIs, true));
@@ -2122,7 +2122,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	}
 
 	// 5. The new file in place of the old, in one step: the .saving held since the end of step 3 is renamed to the picked path through
-	// its handle, replacing the file there only if there was one at the start (RenameHeld). (Changed 2026-11-14 by Melanikus (Drake),
+	// its handle, replacing the file there only if there was one at the start (RenameHeld). (Changed 2026-11-14,
 	// F7 L8; it was MoveFileExA by name.)
 	if (!RenameHeld(held.Get(), whole, there))
 	{
@@ -2188,7 +2188,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	return LevelSaveResult::Saved;
 }
 
-// The checks SaveAsUnguarded makes of the file it replaces (F7 N7, then F7 N3), asked of path itself: level_file.h says why. (Added 2026-11-22 by Melanikus (Vasquez), F-a.)
+// The checks SaveAsUnguarded makes of the file it replaces (F7 N7, then F7 N3), asked of path itself: level_file.h says why. (Added 2026-11-22, F-a.)
 LevelSaveResult OpenLevelFile::MayWriteOver(const char * path, bool againstOpened, std::vector<char> * asItIs) const
 {
 	std::vector<char> notWanted;
@@ -2283,7 +2283,7 @@ void OpenLevelFile::NowStandsForTheReady()
 	readyPath.clear();
 }
 
-// The save's last look at the file it replaces, right before the replace (level_save.cpp): level_file.h. (Added 2026-11-22 by Melanikus (Vasquez), F-a.)
+// The save's last look at the file it replaces, right before the replace (level_save.cpp): level_file.h. (Added 2026-11-22, F-a.)
 bool LevelFile_StillThese(const char * path, std::vector<char> const & bytes)
 {
 	std::vector<char> now;

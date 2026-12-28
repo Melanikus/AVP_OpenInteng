@@ -1,4 +1,4 @@
-// water_options.cpp: see water_options.h. Written 2026-12-01 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// water_options.cpp: see water_options.h. Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <windows.h>

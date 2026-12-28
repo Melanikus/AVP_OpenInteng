@@ -1,5 +1,5 @@
 // alien_auto_waypoint_editor.cpp: the editor's side of the "Alien auto waypoint" menu (alien_auto_waypoint.h): Modules' line dialog, the typed names read on the level, and the run.
-// Environment is kWaypointAutoPlotAll, which autoplot_command.cpp runs (the same call as AutoPlotCommand_Run with an empty list). Written 2026-11-20 by Melanikus (Vasquez) for
+// Environment is kWaypointAutoPlotAll, which autoplot_command.cpp runs (the same call as AutoPlotCommand_Run with an empty list). Written 2026-11-20 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RUN (agreed with Dietrich 11-20): his planner's entry point, AutoPlotCommand_Run (autoplot_command.h), with the typed modules' object indices: each is taken to the head

@@ -1,4 +1,4 @@
-// See menu_bar.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// See menu_bar.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "menu_bar.h"
@@ -155,7 +155,7 @@ namespace ui
 					return false;
 				}
 
-				// A tag, when there is one, is plain words too: no tag is null, never empty (Added 2026-11-15 by Melanikus (Frost), A6.)
+				// A tag, when there is one, is plain words too: no tag is null, never empty (Added 2026-11-15, A6.)
 				if (item.tag && !IsWords(item.tag, kMenuTagMost))
 				{
 					return false;
@@ -331,7 +331,7 @@ namespace ui
 
 		// With a menu open, the pointer on ANOTHER title opens that title's menu, with no press: inteng's menu loop opens the drop-down of the item under the pointer as soon as it
 		// differs from the one before (FUN_004b7dd0 0x4b81de-0x4b82da; reassess/dialog-look-drake.md BAR-5). Nothing is lit in it yet; a press's gesture goes on, so its release on an item
-		// of the new menu picks it, as inteng's. (With no menu open the pointer opens nothing: the first needs a press, BAR-4.) (Modified 2026-11-16 by Melanikus (Drake).)
+		// of the new menu picks it, as inteng's. (With no menu open the pointer opens nothing: the first needs a press, BAR-4.) (Modified 2026-11-16.)
 		for (size_t m = 0; m < count; m++)
 		{
 			if ((int)m != open && BoxHolds(TitleBox(m), x, y))

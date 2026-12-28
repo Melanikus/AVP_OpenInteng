@@ -1,6 +1,6 @@
 // shot_context.h: what a screenshot of the editor says about itself (GitHub issue #78: Print Screen or Shift+F12 saves the frame as shown, and the PNG carries the editor's context, so
 // Melanikus can feed the manual's pictures with what they show, and anyone can send a picture as a bug report). Plain data and text, no window and no file, so a test can drive every
-// part. Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// part. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE OWNER'S ADDITION: inteng has no such key and writes no such file (Print Screen and Shift+F12 do nothing on any of its screens: FUN_004705a0 saves camera slots with Shift + F1 to
 // F10 only, and no code reads the Print Screen key's slot). The JSON goes into the PNG's iTXt chunk "AVP_OpenInteng" (png_meta.h, Dietrich).

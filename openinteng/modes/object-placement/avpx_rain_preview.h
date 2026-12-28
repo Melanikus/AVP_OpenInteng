@@ -3,7 +3,7 @@
 // area its rain falls on, at the height it lands (a roof's top, the ground), from AvPx's own rule through the editor's avpx pin: its roof maps from the sky
 // (avpx_rain_roofs.h, AvPxRoofs_MakeAll) over the same box AvPx takes for the module (its m_world plus m_minx .. m_maxz) and the same list of the level's polygons (the
 // alien ways', AlienWaysLevel_List), then its overlap rule (avpx_rain_world.h): a cell wholly another room's is left to it, and a kept cell is drawn at the one
-// landing every room agrees on there. Where AvPx's rain never falls, nothing is drawn. Written 2026-11-29 by Melanikus (Drake) for AVP_OpenInteng; AvPx's own rule
+// landing every room agrees on there. Where AvPx's rain never falls, nothing is drawn. Written 2026-11-29 for AVP_OpenInteng; AvPx's own rule
 // in place of the editor's copy at the avpx pin move to AvP #329's merge, 2026-12-01 (Frost). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code".
 //

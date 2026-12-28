@@ -1,6 +1,6 @@
 // autoplot_lane.h: THE LANES' PROOF (Bishop 11-19, the owner's "continuous lanes": an alien on a module's ceiling stays up through the doorway into the next one's ceiling).
 // The stock game's own route choice for one alien, made as bh_waypoint.cpp makes it, on an alien list as it is written (the file's units and the level's scale), so the
-// auto-plot can say which lanes hold before anyone plays them. Pure. Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// auto-plot can say which lanes hold before anyone plays them. Pure. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT COPIES (avpx/avpx/game/alien-paths, Rebellion's code as it is):

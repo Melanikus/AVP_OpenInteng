@@ -1,5 +1,5 @@
 // autolink_runner.cpp: AutoLink's run on a worker thread, the frame the one writer of the trees (autolink_runner.h says what inteng does and what is named).
-// Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autolink_runner.h"
 
 #include <algorithm>

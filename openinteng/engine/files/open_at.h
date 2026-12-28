@@ -3,7 +3,7 @@
 //                                                                          "camera x y z turn" and "camera-look look" lines take) and that screen (as -screen names it)
 //   AVP_OpenInteng.exe -shot <png>                                        the same from a screenshot's context (#78, shot_read.h): its map, only when the data folder's file has the shot's
 //                                                                          sha256, its camera, its screen and its first selected object
-// The harness's from-shot (tests/drive_scenario/from_shot.h) starts the editor with -shot. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// The harness's from-shot (tests/drive_scenario/from_shot.h) starts the editor with -shot. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE COMMAND LINE IS INPUT: every number bounded (shot_read.h: the camera's own limits), the level a plain name found in the data folder's avp_rifs (a path, or a name not there, is refused),

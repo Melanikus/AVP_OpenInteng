@@ -1,5 +1,5 @@
 // What the editor's panels show, and where: each panel's text, made safe and cut to fit its box, worked out as plain sums. Written
-// 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The panels are drawn once a frame, after the level, into their own swap chain (view_surface.h). This file works out the text that goes
 // on them: for each panel, its line of text at its top left, inside a margin, cut to fit its box. The drawing itself is the game's own

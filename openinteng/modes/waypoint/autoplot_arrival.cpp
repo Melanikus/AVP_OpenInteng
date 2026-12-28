@@ -1,4 +1,4 @@
-// autoplot_arrival.cpp: ONE-WAY DOORWAYS for THE LANES, B's arrival where A's aliens come in (autoplot_arrival.h). Written 2026-11-20 by Melanikus (Vasquez) for
+// autoplot_arrival.cpp: ONE-WAY DOORWAYS for THE LANES, B's arrival where A's aliens come in (autoplot_arrival.h). Written 2026-11-20 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_arrival.h"
 

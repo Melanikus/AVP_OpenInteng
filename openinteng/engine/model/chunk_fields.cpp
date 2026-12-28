@@ -96,7 +96,7 @@ namespace model
 		double const WeightMost = 16777216.0;   // 2^24, the loader's own bound (avp_chunk.cpp:316)
 
 		// The level's own settings, which the old editor's cencon edited (vasquez-tools.md, its dialogs 139 and 143; fields-spec.md
-		// section 3). (Added 2026-11-14 by Melanikus (Vasquez), M7.)
+		// section 3). (Added 2026-11-14, M7.)
 		char const EnvironmentReader[] = "avp/win95/avp_chunk.cpp:577-606, avp_chunk.hpp:257-281";
 		char const CenconEnvironment[] = "cencon's dialog 143, \"AvP Environment Settings\" (vasquez-tools.md)";
 		char const SkyWhy[] = "the old editor (cencon) takes a sky colour of 0-255";
@@ -136,7 +136,7 @@ namespace model
 			"the number times 2^21";
 
 		// The fragment types, which cencon edited (vasquez-tools.md: its dialog 142, "Edit Fragment Types"): what a shape breaks into when
-		// the object holding it is destroyed, and the sound it makes. (Added 2026-11-14 by Melanikus (Vasquez), L1.)
+		// the object holding it is destroyed, and the sound it makes. (Added 2026-11-14, L1.)
 		char const FragmentPlaceSource[] = "win95/chunk_fragments.cpp:109-110; chunk.hpp:488-510";
 		char const FragmentPlaceWhy[] =
 			"the game holds a fragment type's piece's place within 2^24 game units of the level's middle along each of x, y and z: it puts a farther number at the "
@@ -152,12 +152,12 @@ namespace model
 
 		// The game modes, which cencon edited (vasquez-tools.md: dialogs 144 and 145, "Game Mode Settings" and "Included data for this game
 		// mode"): a mode's header names it, says whether the level defines it or includes it from another .rif, and lists those .rif files.
-		// (Added 2026-11-14 by Melanikus (Vasquez), L1.)
+		// (Added 2026-11-14, L1.)
 		uint32_t const GameModeBits = 0x1 | 0x2 | 0x4;   // GameModeFlag_Editable, _Deleted, _Added (chunk_palette.hpp:490-492)
 		// OBJHEAD1, an object's header (win95/chunk_object.cpp:396-452). Its flags are the object's: the bits a mapper may change are the game
 		// modes the object is in (marine, alien, predator) and the difficulties it's not in, which are the same bits a generator's flags use
 		// (chunk_object.hpp:22-36: "these flags have to correspond with the ones used by ed_ob_type and AVP generator flags"). The others (what
-		// kind of object it is, which platform it loads on) are kept as they are. (Added 2026-11-15 by Melanikus (Frost), S9.)
+		// kind of object it is, which platform it loads on) are kept as they are. (Added 2026-11-15, S9.)
 		char const ObjectHeaderReader[] = "win95/chunk_object.cpp:393, :396-452";
 		char const ObjectHeaderTurn[] = "win95/chunk_object.cpp:434-436; chunk.hpp:525-545";
 		uint32_t const ObjectHeaderBits = 0x3800 | 0x700000;   // OBJECT_FLAG_AVPGAMEMODEMARINE, _ALIEN, _PREDATOR; OBJECT_FLAG_NOTDIFFICULTY1, 2, 3
@@ -308,7 +308,7 @@ namespace model
 	// by the payload's size: under 16 the sky is 200,200,200 (:586-591), and under 24 the kit is Pistol, Plasma Caster, Disc and
 	// Medicomp (0x17) with 30 spears (:592-603); then it writes the block's real size over that first number (:605). A payload under
 	// 4 bytes leaves the number unset, because the block isn't cleared. The editor refuses a payload under 4 bytes, and a data_size
-	// that isn't the payload's size. (Added 2026-11-14 by Melanikus (Vasquez), M7.)
+	// that isn't the payload's size. (Added 2026-11-14, M7.)
 	static Field const EnvironmentFields[] =
 	{
 		{ "data_size", "", S, 0, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, EnvironmentReader },
@@ -346,7 +346,7 @@ namespace model
 	};
 
 	// MODFLAGS: a module's flags, in its MODULEDT. 8 bytes: the flag word and a spare. The flag word holds the named flags and the
-	// message number. (Added 2026-11-14 by Melanikus (Vasquez), module flags.)
+	// message number. (Added 2026-11-14, module flags.)
 	static Field const ModuleFlagFields[] =
 	{
 		{ "Flags", "", S, 0, Storage::UInt32, Unit::Flags, ModuleFlagBits, Limit::None, 0, 0, "", false, 0, ModuleFlagScreen },
@@ -356,7 +356,7 @@ namespace model
 	};
 
 	// FRGTYPDC: a fragment type's data, in its FRAGTYPE. The type's name, then 12 bytes: three spare numbers the game reads and never
-	// uses. The numbers are counted from the end of the name. (Added 2026-11-14 by Melanikus (Vasquez), L1.)
+	// uses. The numbers are counted from the end of the name. (Added 2026-11-14, L1.)
 	static Field const FragmentTypeFields[] =
 	{
 		{ "pad1", "", S, 0, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, "win95/chunk_fragments.cpp:50" },
@@ -381,7 +381,7 @@ namespace model
 
 	// FRGSOUND: the sound a fragment type, or a shape with its own pieces, makes when it breaks. 20 bytes of numbers, then its wav file's
 	// name (name_model.h). A new one starts as the chunk library makes it: 5000 and 40000 for its reach, volume 127, no pitch.
-	// (Added 2026-11-14 by Melanikus (Vasquez), L1.)
+	// (Added 2026-11-14, L1.)
 	static Field const FragmentSoundFields[] =
 	{
 		{ "inner_range", "Inner range", S, 0, Storage::UInt32, Unit::GameUnits, 0, Limit::GameMeaning, 0, PositionMost, DistanceWhy, true, 5000,
@@ -400,7 +400,7 @@ namespace model
 	// two names, "hnpcmarine" and "hnpc_civvie" (avp/win95/projload.cpp:2841-2848), and keeps the numbers as the list of shape set
 	// collections that random marines or civilians may be given: it only asks whether a collection's own number is in the list
 	// (projload.cpp:830-840, :924), so every whole number is safe. The count is counted from the end of the name, and the spares from the
-	// end of the items. (Added 2026-11-14 by Melanikus (Vasquez), L1.)
+	// end of the items. (Added 2026-11-14, L1.)
 	static Field const RandomTextureFields[] =
 	{
 		{ "spare1", "", AfterList, 0, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", true, 0, "win95/environment_chunk.cpp:272, :296" },
@@ -412,7 +412,7 @@ namespace model
 	// chunk (the names are in name_model.h). The game uses only the name: it picks the mode whose name is the one it was started with
 	// (chunk_load.cpp:1329-1343). The editor's flags say whether the level defines the mode itself (Editable) or includes it from another
 	// .rif; the other two are marks of its game mode dialog, and every one of the game's own 14 modes has just Editable.
-	// (Added 2026-11-14 by Melanikus (Vasquez), L1.)
+	// (Added 2026-11-14, L1.)
 	static Field const GameModeHeaderFields[] =
 	{
 		{ "flags", "", S, 0, Storage::UInt32, Unit::Flags, GameModeBits, Limit::None, 0, 0, "", false, 0,

@@ -11,9 +11,9 @@
 #     2026-11-15, A6.)
 #   - The one compiler: every project imports AvPx's msvc-pin.props in its place, and every Windows job installs that MSVC before it builds
 #     (tools/check-msvc-pin.js, its refusals tested by tools/check-msvc-pin-test.js). alpha.3 shipped what a newer runner compiler made, never
-#     what had been scanned. (Added 2026-11-22 by Melanikus (Frost), Bishop's order.)
+#     what had been scanned. (Added 2026-11-22, Bishop's order.)
 #     The AvPx pin job also runs the test of the release's gate on the pin's library scan (tools/sca-gate-test.ps1). (Added 2026-11-22
-#     by Melanikus (Vasquez), Bishop 2's order.)
+#, Bishop 2's order.)
 #   - The release's own tools: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
 #     job (tools/release-required-checks-test.js; a check not in the list is never looked at, so a new job must be added to both); and the Linux package's packer and checker
 #     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh), as do the checker of the shipped library (tools/check-shipped-library-test.sh) and the checker of the built program's hardening (tools/check-elf-hardening-test.sh).

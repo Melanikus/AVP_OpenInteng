@@ -1,5 +1,5 @@
 // shape_resized.h: IS THIS SHAPE A RESIZED COPY OF A STOCK ONE? (Vasquez 2026-11-24, Bishop's card for beta.0; the owner: "Yes, same pickup"). Written 2026-11-24
-// by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: typed placement (shape_identity.h) knows a shape only by its file's exact SHA-256. A level can hold a stock pickup at ANOTHER SIZE: its SHPEXTFN says
 // "rescale 0.8", its points are the stock file's times 0.8, and so its bytes, and its SHA-256, are not the stock file's (Invasion's own medbox01, Armour01,

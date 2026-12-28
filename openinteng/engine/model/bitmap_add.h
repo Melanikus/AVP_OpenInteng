@@ -1,5 +1,5 @@
 // bitmap_add.h: a new picture named in a level's BMPNAMES list, in the level's bytes (the RIM import's step 7: AvP-docs director/plan-rim-import.md). Written
-// 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files.
+// 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // WHAT IT CHANGES. The level's bytes as the next save writes them (OpenLevelFile::BuildLevel's: REBINFF2, then its chunks) are given back with:
 //   - one entry more at the end of BMPNAMES, inside the first REBENVDT, made as the game's own Chunk_With_BMPs::fill_data_block writes one

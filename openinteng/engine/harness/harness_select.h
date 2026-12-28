@@ -1,5 +1,5 @@
 // harness_select.h: the harness's third question, for checkpoint 1's hidden run: select an object list row's object as a click on that row
-// does, then say what the field panel draws, line by line. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (the select step
+// does, then say what the field panel draws, line by line. Written 2026-11-14 for AVP_OpenInteng (the select step
 // of Hicks's sim-input harness, AvP-docs\review\sim-input-harness-hicks.md). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //

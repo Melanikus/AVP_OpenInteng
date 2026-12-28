@@ -1,4 +1,4 @@
-// See object_edit.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (S5). AVP_OpenInteng's own code: see License.txt,
+// See object_edit.h. Written 2026-11-15 for AVP_OpenInteng (S5). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "object_edit.h"

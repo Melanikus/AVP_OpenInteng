@@ -1,6 +1,6 @@
 // particle_edit.h: inteng's own "Particle generator properties" window (Object Placement's Edit of a particle generator: 0x4e68f0 -> FUN_004e7310 builds it, FUN_004e78c0 fills it, FUN_004e7750 runs it
 // and keeps what it holds; its method FUN_004e79b0 answers the buttons) as numbers. The window is drawn by the editor (editor_main.cpp ParticleWindowShow).
-// Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng (A-8, reassess/object-placement.md OP-134). AVP_OpenInteng's own code: see License.txt.
+// Written 2026-11-16 for AVP_OpenInteng (A-8, reassess/object-placement.md OP-134). AVP_OpenInteng's own code: see License.txt.
 //
 // WHAT inteng DOES (re-read 11-16 on dump-full-3 / dump-orphans-3 / listing-all-3):
 // - The window (FUN_0057d170(400, 0xfa)): Ok (175, 225, 80 x 18); "Type" (18, 40, 70 x 18) and the type's name (100, 40); "Sound" (18, 60) and the sound's name, "None" (0x5d126c) when there is none (100, 60);

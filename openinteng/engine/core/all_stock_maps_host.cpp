@@ -1,4 +1,4 @@
-// all_stock_maps_host.cpp: see all_stock_maps.h. Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng (the owner's priority: "my waypoint all
+// all_stock_maps_host.cpp: see all_stock_maps.h. Written 2026-11-22 for AVP_OpenInteng (the owner's priority: "my waypoint all
 // maps"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE STEPS of one level (Vasquez's plan, AvP-docs director/plan-all-stock-maps.md), one a frame, so the editor keeps drawing:

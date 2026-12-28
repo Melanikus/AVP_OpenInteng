@@ -1,5 +1,5 @@
 // status_words.h: the status line's words, OWNED by the status line. Setting them copies the text, so the status line never points at a string that is changed, moved or freed
-// later. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng, after twice the status line read freed memory: it held a pointer into another string's buffer
+// later. Written 2026-11-18 for AVP_OpenInteng, after twice the status line read freed memory: it held a pointer into another string's buffer
 // (lightWords, given new words by RelightTheView). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 //   statusWords = text;        copies text (a null pointer: nothing is said); text may be the status line's own words

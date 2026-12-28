@@ -1,5 +1,5 @@
 // gizmo.h: the mouse gizmo's maths, with no window: three arrows that move an object along an axis and three rings that turn it about one (the owner's addition,
-// Hicks's plan .claude/plans/streamed-twirling-spindle.md, sections 2 and 3; P1). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// Hicks's plan .claude/plans/streamed-twirling-spindle.md, sections 2 and 3; P1). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // Everything is in the game's world: millimetres, y down, the camera as PickCamera holds it (pick_ray.h). The pointer is in the view's pixels from its top left.

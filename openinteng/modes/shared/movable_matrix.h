@@ -1,5 +1,5 @@
 // movable_matrix.h: a turn as movable.h gives it (a quaternion x y z w, OBJHEAD1's way) to and from a 3 x 3 of 16.16 numbers, row by row, the way a
-// player start's AVPSTART and a Light Sourcing light's STDLIGHT hold theirs. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng, moved out of
+// player start's AVPSTART and a Light Sourcing light's STDLIGHT hold theirs. Written 2026-11-18 for AVP_OpenInteng, moved out of
 // movable_special.cpp so the light's adapter uses the same sums. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE PAIRING is the editor's own for an object (level_view.cpp LevelView_MatrixOfTurn / LevelView_TurnOfMatrix) and for things made at the camera:

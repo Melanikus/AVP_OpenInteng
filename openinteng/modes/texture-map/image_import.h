@@ -1,5 +1,5 @@
 // image_import.h: A USER'S PICTURE READ FOR A TEXTURE (the RIM import's steps 1 and 2: AvP-docs director/plan-rim-import.md; the owner: "we want it to drag and drop and
-// create .rims"). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// create .rims"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE FILE IS HOSTILE INPUT, read by exactly Video mode's rules (video_import.h VideoImport_ReadPlainFile): a plain path, every folder on the way checked, one
 // handle opened without following a link, judged and read whole on it, at most kImageImportMostBytes. Its name must end in .png or .bmp (Stage 1), or .jpg or .jpeg

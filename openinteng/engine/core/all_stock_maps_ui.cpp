@@ -1,5 +1,5 @@
 // all_stock_maps_ui.cpp: "All stock maps", its words, its form, its progress line and its report (all_stock_maps_ui.h says what and why). Written
-// 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "all_stock_maps_ui.h"
 
 #include <string.h>

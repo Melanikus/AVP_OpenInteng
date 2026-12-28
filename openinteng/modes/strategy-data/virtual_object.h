@@ -1,5 +1,5 @@
 // virtual_object.h: Strategy mode's Create Virtual Object (commands 0x39 Here, 0x3a Above, 0x3b Below, 0x3c Left, 0x3d Right, 0x3e Front, 0x3f Behind), as plain functions. Written 2026-11-15
-// by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_00524e90 cases 0x39-0x3f, dump-all-3.txt:58467-58581; the constructor FUN_005396d0, dump-all-3.txt:71775-72000, raw listing-all-3.txt:124919-125050):
 //   A virtual object is a VIOBJECT chunk in REBENVDT > SPECLOBJ (path_mode.h's SPECLOBJ), holding a VOBJPROP chunk (avpx strategy_chunk.cpp: location x y z, size, the name padded to 4

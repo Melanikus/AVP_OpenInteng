@@ -1,6 +1,6 @@
 // undo_ring.h: inteng's UNDO RING (the class of FUN_0057e5c0, vtable 0x5afeb4), the store every undo of the Texture Map keeps its steps in: the polygon edits
 // (DAT_00914ca8, 25000 records of 0x38 bytes), the selection (DAT_00914c10, 100000 records of 0xc bytes), and the others built on it (TM-A, ruling 5: undo as
-// deep as inteng's; texture-map-closeout-frost.md "RULING 5 READ"). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// deep as inteng's; texture-map-closeout-frost.md "RULING 5 READ"). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT WORKS (inteng's, every number its own). The ring is `count` SLOTS of RecordInts() whole numbers each (the record's size in bytes rounded up to whole

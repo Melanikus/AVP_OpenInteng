@@ -1,5 +1,5 @@
 // light_intensities_edit.h: Light Sourcing's Save Intensities for Game (0xc) and for Tools (0xd): the lighting calculation (light_scene.h) is run for every module and each lit module's SHPVTINT chunk of the set
-// NORMALLT is made again. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
+// NORMALLT is made again. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
 //
 // WHAT inteng DOES (FUN_004aef90): the lights with LOFlag_Changed are made again; for the GAME's save the lights that are "No PreLight" (local flag 0x40) are switched OFF (for the tools' save they are on); then for every
 // module that has a shape: its old SHPVTINT chunks are destroyed, and when a light reaches the shape (FUN_004fe730 made it a contribution array) a new SHPVTINT chunk named NORMALLT is made inside the module's object,

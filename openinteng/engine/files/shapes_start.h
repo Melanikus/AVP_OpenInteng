@@ -1,4 +1,4 @@
-// shapes_start.h: SHAPES PART 3, the player's maps found and searched for object shapes, on the disk. Written 2026-11-23 by Melanikus (Frost) for
+// shapes_start.h: SHAPES PART 3, the player's maps found and searched for object shapes, on the disk. Written 2026-11-23 for
 // AVP_OpenInteng, on Bishop 2's order (alpha.6, with Vasquez's picker), to Drake's spec (AvP-docs/director/plan-first-launch-shapes.md, "The owner's new
 // rule"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

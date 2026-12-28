@@ -1,6 +1,6 @@
 // video_import.h: IMPORT VIDEO (the owner's addition 11-18, Bishop's order; inteng had none): a user's own MP4 / AVI / WMV made into what an AvP message FMV holds, frames of
 // 128 x 96 RGB pixels at 15 a second (letterboxed, the picture's shape kept) and the sound as PCM at 22050 Hz, 8 bits, mono, for Frost's Smacker encoder. Read through Windows' own Media
-// Foundation (its source reader, its audio resampler): no third-party code or binary. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// Foundation (its source reader, its audio resampler): no third-party code or binary. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE FILE IS HOSTILE INPUT. Only a regular file is read: not a folder, a link (a symbolic link or a junction), a device (NUL, CON, COM1, \\.\...), nor a file's own stream (name:stream).

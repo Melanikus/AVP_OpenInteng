@@ -1,5 +1,5 @@
 // water_surface_gizmo.h: THE WATER SURFACE'S GIZMO, its sums with no window (the owner, 2026-11-29: "editable with mouse/easy to resize so people can place them in
-// pools ... as big as I want"; "world-aligned only"). Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Frost's waypoint-box gizmo
+// pools ... as big as I want"; "world-aligned only"). Written 2026-11-29 for AVP_OpenInteng, after Frost's waypoint-box gizmo
 // (waypoint_box_gizmo.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The current surface (avpx_water.h: a flat rectangle in x and z at a height y) gets Drake's gizmo (gizmo.h: its three arrows and its centre ball, no rings: a
@@ -181,7 +181,7 @@ namespace host
 	int32_t const kWaterSnapAbove = 1000;
 
 	// The floor test above, on its own (the waterfall's centre ball takes it too: waterfall_sheet_gizmo.h Fall_SnapToFloor): a MODULE's face whose normal, turned
-	// toward the camera, is within 45 degrees of up. Moved out of WaterGizmo_SnapHeight unchanged, 2026-12-01, by Melanikus (Vasquez)
+	// toward the camera, is within 45 degrees of up. Moved out of WaterGizmo_SnapHeight unchanged, 2026-12-01,
 	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3]);
 
 	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,

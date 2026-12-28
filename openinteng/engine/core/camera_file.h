@@ -1,4 +1,4 @@
-// camera_file.h: inteng's CAMERA FILE, the eleven saved camera places of a level (F1 to F10 and the slot every mode starts from). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// camera_file.h: inteng's CAMERA FILE, the eleven saved camera places of a level (F1 to F10 and the slot every mode starts from). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng (traced, FUN_00470950 reads and FUN_00470610 writes, both from the level's RIFFNAME chunk under REBENVDT): the file is named <RIFFNAME>.cam (the name with ".cam" appended, DAT_005d3d6c = ".cam"),

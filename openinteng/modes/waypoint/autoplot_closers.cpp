@@ -1,4 +1,4 @@
-// autoplot_closers.cpp: THE GAP CLOSERS' switch and their packing (autoplot_closers.h). Written 2026-11-21 by Melanikus (Vasquez) for AVP_OpenInteng.
+// autoplot_closers.cpp: THE GAP CLOSERS' switch and their packing (autoplot_closers.h). Written 2026-11-21 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_closers.h"
 #include "autoplot_plan.h"   // the plan the auto-plot writes (its boxes in the file's numbers, their roles, its notes)

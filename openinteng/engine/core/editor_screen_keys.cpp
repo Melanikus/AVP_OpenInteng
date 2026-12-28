@@ -1,4 +1,4 @@
-// editor_screen_keys.cpp: THE SCREEN KEYS: the keys inteng's screens read themselves (screen_keys.h). Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// editor_screen_keys.cpp: THE SCREEN KEYS: the keys inteng's screens read themselves (screen_keys.h). Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -338,7 +338,7 @@ bool RunScreenKey(uint8_t key, bool shift)
 // Exit + New Adjacencies (0x66) and Exit + All Adjacencies (0x65): FUN_004c5a30(1) and (0). The rules and what is named are in adjacency_generate.h; the level's links have been
 // written already (WriteTheLinks), and the screen is left after all of this (`then`, the screen's Exit row: ML-3). FUN_004c5a30 ends with FUN_00403d50 (0x4c603a), which asks "Warning adjacent modules don't touch ..." for each pair that doesn't touch, a Yes taking
 // that entry out (StartEntryRecalc, as Adjacent's Recalculate Entry Points), and then writes the level file (FUN_004719e0 at 0x4c6047): ours saves there (SaveAtIntengsPoint) once
-// the last question is answered. (The questions and the save added 2026-11-17 by Melanikus (Dietrich), AD-6 of reassess/adjacent-closeout-dietrich.md; until then the entry points
+// the last question is answered. (The questions and the save added 2026-11-17, AD-6 of reassess/adjacent-closeout-dietrich.md; until then the entry points
 // were worked out with no question and the data was kept in the editor's bytes until Save a copy.)
 void GenerateAdjacency(bool newOnly, std::function<void()> const &then)
 {

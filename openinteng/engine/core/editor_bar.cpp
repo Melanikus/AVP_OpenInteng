@@ -1,4 +1,4 @@
-// See editor_bar.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
+// See editor_bar.h. Written 2026-11-15 for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 
 #include "editor_bar.h"
@@ -74,7 +74,7 @@ void EditorBar_SetPage(int32_t page)
 
 // The page of the right-click pop-up alone (inteng's menu method +0x1c: the placed hierarchy's select FUN_004e9b20 calls it with 6, its unselect FUN_004e9b40 with 0, reassess/object-placement.md
 // PH-1); 0: the screen's own pop-up. Object Placement and Track Editing are one menu object in inteng (DAT_008f4cdc, FUN_004d68e0), and the pages FUN_004d68e0 builds are kept with Track Editing's
-// table here (0x5e6e98), so a pop-up page is looked for there. Added 2026-11-16 by Melanikus (Vasquez).
+// table here (0x5e6e98), so a pop-up page is looked for there. Added 2026-11-16.
 static int32_t shownPopupPage = 0;
 
 void EditorBar_SetPopupPage(int32_t page)

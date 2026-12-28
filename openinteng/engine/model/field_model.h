@@ -227,7 +227,7 @@ namespace model
 	// to the same rules before it reads a byte: the field has to be one of this kind's (or one every strategy has, but not the kind's own
 	// number), and it has to fit in this payload at its place. A value read is the level's, so it's hostile: it's given back exactly as
 	// the file holds it (a float may be NaN, a choice may be one its list doesn't name) for the panel to show and flag, never fixed here.
-	// (Added 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng.)
+	// (Added 2026-11-14 for AVP_OpenInteng.)
 	//
 	// Reads one field as one number, as stored: after the field's mask, not shifted, for a masked field. A list's count reads as the count
 	// the file holds. A field of three numbers, an object or an orientation isn't one number, so this refuses them: the first two have
@@ -384,7 +384,7 @@ namespace model
 	// its list doesn't name). A masked field is given with its mask applied, not shifted. On any refusal the value is left alone. *why is
 	// never set (a read has no reason to show a mapper); the parameter is there so the signature is ReadField's. A field of three numbers,
 	// an object or an orientation isn't one number: ReadChunkField refuses them, and the first two have their own readers below.
-	// (Added 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng.)
+	// (Added 2026-11-14 for AVP_OpenInteng.)
 	bool ReadChunkField(ChunkKind const &kind, Field const &field, uint8_t const *payload, size_t length, double *value, char const **why);
 	bool ReadChunkFieldAxis(ChunkKind const &kind, Field const &field, uint8_t const *payload, size_t length, int axis, int32_t *value,
 	                        char const **why);
@@ -393,7 +393,7 @@ namespace model
 
 	// Sets an object field of a chunk to the object named by its two halves, as the file stores them (first, then second): the chunk twin of
 	// SetFieldObject, and the inverse of ReadChunkFieldObject. Gives back false, changing nothing, if the field isn't one of the kind's, isn't
-	// an object field, or doesn't fit in the payload. (Added 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.)
+	// an object field, or doesn't fit in the payload. (Added 2026-11-15 for AVP_OpenInteng.)
 	bool SetChunkFieldObject(ChunkKind const &kind, Field const &field, uint8_t *payload, size_t length, uint32_t first, uint32_t second);
 
 	// ---- Every family of chunk tables (chunk_families.cpp) ----
@@ -419,7 +419,7 @@ namespace model
 	// The families whose chunks are numbers counted from the start of the payload (Base, Acoustics) give back a ChunkKind through
 	// FindAnyChunkKind. The others describe a chunk in PARTS (the numbers at its head, and the numbers of ONE item of a list, each counted
 	// from an origin that depends on the payload) and can't be handed back as a ChunkKind: they are shown one item at a time, by code of
-	// their own. (Added 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.)
+	// their own. (Added 2026-11-15 for AVP_OpenInteng.)
 	enum class ChunkFamily
 	{
 		None,                // no family has a table for it

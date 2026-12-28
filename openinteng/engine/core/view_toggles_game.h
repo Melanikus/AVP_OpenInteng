@@ -1,4 +1,4 @@
-// view_toggles_game.h: the game's own switches set from the editor's view toggles (view_toggles.h). Written 2026-11-14 by Melanikus (Frost)
+// view_toggles_game.h: the game's own switches set from the editor's view toggles (view_toggles.h). Written 2026-11-14
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus
 // (Frost): the headlight; R-DRAWMODES-1's outlines.)
 //

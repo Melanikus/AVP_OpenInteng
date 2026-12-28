@@ -1,6 +1,6 @@
 // The level view's draw mode and switches, as plain data a test can drive: the draw mode, the Gouraud switch, back faces, the headlight
-// and brightness. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
-// own code". (Modified 2026-11-14 by Melanikus (Frost): reshaped to the old inteng's own, AvP-docs\engine\inteng\view-state-table.md,
+// and brightness. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// own code". (Modified 2026-11-14: reshaped to the old inteng's own, AvP-docs\engine\inteng\view-state-table.md,
 // from Vasquez's reads of inteng, vasquez-view-map.md. The old inteng is the spec: Melanikus, 21:44, "it just needs to work now as it
 // did then". Where a row says "ours", it's his request or not read yet, and says which.)
 //

@@ -1,6 +1,6 @@
 // shapes_disclaimer_ui.h: THE DISCLAIMER BEFORE A MAP'S SHAPES ARE COPIED, its form (the owner, 2026-11-28, his words: "When the map has new assets we must put
 // up a disclaimer during load ... followed by "Continue" or "Don't load this map's shapes""; "All maps not rebellion"; the spec, AvP-docs/director/
-// spec-shapes-disclaimer.md, with his answers: "Only when I open it", "Remember per map", "Lightly tidied"). Written 2026-11-29 by Melanikus (Drake) for
+// spec-shapes-disclaimer.md, with his answers: "Only when I open it", "Remember per map", "Lightly tidied"). Written 2026-11-29 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: the form is made here, the editor opens it
 // (shapes_start_screen.cpp), and tests/host_shapes_disclaimer_ui_test.cpp checks it.
 //

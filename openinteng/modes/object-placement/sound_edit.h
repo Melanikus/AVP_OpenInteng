@@ -1,5 +1,5 @@
 // sound_edit.h: the numbers of inteng's SOUND EDIT window (edobtype.dll's edit_sound, resource 132), as plain functions: the record inteng hands the window, what the window shows, how a
-// typed field is read and checked, what the window hands back, what goes back into the sound, and the Play button's frequency and loudness. Written 2026-11-16 by Melanikus (Vasquez) for
+// typed field is read and checked, what the window hands back, what goes back into the sound, and the Play button's frequency and loudness. Written 2026-11-16 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (reassess/object-placement.md OP-133a..c; dump-orphans-3 0x4ed060, edobtype FUN_10006bd0, 0x10006830, 0x10007060, 0x10007420):

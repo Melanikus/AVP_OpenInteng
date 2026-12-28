@@ -2,7 +2,7 @@
 // AvP-docs\engine\inteng\strategy-kind-vtables.md). A view is NOT a dialog: it draws lines of text on the screen (FUN_0057bd90 at x, y, the first always "%s : <Kind>" at (200, 0)),
 // waits, and answers a left click on a line by its y (a toggle of a bit, or a text dialog holding a number), a click on the right button or the Escape key ends it.
 // This file knows each kind's lines and what a click on each does, from the strategy's bytes; the editor draws the lines and runs the dialogs (editor_main.cpp).
-// Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

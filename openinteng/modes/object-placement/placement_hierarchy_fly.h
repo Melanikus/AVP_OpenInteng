@@ -1,4 +1,4 @@
-// placement_hierarchy_fly.h: F on a PLACED HIERARCHY in Object Placement (reassess/object-placement.md OP-85 / V-6; reassess/placed-hierarchy-drake.md). Written 2026-11-17 by Melanikus (Drake)
+// placement_hierarchy_fly.h: F on a PLACED HIERARCHY in Object Placement (reassess/object-placement.md OP-85 / V-6; reassess/placed-hierarchy-drake.md). Written 2026-11-17
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng: every special class has an object block +4 (FUN_004e4ae0); a placed hierarchy's is made from its PLACHIDT's place (0x4e8d31) and turned by its quaternion (FUN_004b3c80 0x4e8e45),

@@ -1,5 +1,5 @@
 // shape_picker.h: THE PLACEMENT PICKER, its pure part: which tiles it shows, where each one is on the screen, what a key, a click or the wheel does, and its
-// words for the state line. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// words for the state line. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS (the owner's wishlist item 8, 2026-11-23: "placeables ... will show in a AxB column little 3d thumbnails to pick and place"; "The little 3d view
 // picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; his answers: "Grid replaces it", "With textures now"; Bishop 2's spec

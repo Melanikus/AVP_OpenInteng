@@ -1,6 +1,6 @@
 // uv_nodes.h: the Texture Map's O / Shift+O (CYCLE NODES, 0xbf / 0xc0, inteng FUN_00571310) and V / Shift+V (REVERSE NODES, 0xc1 / 0xc2, FUN_00571910) on a polygon's texture coordinates
 // (its nodes), and on its texture animation's frames with Shift (TM-C H5; texture-map-closeout-dietrich.md part 2). The pure part, no level: the screen's own is openinteng/modes/texture-map/texture_nodes.h.
-// Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // INTENG (dump-all-4.txt 30092-30700), on each selected polygon that is textured (FUN_0042bce0 of its picture):
 // - ALONE (no partner in the pairing, DAT_00914d3c -1): its three nodes. Cycle: node k takes node k + 1's (u, v), the last takes the first's (0x5713cc-0x571417). Reverse: nodes 1 and 2 swap,

@@ -1,4 +1,4 @@
-// See shape_picker_screen.h and shape_picker.h. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See shape_picker_screen.h and shape_picker.h. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 // Modified 2026-12-09 for the AvP port: a tile of the old tools' package's own file says so on hover, with the Steam file whose model it is.
 // Modified 2026-12-11 for the AvP port: the hover words go on a second line when they are wider than the box, so their end is not cut off.

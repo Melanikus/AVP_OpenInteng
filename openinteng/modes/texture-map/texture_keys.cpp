@@ -1,4 +1,4 @@
-// texture_keys.cpp: see texture_keys.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_keys.cpp: see texture_keys.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_keys.h"
 
 #include "editor_actions.h"

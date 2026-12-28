@@ -3,7 +3,7 @@
 // tools/frost/inteng-data/inteng-data.js; "inteng-data.js check" reads them back and compares them with inteng.exe, one for one.
 // WHY HERE (the owner, 2026-11-24, making his 11-16 ruling plain: "Dude, I was specific about RIFs", "ANYTHING embed in the exe is protected by our rights to diassemble",
 // "This ONLY applied to rifs"): only Rebellion's RIF data stays out of our source. Until now the table was read from the user's own inteng.exe at run time, so a player
-// without one had no Select Colour. Written 2026-11-24 by Melanikus (Frost). tests/host_inteng_data_test.cpp pins these bytes by their SHA-256:
+// without one had no Select Colour. Written 2026-11-24. tests/host_inteng_data_test.cpp pins these bytes by their SHA-256:
 // 49068d82489296538024839d491157213b8835c201b1c79ec7f88cd3e808c647
 #pragma once
 

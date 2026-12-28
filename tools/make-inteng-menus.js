@@ -1,6 +1,6 @@
 // make-inteng-menus.js: writes openinteng/engine/core/inteng_menus.cpp, every menu of the old editor (Rebellion's inteng, 2000) as the editor shows
 // them, from docs/inteng/inteng-menus.json (inteng.exe's 16 menu tables) and docs/inteng/menu-status.json (what the editor does of them).
-// Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-15 for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root:

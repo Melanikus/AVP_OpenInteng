@@ -4,7 +4,7 @@
 // and that module must be Windows' own or Microsoft's: a valid signature (in the file, or in Windows' own catalogs, as System32's files are signed) whose signer
 // is "Microsoft Windows", "Microsoft Windows Publisher" or "Microsoft Corporation". "Microsoft Windows Hardware Compatibility Publisher" is NOT one: it is
 // Microsoft's stamp over a hardware maker's driver code (an Intel or NVIDIA decoder), not Microsoft's code. A folder proves nothing (System32 holds DriverStore,
-// and old codec installers wrote there). Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng, on Bishop 2's order (Vasquez's Video mode review, (a)), from
+// and old codec installers wrote there). Written 2026-11-22 for AVP_OpenInteng, on Bishop 2's order (Vasquez's Video mode review, (a)), from
 // the owner's PC's own registrations (AvP-docs tools/vasquez/mf/mf-survey-2026-11-22-x86.tsv). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The check asks nothing of the network: a signature is checked from what is on the PC (no revocation list is fetched).

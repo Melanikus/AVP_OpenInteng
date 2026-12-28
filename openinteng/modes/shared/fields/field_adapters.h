@@ -1,5 +1,5 @@
 // field_adapters.h: the record the field panel shows for what's selected: the ONE place every inspect row's adapter plugs in. Written
-// 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// 2026-11-14 for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //
 // The editor asks once each time the selection changes (selection.h), and shows what it's given in the field panel host
@@ -32,7 +32,7 @@
 namespace host
 {
 	// One run of an editable record's fields, and the chunk their values are written to. A strategy's fields have strategyKind; a chunk's
-	// (the module's flags, the level's settings) have chunkKind. (Added 2026-11-15 by Melanikus (Drake), S3d, G and L.)
+	// (the module's flags, the level's settings) have chunkKind. (Added 2026-11-15, S3d, G and L.)
 	struct EditPart
 	{
 		EditPart() : first(0), count(0), chunk(0), strategyKind(0), chunkKind(0) {}

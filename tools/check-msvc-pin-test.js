@@ -1,5 +1,5 @@
 // check-msvc-pin-test.js: the test of tools/check-msvc-pin.js's refusals, each on a made-up tree in a folder of its own that this makes and deletes.
-// Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Run from the repository's root: node tools/check-msvc-pin-test.js. It answers 0 when every check passed.
 'use strict';
 const fs = require('fs');

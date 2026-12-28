@@ -1,4 +1,4 @@
-// camera_start.h: where the editor's camera starts in a level just opened. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng
+// camera_start.h: where the editor's camera starts in a level just opened. Written 2026-11-14 for AVP_OpenInteng
 // (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the camera used to start at the player's display block (Player->ObWorld). The game puts the player's BODY at the level's start

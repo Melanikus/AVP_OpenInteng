@@ -1,4 +1,4 @@
-// See water_surface_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See water_surface_gizmo.h. Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "water_surface_gizmo.h"
 
@@ -842,7 +842,7 @@ namespace host
 		return WaterUnder::Made;
 	}
 
-	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01 by Melanikus (Vasquez), the owner's ask through Bishop
+	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01, the owner's ask through Bishop
 	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3])
 	{
 		if (!moduleHit || !hitPoint || !hitNormal || !cameraPlace)

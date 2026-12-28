@@ -1,6 +1,6 @@
 // water_options.h: WATER OPTIONS (AvPx), Object Placement's window for the water (the owner, 2026-12-01, through Bishop: "in object placement put 'Water
 // Options' (AVPx)", "With texture only for now, but show texture also when creating it", the show and hide "Put it in Water Options too", and "We can control
-// the water algorithm now... I want multiple options soon, for now just build the window and the picker when creating"). Written 2026-12-01 by Melanikus (Frost)
+// the water algorithm now... I want multiple options soon, for now just build the window and the picker when creating"). Written 2026-12-01
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The window (Object Placement's bar, Water Options (AvPx) > Water Options...) says which water surface or waterfall is selected and its picture (or, with

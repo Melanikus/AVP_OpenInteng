@@ -1,5 +1,5 @@
 // track_edit_screen.cpp: TRACK EDITING: a track's copy and paste, its play in the level, and Track Editing's edits, its lines in the world and its frame. Moved here
-// whole from editor_main.cpp on 2026-11-18 by Melanikus (Frost), so that each file stays within what Snyk Code reads (editor_shared.h says why); nothing in it
+// whole from editor_main.cpp on 2026-11-18, so that each file stays within what Snyk Code reads (editor_shared.h says why); nothing in it
 // changed. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
@@ -1110,7 +1110,7 @@ void RunTrackPrompt(int32_t kind, std::string const &typed)
 // Each frame: a playing track is moved by the game's Update_Track_Position (frame time in 16.16 seconds, at most a quarter of a second so a slow frame does not skip a section)
 // The track in the 3D view (inteng shows it in states 2 to 4 as the two marker objects and the track's other markers in the world): every section as dim lines, the current section's start and end as crosses with the line
 // between (TrackView_Section, the same lines as the three views), the end marker (the 3D cursor) as a cross while the end is edited, and the object's place as a cross while the track plays. The track's numbers are the
-// file's units, the world's are those times local_scale. Made again only when something it shows changed. (Added 2026-11-15 by Melanikus (Frost).)
+// file's units, the world's are those times local_scale. Made again only when something it shows changed. (Added 2026-11-15.)
 // The track the screen draws: the one in memory while it is edited (the level's bytes keep the old one until Stop Track Edit), else the level's
 host::TrackEditResult TrackClipNow(OpenLevelFile *open, uint8_t const *id, host::TrackClip *clip)
 {

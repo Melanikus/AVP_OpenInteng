@@ -1,8 +1,8 @@
 // avpx_rain.h: THE RAIN (AvPx) a level's modules hold, the owner's addition (2026-11-29, through Bishop: "So rain would be really a module flag, not a global
 // flag like stars", "In the module's own properties", "Inside each ticked module", "Yes, a fifth module flag"). Strategy Data's Module flags page ticks it, as a
-// fifth flag after Fogged: "Rain (AvPx)" in Add Flag and Remove Flag, and a row under "Flags for <name> :". Written 2026-11-29 by Melanikus (Drake) for
+// fifth flag after Fogged: "Rain (AvPx)" in Add Flag and Remove Flag, and a row under "Flags for <name> :". Written 2026-11-29 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (Bishop's order, the owner's wind per room).
+// Modified 2026-12-01 for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (Bishop's order, the owner's wind per room).
 //
 // WHERE IT LIVES: one AVPXRAIN record for each ticked module, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water's records. Only AvPx reads it;
 // Steam's AvP never looks inside, and the module's own flags (MODFLAGS) are never touched: that word has no bit free (AvPx refuses its low bits, and retail

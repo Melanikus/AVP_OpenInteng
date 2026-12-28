@@ -1,4 +1,4 @@
-// autolink_show_draw.h: AutoLink's display while a run is on (reassess/autolink-display-frost.md AD-2..AD-8; the arithmetic is autolink_show.h). Written 2026-11-16 by Melanikus (Frost)
+// autolink_show_draw.h: AutoLink's display while a run is on (reassess/autolink-display-frost.md AD-2..AD-8; the arithmetic is autolink_show.h). Written 2026-11-16
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE DRIVER (Dietrich's, the frame's one writer of the link trees) calls these from the frame, OUTSIDE the draw (a picture is a texture made or filled here); the frame's draw calls

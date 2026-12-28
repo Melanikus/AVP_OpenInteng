@@ -1,7 +1,7 @@
 // movable_placed_hierarchy.cpp: movable.h's adapter for a PLACED HIERARCHY (a PLACHIER > PLACHIDT of SPECLOBJ): its place and turn read with PlacedHierarchies_Read and written
 // with PlacedHierarchy_WritePlace (special_objects_edit.h), the writer a flown hierarchy's stop already uses (placement_hierarchy_fly.cpp, V-6). That writer takes the turn as
 // well as the place, so no new writer is needed. Its name, index, ID, extra numbers, sequences and sounds stay as the file has them, and the write goes through the game's loader,
-// which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHICH ONE: by the ref's ID (the PLACHIDT's 8 bytes) when it has one, else by its number in PlacedHierarchies_Read's list (the file's order).

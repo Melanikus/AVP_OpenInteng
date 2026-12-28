@@ -1,5 +1,5 @@
 // autolink_records.h: the RECORDS AutoLink works on, numbered exactly as inteng numbers them in Module Linking (the ID colour of record n is n + 1; the driver takes its numbering from here).
-// Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (reassess/autolink-meet-vasquez.md AM-11..AM-24, checked by Dietrich on listing-all-2):
 // - Module Linking's entry (FUN_004c3a00) takes every record out (FUN_004d41f0; the hub's exit FUN_004476d0 marked them all, FUN_004704a0) and makes them again from the level's map

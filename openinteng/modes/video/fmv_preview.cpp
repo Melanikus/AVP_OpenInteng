@@ -1,4 +1,4 @@
-// See fmv_preview.h. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See fmv_preview.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "3dc.h"
 #include "module.h"         // MODULE, which d3d_render.h needs
 #include "inline.h"

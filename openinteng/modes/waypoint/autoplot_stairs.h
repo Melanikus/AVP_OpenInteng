@@ -1,4 +1,4 @@
-// autoplot_stairs.h: THE STAIR BETWEEN TWO FLOORS, for the volume planner (autoplot_volumes.h). Pure: no level, no game. Written 2026-11-21 by Melanikus (Dietrich) for
+// autoplot_stairs.h: THE STAIR BETWEEN TWO FLOORS, for the volume planner (autoplot_volumes.h). Pure: no level, no game. Written 2026-11-21 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: Genshd1's opscen03 and opscen02, the owner's own ceiling-lane POC (chain A: opscen03 - Ops01 - opscen02), were refused by the auto-plot, "box 0 cannot reach box 1".

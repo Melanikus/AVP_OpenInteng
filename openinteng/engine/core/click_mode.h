@@ -1,7 +1,7 @@
 // click_mode.h: "command, then click" (P4 of plans/sub-modes.md). Many of inteng's items do nothing by themselves: they say what the NEXT
 // click in the view means (pick an object, a module, a polygon, a corner of one). This remembers the command and what it waits for, says so on
 // the status line, and hands the click's answer back to whoever started it. Esc gives it up. Plain data, no window, so a test can drive it.
-// Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P4). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng (P4). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // How it is used:
 //   1. An item's action calls ClickMode_Start(command, wants, words): the editor now waits.

@@ -1,5 +1,5 @@
 // small_modules.h: inteng's Construction > Object > Find Small Modules (case 0x2bd of FUN_004452b0 and FUN_0044be50, out\menu-reads-1-full.txt:6104-6117
-// and out\menu-reads-2.txt:868-1110): the search over the level's modules. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng.
+// and out\menu-reads-2.txt:868-1110): the search over the level's modules. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES:

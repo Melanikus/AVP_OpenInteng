@@ -1,5 +1,5 @@
-// shape_extract_files.cpp: Option C on the disk (shape_extract_files.h says what and why). Written 2026-11-23 by Melanikus (Dietrich, the read) for
-// AVP_OpenInteng, and by Melanikus (Frost, the writer). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// shape_extract_files.cpp: Option C on the disk (shape_extract_files.h says what and why). Written 2026-11-23 for
+// AVP_OpenInteng, and. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shape_extract_files.h"
 
 #include <stdint.h>

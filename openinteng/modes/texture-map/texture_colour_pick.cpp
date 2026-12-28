@@ -11,7 +11,7 @@
 //  - a plain polygon keeps its list of texture coordinates in the file (inteng keeps them in its own record, +0..+0x17, for an undo; whether its save writes them is UNREAD);
 //  - when a polygon taken out of an animation was the current animation's last, the current animation is not let go (0x541467).
 // INTENG BUG, FIXED: the 24-bit grid's colours (model::ColourShown).
-// Modified 2026-11-24 by Melanikus (Frost), the owner's ruling made plain ("Dude, I was specific about RIFs": only Rebellion's RIF data stays out of our source): inteng's
+// Modified 2026-11-24, the owner's ruling made plain ("Dude, I was specific about RIFs": only Rebellion's RIF data stays out of our source): inteng's
 // table is in the editor itself (texture_colour_table.h, its 768 bytes copied one for one from inteng.exe), so Select Colour works for a player with no inteng.exe. It was read
 // from the user's own inteng.exe at run time, and without one Select Colour said so and did nothing.
 

@@ -45,7 +45,7 @@ namespace host
 {
 
 	// THE CHUNK HELPERS this file's reader uses, made public so the outside-shape update (shape_update.h) reads hostile bytes with the SAME hardened code (Frost, 2026-11-16:
-	// one parser, not two that drift apart). Moved here unchanged by Melanikus (Vasquez), 2026-11-16.
+	// one parser, not two that drift apart). Moved here unchanged, 2026-11-16.
 	namespace shape_chunks
 	{
 		typedef std::vector<char> Bytes;
@@ -161,7 +161,7 @@ namespace host
 		}
 
 		// A texture name of a BMPNAMES / BMPLSTST list (avpx bitmap_names.cpp Chunk_With_BMPs: flags, index, version and id, priority, transparency, then the name
-		// ended by a 0 and padded to 4). Moved here from shape_update.cpp by Melanikus (Vasquez), 2026-11-23, so the placement picker reads a shape file's
+		// ended by a 0 and padded to 4). Moved here from shape_update.cpp, 2026-11-23, so the placement picker reads a shape file's
 		// texture list with the SAME hardened code as the outside-shape update (one parser, not two: Frost's rule of 2026-11-16, above). The same checks; the two
 		// helpers it called there (TextIn, Payload) are written in place, and the list is also held inside the bytes.
 		struct BitmapEntry

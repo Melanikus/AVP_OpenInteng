@@ -1,5 +1,5 @@
 // shapes_trigger.h: THE SEARCH OF NEW MAPS FOR OBJECT SHAPES, one map a frame (the owner, 2026-11-23: "whenever any new map not in its ini is found it'll scan
-// it too"; the spec: AvP-docs/director/plan-first-launch-shapes.md, "The owner's new rule", 2 to 4). Written 2026-11-23 by Melanikus (Drake) for
+// it too"; the spec: AvP-docs/director/plan-first-launch-shapes.md, "The owner's new rule", 2 to 4). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: the reading and the search are given to it (the host gives
 // Frost's ShapeExtract_ReadMapFile and ShapeExtract_LevelToFolder), so it is tested without files.
 //

@@ -1,5 +1,5 @@
 // The tables for the two chunks that hold a LIST of items, each item with numbers of its own: OBJTRAK2, the track of a moving object
-// (a door, a lift, a fan, a platform), and ALTLOCAT, the other places an object may start in. Written 2026-11-14 by Melanikus (Frost)
+// (a door, a lift, a fan, a platform), and ALTLOCAT, the other places an object may start in. Written 2026-11-14
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". field_model.h says what each column of a
 // table means.
 //

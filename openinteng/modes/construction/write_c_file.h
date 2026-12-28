@@ -1,4 +1,4 @@
-// write_c_file.h: Construction > File > Write C File (0xc). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// write_c_file.h: Construction > File > Write C File (0xc). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // INTENG (FUN_004452b0 0x445867-0x44595f, AvP-docs\engine\inteng\write-c-file-facts.md): only with exactly ONE object selected (DAT_00631234 == 1; else nothing

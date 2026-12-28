@@ -1,6 +1,6 @@
 // autoplot_plan.h: AUTO-PLOT ALIEN WAYS, the generator (Bishop's design 11-18, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md; the owner's addition, to honour the artists who
 // set the paths by hand): the ways AvPx's own pathfinder found through one AI module (autoplot_grid.h, Drake's) made into STOCK alien waypoints, boxes and links, that the Steam game routes
-// on as they are. Pure: ways in, a waypoint list out, a test can drive it with made-up ways. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// on as they are. Pure: ways in, a waypoint list out, a test can drive it with made-up ways. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES (the design's, from the stock game's own code):

@@ -2,7 +2,7 @@
 // else the picked one; Delete All Waypoints: every AI module of the level. The count asked first (Dialogs_Confirm); on Yes the AI modules' alien lists are emptied in ONE
 // write (WaypointMode::DeleteAlienLists: one new image and one loader read for all of them, so a level plotted whole is not read hundreds of times; each ground list kept;
 // the WAYPOINT chunk taken out when there is no ground list, as Rebellion's files hold none; the colours painted again from the file). Nothing is lost until the file is saved.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "waypoint_delete.h"
 
 #include <string>

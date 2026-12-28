@@ -1,4 +1,4 @@
-// shape_merge.h: Merge Objects (command 0x58) for the numbers of two shapes. P11, slice 6. Written 2026-11-15 by Melanikus (Vasquez) for
+// shape_merge.h: Merge Objects (command 0x58) for the numbers of two shapes. P11, slice 6. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. Pure code over model::ShapeModel (shape_model.h). It copies what inteng does to the two shapes' numbers when it merges the second

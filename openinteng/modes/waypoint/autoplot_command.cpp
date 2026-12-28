@@ -1,4 +1,4 @@
-// See autoplot_command.h. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autoplot_command.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The includes are construction_modes_screen.cpp's (editor_shared.h needs them).
 
 #include "3dc.h"

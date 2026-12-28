@@ -1,5 +1,5 @@
 // video_drop.h: A VIDEO FILE HANDED TO THE EDITOR, by a drag and drop onto its window in Video mode or by Load > Browse... (the owner, 11-22: "Drag and drop .mp4
-// or use Load -> Browse"), checked before anything opens it. Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// or use Load -> Browse"), checked before anything opens it. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE PATH IS HOSTILE INPUT (Tao 3; Bishop 2's brief). A path that names another computer is refused FROM ITS LETTERS, before any call that could reach it:

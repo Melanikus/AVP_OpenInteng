@@ -1,5 +1,5 @@
 // waypoint_net_level.h: the alien waypoint checker (waypoint_net_check.h) on a whole level: every AI module's alien list and its exit points, taken from the level as the stock game's loader
-// takes them, and each checked. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng (the owner's alien auto-plot, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md).
+// takes them, and each checked. Written 2026-11-18 for AVP_OpenInteng (the owner's alien auto-plot, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS THE LOADER TAKES THEM (avpx/avpx/game/levels/projload.cpp):

@@ -1,5 +1,5 @@
 // object_make.h: inteng's "make a placed object from a shape" as one function on the open level: the maker behind Object Placement's Quick-create
-// lists (the 22 items of the Weapon, Ammo, Light and Other lists) and, later, Create with shape. Written 2026-11-15 by Melanikus (Frost) for
+// lists (the 22 items of the Weapon, Ammo, Light and Other lists) and, later, Create with shape. Written 2026-11-15 for
 // AVP_OpenInteng (P3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004de260, out\menu-reads-15.txt:2280-2854; the pieces it uses are read in out\menu-reads-3.txt and menu-reads-18.txt, and

@@ -1,5 +1,5 @@
 // list_order.h: the order inteng's list dialog shows its rows in (FUN_00475bf0 0x476403-0x476670: each row is put in an ascending list by FUN_0053ed50, a byte-by-byte
-// comparison, after the ones that are not above it: ascending, and rows that compare equal keep the order they were given in). Written 2026-11-16 by Melanikus (Dietrich) for
+// comparison, after the ones that are not above it: ascending, and rows that compare equal keep the order they were given in). Written 2026-11-16 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // SAFETY (hostile input, Vasquez's find through Bishop, 2026-11-16): the rows come from the level (object names and the like), so a level can hold any number of them. inteng's own

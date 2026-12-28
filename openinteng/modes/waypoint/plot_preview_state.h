@@ -1,6 +1,6 @@
 // plot_preview_state.h: THE PLOT'S PREVIEW's state line (part B, Vasquez's piece; the skeleton by Dietrich 11-21): each frame, the harness's "plotpreview" field from
 // what the preview showed (plot_preview_view.h PlotPreviewView_Shown), for the hidden acceptance.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng; the field's words by Melanikus (Vasquez) 11-21. AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-21 for AVP_OpenInteng; the field's words 11-21. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE FIELD'S WORDS, each number after its own name, so a scenario's expect-number finds it ("left_", "redraws_"):

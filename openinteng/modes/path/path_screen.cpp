@@ -1,4 +1,4 @@
-// path_screen.cpp: PATH MODE: the working path, its tints, its properties form, its commands and prompts (Construction > Mode > Path, path_mode.h). Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// path_screen.cpp: PATH MODE: the working path, its tints, its properties form, its commands and prompts (Construction > Mode > Path, path_mode.h). Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 

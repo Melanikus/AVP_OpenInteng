@@ -1,4 +1,4 @@
-// export_map_name.cpp: see export_map_name.h. Written 2026-11-28 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// export_map_name.cpp: see export_map_name.h. Written 2026-11-28 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include "export_map_name.h"
 

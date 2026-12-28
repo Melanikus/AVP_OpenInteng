@@ -1,4 +1,4 @@
-// make-edge.js: writes the editor's "edge", from the linker's own list of what's missing. Written 2026-11-14 by Melanikus (Hicks) for
+// make-edge.js: writes the editor's "edge", from the linker's own list of what's missing. Written 2026-11-14 for
 // AVP_OpenInteng (R-INT-15).
 //
 // WHY: the editor compiles most of the game (option A), but not the game's start, its network game, its network layer, its online pages

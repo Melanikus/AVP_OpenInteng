@@ -1,5 +1,5 @@
 // png_meta.h: a screenshot's context carried INSIDE its PNG file (GitHub #78: the screenshot key; Drake makes the key and the context's JSON, this file puts it in the picture and reads it back).
-// Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IS WRITTEN: one iTXt chunk (the PNG standard's international text) with the keyword "AVP_OpenInteng", compression flag 0 and method 0 (not compressed), an empty language tag and an empty
 // translated keyword, then the JSON as UTF-8, put just before the picture's IEND, its CRC worked out. Picture viewers ignore it; tools/read-shot-context.js prints it.

@@ -1,4 +1,4 @@
-// shape_pane_gpu.cpp: THE LIVE PANES' DRAW PATH (shape_pane_gpu.h). Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng, in place of Vasquez's
+// shape_pane_gpu.cpp: THE LIVE PANES' DRAW PATH (shape_pane_gpu.h). Written 2026-11-23 for AVP_OpenInteng, in place of Vasquez's
 // stand-in. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The owner, 2026-11-23: "Goal, I want sub milisecond draw on each of the panes and I want them real-time renderered rotating in 3d". Each frame, in the

@@ -1,5 +1,5 @@
 // field_descriptor_from_model.h: the rules that turn a field of the field model (openinteng/engine/model/field_model.h) and a value already read from a
-// level into a descriptor and a value of the field panel's record (field_record.h). Written 2026-11-14 by Melanikus (Drake) for
+// level into a descriptor and a value of the field panel's record (field_record.h). Written 2026-11-14 for
 // AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY IT'S ITS OWN FILE. A strategy's record (strategy_record.h) and an object's header record (and any chunk's record) are made the same

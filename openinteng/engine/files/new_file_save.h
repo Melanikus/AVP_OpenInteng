@@ -1,5 +1,5 @@
 // new_file_save.h: a NEW file written safely, below a folder of the editor's own or the game's: the one way the sound import and Export map write a file.
-// Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng (moved out of sound_import.cpp when Export map needed the same). AVP_OpenInteng's own code:
+// Written 2026-11-27 for AVP_OpenInteng (moved out of sound_import.cpp when Export map needed the same). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // THE STEPS, as rim_save.h's RimSave_New saves a texture:

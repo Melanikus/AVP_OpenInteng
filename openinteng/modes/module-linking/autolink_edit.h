@@ -1,5 +1,5 @@
 // autolink_edit.h: Module Linking's AutoLink > Module (0xa1), Environment (0xa2), Module (delete old) (0xa5) and Environment (delete old) (0xa6) on the open level: inteng's FUN_004c8930 over
-// the visibility pass of autolink_pass.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// the visibility pass of autolink_pass.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The facts: AvP-docs\engine\inteng\drake-autolink-facts.md. NAMED DEVIATION (owner-intent item 15): the pass is drawn by OUR rasteriser, so the links are what that pass sees, not what inteng's
 // display saw; checked against the stock levels (the oracle in tests\host_autolink_pass_test.cpp).
 //

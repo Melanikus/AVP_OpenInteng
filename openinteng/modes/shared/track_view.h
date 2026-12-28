@@ -1,5 +1,5 @@
 // track_view.h: the lines of a track for the three views of inteng's track and point screens (P10). Plain numbers, no window: a test can drive it. Written
-// 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IS READ (run 18, p11-shape-handlers.md 27; menu-reads-18.txt:2-193): inteng's 3-view screen hides every object of the level but the two track
 // objects, and the three views show the TRACK in the object's own space, with the centre object at (0, 0, 0). The track's data is the selected object's

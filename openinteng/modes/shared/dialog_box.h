@@ -96,7 +96,7 @@ namespace host
 		std::function<void(std::vector<DialogWidget> &, size_t)> onChange;
 
 		// Called after a check box was ticked or unticked, with the form's parts and the box's number: the parts may be changed in place (inteng's windows tick one box from another's, as the
-		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16 by Melanikus (Vasquez).
+		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16.
 		std::function<void(std::vector<DialogWidget> &, size_t)> onCheck;
 
 		// Called when a press lands on a part that is OFF (enabled false: a button, a box, a tick box or a drop-down list; not a label), with the form's parts

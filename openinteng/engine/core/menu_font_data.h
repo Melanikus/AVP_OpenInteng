@@ -3,7 +3,7 @@
 // "inteng-data.js check" reads them back and compares them with the file, one for one. They are still read through MenuFont_Read's checks, as a file was.
 // WHY HERE (the owner, 2026-11-24, making his 11-16 ruling plain: "Dude, I was specific about RIFs", "This ONLY applied to rifs"): only Rebellion's RIF data stays out of
 // our source. Until now the font was read from the user's own inteng Tools folder at run time, so a player without one had the game's smoothed font. Written 2026-11-24
-// by Melanikus (Frost). tests/host_inteng_data_test.cpp pins these bytes by their SHA-256.
+//. tests/host_inteng_data_test.cpp pins these bytes by their SHA-256.
 #pragma once
 
 #include <stdint.h>

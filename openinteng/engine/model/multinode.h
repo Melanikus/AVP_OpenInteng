@@ -1,6 +1,6 @@
 // multinode.h: the Texture Map's MULTIPLE NODE MODE (sub-mode 3), its pure maths: the selected polygons' corners joined into nodes (FUN_00573f20), the nodes linked (FUN_00560210),
 // lined up on the picture (FUN_00574310) and written back to the corners (FUN_00560450). The host gathers the polygons and keeps the nodes (reassess/tm-b-multinode-map.md).
-// Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>

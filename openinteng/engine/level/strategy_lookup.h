@@ -1,5 +1,5 @@
 // strategy_lookup.h: from what's selected in the editor (an object, by its 8-byte ID) to that object's strategy, the AVPSTRAT chunk
-// inside it, in the level that's open. Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng (the two-dev sprint: the step between
+// inside it, in the level that's open. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint: the step between
 // the selection and the strategy record). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. The selection (selection.h) names an object by the 8 bytes the level gives it. The level, as the game's chunk library

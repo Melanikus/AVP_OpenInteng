@@ -1,7 +1,7 @@
 // level_settings.h: THE LEVEL'S OWN SETTINGS, EDITABLE: the old editor's (cencon's) two dialogs "AvP Environment Settings" (the AVPENVIR chunk:
 // the sky colour, the stars, the Predator's starting kit and spears, the Marine's jetpack) and "Global AvP generator properties" (the GLOGENDC
 // chunk: how many NPCs the generators make, how fast, and the hive's attack and regroup time). Inteng has no edit for either; cencon's dialogs
-// are the authority for the fields and their words. Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// are the authority for the fields and their words. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code". The design, with the owner's two answers: AvP-docs/director/design-vasquez-oi-envgen.md.
 //
 // This file is the data side only: reading the two chunks as the game reads them, setting a field (refused outside its range, with the field's

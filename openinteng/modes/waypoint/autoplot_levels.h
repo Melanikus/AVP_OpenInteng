@@ -1,6 +1,6 @@
 // autoplot_levels.h: THE LEVELS, the auto-plot's rule for the AI modules the volume planner (autoplot_volumes.h) finds to be "stairs or levels" (Bishop 11-20, the owner's
 // "we need to get our auto-plot waypoint system to work"; the seam agreed with Dietrich 11-20: plain boxes and their kinds, and the links as triples; his planner builds
-// its volumes from them, and his EXIT rule makes each exit's box). Pure: no level, no game. Written 2026-11-20 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's
+// its volumes from them, and his EXIT rule makes each exit's box). Pure: no level, no game. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULE, from Rebellion's own networks of such modules (Genshd1's MAIN03, AI module 273: a floor and a ring 2 m over it, 20 room-sized boxes, each floor to ceiling,

@@ -1,6 +1,6 @@
 // all_stock_maps_ui.h: "ALL STOCK MAPS", ITS WORDS, ITS FORM, ITS PROGRESS LINE AND ITS REPORT (the owner's wishlist item 5, 2026-11-22: "on alien waypoint
 // mode autolink we'll have a last option "All stock maps""; "Priority is my waypoint all maps, I want to see it working and I want to use it"; on the form,
-// "Give them the full options bellow our disclaimer, make our disclaimer shorter"). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng.
+// "Give them the full options bellow our disclaimer, make our disclaimer shorter"). Written 2026-11-22 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files, no editor state.
 //
 // Waypoint mode's "Alien auto waypoint" menu gets a last item, "All stock maps" (kWaypointAlienAutoAllStockMaps), after Environment and Modules. It opens

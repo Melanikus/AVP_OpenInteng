@@ -1,5 +1,5 @@
 // first_launch_screen.h: THE FIRST-LAUNCH SETUP at the editor's start, its Windows part (first_launch_ui.h has its words, its form and the ini line it writes,
-// and why). Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // NOT FOUND (no DataFolder= written, and no game's folder above the editor's own): until the game is found there is no font to draw inteng's look with (the game's
 // small font is a game file, graphics/Common/aa_font.RIM, and inteng's own font16.fnt is only beside Rebellion's old tools), so this one is said in Windows' own box,

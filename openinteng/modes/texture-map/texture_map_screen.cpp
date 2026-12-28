@@ -1,4 +1,4 @@
-// texture_map_screen.cpp: TEXTURE MAPPING: the screen's selection, flags, picture windows, animated and multiple textures, polygon edits, the chooser, and its -texmapproof runs. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// texture_map_screen.cpp: TEXTURE MAPPING: the screen's selection, flags, picture windows, animated and multiple textures, polygon edits, the chooser, and its -texmapproof runs. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -787,7 +787,7 @@ static bool TextureWindowPictureSize(int32_t *width, int32_t *height);
 bool textureWindowOn = false;
 // inteng's sub-mode (DAT_00914bf8, the menu object's +0x14, set by FUN_0054caf0): 0 the polygons, 1 the texture window, 2 Merge (FUN_005511f0), 3 multiple nodes (FUN_00552bb0). The key
 // table and the key ownership go by it, and TextureMapCommand hands a sub-mode's commands to its own switch first (TextureWindowCommand, texture_submodes.cpp). (D1 of the TM-A / TM-B
-// split, Bishop's ruling 11-17; added 2026-11-18 by Melanikus (Dietrich).)
+// split, Bishop's ruling 11-17; added 2026-11-18.)
 int textureSubMode = 0;
 bool TextureWindowLoad();
 void TextureWindowApply();
@@ -8196,7 +8196,7 @@ static void TextureMapProject(uint8_t const planeId[8], int32_t planePolygon, bo
 // three corners are not three different places; Show / Hide Removed is the view switch (flagged polygons drawn or not). The polygons are TAKEN OUT of their shapes when the Texture Map mode is left
 // (FUN_0054bfd0 -> FUN_00563d90), here also when a copy is saved. NAMED: inteng then asks "would you like to have the affected shapes recentred": this answers no (openinteng/modes/point-editing/poly_edit.h); a shape that has
 // every polygon flagged is left as it is (inteng deletes the whole object then: Object Placement's Delete does that here); a shape with a SHPMORPH or an ANIMSEQU cannot be flagged at all (inteng's own refusal).
-// (Added 2026-11-15 by Melanikus (Hicks).)
+// (Added 2026-11-15.)
 struct RemovedPoly
 {
 	uint8_t id[8];
@@ -8654,7 +8654,7 @@ void TexturePolyApplyRemoved()
 // "Some of the polys are already marked for destruction/new object" (a polygon with the flag 0x4000 or 0x80000000) and "Cannot remove all polygons from shape"; then it puts the flag 0x80000000 on the polygons
 // (the ONLY place inteng sets it: Non-Planar Quads, 0x11c, reads it) and keeps them in a waiting list; the new object is made when the Texture Map mode is left. THIS EDITOR: the marking, the refusals and the
 // waiting list are built; MAKING the new object (a new shape of those polygons, a new module or placed object, the polygons out of the old shape) is NOT built yet: the marks are dropped when the mode is left or a
-// copy is saved, and the status line says so (NAMED GAP, unfinished-in-inteng.md). TexturePolyMarkedForSplit is for Dietrich's Non-Planar Quads view. (Added 2026-11-15 by Melanikus (Hicks).)
+// copy is saved, and the status line says so (NAMED GAP, unfinished-in-inteng.md). TexturePolyMarkedForSplit is for Dietrich's Non-Planar Quads view. (Added 2026-11-15.)
 
 // Whether polygon number `polygon` of the object `id` carries inteng's flag 0x80000000 (marked to become a new object)
 bool TexturePolyMarkedForSplit(uint8_t const *id, int32_t polygon)
@@ -8781,7 +8781,7 @@ static void TexturePolySplitNow(bool asPlaced)
 
 // MERGE SELECTED POLYGONS (Poly edit 0x119, FUN_00573620): the selected triangles that are not paired are paired into quads by inteng's own joinability test (host::PolyEdit_Joinable, constants read from the exe), the best
 // pairs first. With Fake Merge Data on, the copy of the pairing is changed (TexturePartnerOf / TextureFakePairSet) and the file's merge data is not written; otherwise the shape's SHPMRGDT is (made when the shape has none).
-// (Added 2026-11-15 by Melanikus (Hicks).)
+// (Added 2026-11-15.)
 static void TexturePolyMerge()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -8872,7 +8872,7 @@ static void TexturePolyMerge()
 
 // UNMERGE SELECTED POLYGONS (Poly edit 0x11a, FUN_00573e20): each selected polygon that is paired with another is parted from it, both made unpaired. With Fake Merge Data on, the copy of the pairing that Options >
 // Fake Merge Data keeps is changed (TexturePartnerOf / TextureFakePairSet) and the file's merge data is not written; otherwise the shape's SHPMRGDT is. NAMED: Merge selected polygons (0x119) is not built (inteng's joinability
-// test FUN_0055a360 uses constants not read). (Added 2026-11-15 by Melanikus (Hicks).)
+// test FUN_0055a360 uses constants not read). (Added 2026-11-15.)
 static void TexturePolyUnmerge()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -8946,7 +8946,7 @@ static void TexturePolyUnmerge()
 }
 
 // VERTEX MODE, one click (FUN_00565310 with FUN_00564dc0; AvP-docs\engine\inteng\vertex-mode-facts.md): the corner nearest the click on the screen among the corners of the polygon under the click and of its quad
-// partner (the file's merge data names it); Shift takes a held corner out. NAMED: projected with the drawn view (pick_ray.h), as the Rect modes do. (Added 2026-11-15 by Melanikus (Hicks).)
+// partner (the file's merge data names it); Shift takes a held corner out. NAMED: projected with the drawn view (pick_ray.h), as the Rect modes do. (Added 2026-11-15.)
 static void TexturePolyVertexClicked(OpenLevelFile *open, uint8_t const *target, int32_t polygon, bool shift)
 {
 	model::ShapeModel shape;
@@ -9054,7 +9054,7 @@ static void TexturePolyVertexClicked(OpenLevelFile *open, uint8_t const *target,
 }
 
 // Poly edit > Create poly (0x10e; case 0x10e of FUN_0054d260 with FUN_00565460): only in Vertex mode with 3 or more corners held. Three corners make a triangle, four two paired triangles. The
-// camera's direction turns a polygon that faces away from it (inteng's own rule). NAMED: see poly_edit.h. (Added 2026-11-15 by Melanikus (Hicks).)
+// camera's direction turns a polygon that faces away from it (inteng's own rule). NAMED: see poly_edit.h. (Added 2026-11-15.)
 static void TexturePolyCreate()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

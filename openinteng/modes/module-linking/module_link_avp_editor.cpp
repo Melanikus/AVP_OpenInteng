@@ -1,5 +1,5 @@
 // module_link_avp_editor.cpp: LINK WITH AVP's editor side (module_link_avp.h says what inteng does and what ours does): the switch, the program losing and getting the focus, the
-// harness's fields. Kept out of editor_main.cpp, which is at the size Snyk Code reads (editor_shared.h): it only calls these. Written 2026-11-18 by Melanikus (Vasquez) for
+// harness's fields. Kept out of editor_main.cpp, which is at the size Snyk Code reads (editor_shared.h): it only calls these. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <windows.h>

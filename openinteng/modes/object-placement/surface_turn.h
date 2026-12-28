@@ -1,6 +1,6 @@
 // surface_turn.h: THE TURN of placement mode (the gizmo's centre ball, surface_place.h), by the CLOSEST CARDINAL AXIS (the owner, 11-19: "lights (and I assume all other assets) are
 // snapping their 'UP' to the normal ... this causes lights (3d modelled in a way the up axis is not aligned with the light direction) to flip and try to align the wrong axis. We want
-// the 'Closest cardinal axis' (in dot product/angle), on the object's local coordinates to be the side that snaps"). Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng.
+// the 'Closest cardinal axis' (in dot product/angle), on the object's local coordinates to be the side that snaps"). Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Pure maths, no level and no window. TWO STEPS, each its own function, so a later rule changes only the first (the owner: a weapon lying on a floor and slid onto a wall meets it with

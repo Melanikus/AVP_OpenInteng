@@ -1,5 +1,5 @@
 // track_editor.h: inteng's Track Editing screen as a state machine over the open level: Edit Track (0x36) and the commands of its pages 2 to 5 (0x514..0x52b).
-// Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // No window: the editor (editor_main.cpp) owns the three views' cursor, the prompts and the playing; this decides what each command does to the level and
 // to the screen's state. The sequence of every command is inteng's switch in FUN_004d9af0 (dump-all-3.txt 4586-4720, listing-all-3.txt 0x4dcabd):

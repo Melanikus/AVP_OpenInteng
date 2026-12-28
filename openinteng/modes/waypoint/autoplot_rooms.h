@@ -1,5 +1,5 @@
 // autoplot_rooms.h: THE ROOMS, the volume planner's rule for a room (Bishop 11-20, for the owner's "the whole genshd mapped": the kinds "junction or room" and "room with 2
-// doorways", 36 AI modules of Genshd1 the planner left NOT SHAPED). Written 2026-11-20 by Melanikus (Drake) for AVP_OpenInteng, on the seam agreed with Dietrich (the
+// doorways", 36 AI modules of Genshd1 the planner left NOT SHAPED). Written 2026-11-20 for AVP_OpenInteng, on the seam agreed with Dietrich (the
 // planner is his, autoplot_volumes.cpp; a room goes through his rules as they are, and this file holds what a room needs more). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

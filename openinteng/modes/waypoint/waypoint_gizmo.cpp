@@ -1,4 +1,4 @@
-// waypoint_gizmo.cpp: see waypoint_gizmo.h. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// waypoint_gizmo.cpp: see waypoint_gizmo.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The includes are gizmo_screen.cpp's (editor_shared.h needs them), and the waypoint ones.
 
 #include <windows.h>

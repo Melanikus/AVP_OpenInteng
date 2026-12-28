@@ -1,5 +1,5 @@
 // waterfall_sheet_gizmo.h: THE WATERFALL'S GIZMO, its sums with no window (the owner, 2026-11-29, through Bishop: "placed and sized with mouse handles like Water
-// Surface: the lip (start, end, height), the side it pours to, the bottom"). Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after his own
+// Surface: the lip (start, end, height), the side it pours to, the bottom"). Written 2026-11-29 for AVP_OpenInteng, after his own
 // water_surface_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A waterfall (avpx_waterfall.h) is a flat SHEET hanging straight down: its lip a line along x or z at the height top y, its foot the same line at bottom y. The
@@ -119,7 +119,7 @@ namespace host
 	int32_t Fall_Step(double worldMm);
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from floor it should
-	// take the bottom diamond/lenght of the waterfall"; added by Melanikus (Vasquez)): the heights a dragged fall takes from what the mouse is over. A MODULE's
+	// take the bottom diamond/lenght of the waterfall"; added): the heights a dragged fall takes from what the mouse is over. A MODULE's
 	// FLOOR, by the water's own rule (water_surface_gizmo.h WaterGizmo_IsFloor: level geometry, its normal turned toward the camera within 45 degrees of up), puts
 	// the fall's FOOT (its bottom diamond) at the height of the point under the mouse on it, and its lip the fall's own height above it: the fall keeps its length.
 	// Both are held inside the level's box in y (levelTop..levelBottom, when haveBox: the reader leaves out a fall outside the level), its height kept, and

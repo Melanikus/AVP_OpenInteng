@@ -1,6 +1,6 @@
 // editor_bar.h: the menu bar of each of the old editor's screens, and what a pick on it does. A screen's bar is inteng's own menus for it
 // (inteng_menus.h), each item's words alone as inteng draws them, then the editor's own menu, "View (ours)", and on the hub also "Screens (ours)", which opens
-// any screen. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
+// any screen. Written 2026-11-15 for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // Window-free and tested: the editor's loop makes the bar of the screen in use, loads it into its menu bar, and hands each pick here.

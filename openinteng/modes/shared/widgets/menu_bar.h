@@ -1,5 +1,5 @@
 // The menu bar's model: a row of menus along the top of the editor (File, View, Mode, Help), each dropping down a list of items, by the
-// keyboard and the mouse. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// keyboard and the mouse. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It's the editor's own widget (R-INT-6: no Win32 menus), drawn by the panels with the game's menu text; this is its model, window-free,
@@ -39,9 +39,9 @@ namespace ui
 {
 	// The most menus on one bar, and the most letters in a title or an item's name. inteng's biggest bars set them: module linking's
 	// tables have 9 and 8 menus, with the editor's own after them, and its longest name with the tag the editor puts after an item that
-	// isn't built yet is 47 letters ("Recentre Shape: Move centre to bottom [Blender]"). (Modified 2026-11-15 by Melanikus (Frost), A6:
+	// isn't built yet is 47 letters ("Recentre Shape: Move centre to bottom [Blender]"). (Modified 2026-11-15, A6:
 	// they were 8 and 40.)
-	size_t const kMenuMostMenus = 16;   // was 12: Waypoint's second row, page 3, has 14 titles (Modified 2026-11-15 by Melanikus (Apone), the code-built menus)
+	size_t const kMenuMostMenus = 16;   // was 12: Waypoint's second row, page 3, has 14 titles (Modified 2026-11-15, the code-built menus)
 	size_t const kMenuMostItems = 96;   // was 32: Texture Map's longest drop-down has 61 items (the drop-down scrolls)
 	size_t const kMenuNameMost = 64;   // was 48: "Repeating Texture Options: Select Number of Repeats" is 51 letters and the tag after it 6
 	size_t const kMenuKeysMost = 24;
@@ -98,7 +98,7 @@ namespace ui
 		bool Load(const Menu *menus, size_t count);
 
 		// Every item that does this action is checked (its state is on: the draw mode in use, a switch that is on) or not. A checked item is shown
-		// highlighted. It changes nothing else: a checked item can be picked as any other. (Added 2026-11-15 by Melanikus (Dietrich).)
+		// highlighted. It changes nothing else: a checked item can be picked as any other. (Added 2026-11-15.)
 		void SetChecked(int32_t action, bool checked);
 		bool IsChecked(size_t menu, size_t item) const;
 

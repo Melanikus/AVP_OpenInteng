@@ -1,4 +1,4 @@
-// key_reader.cpp: see key_reader.h. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// key_reader.cpp: see key_reader.h. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "key_reader.h"
 
 #include "editor_window.h"   // EditorWindow_KeyHeld: the real keyboard, on every system

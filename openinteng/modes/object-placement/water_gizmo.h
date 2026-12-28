@@ -1,5 +1,5 @@
 // water_gizmo.h: THE WATER SURFACES ON OBJECT PLACEMENT (the owner's addition, 2026-11-29: Create > "Water Surface (AvPx)"; avpx_water.h (Drake) holds what a surface is
-// and where the level keeps it, water_surface_gizmo.h the sums). Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Frost's waypoint-box gizmo
+// and where the level keeps it, water_surface_gizmo.h the sums). Written 2026-11-29 for AVP_OpenInteng, after Frost's waypoint-box gizmo
 // (waypoint_gizmo.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // - CREATE > Water Surface (AvPx): a surface 4 m by 4 m is made ahead of the view and a metre below it, written into the level (the game's loader checking it), and made

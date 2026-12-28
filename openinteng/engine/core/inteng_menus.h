@@ -1,5 +1,5 @@
 // inteng_menus.h: every menu of the old editor (Rebellion's inteng, 2000), screen by screen, as the editor shows them: inteng's own words,
-// order and commands, with a tag after each item the editor doesn't do yet. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng
+// order and commands, with a tag after each item the editor doesn't do yet. Written 2026-11-15 for AVP_OpenInteng
 // (A6, the all-menus build: Melanikus's "add all menu items and [wip] besides them ... so I have clear feedback"). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
@@ -253,6 +253,6 @@ namespace host
 	// (kIntengScreens[].name: plain ASCII, capitals and spaces as they are, at most 64 letters); nothing is trimmed, folded or guessed.
 	// Gives back true with the screen's number, or false with *why naming every allowed value, and *screen is not touched. A null word,
 	// an empty one, a longer one, one with a letter outside 0x20-0x7E, and a name that is not one of the screens' are all refused.
-	// (Added 2026-11-15 by Melanikus (Apone), for the proof runs that need to see a screen: -screen "Track Editing".)
+	// (Added 2026-11-15, for the proof runs that need to see a screen: -screen "Track Editing".)
 	bool IntengMenus_ScreenFromCommandWord(const wchar_t *word, size_t *screen, std::string *why);
 }

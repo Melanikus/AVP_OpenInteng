@@ -1,5 +1,5 @@
 // What the field panel needs to know about each field it shows: its label, its help, what kind of box edits it, and that box's limits.
-// Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A descriptor is the editor's own words and the game's own limits, never anything read from a level, so a list of them is a constant
 // table. A thin adapter in src/panels/ fills these from F6's tables (openinteng/engine/model/field_model.h and name_model.h), so this kit never needs

@@ -1,4 +1,4 @@
-// texture_anim.cpp: see texture_anim.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_anim.cpp: see texture_anim.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_anim.h"
 
 #include <string.h>

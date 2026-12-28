@@ -1,5 +1,5 @@
 // surface_place.h: PLACEMENT MODE's pose (the owner's addition 11-18, Hicks's plan section 5; inteng had none): an object dragged by the gizmo's centre ball slides over walls and floors,
-// its base flat on the surface under the pointer. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// its base flat on the surface under the pointer. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Pure maths, no level and no window (the editor casts the line of sight each frame, PickGame_AtClickLeavingOut, and hands the hit here). The world is the game's: y DOWN, so "up" is -y and an
 // object's BASE is its local +y side. Places are in one unit throughout, the hit, the box and the answer alike (the editor's live loops use the file's units: the game's millimetres divided by

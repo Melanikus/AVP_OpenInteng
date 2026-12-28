@@ -1,5 +1,5 @@
 // autoplot_entry_reach.h: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (Bishop's spec (a) 11-21, the tall-entry refusals). Pure: boxes in,
-// boxes out, no level. Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// boxes out, no level. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A ceiling entry is its ceiling's band (from 200 into the highest ceiling over its floor cells to 450 under the lowest: a hanging alien's reach), stretched to
 // its doorway's top so a lane runs on through the doorway (autoplot_volumes.cpp). Where the doorway's top lies far above or below that band (a vertical doorway

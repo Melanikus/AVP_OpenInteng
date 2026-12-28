@@ -1,5 +1,5 @@
 // waypoint_box_gizmo.h: THE WAYPOINT-BOX GIZMO's sums, with no window (Bishop's P4 item 4, 11-18, for the release after alpha.2; the owner's addition: inteng sizes a box only in Edit
-// Extents' three views, FUN_00585750). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Extents' three views, FUN_00585750). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // On Waypoint mode 1 (the alien list), the current waypoint's box gets Drake's gizmo (gizmo.h: its arrows and its centre ball, no rings: a box holds no turn) and six FACE HANDLES, one
 // at the middle of each face, a diamond square to the line of sight in its axis's colour (the gizmo's own lines; nothing else is drawn):

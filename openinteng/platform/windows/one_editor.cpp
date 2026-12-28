@@ -1,4 +1,4 @@
-// one_editor.cpp: one editor at a time in each program folder (one_editor.h says why). Written 2026-11-14 by Melanikus (Hicks) for
+// one_editor.cpp: one editor at a time in each program folder (one_editor.h says why). Written 2026-11-14 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <windows.h>

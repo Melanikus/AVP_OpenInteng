@@ -1,7 +1,7 @@
 // shape_picker_screen.h: THE PLACEMENT PICKER on the screen (shape_picker.h says what it is and why): opened by Object Placement > Create > With shape > Choose,
 // in place of inteng's one-at-a-time Shape Chooser (Replace shape keeps that one), over the view as the texture chooser's grid is (texture_map_screen.cpp), its
 // tiles drawn a few a frame by the picker's own renderer (shape_thumb_render.h), kept by each file's SHA-256 for the sitting (at most kShapePickerMostKept), and
-// its words on the state line for the harness (picker, pickerboxes, pickertiles, pickernotes). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng.
+// its words on the state line for the harness (picker, pickerboxes, pickertiles, pickernotes). Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // EVERY FILE IS HOSTILE (Tao 3): each folder judged as the lookup order judges it (shape_search.h), each file read on one handle by ShapeImport_Read (a plain

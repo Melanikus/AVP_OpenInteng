@@ -1,4 +1,4 @@
-// autoplot_budget.cpp: THE PLOT BUDGET'S SETTING, READ AS TEXT (autoplot_budget.h says what and why). Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng.
+// autoplot_budget.cpp: THE PLOT BUDGET'S SETTING, READ AS TEXT (autoplot_budget.h says what and why). Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_budget.h"
 

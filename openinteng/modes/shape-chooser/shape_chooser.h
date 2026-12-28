@@ -1,5 +1,5 @@
 // shape_chooser.h: the list the Shape Chooser screen (inteng's FUN_004dd910 enter, FUN_004ddb60 per frame; Apone's facts in AvP-docs\engine\inteng\apone-reads-3.md,
-// "The Shape Chooser") offers: every shape the level holds from an outside file, with its name, number and counts. Written 2026-11-15 by Melanikus (Drake) for
+// "The Shape Chooser") offers: every shape the level holds from an outside file, with its name, number and counts. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES. At the start of Object Placement (FUN_004d4750, dump-all-2.txt L73870-73960) it makes two lists from the loaded shapes of the numbers

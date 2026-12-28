@@ -1,5 +1,5 @@
 // autoplot_grid.cpp: see autoplot_grid.h. The build and the searches, from a list of polygons (autoplot_grid_feed.h); the listing of the open level, which reads the
-// game's scene, is autoplot_grid_game.cpp, so the tests build this with no game. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// game's scene, is autoplot_grid_game.cpp, so the tests build this with no game. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "alien_ways_build.h"
 #include "alien_ways_map.h"

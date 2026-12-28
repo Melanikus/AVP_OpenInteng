@@ -1,4 +1,4 @@
-// waypoint_model.h: a module's WAYPOINT chunk as inteng's Waypoint mode holds it, and the edits the mode makes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's
+// waypoint_model.h: a module's WAYPOINT chunk as inteng's Waypoint mode holds it, and the edits the mode makes. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE CHUNK (avpx/avpx/engine/files/chunk_waypoint.cpp, the game's own reader and writer): heading (8 letters, size), the number of waypoints, then per waypoint: min (3 ints: the box's lower corner),

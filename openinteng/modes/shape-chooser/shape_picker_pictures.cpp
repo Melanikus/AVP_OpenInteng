@@ -10,7 +10,7 @@
 // review of #293: one a picture would bound nothing in all), so it neither spends the open level's nor starts the level's over; once it is used up, the tiles
 // still to be drawn are shaded, each saying so. A tile's pictures together are at most kShapePickerMostTileBytes, and are held only while it is drawn.
 //
-// Modified 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng: THE SITTING'S KEPT PICTURES (shape_picker_screen.h; the owner's "cache every texture once").
+// Modified 2026-11-23 for AVP_OpenInteng: THE SITTING'S KEPT PICTURES (shape_picker_screen.h; the owner's "cache every texture once").
 // A picture decoded whole is kept for the sitting, by its path as judged plus the identity of the very file RimLoader read (avpx FileStream.h FileStreamIdentity).
 // Asked for again, its path is first opened with the same lookup RimLoader's Open makes, nothing read and nothing counted, to learn which file it leads to NOW:
 // only the very same file (the same disk, number, place, size and time last written) is given from the kept ones; any other is decoded again, as before. So a

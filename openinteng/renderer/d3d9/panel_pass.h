@@ -1,5 +1,5 @@
 // panel_pass.h: the panels drawn once a frame, after the level, into their own swap chain, with the game's own menu text. Written 2026-11-14
-// by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The loop calls PanelPass_Draw once a frame, after the game's frame is presented (LevelView_Draw), with the panels' chain
 // (ViewSurface_PanelsChain), the parent's client size, this frame's layout, each panel's text, and what else the panels show this frame
@@ -49,7 +49,7 @@ bool PanelPass_Draw(IDirect3DSwapChain9 *chain, int32_t width, int32_t height, c
 
 // Adds extras to the game's own frame, as it is being drawn: the boxes, then the lines over them, cut to a window of width by height pixels. It
 // has to be called inside the frame (LevelView_Draw's addToFrame), where the places are in pixels; the game draws them at the end of the frame,
-// over the level. Nothing is drawn at once, and nothing is presented here. (Added 2026-11-15 by Melanikus (Dietrich), L-1.)
+// over the level. Nothing is drawn at once, and nothing is presented here. (Added 2026-11-15, L-1.)
 // underTop, when given, is called between the overlay (the bar, its drop-downs, the pop-up, a dialog) and the top (a dialog's open drop-down list), with the same width and
 // height: for what plays INSIDE a window and must stay under that window's open list, as everything in an inteng dialog does: the FMV preview (fmv_preview.h; the owner
 // 11-21, Message window, Play on, the number's list opened: "the menu is drawing over the video though"). Whatever it adds is drawn in that place in the frame's order.

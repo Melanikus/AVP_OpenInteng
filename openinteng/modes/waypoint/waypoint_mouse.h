@@ -1,7 +1,7 @@
 // waypoint_mouse.h: WAYPOINT MODE BY MOUSE in the editor (the owner's addition 11-18; Hicks's plan .claude/plans/streamed-twirling-spindle.md section 6, Bishop's order P4): mode 1's
 // clicks in the 3D view on the ALIEN list (the one the game loads, projload.cpp:2614-2651), the sums in waypoint_pick.h. Mode 2 (Edit Extents) and the ground list keep inteng's own
 // pick (WaypointBoxClick: the box whose centre is nearest the pointer on the screen). The words go to the status line (statusWords; the Waypoint screen draws none, as inteng's:
-// the owner's question, 11-18, so for now they are the state line's). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// the owner's question, 11-18, so for now they are the state line's). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #pragma once
 

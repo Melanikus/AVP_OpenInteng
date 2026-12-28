@@ -1,5 +1,5 @@
 // placed_hierarchy_screen.cpp: A PLACED HIERARCHY in Object Placement: the placed sounds, a placed hierarchy's selection, its frame, its edit, timing and sound
-// windows, and its commands. Moved here whole from editor_main.cpp on 2026-11-18 by Melanikus (Frost), so that each file stays within what Snyk Code reads
+// windows, and its commands. Moved here whole from editor_main.cpp on 2026-11-18, so that each file stays within what Snyk Code reads
 // (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
@@ -235,7 +235,7 @@ int32_t PlacementHideDistance()
 
 bool placementHideOn = false;   // Object Placement's view distance rule is applied (its own screen shown)
 
-// THE CURRENT PLACED HIERARCHY'S PLAYER (reassess/object-placement.md PH-1, PH-2, PH-3, PH-14, PH-15). Added 2026-11-16 by Melanikus (Vasquez).
+// THE CURRENT PLACED HIERARCHY'S PLAYER (reassess/object-placement.md PH-1, PH-2, PH-3, PH-14, PH-15). Added 2026-11-16.
 // inteng's select (FUN_004e9520, called by the class's select FUN_004e9b20) makes a Hierarchy player for the object when it has none. The player is at the object's place with its turn, and it shows
 // the hierarchy's model while hiding the object's own icon. Then the FIRST sequence record becomes current and the player is set to its sequence, not running and looped (FUN_00478630(.., 1)).
 // The pop-up goes to page 6. Unselect (FUN_004e94a0) stops it, destroys the player, shows the icon again and puts the pop-up back on page 0.
@@ -491,7 +491,7 @@ void PlacedHierarchyFrame(bool here)
 }
 
 // THE SEQUENCE RECORDS (PH-4..PH-7, NA-6 step 2). inteng keeps them in the object (+0x70) and its save writes them as PLHISEQU (FUN_004e96d0); ours writes them into the level's bytes at once
-// (special_objects_edit.cpp PlacedHierarchy_WriteSequences), and the copy saved holds them. Added 2026-11-16 by Melanikus (Vasquez).
+// (special_objects_edit.cpp PlacedHierarchy_WriteSequences), and the copy saved holds them. Added 2026-11-16.
 static bool PlacedHierarchyWriteRecords(std::vector<host::PlacedHierarchySequence> const &records)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

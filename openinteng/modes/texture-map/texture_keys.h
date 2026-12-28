@@ -1,4 +1,4 @@
-// texture_keys.h: which keys the Texture Map mode takes for itself. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_keys.h: which keys the Texture Map mode takes for itself. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULE (Bishop, 2026-11-15): a key is ONE action in a layout. The camera's keys (editor_actions.h, kEditorMoves) are held down to move; the Texture Map's own keys (X and Y flip, E and R turn, T wrap, C tile, U copy texturing, G goto, L deselect, S with an arrow
 // key: arrow selection; with the texture window on also 1-4, the arrows, = and -, Esc, Tab, PageUp and PageDown) are pressed. Where the two meet - Modern WASD's R (up) and S (back) - the MODE'S key wins while the mode is on: the camera does not hear the key in Texture Map.

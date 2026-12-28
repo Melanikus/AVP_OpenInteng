@@ -1,10 +1,10 @@
-// editor_main.cpp: the editor's start (the phase 2 plan, F3 and F4). Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng.
+// editor_main.cpp: the editor's start (the phase 2 plan, F3 and F4). Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It reads its settings, opens a window that never takes the mouse, makes the game's own Direct3D device in the level view's child
 // window, opens one level and draws it from a fly camera, with the editor's panels around it: the menu bar along the toolbar and the
-// status line at the foot, until the window is closed. (Modified 2026-11-14 by Melanikus (Dietrich), F3: the view's child window, the
-// panels and the menu bar. Modified 2026-11-14 by Melanikus (Frost): a click on the level's view picks what it shows there.)
+// status line at the foot, until the window is closed. (Modified 2026-11-14, F3: the view's child window, the
+// panels and the menu bar. Modified 2026-11-14: a click on the level's view picks what it shows there.)
 //
 // SETTINGS: AVP_OpenInteng.ini, beside the program:
 //     [Editor]
@@ -29,10 +29,10 @@
 //   whoever is using the machine.
 // - -viewmode <normal|polygon|polyline|filledpolyline|wire-textured|unlit|headlight|polyline+unlit|wire-textured+unlit|
 //   normal+headlight>: the View menu's items, used before the first frame with no click, so a -picture run proves that mode draws. Only
-//   those words. (Added 2026-11-14 by Melanikus (Frost).)
+//   those words. (Added 2026-11-14.)
 // - -screen <name>: the editor starts on that screen's bar (Track Editing, Light Sourcing (with Doors), ...), so a proof run can show
 //   any screen. The name has to be EXACTLY one of the screens' (inteng_menus.h, IntengMenus_ScreenFromCommandWord); anything else is
-//   refused, naming the allowed ones, and nothing opens. (Added 2026-11-15 by Melanikus (Apone).)
+//   refused, naming the allowed ones, and nothing opens. (Added 2026-11-15.)
 // - -shown, with -picture: the run's window is shown, for someone watching the run rather than using the machine. Everything else stays
 //   as in any -picture run: no message box, no sound, the picture saved and the editor closed after its frames. A shown window can take
 //   the keyboard (it did on Windows, 2026-11-14), which is why a plain -picture run never shows one.
@@ -381,7 +381,7 @@ ui::MenuBar lowerBar[kEditorBarMostRows - 1];
 size_t barRowCount = 1;    // how many physical rows the bars have now, 1 to kEditorBarMostRows; the toolbar is that many bars tall
 static int32_t barWrapWidth = 0;  // the window width the rows were wrapped for; the bars are made again when the window's width is another
 // The bars of the old editor's screen in use (editor_bar.h): inteng's menus with their tags, then the editor's own, as logical rows (barRows.logical) cut into physical rows (barRows.menus) to fit the window. They're
-// made again when a pick goes to another screen, or the key layout changes, or the window's width does. (Modified 2026-11-15 by Melanikus (Dietrich), A6 (iii-b): it was the editor's own four menus.)
+// made again when a pick goes to another screen, or the key layout changes, or the window's width does. (Modified 2026-11-15, A6 (iii-b): it was the editor's own four menus.)
 EditorBarRows barRows;
 size_t barScreen = host::kIntengHub;
 static int32_t barMinClientWidth = 0;     // the least the client area is wide, so no title of any screen's bar is past its edge
@@ -398,7 +398,7 @@ host::EditorOptions editorOptions = host::EditorOptions_Defaults();
 // and moves the window only when it isn't there: the layout changes whenever the editor's window is resized, and the game's own
 // InitialiseDirect3D moves hWndMain to the top left at its picture's size (ChangeWindowsSize, d3_func.cpp:2509). Nothing else moves it:
 // the device's reset (view_surface_d3d.cpp) doesn't call ChangeWindowsSize. A view the layout gives no room is kept 1 by 1, as
-// view_surface.h draws it. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// view_surface.h draws it. (Added 2026-11-14, F3.)
 // The panels' sizes are host_frame.h's, so the level's view is the main part of the window at every size. (Modified 2026-11-14 by
 // Melanikus (Dietrich), F3: it was a narrow strip between two empty grey columns.)
 
@@ -422,7 +422,7 @@ static ui::PanelLayout PlaceTheView(int windowWidth, int windowHeight)
 	ui::PanelLayout layout = ui::LayOutPanels(windowWidth, windowHeight, EditorBar_SizesRows(HostFrame_PanelSizes(windowWidth), barRowCount));
 
 	// L-1: the level's view covers the whole client area, and the panels are drawn over it (see PlanThePanels). The layout's other boxes are
-	// where the panels go, not where the view is. (Modified 2026-11-15 by Melanikus (Dietrich), L-1: the view was the room between them.)
+	// where the panels go, not where the view is. (Modified 2026-11-15, L-1: the view was the room between them.)
 	layout.view.x = 0;
 	layout.view.y = 0;
 	layout.view.width = windowWidth > 0 ? windowWidth : 0;
@@ -530,7 +530,7 @@ bool running = true;
 static bool rightButtonDown = false;
 
 // THE RIGHT-CLICK POP-UP (editor_bar.h): a screen's second menu, opened by a click of the RIGHT button that didn't drag (a drag turns and looks). It
-// opens at the pointer, closes on a pick, a click elsewhere or Esc, and its items do what they do on a bar. (Added 2026-11-15 by Melanikus (Dietrich).)
+// opens at the pointer, closes on a pick, a click elsewhere or Esc, and its items do what they do on a bar. (Added 2026-11-15.)
 ui::MenuBar popupBar;
 EditorBarRoom popupRoom;
 // the pop-up row whose sub-menu (cascade) a left press chose: the state line reports that cascade as the level shown only then, so a pop-up opened under the pointer on a
@@ -778,14 +778,14 @@ static int mouseLook = 0;
 //   modes, and the view's, the window's and the panels' sizes.
 // - kHarnessSelectRow, with wParam a row of the object list from 0: that row's object is selected and the row chosen, as a click on it
 //   does (harness_select.h), and on the next frame drawn, one line for each line the field panel draws, then their count; a row the list
-//   hasn't got (or an object the selection refuses) is refused, saying so. (Added 2026-11-14 by Melanikus (Dietrich), checkpoint 1.)
+//   hasn't got (or an object the selection refuses) is refused, saying so. (Added 2026-11-14, checkpoint 1.)
 // Any program can post a message to a window, so they're input from outside: they're answered only in a -picture run, where nobody
 // is at the screen (nobody_watching.h), and otherwise ignored, with nothing saved or printed. An n outside 1 to 999 is refused, saying
-// so. Nothing else in the editor changes for them. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// so. Nothing else in the editor changes for them. (Added 2026-11-14, F3.)
 static UINT const kHarnessPicture = kMsgOwn + 1;
 static UINT const kHarnessState = kMsgOwn + 2;
 static UINT const kHarnessSelectRow = kMsgOwn + 3;
-// THE SCENARIO HARNESS'S THREE MORE QUESTIONS (tests/drive_scenario; added 2026-11-15 by Melanikus (Apone), Bishop's order: "a mode's MVP claim needs its scenario passing"). Like the three above they are
+// THE SCENARIO HARNESS'S THREE MORE QUESTIONS (tests/drive_scenario; added 2026-11-15, Bishop's order: "a mode's MVP claim needs its scenario passing"). Like the three above they are
 // answered only in a -picture run (nobody_watching.h) and ignored otherwise:
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
@@ -822,7 +822,7 @@ static UINT const kHarnessPickMarker = kMsgOwn + 12;
 // - kHarnessReopen (kMsgOwn + 14; 13 is the pick-polygon): the open level opened again from its file, as the shapes search's reopen and All stock maps open it
 // (LevelReopen_Open; a failed open is tried once more, as the shapes' reopen does), in a -picture run only: the harness's reopen-level, for the proofs of what a
 // level change does to what is open (the placement picker closes on it: Vasquez; the live panes' picture must never outlive its texture: Frost's safety case,
-// hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23 by Melanikus (Dietrich)
+// hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23
 static UINT const kHarnessReopen = kMsgOwn + 14;
 // - kHarnessSkyClock (kMsgOwn + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
 //   held (star_proof_view.h StarProof_ClockToEighths), so a scene's bodies stand in the same places every run. Answered with "skyclock: <words>".
@@ -857,7 +857,7 @@ bool harnessPanelAsked = false;
 
 // The menu bar, made from the table of actions for the key layout in use, with the items that can't be used now shown switched off:
 // Back faces and Filled polyline until the game can show them (view_toggles.h), and the key layout already in use. Gives back false if
-// the bar refuses the menus, which would be a mistake in the editor's own table. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// the bar refuses the menus, which would be a mistake in the editor's own table. (Added 2026-11-14, F3.)
 bool LoadTheMenus()
 {
 	// the bars' rows, wrapped to the window's width (1008 before the first frame has said): every title is in the window, whatever the width
@@ -909,7 +909,7 @@ int pickY = 0;
 // The object list, in the list's column (object_list.h): the open level's objects, with the one selection a pick in the view uses too
 // (selection.h). listSawChanges is the selection's count of changes when the list last followed it. At most kListMostRows rows show
 // at once, so the rows, the menu bar's titles and the chosen row's band always fit in what one frame of the panels draws
-// (kPanelPassMostExtras, panel_pass.h). (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// (kPanelPassMostExtras, panel_pass.h). (Added 2026-11-14, F3.)
 host::ObjectList objectList;
 uint32_t listSawChanges = 0;
 static const char kListCutWords[] = "This level has more objects than the object list holds, so the list shows only the first of them";
@@ -919,7 +919,7 @@ static_assert(host::kObjectIdBytes == host::kSelectionIdBytes, "the list and the
 // and later the edits and the save. level_objects.h says why it isn't the game's own copy: the game lets go of that as soon as the level
 // is loaded. openLevel, in main, is that hold. When the hold fails the level still shows, but there's no object list and the field panel
 // has nothing to read: the status line says why, and so does a -picture run's output. Gives back null when the level is held. These
-// are fixed texts of the editor's own, never the level's words. (Added 2026-11-15 by Melanikus (Dietrich).)
+// are fixed texts of the editor's own, never the level's words. (Added 2026-11-15.)
 const char *NotHeldWords(LevelOpenResult result)
 {
 	switch (result)
@@ -972,7 +972,7 @@ uint32_t fieldsSawChanges = 0;
 
 // What the shown record writes to when a field is changed (S3d): the chunk and its kind, empty when the record has nothing to edit. And whether
 // the keyboard is in the field panel: a click on one of its fields puts it there, and Esc or a click elsewhere takes it out. While it is, keys
-// go to the panel and not to the camera and the shortcuts. (Added 2026-11-15 by Melanikus (Drake), S3d.)
+// go to the panel and not to the camera and the shortcuts. (Added 2026-11-15, S3d.)
 static host::ShownEdit shownEdit;
 bool fieldsHaveKeys = false;
 static bool showingLevelSettings = false;   // the panel shows the level's own settings (L), not what's selected
@@ -1067,7 +1067,7 @@ void ShowTheSelected(const host::Selected &selected)
 }
 
 // Does one action of the table (editor_actions.h): it changes the editor only through what it's handed back. Quitting ends the game's
-// own waits too, as closing the window does. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// own waits too, as closing the window does. (Added 2026-11-14, F3.)
 // The panels over the level (L-1): which are open, and where each is this frame. PlanThePanels, below, works them out.
 uint32_t openClock = 0;
 uint32_t listOpenedAt = 0;     // 0 while the list is closed; otherwise when it opened (openClock), so the later one is the top one
@@ -2640,7 +2640,7 @@ void ShowTheFieldsAgain()
 }
 
 // The object list made again from the level the editor holds now, and what the field panel showed of the old one let go of. For after an
-// edit that swaps the level (object_edit.h), which leaves no Chunk * of the old level alive. (Added 2026-11-15 by Melanikus (Drake), S5.)
+// edit that swaps the level (object_edit.h), which leaves no Chunk * of the old level alive. (Added 2026-11-15, S5.)
 // V-30b, for the scenario line (fieldsfresh): the field panel holds no record, or one of the level held now. A swap (ReplaceLevel) leaves the old level's chunks gone, so a record
 // of an older generation points at nothing: the edit that swaps must let go of it (LoadTheObjectListAgain).
 static bool FieldsFresh()
@@ -2971,7 +2971,7 @@ static bool LinkedObjectWorld(int32_t out[3], int32_t *radius = nullptr, bool *s
 
 // OP-45 / OP-46 / OP-40 (section 8a V-3, 8b): the place FUN_004d5980 and FUN_004d58e0 put the three views round, ONCE: the current object's block place (DAT_008f4f3c[1] +0x10.., where it flies too:
 // LinkedObjectWorld), else the view's (DAT_00962308 +0x10.., 0x4da105 / 0x4da161). The views then stay there: only the split's start, D and another object made current (FUN_004d64a0 -> FUN_004d58e0)
-// move them; the camera and Backspace (FUN_004d64a0(0)) don't. Corrected 2026-11-16 by Melanikus (Vasquez): the views followed the camera every frame.
+// move them; the camera and Backspace (FUN_004d64a0(0)) don't. Corrected 2026-11-16: the views followed the camera every frame.
 static void SplitCentreOnCurrent()
 {
 	int32_t world[3];
@@ -3385,7 +3385,7 @@ static void SnapToVertexClicked(host::PickReport const &report)
 }
 
 // Object Placement's Object, Delete (inteng's &Delete, D3): the selected object is taken out of the level the editor holds. A refusal says
-// why in the status line, in object_edit.h's own words. (Added 2026-11-15 by Melanikus (Drake), S5.)
+// why in the status line, in object_edit.h's own words. (Added 2026-11-15, S5.)
 static void DeleteTheSelectedObject()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -3464,7 +3464,7 @@ static void DeleteTheSelectedObject()
 
 // Object Placement's Quick-create items (inteng's FUN_004d9af0 cases calling FUN_004de260, P3): the shape the item names is made into a placed object AT
 // the view's place with the view's turn, selected, as object_make.h says (what is copied, and what is a named gap: a shape the level doesn't hold is
-// "shape not in this level"). (Added 2026-11-15 by Melanikus (Frost).)
+// "shape not in this level"). (Added 2026-11-15.)
 std::string quickCreateWords;
 // [Editor] ShapeFolder= as AVP_OpenInteng.ini writes it, unjudged: both lookup orders start with it (shape_search.h: Quick-create's, and the outside shapes'
 // refresh's) and judge it each time they look, as they judge the game's own shape folders (Vasquez 2026-11-23, Frost's piece of Option C). Before, one
@@ -4202,7 +4202,7 @@ static void PlacementDuplicate()
 // The field panel kept a value in a field (S3d): it is made an edit of the bytes the level holds, checked by the field model's own refusals
 // (record_edit.h, ApplyKeptStrategyField), and the panel is shown again from those bytes, so what it shows is what the level holds: a value the
 // model refused is shown as it was, with the model's reason on the status line. The field with focus keeps it. Nothing is written to a file:
-// that's Save a copy. (Added 2026-11-15 by Melanikus (Drake), S3d.)
+// that's Save a copy. (Added 2026-11-15, S3d.)
 // A target picked by name (record_edit.h): the first object of the level (virtual objects included) with that name, the letters of either case alike
 static bool ObjectByName(char const *name, size_t length, uint32_t *first, uint32_t *second)
 {
@@ -4423,7 +4423,7 @@ static void ThePanelAnswered(ui::PanelAnswer answer, int32_t previous)
 
 // Save a copy (Construction's File > Save, a mode's own Save, and the Exits that save): the open level is written to <Documents>\AVP_OpenInteng\edited\<name>-edited.rif, and the status line says where.
 // NEVER over the file that was opened or anything in the game's folder (owner-intent 7; save_copy.h works the place out and refuses those).
-// The game's own loader checks the new file before it is put in place (level_file.h). (Added 2026-11-15 by Melanikus (Drake), S3d.)
+// The game's own loader checks the new file before it is put in place (level_file.h). (Added 2026-11-15, S3d.)
 std::string savedWords;   // the status line's words after a save: kept here so statusWords can point at them
 int32_t strategyViewAdd = 0;   // the Add Flag command of the flag in view (the Remove is the next one): the F key does it, Shift+F the Remove (FUN_00525700 0x52578c: DAT_0091494c / DAT_00914948)
 // THE CAMERA POSITIONS (every 3D screen: "F-Keys: Restore camera position", "Shift+F-Keys: Save camera position"): FUN_004705a0 looks at inteng's key codes 8 to 0x13 (F1 to F12): without the Shift-like slot the
@@ -5443,7 +5443,7 @@ static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t targ
 
 	// the next screen's start loads the level from inteng's tree in memory (the hub's FUN_00447550, FUN_0046e700), so the view shows what the mode changed: ShowTheWorkingBytes, as the
 	// screen change of a bar pick does (RunAction). ShowTheScreen sets barScreen itself, so a mode's Exit never reached that screen change and the hub kept the picture of the level as it
-	// was opened. (Added 2026-11-17 by Melanikus (Dietrich), the view gap; found by a read-only trace of acceptance-view-gap-same-size.)
+	// was opened. (Added 2026-11-17, the view gap; found by a read-only trace of acceptance-view-gap-same-size.)
 	ShowTheWorkingBytes();
 	statusWords = exitWords.c_str();
 
@@ -10464,7 +10464,7 @@ static void HandleEvent(const ui::Event &event)
 	}
 
 	// With the keyboard in the field panel (a click on one of its fields), every key goes to the field with focus: typing, Tab, Enter. A value
-	// it keeps is made an edit (ThePanelAnswered). (Added 2026-11-15 by Melanikus (Drake), S3d.)
+	// it keeps is made an edit (ThePanelAnswered). (Added 2026-11-15, S3d.)
 	if (fieldsHaveKeys && fieldHost.Showing())
 	{
 		int32_t const before = fieldHost.FocusedField();
@@ -10476,7 +10476,7 @@ static void HandleEvent(const ui::Event &event)
 // Where a press or a release of the mouse's button is in the panels' own picture. The menu bar's places are the editor window's, so a
 // place on the view's child window is moved into them first; and the panels are drawn into a picture of their own, which Windows
 // stretches over the window if the two sizes differ, so the place is moved into that picture's pixels (host_frame.h). A press and its
-// release are placed the same way, here. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// release are placed the same way, here. (Added 2026-11-14, F3.)
 // ---- ZOOM (Insert) and RESET ZOOM (Home), the Movement help of every 3D screen: "Insert  Zoom : Left click to choose centre of zoom, then after choosing area, left click to zoom in or right click to zoom out. (escape cancels
 // process)", "Home  Reset to default zoom level." FUN_00471cb0 (0x471cb0) is the zoom, FUN_004721a0 (0x4721a0) the reset, both called by the shared 3D frame FUN_00529370 when the key slots 0xd87a54 (Insert) / 0xd87a57 (Home) are
 // down (0x5293a2-0x5293b4). The zoom shows "Zoom... Choose centre" (0x5d3e80), waits for a press (any button) = the CENTRE; then the mouse moves a RECTANGLE of the screen's own shape about the centre (half the
@@ -10647,9 +10647,9 @@ static POINT InThePanels(HWND window, LPARAM lParam)
 }
 
 // The window's messages. Keys and the mouse are only noted here; the camera moves once a frame, in MoveTheCamera.
-// (Modified 2026-11-14 by Melanikus (Dietrich), F3: keys go through window_events.h to the menu bar and the shortcuts as well, a press of
+// (Modified 2026-11-14, F3: keys go through window_events.h to the menu bar and the shortcuts as well, a press of
 // the left button goes to the menu bar, and Windows' own key menu is swallowed for Alt alone and F10, as the editor's bar has those.)
-// STARTED WITH NO FILE (inteng: FUN_00447ed0 = FUN_00474030 + FUN_0057c800 + FUN_0057d2b0, in the window WinMain made first): the window holds only inteng's message box. Written 2026-11-16 by Melanikus (Dietrich).
+// STARTED WITH NO FILE (inteng: FUN_00447ed0 = FUN_00474030 + FUN_0057c800 + FUN_0057d2b0, in the window WinMain made first): the window holds only inteng's message box. Written 2026-11-16.
 static bool noFileScreenOn = false;   // the windows' procedure is the message's alone
 static bool noFileScreenOpen = true;
 
@@ -11676,7 +11676,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// A key of the layout in use does its action (editor_actions.h), read as the key itself, never as the letter it types. Not while
 			// a menu has the keys, not with Alt (or AltGr, Ctrl and Alt) held, and only on the key's first press: a key held down sends
-			// kMsgKeyDown again and again, with bit 30 of lParam saying it was down already. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+			// kMsgKeyDown again and again, with bit 30 of lParam saying it was down already. (Added 2026-11-14, F3.)
 			bool screenKeyDone = false;
 
 			// A key a SCREEN of inteng reads itself (screen_keys.h): the screen's own key wins over the editor's, as inteng's handler is the one that reads the key there
@@ -12357,8 +12357,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// A press the menu bar took nothing from goes to the panels first (L-1: they are over the level): on a row of the object list it
 			// selects that row's object, even when the row was chosen already, as the selection may be something else by now (Added
-			// 2026-11-14 by Melanikus (Dietrich), F3); on any other panel's gray it does nothing. Only a press outside every panel reaches the
-			// level, where it is a pick, in the view's own pixels (Added 2026-11-14 by Melanikus (Frost)).
+			// 2026-11-14, F3); on any other panel's gray it does nothing. Only a press outside every panel reaches the
+			// level, where it is a pick, in the view's own pixels (Added 2026-11-14).
 			if (answer == ui::MenuAnswer::Nothing)
 			{
 				bool onRow = false;
@@ -12517,7 +12517,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// The button let go: a press on a menu's title, a drag and a release on an item picks it, as Windows' own menus do
-			// (MenuBar::Release). (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+			// (MenuBar::Release). (Added 2026-11-14, F3.)
 			POINT const at = InThePanels(window, lParam);
 
 			AfterMenu(menuBar.Release(at.x, at.y), menuBar);
@@ -12565,7 +12565,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		case kMsgSysKeyUp:
 			// A key let go of while Alt is down comes as kMsgSysKeyUp, not kMsgKeyUp: without this it stayed held in the table (Ctrl let go under Alt, then a plain B ran
 			// Ctrl+B, the Headlight: ML-M-76 of module-linking-map-dietrich.md). inteng reads its key table from the keys' real state, so a key let go is up. The message
-			// still goes on to DefWindowProc, as before. (Added 2026-11-17 by Melanikus (Dietrich).)
+			// still goes on to DefWindowProc, as before. (Added 2026-11-17.)
 			keyDown[wParam & 0xFF] = false;
 
 			if (wParam == 'S')
@@ -13444,7 +13444,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// The game's own wait for a lost device (R_BeginScene, d3_func.cpp:352) pumps the messages and ends only on !bRunning, so
 			// closing the window has to say so to the game as well, or the editor would never close while the device was lost.
-			// (Modified 2026-11-14 by Melanikus (Dietrich), F3.)
+			// (Modified 2026-11-14, F3.)
 			running = false;
 			bRunning = false;
 			return 0;
@@ -13452,7 +13452,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	return EditorWindow_Default(window, message, wParam, lParam);
 }
 
-// Whether a move's key is held down (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// Whether a move's key is held down (Added 2026-11-14, F3.)
 static bool Held(EditorMove move)
 {
 	uint8_t const key = EditorActions_MoveKey(move);
@@ -14047,7 +14047,7 @@ static bool SettingWritten(const char *settingsFile, const char *name)
 }
 
 // INTENG'S MENU FONT (view-state-table.md H-5b, H-5c, H-5e): its Tools\font16.fnt, in the editor itself (menu_font_data.h, its 4428 bytes copied one for one from the file).
-// Modified 2026-11-24 by Melanikus (Frost), the owner's ruling made plain ("Dude, I was specific about RIFs", "This ONLY applied to rifs": only Rebellion's RIF data stays
+// Modified 2026-11-24, the owner's ruling made plain ("Dude, I was specific about RIFs", "This ONLY applied to rifs": only Rebellion's RIF data stays
 // out of our source): it was read at run time from Tools\font16.fnt beside the program or in the IntengTools folder, so a player without inteng's files had the game's
 // smoothed font. The bytes are still read through MenuFont_Read's checks, as a file was (menu_font.h); refused, the menus keep the game's small font and the status line
 // says why.
@@ -14082,9 +14082,9 @@ static void MenuFontStart()
 // found: inteng's 640 x 480 (SS-12). The size is bounded to the primary monitor (at least 640 x 480); a popup over the whole monitor when the framed window wouldn't fit its work area (inteng's
 // full screen, without its display mode change or its exclusive screen: SS-8, SS-10), else a framed window whose client is that size, at the work area's corner (as -w's 0,0). -w: always
 // framed. A hidden test run (-picture) reads no IntengOptions.ini and keeps its 1024 x 768 window, which every acceptance's places hang on, unless -options <folder> or -r is given (SS-13).
-// Written 2026-11-16 by Melanikus (Frost). Modified 2026-11-18 by Melanikus (Frost), the owner's ruling (SS-14, named): our own AVP_OpenInteng.ini's StartWidth / StartHeight are the size over
+// Written 2026-11-16. Modified 2026-11-18, the owner's ruling (SS-14, named): our own AVP_OpenInteng.ini's StartWidth / StartHeight are the size over
 // inteng's 640 x 480 and under -r and IntengOptions.ini, and its Windowed=true frames the window as -w does (editor_options.h EditorOptions_Start); the release zip ships 1280 x 720, windowed.
-// Modified 2026-12-12 by Melanikus (Tao 1): the folder IntengTools names is held to the data folder's rule before anything is opened, so never another
+// Modified 2026-12-12: the folder IntengTools names is held to the data folder's rule before anything is opened, so never another
 // computer's share or a device's name, and each IntengOptions.ini is judged on its open handle before a byte is read (inteng_options_file.h). A refusal is
 // said in the log without the path, and the size stays as with no file.
 struct StartPlace
@@ -14244,7 +14244,7 @@ static int Stop(const char *why)
 // the level only while they are OPEN: the field panel opens when something is selected, the list from the View menu's Object list, and Esc
 // closes the one opened last. They share the left column below the bar (HostFrame_ShareTheColumn). Everything is added to the game's own
 // frame, after the level and before the frame is finished (LevelView_Draw), so it is in the shown frame and in every picture. A click goes to
-// the topmost panel under it first, and reaches the level only outside them all. (Added 2026-11-15 by Melanikus (Dietrich), L-1.)
+// the topmost panel under it first, and reaches the level only outside them all. (Added 2026-11-15, L-1.)
 
 static void ToggleTheObjectList()
 {
@@ -14323,7 +14323,7 @@ host::PaintBox GrayBehind(int32_t x, int32_t y, int32_t width, int32_t height)
 // ---- THE PROMPTS (M-1, object placement: inteng's Find and Move relative, and the editor's Name object) ----
 // A prompt is a line typed over the level: its words, what was typed so far and a hint, on gray, and nothing else takes a key or a press until
 // Enter answers it or Esc cancels it. What is typed is from a person, so it is checked as hostile: letters 32 to 126 only, at most 63. The
-// answers go through object_place_edit.h, which holds every limit. (Added 2026-11-15 by Melanikus (Dietrich), M-1.)
+// answers go through object_place_edit.h, which holds every limit. (Added 2026-11-15, M-1.)
 
 // What a prompt's status line says, in the buffer the status line reads from
 void Answer(const std::string &words)
@@ -14488,7 +14488,7 @@ std::string HexOf(const uint8_t *id)
 // adjacent modules" when there are none, and otherwise lists them in a chooser titled "Modules without adjacent modules". Here the status line
 // says how many there are and names the one now selected, and each press goes on to the next (the UI is ours, what is listed is inteng's).
 // matches FUN_00404a20 (menu-reads-1-full.txt:7332-7420). Its first step, FUN_00404040, writes the CURRENT module's list back, and does nothing while
-// no module is current (DAT_005c3868 < 0), which is always so until Set Current is built. (Added 2026-11-15 by Melanikus (Drake).)
+// no module is current (DAT_005c3868 < 0), which is always so until Set Current is built. (Added 2026-11-15.)
 static void FindNotDoneAfterTheWrite();
 
 static void FindNotDoneAdjacent()
@@ -14568,7 +14568,7 @@ static void FindNotDoneAfterTheWrite()
 // the questions in the run's order, then writes it all (NAMED: inteng works each entry out after the answers before it; an answer takes out one
 // entry only, so a later one comes out the same unless its AI group reads that list). inteng says "Entry points calculated" (0x5c39c8) and, once
 // the box is closed, WRITES THE LEVEL FILE (FUN_004719e0(DAT_0060801c, 0) at 0x4054a6, whether anything changed or not): ours saves there too
-// (SaveAtIntengsPoint), and the status line carries the save's words. (Added 2026-11-15 by Melanikus (Drake). The save added 2026-11-17 by
+// (SaveAtIntengsPoint), and the status line carries the save's words. (Added 2026-11-15. The save added 2026-11-17 by
 // Melanikus (Dietrich), AD-1; the questions and the taking out, AD-2 / AD-5 of reassess/adjacent-closeout-dietrich.md.)
 // FUN_00403d50 has three callers, and each goes on its own way once the run is done (AD-6): Adjacent's Recalculate Entry Points (0x405474: the box, then the save),
 // Module Linking's Exit + New / All Adjacencies (FUN_004c5a30 0x4c603a: the save, no box) and Waypoint's Recalculate all (FUN_00583d00 0x583fee: the markers made
@@ -15470,7 +15470,7 @@ static void AddThePanels(void *context)
 }
 // (THE PROOF RUNS: in editor_proofs.cpp)
 
-// THE LEVEL THE EDITOR HOLDS, AND ITS OPEN AND CLOSE (moved out of main() unchanged in order, 2026-11-22 by Melanikus (Dietrich), for All stock maps:
+// THE LEVEL THE EDITOR HOLDS, AND ITS OPEN AND CLOSE (moved out of main() unchanged in order, 2026-11-22, for All stock maps:
 // Vasquez's plan, AvP-docs director/plan-all-stock-maps.md). main() opens the first level and closes the last through them, so a level can be
 // closed and the next opened in the same sitting. heldLevel was main()'s own openLevel.
 static std::unique_ptr<OpenLevelFile> heldLevel;
@@ -15500,7 +15500,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	// THE FIRST FRAME, as inteng's: the hub (FUN_00447550) ends with FUN_00470550(10), the camera from slot 10, which holds the origin (0, 0, 0) and the identity turn (DAT_00636f90 + 0x78,
 	// DAT_005d3b38 + 0x168: nothing but a camera file beside the level, <RIFFNAME>.cam, written by inteng's own Exit, fills them in, and the level's CAMORIGN adds its offset to every slot
 	// at FUN_00470950: both still to be read, the camera file by this editor never being written), and the Gouraud switch is OFF (lighting starts off: FUN_004d67f0's DAT_008f4f0c = 0). Every
-	// other slot starts the same. (Joined 2026-11-16 by Melanikus (Dietrich), startup-trace.md section 6.)
+	// other slot starts the same. (Joined 2026-11-16, startup-trace.md section 6.)
 	{
 		FlyCamera const atTheOrigin = { 0, 0, 0, 0, 0, 0 };
 
@@ -15520,7 +15520,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 
 
 	// A -picture run says at once where the level put things and where the camera starts (level_view.h), so a run cut short has it too.
-	// (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+	// (Added 2026-11-14, F3.)
 	if (pictureAfter)
 	{
 		printf("AVP_OpenInteng: start: %s\n", LevelView_StartWords());
@@ -15530,7 +15530,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	// The level as the editor holds it (NotHeldWords says what a failure means): its file's bytes, and the chunks the game's own loader
 	// made from exactly those bytes (level_file.h). LevelObjects_Hold opens it from the path the game loaded the level from, so the
 	// picture and the objects are of one file, and hands it to the lookups (level_objects.h); the stock proof opens its levels through
-	// the same call. It's let go of at the end, before the game's level is closed. (Added 2026-11-15 by Melanikus (Dietrich), after
+	// the same call. It's let go of at the end, before the game's level is closed. (Added 2026-11-15, after
 	// checkpoint 1's hidden run found the object list empty: the game's own copy of the level's file is gone once the level is loaded.)
 	heldLevel.reset(new OpenLevelFile);
 	OpenLevelFile *const openLevel = heldLevel.get();
@@ -15623,7 +15623,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	}
 
 	// A file of objects with no modules (the HUD weapons, the character models) draws nothing through the game's modules: every object of it is made a display block of the game's own, where the file puts it
-	// (hierarchy_view.h, ModelObjects_Build), and the camera starts in front of them all. (Added 2026-11-15 by Melanikus (Frost), the marwep fix.)
+	// (hierarchy_view.h, ModelObjects_Build), and the camera starts in front of them all. (Added 2026-11-15, the marwep fix.)
 	if (pictureAfter)
 	{
 		printf("AVP_OpenInteng: model objects: the game has %d modules (ModuleArraySize)\n", (int)LevelView_ModuleCount());
@@ -15632,7 +15632,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 
 	// inteng starts with LIGHTING OFF in every file (Misc > Lighting, item 0x54, FUN_004d67f0 (0x4d67f0): its flag DAT_008f4f0c is 0 in .bss at the start and FUN_004d68e0 ticks the item from it at 0x4d8409; with the flag 0 the
 	// function keeps the textured polygons plain, item types 6 -> 5 and 0x18 -> 7): textures at their full colours, unshaded. The editor's Gouraud switch is that item; a -viewmode on the command line is what a person asked for and is kept.
-	// (Bishop 11-16 00:05, Melanikus's rule 10a: no substitutes. Added 2026-11-15 by Melanikus (Frost).)
+	// (Bishop 11-16 00:05, Melanikus's rule 10a: no substitutes. Added 2026-11-15.)
 	if (gouraudAsInteng && ViewToggles_Now().gouraud == host::Gouraud::On)
 	{
 		statusWords = ViewToggles_UseNow(host::ViewToggle::GouraudSwitch);
@@ -15747,7 +15747,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	}
 
 	// The object list, from the level just opened (level_objects.h). The list copies what it shows at once, as the level's own bytes are
-	// only good while it stays open. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+	// only good while it stays open. (Added 2026-11-14, F3.)
 	{
 		std::vector<host::LevelObject> found;
 
@@ -15762,7 +15762,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		listSawChanges = host::Selection_Changes();
 
 		// A -picture run says how many rows the list got, its first row's ID and name, and whether the level's tree was read at all, so a
-		// list that came up empty (no tree, no objects in it, or every ID 0) is seen at once. (Added 2026-11-14 by Melanikus (Dietrich),
+		// list that came up empty (no tree, no objects in it, or every ID 0) is seen at once. (Added 2026-11-14,
 		// after checkpoint 1's hidden run found the list empty.)
 		if (pictureAfter)
 		{
@@ -16226,7 +16226,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 
 	// -picture <frames>: a whole number from 1 to 100000, nothing else. -viewmode <word>: one of the View menu's modes, for a proof run
-	// (ViewToggles_FromCommandWord, view_toggles.h; added 2026-11-14 by Melanikus (Frost)). And at most one level file.
+	// (ViewToggles_FromCommandWord, view_toggles.h; added 2026-11-14). And at most one level file.
 	long pictureAfter = 0;
 	size_t startScreen = host::kIntengHub;
 	bool screenGiven = false;
@@ -16666,7 +16666,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// STARTED WITH NO FILE (inteng: FUN_0058c9e0 -> FUN_0042b8c0 finds no file, FUN_00447ed0: FUN_00474030 message, FUN_0057c800 run it, FUN_0057d2b0, and WinMain returns 0): the words
 	// "Please load a rif file by double clicking on it", Ok, and the program ends. Nothing else is read or opened. The ini's Level= is not looked at, as inteng has no such thing; only a
-	// -picture run (nobody at the screen, the hidden proofs) may still take its level from there, unless it says -nofile. (Written 2026-11-16 by Melanikus (Dietrich), Bishop's start-up order;
+	// -picture run (nobody at the screen, the hidden proofs) may still take its level from there, unless it says -nofile. (Written 2026-11-16, Bishop's start-up order;
 	// startup-trace.md. The box is Windows' for now: inteng's own toolkit window needs the level's view up, which has no level to open.)
 	bool const noFile = levelFile.empty() && !openAt.shot && (!pictureAfter || noFileProof);   // the window is made as for any start, and the message is shown in it (NoFileScreen); no level is opened
 
@@ -16691,7 +16691,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	host::FilePicker_UseFrame(EditorPickerFrame, nullptr);   // the file picker runs the editor's own frames (file_picker.h): set before any picker is asked for, the first launch's too
 #endif
 	// The table of actions and the camera's keys, checked whole (editor_actions.h). A table that isn't sound is a mistake in the editor's
-	// own code, so the editor doesn't start. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+	// own code, so the editor doesn't start. (Added 2026-11-14, F3.)
 	if (const char *const tableWrong = EditorActions_CheckTable(kEditorActions, kEditorActionCount, kEditorMoves, (size_t)EditorMove::Count))
 	{
 		return Stop(tableWrong);
@@ -16990,8 +16990,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 
 	// ShapeFolder= (shape_search.h): the first folder both lookup orders look in. Anyone can write it, so the orders judge it each time they look (the data folder's
-	// check, a local drive); one that fails it now is said in the log at the start too, so it is found early. (Added 2026-11-15 by Melanikus (Frost); the orders
-	// 2026-11-23 by Melanikus (Vasquez).)
+	// check, a local drive); one that fails it now is said in the log at the start too, so it is found early. (Added 2026-11-15; the orders
+	// 2026-11-23.)
 	{
 		char shapeSetting[MAX_PATH] = "";
 
@@ -17141,14 +17141,14 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// The windows (view_surface.h). The editor's own window holds the panels, and the level's view is a child window over the view's
 	// box, which is the window the game's renderer draws into: hWndMain, as a window of its own (WindowModeSubWindow), never the whole
 	// screen. The editor's window clips its children, so the panels never draw over the view. Both windows share one window procedure:
-	// the keyboard stays with the editor's window, and the view only reads the mouse. (Modified 2026-11-14 by Melanikus (Dietrich), F3:
+	// the keyboard stays with the editor's window, and the view only reads the mouse. (Modified 2026-11-14, F3:
 	// the view used to be the editor's window itself.)
 	// (Both made by editor_window.h's EditorWindow_Open since 2026-12-19, the beta.0 plan's piece C: the Windows side is editor_window_win32.cpp.)
 	// With nobody at the screen the editor's window is made so that it can't become the active one (WS_EX_NOACTIVATE, as the game makes
 	// its own for a test run, win_proj.cpp:593), and it's never shown: the frames are drawn into the view's child window all the same, and
 	// saved from there. That's how the F4 stock proof treats its window, and it never took the keyboard in 63 levels; a -picture run that
 	// showed its window with ShowWindow(SW_SHOWNOACTIVATE), without WS_EX_NOACTIVATE, did (2026-11-14). Which of the two let it happen
-	// wasn't pinned down, so both are done the proof's way. (Joined 2026-11-14 by Melanikus (Hicks) with Dietrich's child window.)
+	// wasn't pinned down, so both are done the proof's way. (Joined 2026-11-14 with Dietrich's child window.)
 	StartPlace const startPlace = ChooseTheStartPlace(pictureAfter != 0, startSize, startSizeGiven, startFramed, optionsFolder);   // -r, IntengOptions.ini, the monitor (SS-1..SS-13)
 
 	LogString(startPlace.words);
@@ -17230,7 +17230,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// The small font the panels' text and the menu bar are drawn in is loaded by LevelView_Start above, as the game's own start loads it
 	// (winmain.cpp:915-934): its picture, its letters' widths, the red grid taken off it, and the menus' two slider pictures. (Joined
-	// 2026-11-14 by Melanikus (Hicks): F3 loaded it here too, which would have made it twice.)
+	// 2026-11-14: F3 loaded it here too, which would have made it twice.)
 
 	// The menu bar, from the table of actions for the key layout in use (LoadTheMenus, which also switches off the items that can't be
 	// used now). A table the bar refuses is a mistake in the editor's own code: it stops here, saying so.
@@ -17321,7 +17321,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	bool deviceBroken = false;
 	bool tookTheKeyboard = false;
 	// For a -picture run's report: the sizes the last frame was drawn at, and how many frames waited for the device instead (Added
-	// 2026-11-14 by Melanikus (Dietrich), F3.)
+	// 2026-11-14, F3.)
 	ui::Box drawnView = { 0, 0, 0, 0 };
 	int drawnWindowWidth = 0;
 	int drawnWindowHeight = 0;
@@ -17467,7 +17467,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		// Whether this frame can be drawn (view_surface.h), with the view's child window where the layout puts it. When it can't, while
 		// the window is minimised or the device is lost, the processor is given back for about 10 ms, or until a message comes, so the
-		// editor never spins a whole core waiting. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+		// editor never spins a whole core waiting. (Added 2026-11-14, F3.)
 		RECT window = { 0, 0, 0, 0 };
 		RECT view = { 0, 0, 0, 0 };
 		EditorWindow_Inside(editorWindow, &window);
@@ -18868,7 +18868,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		// A click waiting from before this frame picks from it now, while the game's camera and its list of what's on screen are this
 		// frame's (pick_game.h). The place was in the view's pixels then; a view resized since only moves the line a little, and
-		// PickGame_AtClick refuses a place outside it. (Added 2026-11-14 by Melanikus (Frost).)
+		// PickGame_AtClick refuses a place outside it. (Added 2026-11-14.)
 		if (textureArrowAsked)
 		{
 			int const asked = textureArrowAsked;
@@ -19204,7 +19204,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			// The view mode in -viewmode's own words, the whole of it: the draw mode, then "+unlit" with the Gouraud switch off and
 			// "+headlight" with the headlight on, so a mix is never named by only one of its parts. At most 30 letters, inside the 31 the
-			// harness reads (drive_editor.cpp). (Modified 2026-11-14 by Melanikus (Frost): inteng's own modes, view-state-table.md.)
+			// harness reads (drive_editor.cpp). (Modified 2026-11-14: inteng's own modes, view-state-table.md.)
 			auto const now = ViewToggles_Now();
 			const char *const drawWord = now.drawMode == host::DrawMode::Polyline ? "polyline" : now.drawMode == host::DrawMode::FilledPolyline
 				? "filledpolyline" : now.drawMode == host::DrawMode::WireTextured ? "wire-textured" : "polygon";
@@ -19729,7 +19729,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		// is the toolbar's right end, past every menu title, where only the panels' own colour is drawn. (Added 2026-11-14 by Melanikus
 		// (Dietrich), F3.) A hidden run's window is never on the screen, so there's nothing of it to take: that's said on a line of its own
 		// and isn't a failure, so a hidden run's result rests only on what it can prove, the level's and the panels' pictures. A shown run
-		// keeps the self-check exactly as it is. (Modified 2026-11-14 by Melanikus (Dietrich), F3, at Apone's ask.)
+		// keeps the self-check exactly as it is. (Modified 2026-11-14, F3, at Apone's ask.)
 		// Since 2026-12-19 the patch is no longer the toolbar's right end: it is a part of a panel drawn on this last frame, and when no panel is drawn the
 		// check can't be made, which is said and isn't a failure, as for a hidden run (ScreenCheck_Patch says which panel, and why).
 		if (lastFrame)

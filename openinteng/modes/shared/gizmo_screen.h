@@ -1,5 +1,5 @@
 // gizmo_screen.h: the mouse gizmo on Object Placement (P1 of Hicks's plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none). Written 2026-11-18
-// by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // With a placed object selected on Object Placement, its gizmo shows (gizmo.h: three arrows, three rings). The press on a handle starts a drag (the object follows live, as F's
 // flying copy); the release writes the pose through movable.h; Esc during the drag gives it up; Ctrl+Z takes the last drag back (one step); G switches the axes between the

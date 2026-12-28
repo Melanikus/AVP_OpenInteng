@@ -1,6 +1,6 @@
 // bad_guy_edit.h: edobtype.dll's "Edit object properties" window for a BAD GUY (resource 129 in the AvP mode, DAT_10022638 = 1; export edit_avp_bad_guy 0x10001280, class 0x10003cd0) as numbers:
 // what its controls show for each type, and what OK makes of them. The window itself is drawn by the editor (editor_main.cpp BadGuyWindowShow).
-// Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng (A-8, reassess/object-placement.md OP-132; edobtype-dialogs.md section 3). AVP_OpenInteng's own code: see License.txt.
+// Written 2026-11-16 for AVP_OpenInteng (A-8, reassess/object-placement.md OP-132; edobtype-dialogs.md section 3). AVP_OpenInteng's own code: see License.txt.
 //
 // WHAT THE DLL SHOWS (OnInitDialog 0x10003de0, the type's controls FUN_10005400; the tables read from his edobtype.dll):
 // - "Type of Object" (1016) over the type combo 1002 (table 0x1001fc28, item data = the type): Alien 1, Marine 7, Predator 2, Facehugger 3, Alien Queen 6, Xenoborg 4, Predator-Alien 5, Pretorian 8,

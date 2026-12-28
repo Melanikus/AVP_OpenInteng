@@ -1,4 +1,4 @@
-// See screen_picture.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// See screen_picture.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". THE DIRECT3D 9 SIDE (screen_picture.cpp until 2026-12-19; Windows builds it): the OpenGL side is screen_picture_gl.cpp.
 
 #include "screen_picture.h"

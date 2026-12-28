@@ -1,5 +1,5 @@
 // module_links_clean.cpp: FUN_004c90c0, the links that name no module taken out at Module Linking's start (module_links_clean.h says what inteng does).
-// Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "module_links_clean.h"
 
 #include <new>

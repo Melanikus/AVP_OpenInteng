@@ -1,5 +1,5 @@
 // make-message-numbers.js: writes openinteng/engine/model/message_numbers_table.cpp, the kind of every message number the game plays (1 to 450), DERIVED from
-// the game's own data, never typed in. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, Video mode (alpha.5; Bishop 2's split, Dietrich
+// the game's own data, never typed in. Written 2026-11-22 for AVP_OpenInteng, Video mode (alpha.5; Bishop 2's split, Dietrich
 // leading). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: a Message strategy's number N is both a film, FMVs\message<N>.smk, and a text line, the game's string N - 1 + TEXTSTRING_LEVELMSG_001

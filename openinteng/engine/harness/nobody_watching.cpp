@@ -1,4 +1,4 @@
-// nobody_watching.cpp: see nobody_watching.h. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// nobody_watching.cpp: see nobody_watching.h. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 
 #include <windows.h>
