@@ -28,6 +28,9 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "path_mode.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 static int checksRun = 0;
@@ -367,8 +370,18 @@ static void TestNearestStep()
 	Check(PathMode_NearestStep(bad, { 10, 11 }, 0, steps({ 11 })) == 1, "a neighbour index outside the graph is passed over");
 }
 
-int main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_path_mode_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	TestNearestStep();
@@ -381,7 +394,7 @@ int main(int argc, char ** argv)
 		return checksFailed ? 1 : 0;
 	}
 
-	std::string const folder = "path_mode_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\path_mode_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

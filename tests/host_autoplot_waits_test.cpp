@@ -51,6 +51,12 @@ int main()
 		"the status line names the item and says it waits for the auto-plot: \"" + words + "\"");
 	Check(host::AutoPlot_WaitWords(nullptr).find("waits") != std::string::npos, "an item with no name still gets words");
 
+	// AutoLink and a links delete hold the program as the plot does: the same list of what waits, and words that name the run
+	std::string const runWords = host::Run_WaitWords("Exit", "AutoLink");
+
+	Check(runWords.find("Exit") != std::string::npos && runWords.find("AutoLink") != std::string::npos && runWords.find("right click") != std::string::npos, "an item that waits for AutoLink says its name, the run and the right click: " + runWords);
+	Check(host::Run_WaitWords(nullptr, nullptr).find("waits for a run") != std::string::npos, "and with no names it still says that it waits");
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

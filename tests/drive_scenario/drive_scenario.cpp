@@ -114,6 +114,7 @@
 //   expect-dialog-kind <list|message|confirm|text> / click-button <label> / expect-dialog-text <words>   message, confirm and text dialogs
 //                               (fields dialogkind, dialogbuttons, dialogtext; contract at expect-dialog-kind); a button is clicked, never keyed
 //   save-copy                   Save a copy, as File > Save a copy does; the copy's path is {copy} from here on
+//   base-gone                   Module Linking's current module, or Adjacent Modules' base, is made a module the level has not (with a change in its list): the screen's write-back is then refused
 //   reopen-level                the open level opened again from its file, as the shapes search's reopen does (the editor's kHarnessReopen): its answer "reopen: ...";
 //                               FAILED unless it says the level opened again (Dietrich 2026-11-23: the proofs of what a level change does to what is open)
 //   window-over <number>        a message box "Harness window <number>" asked for over whatever is open (the editor's kHarnessWindowOver): up at once, or waiting behind the open
@@ -5151,6 +5152,20 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		bool const refused = said.find("not opened again") != std::string::npos;
 
 		Check(refusedAsked ? refused : said.find("opened again") != std::string::npos && !refused, label + " -> " + (said.empty() ? "no answer" : said));
+		AskState(s);
+		return true;
+	}
+
+	// base-gone: Module Linking's current module, or Adjacent Modules' base, is made a module the level has not, with a change in its list, so the screen's write-back is refused (the editor's
+	// kHarnessBaseGone; no step of the screens makes that refusal). Answered with "base-gone: <words>"
+	if (verb == "base-gone")
+	{
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 20, 0, 0);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: base-gone: ", 20000);
+
+		Check(!said.empty() && said.find("not on Module Linking") == std::string::npos, label + " -> " + (said.empty() ? "no answer" : said));
 		AskState(s);
 		return true;
 	}

@@ -1300,6 +1300,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 		LightStateOfThisLevel();
+		StateLine_Add("lightdoors", lightState.DoorsClosed() ? "closed" : "open");   // Doors > Close / Open, as the light state holds it (light_state.h), a light selected or not
+		StateLine_Add("lightnormals", lightState.FlatNormals() ? "flat" : "file");   // the vertex normals the lighting uses: the file's, or made again by a Hierarchy or Sequence pick
 
 		bool const ordinary = SelectedLight(&light) && host::CopyLight(open, light, &data) == host::LightEditResult::Done && data.size() >= 76;
 		Chunk *const placedChunk = (!ordinary && open && open->Level() && SelectedPlacedLight(placedId)) ? host::FindPlacedLightChunk(open->Level(), placedId) : nullptr;
