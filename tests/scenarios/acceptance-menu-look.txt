@@ -1,6 +1,6 @@
 # ACCEPTANCE: the MENU BAR's look as inteng's (Drake, 2026-11-16; Bishop's rows view-state-table.md H-5, H-5a..H-5e). inteng's menu style (FUN_004b7950 0x4b7aef-0x4b7b11): BLUE (0, 0, 0xff) the bar and the
 # drop-downs (FUN_004b6f70 fills each drop-down's surface with it, 0x4b7062), WHITE the words (0x4b7137), ORANGE (0xff, 0x7f, 0) the pointed row's background (FUN_004b7590 / FUN_004b6c50 swap blue and orange in
-# its band), YELLOW an "on" item's words (FUN_004b7470, no tick). The bar is a strip the window's WHOLE width (Bishop's measure of his picture). His path: the file opened as a double click, the pointer to the top
+# its band), YELLOW an "on" item's words (FUN_004b7470, no tick). The bar is a strip the window's WHOLE width (Bishop's measure of his picture). The path: the file opened as a double click, the pointer to the top
 # edge, a title clicked, the pointer on a row. Every check reads the panels' picture (the bar and its drop-downs are drawn on the panels).
 # The words are inteng's own menu font, Tools\font16.fnt, read at run time from his inteng folder (the run's IntengTools setting) and drawn solid, pixel for pixel. NOT YET: glyph 2 on a sub-menu row.
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> mlook verify_light

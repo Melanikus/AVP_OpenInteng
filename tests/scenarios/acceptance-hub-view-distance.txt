@@ -1,5 +1,5 @@
 # ACCEPTANCE: the HUB's view distance as inteng's (Dietrich, 2026-11-16; row ML-E-11 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; Bishop's ruling: build it, rule 10b).
-# His path: his level opened, keys held, reading the picture. The hub's frame FUN_004452b0: H (slot 0xd87a88) adds 500,000 to the shared distance DAT_005fd678 each frame it is held,
+# The path: his level opened, keys held, reading the picture. The hub's frame FUN_004452b0: H (slot 0xd87a88) adds 500,000 to the shared distance DAT_005fd678 each frame it is held,
 # N (0xd87a8e) takes 500,000 away, never below 0 (0x446ada-0x446af7); then EVERY frame, with no switch, FUN_00444b70 (LAB_00446c46) hides each record whose distance from the camera,
 # less its radius, is at least the distance (100 to the millimetre: the start value 1,000,000 is 10 m, row ML-E-7). "View Distance :%d" (the distance / 500,000) is the hub's row.
 #ini ViewDistance=1000000

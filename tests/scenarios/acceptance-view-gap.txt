@@ -2,7 +2,7 @@
 # holds in memory, so what a mode changed is in the next screen's picture. Ours draws through the game's renderer, loaded from the opened file once: a flown object is a copy, let go of when
 # the mode is left, and the object was drawn where it was opened when the mode came back (proven on f3d5f62: Invasion's switch3 back at its first place). Now, at a screen change with the
 # level changed, the working bytes go to the editor's own copy avp_rifs\OpenedByEditor\<name>.rif and the view loads it (editor_main.cpp ShowTheWorkingBytes).
-# His path: Genshd1, Object Placement, chair01 (Object > Find), flown (J, A held, J), Exit (the level saved: OP's own save point), back into Object Placement, chair01 found again: the view
+# The path: Genshd1, Object Placement, chair01 (Object > Find), flown (J, A held, J), Exit (the level saved: OP's own save point), back into Object Placement, chair01 found again: the view
 # draws it where it flew to, not where the file had it. "selectedat" is the middle of the selected object's block as the GAME'S VIEW holds it (the picture's own data, not the editor's bytes).
 # How far A carries it depends on the frame rate, so the check is "away from the opened place", not a number: chair01 is opened at x 17774 y 1364 z -2625; A carries it toward lower x.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF

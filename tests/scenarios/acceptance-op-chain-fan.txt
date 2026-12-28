@@ -1,5 +1,5 @@
 # ACCEPTANCE: the OBJECT PLACEMENT close-out's fourth chain (AvP-docs/director/strategy-100/PLAN.md THEN; Drake 2026-11-17): a FAN placed, given its strategy (75), its lines
-# changed, saved and read back, on his path on Invasion (a read-only stock copy, the file opened as a double click):
+# changed, saved and read back, on the path on Invasion (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find Fan1 (the level's fan), the view put 5 m ahead of the start view, P (Create > With shape > Selected, OP-26): "chainF" made at the view;
 #    Fan1's shape has no outside file name, so P copies the whole object, its Fan and track with it (the status line says so; picture 1). Then Find switch3, the view 6.5 m ahead
 #    of chainF's, P: "chainFs". Mode > Exit (saves).

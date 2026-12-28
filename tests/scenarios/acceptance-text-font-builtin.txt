@@ -3,7 +3,7 @@
 # font, its Tools\font16.fnt: every set bit of a letter one white pixel, never smoothed (acceptance-text-font, H-1a..H-1j). Until now the editor read that file at run time
 # (MenuFontStart: Tools\font16.fnt beside the program, then the IntengTools folder), so a player without inteng's files got the game's smoothed font ("the menus and every
 # text use the game's font"). Now the font is in the editor itself (menu_font_data.h, its bytes checked one for one against font16.fnt), read through the same checks.
-# His path, as a new player's: NO IntengTools setting and no font16.fnt beside the program; Invasion in Module Linking: the letters are 16 high (fontpx 16; the game's are
+# The path, as a new player's: NO IntengTools setting and no font16.fnt beside the program; Invasion in Module Linking: the letters are 16 high (fontpx 16; the game's are
 # 15), and Help (0xd2) shows white letters with nothing grey between black and white, line 2's words at x 128, line 18 at y 288, as acceptance-text-font measures them.
 screen Module Linking
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

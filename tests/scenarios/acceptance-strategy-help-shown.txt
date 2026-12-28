@@ -7,7 +7,7 @@
 #     (inteng's own font: 0.0000), and line 1, "2/8, tab, tab, Pitch up/down.", has its words at x 128 (0.31 of that box white) and nothing at
 #     64..124 (0.0000), as inteng's tabs put them (acceptance-text-font measures the same layout on Module Linking's Help);
 #   picture 3, after a click: the level again (0.059 black).
-# His path: Invasion, Mode > Strategy Data: Normal, Mode > Module flags, the bar's Help, a click.
+# The path: Invasion, Mode > Strategy Data: Normal, Mode > Module flags, the bar's Help, a click.
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on

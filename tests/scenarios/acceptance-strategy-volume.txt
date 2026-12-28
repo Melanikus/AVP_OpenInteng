@@ -1,10 +1,10 @@
-# ACCEPTANCE: Strategy Data's VOLUME EDITOR, HIS PATH (Frost, 2026-11-16, Bishop's order for Melanikus's "zones, triggers": the volume of an Area Switch (68) and a Volume of Death (77), FUN_005277c0).
+# ACCEPTANCE: Strategy Data's VOLUME EDITOR, THE PATH (Frost, 2026-11-16, Bishop's order for Melanikus's "zones, triggers": the volume of an Area Switch (68) and a Volume of Death (77), FUN_005277c0).
 # inteng's editor is NOT two clicks for corners: it draws the volume as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000), writes six help lines at (16, 0) ("S : Set volume to module extents", "X : Expand volume to include
 # module", "Shift+Left Click : Select face of cube", "+/- : Move selected face", "Hold shift to move face faster", "Press return when finished"), a left click picks a MODULE (red), Shift + left click picks a FACE of the
 # cube (green), S sets the cube to the module's box, X grows it to include the box, + / - move the selected face (2 m a second, 20 with Shift), Return or the right button ends and the numbers are written into the strategy.
 # The manual (qa.txt, "death volumes"): "Press V to edit the volume ... Left Click: Selects a module. S: ... X: ... Shift + Left Click (on the volume cube): Selects a face on the cube. The face is shown as green. +/- : Moves
 # the selected face in or out. Right click, or press enter when finished."
-# By his path: open the file, bar to Strategy Data, right-click > Create Virtual Object > Here, click its V, right-click > Assign Strategy > Area Switch, V, click the room, S, Shift + click a wall, hold +, Return.
+# As a person does it: open the file, bar to Strategy Data, right-click > Create Virtual Object > Here, click its V, right-click > Assign Strategy > Area Switch, V, click the room, S, Shift + click a wall, hold +, Return.
 # The entry (Vasquez 11-16): V is read inside the kind's own Edit view only, as inteng (Area Switch: FUN_0052f700 "V : Change Trigger Volume" -> FUN_00530900; Volume of Death: FUN_00535970 slot
 # 0xd87a96 "V : Edit Volume"); the editor ends back in that view. The editor itself (FUN_005277c0) is inteng's. E (entrance side) never shows for an AvP kind: both AvP
 # callers pass a null third argument (0x5309a1, 0x535bc6); only kind 2006 (NOT AVP, 0x4cf4f0) passes one.

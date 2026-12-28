@@ -1,5 +1,5 @@
-# ACCEPTANCE: Hierarchy > Shape Sets, HIS PATH (Frost, 2026-11-16; reassess/hierarchy-edit-frost.md; Drake's HE-0x43 and HE-F rows; hierarchy-100 PLAN.md, Bishop's order to take Drake's OPENs).
-# By his path: open his ShotgunBot (start-args: the double-click; one hierarchy "Marine with Shotgun", six alternate shape sets: Face Four, Face Three, cap, officer body, bush hat, Smart gunner).
+# ACCEPTANCE: Hierarchy > Shape Sets, THE PATH (Frost, 2026-11-16; reassess/hierarchy-edit-frost.md; Drake's HE-0x43 and HE-F rows; hierarchy-100 PLAN.md, Bishop's order to take Drake's OPENs).
+# As a person does it: open his ShotgunBot (start-args: the double-click; one hierarchy "Marine with Shotgun", six alternate shape sets: Face Four, Face Three, cap, officer body, bush hat, Smart gunner).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
 pictures on
 state

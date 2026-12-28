@@ -1,5 +1,5 @@
 # ACCEPTANCE: the OBJECT PLACEMENT close-out's seventh chain (AvP-docs/director/strategy-100/PLAN.md THEN, "sounds a strategy starts"; Drake 2026-11-17): a SOUND placed, edited
-# to wait for a switch, targeted by a switch, saved and read back, on his path on Stat101 (a read-only stock copy, the file opened as a double click):
+# to wait for a switch, targeted by a switch, saved and read back, on the path on Stat101 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find generator02, the view put 3 m ahead of where trigtospidgen's target pick looks from, Create > Sound, "Name Object" chainS (made at the view, OP-30).
 # 2. Object > Edit (E, OP-133): "Sound Edit", the inner range 7.5 m, the volume 50 %, Playing at Start OFF (the switch starts it); Mode > Exit (saves).
 # 3. Targeted by a switch: Strategy Data, trigtospidgen's Edit view, T ("Select targets for switch"), a click on chainS's red S (a sound's editor wrapper takes no strategy of its own,

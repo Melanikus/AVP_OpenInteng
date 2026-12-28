@@ -1,5 +1,5 @@
 # ACCEPTANCE: Hierarchy's MENU WALK (Dietrich, 2026-11-16; hierarchy-100 PLAN.md): every item of the bar and of the right-click pop-up clicked once, and what inteng does
-# then, read from the disassembly (rows: AvP-docs/engine/inteng/reassess/hierarchy-view-sound-dietrich.md, K-* and C-*). His path: his file opened by start-args, the bar and
+# then, read from the disassembly (rows: AvP-docs/engine/inteng/reassess/hierarchy-view-sound-dietrich.md, K-* and C-*). The path: his file opened by start-args, the bar and
 # the pop-up clicked, the dialogs answered by their own edits and buttons; nothing typed into a prompt of ours. The file is a read-only copy of his MelPyth_MarHUD.RIF
 # (hostile input, as every rif); it holds 12 sounds (001 to 012).
 # Section by section; a section is added when its items are built. TODAY: Sound (C-4d..C-51, C-SND) and View mode > Dummy Object Size (C-5d).

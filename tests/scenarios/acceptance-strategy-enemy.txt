@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data's ENEMIES and GENERATORS (kinds 69 / 79) on his path (Drake, 2026-11-16; reassess/strategy-data-kinds.md S-KC-6, S-11, S-K69-0..5 / -end, S-K79-0..3 / -end).
+# ACCEPTANCE: Strategy Data's ENEMIES and GENERATORS (kinds 69 / 79) on the path (Drake, 2026-11-16; reassess/strategy-data-kinds.md S-KC-6, S-11, S-K69-0..5 / -end, S-K79-0..3 / -end).
 # Stat101 (a stock level, read only; 9 paths): Find Object lists the enemies and generators (S-11), a chosen one is the current object; Assign offers its class's one kind (an enemy: Enemy, a generator:
 # Generator; S-KC-6) and the view opens at once; the Mission line opens "Select Mission Type" (a marine's six buttons, a generator's two), the path line "Select Path" (the level's paths, "%d  %s");
 # Escape ends the view (and fixes the path data, S-K69-end: not on the screen); Edit Strategy opens it again with what was stored. Every step is a click on what is drawn.

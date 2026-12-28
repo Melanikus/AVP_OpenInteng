@@ -6,7 +6,7 @@
 # only after that did the track screen's leave stop the track (TrackEditLeftByOtherWay), letting go of sounds the game had already freed. Now every sound the editor keeps is let go
 # before the view's level goes (Vasquez's LetGoOfTheLevelsSounds, which ends the track player's sounds). The state line's tracksounds field: "track N held, M freed by the level", and
 # "stale let-gos" counts the sounds let go after the game had freed them (pointers compared only, never read through).
-# His path: Invasion, the lift at row 75 (its track has its three sounds: wil_viro_lift_03_mid_lp, _start, _end, as acceptance-track-sound-edit), Edit Track, its sound's inner
+# The path: Invasion, the lift at row 75 (its track has its three sounds: wil_viro_lift_03_mid_lp, _start, _end, as acceptance-track-sound-edit), Edit Track, its sound's inner
 # range 20 -> 25 (OK: the level changed), Play, and Stop Track Edit while it plays.
 screen Object Placement
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

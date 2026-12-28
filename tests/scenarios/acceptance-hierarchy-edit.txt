@@ -1,5 +1,5 @@
 # ACCEPTANCE: Hierarchy mode, EDITING HIERARCHIES (Drake, 2026-11-16; HIERARCHY 100%, AvP-docs\director\hierarchy-100\PLAN.md; rows in AvP-docs\engine\inteng\reassess\hierarchy-edit-drake.md).
-# His path: the model file opened as a double click, Mode > Hierarchy, the right button's pop-up and the bar's items, the dialogs answered by clicking rows and typing in their box. Pictures looked at.
+# The path: the model file opened as a double click, Mode > Hierarchy, the right button's pop-up and the bar's items, the dialogs answered by clicking rows and typing in their box. Pictures looked at.
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> hedit verify_light
 
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF

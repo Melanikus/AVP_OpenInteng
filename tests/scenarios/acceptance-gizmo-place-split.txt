@@ -1,5 +1,5 @@
 # ACCEPTANCE (Drake 2026-11-19, THE OWNER'S "finish this drag and place for object mode", item 3 with the three views): the centre ball's placement on the SPLIT SCREEN
-# (Misc > Toggle Split Screen: the 3D view is the window's bottom right quarter, the same camera at half the size). HIS PATH as acceptance-gizmo-place-live, asasas. The ball held
+# (Misc > Toggle Split Screen: the 3D view is the window's bottom right quarter, the same camera at half the size). THE PATH as acceptance-gizmo-place-live, asasas. The ball held
 # 60 px down in the quarter is the full view's 120 px down, so the object follows the floor under the pointer THERE and lands where acceptance-gizmo-place-live's 0 120 lands
 # (-37709 1797 79316), drawn as it goes. RED on exe-cache/300edd2e.exe (27 ok, 2 failed: the cast went through the window's pixels with the whole view's size, and the object
 # landed 652 mm off, at -37083 1797 79499), GREEN with the fix.

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): the 62 PLACED OBJECT's fields on his path, the saved copy read back through the game's own loader (Vasquez 11-17; reassess/strategy-data-kinds.md S-K62-1, -2, -4;
+# ACCEPTANCE (red first): the 62 PLACED OBJECT's fields on the path, the saved copy read back through the game's own loader (Vasquez 11-17; reassess/strategy-data-kinds.md S-K62-1, -2, -4;
 # FUN_00530ee0's view and its clicks 0x5310a8-0x5310f9). Genshd1's med02L (read 11-17 by switch_survey): request 1 ("Turn Target On"), flags 1 (the target told when destroyed), target
 # facehugga.
 # THE FORM (Dietrich 2026-11-24, the owner's "no more text that can be clicked, our pretty drop downs ... or a 'pick' button to click in the world"; strategy_forms_objects.cpp): Edit

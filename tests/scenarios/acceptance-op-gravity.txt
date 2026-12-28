@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, OP-47, Bishop's ruling: the game's own dynamics): Object Placement's Misc > Toggle Gravity on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; Drake 11-17, OP-47, Bishop's ruling: the game's own dynamics): Object Placement's Misc > Toggle Gravity on the path (Invasion, the file opened as a double click).
 # inteng (FUN_004d9af0 0x4dc66e-0x4dc6d6, FUN_004e3e30): Gravity gives every placed shape of type 1-5 or 15 its collision strategy and its ENGINE drops it; it lands and stays; nothing reaches the
 # file until a save writes the objects (their blocks' places). Ours: those objects (the game's inanimate objects of those types) run in avpx's ObjectDynamics each frame while Gravity is on, every
 # other block held still (LevelView_GravityStep). smart1 is a pickup (type 2) that the level places in the air (the game's pickups do not fall): Gravity drops it 3.8 m onto the floor, where it

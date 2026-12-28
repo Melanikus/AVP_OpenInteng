@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, OP close-out): the single rows of Object Placement on his path (Invasion, the file opened as a double click), each block named by its row.
+# ACCEPTANCE (red first; Drake 11-17, OP close-out): the single rows of Object Placement on the path (Invasion, the file opened as a double click), each block named by its row.
 # OP-29 Create > Player starting position (FUN_004216d0: no name dialog, made at the view, current); FUN_00422110 then names every player start "Player Start %d" in order (0x5cd1e0),
 #   which its text line shows. OP-136: E on it does nothing (its +0x38 is RET 0x401b30; ours says so on the status line).
 # OP-11 Object > Delete (no confirm): a placed object (switch3) and a special (a generator) gone at once; the copy read back without them.

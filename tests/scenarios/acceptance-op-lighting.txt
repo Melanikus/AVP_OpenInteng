@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, object-placement.md OP-3 / OP-44): OBJECT PLACEMENT DRAWS THE MODULES UNLIT, AND MISC > LIGHTING LIGHTS ITS OBJECTS, on his path (E3demoSP, the file opened as a double click).
+# ACCEPTANCE (red first; Drake 11-17, object-placement.md OP-3 / OP-44): OBJECT PLACEMENT DRAWS THE MODULES UNLIT, AND MISC > LIGHTING LIGHTS ITS OBJECTS, on the path (E3demoSP, the file opened as a double click).
 # inteng's entry FUN_004d68e0 (not from the chooser, 0x4d843e) gives every MODULE shape's items flag 2, iflag_nolight (0x4d84e6-0x4d8526), and calls FUN_004d67f0(DAT_008f4f0c): the OBJECT shapes
 # with baked colours (shape flag 0x1000) lit (DAT_008f4f0c 1: the flag cleared) or unlit (0: set); DAT_008f4f0c is 0 when inteng starts. Misc > Lighting (0x54, 0x4d9f31-0x4d9f5f) flips it, calls
 # FUN_004d67f0 again and ticks the item. The mode's end loads the level again, so the hub draws it as the file has it. Nothing of this reaches the file.

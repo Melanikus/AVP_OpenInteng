@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Object > Move relative on his path (Vasquez 11-17; reassess/object-placement.md OP-15, read on listing-all-2 0x4d5190-0x4d5358 and listing-all-3 0x4e1d70-0x4e1f87).
+# ACCEPTANCE (red first): Object > Move relative on the path (Vasquez 11-17; reassess/object-placement.md OP-15, read on listing-all-2 0x4d5190-0x4d5358 and listing-all-3 0x4e1d70-0x4e1f87).
 # inteng's window "RelMove Shape" (FUN_004d5190: 400 x 200, "Type in the new coordinates.", three fields of 200 letters, Ok, Cancel) holds the object's offset FROM its module per axis, in metres
 # ("%-3.5f" of (module - object) x 1e-5); Ok reads each field (sscanf "%lf") and puts the object at module - ftol(value x 100000.0), saved to the file cut toward 0. Invasion's switch3 (file place
 # -27851 -14055 88656, in module Control01; the level's scale 1) shows -0.16200, -0.39000, -3.60300: module x -28013, z 85053. Typed: x 1.25, y "abc", z -2. The copy read back by the game's loader

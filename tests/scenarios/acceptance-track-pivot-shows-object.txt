@@ -6,7 +6,7 @@
 # the side view, bottom left the front view, bottom right the 3D view) at least 0.001 of the pixels is the object's green, 00ff00 (RED: 0.0000 in each; the fix: 0.0070,
 # 0.0020 and 0.0049, the side view being the switch plate's two sloped faces seen edge on). The views are sized to the object, as inteng's are, so a track that runs
 # farther than the object (switch 1's) is cut off at each view's edge.
-# His path: kens-co-op (opened as by a double click, read-only), switch 1 (its own track), Edit Track, the pop-up's Edit Section End Position (page 3), then its Edit Pivot Point.
+# The path: kens-co-op (opened as by a double click, read-only), switch 1 (its own track), Edit Track, the pop-up's Edit Section End Position (page 3), then its Edit Pivot Point.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
 pictures on
 state

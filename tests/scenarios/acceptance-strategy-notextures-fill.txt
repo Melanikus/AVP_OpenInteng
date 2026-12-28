@@ -5,7 +5,7 @@
 # Stock levels have few visible untextured polygons (most carry flag 1, not drawn: all 359 of Invasion's). Derelict's exit signs have them: exit01 (a strategy object, so green) is a 780 x 390 box at 12514 -2000 -34157
 # turned a quarter about y; its polygons 10 and 11, its BACK, are untextured and face +x, the wall (found with AvP-docs/tools/frost/notex/frost_untex_probe.cpp). Its front is textured.
 # The camera's turn is the game's: 1024 looks along -x, 3072 along +x.
-# His path: the file is opened (start-args, his double click), the bar is clicked, the view flown around the sign.
+# The path: the file is opened (start-args, his double click), the bar is clicked, the view flown around the sign.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
 pictures on
 state

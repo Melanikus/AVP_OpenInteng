@@ -1,5 +1,5 @@
 # ACCEPTANCE (Bishop, 2026-11-16): Module Linking's WORKING LOOP on Melanikus's path. This file says what FINISHED is for the loop.
-# His path: double-click the level, Mode > Module Linking on the bar, click a module, S, click another, D / N, Mode > Exit + All Adjacencies.
+# The path: double-click the level, Mode > Module Linking on the bar, click a module, S, click another, D / N, Mode > Exit + All Adjacencies.
 # The manual (Fox's AvP Bible, raw\bible\text\inteng\qa.txt): "select the module ... by left-clicking on it ... Press S to set that module as the
 # base module. It will turn blue. All other modules will be coloured yellow or white ... N ... The module will turn yellow ... D ... white".
 # The disassembly (the colours in true colour, DAT_00d876d8 != 0):

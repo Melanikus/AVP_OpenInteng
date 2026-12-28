@@ -2,7 +2,7 @@
 # texture area (the texture screen's state +8 .. +0x14) that the flips, turns, corners, wrap and tile work over: Select Number of Repeats makes it the picture repeated, the window's entry with the
 # same texture keeps it, Reset Source Rect (0x9, the window's Texture menu; Shift+R) makes it the whole picture again, Add 1 to texture area makes it one larger each way. Ours had no area and
 # Reset Source Rect put the nodes back on the polygon's coordinates. INTENG BUG, FIXED: inteng's Reset leaves out Add 1 (0,0 to 128,128 with Add 1 on); ours gives 0,0 to 129,129, as the
-# tick says. His path: Invasion, Mode > Texture Map, the polygon at 0.50 0.60 (a 128 x 128 picture), Tab, Clockwise: Top Left (the status names the area); Tab, Select Number of Repeats 2 2,
+# tick says. The path: Invasion, Mode > Texture Map, the polygon at 0.50 0.60 (a 128 x 128 picture), Tab, Clockwise: Top Left (the status names the area); Tab, Select Number of Repeats 2 2,
 # Tab, Clockwise: Top Left: 0,0 to 256,256; Texture > Reset Source Rect: 0,0 to 128,128; Tab, Add 1 to texture area, Tab, Reset Source Rect: 0,0 to 129,129.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

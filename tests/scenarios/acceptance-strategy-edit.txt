@@ -1,8 +1,8 @@
-# ACCEPTANCE: Strategy Data's Edit Strategy and Assign Strategy, HIS PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE rows S-37 and S-38, Phase 2 batch 1).
+# ACCEPTANCE: Strategy Data's Edit Strategy and Assign Strategy, THE PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE rows S-37 and S-38, Phase 2 batch 1).
 # S-37 Edit Strategy (0x7, FUN_005286b0): with NO current object (DAT_00914970 == 0, 0x5286b5) it does NOTHING (no message); with one that has a strategy the level counts as changed (DAT_00914950 = 1 at
 # 0x5286cc, even when nothing is edited), the current object's red mark is cleared (FUN_00529480 0x5286d7) while the kind's view (+0x14(1)) runs and set again after it (FUN_00529470 0x5286f9).
 # S-38 Assign Strategy (0x8, FUN_00528830): after the kind is made, the new strategy's view runs AT ONCE (0x529141), with the red off (0x52897d) and back after it (0x529151).
-# By his path: open the file, bar to Strategy Data, right-click > Edit Strategy with nothing picked; click the module APCmod, right-click > Assign Strategy > Door: the Door's view; Escape; Save; Edit, Escape; Mode > Exit asks.
+# As a person does it: open the file, bar to Strategy Data, right-click > Edit Strategy with nothing picked; click the module APCmod, right-click > Assign Strategy > Door: the Door's view; Escape; Save; Edit, Escape; Mode > Exit asks.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

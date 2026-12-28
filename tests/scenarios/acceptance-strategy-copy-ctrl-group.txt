@@ -2,7 +2,7 @@
 # inteng's collector FUN_00526bf0 (0x526e3b-0x526ecc): with Ctrl held (0xd87a5f) and Shift not, a click on an object of the level (a record with an object, +0x154) takes its shape
 # (FUN_004d0fd0: Object_Chunk::get_assoc_shape) and adds every record whose object has that shape, in the level's order, when it is not in the list yet (RED). Ours took only the
 # clicked one (the Ctrl group was a NAMED gap).
-# Fall: the six screens (screen1..screen6, placed objects, Placed Object strategies of Type 9) share one shape, and nothing else uses it (kind-list, AvP-docs/tools/frost). His path:
+# Fall: the six screens (screen1..screen6, placed objects, Placed Object strategies of Type 9) share one shape, and nothing else uses it (kind-list, AvP-docs/tools/frost). The path:
 # Find Object pulse0 (a Placed Object of Type 2: the source), the pop-up's Copy Strategy, Ctrl + click on screen1, Return, Yes to All: all six get pulse0's copy, and the saved copy read
 # back through the game's loader has pulse0's Type 2 on screen1 and screen6 (they held 9). RED before: only screen1 is a target ("1 object(s)"), screen6 keeps Type 9.
 #ini ViewDistance=100000000

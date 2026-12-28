@@ -13,7 +13,7 @@
 # "loading N%" while it read; (6) no press without a video: with no video the screen offers NO control, and Cancel only while one is read or made (so the engine's
 # own "Drop a video first" and "Nothing is being read or made" guards can't be reached from the screen); (7) a number typed past the game's 1 to 450 (451, and 0):
 # refused in words, nothing written; (8) a second drop replaces the first: loadedclips 2, its fit, cut and volume start again.
-# HIS PATH: his own Genshd1 (as acceptance-video-mode), his FMVs and two hostile ones in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
+# THE PATH: his own Genshd1 (as acceptance-video-mode), his FMVs and two hostile ones in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
 # RED on the build before it (bishop-int cca02724): the Mode menu has no Video.
 # THE SHARD MADE AFRESH AFTER IT (Dietrich 2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So

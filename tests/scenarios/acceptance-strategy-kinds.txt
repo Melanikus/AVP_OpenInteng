@@ -1,5 +1,5 @@
 # ACCEPTANCE: Strategy Data's KINDS on Melanikus's path (Drake, 2026-11-16, PHASE 2 of MAPPING-ORDERS-2026-11-16.md): each kind's Edit view as inteng draws and answers it.
-# Every block is traced in AvP-docs\engine\inteng\reassess\strategy-data-kinds.md (the row numbers S-KC-n / S-K<kind>-n are given). His path: the file opened as a double click (start-args), the bar clicked where it is
+# Every block is traced in AvP-docs\engine\inteng\reassess\strategy-data-kinds.md (the row numbers S-KC-n / S-K<kind>-n are given). The path: the file opened as a double click (start-args), the bar clicked where it is
 # drawn, the object clicked in the view, the RIGHT button's pop-up, the window's buttons, the view's lines clicked, the dialogs answered by typing in their box and clicking Ok. Pictures after each step.
 # The level is Invasion, a read-only stock copy: nothing here saves over it.
 # The view's lines are placed from the WINDOW's top, as inteng's (FUN_0057bd90: y 0 is the top; the bar, hidden until asked for, would cover 0..32): a line inteng draws at y = Y is clicked at window y = Y + 8.

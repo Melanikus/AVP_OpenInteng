@@ -2,7 +2,7 @@
 # dialog-look-drake.md BAR-1..8. inteng's bar and drop-downs are OPAQUE blits over the frame (FUN_004b6a00 / FUN_004b6ab0, DDBLT_WAIT with no colour key) from inside a modal loop entered at the
 # mode's command step (FUN_004b7c50 -> FUN_004b7dd0): the main loop's top-left text (FUN_00471b60, "Frame Rate = %d" at (10, 0), "Speed   :%d" at (10, 16), drawn at 0x58cfe3 after the mode's
 # frame) and the hub's own text (drawn after its command step, 0x4452c5 before 0x447104) are not on any picture shown while the bar is up, and nothing of the screen is drawn over a menu.
-# His path: the level opened as a double click (start-args), the pointer moved to the top edge, a title pressed. Every check reads the screen or the state line of what was drawn.
+# The path: the level opened as a double click (start-args), the pointer moved to the top edge, a title pressed. Every check reads the screen or the state line of what was drawn.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

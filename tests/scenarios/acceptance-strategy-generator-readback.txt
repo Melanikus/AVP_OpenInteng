@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): a GENERATOR (79)'s Mission on his path, the saved copy read back through the game's own loader (Vasquez 11-17; reassess/strategy-data-kinds.md S-K79-1, -2, -end:
+# ACCEPTANCE (red first): a GENERATOR (79)'s Mission on the path, the saved copy read back through the game's own loader (Vasquez 11-17; reassess/strategy-data-kinds.md S-K79-1, -2, -end:
 # FUN_00531d40's view, its click 0x531e93 -> FUN_005323c0's window, the end 0x531ef5-0x531f93). Stat101's generator02 is a path follower (MissionType 1, ExtraMissionData 0x010b0000: path 0 with
 # its step module's number above; read 11-17 by switch_survey). A click on the Mission line (y 16) opens "Select Mission Type"; Hunt sets the Mission to 0 and ExtraMissionData to 0; the view
 # says "Mission : Hunt (default)" with no path line; Escape ends it (a Mission that is not 1: ExtraMissionData = 0). The copy must hold MissionType 0, ExtraMissionData 0, every other strategy

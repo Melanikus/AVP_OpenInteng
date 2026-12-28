@@ -4,7 +4,7 @@
 # placement; a close), the game frees every loaded sound with it (LoseAllNonCommonSounds), so the sound kept was gone memory, and the next listen let it go again. Now the listen's
 # sound is let go when the screen is left and before any level goes. The state line's tracksounds field says what the track player keeps and whether the game still holds it:
 # "listen held, freed by the level" is the bug; "stale let-gos" counts the sounds let go after the game had freed them (pointers compared only, never read through).
-# His path: his MelPyth HUD file (12 sounds, as acceptance-hierarchy-menu-walk), the Shotgun and its Standard_Reload, Sound > Edit sound, a right click on 001: it plays. A new sound
+# The path: his MelPyth HUD file (12 sounds, as acceptance-hierarchy-menu-walk), the Shotgun and its Standard_Reload, Sound > Edit sound, a right click on 001: it plays. A new sound
 # (13: the file changed), the screen left by Mode > Exit, the level opened again, back in, and a second listen.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on

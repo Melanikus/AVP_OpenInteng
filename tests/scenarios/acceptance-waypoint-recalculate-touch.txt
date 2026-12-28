@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first): AD-6 of reassess/adjacent-closeout-dietrich.md (Dietrich, 2026-11-17). Waypoint's Entry points > Recalculate all (0x26, FUN_00583d00 0x583fe9-0x583ff8) runs FUN_00403d50
 # (0x583fee), the same pass as Adjacent's Recalculate Entry Points: for each pair of modules that don't touch it asks "Warning adjacent modules don't touch / From %s To %s / Would you like to
-# delete the adjacency?" (0x5c38b4, FUN_00402ae0), a Yes taking that entry out; no box after and no save. Ours asked nothing. His path: Caverns (two pairs that don't touch, asked in the file's
+# delete the adjacency?" (0x5c38b4, FUN_00402ae0), a Yes taking that entry out; no box after and no save. Ours asked nothing. The path: Caverns (two pairs that don't touch, asked in the file's
 # order: DR-CAVERNC to CAVERNC-04, then CAVERNA-02 to TUNNELA-01), Mode > Waypoint, Entry points > Recalculate all: the first question, Yes; the second, No; Exit, the hub's File > Save: the
 # saved copy has the first pair's entry gone and the second's kept.
 screen Construction

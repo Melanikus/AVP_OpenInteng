@@ -6,7 +6,7 @@
 # (verify_module_link), in this run's own data folder ({datadir}\avp_rifs, where the game's avp_rifs/module.aaa is). INTENG BUG (3) FIXED: module.bbb is HOSTILE input: a file that is not
 # 48 bytes, a place past the camera's limit or a matrix that is not a turn moves nothing, says why, and is deleted as inteng deletes what it read.
 # RED before the build: the item said "The old editor never finished this item" and was no switch (linkavp never on the state line).
-# His path: Invasion, Module Linking, the Misc menu; APCmod made current and linked to module 21 by clicks (module-linking-main-job.txt's), then the program leaves and comes back (app-active).
+# The path: Invasion, Module Linking, the Misc menu; APCmod made current and linked to module 21 by clicks (module-linking-main-job.txt's), then the program leaves and comes back (app-active).
 screen Module Linking
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): the particle generator window's SOUND and REMOVE SOUND (A-8, reassess/object-placement.md OP-135; Drake 2026-11-17). His path on Vaults (a read-only stock copy, 286 particle
+# ACCEPTANCE (red first): the particle generator window's SOUND and REMOVE SOUND (A-8, reassess/object-placement.md OP-135; Drake 2026-11-17). The path on Vaults (a read-only stock copy, 286 particle
 # sounds in the stock levels, none with extra data: AvP-docs/tools/drake/op-save-survey), the file opened as a double click, Object Placement, Object > Find, E:
 # 1. SPARKS comm A (Ed_Spark01.wav, 1250 / 18750 mm, volume 63, flags 0): Sound opens its record's "Sound Edit" (FUN_004ebd60): Playing at Start greyed (the mask 2), Sound Loops live and
 #    unticked (the INDSOUND's bit 0 clear); Sound Loops ticked and Volume 80 %; OK, and the particle window ENDS too (FUN_004e79b0 case 4). The INDSOUND is made again from the record

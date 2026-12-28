@@ -1,4 +1,4 @@
-# ACCEPTANCE (built, untested until now; Bishop 11-18, strategy-data.md S-3): STRATEGY DATA'S EXIT SAVES THE CAMERA IN SLOT 10, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (built, untested until now; Bishop 11-18, strategy-data.md S-3): STRATEGY DATA'S EXIT SAVES THE CAMERA IN SLOT 10, on the path (Invasion, the file opened as a double click).
 # FUN_00524d80 (Exit, and Tab when entered from Object Placement: FUN_00524e90 case 5): only when the screen was NOT entered from Object Placement (DAT_0091493c == 0, 0x524dc4) it runs FUN_004704d0(10)
 # (0x524dd0: the camera in slot 10, "Camera position saved"), FUN_00500f00 and FUN_004704a0, before the hub. Entered by Object Placement's Tab, its Tab goes back with no save. Construction's own leave
 # saves slot 10 the moment before the screen starts (FUN_004476d0 0x447804, camera-saved-vasquez.md CS-2). The state line's camerasaved counts the saves (camerasaveddrawn the frames that drew the words);

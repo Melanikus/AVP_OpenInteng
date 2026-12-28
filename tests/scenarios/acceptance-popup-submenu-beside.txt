@@ -2,7 +2,7 @@
 # above...etc' show"; "If that was original inteng behavior change it"): A POP-UP'S SUB-MENU OPENS BESIDE IT, AND THE POP-UP STAYS. inteng's pop-up (FUN_004b7c50 -> FUN_004b8350)
 # opens a sub-level to the side; ours put the sub-level's rows in the pop-up's place (editor_main.cpp PopupPicked, editor_bar.cpp EditorBar_MakePopupLevel). Now a group of plain
 # rows is its row's cascade (ui/menu_bar.h subItems, as the bar's): the state line's popup is the level shown (the cascade's rows), popupparent the pop-up's own rows, still open.
-# HIS PATH: Strategy Data on stock Derelict, the right button, Create Virtual Object, then Here from the sub-menu.
+# THE PATH: Strategy Data on stock Derelict, the right button, Create Virtual Object, then Here from the sub-menu.
 # RED on e8382ab1.exe: after Create Virtual Object the pop-up's own rows are gone (no popupparent).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
 pictures on

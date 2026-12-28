@@ -1,5 +1,5 @@
-# ACCEPTANCE: Strategy Data, HIS PATH (Frost, 2026-11-16, Bishop's order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
-# HIS PATH means what Melanikus does with the mouse, nothing else: the file is OPENED (start-args, as a double click), the BAR is clicked to reach the screen (click-bar: the pointer goes to the top edge, a title and an item are
+# ACCEPTANCE: Strategy Data, THE PATH (Frost, 2026-11-16, Bishop's order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
+# THE PATH means what Melanikus does with the mouse, nothing else: the file is OPENED (start-args, as a double click), the BAR is clicked to reach the screen (click-bar: the pointer goes to the top edge, a title and an item are
 # clicked where the editor draws them), an object is CLICKED in the 3D view, the RIGHT button opens the pop-up (inteng's second menu table: FUN_004b7c50 -> FUN_004b8350) and an entry of it is clicked, the window that opens is
 # answered by clicking its buttons or typing in its box. No select-row, no "item 0x..", no typed answers where inteng shows buttons. Every block names the inteng code it is traced from (dump-all-3.txt).
 # The manual (AvP-docs\engine\inteng\raw\bible\text\inteng\strategy.txt): "select the object you wish to work on, then right click and assign a strategy to it". Where it and the disassembly differ the disassembly wins.

@@ -8,7 +8,7 @@
 # switch 1: 0.10 and 0.04 of them black), and in Edit Pivot Point they are black round the object (0.99 and 0.998). The same boxes are read in both:
 # the pivot edit is the check's control, a picture the check must tell apart. The bottom left quarter is left out: from this camera it looks out
 # into space, black with stars (0.88).
-# His path: kens-co-op (opened as by a double click), Object Placement, Find switch 1 (its own track), Edit Track, the pop-up's Edit Section End
+# The path: kens-co-op (opened as by a double click), Object Placement, Find switch 1 (its own track), Edit Track, the pop-up's Edit Section End
 # Position, then its Edit Pivot Point and Stop Pivot Edit.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
 pictures on

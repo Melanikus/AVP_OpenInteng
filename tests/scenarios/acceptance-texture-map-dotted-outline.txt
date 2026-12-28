@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first): TM-B, the texture windows' outline is inteng's dotted line (FUN_005564b0: one-pixel dots every 3 pixels, black and white by turns, crawling a pixel a frame with
 # DAT_00914d14, only inside the window; the multiple node mode's links the same; Dietrich, 2026-11-18). Ours drew a yellow line (2-pixel boxes, the multiple node mode's dashed), an
-# invented look. His path: Invasion, Mode > Texture Map, the quad at 0.50 0.60, Tab: no yellow in the window (880,565 128 x 128 at x1 on the harness's frame); M, Tab: the same.
+# invented look. The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60, Tab: no yellow in the window (880,565 128 x 128 at x1 on the harness's frame); M, Tab: the same.
 # Pictures.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

@@ -1,9 +1,9 @@
-# ACCEPTANCE: Hierarchy's VIEW SWITCH, HIS PATH (Frost, 2026-11-16, Bishop's order; reassess/hierarchy.md H-VS-1..5, reassess/hierarchy-play-frost.md HP-1 / HP-3 / HP-20 / HP-21 / HP-22).
+# ACCEPTANCE: Hierarchy's VIEW SWITCH, THE PATH (Frost, 2026-11-16, Bishop's order; reassess/hierarchy.md H-VS-1..5, reassess/hierarchy-play-frost.md HP-1 / HP-3 / HP-20 / HP-21 / HP-22).
 # Melanikus, in his own inteng: "I was able to select one, but inteng 'switches' the view to an animation player showing the anim hierarchy you choose."
 # FUN_0048b8a0 (hierplay.cpp) -> FUN_0048b550(hier, 0): every record of the level (DAT_0093d120[0..DAT_0093d108], modules AND placed objects) is listed (0x48b5ea-0x48b606) and handed to the
 # new player FUN_00477450, which sets +0x5c |= 4 (not drawn) and +0x64 |= 0x800000 (never shown by a view-distance pass) on each (0x4776f0-0x477765): the level disappears; only the hierarchy's
 # own sections are drawn (FUN_0047e320 shows those records again, at the origin), animated each frame (FUN_00478920 -> FUN_00478850). The camera is not moved on this path.
-# By his path: open his MelPyth_MarHUD (start-args: the double-click, the editor's copy in avp_rifsOpenedByEditor), the camera back from the origin, bar to Mode > Hierarchy, right-click > Select Hierarchy, a row, Select Sequence, a row.
+# As a person does it: open his MelPyth_MarHUD (start-args: the double-click, the editor's copy in avp_rifsOpenedByEditor), the camera back from the origin, bar to Mode > Hierarchy, right-click > Select Hierarchy, a row, Select Sequence, a row.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on
 state

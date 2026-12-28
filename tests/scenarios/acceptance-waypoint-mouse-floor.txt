@@ -2,7 +2,7 @@
 # 45 degrees of up) of the AI module that meets no box makes a new waypoint there: a box 2 m across each way and 2 m up from the floor, its aim point in its middle, the current one, WRITTEN at
 # once through WaypointMode::Write (the game's loader checks it; refused, the lists go back). A floor of another AI module is refused, with why. Read back from a saved copy through the game's
 # loader (verify_waypoint mouse: exactly that module's WAYPOINT chunk, its alien list 0 -> 2, each a 2000 x 2000 x 2000 box).
-# HIS PATH: his own Genshd1 (his game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; the start camera stands in genent01's room (AI module 232, no alien waypoint),
+# THE PATH: his own Genshd1 (his game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; the start camera stands in genent01's room (AI module 232, no alien waypoint),
 # whose floor is under the view's bottom; the floor further off (the view's 0.5 0.8) is another AI module's.
 # RED on the build before it (61eb4384): a floor click lets the current one go and makes nothing.
 screen Waypoint

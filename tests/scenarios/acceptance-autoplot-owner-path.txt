@@ -12,7 +12,7 @@ pictures on
 state
 expect-screen Waypoint
 
-# ---- his path selected by clicks, in path order
+# ---- the path selected by clicks, in path order
 wait 600
 camera-corner SHED05
 click-view 0.50 0.50

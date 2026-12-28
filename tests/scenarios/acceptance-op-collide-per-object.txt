@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, object-placement.md V-7 / OP-86, reassess/op-a-preread-drake.md): L MARKS THE CURRENT OBJECT, not every object, on his path (Invasion, the file opened as a
+# ACCEPTANCE (red first; Drake 11-17, object-placement.md V-7 / OP-86, reassess/op-a-preread-drake.md): L MARKS THE CURRENT OBJECT, not every object, on the path (Invasion, the file opened as a
 # double click). inteng's L (FUN_004d9af0 0x4dc124-0x4dc1db): with a current object, Gravity off and state 0 or 3, the CURRENT object's block gets +0x5c ^= 0x2000 (set: it does not collide); its
 # "Colliding" line (FUN_004df3c0 0x4df4ea, while it flies) reads that block. Ours flipped one switch for every object: with A made non-colliding and B made current straight after (A still in view, so
 # FUN_004dd2f0 would not clear it: it clears only with NO current object), inteng shows B "Colliding", ours did not.

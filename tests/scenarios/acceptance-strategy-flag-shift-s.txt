@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, strategy-data.md S-69, brief AvP-docs/director/briefs-phase1/S-69.md): ON THE FLAG PAGE, SHIFT IS TESTED BEFORE S, on his path (Invasion, the file opened as a
+# ACCEPTANCE (red first; Drake 11-17, strategy-data.md S-69, brief AvP-docs/director/briefs-phase1/S-69.md): ON THE FLAG PAGE, SHIFT IS TESTED BEFORE S, on the path (Invasion, the file opened as a
 # double click). inteng's flag page FUN_00525700, on a left click on a level record: Shift (slot 0xd87a5e, 0x525cba-0x525cc1) first: down, the record comes OUT of the list (0x525cc7, red off 0x525da8), and the
 # S slot is never read; up, S (0xd87a93, 0x525db2) selects by texture (0x525dbf); else a plain click adds the record. Ours tested S first, so Shift + S + click selected by texture and removed nothing.
 # (click-win's "s" holds S through the click: the harness word added with this test.)

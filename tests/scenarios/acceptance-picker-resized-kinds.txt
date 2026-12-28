@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first; Dietrich 2026-11-24, Bishop's card, Frost's find): A LEVEL'S RESIZED PICKUPS SORT AS THEIR KIND. Vasquez's resized copies
 # (shape_resized.h) were known only as their tile was DRAWN, after the order by kind (shape_picker.h ShapePicker_KindOrder), so Invasion's own rescaled
 # pickups got their green border but stayed in group 10, unknown, last. Now the open compares each level tile still unknown with the stock pickups first.
-# HIS PATH: as his first start did, the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs (ShapesInTests=1, read only in a
+# THE PATH: as his first start did, the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs (ShapesInTests=1, read only in a
 # hidden run; acceptance-shapes-found-1 proves the extraction itself), so Steam's own pickup files are there under the table's names (the anchored variants
 # too: armour01_fall_m.rif, smart_lockdown4.rif, the ones a level's resized copy may be made from). Then Invasion, Object Placement, Choose. Invasion's own
 # Armour01, Flam01, medbox01, pulse and Smart are resized copies (Vasquez, 2026-11-24): each is placed, and drawn, from the level's own shape.

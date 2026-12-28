@@ -1,6 +1,6 @@
 # THE WATER SURFACE'S HANDLES, DRAWN (the owner on Derelict, 11-29: "the corner diamonds don't show, when I select the middle one I want to be able to have the move
 # gizmo to set height and position and the corner diamonds to show"; "the water 'plane' is fixed to some height"; "I wanted to be able to place multiple water volumes
-# regardless of map or module height"). On his path: a private copy of Derelict (stock, c4866feb), Object Placement, Create > Water Surface (AvPx). waterdrawn is what
+# regardless of map or module height"). On the path: a private copy of Derelict (stock, c4866feb), Object Placement, Create > Water Surface (AvPx). waterdrawn is what
 # the 3D view's overlay really holds (world_overlay.h WorldOverlay_ExtraIs), not what the editor thinks it sent: "yes" while it holds the water gizmo's lines. Then the
 # up/down arrow sets the height, a second surface gets a height of its own, and a click on the first one's cross selects it with its gizmo drawn again.
 # RED FIRST on 80dd443e with the field alone: waterdrawn no (the gizmo's lines sent, then replaced in the same frame by Drake's gizmo's after-eyes frame, which

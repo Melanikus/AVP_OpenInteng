@@ -2,7 +2,7 @@
 # 164.7 s (2,471 frames). Play read its WHOLE sound before anything played (fmv_preview.cpp MakeSound: every frame decoded into one OpenAL buffer), on the editor's own thread, so
 # the window stopped drawing for seconds. The fix streams the sound: a few frames at a time into OpenAL buffers queued one after another, so Play starts at once and the window
 # never waits; then no load is left for a % to show.
-# HIS PATH: his own Genshd1, Strategy Data, Find Object > message13, right-click > Edit Strategy, the Message line, the number list > 1 (his film, in the run's own {datadir}\FMVs,
+# THE PATH: his own Genshd1, Strategy Data, Find Object > message13, right-click > Edit Strategy, the Message line, the number list > 1 (his film, in the run's own {datadir}\FMVs,
 # make-fmv-his-film.cmd), Play. The editor answers the harness in its next frame, so a late answer is a frame that took that long (the harness's click waits 600 ms first, and a
 # frame is about 40 ms: 300 catches any wait over about 0.9 s). Pictures are taken only at the end: saving one is a frame's work of its own, and the timings come first.
 # RED on 956b2e91: the answer after Play comes seconds late (the whole sound read first).

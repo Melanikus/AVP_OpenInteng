@@ -3,7 +3,7 @@
 # cannot make one, so the level is MADE fresh by the run, by a test tool (make_strategy_level; never by hand): a copy of Stat101 where
 #   crane (72) has one point effect, point 3, with two targets: falswire01 (a placed object with a strategy) and an ID no object has (76 bytes);
 #   vid10 (80) has one point effect, point 5, whose one target is an ID no object has, and its destruct target is another such ID, request 1 (76 bytes).
-# His path: the made file opened as a double click, the bar, Find Object, Edit Strategy (the main page: "Point 3 : 2 targets", "Point 5 : 1 targets"), Escape, the bar's Find Errors (the repairs,
+# The path: the made file opened as a double click, the bar, Find Object, Edit Strategy (the main page: "Point 3 : 2 targets", "Point 5 : 1 targets"), Escape, the bar's Find Errors (the repairs,
 # then "No Errors Found", 0x5f04a0), the views again, File > Save a copy. The repairs: crane's dead target goes (one left: 60 bytes, falswire01 kept); vid10's dead target goes, its effect,
 # left with none, goes too (48 bytes), and its destruct target becomes the null ID (its request word stays 1). RED without the repairs: both strategies keep their 76 bytes and vid10 its target.
 # The destruct target's ID (0x13572468 0x0068ace2) has its eighth byte 0, as every ID the game makes has: the model refuses one with it set (object_key.h, 2026-12-14).

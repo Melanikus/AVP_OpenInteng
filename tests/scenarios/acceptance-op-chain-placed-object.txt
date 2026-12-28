@@ -1,5 +1,5 @@
 # ACCEPTANCE: the OBJECT PLACEMENT close-out's first chain (AvP-docs/director/strategy-100/PLAN.md THEN; Drake 2026-11-17): a PLACED OBJECT (kind 62) placed, edited, its strategy shown,
-# a switch's target picked in the view, saved and read back, on his path on Genshd1 (a read-only stock copy, the file opened as a double click):
+# a switch's target picked in the view, saved and read back, on the path on Genshd1 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find locker02 (a placed object, 62: its shape "Cabinet" has an outside file), the view put beside the line the switch's target pick will look along, P
 #    (Create > With shape > Selected, OP-26): "chainP" made at the view from the shape, with locker02's simple-object properties (its own 62, object_make.cpp).
 # 2. Object > Edit (E, OP-130): Key, "Pass 3". Then Mode > Exit, which saves (inteng's save point).

@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): TM-B, I (0x105) in both texture windows (FUN_0056fa60: each selected polygon's outline, the item flag 0x80, hidden / shown; FUN_0056f9d0 shows them all again
-# when the window is left; Dietrich, 2026-11-18). Ours: I did nothing. His path: Invasion, Mode > Texture Map, the quad at 0.50 0.60 (selected: drawn in the highlight), Tab, I: its
+# when the window is left; Dietrich, 2026-11-18). Ours: I did nothing. The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60 (selected: drawn in the highlight), Tab, I: its
 # highlight is gone, the polygon still selected; I: back; I: gone; Tab (the window left): back. Then M, Tab (the multiple node mode), I: gone; Tab: back. State line (textureoutline:
 # how many selected polygons are hidden) and pictures (the quad's middle, 445..500 x 370..440, inside its highlight).
 start-args -viewmode headlight

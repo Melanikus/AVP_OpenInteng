@@ -1,4 +1,4 @@
-# PROBE (Drake 11-17, OP-47 / OP-117 / OP-118): what the engine does with Gravity on and with a flight's collisions, on his path (Invasion). Not an acceptance: its state lines set the
+# PROBE (Drake 11-17, OP-47 / OP-117 / OP-118): what the engine does with Gravity on and with a flight's collisions, on the path (Invasion). Not an acceptance: its state lines set the
 # acceptance's numbers. (1) smart1 (a pickup, type 2) flown up with L off, then Toggle Gravity: selectedat over time. (2) switch3 flown along the world's +z (X) into the wall behind
 # it, L on, then L off: flyat over time.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

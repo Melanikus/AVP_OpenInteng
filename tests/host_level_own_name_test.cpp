@@ -7,7 +7,7 @@
 //       letters, a '.', nothing after the folder, a folder spelled another way, no name at all
 //   (4) THE REASON FOR IT: the old rule alone (LevelFileName_WhyRefused) refuses OpenedByEditor/base(night), which the game lists and plays
 //   (5) every letter, one at a time inside a name in OpenedByEditor/: let through exactly when one of the game's two rules takes it
-// The double-click open on his path is acceptance-plugin-map's (a copy of a plugin map named base(night)).
+// The double-click open on the path is acceptance-plugin-map's (a copy of a plugin map named base(night)).
 
 #include <stdio.h>
 #include <string.h>

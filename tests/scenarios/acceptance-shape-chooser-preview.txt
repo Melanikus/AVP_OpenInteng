@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, found in the Shape Chooser close-out, SC-4): the chooser's preview draws THE SHAPE IT NAMES, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; Drake 11-17, found in the Shape Chooser close-out, SC-4): the chooser's preview draws THE SHAPE IT NAMES, on the path (Invasion, the file opened as a double click).
 # inteng makes the preview of the current shape (FUN_004dd870: DAT_00634004[current], its own list of the level's shapes). Ours took the shape's SHPHEAD1 file_id_num to the game's
 # GetShapeData, which wants the place in the game's main shape list (another numbering), so the preview drew some other shape: "Shape 'Glass01'" (1 polygon, 3 points) over a room
 # piece that filled the view, "Shape 'Smrtam01'" over a corridor. The game's loader finds an outside shape by its name (EXTOBJNM "object@rif", else RIFFNAME: chunk_load.cpp

@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's Base > SET CURRENT (S) as inteng's (Dietrich, 2026-11-16; row ML-M-19 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). His path: clicks, keys, reading the picture.
+# ACCEPTANCE: Module Linking's Base > SET CURRENT (S) as inteng's (Dietrich, 2026-11-16; row ML-M-19 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The path: clicks, keys, reading the picture.
 # FUN_004c1a90 0x4c22f2-0x4c2999: the old current tree is written only when it was CHANGED (+0x18): with links its VMDARRAY made again and the flag 0x200 on; with NO link only the flag off, the old
 # VMDARRAY LEFT (0x4c267d; Bishop's ruling 2026-11-16, rule 10b). The new module's tree is loaded from its VMDARRAY when it has one and ends with changed = 0 (0x4c2959): looking at a module
 # does not write it when it is left. The harness's state field "linktree" (the bot's, not the screen's) says "module M changed C links N".

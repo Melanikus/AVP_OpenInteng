@@ -3,7 +3,7 @@
 # (FUN_005750e0 / FUN_00575170 -> FUN_00567aa0). Shift+, (0x38) undoes the newest step and Shift+. (0x39) does it again (FUN_00567a30). Inteng says nothing; the status line here
 # says what came back (NAMED).
 # Red on bishop-rc2's build (11-18, before the selection ring: Shift+, and Shift+. "not built"), green on the hash with the selection ring.
-# His path: Invasion, Mode > Texture Map, two polygons picked one at a time (flam014's 0 and 5: each comes with its partner, 1 and 4, as FUN_0056db80 selects it,
+# The path: Invasion, Mode > Texture Map, two polygons picked one at a time (flam014's 0 and 5: each comes with its partner, 1 and 4, as FUN_0056db80 selects it,
 # and the partner is recorded in the same step), Shift+, twice, Shift+., Clear Selection, Shift+,.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

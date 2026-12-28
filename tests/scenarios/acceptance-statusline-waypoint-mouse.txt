@@ -2,7 +2,7 @@
 # its own lines); ours draws it there WHILE the mouse tools have something to say (a named difference, chosen by the owner): Waypoint by mouse's words (waypoint_mouse.cpp: a pick, a
 # link, a refusal with its reason) are drawn; any other words (a menu item's, a key's) are not, as inteng's. The drawn words are the state line's "statusdrawn" (editor_panels.cpp: what
 # the status line draws this frame, "" for none); "status" keeps every word for the harness, drawn or not.
-# HIS PATH: his own Genshd1 (the copy acceptance-waypoint-mouse-pick opens, read-only), opened as a double click; a box made with inteng's own Create Waypoint, as that scenario does.
+# THE PATH: his own Genshd1 (the copy acceptance-waypoint-mouse-pick opens, read-only), opened as a double click; a box made with inteng's own Create Waypoint, as that scenario does.
 # RED on the bishop-int before it (284c0877): the Waypoint screen draws no status line at all, so statusdrawn never holds the mouse's words.
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif

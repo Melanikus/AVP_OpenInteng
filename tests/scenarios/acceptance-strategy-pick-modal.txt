@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, S-62's review finding 10, strategy-data-kinds.md S-KC-5, strategy-data.md S-79): THE OBJECT PICK READS NONE OF THE MODE'S KEYS, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; Drake 11-17, S-62's review finding 10, strategy-data-kinds.md S-KC-5, strategy-data.md S-79): THE OBJECT PICK READS NONE OF THE MODE'S KEYS, on the path (Invasion, the file opened as a double click).
 # inteng's pick loop FUN_00527540 reads the left click, Return (slot 0xd87a46) and the right button, and runs FUN_00529370's frame (the view distance, Insert / Home); the mode's own key reader
 # FUN_00524e90 (E = Edit Strategy 0x524ee7, Tab = back to Object Placement 0x524eca) does not run while it waits, nor the V of a view. Ours let E, V and Tab fall through to the mode: E opened the
 # view again, the pick's lines went, and the pick's choice stayed the selection, drawn red with nothing picked; Tab left the mode in the middle of the pick.

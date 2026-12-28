@@ -1,5 +1,5 @@
 # ACCEPTANCE: the OBJECT PLACEMENT close-out's fifth chain (AvP-docs/director/strategy-100/PLAN.md THEN; Drake 2026-11-17): a TRACK OBJECT placed, given its strategy (72), a point
-# effect whose target is picked in the view, saved and read back, on his path on Invasion (a read-only stock copy, the file opened as a double click):
+# effect whose target is picked in the view, saved and read back, on the path on Invasion (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find Fan1 (a placed object with a track; train1, the level's Track Object, is a module), the view put 5 m ahead of the start view, P
 #    (Create > With shape > Selected, OP-26): "chainT" made at the view, a copy of the whole object (Fan1's shape has no outside file name), its track with it. Then Find switch3,
 #    the view 6.5 m ahead of chainT's, P: "chainTs". Mode > Exit (saves).

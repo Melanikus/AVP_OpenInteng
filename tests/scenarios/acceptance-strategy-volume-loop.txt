@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, strategy-data.md REFRESH S-VOL-3 / S-VOL-11): THE VOLUME EDITOR IS ONE OF THE SCREEN'S OWN LOOPS, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; Drake 11-17, strategy-data.md REFRESH S-VOL-3 / S-VOL-11): THE VOLUME EDITOR IS ONE OF THE SCREEN'S OWN LOOPS, on the path (Invasion, the file opened as a double click).
 # inteng's volume editor FUN_005277c0 runs FUN_00529370 every loop: it draws "View Distance :%d" at (16, 0x20) (0x52944b), H / N change the distance (0x5293xx, the shared DAT_005fd678), Insert / Home zoom
 # (0x5293a2 / 0x5293b0), and the loop reads none of the Edit view's own keys (an Area Switch's D, Shift+D, P, Space). Ours runs the editor from the kind's Edit view (V) with that view's flag still set,
 # so the row was skipped, H / N and Insert / Home did nothing, and D / P / Space still went to the Area Switch's view.

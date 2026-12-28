@@ -2,7 +2,7 @@
 # links them, as inteng's Add Link (FUN_00586b40: Waypoints_AddLink, the flags ORed in): plain both ways, Shift held at the press aliens only, Ctrl one way from the first; written at once
 # through WaypointMode::Write (the game's loader checks it); then the first is the base and the second the current one, the link between them selected. Read back from a saved copy through
 # the game's loader (verify_waypoint mouse: each link's flags at both ends, One way's mirror One way back).
-# HIS PATH: his own Genshd1 (his game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; genent01's room (AI module 232) gets two boxes on its floor by mouse
+# THE PATH: his own Genshd1 (his game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; genent01's room (AI module 232) gets two boxes on its floor by mouse
 # (acceptance-waypoint-mouse-floor), then the drags (the harness's drag-wp: from one box's drawn centre to another's), each on the same pair.
 # RED on the build before it (8395d9aa): a drag is a click on the first box and nothing more.
 screen Waypoint

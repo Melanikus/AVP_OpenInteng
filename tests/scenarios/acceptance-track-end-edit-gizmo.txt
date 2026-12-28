@@ -3,7 +3,7 @@
 # section's end. The gizmo moved the end the track held instead: the gizmo went, the object stayed, and Finish End Pos Edit put the end back where the marker was, so
 # the move was lost. Red on his Tools' alpha.14 (sha256 863f5ba5): after the drag, trackobjects' end (the object as drawn) is where it was, and after Finish and Stop
 # Track Edit the track still ends there. Outside the end edit the gizmo already moved the end and the object with it (seen on the same build, same object).
-# His path on a stock level, as acceptance-track-end-marker-live's: kens-co-op, Object Placement, Find switch 1 (its own track, 1 section), the camera round it,
+# The path on a stock level, as acceptance-track-end-marker-live's: kens-co-op, Object Placement, Find switch 1 (its own track, 1 section), the camera round it,
 # Edit Track, the pop-up's Edit Section End Position; then the gizmo's x arrow, Finish End Pos Edit, Stop Track Edit, and Edit Track again to read the end as written.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
 pictures on

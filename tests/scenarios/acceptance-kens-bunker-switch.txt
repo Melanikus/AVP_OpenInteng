@@ -2,7 +2,7 @@
 # The level (survey 11-18, read-only, the game's own loader): "switch 1" is a placed object (flags 0x3fc00) whose strategy is a MULTIPLE TARGET SWITCH (kind 66, 76 bytes: two targets,
 # Door 01 66e3ef76 43b11300 and Door 02 e2ea808b b8b25600, request 1 each) and which holds a track of its own (OBJTRAK2: its linear animation, as AvP's switches play one: bs_track /
 # ls_track). Door 01 and Door 02 are Track objects (kind 72) with tracks; switch 2 is a simple object (kind 62) with none.
-# His path: Object > Find (inteng's "Select Object" list) picks switch 1; Object > Edit Track goes to Track Editing on its track and Play Track plays it to its end; back in Object
+# The path: Object > Find (inteng's "Select Object" list) picks switch 1; Object > Edit Track goes to Track Editing on its track and Play Track plays it to its end; back in Object
 # Placement, P (Create > With shape > Selected) makes a copy of the same shape at the view; Copy Track on switch 1 and Paste Track Relative on the copy give the copy the track (Track
 # Editing starts on it); then the level is saved as a COPY. Read back: both objects, both with a track, switch 1's Multiple Target strategy as it was (its two doors, request 1).
 # Opened as by a double click, read-only.

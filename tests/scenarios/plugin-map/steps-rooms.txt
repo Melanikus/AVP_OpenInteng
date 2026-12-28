@@ -1,6 +1,6 @@
 # THE EDITOR'S HALF OF A PLUGIN-MADE MAP OF SEVERAL ROOMS (acceptance-plugin-map.sh writes this into its work folder for a map of two modules or more, {map},
 # {name}, {docs} and {modules} filled in; in a folder of its own, so a full sweep never runs it alone). Dietrich 2026-11-28, milestone 2's M2-5
-# (design-dietrich-blendavp-m2.md): a mapper's steps after Blender, in Open Inteng, on his path: the double-click open; Module Linking > AutoLink >
+# (design-dietrich-blendavp-m2.md): a mapper's steps after Blender, in Open Inteng, on the path: the double-click open; Module Linking > AutoLink >
 # Environment (delete old), inteng's own visibility pass, so every room can see the next (it gives a door, a SHPMORPH module, its stand-in box); Waypoint >
 # Alien auto waypoint > Environment with its defaults; the level saved (a hidden run's save goes to the run's own Documents); then File > Export map...
 start-args "{map}" -documents "{docs}"

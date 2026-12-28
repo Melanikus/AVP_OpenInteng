@@ -12,7 +12,7 @@
 #   then P: in 8 pictures 150 ms apart, two in a row differ by 0.088 of the box: it plays.
 #   picture 5, the control for picture 3 (added after its review): still in Hierarchy, the camera far off and turned away: the same box is black
 #     again (at least 0.985), so the model, not something else the view draws there, is what picture 3 read as drawn.
-# His path: marwep opened, the minigun clicked, Mode > Hierarchy, P.
+# The path: marwep opened, the minigun clicked, Mode > Hierarchy, P.
 level {datadir}/avp_rifs/marwep.rif
 pictures on
 state

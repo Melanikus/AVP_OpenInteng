@@ -2,7 +2,7 @@
 # cannot see it and it's poluted with a bunch of "no picture" entries", AvP-builds-excluded/owner-pictures/picker-no-picture-tiles-20261123.png, his window 2329
 # x 1148, about 22 x 9 tiles, the upper five rows "no picture"; Bishop 2: it holds the alpha.6 release): A TILE WHOSE DRAWING WAS LET GO IS DRAWN AGAIN WHEN IT
 # COMES BACK INTO VIEW, never left as words. The picker keeps at most kShapePickerMostKept (256) drawings; past it, the least recently shown are let go.
-# His path, at his window's size: the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs, as his first start did
+# The path, at his window's size: the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs, as his first start did
 # (acceptance-shapes-found-1 proves the extraction itself); Colony (Genshd1), the window made his size, Object Placement, Choose: 352 tiles, about 198 a screen.
 # 340 since the fold (Vasquez, 2026-11-23: copies that look the same fold into one tile, ShapePicker_Thin): on this path 12 of the 352 are copies
 # (cratesa_fgcrates, cluster_marine, flare_marine, missile_marine, ...: the state line's pickerfolded), none without geometry.

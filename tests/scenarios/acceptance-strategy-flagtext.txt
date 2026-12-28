@@ -1,7 +1,7 @@
-# ACCEPTANCE: the flag page's text, HIS PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE row S-73, Phase 2).
+# ACCEPTANCE: the flag page's text, THE PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE row S-73, Phase 2).
 # FUN_00525700 0x526245-0x5266c5, rows of 16 from row 3 (y 48): no flag viewed "Flag View - None" (0x5ede30); View Flag > Airduct: "Flag View - Airduct" (0x5ede80), "F : Add flag" (0x5ede5c),
 # "Shift + F : Remove flag" (0x5ede44) on rows 3-5; with a module in the list: one row empty, "Flags for %s :" (0x5ede20) on row 7, then one row per flag it has ("Airduct" 0x5edc38 on row 8).
-# By his path: open the file, bar to Strategy Data, Mode > Module flags, right-click > View Flag > Airduct, click the room, F.
+# As a person does it: open the file, bar to Strategy Data, Mode > Module flags, right-click > View Flag > Airduct, click the room, F.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

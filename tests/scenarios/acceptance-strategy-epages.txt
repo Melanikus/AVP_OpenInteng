@@ -1,7 +1,7 @@
 # ACCEPTANCE: E, the target's extra request data, on Melanikus's path (Drake, 2026-11-16; reassess/strategy-data-kinds.md S-KC-8, S-K62-5, S-K62-E, S-K73-E; strategy-data.md S-84), and the views' flag
 # marks in inteng's font (W-2: font16's glyph 1 a tick, 3 an X; the state line writes a font code as {n}). The level is Derelict, a read-only stock copy: nothing is saved over it. Its targets (read by
 # AvP-docs\tools\drake\e-survey): glass (62) -> "V In emergency break glass message 113" (73, request 2), keeb01 (62) -> LIGHTcomm01c (62, request 17), TANK01 (62) -> "V fan off tank01" (66).
-# His path: the file opened as a double click, the bar clicked, Find Object, the right button's Edit Strategy, the E key, the page's lines clicked, a dialog answered by typing and Ok, Escape / the right button.
+# The path: the file opened as a double click, the bar clicked, Find Object, the right button's Edit Strategy, the E key, the page's lines clicked, a dialog answered by typing and Ok, Escape / the right button.
 # A view's line drawn at y = Y is clicked at window y = Y + 8.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
 pictures on

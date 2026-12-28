@@ -4,7 +4,7 @@
 # Level: Invasion, a read-only copy. NOTE: a placed object is picked from the object list (select-row 0) until Frost's selection rewrite lets a click in the view pick it; a MODULE is picked by a click. The object is flam014 (a placed object: it can take Platform Lift 54, Multi Switch 66, Linked Switch 61, Track Object 72, Track Object (Destructable) 80, Fan 75, Placed Object 62).
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> sevacc verify_light
 
-# the level opened as a double click (start-args), his path (was "screen Construction" + "level", the harness's own way in)
+# the level opened as a double click (start-args), the path (was "screen Construction" + "level", the harness's own way in)
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

@@ -1,4 +1,4 @@
-# ACCEPTANCE (Bishop 11-18 package, strategy-data.md's lift recipe, its OPEN part: the PLACED variant, all by the menus on his path; Invasion, as a double click). The recipe (qa.txt): a lift is
+# ACCEPTANCE (Bishop 11-18 package, strategy-data.md's lift recipe, its OPEN part: the PLACED variant, all by the menus on the path; Invasion, as a double click). The recipe (qa.txt): a lift is
 # assigned Platform Lift; a PLACED lift needs the Object Placement path first, Change Object Type > Placed. inteng's Construction > Object > Change Object Type: Placed (0x12e, FUN_00448530,
 # object_type_edit.h): a module with linking data asks "%s has module linking data. Do you want to delete it?"; yes: the MODULEDT goes, the object gets a Placed Object strategy (62) and the
 # header's placed flag 0x400 (the copy: flags 0x3c00, strategy 62, verify_list_objects). Strategy Data's Assign Strategy then offers the placed kinds, Platform Lift among them

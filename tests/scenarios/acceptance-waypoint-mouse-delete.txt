@@ -3,7 +3,7 @@
 # FUN_00587c10: the links to it out of every waypoint, the ones after it numbered again); each written at once through WaypointMode::Write (the game's loader checks it). inteng's Waypoint
 # mode has no key for either (its help: D Delete link needs a base; Delete Waypoint none). The key is ours (screen_keys.cpp kScreenKeyWaypointDelete). Read back from a saved copy through the
 # game's loader (verify_waypoint mouse: one alien waypoint left).
-# HIS PATH: his own Genshd1 (his game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; genent01's room (AI module 232) gets two boxes and a link by mouse first.
+# THE PATH: his own Genshd1 (his game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; genent01's room (AI module 232) gets two boxes and a link by mouse first.
 # RED on the build before it (3fb1e731): Delete does nothing in mode 1.
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif

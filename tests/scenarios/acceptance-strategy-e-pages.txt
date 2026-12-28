@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Bishop 11-18, strategy-data.md S-52): E IS READ ON PAGE 0 ONLY, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; Bishop 11-18, strategy-data.md S-52): E IS READ ON PAGE 0 ONLY, on the path (Invasion, the file opened as a double click).
 # inteng reads E's slot (0xd87a85) in one place on this screen: the page's dispatcher FUN_00524e90 0x524ee3-0x524eec (command 7, Edit Strategy), which only page 0's frame FUN_00522980 calls (0x522a0c).
 # The flag page FUN_00525700 and Stability FUN_00527370 are loops of their own (each runs FUN_00529370's frame) and neither reads 0xd87a85: E does nothing there. Ours sent E to Edit Strategy on both, so
 # the listed module's view opened over the flag page, and the current module's view over Stability's faces.

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-18, TM-C H5, texture-map-closeout-dietrich.md part 2 "TO BUILD 1 / 2"): O CYCLES and V REVERSES the selected polygon's nodes, on his path (Invasion opened as a
+# ACCEPTANCE (red first; Drake 11-18, TM-C H5, texture-map-closeout-dietrich.md part 2 "TO BUILD 1 / 2"): O CYCLES and V REVERSES the selected polygon's nodes, on the path (Invasion opened as a
 # double click, Mode > Texture Map, the polygon in the middle of the view clicked). inteng: FUN_00571310 (O 0xbf: node k takes node k + 1's, the last the first's; a merged pair as one quad) and
 # FUN_00571910 (V 0xc1: nodes 1 and 2 swap; a pair's corners 0 <-> 3 and 1 <-> 2), each first recording the selection's undo step (FUN_00573570), so , takes each back. Checked on the file:
 # verify_nodes (each changed polygon holds exactly the turn of what it held, alone or as a pair; nothing else of any polygon changed), and verify_level_same (both undone = as before).

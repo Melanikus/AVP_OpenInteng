@@ -3,7 +3,7 @@
 # Traced (AvP-docs\engine\inteng\view-state-table.md H-1, H-2): the main loop 0x58cfe3 -> FUN_00471b60 draws "Frame Rate = %d" at (10, 0) and "Speed   :%d" (the camera speed / 3) at
 # (10, 0x10) on every screen, every frame; the hub's FUN_004452b0 0x447138 draws "View Distance :%d" (the distance / 500000) at (10, 0x20). The hub itself is the white wire
 # (FUN_00447550, R-1). NOT YET (rows): the polygon count line, the current object's lines and its orange, the "+".
-# His path: the file opened as a double click opens it (start-args).
+# The path: the file opened as a double click opens it (start-args).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on
 state

@@ -2,7 +2,7 @@
 # reassess/strategy-closeout-drake.md E-5 / G; reassess/strategy-data-kinds.md S-K76-R: vtable +0x1c = FUN_00534450, the same as 72's). No stock level has a placed hierarchy whose targets name
 # nothing, and inteng cannot make one, so the level is MADE fresh by the run, by a test tool (make_strategy_level; never by hand): a copy of Invasion where the placed hierarchy "dropship ken" (its
 # one effect, flag 0, has one target) gets a second target on that effect, an ID no object has, on, both directions (76 bytes).
-# His path: the made file opened as a double click, the bar, Find Object, Edit Strategy (the main page: "Flag 0 : 2 targets"), Escape, the bar's Find Errors (the repairs, then "No Errors Found",
+# The path: the made file opened as a double click, the bar, Find Object, Edit Strategy (the main page: "Flag 0 : 2 targets"), Escape, the bar's Find Errors (the repairs, then "No Errors Found",
 # 0x5f04a0), the view again ("Flag 0 : 1 targets"), File > Save a copy. The repair: the dead target goes and dropship ken holds its 60 stock bytes again.
 # RED without the repair: dropship ken keeps its 76 bytes (verify_strategy on the made level itself fails "size 60").
 make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {exedir}Invasion-hierarchy.made.rif "dropship ken" insert 52 16 word 32 2 noidat 52 0x13572468 0x2468ace3 word 60 1 word 64 3
