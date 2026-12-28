@@ -7,7 +7,9 @@
 //  Module Linking (FUN_004c1a90):    H 0x96 Hide, U 0x98 Un-hide all, L 0x9a Un-hide last, S 0xc8 Set Current, Shift+S (the continuous base: kScreenKeyLinkFollow), N 0x32 Normal, B 0x34 Branch, C 0x40 Close
 //                                    Branch, O 0x42 Open Branch, D 0x36 Delete, 7 0x48 Filled, 8 0x46 Polyline, 9 0x47 Filled Polyline, 0 0x4a Mixed, V 0x4b Only Draw Linked Modules.
 //  Waypoint (FUN_00583d00 / FUN_00584ee0 / FUN_00585750): by the mode of the screen, see the table in screen_keys.cpp.
-//  Light Sourcing (FUN_004aab60):    S switches the selected light on, X off (kScreenKeyLightOn / kScreenKeyLightOff).
+//  Light Sourcing (FUN_004aab60):    S switches the selected light on, X off (kScreenKeyLightOn / kScreenKeyLightOff); B the headlight; C copies the light, D drops a new one at the camera, V pastes the copy there,
+//                                    R removes, O copies the clipboard light over the selected one, I toggles its visibility, U takes its changed flag out; < and > choose the attribute; F works the lighting out
+//                                    again; Return is the write-back of Exit; L makes the selected light follow the camera on and off; T and P are a placed light's up / down colour and its properties; K picks the colour (ours).
 #pragma once
 
 #include <stddef.h>
