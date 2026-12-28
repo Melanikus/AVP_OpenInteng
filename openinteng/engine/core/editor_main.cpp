@@ -9157,6 +9157,17 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 	bool const intoLight = !IsALightScreen(barScreen) && IsALightScreen(host.screen), outOfLight = IsALightScreen(barScreen) && !IsALightScreen(host.screen);
 	bool const intoHierarchy = !IsTheHierarchyScreen(barScreen) && IsTheHierarchyScreen(host.screen), outOfHierarchy = IsTheHierarchyScreen(barScreen) && !IsTheHierarchyScreen(host.screen);
 
+	// TE-F6: leaving Track Editing for another screen with a track open writes the track FIRST, before any mode's leave and before barScreen changes: a write the game's loader refuses keeps the screen, the
+	// track and the editing (the words say why), and the change is given up with nothing of it run
+	if (IsTheTrackScreen(barScreen) && !IsTheTrackScreen(host.screen) && trackEd.state != host::TrackState::Off)
+	{
+		if (!TrackEditLeftByOtherWay())
+		{
+			host.screen = barScreen;
+			return;
+		}
+	}
+
 	// the mode left lets go of its own first (Texture Map's removed polygons go into the bytes), then the view loads the working bytes when they changed (the view gap), then the mode
 	// entered starts on that view
 	if (outOfTextureMap)
@@ -9242,10 +9253,6 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 		}
 
 		host.statusWords = nullptr;   // Edit Track's own words stay on the status line
-	}
-	else if (!OnTheTrackScreen() && trackEd.state != host::TrackState::Off)
-	{
-		TrackEditLeftByOtherWay();
 	}
 
 	// Acoustic Mode: entered (AC-1, FUN_004f5620), or left by its Exit or any other way (AC-8, FUN_004f56c0: the picks let go of)
