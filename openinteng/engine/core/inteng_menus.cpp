@@ -2255,16 +2255,17 @@ namespace host
 		IntengItem const kItems26_0[] =
 		{
 			{ "The level's weather...", 0x1b0001, 0x7370, IntengTag::None, IntengWork::Weather, -1, 12 },
+			{ "The level's look and play...", 0x1b0002, 0x7371, IntengTag::None, IntengWork::Weather, -1, 12 },
 		};
 		IntengItem const kItems26_1[] =
 		{
-			{ "Water Source (AvPx)", 0x1b0002, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
-			{ "Water Drain (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
+			{ "Water Source (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
+			{ "Water Drain (AvPx)", 0x1b0004, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
 		};
 		IntengItem const kItems26_2[] =
 		{
-			{ "Edit", 0x1b0004, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			{ "Delete", 0x1b0005, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+			{ "Edit", 0x1b0005, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
+			{ "Delete", 0x1b0006, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
 		};
 		IntengItem const kItems26_3[] =
 		{
@@ -2272,7 +2273,7 @@ namespace host
 		};
 		IntengMenu const kMenus26[] =
 		{
-			{ "Weather", kItems26_0, 1, 0 },
+			{ "Weather", kItems26_0, 2, 0 },
 			{ "Create", kItems26_1, 2, 0 },
 			{ "Object", kItems26_2, 2, 0 },
 			{ "Mode", kItems26_3, 1, -1 },

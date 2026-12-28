@@ -100,16 +100,16 @@ check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)')
 check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
 	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
 // THE 11TH STAND-IN IS WEATHER (AVPX) (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather;
-// weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form), Create (the water source and the water drain), Object (Edit and Delete,
+// weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form, and its look and play form), Create (the water source and the water drain), Object (Edit and Delete,
 // inteng's own commands 0x18 and 0x16) and the generator's Mode > Exit; the hub's Mode gains ours, Weather (AvPx) (0x1ff0c), after Shape Mode, which enters it
 const weather = screens[26];
 
 check(weather && weather.name === 'Weather (AvPx)' && weather.table === '' && weather.menus.map((m) => m.title).join('|') === 'Weather|Create|Object|Mode' &&
-	weather.menus[0].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'The level\'s weather...=7370=weather' &&
+	weather.menus[0].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'The level\'s weather...=7370=weather|The level\'s look and play...=7371=weather' &&
 	weather.menus[1].items.map((i) => i.name + '=' + i.work).join('|') === 'Water Source (AvPx)=watersource|Water Drain (AvPx)=waterdrain' &&
 	weather.menus[2].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'Edit=18=special|Delete=16=delete' &&
 	weather.menus[3].items.length === 1 && weather.menus[3].items[0].name === 'Exit' && weather.menus[3].items[0].work === 'exitmode',
-	'the 11th stand-in, screen 26, is Weather (AvPx): Weather (the level\'s weather form, 0x7370), Create (Water Source, Water Drain), Object (Edit 0x18, Delete 0x16) and Mode > Exit, nothing else');
+	'the 11th stand-in, screen 26, is Weather (AvPx): Weather (the level\'s weather form, 0x7370, its look and play form, 0x7371), Create (Water Source, Water Drain), Object (Edit 0x18, Delete 0x16) and Mode > Exit, nothing else');
 const shapeAt = hubMode ? hubMode.items.findIndex((i) => i.name === 'Shape Mode') : -1;
 
 check(hubMode && shapeAt >= 0 && hubMode.items[shapeAt + 1].name === 'Weather (AvPx)' && hubMode.items[shapeAt + 1].action === 0x1ff0c && hubMode.items[shapeAt + 1].work === 'weatherenter',
