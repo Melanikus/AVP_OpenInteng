@@ -928,6 +928,34 @@ static void MakeTheModuleCurrent(int32_t pick, std::string const &written)
 	Answer("Current module: " + ModuleNameOfIndex(pick) + " (" + std::to_string(adjacentList->Members().size()) + " adjacent modules)" + (written.empty() ? std::string() : "; the one before: " + written));
 }
 
+// The scenario's base-gone (editor_main.cpp kHarnessBaseGone): the screen's base is made a module the level has not, with a change in its list, so the screen's write-back is refused
+std::string HarnessMakeTheBaseGone()
+{
+	int32_t const gone = 1000000;
+
+	if (OnModuleLinkingScreen())
+	{
+		linkTree.reset(new host::LinkTree(gone));
+		linkTree->MarkChanged();
+		return "Module Linking: the current module is " + std::to_string((long long)gone) + ", which the level has not, and its links are changed";
+	}
+
+	if (OnAdjacentModulesScreen())
+	{
+		if (!adjacentList)
+		{
+			adjacentList.reset(new host::AdjacentList());
+		}
+
+		adjacentList->SetCurrent(gone, std::vector<int32_t>());
+		adjacentList->Add(gone + 1);
+		return "Adjacent Modules: the base is " + std::to_string((long long)gone) + ", which the level has not, and its list is changed";
+	}
+
+	return "not on Module Linking or Adjacent Modules";
+}
+
+
 // Find Not Done's row (FUN_00404a20 0x40522b-0x4052e4): the module picked in the list is made current WITHOUT writing the list of the one before (inteng's row does not go through
 // FUN_004025d0: Find Not Done wrote it already, and the row clears the changed mark, 0x4052e4) (AD-6a-2)
 void AdjacentMakeCurrentFromList()
