@@ -1,8 +1,8 @@
 # ACCEPTANCE (red first): TM-15, the texture window's own take-back ring across polygons: INTENG'S WAY, KEPT ON PURPOSE. FUN_0055ff60 starts the ring empty only when the node count (the stride) differs, so
 # picking ANOTHER polygon with the same node count and opening the window keeps the first polygon's records, and the key , there lays the previous polygon's window (texture, area, view, nodes) on the
 # new one. That is how inteng works and the unit holds it ("entered again with the same node count: the ring is as it was"); it writes nothing out of bounds, the stride being the same. This scene shows it, so
-# that nobody takes it for a fault of ours: the ring is NOT emptied by choosing another polygon of three corners, and a , in the new polygon's window takes a step.
-# The steps: Invasion, Mode > Texture Map, a triangle (the click at 0.50 0.60), Tab: the window; Reset Source Rect (the ring holds one); Tab out; another triangle (the click at 0.30 0.60) selected; Tab: the
+# that nobody takes it for a fault of ours: the ring is NOT emptied by choosing another polygon of four corners, and a , in the new polygon's window takes a step.
+# The steps: Invasion, Mode > Texture Map, a quad (the click at 0.50 0.60: "polygon 31 ... 4 corners); 1 selected"), Tab: the window; Reset Source Rect (the ring holds one); Tab out; another quad (the click at 0.30 0.60: "polygon 249 ... 4 corners); 2 selected", the quad and its partner) selected; Tab: the
 # window of the new polygon: the ring still holds one; , takes a step (the ring: none held, one forward open).
 start-args -viewmode headlight
 level {datadir}/avp_rifs/Invasion.RIF
@@ -11,7 +11,7 @@ state
 item 0x46
 expect-screen Texture Map
 click-view 0.50 0.60
-expect-status selected
+expect-status polygon 31 selected (picture number 6, 4 corners); 1 selected
 key Tab
 wait 300
 state
@@ -28,7 +28,7 @@ expect-status back to the level
 click-view 0.30 0.60
 wait 300
 state
-expect-status selected
+expect-status polygon 249 selected (picture number 33, 4 corners); 2 selected
 key Tab
 wait 300
 state
