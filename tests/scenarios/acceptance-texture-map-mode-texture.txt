@@ -1,0 +1,24 @@
+# ACCEPTANCE (red first): TM-6, Mode > Texture on the polygon screen (command 0x3; inteng's command frame FUN_0054d260 0x54d2c6, dump-full-4:6895-6903). With a polygon selected it enters
+# the texture window (the multiple node mode while All Nodes Shown is on), as Tab does; with none selected it does nothing. Ours only said that Tab opens the window.
+# The steps: Invasion, Mode > Texture Map, Mode > Texture with nothing selected (the status line is as it was), a click on one polygon, Mode > Texture (the texture window is up
+# and its bar is showing), Tab (back to the polygons).
+start-args -viewmode headlight
+level {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+camera -7764 2852 10527 0
+item 0x46
+expect-screen Texture Map
+remember-field status
+item 0x3
+wait 300
+expect-field-same status
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x3
+wait 300
+expect-status (1-4 pick a node
+expect-bar2 Rotate Nodes
+key Tab
+wait 300
+expect-status back to the level
