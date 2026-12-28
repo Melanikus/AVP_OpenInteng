@@ -365,6 +365,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/strategy-data/strategy_mode.cpp
 	openinteng/modes/strategy-data/strategy_repair.cpp
 	openinteng/modes/strategy-data/strategy_screen.cpp
+	openinteng/modes/strategy-data/strategy_tab.cpp
 	openinteng/modes/strategy-data/strategy_views.cpp
 	openinteng/modes/strategy-data/virtual_object.cpp
 	openinteng/modes/texture-map/anim_front.cpp

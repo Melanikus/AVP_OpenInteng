@@ -1,0 +1,62 @@
+# ACCEPTANCE (red first): OBJECT PLACEMENT'S TAB GOES STRAIGHT TO STRATEGY DATA, AND THE CURRENT OBJECT GOES WITH IT, BOTH WAYS (strategy_tab.h). inteng's Tab (FUN_004d9af0
+# 0x4da711-0x4da835) saves every object and starts Strategy Data with the current object's ID (FUN_00524ce0): the hub is never shown, so no level file is written and the
+# selection is not let go of. Strategy Data's Tab hands the ID back (0x524d88-0x524d9e) and Object Placement makes that object current (0x4d9b6a-0x4d9c88).
+# Invasion's Fan1, moved by its gizmo so the level is changed, then Tab: Strategy Data shows with Fan1 current and the level still changed (nothing saved); Tab back gives
+# Object Placement with Fan1 current, the level still changed. Then the same trip with Mode > Exit in place of the second Tab.
+# RED on editor main 6400ddf9ef: Tab shows the hub and presses its Strategy Data row, whose leave writes the changed level and lets the selection go (levelchanged 0 on Strategy
+# Data, nothing current on either side).
+# changes-data
+screen Object Placement
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+camera-orbit Fan1
+wait 600
+state
+expect-field currentthing placed Fan1
+expect-field levelchanged 0
+
+# ---- Fan1 moved: the level is changed
+drag-gizmo move x 60 0
+wait 400
+state
+expect-field levelchanged 1
+
+# ---- Tab: Strategy Data straight, Fan1 current there, nothing written
+key Tab
+wait 400
+state
+expect-screen Strategy Data
+expect-no-dialog
+expect-field levelchanged 1
+expect-field currentthing object Fan1
+expect-status Tab or Exit goes back to Object Placement
+
+# ---- Tab back: Strategy changed nothing, so no question; Fan1 current again, the level still changed
+key Tab
+wait 400
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field currentthing placed Fan1
+expect-selected 1
+expect-field levelchanged 1
+
+# ---- the same trip, back by Mode > Exit
+key Tab
+wait 400
+state
+expect-screen Strategy Data
+expect-field currentthing object Fan1
+item 0xa
+wait 400
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field currentthing placed Fan1
+expect-field levelchanged 1

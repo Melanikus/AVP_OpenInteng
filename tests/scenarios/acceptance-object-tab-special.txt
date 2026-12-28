@@ -1,0 +1,72 @@
+# ACCEPTANCE (red first): THE TAB HANDS OVER A SPECIAL OBJECT TOO, BOTH WAYS (strategy_tab.h): any current object of Object Placement, a placed object or a special one. A bad
+# guy is an AVPGENER, which Strategy Data knows by the game's own ID for its name (AVP_Generator_Chunk::CalculateID); a player start has no ID and no record on Strategy Data, so
+# nothing is current there, and it is current again when Strategy Data comes back with nothing changed. An object made current on Strategy Data is the one Object Placement gets.
+# Invasion: mar7 (a marine, a bad guy), Tab, mar7 current on Strategy Data; Tab, mar7 current again. Player Start 1, Tab, nothing current there; Tab, the player start current
+# again. Then on Strategy Data Find Object mar7, Tab: mar7 is current on Object Placement.
+# RED on editor main 6400ddf9ef: Tab passes the hub, whose leave lets the selection go, and Object Placement left lets the special object go (nothing current on either side).
+# changes-data
+screen Object Placement
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Object Placement
+
+# ---- a bad guy
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is mar7
+expect-no-dialog
+wait 400
+state
+expect-field currentthing badguy mar7
+key Tab
+wait 400
+state
+expect-screen Strategy Data
+expect-field currentthing object mar7
+key Tab
+wait 400
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field currentthing badguy mar7
+
+# ---- a player start: nothing current on Strategy Data, and back as it was
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Player Start 1
+expect-no-dialog
+wait 400
+state
+expect-field-has currentthing playerstart
+remember-field currentthing
+key Tab
+wait 400
+state
+expect-screen Strategy Data
+expect-field-empty currentthing
+key Tab
+wait 400
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field-same currentthing
+
+# ---- an object made current on Strategy Data is the one Object Placement gets
+key Tab
+wait 400
+state
+expect-screen Strategy Data
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is mar7
+expect-no-dialog
+wait 400
+state
+expect-field currentthing object mar7
+key Tab
+wait 400
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field currentthing badguy mar7
