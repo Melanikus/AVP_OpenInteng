@@ -1,0 +1,42 @@
+# ACCEPTANCE (red first): AutoLink and a links delete hold the whole program, as inteng's do and as the plot does (ML-4): while one runs, an item that would change the level or leave the screen WAITS and the
+# status line says so; an item that only looks is done as always (the list is autoplot_waits.h's, one for the three runs); a right press ends AutoLink; afterwards the item can be chosen again.
+# Invasion (310 modules: AutoLink > Environment (delete old) runs for about half a minute; Delete Links > Environment one module a frame).
+# RED on a build where only the link commands wait: Mode > Exit runs and leaves the screen while the run goes on (expect-screen Module Linking fails).
+#ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
+#ini ViewDistance=100000000
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+
+# ---- AutoLink runs: Exit waits (and says so); a look-only item is done; the right press ends the run; then Exit works
+click-bar AutoLink > Environment (delete old)
+wait 800
+item 0x64
+expect-screen Module Linking
+expect-status waits for AutoLink
+item 0x49
+expect-status-not waits for AutoLink
+click-win 500 300 right
+wait 3000
+expect-status cancelled by a right press
+item 0x64
+expect-screen Construction
+
+# ---- a links delete runs (Delete Links > Environment, its question answered Yes): Exit waits and says so; the right press ends it, and then Exit works
+click-bar Mode > Module Linking
+expect-screen Module Linking
+item 0xa8
+expect-dialog-kind confirm
+click-button Yes
+wait 400
+item 0x64
+expect-screen Module Linking
+expect-status waits for Delete Links
+click-win 500 300 right
+wait 3000
+item 0x64
+expect-screen Construction

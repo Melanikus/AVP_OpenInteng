@@ -19,4 +19,8 @@ namespace host
 
 	// The status line's words for an item that waits: its name, and that it waits for the plot's end
 	std::string AutoPlot_WaitWords(char const *itemName);
+
+	// The same for AutoLink and a links delete, which hold the program as the plot does: the item's name, which run holds it ("AutoLink", "Delete Links"), and that a right click ends the run
+	// (the list of what waits is the plot's: AutoPlot_ItemWaits, one rule for the three runs)
+	std::string Run_WaitWords(char const *itemName, char const *run);
 }

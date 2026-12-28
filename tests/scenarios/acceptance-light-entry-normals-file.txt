@@ -1,0 +1,36 @@
+# ACCEPTANCE (red first): AT EVERY ENTRY OF LIGHT SOURCING THE VERTEX NORMALS ARE THE FILE'S (LS-6, decided 2026-12-26, as inteng: its start loads the level again, FUN_004ae5d0 at
+# 0x4aa857, so the flat normals a Hierarchy or Sequence pick makes, FUN_004b1720, last only until the screen is left).
+# A copy of the stock marine HUD (avp_huds/hnpcmarine.RIF: a file with hierarchies, so the hub's Light Sourcing item 0xca opens the Hierarchy bar): Hierarchy picks one, the
+# normals are flat; Mode > Exit (0xa), Light Sourcing again: the normals are the file's.
+# RED on the build before the fix (editor main 51d215f2d8): the flat normals stayed for the next visit; that build says no lightnormals at all, so it is red at that field.
+make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" {datadir}/avp_huds/hnpcmarine.RIF {exedir}hnpcmarine-normals-made.rif
+start-args {exedir}hnpcmarine-normals-made.rif
+pictures off
+state
+expect-screen Construction
+item 0xca
+expect-screen Light Sourcing (with Hierarchy)
+wait 400
+state
+expect-field lightnormals file
+
+# ---- a hierarchy picked: the normals are made again from the polygons
+item 0xc8
+expect-dialog Select Hierarchy
+click-row 1
+expect-dialog Select Sequence
+click-row 1
+expect-no-dialog
+wait 400
+state
+expect-field lightnormals flat
+
+# ---- out and in again
+item 0xa
+expect-screen Construction
+wait 400
+item 0xca
+expect-screen Light Sourcing (with Hierarchy)
+wait 400
+state
+expect-field lightnormals file

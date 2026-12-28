@@ -511,6 +511,7 @@ bool StrategyOfObject(uint8_t const *id, int32_t *kind, std::vector<uint8_t> *pa
 std::string StrategyTargetWords(uint8_t const *id);
 bool StrategyViewOpen();
 void StrategyFlyTo(uint8_t const *id);
+void StrategySoundsAndParticles(std::vector<host::SpecialObject> *out);
 void StrategyViewPickClicked(host::PickReport const &report, int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
 int32_t EnemySpeciesOf(uint8_t const *id);
 bool LevelPathNamed(int32_t number, std::string *name);
@@ -636,6 +637,7 @@ extern std::vector<std::string> promptList;
 
 // made in construction_modes_screen.cpp
 void AdjacentEdit(int32_t what);
+void AdjacentModulesEntered();                  // Adjacent Modules is entered (FUN_00404780): no base, nothing selected, the list emptied
 
 // made in editor_main.cpp
 extern bool chooserActive;
@@ -669,7 +671,7 @@ bool ShapeChooserKey(WPARAM key);
 void ShapeChooser_LevelGoes();   // the chooser left (as its Esc) before the game's level goes (CloseTheLevel); nothing when it isn't up
 
 // made in editor_screen_keys.cpp
-void LinkExit();
+bool LinkExit();   // false: the links could not be written, the screen is not left
 void DeleteModuleLinks(bool all);
 
 // made in construction_modes_screen.cpp
@@ -794,6 +796,7 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 host::LevelHolder AdjacentModules_Holder();   // the window's close: a changed list of the current module, written as Exit writes it (level_holders.h)
 void AdjacentMakeCurrentFromList();
 extern bool adjacentExitHeld;
+extern bool adjacentExitRefused;   // Exit's write-back was refused: RunAction keeps the screen, with the refusal's words
 
 // made in editor_main.cpp
 std::string ModuleNameOfIndex(int32_t index);

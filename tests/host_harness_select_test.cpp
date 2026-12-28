@@ -94,6 +94,7 @@ static void TestSeveralRows()
 	ObjectList list;
 
 	list.Load(rows, 3);
+	Selection_SetBound(3);   // the level holds these three objects: the set holds as many as the level has
 	Selection_Clear();
 	HarnessSelect_Row(true, &list, 0);
 	Check(Selection_SetCount() == 1, "one row selected");
