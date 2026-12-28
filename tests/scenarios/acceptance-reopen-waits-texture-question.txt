@@ -1,3 +1,4 @@
+# A CONTROL, NOT A RED: green on the main build too: the open box already refuses the reopen (Dialogs_OpenBox in LevelReopen_MayGo); kept to hold that, so nobody reads it as TM-1's red.
 # ACCEPTANCE: THE LEVEL IS NOT OPENED AGAIN UNDER TEXTURE MAP'S LEAVE QUESTION (TM-1's hazard). The leave asks "Would you like to save the changes you have made?" in a window and
 # the screen change goes on; the question's No puts the copy taken at the screen's entry back. A reopen under the open question would let that No put the old open's bytes over
 # the new one. A box that is open refuses every reopen (level_reopen.h LevelReopen_MayGo), so the reopen waits for the answer; once answered (No: the shift undone), it runs.

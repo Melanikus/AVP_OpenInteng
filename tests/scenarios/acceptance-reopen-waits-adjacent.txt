@@ -1,0 +1,24 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER A CHANGED ADJACENT-MODULES LIST (level_holders.h, level_reopen.h LevelReopen_MayGo; AM-2). Adjacent Modules writes the current
+# module's list into the level only at Set Current, Find Not Done and Exit (WriteTheAdjacentListThen): opened again under a changed list, the list would be lost with no word. It is a row of the
+# holders' table (the close asks the same row), so every reopen waits on it: refused, the screen and the list as they were.
+# Invasion, as acceptance-close-asks-adjacent: module 54 made current, module 80 taken off its list and put on again (it goes on the END of the list: 81 82 55 80).
+# RED on the build before: the level is opened again under the changed list ("reopen-level refused" fails).
+screen Adjacent Modules
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Adjacent Modules
+pick-module 54
+item 0x64
+expect-status Current module
+pick-module 80
+item 0x34
+expect-status Delete
+pick-module 80
+item 0x32
+expect-status Add
+state
+expect-field levelchanged 0
+reopen-level refused
+state
+expect-screen Adjacent Modules
