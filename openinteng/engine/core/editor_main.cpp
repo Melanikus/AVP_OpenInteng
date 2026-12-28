@@ -9078,10 +9078,39 @@ static void EnterTheStartScreen()
 	running = host.running;
 }
 
+// THE RUNS THAT HOLD THE PROGRAM (inteng's AutoLink, links delete and plot hold it until they end; ours keeps the view going): ONE rule for the three. While one runs, an item that would change the
+// level, or leave the screen, waits and the status line says so, and an inteng menu item that only looks is done as always (autoplot_waits.h: one list). The plot's words are its own (AutoPlotCommand_ItemWaits).
+// THE EDITOR'S OWN ACTIONS (the view keys, B and Shift+B, Save a copy, Level settings, File > Quit: editor_actions.h, run by their own ids) are no inteng menu items, so they WAIT too, as the plot's rule
+// has them wait today (an id that is no item waits). Only inteng's own Quit item is let through: the window's close stops the run first.
+static bool ARunHoldsTheItem(int32_t id)
+{
+	if (AutoPlotCommand_ItemWaits(id))
+	{
+		return true;
+	}
+
+	char const *const run = AutoLinkRunning() ? "AutoLink" : DeleteLinksRunning() ? "Delete Links" : nullptr;
+
+	if (!run)
+	{
+		return false;
+	}
+
+	host::IntengItem const *const item = host::IntengMenus_Find(id);
+
+	if (item && !host::AutoPlot_ItemWaits(item->work))
+	{
+		return false;   // (an item that only looks, or Quit)
+	}
+
+	Answer(host::Run_WaitWords(item ? item->name : nullptr, run));
+	return true;
+}
+
 void RunAction(int32_t id)
 {
 	if (PlacementAttachRefuses()) return;   // the picker's object follows the mouse: no command runs until it is put down or given up (PlacementAttachRefuses)
-	if (AutoPlotCommand_ItemWaits(id)) return;   // AN EDIT WAITS FOR THE PLOT (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
+	if (ARunHoldsTheItem(id)) return;   // AN EDIT WAITS FOR THE PLOT, AUTOLINK OR A LINKS DELETE (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
 	if (host::AllStockMapsScreen_ItemWaits(id)) return;   // ... and for All stock maps' whole run (all_stock_maps_screen.h), its levels' opening and saving included
 	if (StrategyLoopItemWaits(id)) return;   // ... and while Stability or page 0's collector runs (StrategyLoopHoldsTheBar)
 
@@ -9659,13 +9688,6 @@ void RunAction(int32_t id)
 	if (showAllHeld && OnModuleLinkingScreen())
 	{
 		host.linkOp = kLinkNone;
-	}
-
-	// While AutoLink or Delete Links runs (inteng holds the program; ours keeps the view going, autolink_runner.h, DeleteLinksFrame): no link command, the trees are the run's
-	if (host.linkOp != kLinkNone && (AutoLinkRunning() || DeleteLinksRunning()))
-	{
-		host.linkOp = kLinkNone;
-		Answer("AutoLink is running: right click to cancel");
 	}
 
 	// A link made (any Module Linking action but the view ones) lets go of Show All's paint
