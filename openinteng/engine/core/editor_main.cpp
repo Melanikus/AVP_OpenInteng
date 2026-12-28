@@ -16616,6 +16616,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
 		StateLine_Add("texturewindow", onTextureMap ? TextureWindow_Words() : std::string("off"));   // Texture Map: what a record of the texture window's ring holds (TM-15's scenes remember it and compare it after a step)
 		StateLine_Add("texturerings", onTextureMap ? TextureRings_Words() : std::string("off"));   // Texture Map: the polygon screen's edits ring, the texture window's own ring (held / forward open), the current texture and the area (texture_shared.h)
+		StateLine_Add("skyclock", LevelView_StarClockWords());   // the star system's clock and whether it is held (SK-5: a reload of the view keeps it)
 		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)
 		StateLine_Add("plotbudget", std::to_string((unsigned long long)AutoPlotCommand_ModuleBudget()));   // THE PLOT'S BUDGET a run uses: the cells an AI module's searches may look at (autoplot_command.h)

@@ -106,6 +106,9 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
 // this says whether the level holds any (Texture Map's Anim rows wait for one, as inteng's do)
 bool LevelView_HasPictureList();
 
+// The star system's clock as the state line says it (SK-5): "off" with no system on, else "clock <the clock, system steps> held" or "clock <the clock> running"
+std::string LevelView_StarClockWords();
+
 // Draws one frame of the open level, as seen from camera. With savePictureTo, the finished frame is also saved there as a PNG picture
 // before it's shown: that's how a run proves what it drew, with nobody watching. Gives back false only if a picture was asked for and
 // couldn't be saved. With addToFrame, the editor's panels are added to the frame after the level and before it is finished, as the game adds

@@ -36,6 +36,7 @@
 #include "extents.h"
 
 #include "camera_start.h"
+#include "sun_light.h"   // the star system's clock, kept across the view's reload (SK-5)
 
 #include <algorithm>
 #include <chrono>
@@ -3347,6 +3348,16 @@ void LevelView_Close()
 	levelIsOpen = false;
 }
 
+std::string LevelView_StarClockWords()
+{
+	if (!SunLight_SystemInUse())
+	{
+		return "off";
+	}
+
+	return "clock " + std::to_string((long long)SunLight_SystemClockNow()) + (SunLight_SystemClockHeld() ? " held" : " running");
+}
+
 bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 {
 	if (!levelIsOpen || !openedName[0])
@@ -3371,6 +3382,7 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 	}
 
 	showingAFile = false;
+
 	return shown;
 }
 
