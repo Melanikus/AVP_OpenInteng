@@ -132,6 +132,8 @@ namespace host
 
 		std::string const key = Lower(sha256);
 
+		keyOfPath[Lower(taken.path)] = key;   // what the path held when it was read: the editor's save of it is told by the path (Saved)
+
 		if (known.count(key))
 		{
 			return;   // searched or declined before (on a list), or a copy of a map met earlier in this run
@@ -198,6 +200,82 @@ namespace host
 		askedNew = scan.fresh;
 	}
 
+	void ShapesTrigger::Saved(std::string const &openedPath, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile)
+	{
+		auto const read = keyOfPath.find(Lower(openedPath));
+
+		if (read == keyOfPath.end() || !IsSha256(savedSha256))
+		{
+			return;
+		}
+
+		std::string const was = read->second, now = Lower(savedSha256);
+
+		if (was == now)
+		{
+			return;
+		}
+
+		if (overTheOpenedFile)
+		{
+			read->second = now;
+		}
+
+		// a declined map saved over itself: its line holds the saved bytes' SHA-256 instead of the old one, one line never two
+		// saved to another file: it keeps its line, and the saved file has a line of its own (one for each saved path)
+		for (ShapesScannedEntry &entry : declined)
+		{
+			if (entry.sha256 == was)
+			{
+				if (overTheOpenedFile)
+				{
+					entry.sha256 = now;
+					declinedChanged = true;
+					declinedReplaced++;
+					known.insert(now);
+					return;
+				}
+
+				std::string const name = FileOf(savedPath);   // the copy's line names the saved file, as the lists keep names
+				auto const earlier = keyOfSavedPath.find(Lower(savedPath));
+
+				known.insert(now);
+
+				if (earlier != keyOfSavedPath.end())
+				{
+					for (ShapesScannedEntry &other : declined)
+					{
+						if (other.sha256 == earlier->second)
+						{
+							other.sha256 = now;
+							declinedChanged = true;
+							declinedReplaced++;
+							earlier->second = now;
+							return;
+						}
+					}
+				}
+
+				if (declined.size() >= kShapesScannedMost)
+				{
+					return;
+				}
+
+				declined.push_back({ now, name });
+				keyOfSavedPath[Lower(savedPath)] = now;
+				declinedChanged = true;
+				declinedReplaced++;
+				return;
+			}
+		}
+
+		// an Escaped map is known for the sitting: its saved bytes are too
+		if (known.count(was))
+		{
+			known.insert(now);
+		}
+	}
+
 	bool ShapesTrigger::Asking() const
 	{
 		return asking;
@@ -233,8 +311,12 @@ namespace host
 			declinedChanged = true;
 			declinedNow++;
 		}
+		else
+		{
+			// Escape: nothing copied, nothing listed, nothing declined (the ini is untouched, so the next start asks again); the map is known for this sitting, so it is not asked again
+			known.insert(askedKey);
+		}
 
-		// Escape: nothing copied and nothing remembered, so the map asks again when it is next opened (it isn't known in this run either)
 		// Every answer: the map's bytes let go (a search let them go already: then this is nothing)
 		if (hooks.letGo)
 		{
@@ -255,6 +337,16 @@ namespace host
 	bool ShapesTrigger::Changed() const
 	{
 		return changed;
+	}
+
+	bool ShapesTrigger::Knows(std::string const &path) const
+	{
+		return keyOfPath.count(Lower(path)) != 0;
+	}
+
+	size_t ShapesTrigger::DeclinedReplaced() const
+	{
+		return declinedReplaced;
 	}
 
 	bool ShapesTrigger::DeclinedChanged() const

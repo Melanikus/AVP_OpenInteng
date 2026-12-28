@@ -9,7 +9,8 @@
 # says a window waits.
 #ini ShapesInTests=1
 # changes-data
-screen Object Placement
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures off
 state
@@ -18,6 +19,9 @@ expect-dialog Open Inteng
 click-button Yes
 expect-no-dialog
 expect-field-has shapes searching
+# the search goes on in Object Placement, the screen the steps below are about (the form itself opens on the Construction hub only)
+click-bar Mode > Object Placement
+expect-screen Object Placement
 
 # ---- one window up, one waiting behind it, while the search runs
 window-over 1

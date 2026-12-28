@@ -437,27 +437,13 @@ copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1
 copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
 used-by: acceptance-alien-auto-waypoint, acceptance-alien-auto-waypoint-overwrite-hidden, acceptance-alien-auto-waypoint-sizes-hidden and 13 more
 
-input: inputs:dietrich-pace-map/his-OpenedByEditor-Sulaco.rif
-what: a level or data file kept for the scenarios
-kind: kept
-sha256: a4d66e4dc46cc9d425334e9db65db49a60141f6d3287185e8b5b02b2ef3befd6
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
-used-by: proof-verify-his-packed-save
-
-input: inputs:dietrich-pace-map/his-Sulaco-RIF-328a9b6b.rif
-what: a level or data file kept for the scenarios
-kind: kept
-sha256: 9b80a8ec409f82bb015bf51b8d5ce602b968ba24a6f48861197ca3dcd939cd26
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
-used-by: proof-verify-his-packed-save
-
 input: inputs:dietrich-pace-map/Sulaco.rif
 what: a level or data file kept for the scenarios
 kind: kept
 sha256: 04ab75f08f65c9d54211fcd4a01e9b35746d27be6c660d6d09eaa4af700d7abd
 from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
 copy-from: inputs:editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif
-used-by: acceptance-sky-map-wind-follows-remove, acceptance-sky-map-wind-only-exit, proof-sky-pace-light-sourcing-control and 3 more
+used-by: acceptance-sky-map-wind-follows-remove, acceptance-sky-map-wind-only-exit, proof-sky-pace-light-sourcing-control and 2 more
 
 input: inputs:dietrich-page23/avp_rifs/Custom/xColony_a.RIF
 what: a community map, xColony_a
@@ -931,7 +917,7 @@ kind: saved-by-editor
 sha256: 04ab75f08f65c9d54211fcd4a01e9b35746d27be6c660d6d09eaa4af700d7abd
 from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
 copy-from: inputs:dietrich-pace-map/Sulaco.rif
-used-by: proof-sky-map-kept-change
+used-by: proof-sky-map-kept-change, proof-verify-any-chunk-name
 
 input: inputs:frost-ownercopy/Sulaco-1350.rif
 what: a level or data file kept for the scenarios

@@ -1,0 +1,47 @@
+# ACCEPTANCE (red first): the gizmo's take-back (Ctrl+Z) is good only while the open file, its generation and its count of changes are as they were right after the drag's own write.
+# A thing named by a NUMBER (a special object: here an AVP generator) dragged and written, then taken out of the level (Object > Delete) or the level opened again: the take-back is forgotten,
+# and Ctrl+Z says so ("Gizmo: the level changed since that drag: nothing was taken back"), writing nothing; before, it wrote the old pose onto whichever thing had that number then.
+# The control: drag and Ctrl+Z at once still takes it back.
+# Invasion: Generator02 and Generator03.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+
+# ---- the control: dragged, taken back at once
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Generator02
+expect-no-dialog
+camera-orbit Generator02
+wait 600
+state
+expect-field-has gizmopoints move x
+remember-field gizmopose
+drag-gizmo move x 60 0
+expect-field-changed gizmopose
+key Z ctrl
+wait 300
+expect-status the last drag was taken back
+expect-field-same gizmopose
+
+# ---- dragged, then taken out of the level: Ctrl+Z writes nothing for the thing that has its number now
+drag-gizmo move x 60 0
+expect-field-has gizmolast move x
+click-bar Object > Delete
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Generator03
+expect-no-dialog
+camera-orbit Generator03
+wait 600
+state
+remember-field gizmopose
+key Z ctrl
+wait 300
+expect-status the level changed since that drag: nothing was taken back
+expect-field-same gizmopose

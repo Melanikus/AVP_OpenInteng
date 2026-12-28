@@ -1,0 +1,22 @@
+# ACCEPTANCE (red first): a mouse button the window never got the letting go of does not hold the shapes question for ever. The disclaimer is due the moment the hub is the screen; with
+# the left button held on the hub it waits (the state line says so); the window then loses the keyboard (another window took it: a button let go there is never told to this one), every
+# button counts as up, and the disclaimer opens.
+# Part 3 of acceptance-shapes-hub-button-1 (#ini-keep): the map that asks, started on Object Placement; the button pressed and held, then Exit to the hub by its command.
+# RED before the change: the disclaimer stays waiting after the window lost the keyboard.
+#ini-keep
+screen Object Placement
+start-args {datadir}-shapemaps/Statue-onenew.rif
+pictures on
+state
+wait-moving 60000 shapes disclaimer waits for the Construction hub: Statue-onenew.rif, 1 new shape
+expect-no-dialog
+press-win 900 650
+item 0xa
+wait 1500
+expect-screen Construction
+state
+expect-no-dialog
+expect-field-has shapes disclaimer waits for the Construction hub
+focus-lost
+wait-moving 60000 shapes disclaimer open
+expect-dialog Open Inteng

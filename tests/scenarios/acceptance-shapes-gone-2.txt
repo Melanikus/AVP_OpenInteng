@@ -5,7 +5,8 @@
 # RED on exe-cache/0abb8dc2.exe (bishop-int's head): the list was trusted, so nothing was searched ("done; 0 new maps scanned, 0 new shapes"), and the
 # placement picker would stay empty for good unless the player edited the ini by hand.
 #ini-keep
-screen Waypoint
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 state
 wait-moving 120000 shapes done;

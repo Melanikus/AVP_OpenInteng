@@ -80,7 +80,8 @@ namespace host
 		// looked for along the chain of the node held (first the root's); found with a branch, the branch's first node is held next (and the next element
 		// is looked for along ITS chain); found without one, it stays held; not found, a new node is made, as the branch of the node held once a node was
 		// found without a branch or made, else as the next of the node held. A new node is made by FUN_004c41a0, which sets its [5] (the root flag) too.
-		void AddReversePath(std::vector<int32_t> const &path);   // (a path that would nest deeper than kLinkMostNesting goes in as far as it fits)
+		// A path that would nest deeper than kLinkMostNesting goes in as far as it fits, and this gives false (true: all of it went in)
+		bool AddReversePath(std::vector<int32_t> const &path);
 
 		// View Branch (FUN_004c4480) and Hide Branch (FUN_004c44f0): the node of that module that has a branch gets its "open" on (View) or off (Hide);
 		// only open branches are searched. False when no such node is met. They change nothing else (not "changed": the open state is not saved).

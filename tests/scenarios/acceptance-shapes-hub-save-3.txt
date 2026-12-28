@@ -1,0 +1,8 @@
+# ACCEPTANCE (red first), part 3 of acceptance-shapes-hub-save-2 (#ini-keep): the file the editor saved from the declined map, opened: it keeps the decline and asks nothing.
+# RED before the change: the saved file has another SHA-256, still holds the shape, and asks again.
+#ini-keep
+start-args {exedir}AVP_OpenInteng\edited\Statue-onenew-edited.rif
+state
+wait-moving 60000 shapes done;
+expect-no-dialog
+expect-field-has shapes done;

@@ -609,6 +609,8 @@ extern int32_t barPointerY;
 extern int32_t barPointerX;
 extern bool barVisible;
 bool MenuLoopUp();
+// The Construction hub is the screen and quiet: no menu open, no key or button held, nothing running on the level (editor_main.cpp TheHubIsQuiet). What waits for the hub asks this.
+bool TheHubIsQuiet();
 extern std::string adjacentBoo;
 uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight);
 extern FlyCamera *theCamera;
@@ -1080,6 +1082,7 @@ bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but o
 extern OpenLevelFile hierarchyModelFile;
 extern LevelIdentity hierarchyModelSavedOn;
 extern DWORD hierarchyAnswerUntil;
+extern std::string hierarchyViewWhy;   // why the last HierarchySyncView could not show the model it was asked for ("" when it showed it, or was not asked for one)
 extern bool hierarchyPromptFresh;
 extern std::string hierarchyShownModel;
 extern std::string hierarchyShownName;

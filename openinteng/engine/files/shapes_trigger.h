@@ -13,7 +13,7 @@
 //       - found at the start: never searched, never listed (it waits until the player opens it);
 //       - opened: scanned in memory first. With no shape that shape_rifs lacks (no file there has its bytes), it goes on the list, no question. With one or
 //         more, Step STOPS and asks (Asking): the editor shows the disclaimer (shapes_disclaimer_ui.h) and gives the answer to Answer. Continue: searched and
-//         listed. Don't load: never searched, and put on the declined list. Escape: nothing copied, nothing remembered (asked again when next opened);
+//         listed. Don't load: never searched, and put on the declined list. Escape: nothing copied and nothing kept in the ini, the map known for this sitting (not asked again until the next start);
 //   - the lists hold at most kShapesScannedMost: a new map past that is named, not searched.
 // At the end, the lists to write (when they changed) and the status line's words: "Shapes: 2 new maps scanned, 5 new shapes in shape_rifs", with the maps
 // that failed or couldn't be read named once, and the maps whose shapes the player declined counted.
@@ -23,6 +23,7 @@
 #include <stdint.h>
 
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -84,6 +85,15 @@ namespace host
 		std::string AskedFile() const;
 		size_t AskedNew() const;
 
+		// THE EDITOR'S OWN SAVE carries a map's answer over to the file it wrote (savedPath, whose bytes' SHA-256 is given): the map the editor opened (the path given to Add). Over the
+		// opened file itself, the map now has those bytes: a map that was declined has its line REPLACED by the saved bytes' (never one added beside it). To another file (a copy), the
+		// opened map keeps its line and the saved file gets one of its own, one line for each saved path, replaced by a later save of that path (the list grows a line for each file
+		// saved to, not for each save). A map that was Escaped is known for the sitting by its saved bytes in both cases. A path the trigger never read, or a SHA-256 that is not 64 hex letters, changes nothing.
+		void Saved(std::string const &openedPath, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile);
+
+		// Whether a path was read (so a save of it has an old SHA-256 to carry over)
+		bool Knows(std::string const &path) const;
+
 		// The player's answer (shapes_disclaimer_ui.h kShapesDisclaimerContinue / kShapesDisclaimerDontLoad; any other is Escape); nothing when not Asking.
 		// Continue searches the map with hooks.search: the map Step read last, as nothing else is read while it asks
 		void Answer(int32_t answer, ShapesTriggerHooks const &hooks);
@@ -91,6 +101,7 @@ namespace host
 		bool Done() const;                                       // every map taken, and no question waiting
 		bool Changed() const;                                    // a map was added to the list searched: the ini's [ShapesScanned] is to be written
 		bool DeclinedChanged() const;                            // a map was declined: the ini's [ShapesDeclined] is to be written
+		size_t DeclinedReplaced() const;                         // how many times a save changed the declined list: a line given the saved bytes' SHA-256 in its place, or a line added for a saved copy (a change in place leaves the length as it was, so the host counts these)
 		std::vector<ShapesScannedEntry> const &List() const;     // the list searched, the maps added after the old ones
 		std::vector<ShapesScannedEntry> const &Declined() const; // the list declined, the same way
 		std::string Words() const;                               // the status line's words at the end ("" when nothing new was met)
@@ -111,6 +122,8 @@ namespace host
 		std::vector<ShapesScannedEntry> list;
 		std::vector<ShapesScannedEntry> declined;
 		std::set<std::string> known;
+		std::map<std::string, std::string> keyOfPath;        // each path read: the SHA-256 of what it held when it was last read or saved (lower case)
+		std::map<std::string, std::string> keyOfSavedPath;   // each other file saved to: the SHA-256 its line on the declined list holds (lower case)
 		std::vector<Waiting> paths;
 		size_t next = 0;
 		size_t scanned = 0;
@@ -119,6 +132,7 @@ namespace host
 		size_t leftForOpening = 0;
 		bool changed = false;
 		bool declinedChanged = false;
+		size_t declinedReplaced = 0;
 		bool asking = false;
 		std::string askedPath, askedKey, askedFile;
 		size_t askedNew = 0;
