@@ -7,7 +7,8 @@
 # His path: the FOUND form's Yes on Invasion (ShapesInTests=1), Object Placement's first object selected, Object > Replace shape while the search runs, and the search's end.
 #ini ShapesInTests=1
 # changes-data
-screen Object Placement
+# the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
+screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -16,6 +17,9 @@ expect-dialog Open Inteng
 click-button Yes
 expect-no-dialog
 expect-field-has shapes searching
+# the search goes on in Object Placement, the screen the steps below are about (the form itself opens on the Construction hub only)
+click-bar Mode > Object Placement
+expect-screen Object Placement
 
 # ---- the player's view, then the chooser up on the selected object while the search runs: the camera is the chooser's
 remember-field camera

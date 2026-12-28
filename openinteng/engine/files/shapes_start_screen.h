@@ -7,12 +7,20 @@
 //   - NO LIST YET (the player never said Yes): when there is something to search (shapes_start.h ShapesStart_ShouldAsk), the FOUND form opens over the level
 //     at the first frame it can (Drake's Dialogs_Form, first_launch_ui.h: where Open Inteng is, where it belongs, what it found, "Make them now?"). Yes searches
 //     every map; Not now searches nothing and the form asks again at the next start (the owner: "Ask again next start").
+//     (Only while the Construction hub is the screen and quiet: see THE QUESTIONS ARE THE HUB'S below.)
 //   - A LIST (Yes was said once): every map not on it is searched, without asking (the owner: "whenever any new map not in its ini is found it'll scan it too").
 // EACH FRAME, ONE MAP (Drake's trigger, shapes_trigger.h), so the editor keeps drawing: read once and hashed, those very bytes searched (shapes_start.h), new
 // shapes written CREATE_NEW into <game>\shape_rifs. A level the editor opens later joins the search. AT THE END the list is written into the ini (every other
 // byte kept, first_launch_screen.h FirstLaunch_WriteIni), the status line says it ("Shapes: 2 new maps scanned, 5 new shapes in shape_rifs"), and after the
 // first search that wrote any shape the open level is opened again, so its new shapes are drawn (Drake's condition; the editor's reopen checks that nothing
 // runs on it and nothing is unsaved). AT THE CLOSE a list that changed since is written too, so an editor closed mid-search keeps what it searched.
+// A MAP NOT BY REBELLION, opened, with shapes shape_rifs lacks, asks first (the disclaimer: Continue, or Don't load this map's shapes). THE QUESTIONS ARE THE HUB'S: the FOUND form and
+// the disclaimer open only while the Construction hub is the screen and quiet (the setting's hubIsQuiet); on any other screen they wait, the search stopped behind the disclaimer, and
+// open at the first frame the hub is up. The state line says the wait.
+// ONE ANSWER HOLDS FOR THE FILE: Don't load is kept by the map's SHA-256 and carries over to the file the editor itself saves from it (the SHA-256 of the bytes written to the
+// file, a package when the file was packed, replaces the old line); Escape holds for the sitting only (nothing kept in the ini, so the next start asks again), and the editor's save of that map is known for the sitting too.
+// NAMED GAP: a hierarchy model saved from Hierarchy mode is named by its relative path (avp_huds\<name>.rif), which the trigger never read, so that save carries nothing over: a model
+// that was declined asks again after the save. (The trigger's unit holds that a save of a path it never read changes no list.)
 // A HIDDEN TEST RUN does none of this unless its ini says ShapesInTests=1 under [Editor] (read only in a hidden run: a player's ini can't switch it).
 #pragma once
 
@@ -32,6 +40,9 @@ namespace host
 		// the open level opened again (the editor's: it checks nothing runs, nothing is unsaved and no window waits). It gives back "" when the level was opened again,
 		// else the words of why not and how to see the shapes: those are said WITH the search's end words, which are said after it and would put them out of sight
 		std::function<std::string()> reopen;
+		// whether the Construction hub is the screen and quiet now (the editor's: no menu loop, no key held, nothing running on the level): the two forms open only then
+		// and wait on any other screen. None given: always yes (a host with no screens)
+		std::function<bool()> hubIsQuiet;
 	};
 
 	// At the start, once its level is open
@@ -43,10 +54,18 @@ namespace host
 	// A level the editor opened (its file as the game read it, level_view.h LevelView_FilePath): searched too, once a list is kept or Yes said
 	void ShapesStartScreen_LevelOpened(std::string const &path);
 
+	// The editor saved the level it opened as path (the file as the game read it): the SHA-256 (64 hex letters) of the bytes the save wrote to savedPath carries the map's answer
+	// over: a map declined keeps its decline, an Escaped one stays known for the sitting (shapes_trigger.h Saved)
+	void ShapesStartScreen_LevelSaved(std::string const &path, std::string const &savedSha256, std::string const &savedPath, bool overTheOpenedFile);
+
+	// Whether a save of this path has an answer to carry over (it was read by the search): the editor works the saved file's SHA-256 out only then
+	bool ShapesStartScreen_WantsSavedSum(std::string const &path);
+
 	// At the editor's close: the list written when it changed since it was last written
 	void ShapesStartScreen_AtClose();
 
-	// The state line's "shapes" field: "off", "nothing to search", "asking", "asking (the form is open)", "not now", "searching <taken> of <found>",
+	// The state line's "shapes" field: "off", "nothing to search", "asking", "asking (waits for the Construction hub)", "asking (the form is open)", "not now",
+	// "searching <taken> of <found>", "disclaimer waits for the Construction hub: <file>, <n> new shapes", "disclaimer open: <file>, <n> new shapes",
 	// "done; <n> new maps scanned, <m> new shapes in shape_rifs" (this run's counts)
 	std::string ShapesStartScreen_StateWords();
 }

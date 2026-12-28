@@ -865,6 +865,27 @@ void OpenLevelFile::KeepTheFileLevelSum()
 	fileLevelSize = levelBytes.size();
 }
 
+bool OpenLevelFile::FileBytesSumHex(std::string *out) const
+{
+	if (!out || fileBytes.empty())
+	{
+		return false;
+	}
+
+	static char const digits[] = "0123456789abcdef";
+	Sha256 const sum = Sha256Of(fileBytes);
+
+	out->clear();
+
+	for (size_t i = 0; i < sizeof(sum.sum); i++)
+	{
+		out->push_back(digits[sum.sum[i] >> 4]);
+		out->push_back(digits[sum.sum[i] & 15]);
+	}
+
+	return true;
+}
+
 // Running out of memory, anywhere in the open (the decoder, the game's loader, the pairing), refuses the open, with nothing left open
 LevelOpenResult OpenLevelFile::Open(const char * path)
 {

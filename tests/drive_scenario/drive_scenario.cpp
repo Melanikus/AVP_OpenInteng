@@ -48,6 +48,7 @@
 //   select-rows <n> <n> ...     the first row is selected, the others join (several objects selected, as Shift+clicks do)
 //   click-mark <body> [right] [twice]   a click on that body where the state line's starmarks say it is drawn (Sky Map)
 //   click-win <x> <y> [right] [shift] [twice]   a click at a place in the editor window's client pixels
+//   press-win <x> <y>           the left button pressed at that place and held (release-gizmo lets it go)
 //   click-tile <name> [twice]   a click in the middle of the placement picker's tile of that shape (the state line's pickerboxes); twice: again after 400 ms (select, then place);
 //                               a tile not on the screen is paged to first by the picker's scroll bar (pickerscroll's "below")
 //   click-in <field> <name>   a click in the middle of the box <name> in a state field of "<name>~<x> <y> <w> <h>|..." (pickerboxes, pickerscroll)
@@ -99,6 +100,7 @@
 //                               whatever the step, the scenario stops after it, saying so (kill-editor's end is on purpose: verify steps still run after it).
 //                               An editor stopped by a lost Direct3D device (a program in full screen held the screen) is NOT A RESULT (added 2026-12-14):
 //                               the run's last line says so in the log's words instead of SOME CHECKS FAILED, and its exit code is 3, never 0 or 1
+//   focus-lost                  the editor's window is told it lost the keyboard (WM_KILLFOCUS): keys and mouse buttons held count as let go
 //   app-active <0|1>            the editor's window is told the program lost (0) or got (1) the focus, as Windows tells it on an Alt+Tab (WM_ACTIVATEAPP: Link with AVP reads it)
 //   kill-editor                 the editor is ended at once, as a crash or Task Manager ends it (TerminateProcess): nothing it does when it closes happens; only verify steps make sense after it
 //   click-button-closes <button> [ms]   a click on the open window's button that must END the editor within ms (20000 if not given; 1 to 600000): the close's Yes, which
@@ -1542,6 +1544,13 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
+	// focus-lost: WM_KILLFOCUS posted to the editor's window, as Windows sends it when another window takes the keyboard (a button let go there never reaches the editor)
+	if (verb == "focus-lost")
+	{
+		PostMessageW(s->editor.window, WM_KILLFOCUS, 0, 0);
+		return true;
+	}
+
 	if (verb == "wait-moving" && w.size() >= 4)
 	{
 		// wait-moving <stall ms> <field> <words to the line's end>: the WAIT THAT FOLLOWS THE RUN (moving_wait.h): until the field holds the words, for as long
@@ -2648,6 +2657,19 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			Sleep(200);
 		}
 
+		AskState(s);
+		Check(true, label);
+		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
+		PictureAfter(s, line);
+		return true;
+	}
+
+	// press-win <x> <y>: the left button pressed at that place of the editor window and HELD (not let go): a state and a picture can be taken with a button down; release-gizmo lets it go
+	if (verb == "press-win" && w.size() >= 3)
+	{
+		int const x = atoi(w[1].c_str()), y = atoi(w[2].c_str());
+
+		DragWindow(s, x, y, x, y, false, false, false, false, true);
 		AskState(s);
 		Check(true, label);
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());

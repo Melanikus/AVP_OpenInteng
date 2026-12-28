@@ -11,6 +11,7 @@
 //   <stem>-stockonly.rif  with one more top-level chunk ("DRAKSAME", 4 bytes of 0) that nothing reads: other bytes than Steam's, the very same shapes
 //   <stem>-onenew.rif     with the first point of one copy of its first outside shape moved 1 mm along x: exactly one shape whose bytes stock has nowhere
 //   <stem>-onenew2.rif    the same moved 2 mm: "a changed map" (another SHA-256), still one new shape
+//   <stem>-onenew-packed.rif  the onenew map packed by the game's own packer (REBCRIF1): the same level in a package, another file with another SHA-256
 // FRESH EVERY RUN, NOTHING DELETED: each file is made when it is missing, kept when it is there with the same bytes, and the run is refused (exit 1) when it
 // is there with other bytes. It prints what it made.
 
@@ -22,6 +23,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -244,8 +246,21 @@ int main(int argc, char **argv)
 		return Refuse(shapeName + ": " + why);
 	}
 
+	// the onenew map in a package: the packer gives memory of its own (freed here), whose size is the heading and the packed data
+	Bytes packed;
+	{
+		std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(HuffmanCompression((unsigned char *)oneNew.data(), (int)oneNew.size()), free);
+
+		if (!package || package->CompressedDataSize < 0)
+		{
+			return Refuse("the packer gave no package");
+		}
+
+		packed.assign((char const *)package.get(), (char const *)package.get() + sizeof(HuffmanPackage) + (size_t)package->CompressedDataSize);
+	}
+
 	if (!PutFile(out / (stem + "-stockonly.rif"), stockOnly, &why) || !PutFile(out / (stem + "-onenew.rif"), oneNew, &why) ||
-		!PutFile(out / (stem + "-onenew2.rif"), oneNew2, &why))
+		!PutFile(out / (stem + "-onenew2.rif"), oneNew2, &why) || !PutFile(out / (stem + "-onenew-packed.rif"), packed, &why))
 	{
 		return Refuse(why);
 	}

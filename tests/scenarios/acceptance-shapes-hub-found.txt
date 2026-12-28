@@ -1,0 +1,15 @@
+# ACCEPTANCE (red first): the FOUND form (no list kept) is asked on the Construction hub only. Started on Object Placement the form waits (the state line says so) and opens at the first frame the hub is up.
+# RED before the change: the form opens over Object Placement.
+# changes-data
+#ini ShapesInTests=1
+screen Object Placement
+level {datadir}/avp_rifs/Statue.RIF
+pictures on
+state
+wait-moving 60000 shapes asking (waits for the Construction hub)
+expect-no-dialog
+expect-screen Object Placement
+click-bar Mode > Exit
+wait-moving 60000 shapes (the form is open)
+expect-screen Construction
+expect-dialog Open Inteng

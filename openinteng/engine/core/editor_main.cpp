@@ -436,6 +436,7 @@ static ui::PanelLayout PlaceTheView(int windowWidth, int windowHeight)
 }
 
 bool keyDown[256];
+static bool mouseDown[256];   // the mouse buttons the messages say are down, by virtual key (1 left, 2 right): KeyReader_Held's table for the buttons (TheHubIsQuiet)
 
 // Shift is down: the real key, or the harness's (a hidden run posts messages, which never move GetKeyState: the scenario's `chord Shift D` posts a Shift key-down the table above records, and a posted click carries kHeldShift)
 // A key held now (key_reader.h): the editor's own table, and the real keyboard only when no scenario drives the editor (a -picture run: then the person at the computer
@@ -4944,6 +4945,17 @@ void SaveTheCopy()
 	copySavedChanges = open->Changes();
 	declinedChanges = ~0u;   // every change is saved: none is one a No was said for
 
+	// the saved bytes carry the map's shapes answer over to the file written (a decline is kept: shapes_start_screen.h): the SHA-256 of the bytes the save wrote, as the next start reads the file
+	{
+		std::string savedSum;
+
+		if (host::ShapesStartScreen_WantsSavedSum(opened) && open->FileBytesSumHex(&savedSum))
+		{
+			// over the file it was opened from, the saved bytes take the place of the map's decline; to another file (a hidden run's copy) both stay
+			host::ShapesStartScreen_LevelSaved(opened, savedSum, target, _stricmp(target.c_str(), openedFile.c_str()) == 0);
+		}
+	}
+
 	if (saveTheModel)
 	{
 		hierarchyModelSavedOn = open->Identity();
@@ -8998,12 +9010,34 @@ static bool HierarchyKey(WPARAM key)
 		return true;
 	}
 
+	bool const shift = ShiftDown();
+
 	if (!HierarchyView_IsShown())
 	{
-		return false;
+		// NO MODEL IS SHOWN. On the Hierarchy screen a key whose one meaning here is an edit at the shown model's position SAYS SO: a digit and Shift + the digit (a key frame's
+		// flag), Q and Shift + Q (its sound), Shift + plus and Shift + minus (the delta's time). inteng does nothing then and says nothing; the words are ours. The view is asked
+		// for the model first (HierarchySyncView): with a hierarchy and a sequence chosen it shows it, or says itself why it can't (hierarchyViewWhy: those words stay), and a
+		// model that comes up takes the key below. The other keys go on as they did: some mean something else with no model (Home is the zoom's, L the lights').
+		bool const anEditKey = (key >= '0' && key <= '9') || key == 'Q' || ((key == kKeyPlus || key == kKeyMinus) && shift);
+
+		if (!(onHierarchy && anEditKey))
+		{
+			return false;
+		}
+
+		HierarchySyncView();
+
+		if (!HierarchyView_IsShown())
+		{
+			if (hierarchyViewWhy.empty())
+			{
+				Answer("Hierarchy: no model is shown, so that key does nothing: choose one with Select Hierarchy and Select Sequence first");
+			}
+
+			return true;
+		}
 	}
 
-	bool const shift = ShiftDown();
 	bool const inMode = onHierarchy && hierarchyModelOpen;
 	DWORD const answerWas = hierarchyAnswerUntil;   // a key whose command gave an answer (the time keys, the sound keys) keeps those words; the position words are for the other keys
 
@@ -11098,6 +11132,23 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	if (message == kMsgSetCursor && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
 #endif
 
+	// the mouse buttons held, from their messages (read by TheHubIsQuiet): VK_LBUTTON and VK_RBUTTON in the table of held keys the key reader takes. A move carries the buttons
+	// that are down, so a button let go outside the window (nothing captures the mouse, so its up message went elsewhere) is up again at the first move over the window, as the
+	// drags are ended by a move with the left button up (the move handling below)
+	if (message == kMsgLeftDown || message == kMsgLeftUp)
+	{
+		mouseDown[1] = message == kMsgLeftDown;
+	}
+	else if (message == kMsgRightDown || message == kMsgRightUp)
+	{
+		mouseDown[2] = message == kMsgRightDown;
+	}
+	else if (message == kMsgMouseMove)
+	{
+		mouseDown[1] = (wParam & kHeldLeft) != 0;
+		mouseDown[2] = (wParam & kHeldRight) != 0;
+	}
+
 	if (message == kMsgMouseMove || message == kMsgLeftDown || message == kMsgLeftUp || message == kMsgRightDown || message == kMsgRightUp)
 	{
 		barPointerY = InThePanels(window, lParam).y;
@@ -12528,8 +12579,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
-			// A key let go of while another window has the keyboard never reaches this one, so every key counts as up
+			// A key or a mouse button let go of while another window has the keyboard or the mouse never reaches this one, so every key and every button counts as up
 			memset(keyDown, 0, sizeof(keyDown));
+			memset(mouseDown, 0, sizeof(mouseDown));
 
 			// and Sky Map's clock, played, stops (star_proof_view.h; 2026-12-08)
 			{
@@ -15923,6 +15975,32 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	return true;
 }
 
+// THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no typed prompt is up, no key or mouse button is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
+// The shapes questions open only then (shapes_start_screen.h), and anything else that waits for the hub asks the same
+bool TheHubIsQuiet()
+{
+	if (barScreen != host::kIntengHub || MenuLoopUp() || promptFor != kPromptNone || host::AllStockMaps_Busy() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
+	{
+		return false;
+	}
+
+	// a button held: the messages say so, and in a shown run the mouse itself (key_reader.h)
+	if (host::KeyReader_Held(1, mouseDown, NobodyWatching()) || host::KeyReader_Held(2, mouseDown, NobodyWatching()))
+	{
+		return false;
+	}
+
+	for (int key = 0; key < 256; key++)
+	{
+		if (keyDown[key])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
 // stock maps opens a level (level_reopen.h): only when nothing runs on it and it has no changes not saved; else the status line says how to see them
 // Gives back "" when the level was opened again, else why not, for the search's end words (shapes_start_screen.h: said here, they would be put out of sight at once)
@@ -17221,6 +17299,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		shapes.on = theGameFolder[0] && (!pictureAfter || testsAsk);
 		shapes.say = [](std::string const &words) { statusWords.Say(words.c_str(), StatusSayer::Other); };
 		shapes.reopen = ShapesReopenTheLevel;
+		shapes.hubIsQuiet = TheHubIsQuiet;
 		host::ShapesStartScreen_Begin(shapes);
 		ShapesSearchTheOpenedLevel();
 	}

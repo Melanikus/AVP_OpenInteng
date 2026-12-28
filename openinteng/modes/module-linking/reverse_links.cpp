@@ -53,7 +53,7 @@ namespace host
 		ReverseLinksCounts none;
 		ReverseLinksCounts &total = counts ? *counts : none;
 
-		total.walked = total.touched = total.changed = total.linksAdded = total.written = total.skipped = 0;
+		total.walked = total.touched = total.changed = total.linksAdded = total.written = total.skipped = total.pathsCut = 0;
 
 		if (!open || !open->Level())
 		{
@@ -150,7 +150,7 @@ namespace host
 						break;
 					}
 
-					visited->AddReversePath(visit.path);
+					total.pathsCut += visited->AddReversePath(visit.path) ? 0 : 1;
 				}
 
 				if (!refused.empty())

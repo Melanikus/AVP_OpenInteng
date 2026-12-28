@@ -1,0 +1,56 @@
+# ACCEPTANCE (red first): a press and a release on a gizmo handle with no move write nothing. The drag is given up: no write to the level, no take-back kept, gizmolast as it was, and the
+# status says the thing is where it was. Invasion: a placed object (Fan1) on Object Placement, its x arrow and a ring pressed and let go at one pixel; then the same on the player start
+# (a special object).
+# The player start's part looks down at it from 2 m off on each axis, so its handles are on the view and the press reaches the x arrow: a handle off the view is pressed by nothing,
+# and every check after it would pass with nothing tried. Its status is checked as the placed object's is, so a press that misses fails here.
+# On the unchanged build the release writes the pose it pressed on ("move x 0" or "turn y 0", levelchanged 1, "Ctrl+Z takes it back").
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+camera-orbit Fan1
+wait 600
+state
+expect-field-has gizmopoints move x
+expect-field-has gizmopoints turn y
+expect-field gizmolast none
+expect-field levelchanged 0
+
+# ---- the x arrow pressed and let go at one pixel
+drag-gizmo move x 0 0
+wait 300
+expect-field gizmolast none
+expect-field levelchanged 0
+expect-status-not Ctrl+Z takes it back
+expect-status is where it was
+
+# ---- a ring the same
+drag-gizmo turn y 0 0
+wait 300
+expect-field gizmolast none
+expect-field levelchanged 0
+expect-status-not Ctrl+Z takes it back
+expect-status is where it was
+
+# ---- a special object: the player start
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Player Start 1
+expect-no-dialog
+camera -9764 852 8527 3584 401
+wait 400
+state
+expect-field-has gizmopoints move x
+drag-gizmo move x 0 0
+wait 300
+expect-field gizmolast none
+expect-field levelchanged 0
+expect-status-not Ctrl+Z takes it back
+expect-status is where it was

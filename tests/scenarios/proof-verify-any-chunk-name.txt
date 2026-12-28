@@ -1,0 +1,12 @@
+# PROOF (2026-12-14): THE STAR SYSTEM CHECKER READS A LEVEL WITH A CHUNK WHOSE NAME IS NOT LETTERS. Rebellion's own Sulaco holds one chunk whose name isn't letters
+# (28 00 00 00 00 00 00 00, 140 bytes): verify_star_system refused it, as its walk asked every chunk's name to be letters ("REBINFF2's chunks fill it exactly" failed). The game reads
+# any 8 bytes as a name (avpx win95/chunk.cpp, Miscellaneous_Chunk); the walk now does too, its sizes still checked against what is left before any is used (Tao 3).
+# On a Sulaco saved by the editor (sha256 04ab75f0, not packed; its row is in tests/scenario-inputs.txt), read to its star system, pace 60000 (a system hour a real minute).
+# RED on the checker before the fix: refused at the chunk walk. GREEN on the fix.
+# changes-data
+#ini ShapeFolder={datadir}/shape_rifs
+make-level node -e "const fs=require('fs'),p=require('path');const [d,s]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'shape_rifs'),{recursive:true});fs.copyFileSync(p.join(s,'Sulaco.rif'),p.join(d,'shape_rifs','Sulaco.rif'));fs.mkdirSync(p.join(d,'graphics','Custom','Sulaco'),{recursive:true});fs.copyFileSync(p.join(s,'graphics','Custom','Sulaco','Sulaco.RIM'),p.join(d,'graphics','Custom','Sulaco','Sulaco.RIM'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/shapes-sulaco
+start-args sulaco -at 0 0 0 0 0
+wait 1500
+state
+verify verify_star_system.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif pace=60000

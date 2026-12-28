@@ -1,0 +1,33 @@
+# ACCEPTANCE (2026-12-26, OI, Hierarchy): A MODEL FILE WHOSE NAME HOLDS A DOT is shown like any other, and a key that needs the shown model SAYS SO while none is shown.
+# The view took only a name with no dot at all, so a file named like this one opened, listed its hierarchies and sequences, and showed no model; and then a digit,
+# Shift + the digit and Shift + minus did nothing and said nothing. The name's rule is the game's own for a plain file name (hierarchy_model_name.h): a dot inside it is
+# part of the name. RED on the build before: "no model is shown" is never said, and after the two lists the digit does nothing.
+# The file is a COPY of the stock hnpcmarine made by this scene into the run's own folder: a digit on this screen is an edit of the file.
+make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" {datadir}/avp_huds/hnpcmarine.RIF {exedir}hnpcmarine.with-a-dot.rif
+start-args {exedir}hnpcmarine.with-a-dot.rif
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+# no hierarchy chosen yet, so no model is shown: the digit says so
+key 6
+expect-status no model is shown
+key Minus shift
+expect-status no model is shown
+# the two lists, then the model is shown: no words about its name, and the keys do their work
+item 0x3
+expect-dialog Select Hierarchy
+click-row 1
+expect-dialog Select Sequence
+click-row 1
+expect-no-dialog
+wait 400
+expect-status-not not a plain file name
+key 6
+expect-status Add keyframe flag 6 Hit Floor Thud
+key 6 shift
+expect-status Remove keyframe flag 6 Hit Floor Thud
+key Minus shift
+expect-status Delta time: choose a delta sequence with Add delta first
+key V shift
+expect-status Add selected vertices to the bone: turn vertex selection on
