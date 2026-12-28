@@ -2,6 +2,9 @@
 # Texture Map's Delete polys only FLAGS a polygon: it is taken out of its shape when the screen is left with its question's Yes (the save, then the removals). The window's close
 # used to skip all of that: the flag does not change the level's bytes, so the close asked nothing and closed with the polygon still in the level. Now the close's question names
 # the polygons marked to be taken out, and Yes does what the screen's own Exit does on Yes: the save, then the removals.
+# WHICH SAVE WRITES THE FILE WITH ONE POLYGON LESS: the close's own save (CloseAfterTheWrites in editor_main.cpp), not the screen's Return: Return saves first, then the removals are
+# applied, so the removals reach the file only by the save the close makes after the writes. Not covered by any scene: a Return whose save the level refuses (the close then keeps the
+# editor open with Return's words); it needs a save that fails.
 # Invasion: polygon 131 of Bigtube06 (object row 166), as texture-map-poly-delete picks it.
 # RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
 level {datadir}/avp_rifs/Invasion.RIF

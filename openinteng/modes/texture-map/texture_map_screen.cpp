@@ -977,6 +977,9 @@ static void TextureDropSelectionOf(uint8_t const id[8])
 	}
 }
 
+// Return's last save, for the close (TM-2): the words when a save was tried and did not end as "Saved..." (the level refused it), else empty. Set by each Return
+static std::string textureReturnRefusedWords;
+
 static void TextureReturnSave()
 {
 	TextureReturnPass &pass = textureReturnPass;
@@ -994,6 +997,7 @@ static void TextureReturnSave()
 	textureReturnSaving = true;
 	SaveTheCopy();   // its own words on the status line ("Saved: ..." or why not)
 	textureReturnSaving = false;
+	textureReturnRefusedWords = savedWords.compare(0, 5, "Saved") == 0 ? std::string() : savedWords;
 
 	if (savedWords.compare(0, 5, "Saved") == 0)
 	{
@@ -1020,6 +1024,7 @@ static void TextureReturnSave()
 
 static void TextureReturn(std::function<void()> const &then = nullptr)
 {
+	textureReturnRefusedWords.clear();
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level() || textureReturnAsking)
@@ -1444,7 +1449,7 @@ void TexturePolyDropFlags();
 bool TexturePolyAnyWaiting();
 
 // THE LEAVE QUESTION'S YES: Return's save, then the splits and the deletions. `after` (may be empty) is called when they are done: the window's close writes this screen's work with it (TM-2)
-static void TextureLeaveYes(std::function<void()> const &after)
+static void TextureLeaveYes(std::function<void(bool ok, std::string const &words)> const &after)
 {
 	// 0x55c172: FUN_00572440 (gated: nothing written when only flags wait; its shared-shape questions first), then 0x54c0de-0x54c0ef: the splits, then the deletions
 	TextureReturn([after]()
@@ -1463,7 +1468,7 @@ static void TextureLeaveYes(std::function<void()> const &after)
 
 		if (after)
 		{
-			after();
+			after(textureReturnRefusedWords.empty(), textureReturnRefusedWords);   // a save the level refused is handed on with its words
 		}
 	});
 }
@@ -1522,9 +1527,9 @@ bool TextureMap_CloseHolds(std::string *what)
 void TextureMap_CloseWrite(std::function<void(bool ok, std::string const &words)> const &then)
 {
 	TextureWrapPolygons(texturePolygons);
-	TextureLeaveYes([then]()
+	TextureLeaveYes([then](bool ok, std::string const &words)
 	{
-		then(true, std::string());
+		then(ok, words);
 	});
 }
 
