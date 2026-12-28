@@ -503,8 +503,77 @@ static void TestBareTitle()
 	Check(!bar.IsOpen() && bar.PointedTitle() == -1, "closed again: no title is pointed until the pointer moves");
 }
 
+static void TestBlankRow()
+{
+	puts("A blank row:");
+
+	// a menu of four rows: A, B, a blank row, C
+	MenuItem blankRow = { "", 0, 0 };
+
+	blankRow.blank = true;
+
+	MenuItem const rows[] = { { "A", 0, 1 }, { "B", 0, 2 }, blankRow, { "C", 0, 3 } };
+	Menu const menu = { "AutoLink", rows, 4 };
+	MenuBar bar;
+
+	Check(bar.Load(&menu, 1) && bar.Loaded(), "a bar with a blank row loads");
+
+	MenuItem named = blankRow;
+
+	named.name = "x";
+
+	MenuItem const withWords[] = { { "A", 0, 1 }, named };
+	Menu const wordsMenu = { "File", withWords, 2 };
+	MenuItem withAction = blankRow;
+
+	withAction.action = 5;
+
+	MenuItem const actionRows[] = { { "A", 0, 1 }, withAction };
+	Menu const actionMenu = { "File", actionRows, 2 };
+	MenuItem withKeys = blankRow;
+
+	withKeys.keys = "Ctrl+X";
+
+	MenuItem const keyRows[] = { { "A", 0, 1 }, withKeys };
+	Menu const keyMenu = { "File", keyRows, 2 };
+	MenuBar other;
+
+	Check(!other.Load(&wordsMenu, 1) && !other.Load(&actionMenu, 1) && !other.Load(&keyMenu, 1), "a blank row with words, an action or keys is refused");
+
+	MenuItem const twoBlanks[] = { { "A", 0, 1 }, blankRow, blankRow, { "B", 0, 2 } };
+	Menu const twoMenu = { "File", twoBlanks, 4 };
+
+	Check(other.Load(&twoMenu, 1), "two blank rows may stand in one menu (they have no action to be told apart by)");
+
+	Box const toolbar = { 0, 0, 1024, 32 };
+	Box const room = { 0, 32, 260, 716 };
+	int32_t const titles[] = { 70 };
+	int32_t const drops[] = { 180 };
+
+	bar.Load(&menu, 1);
+	bar.LayOut(toolbar, room, titles, drops, 20);
+	bar.Handle(KeyEvent(Key::Menu));
+	Check(bar.ShownItems() == 4 && BoxIs(bar.DropBox(), 0, 32, 180, 80), "the drop-down has a row for it: four rows, the height of four");
+	Check(!bar.IsEnabled(0, 2) && bar.IsEnabled(0, 1), "the blank row is off for good, and its neighbours on");
+
+	bar.SetEnabled(0, true);
+	Check(!bar.IsEnabled(0, 2), "turning on the action 0 does not turn it on");
+
+	Check(bar.LitItem() == 0 && bar.Handle(KeyEvent(Key::Down)) == MenuAnswer::Moved && bar.LitItem() == 1 && bar.Handle(KeyEvent(Key::Down)) == MenuAnswer::Moved && bar.LitItem() == 3,
+		"Down passes over the blank row");
+	Check(bar.Handle(KeyEvent(Key::Up)) == MenuAnswer::Moved && bar.LitItem() == 1, "and so does Up");
+
+	// the pointer over it lights nothing new, a press on it picks nothing, keeps the menu open and says no item is off
+	bool const moved = bar.PointAt(10, 32 + 45);
+
+	Check(!moved && bar.LitItem() == 1, "the pointer on the blank row lights nothing");
+	Check(bar.Press(10, 32 + 45) == MenuAnswer::Nothing && bar.IsOpen() && bar.Picked() == 0 && bar.Refused() == 0, "a press on it picks nothing, leaves the menu open and names no item that is off");
+	Check(bar.Press(10, 32 + 65) == MenuAnswer::Picked && bar.Picked() == 3, "and the row after it is C, picked by a press at its own place");
+}
+
 int main()
 {
+	TestBlankRow();
 	TestLoading();
 	TestKeys();
 	TestOff();

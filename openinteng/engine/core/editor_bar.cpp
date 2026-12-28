@@ -209,6 +209,15 @@ static bool AddIntengItems(EditorBarRoom *room, const host::IntengItem *items, s
 
 		ui::MenuItem shown = { item.name, nullptr, item.action, nullptr, item.access };
 
+		if (item.blank)
+		{
+			// a blank row of inteng's table: a row of the bar's own kind, with no words and no action (the bar draws it empty and never picks it)
+			shown.name = "";
+			shown.action = 0;
+			shown.access = -1;
+			shown.blank = true;
+		}
+
 		if (item.level == 1)
 		{
 			size_t const from = *subUsed;

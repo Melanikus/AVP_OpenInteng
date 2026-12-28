@@ -195,6 +195,7 @@ namespace host
 		int32_t access;       // the place in name of the letter inteng underlines (the one after its "&", FUN_0046ce70 0x46ceac), -1 for none
 		int32_t level = 0;    // 0 an item; 1 an item that opens a CASCADE (inteng's kind 1 with kind-2 records under it: picks nothing, reassess/dialog-look-drake.md BAR-10..12);
 		                      // 2 a row of that cascade (kind 2), listed right after its level-1 item
+		bool blank = false;   // a BLANK ROW (a record with no words: inteng's AutoLink has one): shows nothing, does nothing, no tag and no work; its action is its record's place, as any row's
 	};
 
 	struct IntengMenu

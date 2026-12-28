@@ -259,6 +259,7 @@ namespace host
 			{ "Load from file", 0x50007, 0xa3, IntengTag::None, IntengWork::AutoLinkLoadFile, -1, 0 },
 			{ "Module (delete old)", 0x50008, 0xa5, IntengTag::None, IntengWork::AutoLinkModuleNew, -1, -1 },
 			{ "Environment (delete old)", 0x50009, 0xa6, IntengTag::None, IntengWork::AutoLinkEnvironmentNew, -1, -1 },
+			{ "", 0x5000a, 0x0, IntengTag::None, IntengWork::None, -1, -1, 0, true },
 			{ "Delete Links", 0x5000b, 0x0, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Module", 0x5000c, 0xa7, IntengTag::None, IntengWork::DeleteLinksPicked, -1, 0, 2 },
 			{ "Environment", 0x5000d, 0xa8, IntengTag::None, IntengWork::DeleteLinksAll, -1, -1, 2 },
@@ -316,7 +317,7 @@ namespace host
 		};
 		IntengMenu const kMenus4[] =
 		{
-			{ "AutoLink", kItems4_0, 12, 0 },
+			{ "AutoLink", kItems4_0, 13, 0 },
 			{ "Link", kItems4_1, 3, 0 },
 			{ "Branch", kItems4_2, 4, 0 },
 			{ "View Mode", kItems4_3, 6, 0 },
