@@ -4,8 +4,8 @@
 # the polygons marked to be taken out, and Yes does what the screen's own Exit does on Yes: the save, then the removals.
 # Invasion: polygon 131 of Bigtube06 (object row 166), as texture-map-poly-delete picks it.
 # RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 # a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save
