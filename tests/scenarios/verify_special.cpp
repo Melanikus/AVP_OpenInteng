@@ -1,5 +1,5 @@
 // verify_special.cpp: the check program of the Object Placement scenario (tests/scenarios/object-placement-main-job.txt): a level edited in the running editor and saved by Save a copy is read back
-// through the game's own loader and the special objects it holds are compared with what the scenario typed. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// through the game's own loader and the special objects it holds are compared with what the scenario typed. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_special <the saved copy> <check> [<check> ...]; a check is  <kind>|<name>|<field>=<value>|...   with kind generator, badguy, start, sound or particle (a start has no name: give *),
@@ -186,7 +186,7 @@ int main(int argc, char **argv)
 		}
 
 		// sounddir|<folder>: the level's own sound folder (REBENVDT > SOUNDDIR, read as track_edit.cpp reads it) is exactly <folder>, capitals and all. (Added
-		// 2026-11-27 by Melanikus (Dietrich): the sound import gives a level with no folder its own, Custom\<level>.)
+		// 2026-11-27: the sound import gives a level with no folder its own, Custom\<level>.)
 		if (parts[0] == "sounddir")
 		{
 			std::string const holds = LevelSoundDirectory(&file);

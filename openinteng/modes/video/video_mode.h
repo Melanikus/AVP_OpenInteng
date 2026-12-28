@@ -1,9 +1,9 @@
 // video_mode.h: THE OWNER'S VIDEO MODE's engine (alpha.5 item 2, his words 11-22: "let's add a new mode for video, it only has load and mode exit and displays a black
 // screen 'Drag and drop .mp4 or use Load -> Browse', while video loads you'll put a loading message with % let them fit/crop/expand, cut start and ending, turn volume up
 // and down, drawn a rectangle over the video to show how it'll display down (the '128p' aspect ratio)"; "Don't put it directly on strategy mode"). Written 2026-11-22 by
-// Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHO DOES WHAT. This engine holds the video and does the work; the SCREEN (Drake's video_mode_screen: the Mode menu's entry, the black screen and its words, Load >
+// WHO DOES WHAT. This engine holds the video and does the work; the SCREEN (the video_mode_screen: the Mode menu's entry, the black screen and its words, Load >
 // Browse... and Mode > Exit, the controls and the rectangle drawn) only reads VideoMode_View() each frame and calls the calls below. Everything here is called from the
 // editor's own thread; the reading, the encoding and the save run on a worker of their own (one at a time), whose progress VideoMode_Frame takes each frame.
 // THE PATH IS HOSTILE: every file handed in goes through video_drop.h's check first, then video_import.h's own (Tao 3). Nothing here touches a level, a strategy or a Message.
@@ -128,7 +128,7 @@ namespace host
 	bool VideoMode_PutPreview(std::vector<uint8_t> const &smk, std::string *why);
 
 	// That place as Barry's decoder opens it (FmvPreview_Start takes the system's own letters, CP_ACP): *folder with its last '\', *name the film's. False with
-	// *why when either can't be said in those letters whole (Vasquez's review of 605357a1, SHOULD 1: the folder can be 288 wide letters, up to 577 bytes in a
+	// *why when either can't be said in those letters whole (the review of 605357a1, SHOULD 1: the folder can be 288 wide letters, up to 577 bytes in a
 	// double-byte code page, and the conversion's result was never looked at)
 	bool VideoMode_PreviewPlayerPath(std::string *folder, std::string *name, std::string *why);
 

@@ -1,4 +1,4 @@
-// light_screen.cpp: LIGHT SOURCING: the light picked by a click, its fields, its keys (attributes, copy / paste / drop / remove, the ambience, the write-back), Enter and Leave. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// light_screen.cpp: LIGHT SOURCING: the light picked by a click, its fields, its keys (attributes, copy / paste / drop / remove, the ambience, the write-back), Enter and Leave. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -84,7 +84,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -176,7 +176,7 @@
 #include "editor_keys.h"   // the editor's own key and message names
 
 // ---- Light Sourcing (M-3): a click on the view picks a light, and its numbers are typed in the field panel ----
-// (Added 2026-11-15 by Melanikus (Frost).) On the two Light Sourcing screens a click on the view picks the light nearest to the line it
+// (Added 2026-11-15.) On the two Light Sourcing screens a click on the view picks the light nearest to the line it
 // makes (light_pick.h), and the selected light's numbers show in the field panel and are typed there (the same editable record as any chunk).
 // inteng's own light keys (D drop, V paste, C copy, R remove, L fly, S on, X off, O overwrite) and the bar items that go with them (Toggle
 // on/off, Switch all on) are NOT here: their handlers (FUN_004ab860, FUN_004ac080, FUN_004ac240 and the others) are not read yet

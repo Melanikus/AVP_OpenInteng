@@ -1,4 +1,4 @@
-// screen_keys.h: the KEYS inteng's screens read themselves (not the menus' items), as a table: which key does which inteng command on which screen. Written 2026-11-15 by Melanikus (Drake) for
+// screen_keys.h: the KEYS inteng's screens read themselves (not the menus' items), as a table: which key does which inteng command on which screen. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The keys' sources: inteng's key flags (the exe's key array: the flag of a key is 0xd87a40 plus its code, so 'N' is
 // 0xd87a8e), each read from the screen's own handler (AvP-docs\engine\inteng\inteng-menus.md, the "key" column, and the dumps named below); the help texts (inteng-help-keys.md) list more keys than the
 // handlers read: a help line with no key flag in its handler is not in the table (it is marked "not in AvP's code" in drake-help-keys.md).

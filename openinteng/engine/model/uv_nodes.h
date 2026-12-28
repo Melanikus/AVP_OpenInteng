@@ -1,6 +1,6 @@
 // uv_nodes.h: the Texture Map's O / Shift+O (CYCLE NODES, 0xbf / 0xc0, inteng FUN_00571310) and V / Shift+V (REVERSE NODES, 0xc1 / 0xc2, FUN_00571910) on a polygon's texture coordinates
 // (its nodes), and on its texture animation's frames with Shift (TM-C H5; texture-map-closeout-dietrich.md part 2). The pure part, no level: the screen's own is openinteng/modes/texture-map/texture_nodes.h.
-// Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // INTENG (dump-all-4.txt 30092-30700), on each selected polygon that is textured (FUN_0042bce0 of its picture):
 // - ALONE (no partner in the pairing, DAT_00914d3c -1): its three nodes. Cycle: node k takes node k + 1's (u, v), the last takes the first's (0x5713cc-0x571417). Reverse: nodes 1 and 2 swap,
@@ -11,7 +11,7 @@
 //   partner (the partner's wins where both have it), and the near one own-first.
 // - With Shift (param 1): the same on every frame of the polygon's texture animation (a frame: six numbers, u0 v0 u1 v1 u2 v2, as TEXTANIM holds them), and for a pair on both polygons'
 //   frames together when both animate in the same group (0x571666-...).
-// DECIDED UV-NODES-FILE-QUAD (Drake 11-18): a polygon of the FILE with four corners of its own (inteng holds none: its quads are two triangles and their pairing) is turned as inteng turns a
+// DECIDED UV-NODES-FILE-QUAD (11-18): a polygon of the FILE with four corners of its own (inteng holds none: its quads are two triangles and their pairing) is turned as inteng turns a
 // merged quad's four corners, in its own order: Cycle k <- k + 1, 3 <- 0; Reverse 0 <-> 3, 1 <-> 2.
 
 #pragma once

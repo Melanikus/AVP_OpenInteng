@@ -1,5 +1,5 @@
 // The test for AutoLink's "Load from file" (host::MlfParse / MlfReadFile / AutoLink_FromMlf, openinteng/modes/module-linking/autolink_mlf.cpp, autolink_edit.cpp): a HOSTILE-INPUT test. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_autolink_mlf_test.exe [<a level .rif> <a folder it may write its files into>]. With no arguments only the parser is checked. The level is only read.
 // THE PARSER (no level needed): a good file of two records parses to them; every way a file can be bad is REFUSED, with the record's number, and no record is given back: empty, a name with no

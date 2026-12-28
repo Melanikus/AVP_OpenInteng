@@ -1,6 +1,6 @@
 // track_sections.h: a track's sections and sounds as numbers, and what inteng's Track Editing screen does to them (Edit Track 0x36 and page 2 of its menu:
 // Add Section 0x518, Delete Section 0x51f, Finish End Pos Edit 0x517, Edit Pivot Point 0x51d, Properties 0x51b / 0x527, Sound 0x524..0x52b, Delete Track
-// 0x520). Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 0x520). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // No window and no game types: plain numbers over the bytes of an OBJTRAK2 payload and a TRAKSOUN payload (openinteng/engine/model/tracks_fields.h has the layout), so a test
 // can drive it. track_edit.h reads and writes the chunks in the open level (TrackCopy / TrackPasteAbsolute / TrackRemove); track_play_game.h plays a track with the

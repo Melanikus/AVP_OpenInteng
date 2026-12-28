@@ -1,4 +1,4 @@
-// See hierarchy_mode.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
+// See hierarchy_mode.h. Written 2026-11-15 for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "hierarchy_mode.h"

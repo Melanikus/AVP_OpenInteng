@@ -1,5 +1,5 @@
 // dialogs.h: THE ONE PLACE inteng's dialogs are made from: the message box, the Yes / No confirm, the text dialog, the list dialog and the form toolkit (dialog_box.h, list_picker.h hold the traced layouts; this holds the open dialog, its answer, its drawing and
-// its state line). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// its state line). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE (any mode):
 //   host::Dialogs_Message("All modules have adjacent modules");                                       // FUN_00474030: the words and Ok
@@ -8,7 +8,7 @@
 //   host::Dialogs_List("Select Sequence", rows, [](int place) { ... });                               // FUN_00475bf0: the rows shown sorted; place is the row's place in the rows given, -1 for Escape
 //   host::Dialogs_Form(spec, [](int answer, std::vector<host::DialogWidget> const &widgets) { ... }); // the toolkit: window, title, labels, edits (10 letters), check boxes (radio by group), buttons; answer 3 = Ok / Return, 1 = Escape, a button's own answer
 // While one is open nothing else takes a press or a key (it is modal, FUN_0057c800; but for a form whose view stays live, Dialogs_ViewLive below), and the editor's prompt stays 0. The editor calls Dialogs_SetScreen each frame, Dialogs_Press / Dialogs_Key for the window's messages, Dialogs_Draw for the panel pass and
-// Dialogs_State for the state line (Bishop's harness contract: dialog, dialogkind, dialogrows, dialogrow1, dialogbuttons, dialogtext, and for forms dialogchecks and dialogfields).
+// Dialogs_State for the state line (the harness contract: dialog, dialogkind, dialogrows, dialogrow1, dialogbuttons, dialogtext, and for forms dialogchecks and dialogfields).
 #pragma once
 
 #include <stdint.h>
@@ -74,7 +74,7 @@ namespace host
 	bool Dialogs_Key(bool isChar, uint32_t key);
 
 	// The mouse wheel (delta as kMsgWheel gives it, 120 a notch): an open combo list scrolls by it (dialog_box.h). True when a dialog is open (it takes the wheel). Added 2026-11-21
-	// by Melanikus (Vasquez).
+	//.
 	bool Dialogs_Wheel(int32_t delta);
 
 	// What to paint: gray behind the window, then boxes and lines (the editor's panel pass takes both lists)
@@ -89,10 +89,10 @@ namespace host
 		std::string comborows;  // the rows of the combo whose list is open: "<words>_<x> <y> <width> <height>" separated by | (the harness's click-combo-row presses one)
 		std::string cells;   // a list's rows on the PAGE SHOWN: "<row words>@x,y,width,height|..." (the harness's click-choice clicks one by its words)
 		std::string overlist;   // the window's words the panel pass paints OVER its open drop-down list, separated by | ("" none: the list covers them, as it must)
-		// a FORM's parts that reach past its window (Drake 11-22; the owner: "Menus are drawing on top of each other"): "<part>: right <pixels> ..." separated by |,
+		// a FORM's parts that reach past its window (11-22; the owner: "Menus are drawing on top of each other"): "<part>: right <pixels> ..." separated by |,
 		// each part measured on what is drawn (a label's words as wide as the font draws them), or "none" when every part is inside; "" for no form
 		std::string past;
-		// a FORM's labels' words as drawn, in its order, separated by | (Dietrich 11-27: a form's words can be read by a scenario, the generator form's hive warning first), "" for none
+		// a FORM's labels' words as drawn, in its order, separated by | (11-27: a form's words can be read by a scenario, the generator form's hive warning first), "" for none
 		std::string labels;
 		std::string window;   // the open form's own window box, "<x> <y> <width> <height>" in the screen's pixels; "" for none
 		// the open form's box in focus (added 2026-12-04 for the AvP port): its number among dialogfields (from 1, as form-field and click-field count them), and

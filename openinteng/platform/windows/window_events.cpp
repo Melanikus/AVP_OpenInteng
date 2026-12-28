@@ -1,4 +1,4 @@
-// See window_events.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// See window_events.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "window_events.h"
@@ -52,7 +52,7 @@ bool WindowEvents_FromMessage(UINT message, WPARAM wParam, bool shiftHeld, bool 
 		return true;
 	}
 
-	// F10 is no menu key: in inteng it is camera slot 9 (F-keys restore, Shift+F-keys save), and Windows sends it as a system key, which the editor's window handles as the F key it is (Bishop 11-16)
+	// F10 is no menu key: in inteng it is camera slot 9 (F-keys restore, Shift+F-keys save), and Windows sends it as a system key, which the editor's window handles as the F key it is (11-16)
 
 	if (message == kMsgChar)
 	{

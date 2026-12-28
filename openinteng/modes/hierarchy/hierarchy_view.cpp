@@ -1,4 +1,4 @@
-// hierarchy_view.cpp: see hierarchy_view.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// hierarchy_view.cpp: see hierarchy_view.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every call is the game's own, in the order the game's own code makes a placed hierarchy: projload.cpp LoadedPlacedHierarchy::load_rif (the file), bh_placed_hierarchy.cpp PlacedHierarchyBehaveInit
 // (GetNamedHierarchyFromLibrary, Create_HModel, InitHModelSequence) and MakePlacedHierarchyNear (the display block), PlacedHierarchyBehaveFun (ProveHModel each frame).
@@ -91,7 +91,7 @@ bool HierarchyView_LoadModel(const char *modelName, std::string *why)
 	auto const known = libraryNameOf.find(lower);
 
 	// Loaded before AND still in the game's library. A level closed since then (opened again, or the view reloaded after an edit: LevelView_Close -> EndNPCs ->
-	// EmptyHierarchyLibrary) deleted every model the library held, so a name remembered from before is loaded again (Bishop's LEAD A, 2026-11-24)
+	// EmptyHierarchyLibrary) deleted every model the library held, so a name remembered from before is loaded again (the LEAD A, 2026-11-24)
 	if (known != libraryNameOf.end())
 	{
 		for (LIF<Global_Hierarchy_Store *> each(&Global_Hierarchy_Library); !each.done(); each.next())

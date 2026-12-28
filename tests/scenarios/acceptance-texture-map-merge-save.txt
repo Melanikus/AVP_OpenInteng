@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first): TM-B 2c, Merge's save (FUN_0055b900; Dietrich, 2026-11-18; reassess/tm-b-merge-map.md). While viewing, X, Polygon (Tab) and Exit ask "Would you like to save the
+# ACCEPTANCE (red first): TM-B 2c, Merge's save (FUN_0055b900; 2026-11-18; reassess/tm-b-merge-map.md). While viewing, X, Polygon (Tab) and Exit ask "Would you like to save the
 # changes\nto this shape?.\nIf you don't the changes will be lost." when B changed something; Yes writes the pairing into the shape's SHPMRGDT (and its SHPMORPH / ASALTTEX sub-shapes') and the
-# level file (FUN_004719e0 at 0x55bf68); No puts the numbers back (0x55c016). Ours had no save: X stopped viewing and the pairing was lost. His path: Invasion, Mode > Texture Map, Mode > Merge,
+# level file (FUN_004719e0 at 0x55bf68); No puts the numbers back (0x55c016). Ours had no save: X stopped viewing and the pairing was lost. The path: Invasion, Mode > Texture Map, Mode > Merge,
 # flam014 (the object list's first row: polygons 0 and 1 a pair), M, 0 picked (its pair with it), B (parted), X: the question, Yes: the saved copy has 0 and 1 parted, every other number as it
 # was; then M again (71 pairs, read from the level), 0 and 1 picked, B (paired again), Tab: the question, No: M again still shows 71 (nothing written).
 screen Construction

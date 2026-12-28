@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Delete Multiple Strategies runs its groups in inteng's ORDER (S-87 of reassess/strategy-data.md; Vasquez, 2026-11-17). FUN_005380d0 deletes the typed kinds first
+# ACCEPTANCE (red first): Delete Multiple Strategies runs its groups in inteng's ORDER (S-87 of reassess/strategy-data.md; 2026-11-17). FUN_005380d0 deletes the typed kinds first
 # (0x53812e-0x5381da: Switches, Doors, Lighting effects, Mission Objective, Messages 0x49, Volume of Death, Self Destruct; FUN_00536bd0 takes a VIRTUAL object away with its strategy), then the
 # pickups and the species, then OBSOLETE SWITCHES LAST (FUN_00537030, 0x53874f: its repair pass resets the targets the deletes left dead, then every virtual switch whose network of targets is
 # all virtual switches is destroyed), then always the repair pass (FUN_00536ad0, 0x538764) and the recolouring (FUN_00522650).

@@ -1,5 +1,5 @@
 // The test for every picture a texture picker offers, and its order (openinteng/engine/model/game_pictures.h; the owner, 2026-12-01: "Every texture picker on open inteng
-// should show every texture we have availible"). Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// should show every texture we have availible"). Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //   (1) offered: an environment's picture as the fast files name it; Mission Pack's; a custom import, loose, in its own capitals; `\` or `/`
 //   (2) not offered: HUD, character, common and common-objects pictures; a relief map (_depth, _normal); not a .rim; not below graphics\; a folder alone;
@@ -10,7 +10,7 @@
 //   (5) one picture met twice (packed, and loose in other capitals) is offered once, the first spelling kept
 //   (6) a level's own picture that isn't an environment's (its HUD's) is still offered, as the level's own
 //   (7) at most kGamePicturesMost: 9,000 pictures give 8,192, the stock and the level's own first
-//   (8) a level's own name the game's rule refuses (Dietrich's SHOULD 1 on 556339d0, Tao 3: the level's list is the level's, hostile) isn't offered: one going
+//   (8) a level's own name the game's rule refuses (the SHOULD 1 on 556339d0, Tao 3: the level's list is the level's, hostile) isn't offered: one going
 //       up a folder, one starting at the top, one with a character the rule refuses
 // RED FIRST: on a stand-in that offers nothing, every check of (1) and (3) to (7) fails.
 

@@ -1,5 +1,5 @@
 // verify_hierarchy.cpp: the check program of the Hierarchy scenario (tests/scenarios/hierarchy-main-job.txt): a model edited in the running editor and saved by Save a copy is read back
-// through the game's own loader and compared with the original model. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// through the game's own loader and compared with the original model. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USAGE: verify_hierarchy <the original model .rif> <the saved copy> <hierarchy name> <sequence number> <sub number> <wav name>

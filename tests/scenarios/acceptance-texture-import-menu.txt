@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, the RIM import page's piece 2, plan-rim-import.md: "A Texture Map entry, Import texture..., for the same form"): Texture
+# ACCEPTANCE (red first; 2026-11-23, the RIM import page's piece 2, plan-rim-import.md: "A Texture Map entry, Import texture..., for the same form"): Texture
 # Map's first bar has a menu of ours, Import, and its one item is "Import texture...". The item opens Windows' own Open dialog for one picture, and the picture
 # picked goes through the drop's own checks to the form (texture_import_screen.cpp TextureImportScreen_Browse): that path is acceptance-texture-import's. The dialog
 # itself isn't driven: no scenario drives Windows' Open dialog, and a hidden run must never show one on the owner's screen.

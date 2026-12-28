@@ -1,5 +1,4 @@
-// The test that the bars' titles WRAP onto more rows when they are wider than the window, and that every title can be clicked at every window width the editor allows. Written 2026-11-15 by Melanikus
-// (Apone) for AVP_OpenInteng, after Bishop's order (a hidden Waypoint run showed "Menus past the window's edge: Edit Extents" on page 3 at 1008 pixels: an item that cannot be clicked breaks Melanikus's
+// The test that the bars' titles WRAP onto more rows when they are wider than the window, and that every title can be clicked at every window width the editor allows. Written 2026-11-15 for AVP_OpenInteng, after the order (a hidden Waypoint run showed "Menus past the window's edge: Edit Extents" on page 3 at 1008 pixels: an item that cannot be clicked breaks Melanikus's
 // click rule). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // For EVERY screen and EVERY page of it (the code-built screens have several: inteng's menu method +0x18) and a range of window widths, from the least width the editor allows (EditorBar_LeastWidth) up:
@@ -101,7 +100,7 @@ static void TryOne(size_t screen, int32_t page, int32_t width, Counts *counts)
 
 	for (size_t r = 0; r < rows.rowCount; r++)
 	{
-		// a page of inteng's with no menu of its own on the bar (some of Track Editing's pages hold only the pop-up table) is one empty row: the editor's own menu that was on every page is gone (Bishop 11-16)
+		// a page of inteng's with no menu of its own on the bar (some of Track Editing's pages hold only the pop-up table) is one empty row: the editor's own menu that was on every page is gone (11-16)
 		if (rows.menuCount[r] == 0 && !logicalMenus.empty())
 		{
 			fail("row " + std::to_string(r) + " is empty");

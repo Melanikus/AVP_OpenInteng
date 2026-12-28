@@ -1,6 +1,6 @@
 // The test of Light Sourcing's O between ANY two lights (light_keys.h LightCopyOver; inteng's FUN_004acf30 0x4ad34e-0x4ad3f5, AvP-docs\engine\inteng\reassess\light-closeout-frost.md TB-L1): a light of the
 // set over a light of the set, a placed light over a light of the set, a light of the set over a placed light and a placed light over a placed light, each on a fresh open of a real level, the copy
-// saved and read again by the game's loader. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// saved and read again by the game's loader. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_light_copy_over_test.exe <Invasion> <a folder for the copies> <a placed lamp> <another placed lamp>. With no arguments it says so and passes. The level is only read.
 

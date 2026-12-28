@@ -1,4 +1,4 @@
-// track_pages.cpp: see track_pages.h. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// track_pages.cpp: see track_pages.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "track_pages.h"
 

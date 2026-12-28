@@ -1,4 +1,4 @@
-// world_overlay.cpp: see world_overlay.h. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// world_overlay.cpp: see world_overlay.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "world_overlay.h"
 

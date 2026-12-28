@@ -1,4 +1,4 @@
-// The test for the "Alien auto waypoint" menu's typed words (host::AlienAutoWaypoint_Parse / _StartWords, openinteng/modes/waypoint/alien_auto_waypoint.cpp). Written 2026-11-20 by Melanikus (Vasquez) for
+// The test for the "Alien auto waypoint" menu's typed words (host::AlienAutoWaypoint_Parse / _StartWords, openinteng/modes/waypoint/alien_auto_waypoint.cpp). Written 2026-11-20 for
 // AVP_OpenInteng (the owner's ask through Bishop: "a drop down with environment or modules and accept a string of multiple modules"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
@@ -6,7 +6,7 @@
 // has it so; an exact name beats a near one; an unknown name, an object that is not a module, a name two objects share, a too-long word: each NAMED, and nothing plotted (the list
 // empty) even when the other words are good; nothing typed; quoted names with a space; an open quote; the refusals named at most 8 and counted after; the start words (in order,
 // quoted when needed, names missing or empty left out, the letters' limit kept whole). HOSTILE: bytes that are not letters, a line over the limit.
-// THE AIRDUCT TICK BOX (11-20 night): in both dialogs one check box, UNTICKED as it opens (the owner 11-20 19:06 through Bishop, after playing his gold path with it off ("It was perfect"): "Let's not auto set it anymore"), under the two counts with its label to its right, above Ok; the form read on Ok
+// THE AIRDUCT TICK BOX (11-20 night): in both dialogs one check box, UNTICKED as it opens (the owner 11-20 19:06 through Bishop, after playing the gold path with it off ("It was perfect"): "Let's not auto set it anymore"), under the two counts with its label to its right, above Ok; the form read on Ok
 // (the tick both ways, a form that lost a part refused); the tick and the counts to the planner's AutoPlotVolumeCounts (a count out of range named).
 
 #include <ctype.h>
@@ -173,7 +173,7 @@ int main()
 	Check(!host::AlienAutoWaypoint_ParseCount("3", 0, 16, 2, "Get-outs", nullptr, &why), "no value given: false");
 
 	// THE PLOT DIALOG'S PARTS, in both dialogs and in this order: [Modules' names], Climb-ins, Get-outs, the AIRDUCT TICK BOX (the owner 11-20 night; unticked by default
-	// since the owner 11-20 19:06 through Bishop, after playing his gold path with it off ("It was perfect"): "Let's not auto set it anymore"; inteng's own check box,
+	// since the owner 11-20 19:06 through Bishop, after playing the gold path with it off ("It was perfect"): "Let's not auto set it anymore"; inteng's own check box,
 	// FUN_0057d670, 12 x 12, with its label to its right), then THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link
 	// page with defaults, that would help me understand a lot"; "explaining what increasing or decreasing means expected behavior is with caveats"): corridor aim along,
 	// upper-face aim up and under (autoplot_volumes.h). Each count and size field starts with its default, has its label to its right naming its range and its default,

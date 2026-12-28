@@ -1,4 +1,4 @@
-# ACCEPTANCE: the SHAPE CHOOSER screen (Vasquez, 2026-11-16; reassess/MASTER-MAP.md item 2; inteng FUN_004dd910 enter, FUN_004ddb60 per frame, FUN_004dd6f0 / FUN_0053c4f0 the preview, FUN_004d49e0 the list).
+# ACCEPTANCE: the SHAPE CHOOSER screen (2026-11-16; reassess/MASTER-MAP.md item 2; inteng FUN_004dd910 enter, FUN_004ddb60 per frame, FUN_004dd6f0 / FUN_0053c4f0 the preview, FUN_004d49e0 the list).
 # Object Placement > Create > With shape > Choose (command 0x32) opens inteng's SCREEN for choosing a shape: the shape drawn alone in the view, "Polys %d, Verts %d" at (10, 0x28), "Shape '%s'" at (10, 0x38),
 # and at x 200 the foot lines "S : Select shape from list", "Return : Exit with shape", "Escape : Exit without shape". The keys: , previous shape and . next shape (they wrap), S a list dialog "Select shape",
 # Return leaves WITH the shape (inteng then asks the new object's name: "Type in the name of the object."), Escape leaves without. No status line, no typed shape name. Nothing here is typed except the new object's name;
@@ -40,7 +40,7 @@ expect-field-has picker open
 click-tile Smrtam01 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Smrtam012 following
 click-win 504 420
 expect-field pickerattach off

@@ -1,5 +1,5 @@
 // texture_colour.h: the Texture Map's Select Colour (Shift+K, 0x40, inteng FUN_00560620) as pure maths: the 16 x 16 grid of inteng's 256 colours over the whole screen, which cell a press
-// is in, the colour word a pick gives a plain polygon, and the colour a cell is drawn in. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own
+// is in, the colour word a pick gives a plain polygon, and the colour a cell is drawn in. Written 2026-11-18 for AVP_OpenInteng (TM-B). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Inteng's colour table (0x5d77c8, 256 x 3 bytes, each 0..63: in the editor itself, host/texture_colour_table.h, copied byte for byte from inteng.exe) is drawn as a grid of cells screenW / 16 by screenH / 16

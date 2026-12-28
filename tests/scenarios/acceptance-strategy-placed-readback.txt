@@ -1,7 +1,7 @@
-# ACCEPTANCE (red first): the 62 PLACED OBJECT's fields on his path, the saved copy read back through the game's own loader (Vasquez 11-17; reassess/strategy-data-kinds.md S-K62-1, -2, -4;
+# ACCEPTANCE (red first): the 62 PLACED OBJECT's fields on the path, the saved copy read back through the game's own loader (11-17; reassess/strategy-data-kinds.md S-K62-1, -2, -4;
 # FUN_00530ee0's view and its clicks 0x5310a8-0x5310f9). Genshd1's med02L (read 11-17 by switch_survey): request 1 ("Turn Target On"), flags 1 (the target told when destroyed), target
 # facehugga.
-# THE FORM (Dietrich 2026-11-24, the owner's "no more text that can be clicked, our pretty drop downs ... or a 'pick' button to click in the world"; strategy_forms_objects.cpp): Edit
+# THE FORM (2026-11-24, the owner's "no more text that can be clicked, our pretty drop downs ... or a 'pick' button to click in the world"; strategy_forms_objects.cpp): Edit
 # Strategy opens "med02L : Placed Object" where the page was: Target request (bit 0 of target_request), Event Target (a drop-down and Pick, the page's pick "Select target", S-K62-3,
 # FUN_00531160), and the two events' boxes, Object destroyed (flags bit 0) and Object picked up (flags bit 1). Pick closes the form and picks in the world as the page did (the camera
 # flown to the old target, "Press return when finished", the object under the pointer named); a click at (0.3, 0.6) of the view names med09 (read 11-17 from a run: pinned, not

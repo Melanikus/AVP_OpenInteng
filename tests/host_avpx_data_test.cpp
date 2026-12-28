@@ -3,16 +3,16 @@
 //   THE BLOCK: a level with no AvPx data reads none and is written back byte for byte; a block is read record by record and written back byte for byte; it moves
 //   to the end of the level and the file's size is put right; an empty one goes away; every size that can't be real (0, 11, not a multiple of 4, past AVPXDATA's
 //   end) and two AVPXDATA make the editor refuse to change it; a record to be written that isn't whole is refused; a swap fills the places in order.
-//   THE WATER: Frost's AVPXWATR version 1 read and written exactly as his ghost-append.js writes it; every record that is no surface (version 0, a newer one, the
+//   THE WATER: The AVPXWATR version 1 read and written exactly as the ghost-append.js writes it; every record that is no surface (version 0, a newer one, the
 //   wrong size, min not below max, a number past 2^24, a texture repeat of 1 or 63 or past 2^24, a texture field with no name, no NUL, letters after the NUL or
 //   a letter that can't be printed, a stock water past 5 or below 0 or with a name too, a 65th surface, another kind) is kept as it is, in its place, with
 //   words; the stock pictures 1 to 5 read with no name; writing back what was read changes no byte; the writes refuse what AvPx would leave out.
-// Written 2026-11-29 by Melanikus (Drake), with Melanikus (Dietrich)'s host_water_surface_test.cpp of the same day as its pattern, for AVP_OpenInteng.
+// Written 2026-11-29, with Melanikus's host_water_surface_test.cpp of the same day as its pattern, for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: THE WIND, AVPXRAIN version 3 (TheWind): read at its edges, a wind AvPx rains straight down kept
+// Modified 2026-12-01 for AVP_OpenInteng: THE WIND, AVPXRAIN version 3 (TheWind): read at its edges, a wind AvPx rains straight down kept
 // unread and its module left as it is, written as version 3 only for a room given a wind (a room with none as version 2, byte for byte), the pick asked a
-// wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask). TheRecordTheGameTakes: the record the game takes for
-// each room, and Wind on every rain room... given only to it (Frost's NIT 1 on acce9e99, Bishop's order 12-01).
+// wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (the ask). TheRecordTheGameTakes: the record the game takes for
+// each room, and Wind on every rain room... given only to it (the NIT 1 on acce9e99, the order 12-01).
 // Modified 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (TheWaterVersion2): its four numbers read and written back as the record holds them, any number
 // kept (AvPx holds them, never leaving the surface out); a surface whose four are 0 written as version 1, as before, and one read as version 2 written back
 // as version 2; the wrong size for each version and a version 3 kept as they are, in words; the window's own edits (the four set, then all put back to 0).
@@ -344,7 +344,7 @@ static void TheWater()
 	Bytes made;
 	std::string why;
 
-	// Frost's layout: 172 bytes, read as he writes them
+	// The layout: 172 bytes, read as ghost-append.js writes them
 	Check(GoodWater().size() == host::kWaterRecordBytes && host::kWaterRecordBytes == 172, "AVPXWATR version 1 is 172 bytes, as ghost-append.js writes it");
 	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.kept.size() == 2, "a level of one surface and two rain records reads one");
 
@@ -546,8 +546,7 @@ static Bytes RainV2(int32_t index, char const *name, int32_t intensity, int32_t 
 	return Chunk("AVPXRAIN", b);
 }
 
-// RAIN, AS BYTES (avpx_rain.h): versions 1 and 2, the intensity's hold, what the editor keeps, and what it writes, byte for byte. Added 2026-11-30 by Melanikus
-// (Drake): the owner's "Rain intensity ... default to the light rain it is now"
+// RAIN, AS BYTES (avpx_rain.h): versions 1 and 2, the intensity's hold, what the editor keeps, and what it writes, byte for byte. Added 2026-11-30: the owner's "Rain intensity ... default to the light rain it is now"
 static void TheRain()
 {
 	printf("THE RAIN: AVPXRAIN versions 1 and 2, as bytes\n");
@@ -649,7 +648,7 @@ static Bytes RainV3(int32_t index, char const *name, int32_t intensity, int32_t 
 	return Chunk("AVPXRAIN", b);
 }
 
-// A RECORD THE EDITOR DOESN'T READ (Frost's TheRainsWind of 12-01, written when version 3 was such a record; Vasquez, 12-01: version 3 is read now, so a
+// A RECORD THE EDITOR DOESN'T READ (the TheRainsWind of 12-01, written when version 3 was such a record; 12-01: version 3 is read now, so a
 // version 4, newer than this editor reads, stands for it, as Frost asked): the editor never writes a second record for its module, nor drops or changes it
 // without a word. The reader notes the module such a record names (RainRead::newer); the pick (Every room..., Add Flag, Remove Flag) leaves that module as it is
 static Bytes RainV4(int32_t index, char const *name)
@@ -709,7 +708,7 @@ static void TheRainsWind()
 
 // THE WIND, AS BYTES (avpx_rain.h): AVPXRAIN version 3 read as AvPx reads it, a room with no wind of its own kept as version 2 byte for byte (AvPx gives it its own
 // old drift, which version 3 can't say), a room given a wind written as version 3, the pick asked a wind, and the wind as typed in the window. Added 2026-12-01 by
-// Melanikus (Vasquez)
+// Melanikus
 static void TheWind()
 {
 	printf("THE WIND: AVPXRAIN version 3, as bytes\n");
@@ -826,7 +825,7 @@ static void TheWind()
 			"a wind toward " + std::to_string(w.direction) + ", leaning " + std::to_string(w.lean) + " is never written");
 	}
 
-	// THE PICK ASKED A WIND (RainModules_Pick on RainAsk, Frost's ask of 12-01): a room read from version 3 ticked again as it is changes nothing; the same
+	// THE PICK ASKED A WIND (RainModules_Pick on RainAsk, the ask of 12-01): a room read from version 3 ticked again as it is changes nothing; the same
 	// intensity with another wind is a change; no wind asked takes its wind away (version 2 again); Remove Flag takes the room's rain, its wind with it
 	host::RainRead windRead;
 	std::map<int32_t, std::string> const live = { { 74, "base1b" } };
@@ -886,11 +885,11 @@ static void TheWind()
 		host::RainWind_Words(90, 15) == "toward 90 degrees, leaning 15", "its words: AvPx's own drift, straight down, toward 90 degrees, leaning 15");
 }
 
-// THE RECORD THE GAME TAKES, AND THE WIND GIVEN ONLY TO IT (Frost's NIT 1 on acce9e99, Bishop's order 12-01: "make it change the record the game reads (the
+// THE RECORD THE GAME TAKES, AND THE WIND GIVEN ONLY TO IT (the NIT 1 on acce9e99, the order 12-01: "make it change the record the game reads (the
 // first), and leave the other as it is, with words"). AvPx takes, for each number, the first record in file order that passes every check, its name its
 // module's included (Frost, from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
 // wind AvPx rains straight down is such a record (held back by the editor), a version 4 isn't. Two records for one module are hand-made or hostile (Tao 3).
-// Added 2026-12-01 by Melanikus (Vasquez)
+// Added 2026-12-01
 static void TheRecordTheGameTakes()
 {
 	printf("THE RECORD THE GAME TAKES, and Wind on every rain room... given only to it\n");

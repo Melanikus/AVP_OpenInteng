@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): Object Placement's Object > Edit / E of a PLACED SHAPE, edobtype's "Edit object properties" (dialog 129) in the simple object's mode, 1:1 (A-8, reassess/object-placement.md
-# OP-130; simple_object_edit.h; Drake, 2026-11-17, section 14 re-read of the 11-16 code). His path on Genshd1 (a read-only stock copy), the file opened as a double click:
+# OP-130; simple_object_edit.h; 2026-11-17, section 14 re-read of the 11-16 code). The path on Genshd1 (a read-only stock copy), the file opened as a double click:
 # 1. A LIFT (liftcar01, a placed object with a Platform Lift, kind 54, 44 bytes, flags 0). inteng's load marks an object whose strategy is not a simple object (nor none / 53) so that its save
 #    never writes the strategy (FUN_004e0ed0 0x4e0bc0, FUN_004e1f90 0x4e2808): Edit and OK keep the lift, whatever the window was given. The window shows Explosion's four radio buttons and NO check box:
 #    Game mode and Difficulty are hidden in this mode (resource 129's style has no WS_VISIBLE; FUN_10003de0 never shows them), as for the bad guy.

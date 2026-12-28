@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Strategy Data's Save makes every switch's Links again before it writes, HIS PATH (Vasquez 11-17; strategy-data.md S-K61-3: FUN_005282d0 0x528306 -> FUN_0052e000 ->
+# ACCEPTANCE (red first): Strategy Data's Save makes every switch's Links again before it writes, THE PATH (11-17; strategy-data.md S-K61-3: FUN_005282d0 0x528306 -> FUN_0052e000 ->
 # FUN_0052dc90 for every record's strategy, which rebuilds a Linked (61), Multi (66) or Area (68) switch's Links and writes them in; any other kind returns at once).
 # Genshd1 (read 11-17 by the game's loader, switch_survey): linktoeverything (61) holds NumLinks 4 (genlev02, genlev01, genlev03, genlev04: the records' order, as its view draws them), each a 66 whose one target is
 # linktoeverything (request 1). Shift + D on genlev02's only target row takes it out (FUN_005304a0); linktoeverything's view makes its Links again as it opens (S-K61-1): three. Then the bar's

@@ -1,8 +1,8 @@
-# ACCEPTANCE: Strategy Data's save question counts only STRATEGY's own changes, HIS PATH (Frost, 2026-11-16; reassess/strategy-data-verify-frost.md W-3 / S-5 / S-10, MAPPING-ORDERS
+# ACCEPTANCE: Strategy Data's save question counts only STRATEGY's own changes, THE PATH (2026-11-16; reassess/strategy-data-verify-frost.md W-3 / S-5 / S-10, MAPPING-ORDERS
 # section 14). inteng: the mode's entry FUN_00522ab0 sets DAT_00914950 = 0 (0x522ae2, MOV [0x914950], EBP with EBP = 0: on EVERY entry, Object Placement's Tab (FUN_00524ce0) included); only the
 # mode's own edits set it (its 30 writers are all in 0x5286b0-0x53b7a9) and Save (FUN_005282d0 0x52831b) clears it. Exit / Tab (case 5, FUN_00524d80 -> FUN_00524d00): the question
 # "Would you like to save first?" ONLY when it is set; Yes saves, No does not; no silent write either way.
-# By his path: open the file, bar to Object Placement, click an object, F (fly), A held, F (the object written where it flew: a Placement change), Tab (Strategy Data), Tab.
+# As a person does it: open the file, bar to Object Placement, click an object, F (fly), A held, F (the object written where it flew: a Placement change), Tab (Strategy Data), Tab.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

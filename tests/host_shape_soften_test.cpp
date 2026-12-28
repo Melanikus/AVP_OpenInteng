@@ -1,5 +1,5 @@
 // The test of Edge > Soft (openinteng/engine/model/shape_soften.*): on a real level every module's shape has its vertex normals made again for each angle 0 to 180 (inteng's Soft, copied from the decompile) and compared with the
-// vertex normals the level holds. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// vertex normals the level holds. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_shape_soften_test.exe <a level .rif>. With no argument it says so and passes. The level is only read.
 // WHAT IT SAYS: how many shapes some angle reproduces exactly (every point's normal bit for bit), and which angles those are: a FACT about how the stock shapes were made, not a gate. CHECKS: an angle outside 0 to 180 is refused and

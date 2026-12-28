@@ -2,7 +2,7 @@
 // first program argument): each operation is done on a freshly opened copy of the level through the editor's own host calls (LinkTree and SetModuleLinks for Normal,
 // Branch, Delete and Exit; AddReverseLinks; AutoLink in both kinds with and without deleting the old links; AutoLink from a .mlf record; Delete Links), the level is
 // SAVED AS A COPY and loaded again with the game's loader, and what the library then says is compared with what the operation promises. Every item that fails, or
-// leaves the level different from what its description says, is a FAILED line. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own
+// leaves the level different from what its description says, is a FAILED line. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_module_linking_check_test.exe <a level .rif> <a folder it may write its copies into (made if it isn't there)>. With no arguments it says so and

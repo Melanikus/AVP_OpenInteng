@@ -1,4 +1,4 @@
-// See shader_text.h. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See shader_text.h. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shader_text.h"
 
 #include <string.h>

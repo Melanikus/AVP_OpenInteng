@@ -1,5 +1,5 @@
 // anim_survey.cpp: a survey of the TEXTANIM chunks of a level (Anim items of the Texture Map mode): how many shapes hold one, the polygons, groups (the ID field), sequences, frames, speeds, flags and whether the shape has merge data.
-// Usage: anim_survey.exe <level>. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Usage: anim_survey.exe <level>. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

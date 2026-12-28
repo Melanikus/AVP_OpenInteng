@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; Vasquez 2026-11-21, part B of the plot fix, Dietrich leading): THE PLOT'S PREVIEW. The owner, 11-21: "Can we draw the module
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, part B of the plot fix, Dietrich leading): THE PLOT'S PREVIEW. The owner, 11-21: "Can we draw the module
 # being linked at the bottom right/bottom 40% of the screen space with aspet ratio so people see the flashing modules being built :)", "Like we have with Waypoint".
 # While Alien auto waypoint plots, the view is drawn in an inset at its bottom right, 40% of its width and of its height (so its aspect is kept), showing the newest
 # module planned, drawn anew once a module; when the plot ends the inset is gone and the normal view is back.
@@ -7,10 +7,10 @@
 # The window: -r1024x768, a framed window whose client (the view) is 1024 x 768 (acceptance-start-size-r.txt). Its inset (autoplot_preview.h PlotPreview_Inset):
 # width 410 (409.6 rounded), height 307 (307.2 rounded), left 1024 - 410 = 614, top 768 - 307 = 461. acceptance-plot-preview-wide.txt does 16:9.
 # Three rooms of stock Genshd1 plotted through the owner's menu (Alien auto waypoint > Modules), as acceptance-autoplot-rooms / -progress-hidden: PROC11, MOD-03, MOD-11.
-# (Frost 11-21: MOD-03 and MOD-11, the two slowest rooms to plan of the whole level, 2.6 s and 1.2 s on the 7b2f9624 baseline, in place of med16 and med14: with those
+# (11-21: MOD-03 and MOD-11, the two slowest rooms to plan of the whole level, 2.6 s and 1.2 s on the 7b2f9624 baseline, in place of med16 and med14: with those
 # the 3 rooms' whole plot took 5.0 s and ended during the mid-plot fly, so "the inset still on" after it raced the plot's end. Bigger rooms, not a looser check.)
 # Finished = while plotting, the inset's four numbers; after it, off with redraws 3 for 3 modules (one redraw a module) and the last job 2 (counted from 0).
-# RED on exe-cache/7b2f9624.exe (Dietrich's skeleton: no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed to Frost with the branch).
+# RED on exe-cache/7b2f9624.exe (the skeleton: no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed to Frost with the branch).
 # THE MID-PLOT PICTURE: "picture 1" is taken while the inset shows (a hidden run's own picture: pictures off stops only the automatic ones); check it for private
 # text (paths, names) before it goes to the owner.
 #ini AutoPlot=1
@@ -34,7 +34,7 @@ click-bar Alien auto waypoint > Modules
 expect-dialog Alien auto waypoint
 # MOD-03 and MOD-11 by their names in the dialog's list (PROC11 is picked already)
 type ,MOD-03,MOD-11
-# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: Vasquez 11-21)
+# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: 11-21)
 click-check 2
 click-button Ok
 # one of MOD-03 / MOD-11 has stock alien waypoints, so the editor asks to replace them, as the owner answers it (acceptance-autoplot-genshd1)
@@ -46,8 +46,8 @@ click-button Yes
 wait-field plotpreview redraws_ 1 120000
 expect-field-has plotpreview on left 614 top 461 width 410 height 307
 # THE NEW SHAPE (the owner 11-21: "Full map + inset on top"; Frost): the inset is drawn OVER the whole main view ("main 1"), and the main view stays usable while the plot
-# runs: a number-pad fly key held mid-plot moves the editor's camera (the state line's camera is the main view's: Dietrich's view gives it back every frame), the inset still on.
-# (Since the live plot's part 2, Drake 11-21, the main view draws its world lines while the inset shows: the plot's modules so far, on Frost's renderer slots; the inset
+# runs: a number-pad fly key held mid-plot moves the editor's camera (the state line's camera is the main view's: The view gives it back every frame), the inset still on.
+# (Since the live plot's part 2, 11-21, the main view draws its world lines while the inset shows: the plot's modules so far, on the renderer slots; the inset
 # has its own. The named difference that stood here is gone.) RED on a6d98a0f: no "main" word.
 expect-number plotpreview main_ 1 1
 remember-field camera

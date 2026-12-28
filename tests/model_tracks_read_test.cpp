@@ -1,5 +1,5 @@
 // The test for openinteng/engine/model/tracks_readers.h: ReadTrackField, ReadTrackSectionField and ReadTrackSectionFieldAxis, which read a track's numbers
-// out of a payload to show them. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// out of a payload to show them. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds track payloads in memory as the game's own writer lays them out (the Game...

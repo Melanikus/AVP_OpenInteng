@@ -1,8 +1,8 @@
-# ACCEPTANCE, HIDDEN, PART 1 of 2 (red first; Dietrich 2026-11-21, THE OWNER'S WORD through Bishop, the last patch of alpha.3: "be able to select and delete Waypoint mapping by
-# module, group of modules or envronment"; his choices "Waypoint mode's bar", "Remove all, confirm says so"; waypoint_delete.h). Mode 0's right-click pop-up, the row of Edit /
+# ACCEPTANCE, HIDDEN, PART 1 of 2 (red first; 2026-11-21, THE OWNER'S WORD through Bishop, the last patch of alpha.3: "be able to select and delete Waypoint mapping by
+# module, group of modules or envronment"; the choices "Waypoint mode's bar", "Remove all, confirm says so"; waypoint_delete.h). Mode 0's right-click pop-up, the row of Edit /
 # Add / Remove Module, has Delete Waypoints (the pick's AI module, or the Ctrl set) and Delete All Waypoints (every AI module). Each asks first, with the count, and says the
 # networks made by hand (most likely Rebellion's) go too; No changes nothing; Yes empties the alien lists in one write; nothing is saved until the file is.
-# HIS PATH: Genshd1 as Steam ships it (sha256 19f00eae: 9 AI modules with an alien network, 136 alien waypoints, none with a ground list: host_waypoint_delete_level_test's survey).
+# THE PATH: Genshd1 as Steam ships it (sha256 19f00eae: 9 AI modules with an alien network, 136 alien waypoints, none with a ground list: host_waypoint_delete_level_test's survey).
 # PROVED ON THE FILE: strwll01's plain re-plot and its delete + re-plot are the same file (verify_level_same, {save2} {save3}), and it has a network again; after Delete All the
 # copy is taken by the game's loader with no alien network left (verify_waypoint_nets ... none) and nothing but waypoint chunks changed against the copy saved first (verify_level_same --drop WAYPOINT, {save1} {save4}: the WAYPOINT chunks
 # taken out). PART 2 (acceptance-waypoint-delete-hidden-restore.txt, run right after it in the same folder) opens the copy saved last: no alien waypoint is left.
@@ -68,7 +68,7 @@ save-copy
 verify verify_level_same.exe {save2} {save3}
 verify verify_waypoint_nets.exe {copy} 149 network
 
-# ---- a Ctrl group the owner plots on his path: gencor04 picked, gencor05 Ctrl-clicked (the clicks of acceptance-autoplot-owner-path-hidden), plotted in one go, then deleted
+# ---- a Ctrl group the owner plots on the path: gencor04 picked, gencor05 Ctrl-clicked (the clicks of acceptance-autoplot-owner-path-hidden), plotted in one go, then deleted
 # together. (Not MOD-01 / MOD-03, which have stock networks: the harness's middle pick finds nothing in them, from camera-corner's spots or from 0.8 m above their boxes'
 # centres, "Nothing there to pick", the 19:50 and 20:02 runs.)
 camera-corner gencor04

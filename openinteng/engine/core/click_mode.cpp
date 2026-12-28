@@ -1,4 +1,4 @@
-// See click_mode.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P4). AVP_OpenInteng's own code: see License.txt,
+// See click_mode.h. Written 2026-11-15 for AVP_OpenInteng (P4). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <stdio.h>

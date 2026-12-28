@@ -1,4 +1,4 @@
-// hidden_objects.cpp: see hidden_objects.h. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// hidden_objects.cpp: see hidden_objects.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "hidden_objects.h"

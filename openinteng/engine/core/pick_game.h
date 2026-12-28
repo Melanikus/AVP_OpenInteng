@@ -1,4 +1,4 @@
-// pick_game.h: what a click on the level's view hits, found by the game's own line of sight. Written 2026-11-14 by Melanikus (Frost)
+// pick_game.h: what a click on the level's view hits, found by the game's own line of sight. Written 2026-11-14
 // for AVP_OpenInteng (click-picking). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // After the game has drawn a frame (LevelView_Draw), its camera and its list of what was on screen are still the frame's. A click then

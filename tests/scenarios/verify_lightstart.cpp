@@ -1,5 +1,5 @@
 // verify_lightstart: the check of a scenario that changed a light of the set in one visit of Light Sourcing and left a second visit unchanged (inteng's start takes the changed flag out:
-// FUN_004ae5d0 0x4aedb8; light-closeout-frost.md TB-L8), read back through the game's own loader. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// FUN_004ae5d0 0x4aedb8; light-closeout-frost.md TB-L8), read back through the game's own loader. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USE: verify_lightstart.exe <opened level> <copy> <the light of the set changed (from 1)>

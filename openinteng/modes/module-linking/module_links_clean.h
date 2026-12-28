@@ -1,5 +1,5 @@
 // module_links_clean.h: Module Linking's start takes every link that names no module out of the level's links (inteng's FUN_004c90c0, called by the screen's start FUN_004c3a00 at
-// 0x4c3a15; row ML-E-12 of AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md, read on dump-full-2 64988-65200). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// 0x4c3a15; row ML-E-12 of AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md, read on dump-full-2 64988-65200). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES: the level's objects (FUN_004be4f0) less the placed ones (+0x2c & 0x400) are the modules. For each module with a MODULEDT and a VMDARRAY (FUN_00431a00), its items in

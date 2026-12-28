@@ -1,5 +1,5 @@
 // object_header.h: an object's header, as the game loaded it from the level (its OBJHEAD1 chunk), and the field panel's record of it: the
-// header half of the old editor's "Edit object properties" (dialog 129, coverage D1). Written 2026-11-14 by Melanikus (Dietrich) for
+// header half of the old editor's "Edit object properties" (dialog 129, coverage D1). Written 2026-11-14 for
 // AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT SHOWS. Of everything in the header, dialog 129 shows only the bits of its flags that it names (vasquez-ui.md 2.1), so the

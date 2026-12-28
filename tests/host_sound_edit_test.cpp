@@ -1,5 +1,5 @@
 // The test of the Sound Edit window's numbers (sound_edit.h: inteng 0x4ed060, edobtype FUN_10006bd0, 0x10006830, 0x10007060; reassess/object-placement.md OP-133a..c). Written 2026-11-16
-// by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The record from a sound's numbers, what the window shows, MFC's reading of a typed float (what is a number and what is not), its range words, OK and Cancel back into the sound
 // (the round trips), the boxes under the mask, Play's frequency and loudness, and the wav list of a folder made here (files only, folders below depth first, "." folders left out).
@@ -169,8 +169,8 @@ static std::string Joined(std::vector<std::string> const &names)
 	return all;
 }
 
-// The list from the fastfiles' names (Bishop's ruling 11-16): the finder's order, the hostile names left out
-// THE TWO LISTS TOGETHER (SoundEdit_MergeNames, the sound import, Dietrich 2026-11-27): the raw folder's names first as they are, then the fastfiles' the raw
+// The list from the fastfiles' names (the ruling 11-16): the finder's order, the hostile names left out
+// THE TWO LISTS TOGETHER (SoundEdit_MergeNames, the sound import, 2026-11-27): the raw folder's names first as they are, then the fastfiles' the raw
 // folder doesn't have (any capitals), at most `most` in all
 static void TestMergeNames()
 {
@@ -218,7 +218,7 @@ static void TestWavNamesFromFiles()
 	Check(SoundEdit_WavNamesFromFiles("sound/d/", deep).empty(), "a name more than 32 folders deep is left out");
 }
 
-// OP-135 (Drake 11-17): a SOUND RECORD's window (FUN_004ebd60, a particle generator's sound): Playing at Start shown unticked and greyed, Sound Loops is the record's bit 0 and live under
+// OP-135 (11-17): a SOUND RECORD's window (FUN_004ebd60, a particle generator's sound): Playing at Start shown unticked and greyed, Sound Loops is the record's bit 0 and live under
 // the mask 2; back, Sound Loops ticked sets bit 0, unticked clears it, every other bit kept
 static void TestIndexed()
 {

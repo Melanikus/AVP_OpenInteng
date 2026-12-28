@@ -1,6 +1,6 @@
-// A stand-in for the game side's LevelObjects_FindHeader and LevelObjects_Level (level_objects.cpp) and for Drake's FindSelectedStrategy
+// A stand-in for the game side's LevelObjects_FindHeader and LevelObjects_Level (level_objects.cpp) and for the FindSelectedStrategy
 // (strategy_lookup.cpp), for host_field_adapters_test only: a level of four objects held here (a door, an object with no name, one with a
-// strategy, and one whose strategy can't be read), so the adapters are tested without the game. Written 2026-11-14 by Melanikus (Dietrich)
+// strategy, and one whose strategy can't be read), so the adapters are tested without the game. Written 2026-11-14
 // for AVP_OpenInteng (D1 and D2). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <string.h>
@@ -128,7 +128,7 @@ namespace host
 		return FindSelectedStrategy(level, selected, out);
 	}
 
-	// A stand-in for Drake's lookup (strategy_lookup.cpp): STRAT001 has a new Door (50) as its strategy, made as the old editor made one;
+	// A stand-in for the lookup (strategy_lookup.cpp): STRAT001 has a new Door (50) as its strategy, made as the old editor made one;
 	// BADSTRAT has 24 bytes of a kind numbered 9999, which the editor doesn't know; every other object has none.
 	StrategyFound FindSelectedStrategy(File_Chunk *, Selected const &selected, ObjectStrategy *out)
 	{

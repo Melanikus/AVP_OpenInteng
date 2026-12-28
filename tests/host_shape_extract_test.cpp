@@ -1,5 +1,4 @@
-// The test for openinteng/engine/files/shape_extract.h (Option C): a level's outside shape made back into the shape file it came from. Written 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for openinteng/engine/files/shape_extract.h (Option C): a level's outside shape made back into the shape file it came from. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE ROUND TRIP is the proof: a shape file laid out as the old tools' package lays one out (RIFVERIN, the shape, its object, its environment data with
 // ENDTHEAD) is imported (ShapeImport_Build, the Quick-create maker's own step), the level's shape is made back into a file (ShapeExtract_File), and that
@@ -692,7 +691,7 @@ int main()
 		}
 	}
 
-	// THE WORK A HOSTILE MAP MAY ASK FOR (Vasquez's MUST, 11-23: the scan runs at every start on the editor's own thread). A map AT the limits (1,024 outside
+	// THE WORK A HOSTILE MAP MAY ASK FOR (the MUST, 11-23: the scan runs at every start on the editor's own thread). A map AT the limits (1,024 outside
 	// shapes, all one name and each other bytes of one size: the worst case for matching and for conflict names; 16,384 objects placing them) is scanned in
 	// seconds; one shape or one object over is refused in words, its SHA-256 still given. (The numbers are written out, not shape_extract.h's, so this
 	// test also builds against the code before the limits, for its red.)

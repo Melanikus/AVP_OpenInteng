@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-19, THE OWNER'S ASK through Bishop: "Maybe we changed it in a way that we can select multiple modules and apply to them?", "Inteng hides unselected
+# ACCEPTANCE (red first; 2026-11-19, THE OWNER'S ASK through Bishop: "Maybe we changed it in a way that we can select multiple modules and apply to them?", "Inteng hides unselected
 # modules"): MULTI-MODULE SELECTION in Waypoint mode, a named difference (more than one pick). In the AI modules mode (0) a plain click is inteng's pick (FUN_00583d00 0x58402a: a module of
 # another AI module picks its master) and clears the set; Shift is unchanged; Ctrl+click adds or takes out the clicked module's AI module (the first one starts the set from the pick).
 # The set's AI modules are painted red, as inteng paints its pick. Show Alien Waypoints (3) then opens the picked AI module as inteng does, and shows EVERY selected AI module with it: their

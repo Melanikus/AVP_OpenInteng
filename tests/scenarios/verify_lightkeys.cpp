@@ -1,5 +1,4 @@
-// verify_lightkeys: the check of the Light Sourcing keys scenario (tests/scenarios/light-keys.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_lightkeys: the check of the Light Sourcing keys scenario (tests/scenarios/light-keys.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_lightkeys.exe <the level the editor opened> <the copy it saved> <the light (from 0) that was copied, changed and pasted> <how many lights were made>
 // CHECKS: both levels are read by the game's loader; the copy has that many lights more; every light but the chosen one is as it was; the chosen light's spread is larger (the + key held on Spread), its range, brightness,

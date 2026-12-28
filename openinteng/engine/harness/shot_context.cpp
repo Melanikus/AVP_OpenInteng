@@ -1,4 +1,4 @@
-// shot_context.cpp: see shot_context.h. Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng (#78). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// shot_context.cpp: see shot_context.h. Written 2026-11-17 for AVP_OpenInteng (#78). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "shot_context.h"
 

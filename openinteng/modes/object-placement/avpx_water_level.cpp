@@ -1,5 +1,5 @@
 // See avpx_water.h: the water of the OPEN level, read and written through the game's own loader (OpenLevelFile), apart from avpx_water.cpp's bytes so its
-// unit test needs no level and no chunk library. Written 2026-11-29 by Melanikus (Drake), from Melanikus (Dietrich)'s water_surface_level.cpp of the same day,
+// unit test needs no level and no chunk library. Written 2026-11-29, from Melanikus's water_surface_level.cpp of the same day,
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_water.h"

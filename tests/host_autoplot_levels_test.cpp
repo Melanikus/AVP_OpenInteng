@@ -1,7 +1,7 @@
-// host_autoplot_levels_test.cpp: THE LEVELS (autoplot_levels.h; Bishop 11-20, the owner's "get our auto-plot waypoint system to work": the AI modules the volume planner
+// host_autoplot_levels_test.cpp: THE LEVELS (autoplot_levels.h; 11-20, the owner's "get our auto-plot waypoint system to work": the AI modules the volume planner
 // leaves as "stairs or levels"). Made-up floors on the planner's 600 mm grid: a split level joined by four treads (Genshd1's opscen02 / opscen03 and MAIN03), a pipe run's
 // top (a fitting, not a level), a platform with no stairs (its riser climbed, aliens only, as stock's MAIN03 links its levels), two storeys over one another with no stair
-// (never linked through the ceiling), and no cells at all. Written 2026-11-20 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// (never linked through the ceiling), and no cells at all. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <math.h>
@@ -34,7 +34,7 @@ static void Check(bool ok, std::string const &what)
 		Check(checked, (words)); \
 	} while (0)
 
-// floor cells ix0..ix1 x iz0..iz1 at height y (world mm, y down; a cell's middle at ix * edge, iz * edge: 600 the marine grid's, 300 Drake's crawl cells)
+// floor cells ix0..ix1 x iz0..iz1 at height y (world mm, y down; a cell's middle at ix * edge, iz * edge: 600 the marine grid's, 300 the crawl cells)
 static void Cells(host::AutoPlotFloor *floor, int ix0, int ix1, int iz0, int iz1, int y, int edge = 600)
 {
 	for (int ix = ix0; ix <= ix1; ix++)
@@ -189,7 +189,7 @@ int main()
 		CHECK(exitLower >= 0 && plan.boxes[(size_t)exitLower].floor == lower && Linked(plan, exitLower, lower), "exit 0 stands on the lower level, linked to it");
 		CHECK(exitUpper >= 0 && plan.boxes[(size_t)exitUpper].floor == upper && Linked(plan, exitUpper, upper), "exit 1 on the upper level, linked to it");
 
-		// THE LEVEL ROOMS (the second cut's seam, Bishop 11-20: the volume planner shapes each room as it shapes a module, its climb-ins and entries; the stairs link them):
+		// THE LEVEL ROOMS (the second cut's seam, 11-20: the volume planner shapes each room as it shapes a module, its climb-ins and entries; the stairs link them):
 		// one a flat level, its floor boxes and the exits standing on them; a stair is in no room
 		CHECK(plan.rooms.size() == 2, "two level rooms, the lower and the upper (" + std::to_string(plan.rooms.size()) + ")");
 
@@ -268,7 +268,7 @@ int main()
 		CHECK(!(ground >= 0 && above >= 0 && Linked(plan, ground, above)), "and they are not linked");
 	}
 
-	// 6. A DUCT on Drake's crawl cells (AutoPlotGrid_CrawlCells, 300 mm: Genshd1's shft10 / 12 / 18 are 1.9 m tall, no cell a marine stands on): an L, 1.8 m wide, one
+	// 6. A DUCT on the crawl cells (AutoPlotGrid_CrawlCells, 300 mm: Genshd1's shft10 / 12 / 18 are 1.9 m tall, no cell a marine stands on): an L, 1.8 m wide, one
 	// arm 7.8 m along x, the other 6 m along z, a doorway at each end; floors that make the L, linked, and both exits on them
 	{
 		puts("a duct on crawl cells:");
@@ -277,7 +277,7 @@ int main()
 		floor.cellEdge = 300;
 		Cells(&floor, 0, 25, 0, 5, 0, 300);
 		Cells(&floor, 20, 25, 6, 25, 0, 300);
-		floor.crawl = true;   // Drake's crawl cells: every rectangle a level, however narrow (a duct is 1.8 m wide)
+		floor.crawl = true;   // The crawl cells: every rectangle a level, however narrow (a duct is 1.8 m wide)
 
 		std::vector<std::vector<int32_t> > const exits = { { -200, -10, 750 }, { 6750, -10, 7700 } };
 		std::vector<host::AutoPlotDoor> doors(2);
@@ -329,7 +329,7 @@ int main()
 		CHECK(Count(plan, host::kAutoPlotLevelFloor) <= 3, "a few room-sized floors, not many small ones (" + std::to_string(Count(plan, host::kAutoPlotLevelFloor)) + ")");
 	}
 
-	// 7. THROUGH THE VOLUME PLANNER (Dietrich's seam, 11-20): a split level whose treads are 1.2 x 2.4 m (Genshd1's grid is 300 mm: real treads are flat patches of
+	// 7. THROUGH THE VOLUME PLANNER (the seam, 11-20): a split level whose treads are 1.2 x 2.4 m (Genshd1's grid is 300 mm: real treads are flat patches of
 	// their own, as STEPS04's 6 m2 ones), ceilings 3.9 m over every cell, a doorway at each end: the volume planner finds "stairs or levels" and gives it the levels'
 	// plan: 3 floors (the lower level, the treads as ONE stair, the upper level) and 2 exit volumes by its EXIT rule, one network, both exit points held
 	{
@@ -407,7 +407,7 @@ int main()
 		CHECK(vp.volumes && vp.volumeKind == "duct" && vp.exitsCovered == 2 && vp.parts == 1, "a duct, shaped, both exits held, one network (" + vp.volumeKind + ")");
 	}
 
-	// 9. STEPS04 (Genshd1's AI module 215, Frost 11-20; Dietrich's 544831f0 left it "NOT SHAPED: a corridor with no side to climb", both exits D4 FAILS): ONE STRAIGHT FLIGHT
+	// 9. STEPS04 (Genshd1's AI module 215, 11-20; the 544831f0 left it "NOT SHAPED: a corridor with no side to climb", both exits D4 FAILS): ONE STRAIGHT FLIGHT
 	// and nothing else, as levels.exe reads the stock file: 10 treads 7.8 m wide (x 18807..26601) and 780 mm deep, each 390 mm over the one before, from y 7403 at z 7793 to
 	// y 3895 at z 15587; ceilings at y 2900 over the lower half and y 1000 over the upper; a doorway at each end. No flat rectangle reaches a level's 2400, so the levels'
 	// rule has no level: the flight must still come back as a floor-walk network, a stair joining both exits
@@ -468,7 +468,7 @@ int main()
 		CHECK(vp.parts == 1, "one network (" + std::to_string((long long)vp.parts) + " parts)");
 	}
 
-	// 10. OPSCEN03 (Genshd1's AI module 153; Drake for Dietrich 11-20: "does AutoPlot_LevelsVolumes handle a room with only TWO floors at two heights?"), as levels.exe reads
+	// 10. OPSCEN03 (Genshd1's AI module 153; Drake for 11-20: "does AutoPlot_LevelsVolumes handle a room with only TWO floors at two heights?"), as levels.exe reads
 	// the stock file: an upper floor at y -15586 (z 81050..85726, with the first tread at its height), four treads 780 mm deep, 390 mm each, down to the lower floor at
 	// y -13638 (z 88844..97416), 6 m across (20 cells of 300); its exits: Ops02 at the upper end (-60684 -15596 80950), Ops01 at the lower floor's side (-57076 -13648 93520)
 	for (int withTreads = 1; withTreads >= 0; withTreads--)
@@ -519,7 +519,7 @@ int main()
 		else
 		{
 			// with no cell between them the two floors don't touch: the rule links levels only through neighbouring cells (and a riser of up to 3900 between them), so this
-			// is two networks, and the notes say why. Said here so the answer to Drake's question is the rule's own
+			// is two networks, and the notes say why. Said here so the answer to the question is the rule's own
 			CHECK(!lv.volumes && notes.find("NOT SHAPED") != std::string::npos && notes.find("not joined") != std::string::npos,
 				"with no cell on the treads the two floors are not joined: NOT SHAPED, said, no network of two parts written (" + std::to_string((long long)lv.parts) + " parts: " + notes + ")");
 		}
@@ -535,9 +535,9 @@ int main()
 		CHECK(!plan.shaped && !plan.notes.empty(), "not shaped, and said (" + Notes(plan) + ")");
 	}
 
-	// ---- A TRENCH (trench01, Genshd1 AI 371, in whole-b90f37bb: refused, "box 0: its centre is in box 1 too", Drake's V2 "no place in it outside the other boxes"): a flat
+	// ---- A TRENCH (trench01, Genshd1 AI 371, in whole-b90f37bb: refused, "box 0: its centre is in box 1 too", the V2 "no place in it outside the other boxes"): a flat
 	// trench floor (a level) between two sloping banks, the banks joined by a narrow ledge along its east side, so the banks and the ledge are ONE stair whose box (the
-	// bounding box of its cells) holds the whole level. A box inside another merges into it (Frost's rule 11-20): no centre in another box, both exits held, one network
+	// bounding box of its cells) holds the whole level. A box inside another merges into it (the rule 11-20): no centre in another box, both exits held, one network
 	{
 		host::AutoPlotFloor floor;
 
@@ -602,7 +602,7 @@ int main()
 
 	// ---- AN EXIT POINT IN ITS OWN FLOOR BOX (SHED04, AI 225, in Hudson's whole-map runs 220016 and 221129, Vasquez: the levels' floor box ran 107 past the doorway's middle
 	// and held the entry point, so the route was 0>0..0, one box with no aliens-only link: AlienShouldBeCrawling said no and the hunter stood, why=HUNT-STANDING). A floor that
-	// runs 150 past its east doorway's middle, the exit point there 750 over the floor. (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// runs 150 past its east doorway's middle, the exit point there 750 over the floor. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the floor box keeps its
 	// floor to its end and holds the point too, every floor cell held, both exits held, no centre shared (as bishop-int plots it today)
 	{
@@ -713,7 +713,7 @@ int main()
 	// ---- AN EXIT ON A STAIR'S SIDE (PROC04, Genshd1 AI 349, in whole-adc1d8d6: one stair 9.5 m high, its exit to AI 106 on its side at mid-height; taken for an exit in mid-air,
 	// the box's top came down under the point and 147 of its 164 floor cells were in no box; PROC05 the same). A bottom level and a stair rising 300 a row to 8.7 m over it, an
 	// exit on the stair's -z side 750 over its tread there, its way through -z: the point stands on the stair, so the box keeps its height: the top tread still held,
-	// both exits held, no centre shared. (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// both exits held, no centre shared. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the stair
 	// box holds the point too
 	{
@@ -753,7 +753,7 @@ int main()
 	// within 1.2 m of it in plan, the nearest 2.2 m away and 3.4 m over it; taken for an exit in mid-air, the box's top came down under the point and 147 of its 164 cells
 	// were in no box). The stair of AN EXIT ON A STAIR'S SIDE with a low wing off its +z side along its foot, so its bounding box runs 6 m along z over the whole stair; the
 	// exit point in that box over the stair's middle, 1.8 m past its cells, its way through +z: no floor under it, so it is no exit in mid-air: the box keeps its height
-	// (the top tread held), both exits held, no centre shared. (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// (the top tread held), both exits held, no centre shared. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So
 	// the stair box holds the point too
 	{
@@ -789,7 +789,7 @@ int main()
 			std::to_string((long long)pointHeld) + " other boxes, exits " + std::to_string((long long)lv.exitsCovered) + ", shared " + std::to_string((long long)lv.centresShared) + Shared(lv) + ")");
 	}
 
-	// ---- A POINT JUST PAST THE REACH (Frost's review of the mid-air rule 11-21: the floor 1.6 m under the point, just past kAutoPlotLevelExitReach, so the box's top comes down
+	// ---- A POINT JUST PAST THE REACH (the review of the mid-air rule 11-21: the floor 1.6 m under the point, just past kAutoPlotLevelExitReach, so the box's top comes down
 	// to 300 under the point; is the box still tall enough?). Only a stair's box reaches that high (a level's reaches kAutoPlotLevelReach over its floor), so: the trench of
 	// AN EXIT IN MID-AIR OVER A TRENCH with the point 1.6 m over its floor's middle. The box under it at least the game's 900 mm arrival box tall (by the rule at least
 	// kAutoPlotLevelExitReach - kAutoPlotLevelExitClear + kAutoPlotLevelInto), the west end held, the point only in its exit box, every exit held
@@ -835,9 +835,9 @@ int main()
 			", shared " + std::to_string((long long)lv.centresShared) + Shared(lv) + ")");
 	}
 
-	// ---- A BANK BESIDE AN EXIT OVER THE FLOOR (Frost's review 11-21: the trench floor 4.6 m under the point but a bank 0.5 m under it within reach in plan, so it is no exit in
+	// ---- A BANK BESIDE AN EXIT OVER THE FLOOR (the review 11-21: the trench floor 4.6 m under the point but a bank 0.5 m under it within reach in plan, so it is no exit in
 	// mid-air). The trench of AN EXIT IN MID-AIR OVER A TRENCH with the exit point beside the -z bank, 0.5 m over its row there: the stair box keeps its height (the bank's
-	// top row held). (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// top row held). (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the stair box
 	// holds the point too, and the exit box's centre is then in the stair box: 1 centre shared, NAMED (the repair's V2 moves it or the checker refuses the module: the
 	// queued item's case)
@@ -879,8 +879,8 @@ int main()
 			std::to_string((long long)pointHeld) + " other boxes, exits " + std::to_string((long long)lv.exitsCovered) + ", shared " + std::to_string((long long)lv.centresShared) + Shared(lv) + ")");
 	}
 
-	// ---- THE CUT NEVER LEAVES A BOX NO PLACE OF ITS OWN (Bishop's (B) 11-21: there is no cut along the way through any more, so this pins that no box is left without a
-	// place of its own. The case: trench07, Genshd1 AI 375, in whole-48ef59c2: refused, "box 6: its centre is in box 0 too", Drake's V2 "no place in it
+	// ---- THE CUT NEVER LEAVES A BOX NO PLACE OF ITS OWN (the (B) 11-21: there is no cut along the way through any more, so this pins that no box is left without a
+	// place of its own. The case: trench07, Genshd1 AI 375, in whole-48ef59c2: refused, "box 6: its centre is in box 0 too", the V2 "no place in it
 	// outside the other boxes": its floor box's only place outside the stair boxes over it was the strip by exit 1, and the cut along exit 1's way through took it; in whole4,
 	// with no cut, V2 put the centre there). The trench of A TRENCH with its banks joined at the WEST end, so the stair's box covers the floor, and the floor running 1.8 m on
 	// east past the banks; an exit point near the floor's east end, its way through +x: every box but the exits keeps a place outside all the others (V2's test)

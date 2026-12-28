@@ -1,5 +1,5 @@
-# ACCEPTANCE, HIDDEN, PART 2 of 2: DELETE WAYPOINTS kept in the saved copy (Dietrich 2026-11-21, the owner's "save; reopen" through Bishop; waypoint_delete.h).
-# RUN RIGHT AFTER acceptance-waypoint-delete-hidden-save.txt (run-shards puts a -restore after its -save, in the same folder). That part deleted every alien network of his
+# ACCEPTANCE, HIDDEN, PART 2 of 2: DELETE WAYPOINTS kept in the saved copy (2026-11-21, the owner's "save; reopen" through Bishop; waypoint_delete.h).
+# RUN RIGHT AFTER acceptance-waypoint-delete-hidden-save.txt (run-shards puts a -restore after its -save, in the same folder). That part deleted every alien network of the
 # Genshd1 and saved a copy beside the editor; here that copy is opened as by a double click, and Waypoint mode finds no alien waypoint in it.
 # The `level` line is the same as the save part's, so a runner that picks the editor's folder by the level runs both in the same folder. The file opened is the start-args copy.
 # RED on a1d66511 (bishop-int): the pop-up has no fifth entry.

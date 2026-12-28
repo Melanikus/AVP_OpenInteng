@@ -1,4 +1,4 @@
-// The test for the Poly edit group's first piece: Select As > Vertex and Create poly (openinteng/modes/point-editing/poly_edit.*). Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng.
+// The test for the Poly edit group's first piece: Select As > Vertex and Create poly (openinteng/modes/point-editing/poly_edit.*). Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_poly_edit_test.exe <stock level .rif> ... <a folder it may write its copies into (made if it isn't there)>. With no arguments it says so and passes.
@@ -1774,7 +1774,7 @@ static void MergeInNumbers()
 	Check(host::PolyEdit_MergeInModel(shape, &wrong, every, 3, false) == 0, "merge data that is not one number for each polygon makes no pair");
 }
 
-// TM-B 2e (Dietrich, 2026-11-18): FUN_0055d500, Merge's save checking its pairs (reassess/tm-b-merge-map.md). The pair: polygon 1 (corners 0, 2, 3) with polygon 0 (corners 0, 1, 2), sharing
+// TM-B 2e (2026-11-18): FUN_0055d500, Merge's save checking its pairs (reassess/tm-b-merge-map.md). The pair: polygon 1 (corners 0, 2, 3) with polygon 0 (corners 0, 1, 2), sharing
 // the points 0 and 2; both textured (type 5, picture 3), their lists matching at the shared corners.
 struct CheckedPair
 {
@@ -1932,7 +1932,7 @@ static void CheckPairsInNumbers()
 	Check(wrongSize.parted == 0 && !wrongSize.changed && wrongSize.merge.size() == 1, "merge data that is not one number for each polygon is left");
 }
 
-// The copy's FRESH header (Bishop 2026-11-18, from Dietrich's TB-C8b read): inteng's FUN_0050e880 makes the copy's SHPHEAD1 anew (version 0, flags 0, number -1, no lock user), and
+// The copy's FRESH header (2026-11-18, from the TB-C8b read): inteng's FUN_0050e880 makes the copy's SHPHEAD1 anew (version 0, flags 0, number -1, no lock user), and
 // Texture Map's two copies of a shape go through it: Merge on a shared shape (FUN_0055aa50) and Split (FUN_00564300). Ours keeps the shape's own flags less the lock flag (inteng's 0 loses
 // them: INTENG BUG, FIXED, as shape_merge_edit.cpp FreshHead). Before the edit, the old shape is given a header the copy must NOT keep: the lock flag and a shape flag, a lock user, a
 // version. SHPHEAD1's payload: flags at 0, the lock user's 16 bytes at 4, the version at 60 (avpx chunk_shape.cpp Shape_Header_Chunk::fill_data_block); the save adds 1 to every
@@ -2297,7 +2297,7 @@ static void SplitOnLevel(std::string const &levelPath, std::string const &copyFo
 	}
 }
 
-// TM-B 2d (Dietrich, 2026-11-18): Merge's save of a SHARED shape that not all its users take (FUN_0055aa50's copy path): the first user gets a COPY of the shape, numbered one past the level's
+// TM-B 2d (2026-11-18): Merge's save of a SHARED shape that not all its users take (FUN_0055aa50's copy path): the first user gets a COPY of the shape, numbered one past the level's
 // highest, holding the new pairing; the other users keep the shape as it was, less the mover's name. Read back through the game's loader from a saved copy.
 static int32_t ShapeNumberOf(OpenLevelFile const &open, Object_Chunk *object)
 {
@@ -2452,7 +2452,7 @@ static void MergeOnCopyOnLevel(std::string const &levelPath, std::string const &
 	CheckFreshHeader(label, edited, mover, keeper, planted, plantedFlags);
 }
 
-// TM-B 2e (Dietrich, 2026-11-18): Merge's save runs FUN_0055d500's checks before it writes (0x55bb73). On a stock shape whose pairs all pass: the first pair's lower polygon given a flag its partner
+// TM-B 2e (2026-11-18): Merge's save runs FUN_0055d500's checks before it writes (0x55bb73). On a stock shape whose pairs all pass: the first pair's lower polygon given a flag its partner
 // lacks, the second pair's higher polygon given another picture; the save writes the first pair kept with the flags OR'd on both, the second parted, every other number as it was. Read back
 // through the game's loader from a saved copy.
 static bool ShapeLists(OpenLevelFile const &open, Object_Chunk *object, std::vector<model::UvList> *lists)
@@ -3205,7 +3205,7 @@ static void BonesAndTintsOnLevel(std::string const &levelPath, std::string const
 	}
 }
 
-// ================================================================= COPY SHAPE AS OBJECT (Frost 2026-11-19, the mech proof's stand-ins; track-import parts)
+// ================================================================= COPY SHAPE AS OBJECT (2026-11-19, the mech proof's stand-ins; track-import parts)
 
 static void CopyShapeOnLevel(std::string const &levelPath, std::string const &copyFolder)
 {

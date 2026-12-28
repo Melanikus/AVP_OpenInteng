@@ -19,7 +19,7 @@
 # depends on), so a kept build is used only when it is exactly what this run would build: anything changed is built from source again.
 # Each source archive is checked by vcpkg against the SHA-512 its port names before it's used. A pull request's cache is its own: it can't
 # reach main's runs or the release (GitHub keeps caches apart by branch).
-# Written 2026-11-17 by Melanikus for AVP_OpenInteng.
+# Written 2026-11-17 for AVP_OpenInteng.
 name: Build and tests
 
 on:
@@ -36,7 +36,7 @@ permissions:
 # One run at a time for each pull request: a newer head cancels the run it replaces. A push to main, or a run started by hand, has a group of its
 # own (its commit), so it is never queued behind another or cancelled: GitHub cancels a waiting run in a shared group even when
 # cancel-in-progress is false.
-# THE INTEGRATION PULL REQUEST TOO (#80: its branch "integration", in this repository; Drake 2026-11-23, the owner: "You obviously need to paralelize
+# THE INTEGRATION PULL REQUEST TOO (#80: its branch "integration", in this repository; 2026-11-23, the owner: "You obviously need to paralelize
 # the tests"): each snapshot pushed to it is a merge the team installs and tests, and its run must reach its end. Sharing one group, a newer snapshot
 # cancelled the one before (two cancelled on 2026-11-23 in a merge burst), so only the last of a burst had a result, and the owner's Tools waited for
 # a quiet gap. Now each snapshot has a group of its own (its commit), runs side by side with the others, and is never cancelled. A pull request from

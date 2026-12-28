@@ -1,6 +1,5 @@
 // The field panel's model: the column of fields for one record, such as one light or one sound, each in the box its kind needs, with
-// the focus ring that moves between them, the help row at the panel's foot and the status line. Written 2026-11-14 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// the focus ring that moves between them, the help row at the panel's foot and the status line. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES.
 // - The list of fields is the editor's own table (field_descriptor.h), checked as a whole by CheckFieldList when it's loaded. A list

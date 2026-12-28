@@ -1,5 +1,5 @@
 // The test of the menu bar's release (openinteng/modes/shared/widgets/menu_bar.h, MenuBar::Release): Windows' own menu gesture, a press on a title, a drag and a
-// release on an item. Written 2026-11-14 by Melanikus (Apone) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// release on an item. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHY: Melanikus, 2026-11-14 21:35: "clicking polyline first time didn't change anything, i had to siwtch modes and come back". Hicks's

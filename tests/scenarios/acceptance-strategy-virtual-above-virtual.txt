@@ -1,8 +1,8 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's bug on his fresh alpha.6, no inteng.exe): CREATE VIRTUAL OBJECT ABOVE (AND BELOW, LEFT, RIGHT, FRONT, BEHIND) A SELECTED
-# VIRTUAL OBJECT OF THE LEVEL. His words: on stock Derelict he selected the level's own virtual objects that already play a message with a timer, then Create Virtual Object > Above
+# ACCEPTANCE (red first; 2026-11-24, the owner's bug on the fresh alpha.6, no inteng.exe): CREATE VIRTUAL OBJECT ABOVE (AND BELOW, LEFT, RIGHT, FRONT, BEHIND) A SELECTED
+# VIRTUAL OBJECT OF THE LEVEL. The words: on stock Derelict a person selected the level's own virtual objects that already play a message with a timer, then Create Virtual Object > Above
 # "to get inteng's stacked virtual objects": "The virtual object was not created at all." inteng (FUN_00524e90 0x524fc6, dump-full-3:58856): cases 0x3a-0x3f take the CURRENT
 # record (DAT_0091496c), whatever it is, a placed object, a module or a virtual object, its place (+0x10..+0x18) and its extents (+0x104..+0x118), and make the new one beside it
-# (FUN_005396d0). Here no inteng.exe is next to the editor nor named (no IntengTools line), as on his fresh copy: the level's markers are our plain boxes.
+# (FUN_005396d0). Here no inteng.exe is next to the editor nor named (no IntengTools line), as on the fresh copy: the level's markers are our plain boxes.
 # RED on 3aa15c5d.exe (= alpha.6's code): with a level's own virtual object selected, no name is asked and nothing is made.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
 pictures on

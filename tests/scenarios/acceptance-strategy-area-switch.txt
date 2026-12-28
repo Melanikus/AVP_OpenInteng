@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Strategy Data's 68 AREA SWITCH, HIS PATH, now EDITED AS A FORM (Vasquez 2026-11-24, strategy_forms.h; before, this scenario drove the page FUN_0052f700 with kind
+# ACCEPTANCE (red first): Strategy Data's 68 AREA SWITCH, THE PATH, now EDITED AS A FORM (2026-11-24, strategy_forms.h; before, this scenario drove the page FUN_0052f700 with kind
 # 0x44, strategy-data.md S-K68-1, S-K68-10, S-K66-1..8, and its P form). The form is the Multi Switch's (acceptance-strategy-multi-switch) with the Trigger Volume line ("V : Change Trigger Volume",
 # the volume editor: acceptance-strategy-volume). And the owed S-K76-E acceptance: Extra data... (E) on a target that is a PLACED HIERARCHY opens its page FUN_0053b830. Invasion's dropswitch (68):
 # Rest State off, Mode 4 (Time Delay 5 s), one target, the placed hierarchy "dropship ken", its request 1 (on). Its page: "Target  -  dropship ken : Placed hierarchy" and "Sequence index %d"
@@ -45,7 +45,7 @@ wait 300
 expect-no-dialog
 expect-screen Strategy Data
 
-# ---- THE COPY, read back through the game's own loader (Vasquez 11-17, the 68 read-back; each change kept in the file). dropswitch's form again: On off on the target (request 1 -> 0),
+# ---- THE COPY, read back through the game's own loader (11-17, the 68 read-back; each change kept in the file). dropswitch's form again: On off on the target (request 1 -> 0),
 # Duplicate (two targets, both off), On on the second (-> 1); Mode Timer, Switch off message None, Rest State On, 7.5 seconds, Security 2, Ok.
 # The copy must hold RestState 1, Mode 0, Time 491520 (ftol(7.5 x 65536)), Security 2, flags 0x80000004 (None: & 4), 2 targets both "dropship ken" with requests 0 and 1, NumLinks 0; every
 # other strategy byte for byte the original's. RED on the stock file read as the copy: RestState 0, Mode 4, Time 327680, Security 0, flags 0x80000000, 1 target.

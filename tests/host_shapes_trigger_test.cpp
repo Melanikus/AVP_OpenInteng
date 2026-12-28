@@ -1,6 +1,6 @@
 // The test for the search of new maps for object shapes, one map a frame (openinteng/engine/files/shapes_trigger.h): maps on the list skipped, new ones searched and put on
 // it (a failed search too), a map that can't be read named and not listed, two copies of one map searched once, the list's most, the status line's words,
-// hostile file names. The reading and the search are made-up here (a table of maps), so no file is touched. Written 2026-11-23 by Melanikus (Drake) for
+// hostile file names. The reading and the search are made-up here (a table of maps), so no file is touched. Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The program gives back a non-zero result if any check failed.
@@ -234,7 +234,7 @@ static void TheWordsAndNames()
 	Check(fakes.searched.size() == 2, "a reader giving a SHA-256 that isn't 64 hex letters: not searched, not listed");
 }
 
-// A LEVEL OPENED LATER (Add, Frost 11-23): the start's maps taken, then a level the editor opens joins them, by the same rules
+// A LEVEL OPENED LATER (Add, 11-23): the start's maps taken, then a level the editor opens joins them, by the same rules
 static void TheLevelsOpenedLater()
 {
 	Fakes fakes;
@@ -552,7 +552,7 @@ static void TheDisclaimer()
 	}
 }
 
-// VASQUEZ'S NITs ON 5fcbb844 (Drake 2026-11-29): (1) a scan that fails for want of the editor's memory is NOT listed, so the map is scanned again when it is
+// VASQUEZ'S NITs ON 5fcbb844 (2026-11-29): (1) a scan that fails for want of the editor's memory is NOT listed, so the map is scanned again when it is
 // next opened (a map whose bytes can't be scanned still is listed); (2) the bytes of the map just read are let go whenever its turn ends without a question,
 // and after every answer: never left held until the next read, which may be the next open
 static void TheBytesAndAgain()

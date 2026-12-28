@@ -1,5 +1,5 @@
 // hierarchy_collections.h: the SHAPE SET COLLECTIONS of the Hierarchy mode (the HSETCOLL chunks): reading and writing the chunk's bytes, and the rules inteng's
-// commands Create / Rename / Delete / Voice Index follow. Hierarchy mode, first data slice. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng.
+// commands Create / Rename / Delete / Voice Index follow. Hierarchy mode, first data slice. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. A collection is a numbered, named list of shape-set numbers ("alternate shapes") that the game applies together (avpx avpx/engine/files/hierarchy_chunk.hpp

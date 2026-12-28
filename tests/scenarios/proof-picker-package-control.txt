@@ -1,4 +1,4 @@
-# A proof (2026-12-09): the CONTROL for proof-picker-package-colony: his Colony and his shape_rifs, with NO Tools\shape_rifs (no package).
+# A proof (2026-12-09): the CONTROL for proof-picker-package-colony: the Colony and the shape_rifs, with NO Tools\shape_rifs (no package).
 # MEASURED 2026-12-09 on f07e3249: 317 tiles, 41 green, the 20 pickups first and green but secpass (group 1, no border). NOW the same, and secpass green:
 # the special pickup is on the closed list. RED on f07e3249.exe (secpass).
 #ini DataFolder={datadir}-pkn-game

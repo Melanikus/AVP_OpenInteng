@@ -1,5 +1,5 @@
 // flag_verify.cpp: the Texture Map flags scenario's check. Usage: flag_verify.exe <the level before> <the level after (a saved copy)> <mask, hex> <on|off> <count>: exactly <count> polygons' flag words differ between the two files, each by exactly <mask> (set for "on", cleared for "off"),
-// and no polygon's type, corners or colour word differs anywhere. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// and no polygon's type, corners or colour word differs anywhere. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

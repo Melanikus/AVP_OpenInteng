@@ -151,7 +151,7 @@ static host::ModuleSnapshot const *SnapshotAt(std::vector<host::ModuleSnapshot> 
 
 // The check of the Module Linking scenario's copy (tests/scenarios/module-linking-main-job.txt): what a hidden editor run did through clicks and menu items (Set Current on the module the camera is in, a pick and
 // Link > Normal, a pick and Link > Branch, Exit) read back from the COPY it saved, with the library and not through the editor's own code, against the level it opened.
-// Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: verify_links <the opened level .rif> <the copy .rif> <how many links the current module gained>. Gives back 0 when every check passed.
 int main(int argc, char **argv)
 {

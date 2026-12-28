@@ -1,5 +1,5 @@
 // The test of Delete Strategy on a VIRTUAL object (virtual_object.h VirtualObject_DeleteStrategy; inteng's FUN_00528790 on its virtual record, class 0x5af9e0: the holder at +0x14, the VIOBJECT's
-// first AVPSTRAT, is destroyed and nothing else; reassess/strategy-data.md S-39, strategy-regen-suite-design.md F2 / V3). Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng.
+// first AVPSTRAT, is destroyed and nothing else; reassess/strategy-data.md S-39, strategy-regen-suite-design.md F2 / V3). Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_virtual_object_test.exe <Vaults.RIF> <a folder it may write its copy into> (tests/host_virtual_object_test.runargs). The level is only read; the copy is the only file written.

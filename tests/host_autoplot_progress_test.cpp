@@ -1,5 +1,5 @@
 // host_autoplot_progress_test.cpp: the auto-plot's progress words (autoplot_progress.h): the module it is on, of how many, by name, and the run's ways; the end line's AI
-// modules that kept Rebellion's waypoints and the run's time (the owner 11-21: "When I try to run alien auto link I don't see anything"). Written 2026-11-21 by Melanikus (Drake)
+// modules that kept Rebellion's waypoints and the run's time (the owner 11-21: "When I try to run alien auto link I don't see anything"). Written 2026-11-21
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
@@ -46,7 +46,7 @@ int main()
 	Check(host::AutoPlot_TimeWords(3.44) == "; in 3.4 s", "3.44 s: a tenth (" + host::AutoPlot_TimeWords(3.44) + ")");
 	Check(host::AutoPlot_TimeWords(-1.0) == "; in 0.0 s", "a clock that went back: 0 (" + host::AutoPlot_TimeWords(-1.0) + ")");
 
-	// THE VALUES A RUN PLOTTED WITH (Tao 2, Bishop's order 11-21: "the values used go into the plot notes and the status line's end line, so a saved file says how it was
+	// THE VALUES A RUN PLOTTED WITH (Tao 2, the order 11-21: "the values used go into the plot notes and the status line's end line, so a saved file says how it was
 	// plotted"): the numbers the planner used, each default filled in and each out-of-range number held to its range, and the Airduct tick
 	host::AutoPlotVolumeCounts asked;
 	std::string const v = host::AutoPlot_ValuesWords(asked);

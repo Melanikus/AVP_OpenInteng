@@ -274,7 +274,7 @@
 // inteng keeps the current module's links as a tree in memory (module_links.h) and writes them into the level only when another module is made
 // current (FUN_004c10c0's write, here WriteTheLinks): the module's VMDARRAY is rebuilt from the tree when the tree was changed and has at least one
 // link. Its list of picked modules is the selection set here (selection.h: Shift+click adds), in the order they were picked. (Added 2026-11-15 by
-// Melanikus (Drake), P5.)
+// Melanikus, P5.)
 std::unique_ptr<host::LinkTree> linkTree;
 
 // For the harness's state line only (the bot reads it, the screen does not show it): the current module's tree, "none" or "module M changed C links N"
@@ -681,7 +681,7 @@ void AcousticCommand(int32_t command)
 
 // FUN_004c10c0's write (0x4c10e2-0x4c1430, menu-reads-4.txt) and Set Current's (FUN_004c1a90 0x4c2377-0x4c26a3, row ML-M-19): when the tree was changed and has a link, the current
 // module's VMDARRAY is rebuilt from it and the object's module flag (0x200) goes in (0x4c13b0 / 0x4c2611); when it was changed and has NO link, ONLY the flag comes out (0x4c1410 /
-// 0x4c267d): the old VMDARRAY is LEFT, as inteng leaves it (Bishop's ruling 2026-11-16, rule 10b: the earlier named deviation that destroyed it is gone), so a module made current again
+// 0x4c267d): the old VMDARRAY is LEFT, as inteng leaves it (the ruling 2026-11-16, rule 10b: the earlier named deviation that destroyed it is gone), so a module made current again
 // loads its old links. Gives false when that was needed and could not be done (the level is then as it was). The level is swapped for a new one, so what was made of the old one is made again.
 bool WriteTheLinks()
 {
@@ -750,7 +750,7 @@ bool WriteTheLinks()
 // shown location FUN_004dfb90, Assign Group Number FUN_004dfa60); the list is read from and written to the object's ALTLOCAT through the edit store
 // (alt_locations_edit.h), and the object's place and turn are the current location's after Delete, Next and Prev, as FUN_004dfae0 does. The editor's
 // current number for an object lives here, as inteng's lived in its object. NAMED GAPS: inteng's Add new only works for the object kinds 0, 1, 2, 3 and 7
-// (FUN_004df820 :8141): here any object does; the object's turn is the file's four floats, not inteng's matrix. (Added 2026-11-15 by Melanikus (Frost).)
+// (FUN_004df820 :8141): here any object does; the object's turn is the file's four floats, not inteng's matrix. (Added 2026-11-15.)
 static std::map<std::string, model::AltLocations> altLists;
 static std::string altWords;
 
@@ -850,7 +850,7 @@ std::string ModuleNameOfIndex(int32_t index)
 // (THE SCREEN KEYS: in editor_screen_keys.cpp)
 // (STRATEGY DATA'S SELECTION and the screens' picks and tints: in strategy_data_screen.cpp)
 
-// ALTERNATE LOCATIONS IN THE VIEW (the owner on alpha.7, through Bishop; Vasquez 2026-11-25). What is drawn is the game's own copy of the level, made by the game's
+// ALTERNATE LOCATIONS IN THE VIEW (the owner on alpha.7, through Bishop; 2026-11-25). What is drawn is the game's own copy of the level, made by the game's
 // own loader, and for every object with two or more alternate locations that loader ROLLS which one to use (avpx object_setup.cpp, select_alternate_location: a random
 // number unless QuantumObjectDieRollOveride is set). So the view drew such an object at a location picked by chance, not at the one the level shows, and an Alt
 // Locations command (Next, Prev, Delete Current, Change shown location) changed only the editor's copy, so the shape stayed where it was. The level shows a location by
@@ -1302,7 +1302,7 @@ void AltChangeShown(int64_t typed)
 }
 
 // ---- Construction's Object, Find Small Modules (inteng's case 0x2bd of FUN_004452b0 and FUN_0044be50, small_modules.h) ----
-// The prompt for the limit, the search, the chooser, and the view's move to the one chosen. (Added 2026-11-15 by Melanikus (Frost).)
+// The prompt for the limit, the search, the chooser, and the view's move to the one chosen. (Added 2026-11-15.)
 // OUR BUG, FIXED (TB-C4, construction-closeout-frost.md; ours until 2026-11-17 selected every small module found): FUN_0044be50 keeps the small modules in ITS OWN LIST, DAT_00631250 /
 // DAT_00631254 (the found list; DAT_0063122c = &DAT_00631250, 0x444735), and never touches the selection (DAT_00631230 / DAT_00631234); the one chosen in the chooser is selected ALONE
 // (FUN_00444750(module, 0) at 0x44c31f: with 0 the selection is let go of first) and the list's iterator DAT_00631228 stands on it (0x44c32c-0x44c349; the first one without a choice,
@@ -1494,7 +1494,7 @@ void TurnTheSelectedQuarter()
 	LoadTheObjectListAgain();
 }
 
-// Construction's Object, Set Base Module (inteng's case 0x140, object_base.h): the selected object becomes the level's base object. (Added 2026-11-15 by Melanikus (Frost).)
+// Construction's Object, Set Base Module (inteng's case 0x140, object_base.h): the selected object becomes the level's base object. (Added 2026-11-15.)
 static std::string baseWords;
 
 void SetTheBaseModule()
@@ -1533,7 +1533,7 @@ void SetTheBaseModule()
 // Construction's Object, Change Object Type: Module (0x12d) and Placed (0x12e): inteng's handlers run once for EVERY SELECTED OBJECT (object_type_edit.h).
 // Placed asks "<name> has module linking data. Do you want to delete it?" for each object that has a MODULEDT, in the selection's order; yes destroys
 // the data, anything else leaves THAT object as it was. Here the questions come first, then one change for all the objects (all or nothing).
-// Esc answers "no" to the question it is on (inteng's dialog gave an answer that wasn't yes the same way). (Added 2026-11-15 by Melanikus (Frost).)
+// Esc answers "no" to the question it is on (inteng's dialog gave an answer that wasn't yes the same way). (Added 2026-11-15.)
 std::vector<host::ObjectTypeCall> typeCalls;     // the selected objects, with the answers so far
 static std::vector<bool> typeHasLinks;                  // which of them hold a MODULEDT
 size_t typeAsking = 0;                           // the object the open question is about (an index in typeCalls)
@@ -1715,7 +1715,7 @@ void StopTheTypeQuestions()
 
 // Strategy mode (inteng's screen 9, FUN_00524e90): an item's command number comes here (strategy_mode.h; the numbers are strategy-menu-pairs.md's). Delete
 // Strategy (0xc, FUN_00528790) asks inteng's question and, only on yes, destroys the current object's strategy chunk. Nothing else is built yet: any other number says
-// so. (Added 2026-11-15 by Melanikus (Frost).)
+// so. (Added 2026-11-15.)
 std::string strategyWords;
 uint8_t strategyDeleteId[8];
 
@@ -2713,7 +2713,7 @@ void RunThePrompt()
 	}
 
 	uint8_t newId[8];
-	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record follows the new name (Frost's rule, Drake's MUST 1)
+	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record follows the new name (the rule, the MUST 1)
 	bool const rideKnown = host::RideObject_Of(editedLevel, id, &rideBefore);
 
 	if (host::ObjectEdit_Rename(editedLevel, LevelObjects_Level(), id, typed.c_str(), newId, &why) != host::ObjectEditAnswer::Done)
@@ -2805,7 +2805,7 @@ void PromptKey(UINT message, WPARAM key)
 // kPanelPassMostExtras each.
 // Object Placement's special objects in the view: each is drawn as inteng's own built-in shape (FUN_004e4ae0's display block with the class's shape slot; SpecialIconTriangles, editor_icons.h, the
 // shapes inteng's own, in our source: editor_icon_shapes.inc; object-placement.md section 8b V-25), and the owner's addition, its short name beside it while the shape is seen (the label pass below; the panel pass
-// holds 64 boxes and lines in all, the nearest ones in front of the camera first). (Added 2026-11-15 by Melanikus (Vasquez); the comment corrected 2026-11-16: the 2D boxes are long gone.)
+// holds 64 boxes and lines in all, the nearest ones in front of the camera first). (Added 2026-11-15; the comment corrected 2026-11-16: the 2D boxes are long gone.)
 std::vector<host::SpecialObject> specialMarkers;
 LevelAsItWas specialMarkersLevel;   // the level as it stood when they were read (level_file.h): which open, which swap of it and its count of edits
 
@@ -3280,7 +3280,7 @@ void VolumeClick(host::PickReport const &report, bool shift, int32_t x, int32_t 
 	{
 		// FUN_00559720 gives the record under the pointer, module or object (0x527a5b): it is the picked one (strategy-data.md S-VOL-4). Its records are inteng's display blocks, the editor's
 		// icons among them (a virtual object, a generator, a bad guy, a sound, a particle generator), so an icon nearer than what the level's pick met is the record, as on the screen's own
-		// click (StrategyIconUnderClick; Drake 11-17: the icons could not be picked here). S / X then take the icon's drawn box (StrategyIconBox; inteng's record box, 0x527b51-0x527ba4).
+		// click (StrategyIconUnderClick; 11-17: the icons could not be picked here). S / X then take the icon's drawn box (StrategyIconBox; inteng's record box, 0x527b51-0x527ba4).
 		// NAMED: a placed hierarchy's icon (shape 4, PLACHIER, 0x53b66c) is not drawn on Strategy Data in ours (SpecialIconTriangles' !strategy gate), so it cannot be picked here
 		uint8_t icon[8];
 		bool const levelHit = report.found == host::PickFound::Module || report.found == host::PickFound::Object;

@@ -1,6 +1,6 @@
 // host_movable_live_test.cpp: movable_live.h, the gizmo's dragged thing drawn where the drag has it (the owner's "the object doesn't move with it"): which thing each drawing question
 // matches (a special object by its kind and number, the five movable kinds mapped to the four special kinds; a placed hierarchy by its ID, or by its number when the ref has none; a
-// virtual object by its ID), nothing after Clear or for a kind of no icon, and the state line's currenticon. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng.
+// virtual object by its ID), nothing after Clear or for a kind of no icon, and the state line's currenticon. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>
@@ -179,7 +179,7 @@ int main()
 		Check(turned.find("currenticon \"player start 10 -21 31 facing 600 0 800\"") != std::string::npos, "drawn turned: and its third axis (the way it faces) in thousandths: " + turned);
 	}
 
-	// MovableLive_DrawnAt (Frost 2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
+	// MovableLive_DrawnAt (2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
 	printf("WHERE IT WAS DRAWN\n");
 	{
 		double const at[3] = { 10.4, -20.6, 30.5 };

@@ -1,4 +1,4 @@
-// See special_mode.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See special_mode.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "special_mode.h"
 
 #include <ctype.h>
@@ -671,7 +671,7 @@ namespace host
 			}
 		}
 
-		// THE NAME OF A NEW SPECIAL OBJECT (Vasquez 2026-11-16, reassess/object-placement.md OP-24 / OP-27..OP-31): inteng asks for it BEFORE making the object: Create > AVP generator / Bad Guy / Sound / Particle
+		// THE NAME OF A NEW SPECIAL OBJECT (2026-11-16, reassess/object-placement.md OP-24 / OP-27..OP-31): inteng asks for it BEFORE making the object: Create > AVP generator / Bad Guy / Sound / Particle
 		// Generator each call FUN_004d53d0 (FUN_004d9af0 0x4daa1b, 0x4dab31, 0x4dad35, 0x4dac43), the "Name Object" dialog (FUN_004d4c70), whose typed string the constructor copies into the object's name (FUN_004dd4d0 ->
 		// FUN_004e4ae0 0x4e4b0c-0x4e4b1a); Cancel makes no object. The player start takes no name dialog (0x4db273: FUN_004216d0 names it "Default name"). The editor's dialog is NameObjectDialog (editor_main.cpp); it puts
 		// the typed name in mode->createName. (This replaces the empty name of the earlier reading, which had taken FUN_004d53d0 for a gate.)
@@ -819,7 +819,7 @@ namespace host
 		{
 			// Object Placement's own Find (OP-10, FUN_004d9af0 0x4da22b-0x4da528: FUN_00475bf0 "Select Object") lists EVERY object of the placement list, the placed objects first and then these, so it
 			// is the editor's (editor_main.cpp PlacementFind), not this module's: on the main screen Find is passed on. This module's Find is the sounds screen's, the sounds alone. (Changed 2026-11-16
-			// by Melanikus (Vasquez): b584272 made it list the special objects on the main screen too, which PlacementFind replaced; host_special_mode_test asks for the pass.)
+			//: b584272 made it list the special objects on the main screen too, which PlacementFind replaced; host_special_mode_test asks for the pass.)
 			if (!mode->soundsOnly)
 			{
 				none.passOn = true;
@@ -914,7 +914,7 @@ namespace host
 
 		SpecialResult const done = SpecialObject_Write(file, current);
 
-		// DECIDED OP-29-FLYSTOP (Drake 11-18): the end of a flight says what a placed object's says (editor_main.cpp PlacementFlyStop), not Snap To Vertex's words
+		// DECIDED OP-29-FLYSTOP (11-18): the end of a flight says what a placed object's says (editor_main.cpp PlacementFlyStop), not Snap To Vertex's words
 		return Answer(done != SpecialResult::Done ? GeneratorName(current.kind) + ": " + SpecialWords(done) : flown ? std::string(kFlyStopTaken) :
 			GeneratorName(current.kind) + " moved onto the vertex");
 	}

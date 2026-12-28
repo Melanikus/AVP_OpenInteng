@@ -1,6 +1,6 @@
 // shot_context.h: what a screenshot of the editor says about itself (GitHub issue #78: Print Screen or Shift+F12 saves the frame as shown, and the PNG carries the editor's context, so
 // Melanikus can feed the manual's pictures with what they show, and anyone can send a picture as a bug report). Plain data and text, no window and no file, so a test can drive every
-// part. Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// part. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE OWNER'S ADDITION: inteng has no such key and writes no such file (Print Screen and Shift+F12 do nothing on any of its screens: FUN_004705a0 saves camera slots with Shift + F1 to
 // F10 only, and no code reads the Print Screen key's slot). The JSON goes into the PNG's iTXt chunk "AVP_OpenInteng" (png_meta.h, Dietrich).
@@ -83,7 +83,7 @@ namespace host
 	// The whole JSON object, format 1, every text through Shot_ScrubPaths and Shot_JsonString, every list bounded
 	std::string Shot_Json(ShotContext const &context);
 
-	// "<map>-<YYYYMMDD>-<HHMMSS>.png" (Bishop's brief for #78): the map's name without its ending, made safe as a file name (letters, digits, "_" and "-"; anything else "_"; at most 48;
+	// "<map>-<YYYYMMDD>-<HHMMSS>.png" (the brief for #78): the map's name without its ending, made safe as a file name (letters, digits, "_" and "-"; anything else "_"; at most 48;
 	// "level" when nothing is left), the date and the time; number 1 to 99 adds "-<number>" before ".png" (more shots in the same second). Empty for a number outside 0 to 99 or a
 	// time outside the calendar (year 1601 to 9999, as SYSTEMTIME has it).
 	std::string Shot_FileName(std::string const &map, ShotTime const &when, int number);

@@ -1,4 +1,4 @@
-# ACCEPTANCE: AutoLink > Delete Links: Environment (0xa8) on his path (Dietrich, 2026-11-16; FUN_004c8af0, dump-full-2 64648; rows ML-M-41 / ML-M-42 of
+# ACCEPTANCE: AutoLink > Delete Links: Environment (0xa8) on the path (2026-11-16; FUN_004c8af0, dump-full-2 64648; rows ML-M-41 / ML-M-42 of
 # AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The confirm "Delete all module linking for this level?", then the loop: "Right click to cancel" at (200, 220), each module in
 # record order made current with its links thrown away (FUN_004c10c0(i, 1, 0)), the counter "%03d" at (230, 180); a right press read at the top of each module ends it early; the last module
 # done stays current. Ours runs one module a frame on AutoLink's display. Level: Invasion. At the run's end the level file is written, as inteng's (FUN_004719e0 at 0x4c8bbf): a hidden run
@@ -19,7 +19,7 @@ click-button Yes
 expect-status Delete Links: running
 wait 500
 picture 1
-# white letters on black cells, nothing in between (opaque, crisp): Frost's display, not the wireframe behind
+# white letters on black cells, nothing in between (opaque, crisp): The display, not the wireframe behind
 expect-colour picture 230 180 24 16 ffffff 0.1 8
 expect-colour picture 230 180 24 16 000000 0.3 8
 expect-colour-at-most picture 230 180 24 16 808080 0.0001 100

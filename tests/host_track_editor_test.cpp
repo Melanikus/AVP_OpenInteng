@@ -1,5 +1,5 @@
 // The test for openinteng/modes/track-editing/track_sections, track_edit (TrackLoad / TrackStore / TrackRemove) and track_editor: inteng's Track Editing commands over the STOCK levels, each result put
-// through the game's own loader (OpenLevelFile::ReplaceLevel). Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// through the game's own loader (OpenLevelFile::ReplaceLevel). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It is given level files on its command line (tests/host_track_editor_test.runargs: every stock level) and runs, for every object of every level that has an OBJTRAK2:
@@ -580,7 +580,7 @@ static void ShiftT(char const *path, std::string const &where)
 
 	Check(tracked.size() == byHand, where + ": Shift+T's list is every object holding an OBJTRAK2 (" + std::to_string(byHand) + ")");
 
-	// every track is written twice below and each write puts the level together again: the whole update is run on Invasion (his level, 50+ tracks) and on the first two other levels that hold
+	// every track is written twice below and each write puts the level together again: the whole update is run on Invasion (the level, 50+ tracks) and on the first two other levels that hold
 	// tracks, so the test stays inside its time (the list itself is checked on every level, above)
 	static int shiftTLevels = 0;
 
@@ -670,7 +670,7 @@ int main(int argc, char **argv)
 
 		// the IDs first: every edit replaces the level, so the list of chunks is not kept. ONLY THE OBJECTS THAT HOLD A TRACK (an OBJTRAK2, as the game's own chunk sees it, not the code
 		// under test): OneObject checks nothing on any other object, and every track call puts the whole level together (track_edit.cpp Find: BuildLevel), so walking each of a big
-		// level's ~1000 objects cost most of the test's time (Bishop's round 3, 11-17: over its 600 s limit). One object with no track, whose name no tracked object has (the calls find
+		// level's ~1000 objects cost most of the test's time (the round 3, 11-17: over its 600 s limit). One object with no track, whose name no tracked object has (the calls find
 		// an object by its name), is checked to have none.
 		std::vector<std::vector<uint8_t> > ids;
 		std::vector<std::string> trackedNames;

@@ -1,5 +1,5 @@
 // The test for the set of selected objects (selection.h): Shift+click adds or takes out, a plain pick makes one, "L" clears. Written 2026-11-15
-// by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdint.h>
 #include <stdio.h>

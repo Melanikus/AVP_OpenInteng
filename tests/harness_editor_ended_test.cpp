@@ -1,5 +1,4 @@
-// The test for tests/drive_scenario/editor_ended.h, how the harness knows the editor it started is dead and says so. Written 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no editor, no process; the log's bytes and
+// The test for tests/drive_scenario/editor_ended.h, how the harness knows the editor it started is dead and says so. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no editor, no process; the log's bytes and
 // the exit code are given.
 
 #include <stdio.h>

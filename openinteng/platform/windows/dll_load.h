@@ -1,5 +1,5 @@
-// dll_load.h: loading a DLL the editor ships only when it is the file the editor expects: from the editor's own folder, by its full path, its SHA-256 checked first (Bishop's ruling
-// 11-18; one loader for the FMV preview's libsmackerdec.dll and Import video's libsmackerenc.dll). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng, the call agreed with
+// dll_load.h: loading a DLL the editor ships only when it is the file the editor expects: from the editor's own folder, by its full path, its SHA-256 checked first (the ruling
+// 11-18; one loader for the FMV preview's libsmackerdec.dll and Import video's libsmackerenc.dll). Written 2026-11-18 for AVP_OpenInteng, the call agreed with
 // Vasquez. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE STEPS: the name must be a plain one ending in .dll (no folder, no "..", no ':' or slash); the file is <folder>\<name>, never looked for on the search path. It is opened letting

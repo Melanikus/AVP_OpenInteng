@@ -1,5 +1,5 @@
 // See avpx_riders.h: the track objects that carry their riders, as BYTES, with no level open (the open level's read and write are avpx_riders_level.cpp).
-// Written 2026-12-02 by Melanikus (Vasquez), on avpx_rain.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-12-02, on avpx_rain.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_riders.h"
 

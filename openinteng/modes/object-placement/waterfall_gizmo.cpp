@@ -1,4 +1,4 @@
-// waterfall_gizmo.cpp: see waterfall_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after his own water_gizmo.cpp of the same day. AVP_OpenInteng's
+// waterfall_gizmo.cpp: see waterfall_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after water_gizmo.cpp of the same day. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code". The includes are water_gizmo.cpp's (editor_shared.h needs them).
 
 #include <windows.h>
@@ -197,7 +197,7 @@ namespace
 		}
 	}
 
-	// THE WATERFALL AS AVPX TAKES IT (Frost's reader, 11-29): the lip cut to the level's box on its own axis and the heights to the box's y. *leftOut when AvPx leaves it out
+	// THE WATERFALL AS AVPX TAKES IT (the reader, 11-29): the lip cut to the level's box on its own axis and the heights to the box's y. *leftOut when AvPx leaves it out
 	// at the box (its lip's place outside the box on the other axis, or nothing left after the cut); then, and when the game holds no box yet, it is returned as it is.
 	// *cut when it was cut
 	host::Waterfall Trimmed(host::Waterfall const &f, bool *cut = nullptr, bool *leftOut = nullptr)
@@ -272,7 +272,7 @@ namespace
 		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
 	}
 
-	// Object Placement, its 3D view alone, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
+	// Object Placement, its 3D view alone, and none of the modal states the gizmo hides in (gizmo_screen.cpp Usable)
 	bool Usable()
 	{
 		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
@@ -633,7 +633,7 @@ namespace
 		host::DialogWidget spray, sprayLabel, ok, cancel;
 
 		// a tick box draws only its box and its X (dialogs.cpp): its words are a label beside it, as inteng's windows have them (the box was given the words, never
-		// drawn, and drawn as a long empty frame: Bishop's order, 2026-12-01)
+		// drawn, and drawn as a long empty frame: The order, 2026-12-01)
 		spray.type = host::DialogWidgetType::Check;
 		spray.checked = typed.have ? typed.spray : before.spray != 0;
 		spray.box = { 12, 212, 12, 12 };
@@ -1202,7 +1202,7 @@ void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 void WaterfallGizmo_AfterEyes()
 {
-	// the frame's camera is in now: Drake's gizmo and the water's have just been made again from it, and with nothing of their own current they sent no lines (or
+	// the frame's camera is in now: The gizmo and the water's have just been made again from it, and with nothing of their own current they sent no lines (or
 	// none of this one's), so this one is made again after them, from the same camera
 	if (frameCalled)
 	{
@@ -1319,7 +1319,7 @@ bool WaterfallGizmo_Press(int32_t x, int32_t y)
 
 bool WaterfallGizmo_PressOutline(int32_t x, int32_t y)
 {
-	// AFTER the gizmos (the water's rule, Vasquez's MUST on b4cdb20f): a handle of what is selected always wins over a waterfall's line that passes within reach of it
+	// AFTER the gizmos (the water's rule, the MUST on b4cdb20f): a handle of what is selected always wins over a waterfall's line that passes within reach of it
 	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
 	{
 		return false;

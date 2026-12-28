@@ -1,4 +1,4 @@
-// inteng_options.cpp: the screen size inteng starts at (inteng_options.h; reassess/startup-screen-frost.md SS-1..SS-13). Written 2026-11-16 by Melanikus (Frost) for AVP_OpenInteng.
+// inteng_options.cpp: the screen size inteng starts at (inteng_options.h; reassess/startup-screen-frost.md SS-1..SS-13). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "inteng_options.h"
 

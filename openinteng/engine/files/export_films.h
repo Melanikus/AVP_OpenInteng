@@ -1,8 +1,8 @@
-// export_films.h: EXPORT MAP'S FILMS, the level's own message films for the tree export_map.h writes. Written 2026-11-27 by Melanikus (Vasquez) for
+// export_films.h: EXPORT MAP'S FILMS, the level's own message films for the tree export_map.h writes. Written 2026-11-27 for
 // AVP_OpenInteng (AvP-docs director/design-vasquez-export-films.md, OK'd by Dietrich, Export map's owner, and Bishop). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT THE GAME PLAYS FROM A LEVEL (the avpx pin; Dietrich's FMV trace, AvP-docs engine/inteng/reassess/fmv-trace-dietrich.md):
+// WHAT THE GAME PLAYS FROM A LEVEL (the avpx pin; the FMV trace, AvP-docs engine/inteng/reassess/fmv-trace-dietrich.md):
 // - MESSAGE FILMS. Only a Message strategy (kind 73) plays a film: its number N (the strategy payload's +20, 1 to 450) is both a text line and
 //   FMVs\message<N>.smk, opened from the data folder's FMVs\ alone (FmvCutscenes.cpp StartTriggerPlotFMV; bh_mission.cpp). A mission objective (kind 70)
 //   prints its strings and plays no film. A missing film is normal: the console prints the text only (233 of the 284 numbers stock levels name have none).
@@ -16,7 +16,7 @@
 // mapper's, and goes in the tree. One under a number that has a stock film is a WARNING: pasting it REPLACES Rebellion's film for every level that plays
 // that number (named), and Steam's "Verify integrity of game files" puts Rebellion's back. A file our own Smacker reader refuses (smk_header.h: too
 // short, no SMK2/SMK4, an impossible size or frame count) is LEFT OUT, with a WARNING saying why: the tree goes to every player, and their game's decoder
-// (RAD's in Steam AvP, libsmackerdec in AvPx) would then read a file we already know is no film (Dietrich's review MUST, 11-27; the sound import refuses
+// (RAD's in Steam AvP, libsmackerdec in AvPx) would then read a file we already know is no film (the review MUST, 11-27; the sound import refuses
 // a WAV the game can't play the same way). A real Smacker film that merely differs from AvP's usual format is kept with a NOTE, as Video mode says it
 // (stock message238 differs too): it may still play.
 //
@@ -49,7 +49,7 @@ namespace host
 	};
 
 	// One of the level's own films, as the gathering found it: what ExportMap_Run needs to list it, and to read it again, ONE AT A TIME, just before it
-	// writes it (Dietrich's review NIT: holding every film's bytes at once, up to kExportFilmMostBytes each, in a 32-bit editor). ExportFilms_Read gives the
+	// writes it (the review NIT: holding every film's bytes at once, up to kExportFilmMostBytes each, in a 32-bit editor). ExportFilms_Read gives the
 	// bytes back only if they are still the ones gathered (size and SHA-256).
 	struct ExportFilm
 	{

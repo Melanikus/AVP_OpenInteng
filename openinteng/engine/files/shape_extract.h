@@ -1,5 +1,5 @@
 // shape_extract.h: Option C, "the shapes from the player's own levels" (the owner, 2026-11-22: "C seems to be our only safe choice, do it"; "Scan maps for
-// shapes which we already place/move/load/save into their own rifs"). Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own
+// shapes which we already place/move/load/save into their own rifs"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: Quick-create (shape_import.h) makes a level's outside shape from <name>.rif in a shape folder, and Steam ships no shape folder (Bishop 2 read all 4
@@ -140,7 +140,7 @@ namespace host
 		std::string fileName;   // the shape's file name as its SHPEXTFN gives it, in small letters ("medbox01.rif"; not yet made plain)
 		size_t shapeAt = 0;     // where that shape's REBSHAPE starts in the level (ShapeExtractPlaced::at): a level can hold two shapes of one name
 		std::string kind;       // "health", "weapon: pulse rifle", "ammo: smartgun", "placed light", "prop (no strategy)", "door", ...
-		// ITS OWN FIELDS (Dietrich 2026-11-24, typed placement's furniture: each shape's own stock placement), for a kind 62 object with no light whose strategy is
+		// ITS OWN FIELDS (2026-11-24, typed placement's furniture: each shape's own stock placement), for a kind 62 object with no light whose strategy is
 		// whole (52 bytes): simple, and its strategy's Type (+20), ExtraData (+24), mass (+28), integrity word (+32, its top bit and all) and flags word (+36: the
 		// flags in bits 0x3, the explosion in 0x30), and whether it names a target (target_request or targetID not 0). Any other object: simple false, the rest 0.
 		bool simple = false;
@@ -157,7 +157,7 @@ namespace host
 	// (Added 2026-11-23 by Dietrich.)
 	std::string ShapeExtract_KindWords(int32_t type, int32_t extra);
 
-	// THE FILE EACH OF A LEVEL'S OUTSIDE SHAPES MAKES, BY ITS NUMBER (Dietrich 2026-11-23, typed placement: a picker tile drawn and placed from the level's own
+	// THE FILE EACH OF A LEVEL'S OUTSIDE SHAPES MAKES, BY ITS NUMBER (2026-11-23, typed placement: a picker tile drawn and placed from the level's own
 	// shape is known the way the table knows a file). For the first outside shape of each SHPHEAD1 number, as ShapeExtract_Placements numbers them: the SHA-256
 	// of the file ShapeExtract_File makes of it. A shape it makes no file of has no entry, so it is unknown: rescaled, a name that isn't plain, chunks not whole.
 	// False when the level's chunks can't be walked (nothing is given then).
@@ -167,7 +167,7 @@ namespace host
 	// opened"; the first-launch screen keeps the SHA-256 of each map searched). The one call for it: a map's FILE bytes as they are on disk (packed, REBCRIF1,
 	// or plain, REBINFF2) in, its shapes out. DETERMINISTIC: the same bytes always give the same shapes, names and SHA-256s.
 	size_t const kShapeExtractMostMapBytes = 16 * 1024 * 1024;   // a map's file at most (open_with.cpp's cap on a level); unpacked at most 4 times that
-	// THE WORK A MAP MAY ASK FOR (Vasquez's review, 11-23: the scan runs at every start on the editor's own thread, so a map whose scan never ends would
+	// THE WORK A MAP MAY ASK FOR (the review, 11-23: the scan runs at every start on the editor's own thread, so a map whose scan never ends would
 	// freeze every start): at most this many outside shapes and objects in one map, well above stock's most (45 outside shapes, Breakout; 885 objects,
 	// Nost03_M). A map over either is refused in words, its bytes still read (so the list of maps searched keeps it, and it isn't tried again).
 	size_t const kShapeExtractMostShapesInMap = 1024;

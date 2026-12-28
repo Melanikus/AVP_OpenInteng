@@ -1,5 +1,5 @@
 // shapes_scanned.cpp: the maps already searched for object shapes, a list kept in AVP_OpenInteng.ini (shapes_scanned.h says what and why). Written 2026-11-23
-// by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shapes_scanned.h"
 
 #include <ctype.h>

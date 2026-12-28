@@ -1,5 +1,5 @@
 // make_junction.h: a junction (a folder that leads to another folder) made for a test, WITHOUT a shell: no command line is ever built or run, so nothing a
-// test is given (its scratch folder comes from its own command line) can reach one. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng, after the
+// test is given (its scratch folder comes from its own command line) can reach one. Written 2026-11-23 for AVP_OpenInteng, after the
 // Snyk Code gate found "mklink /J" run through system() with a path from argv (cpp/CommandInjection/test, 3 notes on 3fe28ce8). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //

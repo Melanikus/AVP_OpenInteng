@@ -2,9 +2,9 @@
 # still no clouds", then "It's the blackhole, if I switch to 2 stars or star+ pulsar I see clouds again". The clouds take the sky's colour
 # (avpx kshape.cpp, THE CLOUDS TAKE THE SKY'S COLOUR), and a hole's sky is black, since it lights nothing (ruled 2026-12-06, "blackholes light
 # up nothing"): black clouds added over the sky are no clouds. Under a hole they are now seen in the glow of its gas while it is up (avpx
-# sun_light.h, THE CLOUDS UNDER A BLACK HOLE); the map still gets no light. His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...;
+# sun_light.h, THE CLOUDS UNDER A BLACK HOLE); the map still gets no light. The level as it was saved at 05:12:50 (Als-dm, sha256 2b978b06...;
 # nothing is saved here): STAR 1 alone at the middle, a level that draws the clouds (levelstars 0).
-# The control is the star itself, lit clouds while it is up and clear: in his level the clock starts at hour 0 in a total eclipse (PLANET 3 in
+# The control is the star itself, lit clouds while it is up and clear: in the level the clock starts at hour 0 in a total eclipse (PLANET 3 in
 # front of STAR 1), so the star is seen clear at hour 120.
 # 0. Hour 0, a total eclipse by day (STAR 1 all behind PLANET 3, height 44): the clouds still lit from the sky, as just after sunset
 #    (reported 2026-12-14, relayed: "Our clouds dissappear during a day eclipse"; fixed in avpx 9bafb2200, undone by the cloud tint);
@@ -12,8 +12,8 @@
 # 1. Hour 120, STAR 1 up (height 43) and uncovered, in the air as saved: the clouds lit from the sky (the cloudlight field: the light
 #    they were given, red green blue), not 0 0 0; picture 1.
 # 2. STAR 1 made a BLACK HOLE; Ok: the clouds lit from the hole's gas, not 0 0 0; pictures 2 and 3.
-# 3. Back to hour 0.3, where the home's mark is known: the home, PLANET 2, given the air O-AIRGLOW (his pick in the report); still lit from
-#    the hole's gas; picture 4. Hour 120 again, the hole up in his air: picture 5.
+# 3. Back to hour 0.3, where the home's mark is known: the home, PLANET 2, given the air O-AIRGLOW (the pick in the report); still lit from
+#    the hole's gas; picture 4. Hour 120 again, the hole up in the air: picture 5.
 # 4. Hour 60, the hole set (height -42): no light on the clouds from it, 0 0 0; picture 6.
 # RED on exe-cache/b58c997b.exe (the dev head before it): no cloudlight field; its pictures show no clouds under the hole.
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif

@@ -1,4 +1,4 @@
-// object_base.h: inteng's Construction > Object > Set Base Module on the open level. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng.
+// object_base.h: inteng's Construction > Object > Set Base Module on the open level. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (the case 0x140 of FUN_004452b0, out\menu-reads-1-full.txt:6175-6290; also out\map-1-strings.txt:7373-7415): only when exactly one object
@@ -37,7 +37,7 @@ namespace host
 
 	// Puts the module flag (OBJECT_FLAG_MODULE_OBJECT, 0x200) into the header word of the object whose 8-byte ID is id (on), or takes it out (off): what
 	// inteng's writing of a module's links does to the module's object (FUN_004c3b90 / FUN_004c10c0, menu-reads-4.txt:0x4c13b0 sets it when the module
-	// has links, 0x4c1410 clears it when the changed tree has none). Written 2026-11-15 by Melanikus (Drake). A placed object is refused (IsPlaced), as
+	// has links, 0x4c1410 clears it when the changed tree has none). Written 2026-11-15. A placed object is refused (IsPlaced), as
 	// a module is never placed. A same-size edit through the edit store.
 	BaseObjectResult SetModuleObjectFlag(OpenLevelFile *file, uint8_t const *id, bool on);
 }

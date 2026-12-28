@@ -1,5 +1,5 @@
 // alt_locations_edit.h: an object's alternate locations in the OPEN level: read them into the editor's state (model::AltLocations) and write them back,
-// as inteng's load and save do. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng (P9, the file side). AVP_OpenInteng's own code: see
+// as inteng's load and save do. Written 2026-11-15 for AVP_OpenInteng (P9, the file side). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE FILE RULES (alt_locations.h has the sources: FUN_004d3950 loads, FUN_004dfc70 saves, out\menu-reads-16.txt):

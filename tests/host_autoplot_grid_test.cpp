@@ -1,7 +1,7 @@
 // host_autoplot_grid_test.cpp: the auto-plot's pathfinder service (openinteng/modes/waypoint/autoplot_grid.h) on a level made of polygons, no game: two rooms side by side, each a
 // game module of its own, joined by an open doorway. The grid is AvPx's own (npc_grid), built on the test's thread; the searches are StartSearch + Work. An alien's
 // way keeps off the floor (floor is lava), a marine's stays on it; every point says its module, through map polygon -> the listing's place -> module; the stand spots
-// are a module's own, spread out; the refusals. The polygon helpers are avpx/tests/npc_grid_test.cpp's. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// are a module's own, spread out; the refusals. The polygon helpers are avpx/tests/npc_grid_test.cpp's. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
@@ -112,7 +112,7 @@ static void TwoRooms(std::vector<AlienWaysPolygon> *polygons, std::vector<int32_
 	}
 }
 
-// THE CLIMB STATION'S LEVELS (Drake 11-19). A CORRIDOR (Genshd1's chain A in small): two modules along x, 0..12000 (module 0) and 12000..24000 (module 1), 4 m wide (z 0..4000),
+// THE CLIMB STATION'S LEVELS (11-19). A CORRIDOR (Genshd1's chain A in small): two modules along x, 0..12000 (module 0) and 12000..24000 (module 1), 4 m wide (z 0..4000),
 // floor y 0, ceiling 4 m up (y -4000), the doorway between them open the whole width and height; its side walls face across the corridor (z), its end walls along it (x).
 static void Corridor(std::vector<AlienWaysPolygon> *polygons, std::vector<int32_t> *modules)
 {
@@ -490,7 +490,7 @@ int main()
 		host::AutoPlotGrid_StartRefused("no grid: the next level's polygons");
 	}
 
-	// THE CEILING AT ANY HEIGHT (Drake 11-20, Dietrich's ask for the owner's "Stop only at exits modules with open sky": a tall ceiling is still a ceiling; Genshd1's go up to
+	// THE CEILING AT ANY HEIGHT (11-20, the ask for the owner's "Stop only at exits modules with open sky": a tall ceiling is still a ceiling; Genshd1's go up to
 	// 15.6 m, SHED06). A HALL, module 0, x 0..6000, z 0..6000, floor y 0, its ceiling 15.6 m up (y -15600), a mezzanine's ceiling 3 m up over x 0..2000 (y -3000); beside it
 	// a YARD, module 1, x 6000..12000, floor y 0, walls 3 m high, no ceiling at all: open sky
 	printf("CEILING OVER: ANY HEIGHT\n");
@@ -631,7 +631,7 @@ int main()
 		add(Floor(6400, 12000, 0, 6000, 0), 1, false);
 		add(Floor(9000, 10000, 2000, 3000, -2000), 1, true);
 		add(Ceiling(-1000000000, 1000000000, -1000000000, 1000000000, -80000), 3, false);
-		// a floor's TOP 2 m over the yard (module 1's, an upper deck seen from below): it faces up, so it holds no hanging alien (Bishop's ruling 11-20, the game's collision
+		// a floor's TOP 2 m over the yard (module 1's, an upper deck seen from below): it faces up, so it holds no hanging alien (the ruling 11-20, the game's collision
 		// takes a polygon only from its front: dynamics.cpp:4486-4487)
 		add(Floor(6500, 7500, 4000, 5000, -2500), 1, false);
 
@@ -737,7 +737,7 @@ int main()
 		Check(!host::AutoPlotGrid_RoofHungIn(inOffice, 64000, office, &found, &why) && !host::AutoPlotGrid_ModuleBox(4, lo, hi), "the grid gone: none");
 	}
 
-	// THE CRAWL CELLS (Drake 11-20, Frost's ask for Bishop's order: Genshd1's ducts shft10 / shft12 / shft18 have real floors but are 1.9 m tall, so a MARINE stands
+	// THE CRAWL CELLS (11-20, the ask for the order: Genshd1's ducts shft10 / shft12 / shft18 have real floors but are 1.9 m tall, so a MARINE stands
 	// nowhere there and FloorCells gives none, though aliens crawl them): AutoPlotGrid_CrawlCells gives the floor cells a crouched alien stands on (its crouching top is
 	// 900: npc_grid's kNpcGridClings on a floor sheet). Module 0, a closed duct 6 x 3 m, 1.9 m tall; module 1, a closed slot 6 x 3 m, 0.8 m tall: under an alien's 900
 	printf("THE CRAWL CELLS\n");

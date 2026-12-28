@@ -145,7 +145,7 @@ bool host::StarOrbit_ClockMoves(StarSystem::System const &system, int64_t eighth
 
 double host::StarOrbit_TrueScale(StarSystem::System const &system)
 {
-	// THE ORBITS' REACH, NEVER A BODY'S WIDTH (changed 2026-12-12 by Melanikus): the farthest any orbit takes a body from the middle (its parent's
+	// THE ORBITS' REACH, NEVER A BODY'S WIDTH (changed 2026-12-12): the farthest any orbit takes a body from the middle (its parent's
 	// farthest, plus its own orbit's farthest point) is drawn at kStarOrbitFit. Before, half of each body's width was added too, so a moon or a
 	// planet made wider (a new look, a width typed) moved the whole system's scale, and every orbit on the screen with it. A width now moves only
 	// that body's own solid. A system with no orbit at all (a star alone at the middle) has nothing else to fit: its widest body is fitted, so it shows

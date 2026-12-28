@@ -1,5 +1,5 @@
 // The test of the rule for the level's own name (openinteng/engine/level/level_own_name.h): the game's rule for a name from a level, or, in the editor's own two folders, the
-// game's rule for a custom map's name (the owner, 2026-11-28: "Let Open Inteng open ( )"). Written 2026-11-29 by Melanikus (Drake) for AVP_OpenInteng.
+// game's rule for a custom map's name (the owner, 2026-11-28: "Let Open Inteng open ( )"). Written 2026-11-29 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". No files, no editor.
 //   (1) every name that opened before still opens: a stock level, OpenedByEditor/<name>, the view's copy, + and . as level_file_name.h takes them
 //   (2) the names the game plays as custom maps open now: base(night), "Kens Co-Op (v2)", 39 letters, in both folders
@@ -7,7 +7,7 @@
 //       letters, a '.', nothing after the folder, a folder spelled another way, no name at all
 //   (4) THE REASON FOR IT: the old rule alone (LevelFileName_WhyRefused) refuses OpenedByEditor/base(night), which the game lists and plays
 //   (5) every letter, one at a time inside a name in OpenedByEditor/: let through exactly when one of the game's two rules takes it
-// The double-click open on his path is acceptance-plugin-map's (a copy of a plugin map named base(night)).
+// The double-click open on the path is acceptance-plugin-map's (a copy of a plugin map named base(night)).
 
 #include <stdio.h>
 #include <string.h>

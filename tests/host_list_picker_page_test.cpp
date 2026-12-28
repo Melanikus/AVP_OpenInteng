@@ -1,6 +1,6 @@
-// host_list_picker_page_test: the list chooser's PAGE is inteng's 640 x 480 page on any window (Bishop's ruling 11-18): inteng sizes it to its screen (FUN_00475bf0: rows
+// host_list_picker_page_test: the list chooser's PAGE is inteng's 640 x 480 page on any window (the ruling 11-18): inteng sizes it to its screen (FUN_00475bf0: rows
 // (height - 0x78) / 0x14, columns width / (column + 0x14)), and its screen was 640 x 480; a bigger window keeps that page, so a page always fits in one frame. Written 2026-11-18 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 

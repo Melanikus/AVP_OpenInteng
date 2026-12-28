@@ -1,5 +1,5 @@
 // texture_import_form.cpp: THE RIM IMPORT PAGE'S FORM, pure (texture_import_screen.h: its parts, their reading back, the picture endings; no Windows call, no
-// editor state, so host_texture_import_form_test links only it). Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// editor state, so host_texture_import_form_test links only it). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 #include "texture_import_screen.h"
 
@@ -68,7 +68,7 @@ host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWo
 		"A texture to replace " + lock.replacing + ", made from " + pictureWords + "\nat that texture's own size and saved under graphics\\Custom: every polygon keeps its mapping" :
 		"A texture for the open level, made from " + pictureWords + "\nand saved under graphics\\Custom: it is offered in Texture Map at once";
 
-	// AS WIDE AS ITS WORDS (Drake 2026-11-24, as the Save video form, video_mode.cpp): the label's words start 0x12 + 1 in (Dialogs_Draw draws a label from its
+	// AS WIDE AS ITS WORDS (2026-11-24, as the Save video form, video_mode.cpp): the label's words start 0x12 + 1 in (Dialogs_Draw draws a label from its
 	// box's x + 1), and its longest line must end inside the window with the same 0x12 to spare: so the width is that line's, in the font in use, plus 0x24 + 1,
 	// and never under 460. Each line is measured on its own (a label is drawn a line under a line).
 	int32_t width = 460;

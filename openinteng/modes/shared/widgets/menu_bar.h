@@ -1,5 +1,5 @@
 // The menu bar's model: a row of menus along the top of the editor (File, View, Mode, Help), each dropping down a list of items, by the
-// keyboard and the mouse. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// keyboard and the mouse. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It's the editor's own widget (R-INT-6: no Win32 menus), drawn by the panels with the game's menu text; this is its model, window-free,
@@ -21,7 +21,7 @@
 //   is open, closes it. Its places come from LayOut, which the view gives the sizes it measured.
 // - And the gesture Windows' own menus take: a press on a title, a drag down, and the button let go on an item that's on picks that
 //   item (Release). Let go anywhere else, the menu stays open and nothing is picked, as after a click on its title. (Added 2026-11-14 by
-//   Melanikus (Dietrich): with only presses, Melanikus's press on View, drag and release on Polyline did nothing.)
+//   Melanikus: with only presses, Melanikus's press on View, drag and release on Polyline did nothing.)
 // - A drop-down goes under its title, moved left if need be to stay inside its room (the list panel's column, so it never reaches over
 //   the level's view, which the panels can't draw over), and it's cut to the room: when the room is smaller than it, it shows as many
 //   whole items as fit, and scrolls so the lit one is always among them. A room of no size shows nothing, and no press lands in it. Every
@@ -39,9 +39,9 @@ namespace ui
 {
 	// The most menus on one bar, and the most letters in a title or an item's name. inteng's biggest bars set them: module linking's
 	// tables have 9 and 8 menus, with the editor's own after them, and its longest name with the tag the editor puts after an item that
-	// isn't built yet is 47 letters ("Recentre Shape: Move centre to bottom [Blender]"). (Modified 2026-11-15 by Melanikus (Frost), A6:
+	// isn't built yet is 47 letters ("Recentre Shape: Move centre to bottom [Blender]"). (Modified 2026-11-15, A6:
 	// they were 8 and 40.)
-	size_t const kMenuMostMenus = 16;   // was 12: Waypoint's second row, page 3, has 14 titles (Modified 2026-11-15 by Melanikus (Apone), the code-built menus)
+	size_t const kMenuMostMenus = 16;   // was 12: Waypoint's second row, page 3, has 14 titles (Modified 2026-11-15, the code-built menus)
 	size_t const kMenuMostItems = 96;   // was 32: Texture Map's longest drop-down has 61 items (the drop-down scrolls)
 	size_t const kMenuNameMost = 64;   // was 48: "Repeating Texture Options: Select Number of Repeats" is 51 letters and the tag after it 6
 	size_t const kMenuKeysMost = 24;
@@ -55,8 +55,7 @@ namespace ui
 		int32_t action;       // what it does, as the editor's table numbers it: above 0, each once in the whole bar
 		const char *tag = nullptr;   // words shown right after the name and never cut, such as " [wip]" for an item that isn't built
 		                             // yet, or null for none: 1 to kMenuTagMost font letters. Null unless set, so an item made field by field
-		                             // (ui_menu_bar_test's TestSmallRooms makes ten on the stack) has none. (Added 2026-11-15 by Melanikus
-		                             // (Frost), A6.)
+		                             // (ui_menu_bar_test's TestSmallRooms makes ten on the stack) has none. (Added 2026-11-15, A6.)
 		int32_t access = -1;         // the place in name of the letter drawn underlined (inteng's '&': FUN_0046ce70 0x46ceac, view-state-table.md H-5c), -1 for none
 		bool subMenu = false;        // the item opens a menu of its own: its row shows inteng's sub-menu mark (glyph 2 of the menu font, FUN_004b6f70 0x4b71c5; H-5b)
 		// A CASCADE (reassess/dialog-look-drake.md BAR-10..12; Melanikus 11-16 "Strategy texture/notexture is a sub menu"): the rows the item opens beside the drop-down, inteng's kind-2 records under its
@@ -98,7 +97,7 @@ namespace ui
 		bool Load(const Menu *menus, size_t count);
 
 		// Every item that does this action is checked (its state is on: the draw mode in use, a switch that is on) or not. A checked item is shown
-		// highlighted. It changes nothing else: a checked item can be picked as any other. (Added 2026-11-15 by Melanikus (Dietrich).)
+		// highlighted. It changes nothing else: a checked item can be picked as any other. (Added 2026-11-15.)
 		void SetChecked(int32_t action, bool checked);
 		bool IsChecked(size_t menu, size_t item) const;
 

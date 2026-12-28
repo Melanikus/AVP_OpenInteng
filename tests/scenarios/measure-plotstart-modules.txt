@@ -1,4 +1,4 @@
-# MEASURE, not an acceptance (Drake 2026-11-22, alpha.5 item 1, DATA FIRST): as measure-plotstart-environment, but Waypoint > Alien auto waypoint >
+# MEASURE, not an acceptance (2026-11-22, alpha.5 item 1, DATA FIRST): as measure-plotstart-environment, but Waypoint > Alien auto waypoint >
 # Modules on three of Colony's AI modules (PROC11 picked, MOD-03 and MOD-11 typed, as acceptance-plot-preview does), the Overwrite box ticked, Ok,
 # the replace question, Yes.
 #ini AutoPlot=1

@@ -1,4 +1,4 @@
-// topology_match.h: the matching of two patches of polygons by how they are joined, for the Texture Map's Copy Texturing > From Multiple / To Multiple, T ("Copy polygons based on topology"). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// topology_match.h: the matching of two patches of polygons by how they are joined, for the Texture Map's Copy Texturing > From Multiple / To Multiple, T ("Copy polygons based on topology"). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // READ FROM inteng.exe (FUN_00576cb0, with FUN_00575fe0, FUN_00577930, FUN_00577d60): each polygon of a patch is a NODE with its count of corners (3 or 4) and, for each of its edges (edge k runs from corner k to corner k+1), the node of the same patch that shares the edge (the two edges

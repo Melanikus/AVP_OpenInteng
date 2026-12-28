@@ -1,5 +1,5 @@
 // verify_missing_pictures: the scenario harness's tool for levels whose PICTURES ARE MISSING (the owner's release check, 2026-11-17: "if someone gives you a map it is very likely
-// it won't have a texture"; acceptance-missing-pictures.txt, acceptance-missing-picture-list.txt). Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng.
+// it won't have a texture"; acceptance-missing-pictures.txt, acceptance-missing-picture-list.txt). Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE:

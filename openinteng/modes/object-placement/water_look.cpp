@@ -1,4 +1,4 @@
-// See water_look.h. Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See water_look.h. Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <windows.h>
 
@@ -59,7 +59,7 @@ namespace
 	ULONGLONG sampleMs = 0, stretchMs = 0;
 	int32_t sampleClock = 0, stretchFrom = 0, stretchTo = 0;
 
-	// AVPX'S WATER FOLLOWS THE EDITS (Bishop's order, 2026-12-01, from Frost's proof: a surface made by Create drew 0 tiles until a mode change). AvPx reads
+	// AVPX'S WATER FOLLOWS THE EDITS (the order, 2026-12-01, from the proof: a surface made by Create drew 0 tiles until a mode change). AvPx reads
 	// a level's water surfaces and waterfalls when the level is loaded; the editor changes them in its own copy (Create, a drag, a picture, Ctrl+Z), and
 	// loads the level again only at a mode change. So once a change of the open level is seen (another level, a swap, or any edit: its Changes()), its
 	// AVPXDATA records are handed to AvPx to read again (AvPxData_ReadWaterAgain), only when the water's own (AVPXWATR, AVPXFALL) differ from the last

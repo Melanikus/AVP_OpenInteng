@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, TYPED PLACEMENT, HAND 1: the pickups; Bishop's card for beta.0; the owner: "Yes, set the known type", and "Those must
+# ACCEPTANCE (red first; 2026-11-24, TYPED PLACEMENT, HAND 1: the pickups; the card for beta.0; the owner: "Yes, set the known type", and "Those must
 # have a green border around their render pane and when moused over explain that"). A new object of a shape the identity table knows (by the SHA-256 of the very
 # shape placed: shape_identity.h) is made as the game object its kind says, only ever one of the closed list's (ShapeIdentity_PlacedAs: the 18 pickups Steam's
 # levels place). Any other shape is made static, as before. The picker draws a green border round such a tile's picture, and the tile under the pointer
@@ -59,7 +59,7 @@ picture 3
 click-tile pulam twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach pulam0 following
 click-win 504 420
 expect-field pickerattach off
@@ -74,7 +74,7 @@ wait-field pickershown waiting 0 20000
 click-tile Smrtam01 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Smrtam012 following
 click-win 504 420
 expect-field pickerattach off
@@ -88,7 +88,7 @@ wait-field pickershown waiting 0 20000
 click-tile pulam_var001 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach pulam_var0010 following
 click-win 504 420
 expect-field pickerattach off
@@ -102,7 +102,7 @@ wait-field pickershown waiting 0 20000
 click-tile timdesk twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach timdesk0 following
 click-win 504 420
 expect-field pickerattach off

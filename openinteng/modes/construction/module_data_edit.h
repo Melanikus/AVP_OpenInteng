@@ -1,4 +1,4 @@
-// module_data_edit.h: Delete Module's Data (inteng command 0x50), the data side. P11, slice 10. Written 2026-11-15 by Melanikus (Vasquez) for
+// module_data_edit.h: Delete Module's Data (inteng command 0x50), the data side. P11, slice 10. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES (out\menu-reads-1-full.txt:6125-6140, FUN_004452b0 0x445f5c-0x4460b6; p11-shape-handlers.md section 8 and

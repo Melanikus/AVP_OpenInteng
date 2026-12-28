@@ -1,11 +1,11 @@
-// See surface_place.h. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See surface_place.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "surface_place.h"
 
 #include <math.h>
 #include <string.h>
 
-#include "surface_turn.h"   // CLOSEST: the axis and the turn (Frost 11-19, the owner's order)
+#include "surface_turn.h"   // CLOSEST: the axis and the turn (11-19, the owner's order)
 
 namespace host
 {
@@ -157,7 +157,7 @@ namespace host
 		pose.axis = 3;   // -y, the object's up
 		}
 
-		// the place: the hit point, pushed out along the normal by the box's extent on the side that MEETS the surface (Bishop's order 11-19, the owner's): the snapped axis points out of
+		// the place: the hit point, pushed out along the normal by the box's extent on the side that MEETS the surface (the order 11-19, the owner's): the snapped axis points out of
 		// the surface, so the box's face on its other side meets it. For +x, +y or +z (0, 2, 4) that is the box's least on the axis (pushed out by minus it), for -x, -y or -z (1, 3, 5)
 		// its most. UP's -y gives the base, the largest y (y is down), as the 11-18 rule did
 		if (pose.axis < 0 || pose.axis > 5)

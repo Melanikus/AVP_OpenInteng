@@ -1,4 +1,4 @@
-// media_parsers.cpp: whose code parses a video (media_parsers.h says what and why). Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// media_parsers.cpp: whose code parses a video (media_parsers.h says what and why). Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The order, for one video (video_import.cpp asks each step): the container's reader made from Windows' own handler (MediaParsers_CreateSource); each stream's format
@@ -90,7 +90,7 @@ namespace
 		return name;
 	}
 
-	// WHOSE ROOT a checked signature's chain ends at (Dietrich's S1, 11-22): a name alone could come from any root this PC trusts, one the user added among them,
+	// WHOSE ROOT a checked signature's chain ends at (the S1, 11-22): a name alone could come from any root this PC trusts, one the user added among them,
 	// so a certificate named "Microsoft Corporation" could be anyone's. The chain must end at one of Microsoft's own roots, as Windows' own policy reads them
 	// (CERT_CHAIN_POLICY_MICROSOFT_ROOT, from the certificates on this PC): its product root (Windows' files) or its root for applications (its Store packages).
 	// Never a Microsoft test root, and never the flight root (Insider builds' signing)
@@ -469,7 +469,7 @@ bool host::MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *
 		*rootName = root.name;
 	}
 
-	// Microsoft's name, and Microsoft's own root behind it (Dietrich's S1)
+	// Microsoft's name, and Microsoft's own root behind it (the S1)
 	if (!root.microsoft)
 	{
 		std::string const package = StorePackageOf(path);
@@ -598,7 +598,7 @@ bool host::MediaParsers_CheckObject(void const *object, char const *what, std::s
 	return true;
 }
 
-// A PARSER, for step 3 of MediaParsers_CheckReader (Dietrich's S4, 11-22): a file registered as a handler, a transform or a DirectX media object, AND any file of
+// A PARSER, for step 3 of MediaParsers_CheckReader (the S4, 11-22): a file registered as a handler, a transform or a DirectX media object, AND any file of
 // a Store package. The Store's codec extensions (HEVC, VP9, AV1, MPEG-2, Dolby's) are registered under none of those keys and have no class, so a name check on
 // the registry alone would let one that loaded inside a Microsoft wrapper pass as "only said". Counting a Store package's file as a parser can only add to what
 // must be Microsoft's: a file there that isn't a codec is checked too, never let through
@@ -1088,7 +1088,7 @@ namespace
 	}
 }
 
-// TWO PASSES OVER WINDOWS' ORDER (the AC-3 refusal of 2026-12-01: Dietrich's option, Bishop's ruling, Tao 1): first every decoder whose module is judged by its
+// TWO PASSES OVER WINDOWS' ORDER (the AC-3 refusal of 2026-12-01: The option, the ruling, Tao 1): first every decoder whose module is judged by its
 // file before it is made, then the ones that can be judged only once made. On the team's PC that order changes for 4 of the 32 formats the editor takes (measured
 // 12-01): AC-3 and Dolby Digital Plus (Dolby's own unsigned Store decoder was offered first; Microsoft's registered DolbyDecMFT.dll, which was chosen after it
 // anyway, is now tried first, so Dolby's code is never loaded), and MPEG-2 and MPEG-1 (Windows' own registered msmpeg2vdec.dll is tried before Microsoft's Store

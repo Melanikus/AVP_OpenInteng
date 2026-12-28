@@ -1,4 +1,4 @@
-// waypoint_delete.cpp: DELETE WAYPOINTS, the pure part (waypoint_delete.h). Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// waypoint_delete.cpp: DELETE WAYPOINTS, the pure part (waypoint_delete.h). Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 #include "waypoint_delete.h"
 

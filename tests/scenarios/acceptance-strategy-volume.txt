@@ -1,11 +1,11 @@
-# ACCEPTANCE: Strategy Data's VOLUME EDITOR, HIS PATH (Frost, 2026-11-16, Bishop's order for Melanikus's "zones, triggers": the volume of an Area Switch (68) and a Volume of Death (77), FUN_005277c0).
+# ACCEPTANCE: Strategy Data's VOLUME EDITOR, THE PATH (2026-11-16, the order for Melanikus's "zones, triggers": the volume of an Area Switch (68) and a Volume of Death (77), FUN_005277c0).
 # inteng's editor is NOT two clicks for corners: it draws the volume as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000), writes six help lines at (16, 0) ("S : Set volume to module extents", "X : Expand volume to include
 # module", "Shift+Left Click : Select face of cube", "+/- : Move selected face", "Hold shift to move face faster", "Press return when finished"), a left click picks a MODULE (red), Shift + left click picks a FACE of the
 # cube (green), S sets the cube to the module's box, X grows it to include the box, + / - move the selected face (2 m a second, 20 with Shift), Return or the right button ends and the numbers are written into the strategy.
 # The manual (qa.txt, "death volumes"): "Press V to edit the volume ... Left Click: Selects a module. S: ... X: ... Shift + Left Click (on the volume cube): Selects a face on the cube. The face is shown as green. +/- : Moves
 # the selected face in or out. Right click, or press enter when finished."
-# By his path: open the file, bar to Strategy Data, right-click > Create Virtual Object > Here, click its V, right-click > Assign Strategy > Area Switch, V, click the room, S, Shift + click a wall, hold +, Return.
-# The entry (Vasquez 11-16): V is read inside the kind's own Edit view only, as inteng (Area Switch: FUN_0052f700 "V : Change Trigger Volume" -> FUN_00530900; Volume of Death: FUN_00535970 slot
+# As a person does it: open the file, bar to Strategy Data, right-click > Create Virtual Object > Here, click its V, right-click > Assign Strategy > Area Switch, V, click the room, S, Shift + click a wall, hold +, Return.
+# The entry (11-16): V is read inside the kind's own Edit view only, as inteng (Area Switch: FUN_0052f700 "V : Change Trigger Volume" -> FUN_00530900; Volume of Death: FUN_00535970 slot
 # 0xd87a96 "V : Edit Volume"); the editor ends back in that view. The editor itself (FUN_005277c0) is inteng's. E (entrance side) never shows for an AvP kind: both AvP
 # callers pass a null third argument (0x5309a1, 0x535bc6); only kind 2006 (NOT AVP, 0x4cf4f0) passes one.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
@@ -21,9 +21,9 @@ click-popup 1
 type ZoneVO
 key Enter
 expect-no-dialog
-# (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; Drake 11-16. From 1450 mm behind it the new object is
-# drawn as inteng's own light blue V, about 240..770 x 70..655 of the view (Vasquez's restore, 2026-11-24; before it, our solid square). The V is hollow: a click in its open middle,
-# (504, 364), picks what is behind it, the garage door gARAGDOR, as inteng does. So the clicks are on the V's foot, where its arms meet: (504, 610). Frost, 2026-11-24)
+# (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; 11-16. From 1450 mm behind it the new object is
+# drawn as inteng's own light blue V, about 240..770 x 70..655 of the view (the restore, 2026-11-24; before it, our solid square). The V is hollow: a click in its open middle,
+# (504, 364), picks what is behind it, the garage door gARAGDOR, as inteng does. So the clicks are on the V's foot, where its arms meet: (504, 610). 2026-11-24)
 camera 0 0 -1450 0
 wait 400
 click-win 504 610
@@ -34,7 +34,7 @@ click-popup 4
 expect-dialog Select Strategy
 click-button Area_Switch
 expect-status The object has a new strategy
-# the new Area Switch's Edit view is open (Assign's last call, FUN_00528830 0x529141): V there (S-K68-10, FUN_0052f700 0x52fd91 -> FUN_00530900; Vasquez 11-16: the view is built, V on the screen is gone)
+# the new Area Switch's Edit view is open (Assign's last call, FUN_00528830 0x529141): V there (S-K68-10, FUN_0052f700 0x52fd91 -> FUN_00530900; 11-16: the view is built, V on the screen is gone)
 # (its view is its form since 11-24, strategy_forms.h: the page's V is the Trigger Volume line's button)
 expect-dialog ZoneVO : Area Switch
 expect-field-has strategyform |Trigger Volume|V : Change Trigger Volume|
@@ -104,7 +104,7 @@ wait 300
 # ---- VOLUME OF DEATH (77, FUN_00535970 0x535b20-0x535c52): the same editor on volume_min / volume_max (+0x14 / +0x20 of the record); Assign again: the replace confirm (0x5ee2b4), Yes
 click-win 504 364 right
 click-popup 4
-# Assign asks FIRST when the object has a strategy (FUN_00528830 0x528874-0x52889d, Drake's 4ed6ac4); Yes opens "Select Strategy" (0x5288db)
+# Assign asks FIRST when the object has a strategy (FUN_00528830 0x528874-0x52889d, the 4ed6ac4); Yes opens "Select Strategy" (0x5288db)
 expect-dialog-kind confirm
 click-button Yes
 expect-dialog Select Strategy

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Construction > Miscellaneous > Module Overlaps OFF as inteng's (row "00448440, 004484c0" of reassess/construction-closeout-frost.md; Dietrich 2026-11-18).
+# ACCEPTANCE (red first): Construction > Miscellaneous > Module Overlaps OFF as inteng's (row "00448440, 004484c0" of reassess/construction-closeout-frost.md; 2026-11-18).
 # inteng's Off is FUN_00445270: the hub is LEFT (FUN_004476d0) and STARTED again (FUN_00447550). The leave writes the level file when the hub changed it (DAT_00631264, 0x4476d0-0x4476eb:
 # FUN_004719e0), empties Find Small Modules' list (0x4476f1), turns the overlaps off (FUN_00448440 at 0x44777b) and saves the camera (0x447804); the start puts the rotation centre on the
 # objects' average and looks at the file again (the read-only box, acceptance-hub-read-only). Ours turned the colours off and put the centre back, and wrote nothing.

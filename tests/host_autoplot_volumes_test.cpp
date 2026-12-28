@@ -2,7 +2,7 @@
 // another to get out/attack", "So like 5 volumes, maybe 7/8 for corners"). A straight corridor gives 7 volumes (floor, climb-in, get-out, 2 entries, 2 exits) with the spec's
 // links and stops, and the stock route choice (autoplot_lane.h Stock_Choose, Rebellion's search) takes the floor up the climb-in, a hanging alien along the ceiling to the
 // far doorway, and down by the get-out to a target on the floor. An L gives 2 floor rectangles. With no wall to climb the shape is refused (the caller's old planner).
-// Written 2026-11-20 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,7 +65,7 @@ static std::string Said(host::WaypointRec const &b)
 		std::to_string((long long)b.max[0]) + " " + std::to_string((long long)b.max[1]) + " " + std::to_string((long long)b.max[2]);
 }
 
-// THE BODY AT ANOTHER BOX'S POINT (Vasquez 11-21, the gap closers' rounds; Bishop: "a closer must not reach into the body of an alien standing at ANY other box's point
+// THE BODY AT ANOTHER BOX'S POINT (11-21, the gap closers' rounds; Bishop: "a closer must not reach into the body of an alien standing at ANY other box's point
 // within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role"). Two places an alien sent to a box's point ends up:
 //   AT THE POINT: its body 450 each way across the floor, and from a body over the point (standing) to a body under it (hanging: on a ceiling an alien's position is
 //     900 under it); opscen01's alien a12 hung 398 frames at entry 4's point, 651 mm deep, with a closer right under it;
@@ -183,7 +183,7 @@ static bool SameList(std::vector<host::WaypointRec> const &a, std::vector<host::
 	return true;
 }
 
-// THE GAME'S OWN BOX (Vasquez 11-20: SweepWaypoints takes the alien's own box to be the HIGHEST-numbered box any corner of its body is in, and it heads on to the route's
+// THE GAME'S OWN BOX (11-20: SweepWaypoints takes the alien's own box to be the HIGHEST-numbered box any corner of its body is in, and it heads on to the route's
 // second box only when that own box is the route's start): the boxes numbered higher than box b that an alien's body at b's aim reaches (450 each way across, 900 up and
 // down). None, or the alien that reaches b's aim never moves on ("never held")
 static std::string HigherHeld(std::vector<host::WaypointRec> const &list, size_t b)
@@ -207,7 +207,7 @@ static std::string HigherHeld(std::vector<host::WaypointRec> const &list, size_t
 	return said;
 }
 
-// every box reaches every other by its links (Frost's checker's rule: each reaches box 0, box 0 reaches each); a record's link with kLinkOneWayBack set is the stopped way
+// every box reaches every other by its links (the checker's rule: each reaches box 0, box 0 reaches each); a record's link with kLinkOneWayBack set is the stopped way
 static bool AllReach(std::vector<host::WaypointRec> const &list)
 {
 	for (bool const forward : { true, false })
@@ -312,7 +312,7 @@ static host::AutoPlotVolumeCounts Hand6g()
 	return c;
 }
 
-// THE OWNER'S SHED01 (Drake's hand6g): a tube corner on 300 mm cells whose inner and outer corners are DIAGONAL in plan. Arm 1 along x (rows 13..38, the west doorway),
+// THE OWNER'S SHED01 (the hand6g): a tube corner on 300 mm cells whose inner and outer corners are DIAGONAL in plan. Arm 1 along x (rows 13..38, the west doorway),
 // arm 2 along z (columns 13..38, the south doorway); the outer (north-east) corner cut off, the inner one's diagonal floor west of arm 2. Planned with these counts
 static host::AutoPlotPlan Shed01(host::AutoPlotVolumeCounts const &counts)
 {
@@ -384,7 +384,7 @@ int main()
 				std::to_string((long long)climb.centre[2]) + ", " + std::to_string((long long)climb.centre[1]) + ")");
 			Check(e0.min[0] == -900 && e0.max[0] == 6001 && e1.min[0] == 6000 && e1.max[0] == 12901, "THE ENTRIES: the corridor's halves, split at its middle, each 600 past its doorway");
 			Check(e0.min[1] == -1200 && e0.max[1] == -49, "an entry: 200 into the ceiling down to 450 under the soffit");
-			// (Bishop 11-20, the loop the owner sat through at gencor01's climb, Frost's run 153834: an aim 100 INTO the ceiling no hanging alien's box ever holds, and at the
+			// (11-20, the loop the owner sat through at gencor01's climb, the run 153834: an aim 100 INTO the ceiling no hanging alien's box ever holds, and at the
 			// climb's top the flattened move pushed into the upper chamfer: NPC_IsObstructed, then Avoidance down the tube. hand6g has it too: a named difference)
 			Check(e0.centre[1] == -900 && e1.centre[1] == -900, "the entries' centres 100 UNDER the ceiling face: holdable by a hanging alien (" +
 				std::to_string((long long)e0.centre[1]) + ")");
@@ -493,7 +493,7 @@ int main()
 		Check(plan.volumes && plan.volumeKind == "corner", "THE L is shaped as volumes, a corner (" + plan.volumeKind + ")");
 		Check(floors == 2, "2 floor rectangles (" + std::to_string((long long)floors) + ")");
 
-		// its climb-ins on the L's OUTER walls (Drake's hand5b): arm 2's east side (x 9300) and arm 1's south side (z -300)
+		// its climb-ins on the L's OUTER walls (the hand5b): arm 2's east side (x 9300) and arm 1's south side (z -300)
 		bool east = false, south = false;
 
 		for (size_t b = 0; b < plan.list.size(); b++)
@@ -570,7 +570,7 @@ int main()
 			std::to_string((long long)plan.list.size()) + " volumes)");
 	}
 
-	// ---- GENSHD1'S CELLS ARE 300 MM (Drake's gold compare on 78e35f23, 11-20): a 45-degree face's rows are 300 apart and 300 higher each, inside the 450 step, so they
+	// ---- GENSHD1'S CELLS ARE 300 MM (the gold compare on 78e35f23, 11-20): a 45-degree face's rows are 300 apart and 300 higher each, inside the 450 step, so they
 	// joined the floor: the band took in 628 mm of slope, its floor top read 555 high (no room for the get-out), and the tubes read as stairs. A level is a FLAT patch
 	// (within 100 mm): the band alone is the floor, its edge where the flat cells end
 	{
@@ -646,7 +646,7 @@ int main()
 			std::to_string((long long)plan.floorBoxes) + " floors" + (plan.notes.empty() ? std::string() : "; " + plan.notes[0]) + ")");
 	}
 
-	// ---- FITTINGS (Frost's levels tool on stock 11-20: SHED01 and gencor05 have pipe-run tops at y 800, 1.1 m over the floor, 1.8 and 6.1 m2): a level that small, after the
+	// ---- FITTINGS (the levels tool on stock 11-20: SHED01 and gencor05 have pipe-run tops at y 800, 1.1 m over the floor, 1.8 and 6.1 m2): a level that small, after the
 	// main floor, is a fitting, not a floor (the floor box, 1500 up, holds an alien standing on it). A corridor with two 2 x 2 cell pipe tops 1100 up is a corridor
 	{
 		host::AutoPlotFloor floor;
@@ -672,7 +672,7 @@ int main()
 			std::to_string((long long)plan.floorBoxes) + " floors)");
 	}
 
-	// ---- A TUBE (Genshd1's corridors: each side two 45-degree faces meeting 1,948 out from the floor's edge; Frost's probe on hand5b, Drake's hand6g): the same corridor,
+	// ---- A TUBE (Genshd1's corridors: each side two 45-degree faces meeting 1,948 out from the floor's edge; the probe on hand5b, the hand6g): the same corridor,
 	// the AI module's box 1,948 past both long sides. The climb in LOW (the lower face) and HIGH pieces (the upper face, one an entry, both sides): 11 volumes
 	{
 		host::AutoPlotFloor floor;
@@ -702,10 +702,10 @@ int main()
 			Check(low.centre[0] == 6000 && low.centre[1] == 500 && low.centre[2] == 4900, "LOW's centre 100 past the vertex, at its height (" + std::to_string((long long)low.centre[1]) + ", " +
 				std::to_string((long long)low.centre[2]) + "): from the foot out and up, INTO the lower face");
 			Check(hA.min[0] == -300 && hA.max[0] == 6001 && hB.min[0] == 6000 && hB.max[0] == 12301 && hA.min[1] == -1200 && hA.max[1] == 500, "HIGH on the climb side, the side's whole length split at the entries' line, ceiling to the vertex");
-			// (Vasquez's rule 2, 11-20, from the game's own frames at gencor01's climb, alien a1 f85-f108, with Rebellion's NPC_IsObstructed: the climber lands on the upper face with its
+			// (the rule 2, 11-20, from the game's own frames at gencor01's climb, alien a1 f85-f108, with Rebellion's NPC_IsObstructed: the climber lands on the upper face with its
 			// up axis 60-80 degrees behind it, so an aim far up the face is turned INTO it, 11 frames, Avoidance; an aim 1000 up the face from the crease and 300 under it, 400 along
 			// the tube, gives 1. Here: the crease 1,500 out at y 500, the face 45 degrees: 1000 up it is 707 in and up, 300 under it 212 back out and down)
-			// (along: Vasquez 11-20 on Frost's run 174100, two arrivals replayed: a climber that JUMPED into the climb wedges in the crease, its y row behind, and an aim 600 or
+			// (along: 11-20 on the run 174100, two arrivals replayed: a climber that JUMPED into the climb wedges in the crease, its y row behind, and an aim 600 or
 			// 1500 along gets Avoidance; 2500 along, the move runs along the crease while the y row turns, and both arrivals pass the entry)
 			Check(hA.centre[0] == 3500 && hB.centre[0] == 8500 && hA.centre[2] == 3880 && hA.centre[1] == 5, "their centres 2500 either side of the climb's middle, 1000 up the upper face from the crease "
 				"and 300 under it (Vasquez's rule 2) (" + std::to_string((long long)hA.centre[0]) + ", " + std::to_string((long long)hA.centre[1]) + ", " + std::to_string((long long)hA.centre[2]) + ")");
@@ -803,7 +803,7 @@ int main()
 		Check(SameList(pair, planWith(-1, 5000, 9000)), "up 5000, under 9000 (past the most): held to 1200 and 550");
 	}
 
-	// ---- A T WHOSE FUNNEL'S DOORWAY HAS NO CEILING PLACE NEAREST IT (Dietrich 2026-11-23, the crash on stock Caverns in the alpha.6 final round: AutoPlot_PlanVolumes read
+	// ---- A T WHOSE FUNNEL'S DOORWAY HAS NO CEILING PLACE NEAREST IT (2026-11-23, the crash on stock Caverns in the alpha.6 final round: AutoPlot_PlanVolumes read
 	// mine.find(S)->second of the END iterator, "crash: code C0000005"). The T below, but the bar's ceiling 1.5 m higher than the funnel's (-2500 against -1000), so every
 	// ceiling place over the funnel is "a slope's low edge" (more than kAutoPlotVolumeFlat under the flat top), and the funnel 9.6 m long, so every place over the bar
 	// is nearer W or E than S (the bar's middle: 6.5 m from W, 9.9 m from S): none is S's. The funnel is still ceiled, so its
@@ -849,7 +849,7 @@ int main()
 			(eS >= 0 ? std::to_string((long long)plan.list[(size_t)eS].centre[0]) + ", " + std::to_string((long long)plan.list[(size_t)eS].centre[2]) : std::string("no entry")) + ")");
 	}
 
-	// ---- A T (Drake's hand6e SHED10): a bar along x (x 0..12000, z 0..3000), doorways W (x -300) and E (x 12300); a funnel off its south side (x 4800..7200, z -3600..-600)
+	// ---- A T (the hand6e SHED10): a bar along x (x 0..12000, z 0..3000), doorways W (x -300) and E (x 12300); a funnel off its south side (x 4800..7200, z -3600..-600)
 	// to a doorway S (z -3900). 10 volumes: 2 floors, 1 climb-in (the bar's north side; the funnel none), the get-out over the junction, 3 entries, 3 exits; the funnel's
 	// entry linked to ONE bar entry (W's, the lower along the bar), not to E's (the tie at the climb's top)
 	{
@@ -897,7 +897,7 @@ int main()
 		}
 	}
 
-	// ---- THE OWNER'S SHED01 (Drake's hand6g, the owner's gold standard 11-20): a tube corner on 300 mm cells whose inner and outer corners are DIAGONAL in plan (the
+	// ---- THE OWNER'S SHED01 (the hand6g, the owner's gold standard 11-20): a tube corner on 300 mm cells whose inner and outer corners are DIAGONAL in plan (the
 	// cells a staircase; the cell map on 9a4a5b7c cut them into 4 rectangles). Arm 1 along x (rows 13..38, the west doorway), arm 2 along z (columns 13..38, the south
 	// doorway); the outer (north-east) corner cut off, the inner one's diagonal floor west of arm 2. hand6g: FLOOR 1 arm 1 with the corner square, FLOOR 2 arm 2's own part
 	// at its doorway's band (a box can't follow a diagonal)
@@ -1058,7 +1058,7 @@ int main()
 		Check(AllReach(plan.list) && plan.parts == 1 && plan.centresShared == 0, std::string(which == 0 ? "climb-ins 0" : "get-outs 0") + ": every box reaches every other, one network, no centre shared");
 	}
 
-	// ---- THE OWNER'S SHED10 (Drake's hand6g, the gold standard): a tube T on 300 mm cells. The bar along x (rows 13..38, columns 0..51; doorways W and E), its north row
+	// ---- THE OWNER'S SHED10 (the hand6g, the gold standard): a tube T on 300 mm cells. The bar along x (rows 13..38, columns 0..51; doorways W and E), its north row
 	// with a NOTCH (no floor cells 2.4 m along under the north wall's middle: the cell map on 9a4a5b7c); the funnel south (columns 13..38 at its doorway S), its sides
 	// DIAGONAL in plan, widening into the bar. hand6g: FLOOR M the whole bar (to the north row), FLOOR S the funnel at its doorway's band
 	{
@@ -1207,7 +1207,7 @@ int main()
 			std::to_string((long long)plan.list.size()) + ", parts " + std::to_string((long long)plan.parts) + ")");
 	}
 
-	// ---- A DOORWAY FAR PAST ITS FLOOR (Drake's count on d523d3b3: entries 2 to 20 m past a floor's edge, out to its doorway, IIroom, EXT-01): the same band with NO sill,
+	// ---- A DOORWAY FAR PAST ITS FLOOR (the count on d523d3b3: entries 2 to 20 m past a floor's edge, out to its doorway, IIroom, EXT-01): the same band with NO sill,
 	// its west doorway 3 m past the band's end (a ramp or a passage with no floor cells). Its west side is the longest, but it is the way on to the doorway: no climb
 	{
 		host::AutoPlotFloor floor;
@@ -1290,7 +1290,7 @@ int main()
 			" LOW, " + std::to_string((long long)westLows) + " west; " + plan.volumeKind + ")");
 	}
 
-	// ---- OPEN SKY (Bishop 11-20 ~21:40, for Hudson's full Genshd1 run: the whole-level plot ac998c8d left 60 open-sky modules NOT SHAPED, "no rule for it yet", so they kept
+	// ---- OPEN SKY (11-20 ~21:40, for Hudson's full Genshd1 run: the whole-level plot ac998c8d left 60 open-sky modules NOT SHAPED, "no rule for it yet", so they kept
 	// stock's networks: OPEN-*, yard*, STREETB-*, PROC*, trench*, the streets and yards aliens walk). A floor with NO ceiling over it, 6 x 3 m, a doorway at each end: the
 	// levels' rule's floor walk (floor boxes, an exit box at each doorway, floor <-> exit; no climb, no ceiling lane), every box reaching every other
 	{
@@ -1323,7 +1323,7 @@ int main()
 		Check(!plan.list.empty() && AllReach(plan.list) && plan.parts == 1 && plan.centresShared == 0, "every box reaches every other, one network, no centre shared");
 	}
 
-	// ---- A DOOR SLAB (Drake's count on d523d3b3, 8 modules "box 1 cannot reach box 0": medoor01, medoor02, shdr01, door01, MNDR01, opsdr01, opsdr02): a door frame's
+	// ---- A DOOR SLAB (the count on d523d3b3, 8 modules "box 1 cannot reach box 0": medoor01, medoor02, shdr01, door01, MNDR01, opsdr01, opsdr02): a door frame's
 	// module, its floor one 300 mm cell deep along the passage (x) and 6.9 m across (z), a doorway on each face. As a corridor its climb went on a 300 mm end and led up
 	// into nothing. THE DOORWAY KIND: the floor, ONE entry over the whole slab past both doorways, the two exits; no climb, no get-out. Floor <-> entry (the way up, so
 	// every box reaches every other), entry -> each exit (a hanging alien goes on along the ceiling), each exit <-> floor (walked through)
@@ -1399,7 +1399,7 @@ int main()
 	}
 
 	// ---- NOT A DOOR SLAB: the same shallow floor, its doorways 3 m apart in height (the owner's STEPS04 on 9f781c00, a staircase's landing 900 mm deep: its exits at y 5844
-	// and 2101, read as a doorway with one entry 4.6 m tall). A door slab is flat: its doorways at one height, within kAutoPlotLevelStep (Frost's stairs rule takes the rest)
+	// and 2101, read as a doorway with one entry 4.6 m tall). A door slab is flat: its doorways at one height, within kAutoPlotLevelStep (the stairs rule takes the rest)
 	{
 		host::AutoPlotFloor floor;
 
@@ -1501,7 +1501,7 @@ int main()
 		}
 
 		(void)flat;
-		// (Frost 11-20: the levels' rule now shapes a stairs or levels, so it comes back shaped; the point of the case is that it comes back at all)
+		// (11-20: the levels' rule now shapes a stairs or levels, so it comes back shaped; the point of the case is that it comes back at all)
 		Check(plan.volumeKind == "stairs or levels", "A RAMP WEST OF THE FIRST CELL comes back at all, named a stairs or levels (" + plan.volumeKind + (plan.volumes ? ", the levels' rule shaped it)" : ", not shaped)"));
 	}
 
@@ -1535,7 +1535,7 @@ int main()
 		Check(plan.cellsCovered == 6 && plan.cells == 12, "the first column's cells in its floor box, the one-cell row left out (" + std::to_string((long long)plan.cellsCovered) + " of " + std::to_string((long long)plan.cells) + ")");
 	}
 
-	// ---- OPEN SKY (no ceiling over the floor): never the old small boxes (Bishop's ruling 11-20); since Hudson's full-level run (Bishop 11-20 ~21:40) the levels' floor walk
+	// ---- OPEN SKY (no ceiling over the floor): never the old small boxes (the ruling 11-20); since Hudson's full-level run (11-20 ~21:40) the levels' floor walk
 	// shapes it: a few room-sized boxes (its floor and an exit box at each doorway), no climbing box
 	{
 		host::AutoPlotFloor floor;
@@ -1559,7 +1559,7 @@ int main()
 			": " + plan.notes[0]) + ")");
 	}
 
-	// ---- THE WALL BAND AND ITS GAP CLOSERS (Vasquez 11-21, autoplot_closers.h; the owner: "Gaps first", "fitter boxes as large as possible within the space we have and
+	// ---- THE WALL BAND AND ITS GAP CLOSERS (11-21, autoplot_closers.h; the owner: "Gaps first", "fitter boxes as large as possible within the space we have and
 	// 'tetris together' to not leave gaps"). Hudson's whole-2b runs: 1,507 of 3,073 frames of aliens stuck in NO box were on a wall just above the floor box's top, away
 	// from the 2.4 m climb-in (medent06's alien at x -7799, 750 past its climb-in's end). THE STRAIGHT CORRIDOR at Genshd1's height: the floor at y 2000, the ceiling and
 	// the doorways' tops at y -1900 (3.9 m), so the band from the floor box's top (y 500) up to the entries' bottom is taller than a body
@@ -1698,7 +1698,7 @@ int main()
 		Check(overlapsNone, "no closer overlaps another box (they meet edge to edge)" + where);
 		Check(centresOwn, "every centre in its own box and no other");
 		Check(AllReach(plan.list), "every box still reaches every other (the checker's rule)");
-		// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds; Bishop 11-21: one rule, every role, a 100 mm margin): the planner's closers reach into the body of an
+		// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds; 11-21: one rule, every role, a 100 mm margin): the planner's closers reach into the body of an
 		// alien at the two entries' points, over the climb-in's ends (entry 3 / closer 9, entry 4 / closer 10: opscen01's shape, where a12 hung 398 frames). The pass
 		// that runs after the repair, on the final points, moves each such closer's top or bottom clear of the body and the margin, and changes nothing else
 		Check(!BodyAtPointInCloser(plan, 0).empty(), "the planner's closers reach into the body at another box's point (" + BodyAtPointInCloser(plan, 0) + "): the pass below is what stops it");
@@ -1748,7 +1748,7 @@ int main()
 
 		Check(noted, "the plan's notes say it, and leave none of this corridor's closers as they are");
 
-		// ... AND THE WALL UNDER THOSE AIM POINTS STAYS CLOSED (Bishop 11-21: what the fix leaves under an aim point must not become a new no-box spot): under each entry's
+		// ... AND THE WALL UNDER THOSE AIM POINTS STAYS CLOSED (11-21: what the fix leaves under an aim point must not become a new no-box spot): under each entry's
 		// aim point that reaches a closer's footprint, a body anywhere up the wall, its foot from a body under the entries' bottom (y -1445) down to the floor box's top
 		// (y 500), is in a box
 		bool columnHeld = true, anyColumn = false;
@@ -1839,7 +1839,7 @@ int main()
 		Check(named, "the plan's notes name what was made and what was left");
 	}
 
-	// ---- THE DOORWAY SIDES' CLOSERS (Drake 11-21, on Vasquez's wall band; her split: cause 3). Hudson's whole-2b runs: 297 frames of PROC11's alien a7 (run 035142, f 1687
+	// ---- THE DOORWAY SIDES' CLOSERS (11-21, on the wall band; her split: cause 3). Hudson's whole-2b runs: 297 frames of PROC11's alien a7 (run 035142, f 1687
 	// on) stuck in NO box on the -z side's wall, 897 mm beside the exit box, Hunting toward proc12 with its velocity 0: that side is a doorway side (the shut lift door
 	// PROCm07 across its whole 15.6 m), and the wall band's rule left every doorway side open. A PROC11-LIKE ROOM at Genshd1's height (12.6 x 6.6 m, floor y 2000,
 	// ceiling -1900), its doorway A on the -z long side at x 6000 (PROC11's lift door), B and C on the +z side. The rule: a doorway side is closed as any wall side, less

@@ -1,4 +1,4 @@
-// shape_pane_plan.h: THE LIVE PANES' FRAME, worked out before anything is drawn (shape_pane_gpu.cpp draws it). Written 2026-11-23 by Melanikus (Frost) for
+// shape_pane_plan.h: THE LIVE PANES' FRAME, worked out before anything is drawn (shape_pane_gpu.cpp draws it). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The placement picker's live panes (the owner, 2026-11-23: "real-time renderered rotating in 3d") are drawn every frame into ONE texture on the card, their

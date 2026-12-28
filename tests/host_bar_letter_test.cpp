@@ -1,5 +1,5 @@
 // host_bar_letter_test: M-3, a letter key opens the bar's title whose underlined letter it is (bar_letter.h; inteng's FUN_004b7740 with the capital FUN_004b77e0 keeps). Written
-// 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 

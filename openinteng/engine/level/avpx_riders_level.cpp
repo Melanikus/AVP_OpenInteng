@@ -1,6 +1,6 @@
 // See avpx_riders.h: the track objects that carry their riders in the OPEN level: what the game accepts (its own three rules, AvPxRules, in its TakeRide's
 // order), and the records read and written through the game's own loader (OpenLevelFile), apart from avpx_riders.cpp's bytes so its unit test needs no level,
-// no chunk library and no game. Written 2026-12-02 by Melanikus (Vasquez), on avpx_rain_level.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code:
+// no chunk library and no game. Written 2026-12-02, on avpx_rain_level.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_riders.h"
@@ -8,7 +8,7 @@
 #include <string.h>
 
 #include "avpx_data.h"
-#include "avpx_data_rules.h"    // the game's own rules on an AVPXRIDE record: RideRecordWhy, RideObjectWhy, RideTrackWhy (Drake's MUST 2: one rule set)
+#include "avpx_data_rules.h"    // the game's own rules on an AVPXRIDE record: RideRecordWhy, RideObjectWhy, RideTrackWhy (the MUST 2: one rule set)
 #include "chunk_object.hpp"     // Object_Chunk, OBJECT_FLAG_PLACED_OBJECT, OBJECT_FLAG_MODULE_OBJECT
 #include "chunk_object_name.hpp"   // OBJECT_NAME_BYTES: an object's name field, as RideObjectWhy reads it
 #include "level_file.h"         // OpenLevelFile: BuildLevel, ReplaceLevel; LevelSeen

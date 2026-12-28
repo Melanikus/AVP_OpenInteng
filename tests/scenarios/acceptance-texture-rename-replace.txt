@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-29): TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (its Import menu; ccamain's Edit Bitmaps as the owner
+# ACCEPTANCE (red first; 2026-11-29): TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (its Import menu; ccamain's Edit Bitmaps as the owner
 # accepted it on 11-27; AvP-docs director/design-vasquez-bitmaps-rename-replace.md; bitmap_edit_screen.h). Both act on Texture Map's current texture, and change
 # only its BMPNAMES entry's NAME: a NEW file under graphics\Custom\Statue in the run's own data copy, the entry's index (which the polygons pick by), flags,
 # version and enum number kept, never a file overwritten or one deleted.

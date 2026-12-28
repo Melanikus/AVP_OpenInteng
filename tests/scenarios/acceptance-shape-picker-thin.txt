@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, the owner's "No picture means no geometry? if yes don't show!" and Bishop 2's order for alpha.6): THE PICKER LEAVES
+# ACCEPTANCE (red first; 2026-11-23, the owner's "No picture means no geometry? if yes don't show!" and Bishop 2's order for alpha.6): THE PICKER LEAVES
 # OUT A FILE WITH NO GEOMETRY, AND FOLDS A COPY THAT LOOKS THE SAME INTO ITS TILE. As the picker opens it reads each tile drawn from its own file with the read
 # the drawing uses (ShapeImport_Read, ShapeThumb_Read): a file that holds no shape has no tile (one note line says how many, the names on the state line); a
 # copy with the same points and textures is folded under the first by name, whose words name it; a broken file keeps its tile and says why.

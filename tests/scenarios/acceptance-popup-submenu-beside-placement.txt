@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's sub-menu report, acceptance-popup-submenu-beside.txt says why): ANOTHER POP-UP'S SUB-MENU, the same: Object Placement's
+# ACCEPTANCE (red first; 2026-11-24, the owner's sub-menu report, acceptance-popup-submenu-beside.txt says why): ANOTHER POP-UP'S SUB-MENU, the same: Object Placement's
 # pop-up on a placed hierarchy (Invasion's dropship ken), its sounds row opens Edit / Add / Remove BESIDE it, the pop-up staying, and a row of it still does its command.
 # RED on e8382ab1.exe: after the sounds row the pop-up's own rows are gone (no popupparent).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

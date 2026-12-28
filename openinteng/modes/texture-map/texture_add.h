@@ -1,7 +1,6 @@
 // texture_add.h: ONE OF THE GAME'S OWN PICTURES ADDED TO THE OPEN LEVEL'S LIST, the way Texture Map's import adds one (texture_import.h), with no file made: the
 // picture is the game's already, in its fast files or its graphics\ folder (the owner, 2026-12-01: "Every texture picker on open inteng should show every
-// texture we have availible": a picked picture the level hasn't got has to be in its list, as AvPx's rule and the game's ask). Written 2026-12-01 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture we have availible": a picked picture the level hasn't got has to be in its list, as AvPx's rule and the game's ask). Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE STEPS, the import's own (texture_import.h steps 6 and 8):
 //   1. the level's bytes made with one entry more in BMPNAMES (model/bitmap_add.h BitmapAdd_ToImage: the name the game's rule takes, the picture's size, the

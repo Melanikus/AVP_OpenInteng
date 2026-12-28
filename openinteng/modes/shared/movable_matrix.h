@@ -1,5 +1,5 @@
 // movable_matrix.h: a turn as movable.h gives it (a quaternion x y z w, OBJHEAD1's way) to and from a 3 x 3 of 16.16 numbers, row by row, the way a
-// player start's AVPSTART and a Light Sourcing light's STDLIGHT hold theirs. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng, moved out of
+// player start's AVPSTART and a Light Sourcing light's STDLIGHT hold theirs. Written 2026-11-18 for AVP_OpenInteng, moved out of
 // movable_special.cpp so the light's adapter uses the same sums. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE PAIRING is the editor's own for an object (level_view.cpp LevelView_MatrixOfTurn / LevelView_TurnOfMatrix) and for things made at the camera:
@@ -22,7 +22,7 @@ namespace host
 
 	// The three axes the matrix turns a thing to, as the editor's icons take them (editor_icons.h EditorIcon_Add: rows of the game's matrix, unit length): the game takes a player
 	// start's AVPSTART matrix as the player's own (projload.cpp setup_start_position), its third row the way it faces (P2-LIGHT-TURN). false, with nothing written, when a row is
-	// about 0 long (a hostile file's zeros): the icon is then drawn unturned. Added 2026-11-19 (Bishop's item 4: a player start's icon never turned).
+	// about 0 long (a hostile file's zeros): the icon is then drawn unturned. Added 2026-11-19 (the item 4: a player start's icon never turned).
 	bool Movable_MatrixAxes(int32_t const matrix[9], double axes[9]);
 
 	// A HEADING as the matrix the game makes of it (added 2026-12-17 for AVP_OpenInteng, issue #171: bad guys couldn't be turned). An AVPGENER (an AVP generator or a bad

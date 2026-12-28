@@ -1,5 +1,5 @@
 // hierarchy_mode.h: the Hierarchy mode's commands as the editor runs them: what each asks, what it checks, what it does to the open level. P11, Hierarchy slice 6.
-// Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. inteng's Hierarchy mode (state 0xc; FUN_004889d0 is its command switch) keeps a small state (the current hierarchy, sequence and shape set collection, the
 // last platform speed and angle, the platform switch) and runs a command at a time: some ask a question first (a chooser, a typed name or number, a yes). This module holds
@@ -143,7 +143,7 @@ namespace host
 
 	// The same write with the numbers FUN_004ebd60 takes back (0x4ebf13-0x4ebf5d): the ranges in inteng's unit (into the file's: / (100 x levelScale), ftol), pitch, volume 0..127 (the
 	// DLL's OK has added 50/127 to the % first, edobtype 0x1001a998), the name as given. For edobtype's Sound Edit window shared with the placed sounds (special_windows.cpp
-	// SoundEditWindowOpen, row C-4e; Dietrich 2026-11-18): its answer through SoundEdit_IndexedBack.
+	// SoundEditWindowOpen, row C-4e; 2026-11-18): its answer through SoundEdit_IndexedBack.
 	HierarchyStep HierarchyMode_SoundWrite(OpenLevelFile *file, HierarchyMode *mode, std::string const &wav, int32_t inner, int32_t outer, int32_t pitch, int32_t volume);
 
 	// The sound's ranges in inteng's unit as FUN_004ebd60 gives them to the window (0x4ebe12: the file's x 100 x levelScale, ftol, as unsigned words)

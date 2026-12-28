@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-18, THE OWNER'S ADDITION, 3b of the FMV package): AT LEVEL OPEN the editor says when a picture meant as a video screen will STAY STILL in the
+# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S ADDITION, 3b of the FMV package): AT LEVEL OPEN the editor says when a picture meant as a video screen will STAY STILL in the
 # game, and why, judged as the game's ScanImagesForFMVs judges it at every level load (FmvCutscenes.cpp:363-432; AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md FMV-T-6): a picture
 # whose name holds "FMVs" is a screen only when the .smk of its name is NOT in the game folder, it is 128 x 128, and 10 screens aren't made already (fmv_files.h FmvFiles_JudgeScreens,
-# unit-tested in host_fmv_files_test). Every such picture's verdict goes in the log. HIS PATH: his own Genshd1, whose video screen is FMVs\triggered_plot.RIM; this run's own data folder
+# unit-tested in host_fmv_files_test). Every such picture's verdict goes in the log. THE PATH: the Genshd1, whose video screen is FMVs\triggered_plot.RIM; this run's own data folder
 # gets a file FMVs\triggered_plot.smk (message-fmv\make-screen-smk.cmd), so the game would leave the screen still. (Without it, acceptance-strategy-message-fmv's open says nothing.)
 # RED on the build before it (c0d0ef81): nothing is said.
-# THE SHARD MADE AFRESH AFTER IT (Dietrich 2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, the card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So
 # run-shards mirrors the data afresh after it.
 # changes-data

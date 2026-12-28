@@ -1,5 +1,5 @@
 // The test for Light Sourcing's paste of a PLACED light (openinteng/modes/light-sourcing/light_paste.*: V with a placed object's light copied, inteng's FUN_004abb00): on a REAL level (the first argument, only
-// read), the new placed object is made and then read back from the level the editor holds after the game's loader took it. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng.
+// read), the new placed object is made and then read back from the level the editor holds after the game's loader took it. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-create-frost.md.
 //
 // USE: host_light_paste_test.exe <a level .rif> <a placed light's object name in it> [<an object of it with no Placed Object strategy>]. With no arguments it says so and passes.

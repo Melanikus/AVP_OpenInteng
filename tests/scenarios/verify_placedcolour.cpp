@@ -1,5 +1,5 @@
 // verify_placedcolour: the check of a scenario that pressed T on one placed light and then changed the red of it and of another placed light (Light Sourcing; inteng's T is the SELECTED light's own [5],
-// FUN_004acf30 0x4ad4bf; light-closeout-frost.md TB-L5), read back through the game's own loader. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// FUN_004acf30 0x4ad4bf; light-closeout-frost.md TB-L5), read back through the game's own loader. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USE: verify_placedcolour.exe <opened level> <copy> <the lamp T was pressed on> <the other lamp>

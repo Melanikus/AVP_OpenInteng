@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-25, Bishop's card for the owner, holding alpha.7: "Every object, always": a map maker sees everything placed, whatever its difficulty, and
+# ACCEPTANCE (red first; 2026-11-25, the card for the owner, holding alpha.7: "Every object, always": a map maker sees everything placed, whatever its difficulty, and
 # T still says "Difficulty (E)"): DERELICT'S THREE EASY-ONLY MEDBOXES ARE DRAWN IN OBJECT PLACEMENT, AT THEIR PLACE, AND STILL SAY THEY ARE EASY ONLY. medbox013 / medbox015 /
 # medbox016 (flags 0x63fc00: not at Medium, not at Hard) have IDs 46D9CC8894E4FE00 / 9A76B3DA2172C900 / 11B3B716F259EF00 (the first 8 bytes of md5(rif name + name), the last
 # zero: avpx chunk_object.cpp CalculateID; difficulty-survey.js matched them). The view, the game's loader as a Marine on Medium, never made them.

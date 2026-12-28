@@ -1,4 +1,4 @@
-// hierarchy_player.cpp: see hierarchy_player.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// hierarchy_player.cpp: see hierarchy_player.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "3dc.h"

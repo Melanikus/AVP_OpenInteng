@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's Shift+S FOLLOW as inteng's (Dietrich, 2026-11-16; rows ML-M-17 / ML-M-66 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). His path: keys, the camera.
+# ACCEPTANCE: Module Linking's Shift+S FOLLOW as inteng's (2026-11-16; rows ML-M-17 / ML-M-66 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The path: keys, the camera.
 # Shift+S flips DAT_00704384 (FUN_004c1a90 0x4c227f-0x4c229a); each frame while it is on FUN_004c96f0 makes the module the camera is in the current one (FUN_004c10c0, changed 0) when the current
 # one does not hold the camera, without touching the picks; the row "Setting base to current module" shows at (10, 90). The harness's state field "linktree" (the bot's) says the current module.
 #ini ViewDistance=100000000

@@ -1,5 +1,5 @@
 // verify_survey_entry_checks.cpp: SURVEY_ENTRY_CHECKS, a survey and not a check (the "verify_" in the name is only so that build-verifier.sh builds it). Written
-// 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng: Texture Map's start checks every slot's merged pairs (FUN_00544510 0x5449cc -> FUN_0055d500), and this says, for
+// 2026-11-18 for AVP_OpenInteng: Texture Map's start checks every slot's merged pairs (FUN_00544510 0x5449cc -> FUN_0055d500), and this says, for
 // each stock level, which shapes those checks would change (host::PolyEdit_CheckPairsNow without writing). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //

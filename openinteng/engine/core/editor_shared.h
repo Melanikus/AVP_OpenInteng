@@ -1,5 +1,5 @@
 // editor_shared.h: what the editor's own files share, the names one of them makes and another uses (editor_main.cpp, texture_map_screen.cpp, strategy_screen.cpp, editor_proofs.cpp).
-// Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: editor_main.cpp grew past the size Snyk Code reads (about 1,500 KB), and a file it can't read it skips without a word. So whole
 // parts of it moved into files of their own, as they were: these declarations are the only new thing. A function or a variable here is
@@ -74,6 +74,9 @@ namespace host
 	struct ShapeChoice;         // shape_chooser.h
 	struct SoundEditRecord;     // sound_edit.h
 	struct SpecialMode;         // special_mode.h
+	struct CameraFileSlot;      // camera_file.h
+	struct FieldRecord;         // field_record.h
+	struct ShownEdit;           // field_adapters.h
 	struct TrackClip;           // track_edit.h
 	struct TrackEditor;         // track_editor.h
 	struct TrackLine;           // track_view.h
@@ -86,6 +89,7 @@ namespace ui
 {
 	class MenuBar;        // menu_bar.h
 	struct Box;           // panel_layout.h
+	enum class PanelAnswer;   // field_panel.h
 	struct PanelLayout;   // panel_layout.h
 }
 
@@ -199,7 +203,7 @@ bool OnTheTrackScreen();
 // ---- THE TRACK DIALOGS as inteng draws them (Track Properties: check boxes "Loop Track", "Loop back and forth", "Playing at start", "Use Track Smoothing" with OK and Cancel, FUN_004f4090; the sound dialog:
 // a file name, the ranges, the volume and pitch, loop, with OK and Cancel, edit_sound): a form over the level, in the same gray overlay as a prompt. Up / Down / Tab move between the rows, Space ticks a
 // box, letters go into the row that has a text, Enter is OK, Esc is Cancel; a click on a row selects it (and ticks a box), a click on OK or Cancel does that. The form answers the same functions as the
-// prompts' typed answers do (the letters L B P S; "name inner outer volume pitch loop"), so the checks are the same. (Frost, 2026-11-15)
+// prompts' typed answers do (the letters L B P S; "name inner outer volume pitch loop"), so the checks are the same. (2026-11-15)
 struct FormRow
 {
 	std::string label;
@@ -220,7 +224,7 @@ bool LevelChangedSinceSave();
 extern bool strategyFlagPage;
 extern bool strategyPanelOn;
 
-// THE VOLUME EDITOR (FUN_005277c0, "V : Edit Volume"; Frost 2026-11-16): inteng takes the screen over: the volume is drawn as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000, block flag 0x10000000); the text lines at (16, 0 ..):
+// THE VOLUME EDITOR (FUN_005277c0, "V : Edit Volume"; 2026-11-16): inteng takes the screen over: the volume is drawn as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000, block flag 0x10000000); the text lines at (16, 0 ..):
 // "S : Set volume to module extents" (0x5ee12c), "X : Expand volume to include module" (0x5ee108), "Shift+Left Click : Select face of cube" (0x5ee0e0), "+/- : Move selected face" (0x5ee0c4), "Hold shift to move face faster"
 // (0x5ee0a4), "Press return when finished" (0x5edfe4). A left click picks a MODULE (it turns red: FUN_00529470); Shift + left click picks a FACE of the cube (FUN_00559a60: 0 min X, 1 max X, 2 min Y, 3 max Y, 4 min Z, 5 max Z; the
 // face turns green, 0x00ff00); S sets the cube to the picked module's box, X grows it to include that box; + / - move the selected face out / in by 200000 units a second (2 metres, 20 with Shift: FUN_00527e00 is the 16.16 product of
@@ -645,10 +649,10 @@ extern std::string chooserText;
 
 // made in construction_modes_screen.cpp
 void ShapeChooserCommand(int32_t what, size_t *screen);
-// the placement picker's chosen shape (shape_picker_screen.cpp): the name is asked, then the object made; number -1: the file is brought in (Vasquez 2026-11-23).
+// the placement picker's chosen shape (shape_picker_screen.cpp): the name is asked, then the object made; number -1: the file is brought in (2026-11-23).
 // known: the identity table's row of the very shape placed (shape_identity.h), or null when the table doesn't know it; the object is made as its kind says
-// (ShapeIdentity_PlacedAs, the closed list), else static (typed placement, Dietrich 2026-11-23). resizedWords: when that row was found by the shape's size, not
-// its SHA-256 (a resized copy of a stock pickup, shape_resized.h, Vasquez 2026-11-24), the picker's words for it, said on the status line; "" otherwise
+// (ShapeIdentity_PlacedAs, the closed list), else static (typed placement, 2026-11-23). resizedWords: when that row was found by the shape's size, not
+// its SHA-256 (a resized copy of a stock pickup, shape_resized.h, 2026-11-24), the picker's words for it, said on the status line; "" otherwise
 namespace host
 {
 	struct ShapeIdentityRow;
@@ -950,7 +954,7 @@ extern bool hierarchyBones;
 // of the selected section, "Platform speed %.3f m/s (%.3f)", "Poly Count %d", "Use Camera Root", "Detail level %d", "Detail distance %.3fm", "Current distance %.3fm", the main sequence's name, its flags (FUN_0047dc80:
 // Upper / Lower Sequence, No Interpolation, 1/2 Frame Rate), the frame flags and sounds (FUN_00478bb0: "Flag %s at 3,7", "Sound %d at %d"; the names FUN_00478f00), "Key frame :%d" (FUN_004790a0), "Timer :%d" (the
 // player's position, 0 to 65535: FUN_0047dbc0 adds the frame time to it while it runs and wraps it), "Seq. Time :%.1f sec" or "... sec  (%.1f)" with its OBASEQTM time, "(Saving Seq. Times)".
-// NOT A GAP (Vasquez 11-17, hierarchy-closeout-frost.md TB-5): "Variant %d of %s" (0x48a0e0-0x48a124) is drawn only when FUN_0057aa00(4) says the game kind DAT_00915104 is 4, and AvP's inteng
+// NOT A GAP (11-17, hierarchy-closeout-frost.md TB-5): "Variant %d of %s" (0x48a0e0-0x48a124) is drawn only when FUN_0057aa00(4) says the game kind DAT_00915104 is 4, and AvP's inteng
 // only ever sets it to 0 (FUN_0057a850 0x57a918): never in AvP. NAMED GAPS (not built, the lines are missing when they would show): the delta-state lines of the other game's mode; Poly Count shows 0 (the exe's hierarchy code only ever sets it to 0). The selected section's
 // Offset / Rel Quat are the constants the exe's own code leaves in them (0 and the identity: FUN_0047ef70 writes them each frame); the order of the delta players' blocks is the game's list order (newest first).
 struct HierarchyTextLine
@@ -959,7 +963,7 @@ struct HierarchyTextLine
 	int32_t row;
 	std::string text;
 	int32_t pixelY = -1;   // a line inteng places from the window's foot (Snap To Vertex's, at height - 60): drawn there, its row its place / 16 for the state line
-	bool grayBehind = false;   // ours: drawn on the status line's gray, as wide as its words (the waypoint display's names over its dense lines, Vasquez 11-20); inteng's lines never
+	bool grayBehind = false;   // ours: drawn on the status line's gray, as wide as its words (the waypoint display's names over its dense lines, 11-20); inteng's lines never
 };
 
 // made in editor_main.cpp
@@ -1055,8 +1059,8 @@ void ModuleOverlapsPicked(uint8_t const *id);   // TB-C11: a click on the hub wh
 void ModuleOverlapsAll();                        // TB-C11: L on the hub while Module Overlaps is on (every module against every other)
 void UpdateDummyObject();
 void WaypointHidePass();
-bool WaypointAllPass();   // THE WAYPOINT DISPLAY (Vasquez 11-19): mode 0 sends every AI module's alien network with the markers; true when it sent them (strategy_data_screen.cpp)
-bool RainPreviewWanted();   // RAIN (AvPx)'S ROOF PREVIEW (Drake 11-29): on the Module flags page with View Flag > Rain (AvPx) on (strategy_data_screen.cpp)
+bool WaypointAllPass();   // THE WAYPOINT DISPLAY (11-19): mode 0 sends every AI module's alien network with the markers; true when it sent them (strategy_data_screen.cpp)
+bool RainPreviewWanted();   // RAIN (AvPx)'S ROOF PREVIEW (11-29): on the Module flags page with View Flag > Rain (AvPx) on (strategy_data_screen.cpp)
 bool RainPreviewPass();     // and then sends where each ticked module's rain lands as the owner's lines; true when it sent them
 void WriteTheAsc(std::string const &typed, bool doorsClosed);
 
@@ -1323,3 +1327,51 @@ void VolumeClick(host::PickReport const &report, bool shift, int32_t x, int32_t 
 std::string AcousticShown(float value);
 bool AcousticTyped(std::string const &typed, float *value);
 model::AltLocations const *PlacementAltShown(OpenLevelFile *open, uint8_t const *id);
+
+// ---- MADE IN editor_commands.cpp (moved whole out of editor_main.cpp on 2026-12-28, when editor_main.cpp had grown to the size the checks let a source file be): the names
+// editor_main.cpp still uses. The two constants are the click wait's command numbers, read by the click's answer in editor_main.cpp
+[[noreturn]] void CloseWithNothingSaved(char const *edit);
+void FixTearsStart(bool all);
+const int32_t kClickRecentrePoly = 0xd6;
+void RecentrePolygonStart();
+void RecentrePolygonClicked(host::PickReport const &report);
+extern int32_t splitCentre[3];
+extern bool placementText;
+void SplitCentreOnCurrent();
+void SplitScreenCommand();
+void MoveRelativeModuleStart();
+void GravityToggleCommand();
+bool PlacementGravityHolds();
+void PlacementGravityLeave();
+const int32_t kClickSnapVertex = 0x4e2;
+extern bool snapWaiting;
+void SnapToVertexStart();
+void SnapToVertexClicked(host::PickReport const &report);
+void DeleteTheSelectedObject();
+void QuickCreateAtTheView(int32_t command, bool importAsked = false);
+void PredatorPickupOpen();
+void PlacementDuplicate();
+bool ObjectByName(char const *name, size_t length, uint32_t *first, uint32_t *second);
+void ThePanelAnswered(ui::PanelAnswer answer, int32_t previous);
+extern FlyCamera cameraSlots[12];
+FlyCamera CameraOfFileSlot(host::CameraFileSlot const &slot);
+extern bool cameraSlotSet[12];
+extern std::string cameraFileName;
+extern std::string cameraFolder;
+extern int32_t cameraFileOffset[3];
+bool WriteTheCameraFile();
+extern unsigned cameraSavedCount;
+extern unsigned copySavedChanges;
+extern unsigned declinedChanges;
+void HubReadOnlyBox();
+std::string ModuleOverlapsOffLeavesTheHub();
+bool ShotKey(UINT message, WPARAM wParam, LPARAM lParam);
+void FormClick(ui::Box const &box, int32_t x, int32_t y, int32_t lineHeight);
+
+// ---- MADE IN editor_main.cpp, used by editor_commands.cpp
+extern host::FieldRecord shownRecord;
+extern host::ShownEdit shownEdit;
+bool OnAPlacementScreen();
+bool SnapLiveStart();
+std::vector<char> const *PlacementAttachKept();
+bool LinkedObjectWorld(int32_t out[3], int32_t *radius = nullptr, bool *special = nullptr, uint8_t *idOut = nullptr);

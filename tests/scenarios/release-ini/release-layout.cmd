@@ -1,5 +1,5 @@
 @echo off
-rem release-layout.cmd <the run folder>: for acceptance-start-size-release (Frost 2026-11-18). The run's AVP_OpenInteng.ini becomes the release zip's own default (AVP_OpenInteng.ini
+rem release-layout.cmd <the run folder>: for acceptance-start-size-release (2026-11-18). The run's AVP_OpenInteng.ini becomes the release zip's own default (AVP_OpenInteng.ini
 rem beside this file: a byte copy of dist\AVP_OpenInteng.ini, which host_editor_options_test checks) with the run's DataFolder=, Level= and IntengTools= lines after it, as a mapper adds
 rem his. Only the run's own copy of the run folder is written. Gives back 0 when the file was made.
 setlocal

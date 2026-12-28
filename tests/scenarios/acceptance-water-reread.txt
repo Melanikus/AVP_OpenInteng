@@ -1,4 +1,4 @@
-# AVPX'S WATER FOLLOWS EACH EDIT (Bishop's order, 2026-12-01, from Frost's proof 2: "AvPx's water tables are filled only when the level is read
+# AVPX'S WATER FOLLOWS EACH EDIT (the order, 2026-12-01, from the proof 2: "AvPx's water tables are filled only when the level is read
 # (AvPxData_ReadLevel), so water made by Create, or a picture picked, isn't drawn until the next mode change (measured: the created surface draws 0
 # tiles)"). The private Genshd1 with ONE water surface (acceptance-water-ripples'), seen from 2 m above it, inside the module it lies in, so a surface
 # Create makes (a metre below the view) lies in a module too (AvPx leaves out one that lies in none: from 8 m above, Create's surface was in open air,

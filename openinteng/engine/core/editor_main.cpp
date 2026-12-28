@@ -1,10 +1,10 @@
-// editor_main.cpp: the editor's start (the phase 2 plan, F3 and F4). Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng.
+// editor_main.cpp: the editor's start (the phase 2 plan, F3 and F4). Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It reads its settings, opens a window that never takes the mouse, makes the game's own Direct3D device in the level view's child
 // window, opens one level and draws it from a fly camera, with the editor's panels around it: the menu bar along the toolbar and the
-// status line at the foot, until the window is closed. (Modified 2026-11-14 by Melanikus (Dietrich), F3: the view's child window, the
-// panels and the menu bar. Modified 2026-11-14 by Melanikus (Frost): a click on the level's view picks what it shows there.)
+// status line at the foot, until the window is closed. (Modified 2026-11-14, F3: the view's child window, the
+// panels and the menu bar. Modified 2026-11-14: a click on the level's view picks what it shows there.)
 //
 // SETTINGS: AVP_OpenInteng.ini, beside the program:
 //     [Editor]
@@ -29,10 +29,10 @@
 //   whoever is using the machine.
 // - -viewmode <normal|polygon|polyline|filledpolyline|wire-textured|unlit|headlight|polyline+unlit|wire-textured+unlit|
 //   normal+headlight>: the View menu's items, used before the first frame with no click, so a -picture run proves that mode draws. Only
-//   those words. (Added 2026-11-14 by Melanikus (Frost).)
+//   those words. (Added 2026-11-14.)
 // - -screen <name>: the editor starts on that screen's bar (Track Editing, Light Sourcing (with Doors), ...), so a proof run can show
 //   any screen. The name has to be EXACTLY one of the screens' (inteng_menus.h, IntengMenus_ScreenFromCommandWord); anything else is
-//   refused, naming the allowed ones, and nothing opens. (Added 2026-11-15 by Melanikus (Apone).)
+//   refused, naming the allowed ones, and nothing opens. (Added 2026-11-15.)
 // - -shown, with -picture: the run's window is shown, for someone watching the run rather than using the machine. Everything else stays
 //   as in any -picture run: no message box, no sound, the picture saved and the editor closed after its frames. A shown window can take
 //   the keyboard (it did on Windows, 2026-11-14), which is why a plain -picture run never shows one.
@@ -60,7 +60,7 @@
 // (F10 and an Alt tap no longer open the menu bar: they are not inteng's; F10 is camera slot 9.) Once the bar is open, the arrows, Enter and Esc work it; a click on a menu opens it too. A key
 // the table of actions gives an action in the layout in use (editor_actions.cpp), such as Ctrl+O or the main row's 8 for Polyline, does
 // it. Those keys are read as the keys themselves, so the keypad's 8 and the main row's 8 are different keys. (Modified 2026-11-14 by
-// Melanikus (Dietrich), F3: the two key layouts.)
+// Melanikus, F3: the two key layouts.)
 // A click with the left button on the level's view, while no menu is open, picks the thing the game shows at that pixel (pick_game.h),
 // and the status line says what it was.
 // The object list, in the list's column, has a row for each of the level's objects. A click on a row selects that object; a pick in the
@@ -240,7 +240,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -297,7 +297,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "editor_options.h"
 #include "shape_chooser.h"
 #include "shape_pane_gpu.h"        // the live panes' test switch (ShapePaneGpu_RefuseQueries)
-#include "shape_picker_screen.h"   // the placement picker: Create > With shape > Choose (Vasquez 2026-11-23)
+#include "shape_picker_screen.h"   // the placement picker: Create > With shape > Choose (2026-11-23)
 #include "shape_rescale_edit.h"
 #include "shape_import.h"
 #include "sky_clock_window.h"  // the lit and textured modes' AvPx Sky Map: the sky's clock window
@@ -349,8 +349,8 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "window_events.h"
 #include "bar_letter.h"   // M-3: a title's underlined letter opens it while the bar waits (inteng's FUN_004b7740)
 #include "open_with.h"
-#include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
-#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
+#include "open_at.h"   // -at / -shot: the editor opened at a place (11-18)
+#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
 #include "camera_speed_step.h"   // the camera's speed and its step for one frame, each held to a stated range
 #include "film_grid.h"           // when the next picture of a -frames film is due
@@ -381,7 +381,7 @@ ui::MenuBar lowerBar[kEditorBarMostRows - 1];
 size_t barRowCount = 1;    // how many physical rows the bars have now, 1 to kEditorBarMostRows; the toolbar is that many bars tall
 static int32_t barWrapWidth = 0;  // the window width the rows were wrapped for; the bars are made again when the window's width is another
 // The bars of the old editor's screen in use (editor_bar.h): inteng's menus with their tags, then the editor's own, as logical rows (barRows.logical) cut into physical rows (barRows.menus) to fit the window. They're
-// made again when a pick goes to another screen, or the key layout changes, or the window's width does. (Modified 2026-11-15 by Melanikus (Dietrich), A6 (iii-b): it was the editor's own four menus.)
+// made again when a pick goes to another screen, or the key layout changes, or the window's width does. (Modified 2026-11-15, A6 (iii-b): it was the editor's own four menus.)
 EditorBarRows barRows;
 size_t barScreen = host::kIntengHub;
 static int32_t barMinClientWidth = 0;     // the least the client area is wide, so no title of any screen's bar is past its edge
@@ -398,9 +398,9 @@ host::EditorOptions editorOptions = host::EditorOptions_Defaults();
 // and moves the window only when it isn't there: the layout changes whenever the editor's window is resized, and the game's own
 // InitialiseDirect3D moves hWndMain to the top left at its picture's size (ChangeWindowsSize, d3_func.cpp:2509). Nothing else moves it:
 // the device's reset (view_surface_d3d.cpp) doesn't call ChangeWindowsSize. A view the layout gives no room is kept 1 by 1, as
-// view_surface.h draws it. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// view_surface.h draws it. (Added 2026-11-14, F3.)
 // The panels' sizes are host_frame.h's, so the level's view is the main part of the window at every size. (Modified 2026-11-14 by
-// Melanikus (Dietrich), F3: it was a narrow strip between two empty grey columns.)
+// Melanikus, F3: it was a narrow strip between two empty grey columns.)
 
 bool LoadTheMenus();
 
@@ -422,7 +422,7 @@ static ui::PanelLayout PlaceTheView(int windowWidth, int windowHeight)
 	ui::PanelLayout layout = ui::LayOutPanels(windowWidth, windowHeight, EditorBar_SizesRows(HostFrame_PanelSizes(windowWidth), barRowCount));
 
 	// L-1: the level's view covers the whole client area, and the panels are drawn over it (see PlanThePanels). The layout's other boxes are
-	// where the panels go, not where the view is. (Modified 2026-11-15 by Melanikus (Dietrich), L-1: the view was the room between them.)
+	// where the panels go, not where the view is. (Modified 2026-11-15, L-1: the view was the room between them.)
 	layout.view.x = 0;
 	layout.view.y = 0;
 	layout.view.width = windowWidth > 0 ? windowWidth : 0;
@@ -440,7 +440,7 @@ static bool mouseDown[256];   // the mouse buttons the messages say are down, by
 
 // Shift is down: the real key, or the harness's (a hidden run posts messages, which never move GetKeyState: the scenario's `chord Shift D` posts a Shift key-down the table above records, and a posted click carries kHeldShift)
 // A key held now (key_reader.h): the editor's own table, and the real keyboard only when no scenario drives the editor (a -picture run: then the person at the computer
-// cannot change what the scenario's keys do, Bishop 2026-11-16). Every key the editor reads itself goes through here.
+// cannot change what the scenario's keys do, 2026-11-16). Every key the editor reads itself goes through here.
 bool KeyHeldNow(int vk)
 {
 	return host::KeyReader_Held(vk, keyDown, NobodyWatching());
@@ -451,9 +451,9 @@ bool ShiftDown()
 	return KeyHeldNow(kKeyShift);
 }
 static int screenKeySwallowChar = 0;   // a screen key (screen_keys.h) was done on its key message: the character message that follows it (L types "l", which would also deselect all) is let go of
-static int dialogKeySwallowChar = 0;   // a key opened one of inteng's windows (dialog_box.h): the letter its character message brings is not typed into it, as inteng's modal window never gets it (Vasquez 11-16)
+static int dialogKeySwallowChar = 0;   // a key opened one of inteng's windows (dialog_box.h): the letter its character message brings is not typed into it, as inteng's modal window never gets it (11-16)
 
-// THE CAMERA'S MOVER, inteng's LIVE one (Bishop's trace 2026-11-16, AvP-docs\engine\inteng\reassess\camera-mover-trace.md; the code is FUN_0053db40, an orphan in dump-orphans-3.txt line
+// THE CAMERA'S MOVER, inteng's LIVE one (the trace 2026-11-16, AvP-docs\engine\inteng\reassess\camera-mover-trace.md; the code is FUN_0053db40, an orphan in dump-orphans-3.txt line
 // 12615: the camera block's strategy slot 2, table 0x5f0754, run each frame by FUN_0053c350). The mover this editor was first built from, FUN_0053d7f0, never runs (DAT_0093110c, read once
 // at 0x53dbed, is never written). Each frame, in inteng's order (MoveTheCamera):
 //  - ] / [ change the speed by 3, at least 3 (0x53db60-0x53dbc2; ChangeTheSpeed);
@@ -465,7 +465,7 @@ static int dialogKeySwallowChar = 0;   // a key opened one of inteng's windows (
 //  - the glide (block +0x168, inteng's units a second, 100 to the millimetre) moves the camera along the way it faces by glide x the frame's time, NOT held to 0.1 s (FUN_0053c7d0,
 //    0x53e582): nothing slows it, letting go of the keys keeps it going. Melanikus remembers exactly that: "A makes you move slowly, holding shift speeds you up, letting go of both
 //    makes you keep moving, pressing space stops you".
-//  - numpad * held (0x53e403): the view levelled, with Shift squared to the world's axes (0x53e41b-0x53e51a / FUN_0053d1e0; M-2, Drake 11-18), after the steps, before Space and the glide;
+//  - numpad * held (0x53e403): the view levelled, with Shift squared to the world's axes (0x53e41b-0x53e51a / FUN_0053d1e0; M-2, 11-18), after the steps, before Space and the glide;
 // NOT HERE: the joystick's glide (DAT_00d881a0), and Object Placement's world-axis movement (DAT_00914af8, toggled by its key at
 // 0x4dc5bf: the same keys along the level's axes; its Down / numpad + add 0x3e87360 to the y sum where the others add 0x10000, 0x53e1ca: inteng's own oddity, named for Vasquez).
 static int const kGlidePerFrame = 100000;   // Shift+A / Shift+Z: the glide's change each frame (0x53e0b9 ADD +0x168, 0x186a0; 0x53e0f6 ADD +0x168, 0xfffe7960: listing read)
@@ -474,7 +474,7 @@ static int32_t cameraGlide = 0;              // the camera block's +0x168: inten
 // THE CAMERA'S STEP (FUN_0053db40 0x53e37f-0x53e3ee): each move key held without Shift moves the camera by FUN_0053d7d0(speed x the axis' component, t) >> 2 along that axis, where speed is DAT_005f071c (6 at the start:
 // .data; the text shows it divided by 3, FUN_00471bcb), the component is +-65536 (a unit vector in 16.16) and t is the FRAME TIME DAT_00d876dc in 16.16 seconds, held to 0x199a (0.1 s). So the distance is speed x 16384
 // engine units for each second held; the engine's units are 100 to the game's millimetre, so at the start the camera moves 6 x 163.84 = 983 mm a second, whatever the frame rate. ] and [ are the speed keys (one
-// takes 3 off and holds it at 3 at the least, the other adds 3, no limit). Shift and Space: THE CAMERA'S MOVER above (the glide). (Frost 2026-11-16: the step is time-based; Dietrich 2026-11-16: the live mover.)
+// takes 3 off and holds it at 3 at the least, the other adds 3, no limit). Shift and Space: THE CAMERA'S MOVER above (the glide). (2026-11-16: the step is time-based; 2026-11-16: the live mover.)
 // (kSpeedStart and kSpeedLeast, the speed's numbers stated once in camera_speed_step.h, are in editor_shared.h: the -keys runner reads them too)
 int speedUnits = kSpeedStart;       // inteng's DAT_005f071c
 double stepMillimetres = 0.0;       // this frame's distance in whole millimetres, from the frame's time
@@ -530,11 +530,11 @@ bool running = true;
 static bool rightButtonDown = false;
 
 // THE RIGHT-CLICK POP-UP (editor_bar.h): a screen's second menu, opened by a click of the RIGHT button that didn't drag (a drag turns and looks). It
-// opens at the pointer, closes on a pick, a click elsewhere or Esc, and its items do what they do on a bar. (Added 2026-11-15 by Melanikus (Dietrich).)
+// opens at the pointer, closes on a pick, a click elsewhere or Esc, and its items do what they do on a bar. (Added 2026-11-15.)
 ui::MenuBar popupBar;
 EditorBarRoom popupRoom;
 // the pop-up row whose sub-menu (cascade) a left press chose: the state line reports that cascade as the level shown only then, so a pop-up opened under the pointer on a
-// cascade's row (which shows it at once, as inteng's) still reports its own rows until a row is clicked, as the harness's click-popup expects; -1 none (Drake 2026-11-24)
+// cascade's row (which shows it at once, as inteng's) still reports its own rows until a row is clicked, as the harness's click-popup expects; -1 none (2026-11-24)
 static int popupCascadeChosen = -1;
 POINT popupAt = { 0, 0 };        // where it opens, in the editor window
 static POINT rightPressedAt = { 0, 0 }; // where the right button went down
@@ -769,7 +769,7 @@ static int lastMouseY = 0;
 static int mouseTurn = 0;               // how far the mouse has asked to turn and look since the last frame, in the game's angle units
 static int mouseLook = 0;
 
-// THE HARNESS'S QUESTIONS. Hicks's simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md) drives a -picture run with posted
+// THE HARNESS'S QUESTIONS. The simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md) drives a -picture run with posted
 // keys and clicks, and asks three things with three messages of the editor's own (kMsgOwn is where a program's own messages start):
 // - kHarnessPicture, with wParam n from 1 to 999: on the next frame drawn, picture-<n>.png (the level's back buffer, as
 //   first-picture.png) and screen-<n>.png (the window as Windows shows it, as first-screen.png, with its self-check) beside the program,
@@ -778,14 +778,14 @@ static int mouseLook = 0;
 //   modes, and the view's, the window's and the panels' sizes.
 // - kHarnessSelectRow, with wParam a row of the object list from 0: that row's object is selected and the row chosen, as a click on it
 //   does (harness_select.h), and on the next frame drawn, one line for each line the field panel draws, then their count; a row the list
-//   hasn't got (or an object the selection refuses) is refused, saying so. (Added 2026-11-14 by Melanikus (Dietrich), checkpoint 1.)
+//   hasn't got (or an object the selection refuses) is refused, saying so. (Added 2026-11-14, checkpoint 1.)
 // Any program can post a message to a window, so they're input from outside: they're answered only in a -picture run, where nobody
 // is at the screen (nobody_watching.h), and otherwise ignored, with nothing saved or printed. An n outside 1 to 999 is refused, saying
-// so. Nothing else in the editor changes for them. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// so. Nothing else in the editor changes for them. (Added 2026-11-14, F3.)
 static UINT const kHarnessPicture = kMsgOwn + 1;
 static UINT const kHarnessState = kMsgOwn + 2;
 static UINT const kHarnessSelectRow = kMsgOwn + 3;
-// THE SCENARIO HARNESS'S THREE MORE QUESTIONS (tests/drive_scenario; added 2026-11-15 by Melanikus (Apone), Bishop's order: "a mode's MVP claim needs its scenario passing"). Like the three above they are
+// THE SCENARIO HARNESS'S THREE MORE QUESTIONS (tests/drive_scenario; added 2026-11-15, the order: "a mode's MVP claim needs its scenario passing"). Like the three above they are
 // answered only in a -picture run (nobody_watching.h) and ignored otherwise:
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
@@ -799,7 +799,7 @@ static UINT const kHarnessScenarioState = kMsgOwn + 6;
 // - kHarnessLocate, wParam a waypoint's number in the active list (Waypoint mode, mode 1), or 0xffff for the current one: one line with where the middle of that waypoint's box is in each of the three
 //   views, in the window's own client pixels (a click posted there is a click on the waypoint; a view the waypoint is not in says -1 -1), so a scenario can click on what it made without knowing the fit.
 static UINT const kHarnessLocate = kMsgOwn + 7;
-// - kHarnessPage (kMsgOwn + 9: 8 is Drake's face-light), wParam a page number of the code-built bars: the bars show that page now (a hidden run takes a picture of each page of Track Editing, which only a
+// - kHarnessPage (kMsgOwn + 9: 8 is the face-light), wParam a page number of the code-built bars: the bars show that page now (a hidden run takes a picture of each page of Track Editing, which only a
 //   command of the track's handlers reaches in inteng and the editor has not all of them); the state line follows
 static UINT const kHarnessPage = kMsgOwn + 9;
 static void HarnessShowPage(int page);
@@ -809,7 +809,7 @@ static UINT const kHarnessFaceLight = kMsgOwn + 8;
 void HarnessFaceLight(size_t light);
 // - kHarnessCamera, wParam 0 to 3 and lParam a whole number: sets the camera's x, y, z (millimetres) or turn (0 to 4095: 0 looks along z, 1024 along x) as the scenario says. Only in a -picture run. A line "AVP_OpenInteng: camera: x y z turn" says where it is.
 static UINT const kHarnessCamera = kMsgOwn + 10;
-// - kHarnessPickPoly (kMsgOwn + 13: 10 is Drake's camera), wParam a row of the object list from 0, lParam a polygon number of that object's shape (bit 0x40000000: deselect): what a click on that polygon does in Texture Map, by number, so a scenario need not find the polygon on the screen
+// - kHarnessPickPoly (kMsgOwn + 13: 10 is the camera), wParam a row of the object list from 0, lParam a polygon number of that object's shape (bit 0x40000000: deselect): what a click on that polygon does in Texture Map, by number, so a scenario need not find the polygon on the screen
 static UINT const kHarnessPickPoly = kMsgOwn + 13;
 void TexturePolygonClicked(OpenLevelFile *open, uint8_t const *target, bool isModule, int32_t moduleIndex, int32_t polygon, bool deselect, bool copyNow);
 static void HarnessLocate(int32_t index);
@@ -821,8 +821,8 @@ static UINT const kHarnessPickModule = kMsgOwn + 11;
 static UINT const kHarnessPickMarker = kMsgOwn + 12;
 // - kHarnessReopen (kMsgOwn + 14; 13 is the pick-polygon): the open level opened again from its file, as the shapes search's reopen and All stock maps open it
 // (LevelReopen_Open; a failed open is tried once more, as the shapes' reopen does), in a -picture run only: the harness's reopen-level, for the proofs of what a
-// level change does to what is open (the placement picker closes on it: Vasquez; the live panes' picture must never outlive its texture: Frost's safety case,
-// hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23 by Melanikus (Dietrich)
+// level change does to what is open (the placement picker closes on it: Vasquez; the live panes' picture must never outlive its texture: The safety case,
+// hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23
 static UINT const kHarnessReopen = kMsgOwn + 14;
 // - kHarnessSkyClock (kMsgOwn + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
 //   held (star_proof_view.h StarProof_ClockToEighths), so a scene's bodies stand in the same places every run. Answered with "skyclock: <words>".
@@ -848,7 +848,7 @@ void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
 static void HarnessRunItem(int32_t command);
 int harnessPictureAsked = 0;
-// THE PICTURE HELD (Drake 2026-11-23, Bishop 2's card for alpha.6): when a picture was first held for a frame that couldn't save it (0: none held), and how long
+// THE PICTURE HELD (2026-11-23, Bishop 2's card for alpha.6): when a picture was first held for a frame that couldn't save it (0: none held), and how long
 // it may be held; well inside the 20 s the harness waits for it (drive_editor.cpp TakePictures)
 static ULONGLONG harnessPictureHeldSince = 0;
 ULONGLONG const kHarnessPictureMostHeldMs = 8000;
@@ -857,7 +857,7 @@ bool harnessPanelAsked = false;
 
 // The menu bar, made from the table of actions for the key layout in use, with the items that can't be used now shown switched off:
 // Back faces and Filled polyline until the game can show them (view_toggles.h), and the key layout already in use. Gives back false if
-// the bar refuses the menus, which would be a mistake in the editor's own table. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// the bar refuses the menus, which would be a mistake in the editor's own table. (Added 2026-11-14, F3.)
 bool LoadTheMenus()
 {
 	// the bars' rows, wrapped to the window's width (1008 before the first frame has said): every title is in the window, whatever the width
@@ -895,8 +895,7 @@ bool LoadTheMenus()
 	return true;
 }
 // A click on the level's view waits here until the next frame has been drawn, because the game's camera and its list of what's on screen
-// are only that frame's right after it's drawn (pick_game.h). The place is in the view's own pixels. (Added 2026-11-14 by Melanikus
-// (Frost).)
+// are only that frame's right after it's drawn (pick_game.h). The place is in the view's own pixels. (Added 2026-11-14.)
 bool pickAsked = false;
 bool pickInBox = false;   // the pick is a click in the 3D view's quarter of the window (the three views): its place is from the quarter's corner
 bool pickWithS = false;   // S was held at the press on the Strategy Data screen (inteng's S + click: select by texture)
@@ -909,7 +908,7 @@ int pickY = 0;
 // The object list, in the list's column (object_list.h): the open level's objects, with the one selection a pick in the view uses too
 // (selection.h). listSawChanges is the selection's count of changes when the list last followed it. At most kListMostRows rows show
 // at once, so the rows, the menu bar's titles and the chosen row's band always fit in what one frame of the panels draws
-// (kPanelPassMostExtras, panel_pass.h). (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// (kPanelPassMostExtras, panel_pass.h). (Added 2026-11-14, F3.)
 host::ObjectList objectList;
 uint32_t listSawChanges = 0;
 static const char kListCutWords[] = "This level has more objects than the object list holds, so the list shows only the first of them";
@@ -919,7 +918,7 @@ static_assert(host::kObjectIdBytes == host::kSelectionIdBytes, "the list and the
 // and later the edits and the save. level_objects.h says why it isn't the game's own copy: the game lets go of that as soon as the level
 // is loaded. openLevel, in main, is that hold. When the hold fails the level still shows, but there's no object list and the field panel
 // has nothing to read: the status line says why, and so does a -picture run's output. Gives back null when the level is held. These
-// are fixed texts of the editor's own, never the level's words. (Added 2026-11-15 by Melanikus (Dietrich).)
+// are fixed texts of the editor's own, never the level's words. (Added 2026-11-15.)
 const char *NotHeldWords(LevelOpenResult result)
 {
 	switch (result)
@@ -963,17 +962,16 @@ static void SelectTheChosenObject()
 // The field panel host (field_panel_host.h), at the foot of the list's column (HostFrame_ShareTheColumn). It follows the selection as the
 // list does: when the selection changes, the record the field adapters build for it (field_adapters.h) is shown. The host copies a record's
 // descriptors but not the words they point to, so shownRecord keeps the record alive while it's shown, and lets go of it only after the
-// host has. fieldsSawChanges is the selection's count of changes when the panel last followed it. (Added 2026-11-14 by Melanikus
-// (Dietrich), F3.)
+// host has. fieldsSawChanges is the selection's count of changes when the panel last followed it. (Added 2026-11-14, F3.)
 host::FieldPanelHost fieldHost;
-static host::FieldRecord shownRecord;
+host::FieldRecord shownRecord;
 static LevelIdentity fieldsOn;   // V-30b: which open of the level, and which swap of it (level_file.h), the field panel's record, and the chunks it holds, are of
 uint32_t fieldsSawChanges = 0;
 
 // What the shown record writes to when a field is changed (S3d): the chunk and its kind, empty when the record has nothing to edit. And whether
 // the keyboard is in the field panel: a click on one of its fields puts it there, and Esc or a click elsewhere takes it out. While it is, keys
-// go to the panel and not to the camera and the shortcuts. (Added 2026-11-15 by Melanikus (Drake), S3d.)
-static host::ShownEdit shownEdit;
+// go to the panel and not to the camera and the shortcuts. (Added 2026-11-15, S3d.)
+host::ShownEdit shownEdit;
 bool fieldsHaveKeys = false;
 static bool showingLevelSettings = false;   // the panel shows the level's own settings (L), not what's selected
 
@@ -984,7 +982,7 @@ char theGameFolder[MAX_PATH] = "";
 
 // The folder for copies is made when it isn't there yet (the user's Documents\AVP_OpenInteng), and it has to be a plain folder, not a link: the same check as the folder made inside it.
 // Gives back nullptr when it can be used, else why not.
-// Empty when the folder is there and usable; else why not, naming the folder (Bishop 11-16: a refusal says which path)
+// Empty when the folder is there and usable; else why not, naming the folder (11-16: a refusal says which path)
 std::string MakeTheCopiesFolder()
 {
 	char checked[MAX_PATH];
@@ -1067,7 +1065,7 @@ void ShowTheSelected(const host::Selected &selected)
 }
 
 // Does one action of the table (editor_actions.h): it changes the editor only through what it's handed back. Quitting ends the game's
-// own waits too, as closing the window does. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// own waits too, as closing the window does. (Added 2026-11-14, F3.)
 // The panels over the level (L-1): which are open, and where each is this frame. PlanThePanels, below, works them out.
 uint32_t openClock = 0;
 uint32_t listOpenedAt = 0;     // 0 while the list is closed; otherwise when it opened (openClock), so the later one is the top one
@@ -2152,7 +2150,7 @@ void TextureMapCommand(int32_t command);
 bool PlacementGravityOn();
 void NameObjectBox(std::string const &start, std::function<void(std::string const &)> const &named);   // inteng's "Name Object" dialog (FUN_004d4c70 / FUN_004d53d0)
 // Every editor object's icon as it is drawn, with the object's id, for Strategy Data's click (an icon is a thing the click can land on, as inteng's display blocks are)
-static bool OnAPlacementScreen();
+bool OnAPlacementScreen();   // (editor_shared.h too: editor_commands.cpp asks it)
 std::vector<std::string> promptList;   // extra lines under an open prompt: the chooser's rows (Find Small Modules)
 static void FindNotDoneAdjacent();
 void AdjacentEdit(int32_t what);
@@ -2175,7 +2173,7 @@ void ShowTheWorkingBytes();   // the view gap: the game's view loads the editor'
 void AutoLinkLoadFileCommand();
 void GenerateAdjacency(bool newOnly, std::function<void()> const &then);
 
-// MODULE LINKING'S ADJACENCY MESSAGE (module-linking-closeout-vasquez.md ML-T1; Vasquez 11-17): Exit + New Adjacencies puts "Calculating new module adjacency" (0x5e3a9c) and Exit + All
+// MODULE LINKING'S ADJACENCY MESSAGE (module-linking-closeout-vasquez.md ML-T1; 11-17): Exit + New Adjacencies puts "Calculating new module adjacency" (0x5e3a9c) and Exit + All
 // Adjacencies, after its Yes, "Calculating adjacency data" (0x5e3a0c) on the screen at (200, 100) (FUN_0057bd40, 0x4c1e56 / 0x4c1eb1) BEFORE FUN_004c5a30 works the data out, so they stay
 // while it works. Ours: the words are drawn, and the work is done two frames later (as Light Sourcing's save, lightSavePending); linkMessageShown is the last one drawn (the state line's
 // linkmessage, for the harness: the words are gone when the work is done). The work ends with FUN_00403d50's questions (AD-6): the words stay under the boxes until the last answer, so
@@ -2299,7 +2297,7 @@ void ShowAllRelease()
 bool viewDistanceOn = true;
 bool adjacentViewDistanceOn = false;   // the Adjacent Modules screen's own switch (DAT_00606780: off; the distance itself, DAT_005fd678, is the one Module Linking uses)
 int32_t viewDistance = 1000000;
-// THE DISTANCE'S UPPER BOUND (Bishop's ruling 2026-11-16, row ML-E-8 of module-linking-map-dietrich.md): 2,147,000,000, the largest multiple of 500,000 below 2^31, for every key
+// THE DISTANCE'S UPPER BOUND (the ruling 2026-11-16, row ML-E-8 of module-linking-map-dietrich.md): 2,147,000,000, the largest multiple of 500,000 below 2^31, for every key
 // that changes it, the ini and the command line. A FAULT GUARD, the only difference from inteng: inteng's keys have no bound, so a held key wraps its signed int past 2^31 and
 // every record is hidden (signed overflow is undefined behaviour in C++).
 static int32_t const kViewDistanceMost = host::kViewDistanceMostUnits;   // stated once, in view_distance_step.h
@@ -2588,8 +2586,7 @@ static bool OnAPanel(int32_t x, int32_t y);
 
 
 // The level's own settings in the field panel (L), editable, in place of what's selected: the sky colour and kit, the enemy generated, the scale
-// and the sound folder, as the open level holds them (field_adapters.h). Shown until the selection changes. (Added 2026-11-15 by Melanikus
-// (Drake), L.)
+// and the sound folder, as the open level holds them (field_adapters.h). Shown until the selection changes. (Added 2026-11-15, L.)
 static void ShowTheLevelSettings()
 {
 	host::FieldRecord next;
@@ -2640,7 +2637,7 @@ void ShowTheFieldsAgain()
 }
 
 // The object list made again from the level the editor holds now, and what the field panel showed of the old one let go of. For after an
-// edit that swaps the level (object_edit.h), which leaves no Chunk * of the old level alive. (Added 2026-11-15 by Melanikus (Drake), S5.)
+// edit that swaps the level (object_edit.h), which leaves no Chunk * of the old level alive. (Added 2026-11-15, S5.)
 // V-30b, for the scenario line (fieldsfresh): the field panel holds no record, or one of the level held now. A swap (ReplaceLevel) leaves the old level's chunks gone, so a record
 // of an older generation points at nothing: the edit that swaps must let go of it (LoadTheObjectListAgain).
 static bool FieldsFresh()
@@ -2792,2509 +2789,7 @@ void PlacementFind()
 }
 
 
-// Construction > Miscellaneous > Fix tears between Objects (0x5a Selected, 0x5b All; FUN_0044ad20 / FUN_0044b1f0, p11-shape-handlers.md sections 4, 8, 47, 48): the tolerance in millimetres is typed first
-// (inteng: "Fixing tears for selected objects" / "... for ALL objects", "Type in tolerance level for tear fixing (in mm)", the number kept in DAT_005ced28, 5 to start with), then the weld. Selected
-// wants exactly two objects ("You need to select two objects for tear fixing") and neither placed ("Tear fixing doesn't work on placed objects"); the FIRST selected is the one whose points move.
-bool ModuleObject(OpenLevelFile *open, int32_t moduleIndex, uint8_t id[8]);
-int32_t tearTolerance = 5;
-bool tearAll = false;
-
-static void FixTearsStart(bool all)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	if (!open || !open->Level())
-	{
-		Answer("Fix tears: no level is open");
-		return;
-	}
-
-	if (!all && host::Selection_SetCount() != 2)
-	{
-		DialogMessage("You need to select two objects for tear fixing");   // the message box (FUN_00474030, 0x445d8a)
-		return;
-	}
-
-	tearAll = all;
-	OpenAPrompt(kPromptTears);
-}
-
-void FixTearsDo(std::string const &typed)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	char *end = nullptr;
-	long const value = strtol(typed.c_str(), &end, 10);
-
-	if (typed.empty() || !end || *end != '\0' || value < 0 || value > 1000000)
-	{
-		Answer("Fix tears: the tolerance is a whole number of millimetres, 0 to 1000000");
-		return;
-	}
-
-	if (!open || !open->Level())
-	{
-		Answer("Fix tears: no level is open");
-		return;
-	}
-
-	tearTolerance = (int32_t)value;
-
-	static std::string words;
-
-	if (tearAll)
-	{
-		host::FixTearsAllCounts counts;
-
-		host::FixTearsAll(open, open->Level(), tearTolerance, &counts);
-		words = "Fixing tears for all objects: " + std::to_string((unsigned long long)counts.pairs) + " pairs of " + std::to_string((unsigned long long)counts.objects) + " objects welded (" +
-			std::to_string((unsigned long long)counts.welded) + " points together)";
-
-		if (counts.refused != 0)
-		{
-			words += "; " + std::to_string((unsigned long long)counts.refused) + " refused (" + counts.firstWhy + ")";
-		}
-	}
-	else
-	{
-		uint8_t moved[8], reference[8];
-
-		if (host::Selection_SetCount() != 2 || !host::Selection_SetMember(0, moved) || !host::Selection_SetMember(1, reference))
-		{
-			Answer("You need to select two objects for tear fixing");
-			return;
-		}
-
-		if (host::ShapeChooser_ObjectIsPlaced(open->Level(), open, moved) || host::ShapeChooser_ObjectIsPlaced(open->Level(), open, reference))
-		{
-			Answer("Tear fixing doesn't work on placed objects");
-			return;
-		}
-
-		size_t welded = 0;
-		std::string why;
-		host::ShapeEditResult const result = host::ShapeEdit_FixTears(open, open->Level(), moved, reference, tearTolerance, &welded, &why);
-
-		if (result != host::ShapeEditResult::Done)
-		{
-			Answer("Fix tears: " + (why.empty() ? std::string(host::ShapeEditWords(result)) : why));
-			return;
-		}
-
-		words = "Fixing tears for the selected objects: " + std::to_string((unsigned long long)welded) + " points of the first welded onto the second within " + std::to_string((int)tearTolerance) + " mm";
-	}
-
-	LoadTheObjectListAgain();
-
-	// the end of both: the level is marked changed and the hub is left and started again (FUN_0044ad20 0x44b189, FUN_0044b1f0 0x44ba69; d-f-1:58310-58313, 58721-58724): the level FILE written, the
-	// found list, Module Overlaps and the selection let go of, the camera slot saved (LeaveTheHub), then the start (StartTheHub)
-	std::string const saved = LeaveTheHub(false);
-
-	StartTheHub();
-	Answer(saved.empty() ? words : words + "; " + saved);
-}
-
-// Texture Map > Recentre Shape (0xd6, FUN_00565bd0): "Recentre object: Select polygon in object to recentre that object to the centre of the polygon". The click names the object and the file polygon; the
-// shape is moved so that the polygon's centre is the origin and every user's place is moved the other way (shape_edit.h). Right button cancels (the click mode's).
-static const int32_t kClickRecentrePoly = 0xd6;
-
-static void RecentrePolygonStart()
-{
-	bool const waiting = host::ClickMode_Start(kClickRecentrePoly, host::ClickWants::Polygon, "Recentre object");
-
-	Answer(waiting ? "Recentre object: select a polygon in the object to recentre that object to the centre of the polygon (right button or Esc: cancel)" : "That command can't wait for a click");
-}
-
-static void RecentrePolygonClicked(host::PickReport const &report)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	if (!open || !open->Level() || !theCamera || !report.hasHit)
-	{
-		Answer("Recentre object: the click found no polygon");
-		return;
-	}
-
-	uint8_t target[8];
-
-	if (report.found == host::PickFound::Object)
-	{
-		memcpy(target, report.objectId, 8);
-	}
-	else if (!ModuleObject(open, report.moduleIndex, target))
-	{
-		Answer("Recentre object: the level file has no single object for that module");
-		return;
-	}
-
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-	host::FilePickRay ray;
-	double const camera[3] = { (double)theCamera->x, (double)theCamera->y, (double)theCamera->z };
-
-	for (int axis = 0; axis < 3; axis++)
-	{
-		ray.from[axis] = camera[axis] / scale;
-		ray.direction[axis] = ((double)report.hitPoint[axis] - camera[axis]) / scale;
-	}
-
-	host::FilePickHit hit;
-
-	if (host::FilePick_Object(open, open->Level(), target, ray, &hit) != host::FilePickResult::Done || !hit.found)
-	{
-		Answer("Recentre object: no polygon of that object under the click");
-		return;
-	}
-
-	size_t users = 0;
-	std::string why;
-	host::ShapeEditResult const result = host::ShapeEdit_RecentreOnPolygon(open, open->Level(), target, hit.polygon, &users, &why);
-
-	if (result != host::ShapeEditResult::Done)
-	{
-		Answer("Recentre object: " + (why.empty() ? std::string(host::ShapeEditWords(result)) : why));
-		return;
-	}
-
-	Answer("Recentred: polygon " + std::to_string(hit.polygon) + " is now the centre of the shape, " + std::to_string((unsigned long long)users) + " object place(s) kept in the world");
-	LoadTheObjectListAgain();
-	TextureRecentredBox(target);   // inteng's "Recentred %s" box (texture_map_screen.cpp)
-}
-
-// Object Placement > Misc > Toggle Split Screen (0x52, FUN_004d9af0 0x4da0c0-0x4da17e; FUN_004d5980 enters, FUN_004d5d80 leaves, FUN_004d58e0 places the cameras): DAT_008f4f60 flips. On, the window is
-// cut in four: the main view goes to the bottom right quarter and three more perspective renders of the level fill the others, each 500000 (5 m) back from the current object (or from the view when there is
-// none) along z, x and y, looking along +z, +x and +y (the matrices 0x10000 / 0xffff0000 of FUN_004d5980). READ: which quarter takes which is not (the track screens' layout is used: z top left, x top
-// right, y bottom left). The picture is drawn by LevelView_SetExtraViews (level_view.h). The markers are not drawn while it is on.
-bool placementSplit = false;
-bool splitCentreOn = false;      // the split screen's three views are put round this place (OP-45 / OP-46 / OP-40); off: round the camera
-static int32_t splitCentre[3] = { 0, 0, 0 };   // game units (mm)
-static bool placementText = true;       // T: inteng's text switch DAT_005fd69c (1 at start; T flips it, 0x4dd0cd-0x4dd0ef; the frame's text is drawn only when it is on, 0x4dd126): all of Object Placement's text lines, and the names beside the markers (the owner's addition) with them
-static bool LinkedObjectWorld(int32_t out[3], int32_t *radius = nullptr, bool *special = nullptr, uint8_t *idOut = nullptr);
-
-// OP-45 / OP-46 / OP-40 (section 8a V-3, 8b): the place FUN_004d5980 and FUN_004d58e0 put the three views round, ONCE: the current object's block place (DAT_008f4f3c[1] +0x10.., where it flies too:
-// LinkedObjectWorld), else the view's (DAT_00962308 +0x10.., 0x4da105 / 0x4da161). The views then stay there: only the split's start, D and another object made current (FUN_004d64a0 -> FUN_004d58e0)
-// move them; the camera and Backspace (FUN_004d64a0(0)) don't. Corrected 2026-11-16 by Melanikus (Vasquez): the views followed the camera every frame.
-static void SplitCentreOnCurrent()
-{
-	int32_t world[3];
-
-	if (LinkedObjectWorld(world))
-	{
-		// three numbers, copied one by one (a memcpy of them read to Snyk Code as an input buffer reaching the state line's printf: 2026-11-22,
-		// cpp/ImproperNullTermination, after the level open moved out of main)
-		splitCentre[0] = world[0];
-		splitCentre[1] = world[1];
-		splitCentre[2] = world[2];
-	}
-	else if (theCamera)
-	{
-		splitCentre[0] = theCamera->x;
-		splitCentre[1] = theCamera->y;
-		splitCentre[2] = theCamera->z;
-	}
-
-	splitCentreOn = true;
-}
-
-static void SplitScreenCommand()
-{
-	placementSplit = !placementSplit;
-
-	// FUN_004d5980 (on) places the views; FUN_004d5d80 (off) frees them
-	if (placementSplit)
-	{
-		SplitCentreOnCurrent();
-	}
-	else
-	{
-		splitCentreOn = false;
-	}
-
-	Answer(placementSplit ? "Toggle Split Screen: on (three more views of the level 5 m from the current object, back along z, x and y; the main view is the bottom right)" : "Toggle Split Screen: off");
-}
-
-// Object Placement > Object > Move relative (0x1c; FUN_004d9af0 calls the current object's slot +0x1c, which is FUN_004e1d70 for a placed SHAPE object only, a no-op in the special objects' classes): a dialog
-// (FUN_0057c800(100, 100)) with three fields shows (module place - object place) x 1e-5 per axis as "%-3.5f" metres, the module being the one the object is in (the +0x110 inteng's per-frame line "In Object %s -
-// radius %d" keeps); on OK the object's place becomes the module's minus what was typed. The module is the one the game's view puts the object's place in (LevelView_ModuleAt) and its world place is
-// MODULE.m_world (NAMED: assumed to be what inteng's +0x10..+0x18 of the module's record holds).
-// THE WINDOW 1:1 (Vasquez 11-17, listing 0x4d5190-0x4d5358 and 0x4e1d70-0x4e1f87): "RelMove Shape", 400 x 200; "Type in the new coordinates." at (18, 18, 370 x 40); three fields at (30, 100 / 124 / 148),
-// 300 x 20, up to 200 letters, each the axis's offset in metres ("%-3.5f" of (module - object) x 1e-5, inteng's unit); Ok at (100, 180), Cancel at (200, 180), 50 x 16; Return is Ok. Ok (answer 2): each
-// field read by sscanf "%lf" (0x5e8af8), the object's place in inteng's unit = module's - ftol(value x 100000.0) (0x5ae598), then saved to the file cut toward 0 (FUN_004dfc70's __ftol).
-// INTENG BUG, FIXED (MAPPING-ORDERS section 15): a field that is no number left sscanf's double unset (stack bytes), so that axis went to a garbage place; here that axis stays where it was, as does
-// one whose number would not fit inteng's whole numbers.
-bool SelectedObjectId(uint8_t *id);
-static int32_t moveRelModule = -1;
-static uint8_t moveRelModuleMover[8];
-
-// FUN_004e1d70's Ok on one axis: false (the axis kept) for a text that is no number or a value that does not fit
-static bool MoveRelativeAxis(std::string const &typed, int32_t moduleWorld, double scale, int32_t *file)
-{
-	double value = 0.0;
-
-	if (sscanf_s(typed.c_str(), "%lf", &value) != 1 || !(fabs(value * 100000.0) < 2147483647.0))
-	{
-		return false;
-	}
-
-	int64_t const offset = (int64_t)(value * 100000.0);                    // __ftol: toward 0
-	double const placeInteng = (double)moduleWorld * 100.0 - (double)offset;   // inteng's unit, 1e-5 m: the game's millimetres x 100
-	double const placeFile = placeInteng / (100.0 * scale);                 // FUN_004dfc70: back to the file's unit, cut toward 0
-
-	if (!(fabs(placeFile) < 2147483647.0))
-	{
-		return false;
-	}
-
-	*file = (int32_t)placeFile;
-	return true;
-}
-
-// FUN_004d5190's window, its fields filled by FUN_004e1d70 (0x4e1dab-0x4e1e81)
-static void MoveRelativeWindow(int32_t const place[3], int32_t const moduleWorld[3])
-{
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-	host::DialogFormSpec spec;
-	host::DialogWidget label;
-
-	spec.title = "RelMove Shape";
-	spec.width = 400;
-	spec.height = 200;
-
-	label.type = host::DialogWidgetType::Label;
-	label.box = { 0x12, 0x12, 0x172, 0x28 };
-	label.text = "Type in the new coordinates.";
-	spec.widgets.push_back(label);
-
-	for (int axis = 0; axis < 3; axis++)
-	{
-		host::DialogWidget field;
-		char shown[64];
-
-		_snprintf_s(shown, sizeof(shown), _TRUNCATE, "%-3.5f", ((double)moduleWorld[axis] - (double)place[axis] * scale) / 1000.0);   // (module - object) in 1e-5 m, x 1e-5
-		field.type = host::DialogWidgetType::Edit;
-		field.box = { 0x1e, 0x64 + 0x18 * axis, 0x12c, 0x14 };
-		field.text = shown;
-		field.most = 0xc8;
-		spec.widgets.push_back(field);
-	}
-
-	host::DialogWidget okButton;
-
-	okButton.type = host::DialogWidgetType::Button;
-	okButton.box = { 0x64, 0xb4, 0x32, 0x10 };
-	okButton.text = "Ok";
-	okButton.answer = host::kDialogOk;
-	spec.widgets.push_back(okButton);
-
-	host::DialogWidget cancelButton;
-
-	cancelButton.type = host::DialogWidgetType::Button;
-	cancelButton.box = { 0xc8, 0xb4, 0x32, 0x10 };
-	cancelButton.text = "Cancel";
-	cancelButton.answer = host::kDialogEscape;
-	spec.widgets.push_back(cancelButton);
-
-	host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &widgets)
-	{
-		OpenLevelFile *const open = LevelObjects_OpenForEdit();
-		int32_t moduleNow[3], placeNow[3];
-		double const scaleNow = local_scale > 0.0 ? local_scale : 1.0;
-
-		if (answer != host::kDialogOk || !open || !open->Level() || moveRelModule < 0 || !LevelView_ModuleWorld(moveRelModule, moduleNow) ||
-			host::ObjectPlace_Get(open, open->Level(), moveRelModuleMover, placeNow) != host::MoveRelPolyEditResult::Done)
-		{
-			return;
-		}
-
-		int axis = 0;
-
-		for (host::DialogWidget const &w : widgets)
-		{
-			if (w.type == host::DialogWidgetType::Edit && axis < 3)
-			{
-				MoveRelativeAxis(w.text, moduleNow[axis], scaleNow, &placeNow[axis]);
-				axis++;
-			}
-		}
-
-		host::MoveRelPolyEditResult const result = host::ObjectPlace_Set(open, open->Level(), moveRelModuleMover, placeNow);
-
-		if (result != host::MoveRelPolyEditResult::Done)
-		{
-			Answer(std::string("Not moved: ") + host::MoveRelPolyEdit_Words(result));
-			return;
-		}
-
-		Answer("Moved: the object's place is the module's place less what was typed");
-		LoadTheObjectListAgain();
-
-		// THE VIEW (the owner's alpha.7 delete bug, the same cause): the move above is in the editor's copy of the level only, and what is drawn is the game's own
-		// copy, loaded when the level was last shown, so the shape stayed where it was until the next screen change. The view loads the working bytes again now,
-		// as a placing and a delete do (not while a live copy flies: then the next screen change shows it)
-		PutTheNewObjectInPlay();
-	});
-}
-
-static void MoveRelativeModuleStart()
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	uint8_t id[8];
-
-	if (!open || !open->Level() || host::Selection_Get().kind != host::SelectedKind::Object || !SelectedObjectId(id))
-	{
-		Answer("Move relative: select a placed object first");
-		return;
-	}
-
-	int32_t place[3];
-
-	if (host::ObjectPlace_Get(open, open->Level(), id, place) != host::MoveRelPolyEditResult::Done)
-	{
-		Answer("Move relative: that object has no place the editor can read");
-		return;
-	}
-
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-	int32_t const world[3] = { (int32_t)(place[0] * scale), (int32_t)(place[1] * scale), (int32_t)(place[2] * scale) };
-	int32_t const module = LevelView_ModuleAt(world);
-	int32_t moduleWorld[3];
-
-	if (module < 0 || !LevelView_ModuleWorld(module, moduleWorld))
-	{
-		Answer("Move relative: that object is not inside a module");
-		return;
-	}
-
-	memcpy(moveRelModuleMover, id, 8);
-	moveRelModule = module;
-	MoveRelativeWindow(place, moduleWorld);
-}
-
-// Object Placement > Misc > Toggle Gravity (0x58, FUN_004d9af0 0x4dc67c-0x4dc6e0): DAT_008f4f50 flips (only when DAT_008f4f44 == 0), the menu tick follows, and every object of inteng's list gets its vtable
-// slot +0x50 called with the new value. That slot is a no-op in 19 of the 20 placed-object classes (the five special ones among them); in class 0x5ae538 (a placed SHAPE object) FUN_004e3e30 does this for
-// the kinds 1, 2, 3, 4, 5 and 15 only: on, the object's game block gets dynamics type 7, loses bit 0x2000 of its +0x5c and gains bit 0x10000000 of its +0x60 (it falls while inteng's view runs), and +0x1c4
-// = 9; off, +0x1c4 = 0: inteng's ENGINE then moves those blocks (they fall and land), and the level file changes only when the objects are saved after (Mode > Save, Exit, Tab: each object's save
-// writes its block's place). Ours (Drake 11-17, Bishop's ruling: the game's own code): LevelView_SetGravity gives the game's inanimate objects of those types to avpx's ObjectDynamics, which runs
-// each frame of the screen while Gravity is on (LevelView_GravityStep); PlacementGravityFlush writes the places the engine moved them to into the level before a save.
-bool placementGravity = false;
-void PlacementGravityFlush();   // editor_shared.h: the view's reload writes them too (ShowTheWorkingBytes)
-
-bool PlacementGravityOn()
-{
-	return placementGravity;
-}
-
-// Object Placement's LIGHTING (OP-3, OP-44): placement_lighting.h
-
-static void GravityToggleCommand()
-{
-	// OP-47 / OP-119 (V-21): only when no object flies (0x4dc66e: DAT_008f4f44 == 0); otherwise nothing
-	if (PlacementIsFlying())
-	{
-		return;
-	}
-
-	// off: the places the engine moved the objects to go into the level now (the blocks stay where they landed, and a later save writes them, as inteng's object saves do)
-	if (placementGravity)
-	{
-		PlacementGravityFlush();
-	}
-
-	placementGravity = !placementGravity;
-
-	bool const running = LevelView_SetGravity(placementGravity);
-
-	Answer(placementGravity ? (running ? "Toggle Gravity: on" : "Toggle Gravity: on (the game's dynamics can't run on this level: it has no player body)") : "Toggle Gravity: off");
-}
-
-// Where an object Gravity's engine moved is now, in the file's form: its place in the file's units (the level's scale turns the game's units into the file's) and its turn.
-// What the flush writes, and what the window's close compares with the level (PlacementGravityHolds): one way to say it, so the two never differ
-static model::AltLocation GravityPlaceInTheFile(LevelViewMovedObject const &one)
-{
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-	model::AltLocation where;
-
-	for (int k = 0; k < 3; k++)
-	{
-		where.place[k] = (int32_t)((double)one.world[k] / scale);
-	}
-
-	host::ObjectMake_TurnFromMatrix(one.matrix, where.turn);
-	return where;
-}
-
-// The places Gravity's engine moved objects to, written into the level (each object's OBJHEAD1 place and turn, as Move relative writes them), before a save: inteng's object save writes its
-// block's place (Mode > Save, Exit, Tab), and before the view reloads (ShowTheWorkingBytes).
-void PlacementGravityFlush()
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	std::vector<LevelViewMovedObject> moved;
-
-	if (!placementGravity || !open)
-	{
-		return;
-	}
-
-	LevelView_GravityMoved(&moved);
-
-	for (LevelViewMovedObject const &one : moved)
-	{
-		host::AlternateLocations_PutOnObject(open, one.id, GravityPlaceInTheFile(one));
-	}
-}
-
-// WHAT GRAVITY HOLDS THAT THE LEVEL DOES NOT (level_holders.h, for the window's close): an object its engine moved whose place or turn in the level is not where it is now.
-// The flush writes the very numbers compared here (GravityPlaceInTheFile), so after a flush nothing is held until an object moves again. An object whose place the level
-// cannot say counts as held: the question then names Gravity rather than lose a place unsaid
-static bool PlacementGravityHolds()
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	std::vector<LevelViewMovedObject> moved;
-
-	if (!placementGravity || !open)
-	{
-		return false;
-	}
-
-	LevelView_GravityMoved(&moved);
-
-	for (LevelViewMovedObject const &one : moved)
-	{
-		model::AltLocation const now = GravityPlaceInTheFile(one);
-		model::AltLocation inTheLevel;
-
-		if (host::AlternateLocations_ObjectNow(open, one.id, &inTheLevel) != host::AltLocationsResult::Done ||
-			memcmp(now.place, inTheLevel.place, sizeof(now.place)) != 0 || memcmp(now.turn, inTheLevel.turn, sizeof(now.turn)) != 0)
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
-
-// Leaving the screen (Exit, Tab, another mode): the moved places written, the blocks given back (inteng's DAT_008f4f50 is 0 again at the next entry, 0x4d8409)
-static void PlacementGravityLeave()
-{
-	if (placementGravity)
-	{
-		PlacementGravityFlush();
-		LevelView_SetGravity(false);
-		placementGravity = false;
-	}
-}
-
-// Object Placement > Misc > Snap To Vertex (0x4e2; FUN_004dd280 starts it with the current object, FUN_004f7000 does it under the mouse): the current object (the special object just made or found, else the
-// selected one) goes onto the vertex of the clicked object's shape that is nearest the click (its own vertex nearest that one is the one that lands on it; a special object is a point, so its place does).
-// A PLACED object snaps live, as inteng's (SnapLiveStart, after PlacementFlyStop). NAMED: a special object (a sound, a generator: a point here) keeps this click, which snaps it once.
-bool SelectedObjectId(uint8_t *id);
-bool ModuleObject(OpenLevelFile *open, int32_t moduleIndex, uint8_t id[8]);
-static const int32_t kClickSnapVertex = 0x4e2;
-static bool snapWaiting = false;
-
-static bool SnapLiveStart();
-
-static void SnapToVertexStart()
-{
-	// a placed object snaps LIVE, as inteng's (SnapLiveStart); a special object (a point) keeps the click's snap below (NAMED)
-	if (SnapLiveStart())
-	{
-		return;
-	}
-
-	bool const haveSpecial = specialMode.haveCurrent && host::Selection_Get().kind != host::SelectedKind::Object;
-	bool const haveObject = host::Selection_Get().kind == host::SelectedKind::Object;
-
-	if (!haveSpecial && !haveObject)
-	{
-		Answer("Snap To Vertex: select the object that is to move first");
-		return;
-	}
-
-	snapWaiting = host::ClickMode_Start(kClickSnapVertex, host::ClickWants::Polygon, "Snap To Vertex");
-	Answer(snapWaiting ? "Snap To Vertex: click the object whose vertex it is to land on (right button or Esc: cancel)" : "That command can't wait for a click");
-}
-
-static void SnapToVertexClicked(host::PickReport const &report)
-{
-	snapWaiting = false;
-
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	if (!open || !open->Level() || !report.hasHit)
-	{
-		Answer("Snap To Vertex: nothing under the click");
-		return;
-	}
-
-	bool const special = specialMode.haveCurrent && host::Selection_Get().kind != host::SelectedKind::Object;
-	uint8_t moving[8] = {};
-
-	if (!special && !SelectedObjectId(moving))
-	{
-		Answer("Snap To Vertex: no object is selected any more");
-		return;
-	}
-
-	uint8_t target[8];
-
-	if (report.found == host::PickFound::Object)
-	{
-		memcpy(target, report.objectId, 8);
-	}
-	else if (!ModuleObject(open, report.moduleIndex, target))
-	{
-		Answer("Snap To Vertex: the level file has no single object for that module");
-		return;
-	}
-
-	if (!special && memcmp(target, moving, 8) == 0)
-	{
-		Answer("Snap To Vertex: not the object's own vertex - click another object");
-		snapWaiting = host::ClickMode_Start(kClickSnapVertex, host::ClickWants::Polygon, "Snap To Vertex");
-		return;
-	}
-
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-	double const point[3] = { (double)report.hitPoint[0] / scale, (double)report.hitPoint[1] / scale, (double)report.hitPoint[2] / scale };
-	int32_t vertex[3];
-	host::MoveRelPolyEditResult result = host::SnapToVertex_Target(open, open->Level(), target, point, vertex);
-
-	if (result != host::MoveRelPolyEditResult::Done)
-	{
-		Answer(std::string("Not moved: ") + host::MoveRelPolyEdit_Words(result));
-		return;
-	}
-
-	if (special)
-	{
-		Answer(host::SpecialMode_MoveCurrent(open, &specialMode, vertex).answer);
-	}
-	else
-	{
-		result = host::SnapToVertex_MoveObject(open, open->Level(), moving, vertex);
-
-		if (result != host::MoveRelPolyEditResult::Done)
-		{
-			Answer(std::string("Not moved: ") + host::MoveRelPolyEdit_Words(result));
-			return;
-		}
-
-		Answer("Moved: one of its vertices is on the vertex of the other object nearest the click");
-	}
-
-	LoadTheObjectListAgain();
-}
-
-// Object Placement's Object, Delete (inteng's &Delete, D3): the selected object is taken out of the level the editor holds. A refusal says
-// why in the status line, in object_edit.h's own words. (Added 2026-11-15 by Melanikus (Drake), S5.)
-static void DeleteTheSelectedObject()
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	host::Selected const selected = host::Selection_Get();
-
-	// the Weather screen holds only the taps: Delete takes the current one, or says there is none (Gravity and a flight are Object Placement's, and do not hold it)
-	if (WaterTapGizmo_OnWeather())
-	{
-		if (!WaterTapGizmo_Delete())
-		{
-			Answer("Delete: pick a water source or drain first");
-		}
-
-		return;
-	}
-
-	// OP-47 / OP-119 (V-21): Delete (0x16) needs Gravity off (0x4dc1fe) and does nothing while an object flies (0x4dc343): nothing happens, as in inteng
-	if (PlacementGravityOn() || PlacementIsFlying())
-	{
-		return;
-	}
-
-	if (WaterGizmo_Delete())
-	{
-		return;   // the current water surface took it (water_gizmo.h)
-	}
-
-	if (WaterfallGizmo_Delete())
-	{
-		return;   // the current waterfall took it (waterfall_gizmo.h)
-	}
-
-	// a special object that was just made or found is the one Delete takes (the selection is cleared when it is made)
-	if (specialMode.haveCurrent && selected.kind != host::SelectedKind::Object)
-	{
-		SpecialRunCommand(0x16, false);
-		return;
-	}
-
-	if (!open || selected.kind != host::SelectedKind::Object)
-	{
-		statusWords = "Delete: select an object first";
-		return;
-	}
-
-	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record goes with it (Drake's MUST 1); no other changes, as no object is renumbered
-	bool const rideKnown = host::RideObject_Of(open, selected.objectId, &rideBefore);
-	host::ObjectEditResult const result = host::DeleteObject(open, selected.objectId);
-
-	if (result != host::ObjectEditResult::Done)
-	{
-		statusWords = host::ObjectEditWords(result);
-		return;
-	}
-
-	static std::string deletedWords;   // the status line holds a pointer to its words: they must outlive this call
-
-	deletedWords = "Object deleted";
-
-	if (rideKnown)
-	{
-		std::string rideWords;
-
-		host::Ride_AfterDelete(open, rideBefore, &rideWords);
-		deletedWords += rideWords;
-	}
-
-	host::Selection_Clear();
-	LoadTheObjectListAgain();
-	// THE VIEW (reported on alpha.7: "it goes away but the shape remains until I switch/go back to the mode"; in every alpha): what is drawn is the game's own copy of
-	// the level, loaded from the working bytes when the level was last shown, and the delete above changed only the editor's copy. So the deleted object stayed drawn
-	// until the next screen change. The view loads the working bytes again now, as a placing does (not while a live copy flies or a ghost shows): the object goes from it.
-	PutTheNewObjectInPlay();
-	statusWords = deletedWords.c_str();
-}
-
-// Object Placement's Quick-create items (inteng's FUN_004d9af0 cases calling FUN_004de260, P3): the shape the item names is made into a placed object AT
-// the view's place with the view's turn, selected, as object_make.h says (what is copied, and what is a named gap: a shape the level doesn't hold is
-// "shape not in this level"). (Added 2026-11-15 by Melanikus (Frost).)
-std::string quickCreateWords;
-// [Editor] ShapeFolder= as AVP_OpenInteng.ini writes it, unjudged: both lookup orders start with it (shape_search.h: Quick-create's, and the outside shapes'
-// refresh's) and judge it each time they look, as they judge the game's own shape folders (Vasquez 2026-11-23, Frost's piece of Option C). Before, one
-// shape folder was settled at the start: ShapeFolder=, else shape_rifs beside the program (which, from <game>\Tools, is the game's Tools\shape_rifs).
-std::string shapeFolderSetting;
-
-// The view's place in the FILE's units (inteng: the view block's place / DAT_00607bd8, which is 100 x the level's scale, by ftol: the game's millimetres divided by the scale, cut toward 0). The object makers
-// (object_make.h, object_edit.h) write the place they are given into the object's header as it is.
-void ViewFilePlace(int32_t out[3])
-{
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-
-	out[0] = theCamera ? (int32_t)(theCamera->x / scale) : 0;
-	out[1] = theCamera ? (int32_t)(theCamera->y / scale) : 0;
-	out[2] = theCamera ? (int32_t)(theCamera->z / scale) : 0;
-}
-
-// FUN_004d64a0 for a placed object just made: THE current object (the special one let go of)
-void MakePlacedObjectCurrent(uint8_t const *id)
-{
-	host::Selected picked = {};
-
-	picked.kind = host::SelectedKind::Object;
-	memcpy(picked.objectId, id, host::kSelectionIdBytes);
-	specialMode.haveCurrent = false;
-	host::Selection_Set(picked);
-}
-
-// OP-50 (FUN_004de260): a Quick-create item's shape, looked up in the level first. NOT IN IT: inteng's confirm "%s is not in this file.\nWould you like to have it imported?" (0x5e89a8,
-// FUN_00474a40 Yes / No); No: nothing; Yes: the shape's file is looked for and imported (ours: THE LOOKUP ORDER, shape_search.h: ShapeFolder=, the game's Tools\shape_rifs, the game's
-// shape_rifs; inteng: the ini's RifSearchPath), and a failure is inteng's message box: "Failed to find the file containing that shape" (0x5e8960) when no folder holds it, "Failed to load file"
-// (0x5e894c) when a folder or the file can't be used. Found (or imported): the object is made at the view with the first free "<shape><n>" name (FUN_004d5620), no dialog, current, and the
-// status line names the folder its shape came from by its label (the log by its whole path).
-static void QuickCreateAtTheView(int32_t command, bool importAsked = false);
-
-static void QuickCreateAtTheView(int32_t command, bool importAsked)
-{
-	char const *const shape = host::QuickCreate_ShapeName(command);
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	if (!shape)
-	{
-		statusWords = "That Quick-create item has no shape";
-		return;
-	}
-
-	int32_t matrix[9];
-
-	if (!open || !theCamera || !LevelView_CameraMatrix(matrix))
-	{
-		statusWords = "Create: no level is open, or no frame has been drawn yet";
-		return;
-	}
-
-	int32_t place[3];
-	uint8_t newId[host::kSelectionIdBytes] = {};
-	std::string name;
-	std::string importWhy;
-
-	ViewFilePlace(place);
-
-	// THE LOOKUP ORDER, on Yes (shape_search.h): each folder judged as it is looked in, a refused folder or file stopping it there; the folder that holds
-	// <shape>.rif is the one the maker then reads it from, on its own one handle (shape_import.h)
-	host::ShapeSearchFolder found;
-
-	if (importAsked)
-	{
-		std::string searchWhy;
-		host::ShapeSearchResult const searched = host::ShapeSearch_Find(host::ShapeSearch_Order(shapeFolderSetting, theGameFolder), shape, &found, &searchWhy);
-
-		if (searched != host::ShapeSearchResult::Found)
-		{
-			bool const refused = searched == host::ShapeSearchResult::FolderRefused || searched == host::ShapeSearchResult::FileRefused;
-			static std::set<std::string> refusalsLogged;   // each refused folder in the log once a run, by its whole path (the status line names it by its label)
-
-			if (refused && refusalsLogged.insert(found.path).second)
-			{
-				LogString("Shapes: " + found.label + " (" + found.path + "): " + searchWhy);
-			}
-
-			host::Dialogs_Message(refused ? "Failed to load file" : "Failed to find the file containing that shape");
-			quickCreateWords = std::string(shape) + ": " + searchWhy;
-			statusWords = quickCreateWords.c_str();
-			return;
-		}
-
-		LogString("Quick-create: " + std::string(shape) + ".rif from " + found.path);
-	}
-
-	host::ObjectMakeResult const result = host::CreateObjectFromShape(open, shape, place, matrix, newId, &name, importAsked ? found.path.c_str() : nullptr, &importWhy);
-
-	if (!importAsked && result == host::ObjectMakeResult::NoSuchShape)
-	{
-		host::Dialogs_Confirm(std::string(shape) + " is not in this file.\nWould you like to have it imported?", [command](bool yes)
-		{
-			if (yes)
-			{
-				QuickCreateAtTheView(command, true);
-			}
-		});
-		return;
-	}
-
-	if (importAsked && (result == host::ObjectMakeResult::NoSuchShape || result == host::ObjectMakeResult::ShapeFileRefused))
-	{
-		host::Dialogs_Message(result == host::ObjectMakeResult::NoSuchShape ? "Failed to find the file containing that shape" : "Failed to load file");
-	}
-
-	if (result != host::ObjectMakeResult::Done)
-	{
-		quickCreateWords = std::string(shape) + ": " + host::ObjectMakeWords(result);
-
-		if (!importWhy.empty())
-		{
-			quickCreateWords += " (" + importWhy + ")";
-		}
-
-		if (importAsked)
-		{
-			quickCreateWords += " (its file was in " + found.label + ")";
-		}
-
-		statusWords = quickCreateWords.c_str();
-		return;
-	}
-
-	LoadTheObjectListAgain();
-	PutTheNewObjectInPlay();   // OP-26c: in the game's view at once
-	MakePlacedObjectCurrent(newId);
-	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string()) +
-		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
-	statusWords = quickCreateWords.c_str();
-
-	if (!importWhy.empty())
-	{
-		LogString("Quick-create: " + importWhy);   // the log keeps it as the status line says it
-	}
-}
-
-// PREDATOR PICK-UP (AvPx)... (AvP #430; added 2026-12-09): Object Placement's Create list of the Predator's five weapons. THE DISC is made at the
-// view as Create makes every object, current when made:
-//   1. the game's own thrown-disc model, avp_huds Disk.RIF's one shape ("disk"), taken into the level from the game's own data folder as Quick-create takes a
-//      shape from a folder (object_make.h), as a simple object of Type Data Tape (10), the type the game's Predator weapon rule reads;
-//   2. renamed WPDISC<n>, the first n from 1 that no object of the level has (the name the game's rule reads: weapon_pickups.h);
-//   3. its parent-none link (avpx_parents.h Parents_SetNone): AvPx alone places it, where it stands, as the level starts; a save keeps the file's copy in the
-//      storage cube, so Steam's AvP never draws a dead data tape.
-// Three changes to the level: if a later one fails, the level is put back as it was before the first (PutBackLevel), so a WP data tape is never left without its
-// link. THE PISTOL AND THE SPEARGUN are cut from the NPC Predator in hnpcpredator.rif (PredatorModelMake, below). THE PLASMA CASTER AND THE MEDICOMP
-// have no model of their own yet: each answers in words.
-static std::string predatorPickupWords;
-
-// A Predator pick-up's name: <word><n>, the first n from 1 that no object of the level has (word: the game's WPDISC, WPPISTOL, WPSPEAR ...); empty when none is
-static std::string PredatorPickupName(char const *word)
-{
-	std::vector<host::LevelObject> rows;
-
-	LevelObjects_Read(&rows);
-
-	for (int n = 1; n < 100000; n++)
-	{
-		std::string const tried = std::string(word) + std::to_string(n);
-		bool taken = false;
-
-		for (host::LevelObject const &one : rows)
-		{
-			taken = taken || (one.name && tried == one.name);
-		}
-
-		if (!taken)
-		{
-			return tried;
-		}
-	}
-
-	return std::string();
-}
-
-// THE LEVEL HALF-MADE (OpenLevelFile::CantPutBack, level_file.h; added 2026-12-11, Tao 1): out of memory in the middle of an edit, and not even
-// the level as it was could be put back. The level open is half-made, so it is never saved: one line in the log (an error's, written at once),
-// then the editor closes, with nothing saved. The file on the disk is as it was last saved. Before, the bad_alloc went on out of the edit to
-// std::terminate, which closed the editor with nothing in the log. Its exit code is 3: not 0 (a close) nor 1 (a start that failed).
-// (Since 2026-12-12 the guard's close, oom_guard.h: the same exit code, 3, and the same rule, nothing saved; its line is now written with no
-// memory asked for, and the words are on screen too.)
-[[noreturn]] static void CloseWithNothingSaved(char const *edit)
-{
-	host::OomGuard_Close(host::OomClose::LevelHalfMade, edit ? edit : "an edit");
-}
-
-// The level as it was before a Predator pick-up's steps, put back (PutBackLevel). That refuses only when it has no memory for the level (the
-// game's loader took these very bytes before), and then the level can't be made whole here: CantPutBack (level_file.h, THE LEVEL HALF-MADE)
-// never comes back, and the editor closes with nothing saved (CloseWithNothingSaved). (Added 2026-12-11, Tao 1.)
-static void PredatorPutBack(OpenLevelFile *open, std::vector<char> const &before)
-{
-	if (open->PutBackLevel(before) != LevelOpenResult::Opened)
-	{
-		OpenLevelFile::CantPutBack("Predator Pick-up (AvPx)");
-	}
-}
-
-// THE DISC MADE at place (the file's units), turned as matrix (the view's nine 16.16 whole numbers): the three steps above. Then the object list read again,
-// the disc in the game's view at once and the current object. *madeOut, *nameOut: the object made. False with *words saying why, the level as it was.
-// open, before, *changing: PredatorPickupMake's (below): the level open, the level as it was (put back if a step fails), and the mark it starts changing.
-static bool PredatorDiscMake(OpenLevelFile *open, int32_t const *place, int32_t const *matrix, uint8_t *madeOut, std::string *nameOut, std::string *words,
-	std::vector<char> const &before, bool *changing)
-{
-	// 1. the object, of the disc's own shape, a data tape
-	host::ObjectStrategyType asTape;
-
-	asTape.type = 10;   // Data Tape (simple_object_edit.cpp's types)
-
-	std::string const folder = std::string(theGameFolder) + (theGameFolder[0] && theGameFolder[strlen(theGameFolder) - 1] == '\\' ? "" : "\\") + "avp_huds";
-	uint8_t madeId[host::kSelectionIdBytes] = {};
-	std::string madeName, importWhy;
-
-	*changing = true;   // from here on the level may change
-	host::ObjectMakeResult const made = host::CreateObjectFromShape(open, "Disk", place, matrix, madeId, &madeName, folder.c_str(), &importWhy, &asTape);
-
-	if (made != host::ObjectMakeResult::Done)
-	{
-		*words = std::string("Predator Pick-up (AvPx): the disc wasn't made: ") + host::ObjectMakeWords(made) + (importWhy.empty() ? "" : " (" + importWhy + ")");
-		LoadTheObjectListAgain();
-		return false;
-	}
-
-	// 2. its name: WPDISC<n>, the first n from 1 no object has
-	std::string const name = PredatorPickupName("WPDISC");
-	uint8_t namedId[host::kSelectionIdBytes] = {};
-	host::ObjectEditResult const renamed = name.empty() ? host::ObjectEditResult::NothingOpen : host::RenameObject(open, madeId, name.c_str(), namedId);
-
-	// 3. its parent-none link
-	std::string linkWords;
-	bool const linked = renamed == host::ObjectEditResult::Done && host::Parents_SetNone(open, namedId, &linkWords);
-
-	if (!linked)
-	{
-		PredatorPutBack(open, before);
-		*words = "Predator Pick-up (AvPx): nothing made: " + (renamed != host::ObjectEditResult::Done ? std::string("the disc couldn't be named ") + name + ": " +
-			host::ObjectEditWords(renamed) : linkWords);
-		LoadTheObjectListAgain();
-		LogString(*words);
-		return false;
-	}
-
-	LoadTheObjectListAgain();
-	PutTheNewObjectInPlay();   // OP-26c, as Quick-create: in the game's view at once, its model drawn (not only at the next screen change)
-	MakePlacedObjectCurrent(namedId);
-	memcpy(madeOut, namedId, host::kSelectionIdBytes);
-	*nameOut = name;
-	return true;
-}
-
-// THE PISTOL AND THE SPEARGUN (AvP #430; added 2026-12-09): no model file of their own. Each is parts of the NPC Predator in the game's
-// avp_huds hnpcpredator.rif, cut into ONE shape by pred_models.h PredModel_Shape (the parts' rest pose baked, merged with the editor's own merge sums,
-// divided by the level's scale, its picture list carried as an imported shape's). Made as the disc is: the file read on one handle (a plain file, one
-// name, at most kShapeImportMostBytes) and unpacked by the level open path's own reader (LevelFile_Unpack); the shape put in with a new object
-// (CreateObjectWithShapeChunk, one change), named <word><n>; a Data Tape (10); its parent-none link; in play at once, current. A failure after the object
-// is made puts the level back as it was before it (PutBackLevel), so a WP data tape is never left without its link. At place, turned as matrix, as the
-// disc; open, *madeOut, *nameOut, *words, before, *changing as the disc's.
-static bool PredatorModelMake(OpenLevelFile *open, host::PredWeapon weapon, char const *word, char const *what, int32_t const *place, int32_t const *matrix,
-	uint8_t *madeOut, std::string *nameOut, std::string *words, std::vector<char> const &before, bool *changing)
-{
-	// 1. the model file
-	std::string const folder = std::string(theGameFolder) + (theGameFolder[0] && theGameFolder[strlen(theGameFolder) - 1] == '\\' ? "" : "\\") + "avp_huds";
-	std::vector<char> file, model;
-	std::string fileName, why;
-	host::ShapeImportResult const read = host::ShapeImport_Read(folder.c_str(), "hnpcpredator", &file, &fileName);
-
-	if (read != host::ShapeImportResult::Done)
-	{
-		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model file, avp_huds hnpcpredator.rif, can't be read: " + host::ShapeImportWords(read);
-		return false;
-	}
-
-	LevelUnpackResult const unpack = LevelFile_Unpack(file, host::kShapeImportMostUnpackedBytes, &model);
-
-	if (unpack == LevelUnpackResult::NotPacked)
-	{
-		model.swap(file);
-	}
-	else if (unpack != LevelUnpackResult::Done)
-	{
-		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model file, avp_huds hnpcpredator.rif, is packed but doesn't unpack safely";
-		return false;
-	}
-
-	// 2. its shape, cut from the model for this level
-	int32_t number = 0;
-	std::vector<char> chunk;
-	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-
-	host::PictureZeroDone picture;   // what the weapon's pictures needed (picture_zero.h), said once it is made
-
-	if (!host::ObjectMake_NextShapeNumber(open, &number, &why) || !host::PredModel_Shape(model, fileName, weapon, scale, number, &chunk, &why, &picture))
-	{
-		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model couldn't be made: " + (why.empty() ? std::string("the level can't be read") : why);
-		return false;
-	}
-
-	// 3. the object, <word><n>, at place (nothing changed when it isn't made)
-	std::string const name = PredatorPickupName(word);
-	float turn[4] = { 0, 0, 0, 1 };
-	uint8_t madeId[host::kSelectionIdBytes] = {};
-	std::string madeName;
-
-	host::ObjectMake_TurnFromMatrix(matrix, turn);
-
-	*changing = true;   // from here on the level may change
-	host::ObjectMakeResult const made = name.empty() ? host::ObjectMakeResult::NothingOpen :
-		host::CreateObjectWithShapeChunk(open, chunk, name.c_str(), place, turn, madeId, &madeName, true);
-
-	if (made != host::ObjectMakeResult::Done)
-	{
-		*words = "Predator Pick-up (AvPx): the " + std::string(what) + " wasn't made: " + host::ObjectMakeWords(made);
-		LoadTheObjectListAgain();
-		return false;
-	}
-
-	// 4. a data tape, 5. its parent-none link
-	host::SimpleObjectDraft draft;
-	bool typed = host::SimpleObject_Read(open, LevelObjects_Level(), madeId, &draft) == host::SimpleObjectResult::Done;
-
-	if (typed)
-	{
-		draft.type = 10;   // Data Tape (simple_object_edit.cpp's types): the type the game's Predator weapon rule reads
-		typed = host::SimpleObject_Write(open, LevelObjects_Level(), madeId, draft) == host::SimpleObjectResult::Done;
-	}
-
-	std::string linkWords;
-	bool const linked = typed && host::Parents_SetNone(open, madeId, &linkWords);
-
-	if (!linked)
-	{
-		PredatorPutBack(open, before);
-		*words = "Predator Pick-up (AvPx): nothing made: " + (typed ? linkWords : std::string("the ") + what + " couldn't be made a data tape");
-		LoadTheObjectListAgain();
-		LogString(*words);
-		return false;
-	}
-
-	LoadTheObjectListAgain();
-	PutTheNewObjectInPlay();   // OP-26c, as Quick-create: in the game's view at once
-	MakePlacedObjectCurrent(madeId);
-	memcpy(madeOut, madeId, host::kSelectionIdBytes);
-	*nameOut = name;
-
-	// a picture the model file numbered 0, or one past 4095: the log keeps it (picture_zero.h)
-	if (!host::PictureZero_Words(picture, fileName).empty())
-	{
-		LogString("Predator Pick-up (AvPx): " + host::PictureZero_Words(picture, fileName));
-	}
-
-	return true;
-}
-
-// THE ONE MAKER Create > Predator Pick-up and the placement picker's Predator tiles share (predator_tiles.h; answered "Both", 2026-12-09): the weapon's
-// object made at place, turned as matrix, as the disc's and the model's makers above say. *what, *modelFile: the weapon and its model's file, in words.
-// kept: the level as it is now when the caller has already built it (the picker's PlacementAttachKeep, a moment before, nothing changed since), so a
-// click builds the level once, not twice; null, and it is built here.
-//
-// The model file is read again here at the click, not taken from the bytes the picker's tile was drawn from (predator_tiles.cpp): a file changed
-// between the picker's open and the click is placed with its new bytes under the old tile's picture. Both reads are checked as hostile input, so only
-// the tile's picture can be out of date, never the object's safety.
-//
-// RUNNING OUT OF MEMORY (added 2026-12-11, Tao 1: a crash is a security bug). The editor catches nothing on the way out of its edits, so a bad_alloc
-// let out of a maker closed it, and one between a maker's steps would have left a WP data tape without its parent-none link. The level as it was is
-// `before` here, and each maker says when it starts changing it (`changing`). Out of memory before that, nothing was changed; after it, the level
-// is put back from `before`. Either way nothing is made, and the words say so. When even the put-back can't be had, CantPutBack closes the editor
-// with nothing saved (CloseWithNothingSaved): a level half-made is never left open to be saved.
-static bool PredatorPickupMake(host::PredatorTileWeapon weapon, int32_t const *place, int32_t const *matrix, uint8_t *madeId, std::string *name,
-	std::string *words, std::string *what, std::string *modelFile, std::vector<char> const *kept)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	std::vector<char> own;
-	bool changing = false;
-
-	if (!open)
-	{
-		*words = "Predator Pick-up (AvPx): no level is open";
-		return false;
-	}
-
-	// the level as it was: the picker's kept copy, or this maker's own, built just below
-	std::vector<char> const *const before = kept ? kept : &own;
-
-	try
-	{
-		if (!kept && !open->BuildLevel(own))
-		{
-			*words = "Predator Pick-up (AvPx): nothing made: the level couldn't be put together (not enough memory for it, or its chunks aren't as they were read)";
-			return false;
-		}
-
-		if (weapon == host::PredatorTileWeapon::Disc)
-		{
-			*what = "disc";
-			*modelFile = "Disk.RIF";
-			return PredatorDiscMake(open, place, matrix, madeId, name, words, *before, &changing);
-		}
-
-		bool const pistol = weapon == host::PredatorTileWeapon::Pistol;
-
-		*what = pistol ? "pistol" : "speargun";
-		*modelFile = "hnpcpredator.rif";
-		return PredatorModelMake(open, pistol ? host::PredWeapon::Pistol : host::PredWeapon::Speargun, pistol ? "WPPISTOL" : "WPSPEAR", what->c_str(),
-			place, matrix, madeId, name, words, *before, &changing);
-	}
-	catch (std::bad_alloc const &)
-	{
-		if (changing)
-		{
-			if (open->PutBackLevel(*before) != LevelOpenResult::Opened)
-			{
-				OpenLevelFile::CantPutBack("Predator Pick-up (AvPx)");
-			}
-
-			LoadTheObjectListAgain();
-		}
-
-		*words = "Predator Pick-up (AvPx): not enough memory: nothing was made";
-		LogString(*words);
-		return false;
-	}
-}
-
-// Create > Predator Pick-up (AvPx)... > a weapon: made at the VIEW, as Create makes every object, current when made
-static void PredatorPickupCreate(host::PredatorTileWeapon weapon)
-{
-	int32_t matrix[9];
-	int32_t place[3];
-
-	if (!LevelObjects_OpenForEdit() || !theCamera || !LevelView_CameraMatrix(matrix))
-	{
-		statusWords = "Predator Pick-up (AvPx): no level is open, or no frame has been drawn yet";
-		return;
-	}
-
-	ViewFilePlace(place);
-
-	uint8_t madeId[host::kSelectionIdBytes] = {};
-	std::string name, words, what, modelFile;
-
-	if (!PredatorPickupMake(weapon, place, matrix, madeId, &name, &words, &what, &modelFile, nullptr))
-	{
-		predatorPickupWords = words;
-		statusWords = predatorPickupWords.c_str();
-		return;
-	}
-
-	predatorPickupWords = "Predator Pick-up (AvPx): '" + name + "', the Predator's " + what + " (its model " + modelFile + "'s), made at the view: AvPx only, "
-		"AvPx places it where it stands as the level starts and Steam's AvP never draws it; in the level held, saved with Mode > Save or Mode > Exit";
-	statusWords = predatorPickupWords.c_str();
-	LogString(predatorPickupWords);
-}
-
-// THE PLACEMENT PICKER'S PREDATOR TILE (shape_picker_screen.cpp; predator_tiles.h): made by the same maker at the view's place, then it follows the surface
-// under the pointer as every picker tile's object does (PlacementAttachStart): a left click puts it down, a right click or Esc gives it up and the level is
-// put back as it was before it was made, the object, its shape and its link with it. Its parent-none link keeps the place it was made at until the save:
-// the storage cube's save writes the object's own place and turn into it then (avpx_cage.cpp), so the link always holds where it was put down.
-static std::vector<char> const *PlacementAttachKept();
-
-void PredatorPickupFromPicker(host::PredatorTileWeapon weapon)
-{
-	int32_t matrix[9];
-	int32_t place[3];
-
-	if (!LevelObjects_OpenForEdit() || !theCamera || !LevelView_CameraMatrix(matrix))
-	{
-		Answer("Create: no level is open, or no frame has been drawn yet");
-		return;
-	}
-
-	ViewFilePlace(place);
-
-	// the way back for a give-up: the level as it is now, before the object is made (PlacementAttachKeep)
-	if (!PlacementAttachKeep())
-	{
-		Answer("Create: no object was made: the level as it is couldn't be kept to put back if the placement is given up");
-		return;
-	}
-
-	uint8_t madeId[host::kSelectionIdBytes] = {};
-	std::string name, words, what, modelFile;
-
-	if (!PredatorPickupMake(weapon, place, matrix, madeId, &name, &words, &what, &modelFile, PlacementAttachKept()))
-	{
-		PlacementAttachDrop();
-		predatorPickupWords = words;
-		statusWords = predatorPickupWords.c_str();
-		return;
-	}
-
-	// (its name is plain letters and digits, WP<WORD><n>: safe on the screen as it is)
-	std::string const placedAs = host::PredatorTiles_PlacedAs(what);
-
-	if (!PlacementAttachStart(name, placedAs))
-	{
-		// it can't follow the pointer (its box couldn't be read, or the view has no frame of it yet): it stays where it was made, at the view
-		predatorPickupWords = "Object " + name + " made at the view (it couldn't follow the pointer); " + placedAs;
-		statusWords = predatorPickupWords.c_str();
-	}
-}
-
-// Create > Predator Pick-up (AvPx)...: the list of the Predator's five weapons
-static void PredatorPickupOpen()
-{
-	if (!LevelObjects_OpenForEdit())
-	{
-		statusWords = "Predator Pick-up (AvPx): no level is open";
-		return;
-	}
-
-	std::vector<std::string> const rows = { "Disc", "Pistol", "Plasma Caster", "Speargun", "Medicomp" };
-
-	host::Dialogs_List("Predator Pick-up (AvPx): which weapon", rows, [rows](int32_t place)
-	{
-		if (place == 0)
-		{
-			PredatorPickupCreate(host::PredatorTileWeapon::Disc);
-		}
-		else if (place == 1)
-		{
-			PredatorPickupCreate(host::PredatorTileWeapon::Pistol);
-		}
-		else if (place == 3)
-		{
-			PredatorPickupCreate(host::PredatorTileWeapon::Speargun);
-		}
-		else if (place > 0 && (size_t)place < rows.size())
-		{
-			// the plasma caster and the medicomp wait for choices made at the look map (which parts; the medicomp's model is the player's, pred_hud.RIF)
-			predatorPickupWords = "Predator Pick-up (AvPx): the " + rows[(size_t)place] + "'s model isn't made yet: it waits for a choice at the look map; the Disc, "
-				"the Pistol and the Speargun are ready";
-			statusWords = predatorPickupWords.c_str();
-		}
-	});
-}
-
-// Create > With shape > Selected (0x33) and key P (OP-26 / OP-88, FUN_004d9af0 0x4db0b2-0x4dc098): needs a current object. A PLACED SHAPE: the Name Object dialog (as OP-24); OK with a free name makes a NEW placed
-// object of the SAME shape at the VIEW's place with the view's turn (FUN_004e0ed0), its simple-object properties (+0x44..+0x58: type, extra, flags, mass, integrity, explosion) the current one's; it is made
-// current. A SOUND: the Name Object dialog; OK: the current sound's ranges, volume, pitch, flags and probability become the new-sound defaults and a new sound is made at the view's place with them, current.
-// Any other kind (generator, bad guy, particle generator, player start): nothing. Here the new placed object is made by name from the shape's outside file (CreateObjectFromShape, as the chooser's create)
-// and renamed to the typed name; NAMED: a shape with no outside file name is copied with the whole object instead (CreateObjectLike: its strategy, notes, track and alternate locations come too) and turned
-// to the view's turn.
-static uint8_t duplicateFrom[host::kSelectionIdBytes];
-static std::string duplicateWords;
-
-// OP-26c (found 11-18 on the kens-co-op bunker switch): a NEW object is in play at once, as inteng's FUN_004e0ed0 makes it in its own scene. Ours made it in the working bytes only, and the
-// game's view loads them at a screen change (ShowTheWorkingBytes, the view gap), so a P copy was not drawn ("selection: in play no") until the next screen. Now the view loads the working bytes
-// as soon as the object is made (the camera stays the editor's own). Not while a live copy flies or a ghost shows (their blocks belong to the level loaded): the next screen change shows it.
-void PutTheNewObjectInPlay()
-{
-	if (!LevelView_FlyActive() && !LevelView_GhostActive())
-	{
-		ShowTheWorkingBytes();
-	}
-}
-
-static void PlacementDuplicateNamed(std::string const &typed)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	int32_t matrix[9];
-
-	if (typed.empty())
-	{
-		Answer("Create Duplicate: no object was made (no name typed)");
-		return;
-	}
-
-	if (!open || !open->Level() || !theCamera || !LevelView_CameraMatrix(matrix))
-	{
-		Answer("Create Duplicate: no level is open, or no frame has been drawn yet");
-		return;
-	}
-
-	int32_t place[3];
-	int32_t shapeNumber = -1;
-	std::vector<host::ShapeChoice> shapes;
-	std::string shapeName;
-	uint8_t madeId[host::kSelectionIdBytes] = {};
-
-	ViewFilePlace(place);
-
-	if (host::ShapeChooser_ShapeOfObject(open->Level(), open, duplicateFrom, &shapeNumber) && host::ShapeChooser_List(open->Level(), open, &shapes) > 0)
-	{
-		for (host::ShapeChoice const &one : shapes)
-		{
-			if (one.number == shapeNumber)
-			{
-				shapeName = one.name;
-				break;
-			}
-		}
-	}
-
-	host::SimpleObjectDraft properties;
-	bool const haveProperties = host::SimpleObject_Read(open, open->Level(), duplicateFrom, &properties) == host::SimpleObjectResult::Done;
-
-	if (!shapeName.empty())
-	{
-		uint8_t newId[host::kSelectionIdBytes] = {};
-		std::string autoName;
-		// the current object's OWN shape, by its NUMBER, as inteng's FUN_004e0ed0 is given it (Vasquez 2026-11-23): by its file's name, every part of one fragment file
-		// is one name, and the file's first part was made (office's gamebox, offbits' "Game", came out "Aerosol"). The name is only the new object's name base
-		host::ObjectMakeResult const made = host::CreateObjectFromShapeNumber(open, shapeNumber, shapeName.c_str(), place, matrix, newId, &autoName);
-
-		if (made != host::ObjectMakeResult::Done)
-		{
-			duplicateWords = "Create Duplicate: " + shapeName + ": " + host::ObjectMakeWords(made);
-			Answer(duplicateWords);
-			return;
-		}
-
-		LoadTheObjectListAgain();
-
-		std::string why;
-		host::ObjectEditAnswer const renamed = host::ObjectEdit_Rename(open, LevelObjects_Level(), newId, typed.c_str(), madeId, &why);
-
-		if (renamed != host::ObjectEditAnswer::Done)
-		{
-			memcpy(madeId, newId, sizeof(madeId));
-		}
-
-		LoadTheObjectListAgain();
-
-		if (haveProperties)
-		{
-			host::SimpleObject_Write(open, LevelObjects_Level(), madeId, properties);
-			LoadTheObjectListAgain();
-		}
-
-		duplicateWords = renamed == host::ObjectEditAnswer::Done ? "Object " + typed + " made at the view" : "Object " + autoName + " made at the view; the name \"" + typed + "\" was refused: " + why;
-	}
-	else
-	{
-		host::ObjectEditResult const copied = host::CreateObjectLike(open, duplicateFrom, typed.c_str(), place, madeId);
-
-		if (copied != host::ObjectEditResult::Done)
-		{
-			duplicateWords = std::string("Create Duplicate: ") + host::ObjectEditWords(copied);
-			Answer(duplicateWords);
-			return;
-		}
-
-		float turn[4];
-
-		host::ObjectMake_TurnFromMatrix(matrix, turn);
-		host::TrackSetObjectPose(open, madeId, place, turn);
-		LoadTheObjectListAgain();
-		duplicateWords = "Object " + typed + " made at the view (a copy of the whole object: its shape has no outside file name)";
-	}
-
-	// AvPx's riders (avpx_riders.h): the copy of an object that carries carries too, its own record, while AvPx's 32 allow (Drake's MUST 1, Bishop's call)
-	{
-		std::string rideWords;
-
-		host::Ride_AfterCopy(open, duplicateFrom, madeId, &rideWords);
-
-		if (!rideWords.empty())
-		{
-			duplicateWords += rideWords;
-			LoadTheObjectListAgain();
-		}
-	}
-
-	PutTheNewObjectInPlay();
-	MakePlacedObjectCurrent(madeId);
-	Answer(duplicateWords);
-}
-
-static void PlacementDuplicate()
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	host::Selected const selected = host::Selection_Get();
-
-	if (!open || !open->Level())
-	{
-		Answer("No level is held to work on");
-		return;
-	}
-
-	// the current object as the commands take it: a selected placed object first, else the current special object
-	if (selected.kind == host::SelectedKind::Object)
-	{
-		memcpy(duplicateFrom, selected.objectId, sizeof(duplicateFrom));
-		NameObjectBox("", PlacementDuplicateNamed);
-		return;
-	}
-
-	if (!specialMode.haveCurrent)
-	{
-		Answer("Create Duplicate: select an object first");
-		return;
-	}
-
-	if (specialMode.kind != host::SpecialKind::Sound)
-	{
-		return;   // a generator, bad guy, particle generator or player start: nothing (0x4dc07e)
-	}
-
-	NameObjectBox("", [](std::string const &name)
-	{
-		OpenLevelFile *const file = LevelObjects_OpenForEdit();
-		std::vector<host::SpecialObject> all;
-
-		if (!file || host::SpecialObjects_Read(file, &all) != host::SpecialResult::Done)
-		{
-			Answer("Create Duplicate: the level's special objects could not be read");
-			return;
-		}
-
-		double const scale = local_scale > 0.0 ? local_scale : 1.0;
-
-		for (host::SpecialObject const &one : all)
-		{
-			if (one.kind == host::SpecialKind::Sound && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::Sound && one.number == specialMode.number)
-			{
-				soundDefaults.set = true;
-				soundDefaults.innerMm = one.inner * scale;
-				soundDefaults.outerMm = one.outer * scale;
-				soundDefaults.volume = one.volume;
-				soundDefaults.pitch = one.pitch;
-				soundDefaults.flags = one.soundFlags;
-				soundDefaults.probability = one.probability;
-				break;
-			}
-		}
-
-		specialMode.createName = name;
-		specialNameGiven = true;
-		SpecialRunCommand(0x37, false);
-		specialNameGiven = false;
-	});
-}
-
-// The field panel kept a value in a field (S3d): it is made an edit of the bytes the level holds, checked by the field model's own refusals
-// (record_edit.h, ApplyKeptStrategyField), and the panel is shown again from those bytes, so what it shows is what the level holds: a value the
-// model refused is shown as it was, with the model's reason on the status line. The field with focus keeps it. Nothing is written to a file:
-// that's Save a copy. (Added 2026-11-15 by Melanikus (Drake), S3d.)
-// A target picked by name (record_edit.h): the first object of the level (virtual objects included) with that name, the letters of either case alike
-static bool ObjectByName(char const *name, size_t length, uint32_t *first, uint32_t *second)
-{
-	std::vector<host::LevelObject> rows;
-
-	if (!LevelObjects_Read(&rows))
-	{
-		return false;
-	}
-
-	for (host::LevelObject const &row : rows)
-	{
-		if (row.name && strlen(row.name) == length && _strnicmp(row.name, name, length) == 0)
-		{
-			memcpy(first, row.id, 4);
-			memcpy(second, row.id + 4, 4);
-			return true;
-		}
-	}
-
-	return false;
-}
-
-bool SelectedObjectId(uint8_t *id);
-
-// The field panel follows the selection on every screen, so what it says after a change names the save of the screen shown, as that screen's own bar
-// has it (ExitTheMode, below, has what each Exit does). A screen not listed here gets words that name no menu: they are true wherever they are said.
-static char const *TheSaveOfThisScreen()
-{
-	char const *const name = barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : "";
-
-	if (barScreen == host::kIntengHub)
-	{
-		return "File > Save writes it to a file";
-	}
-
-	if (OnAPlacementScreen())
-	{
-		return "Mode > Save or Mode > Exit writes it to a file";
-	}
-
-	if (strcmp(name, "Strategy Data") == 0)
-	{
-		return "Save > Save writes it to a file";
-	}
-
-	if (host::SkyMapScreen_Is(barScreen))
-	{
-		return "Mode > Exit asks to save it";
-	}
-
-	// (Waypoint: only in its mode 0, where Mode > Exit leaves the screen; in a deeper mode the first Exit only goes back one mode)
-	if (strncmp(name, "Light Sourcing", 14) == 0 || (strcmp(name, "Waypoint") == 0 && waypointMode.Mode() == 0) || strcmp(name, "Path") == 0)
-	{
-		return "Mode > Exit writes it to a file";
-	}
-
-	return "it is not in a file yet";
-}
-
-static void KeepTheField(size_t field)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	host::EditPart const *const part = shownEdit.PartOf(field);
-
-	if (!open || !part || !part->chunk)
-	{
-		statusWords = "There is nothing here the editor can change";
-		return;
-	}
-
-	int32_t const focus = fieldHost.FocusedField();
-	host::LevelStore store(open);
-	host::EditAnswer editAnswer = host::EditAnswer::Applied;
-	char const *why = nullptr;
-	host::KeptAnswer answer = host::KeptAnswer::BadCall;
-
-	// A MODULE'S FLAGS typed in the panel go through the Strategy code, as the bar's Add / Remove Flag items do (strategy_mode.h StrategyMode_FlagWordChanged, FUN_0052f360's rules)
-	bool flagsDone = false;
-
-	if (part->chunkKind && !part->strategyKind && strcmp(part->chunkKind->id, "MODFLAGS") == 0 && field < shownRecord.sources.size() && shownRecord.sources[field].field)
-	{
-		uint8_t selected[8];
-		std::vector<unsigned char> bytes;
-		double number = 0;
-		model::Field const &flagField = *shownRecord.sources[field].field;
-
-		if (SelectedObjectId(selected) && store.PayloadOf(part->chunk, &bytes) && model::ReadChunkField(*part->chunkKind, flagField, bytes.data(), bytes.size(), &number, 0))
-		{
-			uint32_t const wordNow = bytes.size() >= 4 ? *(uint32_t const *)bytes.data() : 0;
-			host::FieldEdit made;
-			char const *refused = nullptr;
-			uint32_t wordNew = wordNow;
-
-			// the edit says the new value of the field as it stores it (after its mask); the word it makes is worked out here from the bytes the store holds now
-			if (host::EditFromPanel(shownRecord, fieldHost.Panel(), field, wordNow, &made, &refused) == host::PanelEditAnswer::Made && made.what == host::EditWhat::Number && made.number >= 0 && made.number <= 4294967295.0)
-			{
-				uint32_t const value = (uint32_t)made.number;
-
-				if (flagField.mask == 0)
-				{
-					wordNew = value;
-				}
-				else
-				{
-					uint32_t shift = 0;
-
-					while (shift < 31 && ((flagField.mask >> shift) & 1u) == 0)
-					{
-						shift++;
-					}
-
-					wordNew = (wordNow & ~flagField.mask) | ((value << shift) & flagField.mask);
-				}
-
-				size_t changedModules = 0;
-				host::StrategyModeResult const flagResult = host::StrategyMode_FlagWordChanged(open, selected, wordNow, wordNew, &changedModules);
-
-				answer = flagResult == host::StrategyModeResult::Done ? host::KeptAnswer::Applied : host::KeptAnswer::EditRefused;
-				flagsDone = true;
-
-				if (flagResult != host::StrategyModeResult::Done)
-				{
-					why = host::StrategyModeWords(flagResult);
-				}
-				else
-				{
-					LoadTheObjectListAgain();
-				}
-			}
-			else if (refused)
-			{
-				answer = host::KeptAnswer::ValueRefused;
-				why = refused;
-				flagsDone = true;
-			}
-		}
-	}
-
-	// A strategy's field, or a chunk's the model has a table for (the module's flags, the level's settings)
-	if (flagsDone)
-	{
-	}
-	else if (part->strategyKind)
-	{
-		answer = host::ApplyKeptStrategyField(&store, part->chunk, *part->strategyKind, shownRecord, fieldHost.Panel(), field, &editAnswer, &why);
-	}
-	else if (part->chunkKind)
-	{
-		answer = host::ApplyKeptChunkField(&store, part->chunk, *part->chunkKind, shownRecord, fieldHost.Panel(), field, &editAnswer, &why);
-
-		// inteng's coupling: No PreLight on also leaves the Omni bit on in what it saves (F-LIGHT-COUPLING)
-		if (answer == host::KeptAnswer::Applied)
-		{
-			host::ApplyLightCoupling(&store, part->chunk, *part->chunkKind, shownRecord, field);
-		}
-	}
-
-	switch (answer)
-	{
-		case host::KeptAnswer::Applied:
-		{
-			// the words are built here, before the line that sets them, never in a temporary (status_words.h copies them)
-			static std::string changedWords;
-
-			changedWords = std::string("Changed in the open level; ") + TheSaveOfThisScreen();
-			statusWords = changedWords.c_str();
-			trackDirty = true;
-			break;
-		}
-		case host::KeptAnswer::ValueRefused:
-		case host::KeptAnswer::EditRefused:
-			statusWords = why ? why : "The level can't take that value";
-			break;
-		case host::KeptAnswer::NotEditable:
-			statusWords = "That field can't be changed";
-			break;
-		default:
-			statusWords = "That change couldn't be made";
-			break;
-	}
-
-	// What the panel shows is made again from the bytes the level holds, and focus goes back where it was
-	ShowTheFieldsAgain();
-
-	if (fieldHost.Showing() && focus >= 0)
-	{
-		fieldHost.ClickField((size_t)focus);
-	}
-}
-
-// What a key or a click did in the field panel: when the field it left, or the one it's in, now holds a value the level doesn't (the panel
-// keeps a value when Enter is pressed, or focus moves off a field being edited), that value is applied. previous is the field that had focus
-// before the event, or -1.
-static void ThePanelAnswered(ui::PanelAnswer answer, int32_t previous)
-{
-	if (answer == ui::PanelAnswer::Refused)
-	{
-		// The panel says why on its own status line
-		if (fieldHost.Showing() && fieldHost.Panel().StatusWords())
-		{
-			statusWords = fieldHost.Panel().StatusWords();
-		}
-
-		return;
-	}
-
-	if ((answer == ui::PanelAnswer::Kept || answer == ui::PanelAnswer::FocusMoved) && previous >= 0 && fieldHost.Showing() &&
-		fieldHost.Panel().Changed((size_t)previous))
-	{
-		KeepTheField((size_t)previous);
-	}
-	else if (fieldHost.Showing() && fieldHost.Panel().StatusWords())
-	{
-		statusWords = fieldHost.Panel().StatusWords();
-	}
-}
-
-// Save a copy (Construction's File > Save, a mode's own Save, and the Exits that save): the open level is written to <Documents>\AVP_OpenInteng\edited\<name>-edited.rif, and the status line says where.
-// NEVER over the file that was opened or anything in the game's folder (owner-intent 7; save_copy.h works the place out and refuses those).
-// The game's own loader checks the new file before it is put in place (level_file.h). (Added 2026-11-15 by Melanikus (Drake), S3d.)
-std::string savedWords;   // the status line's words after a save: kept here so statusWords can point at them
-int32_t strategyViewAdd = 0;   // the Add Flag command of the flag in view (the Remove is the next one): the F key does it, Shift+F the Remove (FUN_00525700 0x52578c: DAT_0091494c / DAT_00914948)
-// THE CAMERA POSITIONS (every 3D screen: "F-Keys: Restore camera position", "Shift+F-Keys: Save camera position"): FUN_004705a0 looks at inteng's key codes 8 to 0x13 (F1 to F12): without the Shift-like slot the
-// position of slot code - 8 is restored (0..11), with it (codes 8 to 0x11, F1 to F10) saved (FUN_004704d0 says "Camera position saved"). Slot 10 is the one every mode's Exit saves (FUN_004704d0(10)) and
-// every mode's start restores. F10 is slot 9 like the others (Windows sends it as a system key; the editor's window handles it as the F key it is, Bishop 2026-11-16).
-static FlyCamera cameraSlots[12];
-
-// The camera file's slots and the editor's camera. form: slot.matrix is CreateEulerMatrix's own (the game's, VDB_Mat for no look); camera_file.cpp turns the file's inteng form over.
-// form: MatrixToEuler takes CreateEulerMatrix's TURNED OVER (as LevelView_CameraHeading), so the slot's is turned over first.
-static FlyCamera CameraOfFileSlot(host::CameraFileSlot const &slot)
-{
-	MATRIXCH matrix;
-	EULER euler;
-
-	matrix.mat11 = slot.matrix[0]; matrix.mat21 = slot.matrix[1]; matrix.mat31 = slot.matrix[2];
-	matrix.mat12 = slot.matrix[3]; matrix.mat22 = slot.matrix[4]; matrix.mat32 = slot.matrix[5];
-	matrix.mat13 = slot.matrix[6]; matrix.mat23 = slot.matrix[7]; matrix.mat33 = slot.matrix[8];
-	MatrixToEuler(&matrix, &euler);
-
-	FlyCamera camera;
-
-	camera.x = slot.place[0];
-	camera.y = slot.place[1];
-	camera.z = slot.place[2];
-	camera.look = euler.EulerX & 4095;
-	camera.turn = euler.EulerY & 4095;
-	camera.roll = euler.EulerZ & 4095;
-
-	if (camera.look > 2048)
-	{
-		camera.look -= 4096;
-	}
-
-	FlyCamera_Hold(&camera);
-	return camera;
-}
-
-static host::CameraFileSlot FileSlotOfCamera(FlyCamera const &camera)
-{
-	EULER euler = { camera.look & 4095, camera.turn & 4095, camera.roll & 4095 };
-	MATRIXCH matrix;
-	host::CameraFileSlot slot;
-
-	CreateEulerMatrix(&euler, &matrix);
-	slot.place[0] = camera.x;
-	slot.place[1] = camera.y;
-	slot.place[2] = camera.z;
-	slot.matrix[0] = matrix.mat11; slot.matrix[1] = matrix.mat12; slot.matrix[2] = matrix.mat13;
-	slot.matrix[3] = matrix.mat21; slot.matrix[4] = matrix.mat22; slot.matrix[5] = matrix.mat23;
-	slot.matrix[6] = matrix.mat31; slot.matrix[7] = matrix.mat32; slot.matrix[8] = matrix.mat33;
-	return slot;
-}
-static bool cameraSlotSet[12];
-std::string cameraWords;
-
-// THE CAMERA FILE (FUN_00470610): the open level's <RIFFNAME>.cam in the editor's own camera folder (camera_file.h), its name and CAMORIGN offset set when the level opens (no name: none is written).
-// inteng writes it at EVERY save of a slot (FUN_004704d0 0x47053c: every Shift+F and every mode's Exit) and when the program ends (FUN_0058c9e0 0x58d06e), so a position saved is on disk at once:
-// a crash or a hard kill keeps it (Vasquez 11-18; until then ours wrote it only on its way out).
-static std::string cameraFileName;
-static std::string cameraFolder;
-static int32_t cameraFileOffset[3];
-
-static bool WriteTheCameraFile()
-{
-	if (cameraFileName.empty())
-	{
-		return false;
-	}
-
-	host::CameraFileSlot toWrite[host::kCameraFileSlots];
-
-	for (size_t s = 0; s < host::kCameraFileSlots; s++)
-	{
-		toWrite[s] = FileSlotOfCamera(cameraSlots[s]);
-	}
-
-	return host::CameraFile_Write(cameraFolder, cameraFileName, cameraFileOffset, toWrite);
-}
-
-static void SaveCameraSlot(int slot)
-{
-	if (theCamera && slot >= 0 && slot < 12)
-	{
-		cameraSlots[slot] = *theCamera;
-		cameraSlotSet[slot] = true;
-	}
-}
-
-// FUN_004704d0(slot) as inteng runs it (reassess/camera-saved-vasquez.md CS-1..CS-18): the camera saved in the slot AND "Camera position saved" (0x5d3d54) written at once at (200, 100) of the window
-// (FUN_0057bd40: straight onto the screen, so it is gone with the next frame drawn). Ours draws it in the next frame only; cameraSavedCount is the state line's camerasaved (how many times it ran).
-bool cameraSavedDraw = false;
-static unsigned cameraSavedCount = 0;
-unsigned cameraSavedDrawn = 0;   // the frames that drew the words (the state line's camerasaveddrawn: the proof they were on the screen, as a picture can't catch one frame)
-
-void CameraPositionSaved(int slot)
-{
-	SaveCameraSlot(slot);
-	WriteTheCameraFile();   // 0x47053c: FUN_00470610, the file written at once
-	cameraSavedDraw = true;
-	cameraSavedCount++;
-}
-
-void CameraKey(int n, bool save)
-{
-	int const slot = n - 1;   // F1 is slot 0
-
-	if (!theCamera || slot < 0 || slot > 11)
-	{
-		return;
-	}
-
-	if (save && slot > 9)
-	{
-		// with Shift held, FUN_004705a0 saves only codes 8 to 0x11 (F1 to F10; 0x4705c8): Shift + F11 and Shift + F12 do nothing in inteng. OUR BUG, FIXED (Drake 2026-11-17): they
-		// saved slots 10 and 11 here, and slot 10 is the one every mode's Exit saves and every mode's start restores, so a Shift + F11 moved the camera at the next mode change
-		return;
-	}
-
-	if (save)
-	{
-		CameraPositionSaved(slot);   // FUN_004705a0 0x4705ca: Shift + F1 .. F10
-		cameraWords = "Camera position saved (F" + std::to_string((long long)n + 0) + ")";
-	}
-	else if (cameraSlotSet[slot])
-	{
-		*theCamera = cameraSlots[slot];
-		FlyCamera_Hold(theCamera);
-		cameraWords = "Camera position restored (F" + std::to_string((long long)n) + ")";
-	}
-	else
-	{
-		// Shift saves F1 to F10 only; slot 10 (F11) is saved by every mode's Exit, slot 11 (F12) by nothing
-		cameraWords = "No camera position is saved in F" + std::to_string((long long)n) + (n <= 10 ? " (Shift+F" + std::to_string((long long)n) + " saves one)" : n == 11 ? std::string(" (a mode's Exit saves it)") : std::string());
-	}
-
-	statusWords = cameraWords.c_str();
-}
-
-bool strategyFromPlacement = false;   // Strategy mode was entered from Object Placement (Tab, DAT_0091493c): its Exit and Tab go back there, not to the hub
-bool strategyMarkedChanged = false;   // inteng's "changed" mark DAT_00914950 for what changes no bytes (an Edit view opened: FUN_005286b0 0x5286cc): Exit asks "Would you like to save first?"; Save (0x52831b) and leaving the screen clear it
-uint32_t strategyViewBit = 0;   // Strategy mode's View Flag (FUN_0052f680 sets DAT_00914944 to the bit, FUN_00522650 colours the modules that hold it): 0 is none
-static unsigned copySavedChanges = ~0u;   // defined with the mode's Exit below: the level's Changes() at the opening, then at each Save a copy (its Generation() until 2026-11-17: a same-size edit, SetPayload, moves only Changes(), so the Exit did not save it; the view gap, Dietrich)
-// (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()))
-// the level's Changes() when "Save changes?" was answered No on leaving Sky Map (~0u: never): the changes the person chose not to save yet. Let go
-// where copySavedChanges is taken, at a level's open and at each save: a level's count starts again at its open, so a No kept past it could match
-// another level's count (save_changes_form.h; let go there since 2026-12-11, the AvP port's release review)
-static unsigned declinedChanges = ~0u;
-static host::LevelSaveSitting levelSaveSitting;   // this run's saves: the first save of the level keeps it as .bak, later ones leave that .bak alone (level_save.h, Bishop's ruling B)
-
-// The sitting's saves, for All stock maps (all_stock_maps_host.cpp): it marks each level it saved with its own .bak (LevelSaveSitting::MarkSaved)
-host::LevelSaveSitting &EditorSaveSitting()
-{
-	return levelSaveSitting;
-}
-
-// STRATEGY DATA'S "CHANGED" (strategy-data.md S-10, S-5; reassess/strategy-data-verify-frost.md W-3): inteng's mark DAT_00914950 is cleared on EVERY entry of the mode (FUN_00522ab0 0x522ae2,
-// Object Placement's Tab included) and by its Save (FUN_005282d0 0x52831b), and set only by the mode's own edits (its 30 writers, all in 0x5286b0-0x53b7a9). So a change made before the mode
-// was entered (Object Placement's, carried in by Tab) does not make Exit ask. Ours: the level's identity (which open, which swap: level_file.h) at the entry or the last Save, and strategyMarkedChanged for the marks that change no bytes.
-LevelIdentity strategyCleanOn;   // none: no level then
-
-void StrategyCleanNow()   // W-3: the entry (FUN_00522ab0 0x522ae2) and Save (0x52831b)
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	strategyCleanOn = open ? open->Identity() : LevelIdentity();
-	strategyMarkedChanged = false;
-}
-
-bool StrategyChanged()   // W-3: DAT_00914950 as FUN_00524d00 0x524d1d reads it
-{
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	return strategyMarkedChanged || (open && strategyCleanOn.open != 0 && !SameLevel(strategyCleanOn, open->Identity()));
-}
-
-void TextureAnimFlush();
-
-void TexturePolyApplyRemoved();
-
-// THE COLLECTIONS' TEXT FILE (FUN_0048cac0, run after inteng's save of the file by Hierarchy's Exit 0x488991 and Return 0x488a7b; reassess/hierarchy-play-frost.md HP-29): with no HSETCOLL in the file
-// nothing; else a text file of one line per shape-set collection, "%d\t%s\n" (0x5d5d14: its number +0x2c, its name +0x28), in the file's order, written over any earlier one (CreateFile GENERIC_WRITE,
-// CREATE_ALWAYS). Its name: DAT_0091506c (set to "." at the start, 0x57a969-0x57a973) + the RIFFNAME, cut at the FIRST '.' (_strchr 0x48cbed), + ".txt" (0x5d5d1c): the cut falls on the leading
-// ".", so inteng's file is always named ".txt", in its working folder. INTENG BUG, FIXED (MAPPING-ORDERS section 15, HP-29): what it meant is the RIFFNAME without its extension, + ".txt"
-// ("hnpcmarine.txt" for MelPyth's ShotgunBot); the name cleaned as the camera file's is (CameraFile_Name: the last part only, letters, digits and . - _), and a file with no RIFFNAME gets
-// "collections.txt" (named). Ours writes it beside the saved copy, in the editor's own folder for copies (Melanikus's standing ruling: nothing is written in the game folder). Security:
-// each line is bounded (inteng's sprintf into 1000 bytes had none); the names are the file's own, written as text.
-static void WriteTheCollectionsText(OpenLevelFile *model, std::string const &folder)
-{
-	std::vector<model::ShapeSetCollection> collections;
-
-	if (host::HierarchyEdit_Collections(model, &collections) != host::HierarchyEditResult::Done || collections.empty())
-	{
-		return;
-	}
-
-	std::string base;
-
-	if (!model || !host::CameraFile_Name(model->Level(), &base) || base.size() <= 4)
-	{
-		base.clear();
-	}
-	else
-	{
-		base.resize(base.size() - 4);   // CameraFile_Name's ".cam"
-	}
-
-	if (base.find('.') != std::string::npos)
-	{
-		base.resize(base.find('.'));   // the RIFFNAME's own extension, as inteng meant the cut (0x48cbed)
-	}
-
-	std::string const path = folder + "\\" + (base.empty() ? std::string("collections") : base) + ".txt";
-	HANDLE const file = CreateFileA(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-
-	if (file == INVALID_HANDLE_VALUE)
-	{
-		LogString("collections text: not written, " + path);
-		return;
-	}
-
-	for (model::ShapeSetCollection const &each : collections)
-	{
-		char line[1000];
-		int const length = _snprintf_s(line, sizeof(line), _TRUNCATE, "%d\t%s\n", (int)each.number, each.name.c_str());
-		DWORD written = 0;
-
-		if (length > 0)
-		{
-			WriteFile(file, line, (DWORD)length, &written, NULL);
-		}
-	}
-
-	CloseHandle(file);
-	LogString("collections text: " + path);
-}
-
-// The file a level was opened from, as a whole path, from the game's own path of the level it loaded (LevelView_FilePath: avp_rifs\<name>.rif, or its copy in avp_rifs\OpenedByEditor):
-// the copy's is the file named on the command line (levelSourcePath) when the two names agree; any other is the game folder's own file. Empty when it can't be told (a model's copy).
-static std::string OpenedFileOf(std::string const &opened, bool ofModel)
-{
-	std::string relative = opened;
-	std::string openedFile;
-
-	for (char &letter : relative)
-	{
-		letter = letter == '/' ? '\\' : letter;
-	}
-
-	bool const ofOpenedByEditor = relative.find("OpenedByEditor") != std::string::npos;
-
-	if (ofOpenedByEditor && !ofModel && !levelSourcePath.empty())
-	{
-		char narrow[MAX_PATH * 2] = "";
-
-		if (WideCharToMultiByte(CP_ACP, 0, levelSourcePath.c_str(), -1, narrow, (int)sizeof(narrow), nullptr, nullptr) > 0)
-		{
-			std::string const source = narrow;
-			size_t const a = relative.find_last_of('\\'), b = source.find_last_of("/\\");
-			std::string stemOpened = a == std::string::npos ? relative : relative.substr(a + 1), stemSource = b == std::string::npos ? source : source.substr(b + 1);
-
-			stemOpened = stemOpened.substr(0, stemOpened.find_last_of('.'));
-			stemSource = stemSource.substr(0, stemSource.find_last_of('.'));
-			openedFile = _stricmp(stemOpened.c_str(), stemSource.c_str()) == 0 ? source : std::string();
-		}
-	}
-	else if (!ofOpenedByEditor && theGameFolder[0])
-	{
-		openedFile = std::string(theGameFolder) + (theGameFolder[strlen(theGameFolder) - 1] == '\\' ? "" : "\\") + relative;
-	}
-
-	return openedFile;
-}
-
-// THE HUB'S READ-ONLY BOX (TB-C10, construction-closeout-frost.md; FUN_00447550 0x4476bd -> FUN_00444be0): at every start of the hub, with a level open, the level's file is looked at
-// (FUN_0046c5c0: GetFileAttributesA; 2 = a file that can be written, 1 = read-only, 0 = missing or a folder) and anything but 2 shows the message box "This file is read only\n(Press escape to
-// continue)" (0x5cf518, FUN_00474030 + FUN_0057c800(100, 100)). Ours looks at the file the level was opened from (OpenedFileOf: the one Save writes over). NAMED: a file that can't be
-// told (an empty path) shows nothing.
-static void HubReadOnlyBox()
-{
-	char opened[MAX_PATH] = "";
-
-	if (!LevelObjects_Level() || !LevelView_FilePath(opened, sizeof(opened)))
-	{
-		return;
-	}
-
-	std::string const file = OpenedFileOf(opened, false);
-
-	if (file.empty())
-	{
-		return;
-	}
-
-	DWORD const attributes = GetFileAttributesA(file.c_str());
-	bool const writable = attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY) && !(attributes & FILE_ATTRIBUTE_READONLY);
-
-	if (!writable)
-	{
-		LogString("hub: " + file + " is read only: the box says so (FUN_00444be0)");
-		DialogMessage("This file is read only\n(Press escape to continue)");
-	}
-}
-
-// MODULE OVERLAPS OFF (row "00448440, 004484c0" of construction-closeout-frost.md; Dietrich 2026-11-18): inteng's Off is FUN_00445270, the hub's LEAVE FUN_004476d0 and then its START
-// FUN_00447550. The leave writes the level FILE when the hub changed it (DAT_00631264, 0x4476d0-0x4476eb: FUN_004719e0), frees Find Small Modules' list and the selection lists (0x4476f1,
-// SEL-2), turns the overlaps off (FUN_00448440 at 0x44777b) and saves the camera (0x447804, in ToggleModuleOverlaps); the start puts the rotation centre on the objects' average
-// (ToggleModuleOverlaps) and looks at the file again: the read-only box (FUN_00444be0). Gives the save's words when the level was written, else none (acceptance-hub-overlaps-off).
-static std::string ModuleOverlapsOffLeavesTheHub()
-{
-	std::string const saved = LeaveTheHub(false);
-
-	StartTheHub();
-	return saved;
-}
-
-void SaveTheCopy()
-{
-	// a close under way (on another thread: oom_guard.h): nothing is saved on the way out, and nothing of the level is touched (the steps below change it before the save).
-	// The words are only emptied (no memory asked for), so an earlier save's "Saved a copy" never stands for this one
-	if (host::OomGuard_Closing())
-	{
-		savedWords.clear();
-		return;
-	}
-
-	// CUT PIECES NOT APPLIED on the Shape Mode screen are not in a save made while it is up (no menu of that screen saves; the harness can): the log says so
-	if (host::ShapeMode_HasUnapplied())
-	{
-		LogString("Shape Mode: " + host::ShapeMode_UnappliedNote() + ": the save does not hold them");
-	}
-
-	// whatever stops this save, its words are this save's: an Exit reads them to say whether the level was saved, so the last save's "Saved a copy" must never stand
-	savedWords = "Not saved: the save did not finish";
-	statusWords.Tag(savedWords.c_str(), StatusTag::SaveNotFinished);
-
-	// the places Object Placement's Gravity moved objects to (OP-47: inteng's object save writes its block's place)
-	PlacementGravityFlush();
-
-	// the polygons flagged for deletion are taken out of their shapes first (inteng does it when the Texture Map mode is left)
-	TexturePolyApplyRemoved();
-
-	// the frame the polygons of the current animation show goes into its chunk (the Texture Map's Anim menu, TextureAnimFlush)
-	TextureAnimFlush();
-
-	// NAMED DEVIATION D-LINK-FLUSH: inteng writes the current module's links into the level when another module is made current or at its Exit
-	// items; a copy saved now would lack them, so they are written first. What is written is the same; only the moment differs.
-	if (!WriteTheLinks())
-	{
-		std::string const why(statusWords && !statusWords.From(StatusTag::SaveNotFinished) ? statusWords : "");   // WriteTheLinks said why (Answer), when it did
-
-		savedWords = std::string("Not saved: the current module's links could not be written first") + (why.empty() ? std::string() : " (" + why + ")");
-		statusWords = savedWords.c_str();
-		return;
-	}
-
-	// In Hierarchy mode with a model open, the copy is the MODEL (the file the hierarchy edits were made in), saved the same way
-	bool const saveTheModel = onHierarchy && hierarchyModelOpen;
-	OpenLevelFile *const open = saveTheModel ? &hierarchyModelFile : LevelObjects_OpenForEdit();
-	char opened[MAX_PATH] = "";
-
-	if (saveTheModel)
-	{
-		// a model of the opened level's own file is named "avp_rifs/<file>", any other is a file of avp_huds
-		bool const ofTheLevel = hierarchyMode.modelName.compare(0, 9, "avp_rifs/") == 0;
-
-		_snprintf_s(opened, sizeof(opened), _TRUNCATE, ofTheLevel ? "avp_rifs\\%s.rif" : "avp_huds\\%s.rif", ofTheLevel ? hierarchyMode.modelName.c_str() + 9 : hierarchyMode.modelName.c_str());
-	}
-
-	if (!open || (!saveTheModel && !LevelView_FilePath(opened, sizeof(opened))))
-	{
-		savedWords = "Not saved: no level is open";
-		statusWords = savedWords.c_str();
-		return;
-	}
-
-	// THE OWNER'S RULING (Melanikus 2026-11-16, through Bishop: "Overwrite, with backup"; it replaces owner-intent 7's save-a-copy): Save writes the level OVER the file it was opened from,
-	// the one before kept beside it as "<file>.bak" (level_save.h: a temporary file, read back through the game's loader, then put in place; on any failure the file is untouched); ONE .bak A
-	// SITTING (Bishop's ruling B): the run's first save keeps the level as it was opened, later saves leave that .bak alone (levelSaveSitting). The file
-	// it was opened from: the one named on the command line when the game's level is its copy in avp_rifs\OpenedByEditor (open_with.h), else the game folder's own (avp_rifs\<name>.rif, or a
-	// model's avp_huds\<name>.rif). A HIDDEN TEST RUN (-picture) never writes a file that was opened: its stand-in is the copy in its own folder for copies, as before (save_copy.h), first
-	// filled from the opened file so its .bak is real, and its words are the old "Saved a copy: <path>" (the harness reads them).
-	std::string copyPath;
-	std::string copyFolder;
-	char const *why = nullptr;
-	bool const copyPlace = host::SaveCopyPlace(opened, theCopiesFolder, theGameFolder, &copyPath, &copyFolder, &why);
-
-	// The folders for copies are the editor's own (Documents\AVP_OpenInteng, then its edited), plain folders (not links): the same check the editor's settings folder passes. Still made for
-	// the exports a save writes beside it (the hierarchy's collections text), and for a hidden run's stand-in.
-	bool copyFolderUsable = false;
-	std::string copiesWhy;   // when not usable: why, naming the folder (Bishop 11-16: a refusal says which path; kept through the merge of 6b85e7f)
-
-	if (copyPlace)
-	{
-		copiesWhy = MakeTheCopiesFolder();
-
-		if (copiesWhy.empty())
-		{
-			char checked[MAX_PATH];
-
-			if (!CreateDirectoryA(copyFolder.c_str(), NULL))
-			{
-				DWORD const error = GetLastError();
-
-				if (error != ERROR_ALREADY_EXISTS)
-				{
-					copiesWhy = "the editor couldn't make " + copyFolder + " (Windows error " + std::to_string((unsigned long long)error) + ")";
-				}
-			}
-
-			if (copiesWhy.empty())
-			{
-				if (char const *const notUsable = SaveFolder_WhyNotUsable(copyFolder.c_str(), checked, sizeof(checked)))
-				{
-					copiesWhy = copyFolder + ": " + notUsable;
-				}
-				else
-				{
-					copyFolderUsable = true;
-				}
-			}
-		}
-	}
-
-	// the file the level was opened from, as a whole path
-	std::string const openedFile = OpenedFileOf(opened, saveTheModel);
-
-	std::string target;
-
-	if (editorHiddenRun)
-	{
-		if (!copyFolderUsable)
-		{
-			savedWords = !copyPlace ? std::string("Not saved: ") + (why ? why : "there is no place for the copy") : "Not saved: the folder for copies can't be used: " + copiesWhy;
-			statusWords = savedWords.c_str();
-			return;
-		}
-
-		target = copyPath;
-
-		// the stand-in starts the sitting as the opened file (one from an earlier run replaced), so the sitting's .bak is the level as it was opened
-		if (!levelSaveSitting.SavedBefore(target.c_str()) && !openedFile.empty())
-		{
-			CopyFileA(openedFile.c_str(), target.c_str(), FALSE);
-		}
-	}
-	else
-	{
-		if (openedFile.empty())
-		{
-			savedWords = std::string("Not saved: the file this level was opened from is not known (") + opened + ")";
-			statusWords = savedWords.c_str();
-			return;
-		}
-
-		target = openedFile;
-
-		// an "Open with" level's FIRST save over the user's own file: that file must still be the bytes taken from it at the open (open_with.h
-		// OpenWith_StillAsTaken; Frost's review of F-a, SHOULD 1). Later saves compare it with what they wrote (level_save.h)
-		// The look reads the user's file whole, and changes nothing: out of memory, the save is refused in words and the editor goes on (oom_guard.h; inventory B2)
-		bool changedSinceTaken = false;
-
-		auto const look = [&]() { changedSinceTaken = !levelSaveSitting.SavedBefore(target.c_str()) && !levelSourcePath.empty() && !OpenWith_StillAsTaken(levelSourcePath.c_str()); };
-
-		if (!host::OomGuard_Refusable("Save", &editedLevel, look))
-		{
-			return;
-		}
-
-		if (changedSinceTaken)
-		{
-			savedWords = std::string("Not saved (the file is as it was): the level file was changed on disk by another program since it was opened, so it is not "
-				"written over: ") + target;
-			statusWords = savedWords.c_str();
-			return;
-		}
-
-		// a level opened by its name is saved through the data folder's own folders: each a plain one, never a link (game_folder.h, F-d)
-		std::string notPlainAt;
-		if (char const *const notPlain = host::GameFolder_WhyNotPlainBelow(theGameFolder, target, &notPlainAt))
-		{
-			savedWords = std::string("Not saved (the file is as it was): ") + notPlain + ": " + notPlainAt;
-			statusWords = savedWords.c_str();
-			return;
-		}
-	}
-
-	// the view's key across the save (editor_screen_keys.cpp, ViewKey_BeforeSave): the save prepares the level it holds, so the view's level is keyed again after it
-	double keyBeforeMs = 0.0;
-	bool const savingTheViewsLevel = !saveTheModel && ViewKey_BeforeSave(open, &keyBeforeMs);
-
-	std::string backup, overWhy;
-	host::LevelSaveOver const result = levelSaveSitting.Save(open, target.c_str(), &backup, &overWhy);   // the sitting's first save keeps the file as .bak, later ones leave it (ruling B)
-
-	if (savingTheViewsLevel && result == host::LevelSaveOver::Saved)
-	{
-		ViewKey_AfterSave(open, keyBeforeMs);
-	}
-
-	if (result != host::LevelSaveOver::Saved)
-	{
-		// a replace that failed partway may have moved the file: its words name every file there instead (level_save.h, ReplaceLeftFiles)
-		savedWords = std::string("Not saved (") + host::LevelSaveOverWords(result) + (result == host::LevelSaveOver::ReplaceLeftFiles ? "): " : "; the file is as it was): ") + overWhy;
-		statusWords = savedWords.c_str();
-		LogString("save: refused, " + overWhy);
-		return;
-	}
-
-	if (editorHiddenRun)
-	{
-		savedWords = "Saved a copy: " + target;
-	}
-	else
-	{
-		size_t const slash = backup.find_last_of('\\');
-
-		savedWords = "Saved: " + target + (backup.empty() ? std::string(" | there was no file before it") : " | the level as you opened it is kept as " + backup.substr(slash == std::string::npos ? 0 : slash + 1));
-	}
-
-	statusWords = savedWords.c_str();
-	copySavedChanges = open->Changes();
-	declinedChanges = ~0u;   // every change is saved: none is one a No was said for
-
-	// the saved bytes carry the map's shapes answer over to the file written (a decline is kept: shapes_start_screen.h): the SHA-256 of the bytes the save wrote, as the next start reads the file
-	{
-		std::string savedSum;
-
-		if (host::ShapesStartScreen_WantsSavedSum(opened) && open->FileBytesSumHex(&savedSum))
-		{
-			// over the file it was opened from, the saved bytes take the place of the map's decline; to another file (a hidden run's copy) both stay
-			host::ShapesStartScreen_LevelSaved(opened, savedSum, target, _stricmp(target.c_str(), openedFile.c_str()) == 0);
-		}
-	}
-
-	if (saveTheModel)
-	{
-		hierarchyModelSavedOn = open->Identity();
-
-		if (copyFolderUsable)
-		{
-			WriteTheCollectionsText(open, copyFolder);
-		}
-	}
-	StrategyCleanNow();   // FUN_005282d0 0x52831b: DAT_00914950 = 0 (W-3)
-	LogString("save: " + target + (backup.empty() ? std::string() : ", the level as it was opened kept as " + backup));
-}
-
-// INTENG'S SAVE AT ITS OWN POINTS (Bishop's ruling 2026-11-16 23:3x, rule 10d "like inteng did"): inteng writes the level file (FUN_004719e0) with no question at Module Linking's Exit
-// when the tree changed (0x4c3ea3 / 0x4c3f5e), at Set Current (0x4c2634), at the follow's make-current with a write pending (0x4c16c2), at the ends of AutoLink (0x4c8acd), Delete Links
-// (0x4c8bbf), Load from file (0x4c909d), Add Reverse Links (0x4c8903) and the link clean (0x4c9338), at Adjacent Modules' Recalculate Entry Points once its box is closed (0x4054a6,
-// changed or not), at every mode's Exit (ExitTheMode) and when the hub is left with the hub changed
-// (FUN_004476d0 0x4476e3; Quit goes through it); a window closed writes nothing. Ours saves at the same points with SaveTheCopy (over the opened file, the level as it was opened kept as .bak at
-// the run's first save; a hidden run's stand-in). Gives the save's words, for the command's own words to carry.
-std::string SaveAtIntengsPoint()
-{
-	SaveTheCopy();
-	return savedWords;   // the save's own words, "Not saved: ..." with the path and the reason when it was not (b3d3e16)
-}
-
-// (LIGHT SOURCING: in light_screen.cpp)
-// ---- THE SCREENSHOT KEYS (GitHub #78; the owner's addition, shot_context.h): Print Screen, and Shift+F12 where Windows keeps Print Screen for its own capture. The next frame drawn
-// is saved as it is shown (the bar, an open menu, pop-up or dialog with it) as <Documents>\AVP_OpenInteng\shots\<map>-<YYYYMMDD>-<HHMMSS>.png (a hidden test run: the folder for copies
-// it was given), and the editor's context goes into the PNG as JSON (png_meta.h). The keys are taken before anything else sees them, so nothing open is closed or changed, and the status
-// line says where the picture went only after the frame was saved (the picture shows the screen as it was). inteng has neither key (FUN_004705a0: Shift saves F1 to F10 only).
-std::string shotPending;            // the path the next frame drawn is saved to; empty for none
-std::string shotWords;              // the status line's words about it
-bool shotPrintScreenSeen = false;   // a Print Screen reached the window since the editor started
-bool shotHintGiven = false;         // the words about Print Screen and Windows' own capture were said once
-bool shotFromShiftF12 = false;
-static bool shotShiftHeld = false;         // Shift went down and not up yet, as ShotKey saw it (before any menu or dialog takes the key)
-
-// The place the status line names: the folder for copies' own part only, never the user's folder in front of it (the status line is in later pictures, which may be sent to strangers)
-std::string ShotShownPlace(std::string const &name)
-{
-	return std::string(editorHiddenRun ? "" : "Documents\\") + "AVP_OpenInteng\\shots\\" + name;
-}
-
-static void ShotAsk(bool fromShiftF12)
-{
-	if (!shotPending.empty())
-	{
-		return;   // one waits for its frame already
-	}
-
-	if (!MakeTheCopiesFolder().empty())
-	{
-		shotWords = "Screenshot not saved: the folder Documents\\AVP_OpenInteng can't be used";
-		statusWords = shotWords.c_str();
-		return;
-	}
-
-	std::string folder = theCopiesFolder;
-
-	if (!folder.empty() && folder.back() != '\\' && folder.back() != '/')
-	{
-		folder += '\\';
-	}
-
-	folder += "shots\\";
-
-	char checked[MAX_PATH];
-
-	if ((!CreateDirectoryA(folder.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) || SaveFolder_WhyNotUsable(folder.c_str(), checked, sizeof(checked)) != nullptr)
-	{
-		shotWords = "Screenshot not saved: the folder " + ShotShownPlace("") + " can't be made or used";
-		statusWords = shotWords.c_str();
-		return;
-	}
-
-	char opened[MAX_PATH] = "";
-	std::string const map = LevelView_FilePath(opened, sizeof(opened)) ? std::string(opened) : openLevelName;
-	SYSTEMTIME clock = {};
-
-	GetLocalTime(&clock);
-
-	host::ShotTime when;
-
-	when.year = clock.wYear, when.month = clock.wMonth, when.day = clock.wDay, when.hour = clock.wHour, when.minute = clock.wMinute, when.second = clock.wSecond;
-
-	for (int number = 0; number < host::kShotNumbers; number++)
-	{
-		std::string const name = host::Shot_FileName(map, when, number);
-
-		if (!name.empty() && !ScreenshotNameTaken(name, (void *)&folder))
-		{
-			shotPending = folder + name;
-			shotFromShiftF12 = fromShiftF12;
-			return;
-		}
-	}
-
-	shotWords = "Screenshot not saved: 100 shots of this level in this second already in " + ShotShownPlace("");
-	statusWords = shotWords.c_str();
-}
-
-// The screenshot keys, before anything else sees a key: Print Screen's letting go (Windows hands Print Screen to a window as a key-up only, kMsgKeyUp, or kMsgSysKeyUp with Alt) and Shift+F12's
-// press (its repeats ignored). Both are swallowed whole, press and letting go, so no menu, pop-up, dialog, prompt or view gets them. True when the message was one of them.
-static bool ShotKey(UINT message, WPARAM wParam, LPARAM lParam)
-{
-	bool const press = message == kMsgKeyDown || message == kMsgSysKeyDown;
-	bool const letGo = message == kMsgKeyUp || message == kMsgSysKeyUp;
-
-	if (wParam == kKeyPrintScreen && (press || letGo))
-	{
-		if (letGo)
-		{
-			shotPrintScreenSeen = true;
-			ShotAsk(false);
-		}
-
-		return true;
-	}
-
-	// Shift is followed here too, and let through: with a drop-down or a dialog open, their code takes the key before the editor's table of keys held (keyDown) records it, so ShiftDown()
-	// alone would miss a Shift+F12 pressed over an open menu. Losing the keyboard forgets it (its letting go may go to another window).
-	if (message == kMsgFocusLost)
-	{
-		shotShiftHeld = false;
-	}
-
-	if ((wParam == kKeyShift || wParam == kKeyLeftShift || wParam == kKeyRightShift) && (press || letGo))
-	{
-		shotShiftHeld = press;
-		return false;
-	}
-
-	if (wParam == kKeyF12 && (press || letGo) && (shotShiftHeld || ShiftDown()))
-	{
-		if (press && (lParam & (1L << 30)) == 0)
-		{
-			ShotAsk(true);
-		}
-
-		return true;
-	}
-
-	return false;
-}
-
-
-// ---- THE TRACK DIALOGS as inteng draws them (Track Properties: check boxes "Loop Track", "Loop back and forth", "Playing at start", "Use Track Smoothing" with OK and Cancel, FUN_004f4090; the sound dialog:
-// a file name, the ranges, the volume and pitch, loop, with OK and Cancel, edit_sound): a form over the level, in the same gray overlay as a prompt. Up / Down / Tab move between the rows, Space ticks a
-// box, letters go into the row that has a text, Enter is OK, Esc is Cancel; a click on a row selects it (and ticks a box), a click on OK or Cancel does that. The form answers the same functions as the
-// prompts' typed answers do (the letters L B P S; "name inner outer volume pitch loop"), so the checks are the same. (Frost, 2026-11-15)
-
-std::vector<FormRow> formRows;   // not empty: the open prompt is a form
-static size_t formFocus = 0;
-
-void RunThePrompt();
-void DeleteMultipleForm();
-bool OnStrategyScreen();
-
-// A question inteng asks with a Yes / No box (FUN_00474a40): shown as the dialog, and answered through the code the typed prompt ran (RunThePrompt reads promptFor and promptText)
-void ConfirmAs(int32_t kind, std::string const &text)
-{
-	DialogConfirm(text, [kind](bool yes)
-	{
-		promptFor = kind;
-		promptText = yes ? "yes" : "no";
-		RunThePrompt();
-	});
-}
-
-// A question inteng asks with a text dialog (FUN_00474bc0: the words, one edit, Ok / Cancel): shown as the dialog, and answered through the code the typed prompt ran (RunThePrompt reads promptFor and promptText)
-void TextAs(int32_t kind, std::string const &text, std::string const &initial)
-{
-	host::DialogField field;
-
-	field.text = initial;
-	DialogText(text, std::vector<host::DialogField>(1, field), [kind](int32_t answer, std::vector<std::string> const &texts)
-	{
-		if (answer == host::kDialogOk && !texts.empty())
-		{
-			promptFor = kind;
-			promptText = texts[0];
-			RunThePrompt();
-		}
-	});
-}
-
-static void FormOpen(int32_t kind, std::vector<FormRow> const &rows)
-{
-	memset(keyDown, 0, sizeof(keyDown));
-	promptFor = kind;
-	promptText.clear();
-	formRows = rows;
-	formFocus = 0;
-}
-
-// What the form says, as the typed answer the prompt functions take
-static std::string FormTyped()
-{
-	if (promptFor == 38)   // kPromptTrackFlags: the letters of the boxes that are ticked
-	{
-		static char const letters[4] = { 'L', 'B', 'P', 'S' };
-		std::string typed;
-
-		for (size_t i = 0; i < formRows.size() && i < 4; i++)
-		{
-			typed += formRows[i].checked ? std::string(1, letters[i]) : std::string();
-		}
-
-		return typed.empty() ? std::string("0") : typed;
-	}
-
-	// the sound: name, inner range, outer range, volume, pitch, loop
-	std::string typed;
-
-	for (size_t i = 0; i < formRows.size(); i++)
-	{
-		std::string const part = formRows[i].isCheck ? std::string(formRows[i].checked ? "1" : "0") : formRows[i].text;
-
-		typed += (i ? " " : "") + (part.empty() ? std::string("!") : part);
-	}
-
-	return typed;
-}
-
-static void FormOk()
-{
-	promptText = FormTyped();
-	RunThePrompt();
-}
-
-static void FormCancel()
-{
-	formRows.clear();
-	promptFor = kPromptNone;
-	promptText.clear();
-	trackEditWords = "Cancelled";
-	statusWords = trackEditWords.c_str();
-}
-
-void FormKey(UINT message, WPARAM key)
-{
-	if (formRows.empty())
-	{
-		return;
-	}
-
-	FormRow &row = formRows[formFocus];
-
-	if (message == kMsgChar)
-	{
-		if (key == ' ' && row.isCheck)
-		{
-			row.checked = !row.checked;
-		}
-		else if (!row.isCheck && key >= 32 && key <= 126 && row.text.size() < 63)
-		{
-			row.text += (char)key;
-		}
-
-		return;
-	}
-
-	if (message != kMsgKeyDown)
-	{
-		return;
-	}
-
-	if (key == kKeyEscape)
-	{
-		FormCancel();
-	}
-	else if (key == kKeyEnter)
-	{
-		FormOk();
-	}
-	else if (key == kKeyBackspace && !row.isCheck && !row.text.empty())
-	{
-		row.text.pop_back();
-	}
-	else if (key == kKeyDown || key == kKeyTab)
-	{
-		formFocus = (formFocus + 1) % formRows.size();
-	}
-	else if (key == kKeyUp)
-	{
-		formFocus = (formFocus + formRows.size() - 1) % formRows.size();
-	}
-}
-
-// A press at x, y in the window: rows are lines 1 to n of the overlay, the OK / Cancel line follows
-static void FormClick(ui::Box const &box, int32_t x, int32_t y, int32_t lineHeight)
-{
-	if (formRows.empty() || !ui::BoxHolds(box, x, y))
-	{
-		return;
-	}
-
-	int32_t const line = (y - box.y - 3) / (lineHeight > 0 ? lineHeight : 1);
-
-	if (line >= 1 && (size_t)line <= formRows.size())
-	{
-		formFocus = (size_t)line - 1;
-
-		if (formRows[formFocus].isCheck)
-		{
-			formRows[formFocus].checked = !formRows[formFocus].checked;
-		}
-	}
-	else if ((size_t)line == formRows.size() + 1)
-	{
-		if (x < box.x + box.width / 2)
-		{
-			FormOk();
-		}
-		else
-		{
-			FormCancel();
-		}
-	}
-}
-
-// The words of the form's lines: the title, a line a row, then "OK / Cancel" and the keys
-void FormLines(std::string const &title, std::vector<std::string> *words)
-{
-	words->push_back(title);
-
-	for (size_t i = 0; i < formRows.size(); i++)
-	{
-		FormRow const &row = formRows[i];
-		std::string line = i == formFocus ? "> " : "  ";
-
-		line += row.isCheck ? (row.checked ? "[x] " : "[ ] ") + row.label : row.label + ": " + row.text + (i == formFocus ? "_" : "");
-		words->push_back(line);
-	}
-
-	words->push_back("      [ OK ]                [ Cancel ]");
-	words->push_back("Up / Down: move, Space: tick, Enter: OK, Esc: Cancel");
-}
+// (CONSTRUCTION'S FIX TEARS, TEXTURE MAP'S RECENTRE SHAPE, OBJECT PLACEMENT'S COMMANDS, THE FIELD PANEL'S KEEP, THE CAMERA FILE, SAVE A COPY, THE SCREENSHOT KEY AND THE FORMS: in editor_commands.cpp)
 
 
 // ---- THE MODE'S EXIT (the exit sweep). Every inteng mode's Exit does the same four things, read in each handler: (1) the mode's own write-back of what it holds (Path: the working path, FUN_004fab40; Hierarchy:
@@ -5443,7 +2938,7 @@ static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t targ
 
 	// the next screen's start loads the level from inteng's tree in memory (the hub's FUN_00447550, FUN_0046e700), so the view shows what the mode changed: ShowTheWorkingBytes, as the
 	// screen change of a bar pick does (RunAction). ShowTheScreen sets barScreen itself, so a mode's Exit never reached that screen change and the hub kept the picture of the level as it
-	// was opened. (Added 2026-11-17 by Melanikus (Dietrich), the view gap; found by a read-only trace of acceptance-view-gap-same-size.)
+	// was opened. (Added 2026-11-17, the view gap; found by a read-only trace of acceptance-view-gap-same-size.)
 	ShowTheWorkingBytes();
 	statusWords = exitWords.c_str();
 
@@ -5551,7 +3046,7 @@ static const char *TheClickSelects(host::PickReport const &used, bool shift, boo
 // Strategy Data's Module flags mode (command 0x2, FUN_00525700): bar page 1 of both sets is shown (+0x18(1) at 0x525725): bar A = Mode > Exit, Help; bar B = the flag menus (Add Flag, Remove Flag, View Flag, Save); its Exit (0x5) gives page 0 back (+0x18(0) at 0x5267e3) and does not leave the screen
 bool strategyFlagPage = false;
 bool strategyPanelOn = false;   // Edit Strategy opened the field panel (our stand-in for the strategy's own view): until the next click on the screen the panel may show; otherwise Strategy Data draws none
-// THE VOLUME EDITOR (FUN_005277c0, "V : Edit Volume"; Frost 2026-11-16): inteng takes the screen over: the volume is drawn as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000, block flag 0x10000000); the text lines at (16, 0 ..):
+// THE VOLUME EDITOR (FUN_005277c0, "V : Edit Volume"; 2026-11-16): inteng takes the screen over: the volume is drawn as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000, block flag 0x10000000); the text lines at (16, 0 ..):
 // "S : Set volume to module extents" (0x5ee12c), "X : Expand volume to include module" (0x5ee108), "Shift+Left Click : Select face of cube" (0x5ee0e0), "+/- : Move selected face" (0x5ee0c4), "Hold shift to move face faster"
 // (0x5ee0a4), "Press return when finished" (0x5edfe4). A left click picks a MODULE (it turns red: FUN_00529470); Shift + left click picks a FACE of the cube (FUN_00559a60: 0 min X, 1 max X, 2 min Y, 3 max Y, 4 min Z, 5 max Z; the
 // face turns green, 0x00ff00); S sets the cube to the picked module's box, X grows it to include that box; + / - move the selected face out / in by 200000 units a second (2 metres, 20 with Shift: FUN_00527e00 is the 16.16 product of
@@ -5618,7 +3113,7 @@ int32_t stabilityMin[3], stabilityMax[3];
 // Strategy Data runs one of the loops whose frame is FUN_00529370 (the flag page FUN_00525700, Stability FUN_00527370, the volume editor FUN_005277c0, the collector FUN_00526bf0, the pick loop
 // FUN_00527540): only there Insert / Home zoom (0x5293a2 / 0x5293b0). The screen's own page 0 (FUN_00522980) and a kind's Edit view (its own loop) read neither (strategy-data.md S-57).
 // The volume editor, the collector and the pick also run FROM a kind's Edit view (V; a Lift's positions FUN_0052b360 0x52b42c, a switch's, a mission's or a track's targets; every object line's pick
-// FUN_00527540), so strategyEditFan is still set while they do: their loop is FUN_00529370's all the same (S-VOL-11, Drake 11-17; the collector and the pick, S-57, Bishop 11-18: before, the view's
+// FUN_00527540), so strategyEditFan is still set while they do: their loop is FUN_00529370's all the same (S-VOL-11, 11-17; the collector and the pick, S-57, 11-18: before, the view's
 // flag shut them out, so H / N, Insert / Home and the "View Distance" line did nothing there). Only the view's own loop, with none of them running, reads none of these.
 bool StrategyInASubLoop()
 {
@@ -5665,7 +3160,7 @@ void StrategyMessage(std::string const &words)
 	strategyMessageAt = GetTickCount64();
 }
 
-static bool OnAPlacementScreen();
+bool OnAPlacementScreen();   // (editor_shared.h too: editor_commands.cpp asks it)
 
 // OBJECT PLACEMENT'S EXIT (0xa) AND SAVE (0xe) run every placed shape's save first (FUN_004d9af0 0x4d9d66 / 0x4d9eba: each object of the placement list, its +0xc = FUN_004e1f90; OP-130a), which also
 // gives an object of Type "Placed light" its default light and takes a light off any other Type (light-closeout-frost.md TB-L2): simple_object_edit.h SimpleObject_SaveAll. A refusal is said and
@@ -6458,7 +3953,7 @@ void HierarchyStatus()
 // of the selected section, "Platform speed %.3f m/s (%.3f)", "Poly Count %d", "Use Camera Root", "Detail level %d", "Detail distance %.3fm", "Current distance %.3fm", the main sequence's name, its flags (FUN_0047dc80:
 // Upper / Lower Sequence, No Interpolation, 1/2 Frame Rate), the frame flags and sounds (FUN_00478bb0: "Flag %s at 3,7", "Sound %d at %d"; the names FUN_00478f00), "Key frame :%d" (FUN_004790a0), "Timer :%d" (the
 // player's position, 0 to 65535: FUN_0047dbc0 adds the frame time to it while it runs and wraps it), "Seq. Time :%.1f sec" or "... sec  (%.1f)" with its OBASEQTM time, "(Saving Seq. Times)".
-// NOT A GAP (Vasquez 11-17, hierarchy-closeout-frost.md TB-5): "Variant %d of %s" (0x48a0e0-0x48a124) is drawn only when FUN_0057aa00(4) says the game kind DAT_00915104 is 4, and AvP's inteng
+// NOT A GAP (11-17, hierarchy-closeout-frost.md TB-5): "Variant %d of %s" (0x48a0e0-0x48a124) is drawn only when FUN_0057aa00(4) says the game kind DAT_00915104 is 4, and AvP's inteng
 // only ever sets it to 0 (FUN_0057a850 0x57a918): never in AvP. NAMED GAPS (not built, the lines are missing when they would show): the delta-state lines of the other game's mode; Poly Count shows 0 (the exe's hierarchy code only ever sets it to 0). The selected section's
 // Offset / Rel Quat are the constants the exe's own code leaves in them (0 and the identity: FUN_0047ef70 writes them each frame); the order of the delta players' blocks is the game's list order (newest first).
 
@@ -6612,7 +4107,7 @@ void WaypointTextLines(std::vector<HierarchyTextLine> *out)
 		}
 	}
 
-	WaypointNames_Lines(out);   // ours (Vasquez 11-20): the modules' names, the owner: "I don't know module names" (waypoint_mouse.h)
+	WaypointNames_Lines(out);   // ours (11-20): the modules' names, the owner: "I don't know module names" (waypoint_mouse.h)
 }
 
 
@@ -6733,7 +4228,7 @@ static int snapPointerX = -1, snapPointerY = -1;
 static int32_t snapViewHeight = 0;
 static bool snapForTrack = false;   // T-3b: the live snap is Track Editing's, on the flying end marker (the marker's pose, not the object's record, is what it keeps)
 static bool snapForSurface = false; // P3 placement mode (the owner's addition): the live loop puts the object on the surface under the pointer (surface_place.h), not on a vertex
-// THE SLIDE ON A PLAYER START (Frost 2026-11-29; the owner: "the middle diamond does not work on player start (and because of it I cannot use G/F)"): a start isn't a placed object, so
+// THE SLIDE ON A PLAYER START (2026-11-29; the owner: "the middle diamond does not work on player start (and because of it I cannot use G/F)"): a start isn't a placed object, so
 // its slide reads and writes it through Movable (movable_special.cpp, SpecialObject_Write) and draws it where the slide has it as the gizmo's drag does (MovableLive_Show)
 static bool snapSpecial = false;
 static host::MovableRef snapRef;
@@ -6744,18 +4239,18 @@ static bool SlidStartStillCurrent()
 {
 	return specialMode.haveCurrent && specialMode.kind == host::SpecialKind::PlayerStart && specialMode.ask == host::SpecialAsk::None && (int32_t)specialMode.number == snapRef.number;
 }
-static int32_t surfaceBoxMinWorld[3] = {}, surfaceBoxMaxWorld[3] = {};  // the object's box about its place, in the game's units, read at the start (its box less its place; Bishop 11-19)
+static int32_t surfaceBoxMinWorld[3] = {}, surfaceBoxMaxWorld[3] = {};  // the object's box about its place, in the game's units, read at the start (its box less its place; 11-19)
 static bool surfaceReleaseWaiting = false;   // P3 step 3: the centre ball was let go; the next frame casts at the release's pointer, then keeps (the pick needs a drawn frame)
 static std::string surfaceLast;              // the harness's: what the last cast met (state line surfacelast)
 static bool surfaceAlignUp = false;          // the owner's G while the centre ball is held (11-19): UP ("up to surface") instead of CLOSEST; every drag starts CLOSEST
 static int surfaceAxis = -1;                 // the local axis CLOSEST last chose (surface_turn.h), kept near a tie (no flicker), kept while UP is on; -1 at each drag's start
 
-// THE PICKER'S NEW OBJECT ATTACHED TO THE MOUSE (Drake 2026-11-24, the owner: "When I click the shape I want it gets "attached" to my mouse in placement "slide" mode (like I was
+// THE PICKER'S NEW OBJECT ATTACHED TO THE MOUSE (2026-11-24, the owner: "When I click the shape I want it gets "attached" to my mouse in placement "slide" mode (like I was
 // clicking the middle white diamond) until I either click it (place it somewhere) or right click it (cancel)"; his answers: two clicks on a tile as before, and no name box,
 // the editor's automatic name). The picker's object is made as today (construction_modes_screen.cpp, the same create path, typed placement's fields with it), then the centre
 // ball's slide starts on it with NO button held: it follows the surface under the pointer. A left press puts it down where it shows. Anything else that ends the slide (a right
 // press, Esc, a screen change, another snap) gives it up: the level is put back from the image taken before the object was made (OpenLevelFile::BuildLevel, then PutBackLevel),
-// the same bytes, a shape brought in for it gone too, and the same CHANGED mark (Bishop's order: a level that wasn't changed is still not changed, so Exit saves nothing it
+// the same bytes, a shape brought in for it gone too, and the same CHANGED mark (the order: a level that wasn't changed is still not changed, so Exit saves nothing it
 // wouldn't have before). Handled in SnapLiveEnd, so no way out of the slide leaves the object behind.
 static bool attachedNew = false;              // the slide is on the picker's new object
 static std::vector<char> attachedBefore;      // the level as the next save would have written it before the object was made (PlacementAttachKeep)
@@ -6769,7 +4264,7 @@ static std::string attachedName;              // the new object's name (its auto
 static std::string attachedPlacedAs;          // which game object it was made as (shape_identity.h ShapeIdentity_PlacedAsWords), and where its shape came from when brought in
 static std::string attachedWords;             // the status line's words while it follows, and after
 
-// WHILE IT FOLLOWS, NOTHING ELSE RUNS (Frost's SHOULD 1 on 4bd46a3c; the owner: "until I either click it ... or right click it"): a press on a panel (the menu bars, the
+// WHILE IT FOLLOWS, NOTHING ELSE RUNS (the SHOULD 1 on 4bd46a3c; the owner: "until I either click it ... or right click it"): a press on a panel (the menu bars, the
 // object's card) and every command, a menu's or a key's (RunAction), are refused with these words, so no menu half-opens and no command (Exit, Save) ever sees the level
 // with the new object where it was made. The camera still moves (its keys are not commands), and F, G and Esc are the slide's own. True when it refused.
 static bool PlacementAttachRefuses()
@@ -6856,7 +4351,7 @@ bool trackFly = false;
 // L: "Toggle collisions" (V-7, OP-86; FUN_004d9af0 0x4dc124-0x4dc1db): a current object (DAT_008f4f3c), Gravity off (0x4dc133), state 0 or 3 (0x4dc14f), L (slot 0x4c): the CURRENT object's block
 // gets +0x20c = 7, +0x5c ^= 0x2000 (set: it does NOT collide) and +0x60 |= 0x10000000. A mark of THAT object: "Colliding" (FUN_004df3c0 0x4df4ea flying; FUN_004e9b60 0x4e9bfc, a placed hierarchy) is
 // its own. Every start of the mode clears every mark (0x4d847d); each frame with nothing current FUN_004dd2f0 (0x4dd343-0x4dd37c) clears it on the level objects (a rif object +0x154, a level shape,
-// not +0x64 bit 0x1000000) that are within the view distance (the camera's distance to the block less its radius +0x100, under DAT_005fd678). Was: one switch for every object (Drake 11-17).
+// not +0x64 bit 0x1000000) that are within the view distance (the camera's distance to the block less its radius +0x100, under DAT_005fd678). Was: one switch for every object (11-17).
 // NAMED: Gravity on clears it on the shapes of kinds 1-5 and 15 (FUN_004e3e30), which needs the objects' kinds (with OP-47's physics); Track Editing's markers and FUN_004f49f0's hidden shapes set
 // it on blocks that are not level objects (0x4f03c2, 0x4f4be5); the radius here is half the object's drawn box's diagonal (inteng's +0x100, the shape's radius)
 static std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
@@ -6919,7 +4414,7 @@ static bool GiveUpTheClickWaits()
 
 // EVERY SCREEN CHANGE, whoever makes it: a bar pick (the frame's screen change, RunAction) or a mode's own Exit or Tab (LeaveTheMode -> ShowTheScreen, which sets barScreen itself and so
 // never reached the frame's screen change: the view gap Dietrich found, the lighting look Drake found, 11-17). Called once per change, with barScreen already the new one. A mode's own
-// start and leave hooks go here, one line each. (Added 2026-11-17 by Drake: Bishop's ruling, a shared API, editor_shared.h.)
+// start and leave hooks go here, one line each. (Added 2026-11-17 by Drake: The ruling, a shared API, editor_shared.h.)
 void OnScreenChanged(size_t was, size_t now)
 {
 	if (was == now)
@@ -7758,7 +5253,7 @@ static bool LinkedObjectWorldInFile(int32_t out[3], int32_t *radius, bool *speci
 }
 
 // While an object flies the camera link follows IT where the keys have taken it (the file still holds where it was)
-static bool LinkedObjectWorld(int32_t out[3], int32_t *radius, bool *special, uint8_t *idOut)
+bool LinkedObjectWorld(int32_t out[3], int32_t *radius, bool *special, uint8_t *idOut)
 {
 	if (!LinkedObjectWorldInFile(out, radius, special, idOut))
 	{
@@ -7803,7 +5298,7 @@ static void UpdateCameraLink(FlyCamera *camera)
 			trackEd.markerTurn[1] = since(camera->look, trackFlyBase[1]);
 			trackEd.markerTurn[2] = since(camera->roll, trackFlyBase[2]);
 
-			// CAM-4 (camera-closeout-drake.md; Vasquez 11-17): with P on (inteng's DAT_005e5188, copied to DAT_00914afc while the marker flies, 0x4dc184 / 0x4dc8b3) the mover turns the marker about
+			// CAM-4 (camera-closeout-drake.md; 11-17): with P on (inteng's DAT_005e5188, copied to DAT_00914afc while the marker flies, 0x4dc184 / 0x4dc8b3) the mover turns the marker about
 			// its PIVOT, not its centre: the point place + M d stays still (0x53dedc-0x53df73: V = d turned by the old matrix is added to the place, the matrix turned, V turned by the new one
 			// taken away), d being minus the section's object offset (FUN_004f0c70 0x4f0c97). Ours carries the marker with the camera (NAMED), so the place carried is swung by
 			// (M_now - M_base) x offset: the pivot is carried, the object swings round it, and Finish End finds the pivot where it was
@@ -7968,7 +5463,7 @@ std::string PlacementFlyStop()
 
 		flyReal = false;
 		LevelView_FlyEnd();
-		if (result == host::TrackEditResult::Done) { LevelView_PutObjectAt(flyId, flyWorld, flyTurnNow); }   // the real block where it flew: the level's bytes never move it (Vasquez 11-18)
+		if (result == host::TrackEditResult::Done) { LevelView_PutObjectAt(flyId, flyWorld, flyTurnNow); }   // the real block where it flew: the level's bytes never move it (11-18)
 		words = result == host::TrackEditResult::Done ? std::string(taken) : std::string("Fly selected object: not moved: ") + host::TrackEditWords(result);
 		LoadTheObjectListAgain();
 	}
@@ -8190,7 +5685,7 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 }
 
 // The start (FUN_004dd280) for a placed object: false when the current object is none of those (a special object keeps the click's snap)
-static bool SnapLiveStart()
+bool SnapLiveStart()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	uint8_t id[8];
@@ -8267,7 +5762,7 @@ static bool SnapLiveStartSpecial()
 	return true;
 }
 
-// V IN TRACK EDITING'S END EDIT (T-3b of reassess/track-editing-closeout-vasquez.md; Vasquez 11-17): inteng's state 3 sends V (slot 0xd87a96, 0x4dc8f6-0x4dc902) to FUN_004dd280 as Object
+// V IN TRACK EDITING'S END EDIT (T-3b of reassess/track-editing-closeout-vasquez.md; 11-17): inteng's state 3 sends V (slot 0xd87a96, 0x4dc8f6-0x4dc902) to FUN_004dd280 as Object
 // Placement does, on the FLYING object, which in the end edit is the end marker (F flies it): its place and matrix are saved (DAT_008f4b60.., DAT_008f4bb8..), and every frame it is put back to them
 // and snapped under the pointer (0x4dc995-0x4dca28, FUN_004f7000); a left press keeps the snap, Escape (0x4dca33) puts the saved pose back. With the marker not flying, V does nothing.
 // Ours: Object Placement's live snap (SnapLiveFrame, SnapToVertex_Pose) on the marker's live copy, from the marker's pose (the 3D cursor, its turn); what is kept is the marker's pose.
@@ -8336,13 +5831,13 @@ static void TrackMarkerSnapPut(int32_t const place[3], float const turn[4], bool
 	statusWords = kept ? "Snap To Vertex: the end marker is on the vertex (Finish End Pos Edit takes it)" : "Snap To Vertex: cancelled, the end marker is where it was";
 }
 
-// THE FLIP while sliding (Frost 2026-11-24; the owner: "I want "F" for "Flip" each press rotates 90% around an axis, after 4 presses goes to next axis", "So 6x "faces" of a
+// THE FLIP while sliding (2026-11-24; the owner: "I want "F" for "Flip" each press rotates 90% around an axis, after 4 presses goes to next axis", "So 6x "faces" of a
 // cube times 4x angles"): which of the 24 ways a box can stand (surface_turn.h SurfaceFlip_*) the slide starts each frame from, on top of the pose the drag started from; 0 at
 // every slide's start. surfaceFlipWords holds the status line's words while they are shown.
 static int surfaceFlip = 0;
 static std::string surfaceFlipWords;
 
-// P3 PLACEMENT MODE (the owner's addition 11-18, Hicks's plan section 5; inteng had none): the selected placed object slides over walls and floors under the pointer, its base on
+// P3 PLACEMENT MODE (the owner's addition 11-18, the plan section 5; inteng had none): the selected placed object slides over walls and floors under the pointer, its base on
 // the surface, on Snap To Vertex's live loop: its live copy shows the pose, Esc puts the saved pose back, the left press keeps what is shown (step 3: the gizmo's centre ball starts it and
 // its release keeps it). The pointer is in the editor's own pixels. False when neither a placed object nor a player start is current (SnapLiveStart's and
 // SnapLiveStartSpecial's own refusals).
@@ -8378,7 +5873,7 @@ static bool SurfaceLiveStart(int pointerX, int pointerY)
 			return true;
 		}
 
-		// the whole box, not only its base: with the closest axis the side that meets the surface pushes it out (Bishop's order 11-19)
+		// the whole box, not only its base: with the closest axis the side that meets the surface pushes it out (the order 11-19)
 		for (int i = 0; i < 3; i++)
 		{
 			int32_t const placeWorld = (int32_t)floor((double)snapSavedPlace[i] * scale + 0.5);
@@ -8439,7 +5934,7 @@ void PlacementAttachDrop()
 // The level PlacementAttachKeep kept, for a maker to put back from if it fails, so a click builds the level once (PredatorPickupMake). It stays as it is
 // while the object is made: only Keep, Drop and the end of the attached slide (SnapLiveEnd, once PlacementAttachStart has begun it) change it.
 // (Added 2026-12-11, Tao 1.)
-static std::vector<char> const *PlacementAttachKept()
+std::vector<char> const *PlacementAttachKept()
 {
 	return &attachedBefore;
 }
@@ -8500,7 +5995,7 @@ static bool SurfaceAlignKey()
 	return true;
 }
 
-// THE OWNER'S F while the object slides (2026-11-24, Bishop's order: "F when in slide mode right"): the next of the 24 ways it can stand, in his order (upright, on its left
+// THE OWNER'S F while the object slides (2026-11-24, the order: "F when in slide mode right"): the next of the 24 ways it can stand, in his order (upright, on its left
 // side, right, front, back, upside down; four quarter turns about up each; then back to upright); the next frame makes the pose again from the drag's start, flipped. The
 // owner: "Flip needs to auto switch to "snap to closest angle" G mode right, or they'll conflict": UP would put the object's own up back onto the surface and undo the flip,
 // so the first F in UP switches the slide to CLOSEST, and says so. False when no slide is held: F is then "Fly selected object", as before.
@@ -9139,7 +6634,7 @@ static bool HierarchyKey(WPARAM key)
 	}
 	else if (inMode && !shift && (key == 'D' || key == 'F'))
 	{
-		// D / F: the previous / next sequence (FUN_0048cde0: D -> 0x40, F -> 0x3f; reassess/hierarchy-play-frost.md HP-11 / HP-12), on the Hierarchy screen. DECIDED PH-14 (Drake 11-18): in Object
+		// D / F: the previous / next sequence (FUN_0048cde0: D -> 0x40, F -> 0x3f; reassess/hierarchy-play-frost.md HP-11 / HP-12), on the Hierarchy screen. DECIDED PH-14 (11-18): in Object
 		// Placement a placed hierarchy's frame (FUN_004e9cb0) reads only ',' and '.', so there D re-centres the split screen (0x4da131) and F flies it (0x4dc14f, V-6): the keys go on to the mode
 		HierarchyStepSequence(key == 'F' ? 1 : -1);
 	}
@@ -9908,7 +7403,7 @@ void RunAction(int32_t id)
 	char const *lightingWords = nullptr;
 
 	host.viewMode = host.viewMode == 4 && PlacementLighting_Flip(&lightingWords) ? 0 : host.viewMode;
-	if (lightingWords) statusWords = lightingWords;   // (not re-set from its own words otherwise: that forgets who said them, status_words.h; Vasquez 11-19)
+	if (lightingWords) statusWords = lightingWords;   // (not re-set from its own words otherwise: that forgets who said them, status_words.h; 11-19)
 
 	if (host.viewMode != 0)
 	{
@@ -10431,7 +7926,7 @@ static void PopupPicked(int32_t action)
 
 // One event from the keyboard (window_events.h), for the menu bar: while a menu is open it takes every key, and the menu key opens one.
 // The layout's keys are read as keys, in the window's procedure. Nothing else in the editor takes typing yet. (Modified 2026-11-14 by
-// Melanikus (Dietrich), F3: the shortcuts went to the layout's keys.)
+// Melanikus, F3: the shortcuts went to the layout's keys.)
 static void HandleEvent(const ui::Event &event)
 {
 	// An open pop-up takes every key
@@ -10464,7 +7959,7 @@ static void HandleEvent(const ui::Event &event)
 	}
 
 	// With the keyboard in the field panel (a click on one of its fields), every key goes to the field with focus: typing, Tab, Enter. A value
-	// it keeps is made an edit (ThePanelAnswered). (Added 2026-11-15 by Melanikus (Drake), S3d.)
+	// it keeps is made an edit (ThePanelAnswered). (Added 2026-11-15, S3d.)
 	if (fieldsHaveKeys && fieldHost.Showing())
 	{
 		int32_t const before = fieldHost.FocusedField();
@@ -10476,7 +7971,7 @@ static void HandleEvent(const ui::Event &event)
 // Where a press or a release of the mouse's button is in the panels' own picture. The menu bar's places are the editor window's, so a
 // place on the view's child window is moved into them first; and the panels are drawn into a picture of their own, which Windows
 // stretches over the window if the two sizes differ, so the place is moved into that picture's pixels (host_frame.h). A press and its
-// release are placed the same way, here. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// release are placed the same way, here. (Added 2026-11-14, F3.)
 // ---- ZOOM (Insert) and RESET ZOOM (Home), the Movement help of every 3D screen: "Insert  Zoom : Left click to choose centre of zoom, then after choosing area, left click to zoom in or right click to zoom out. (escape cancels
 // process)", "Home  Reset to default zoom level." FUN_00471cb0 (0x471cb0) is the zoom, FUN_004721a0 (0x4721a0) the reset, both called by the shared 3D frame FUN_00529370 when the key slots 0xd87a54 (Insert) / 0xd87a57 (Home) are
 // down (0x5293a2-0x5293b4). The zoom shows "Zoom... Choose centre" (0x5d3e80), waits for a press (any button) = the CENTRE; then the mouse moves a RECTANGLE of the screen's own shape about the centre (half the
@@ -10647,9 +8142,9 @@ static POINT InThePanels(HWND window, LPARAM lParam)
 }
 
 // The window's messages. Keys and the mouse are only noted here; the camera moves once a frame, in MoveTheCamera.
-// (Modified 2026-11-14 by Melanikus (Dietrich), F3: keys go through window_events.h to the menu bar and the shortcuts as well, a press of
+// (Modified 2026-11-14, F3: keys go through window_events.h to the menu bar and the shortcuts as well, a press of
 // the left button goes to the menu bar, and Windows' own key menu is swallowed for Alt alone and F10, as the editor's bar has those.)
-// STARTED WITH NO FILE (inteng: FUN_00447ed0 = FUN_00474030 + FUN_0057c800 + FUN_0057d2b0, in the window WinMain made first): the window holds only inteng's message box. Written 2026-11-16 by Melanikus (Dietrich).
+// STARTED WITH NO FILE (inteng: FUN_00447ed0 = FUN_00474030 + FUN_0057c800 + FUN_0057d2b0, in the window WinMain made first): the window holds only inteng's message box. Written 2026-11-16.
 static bool noFileScreenOn = false;   // the windows' procedure is the message's alone
 static bool noFileScreenOpen = true;
 
@@ -11362,7 +8857,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (textureColourPicking) { return 0; }   // Select Colour's grid: FUN_00560620's loop reads no key, only a mouse press (0x56086a)
 
-			// AN OPEN DIALOG TAKES THE KEYS FIRST (moved here 2026-12-12 by Melanikus): it is drawn over everything but Select Colour's grid (just above), so a
+			// AN OPEN DIALOG TAKES THE KEYS FIRST (moved here 2026-12-12): it is drawn over everything but Select Colour's grid (just above), so a
 			// key goes to it before anything under it: a help text over the level, a pick or a zoom waiting, the volume editor, Stability flags, the collector.
 			// Before, a help text under "Save changes?" took every key, so the question could not be answered by Enter or Esc
 			// the letter of the key that opened the window (dialogKeySwallowChar): only the one character message that comes next
@@ -11694,7 +9189,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && wParam == 'G' && !ctrlHeld && SurfaceAlignKey()) { return 0; }   // G while the centre ball is held: the align (the owner, 11-19)
 			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && wParam == 'F' && !ctrlHeld && !shiftHeld && SurfaceFlipKey()) { return 0; }   // F while the object slides: the flip (the owner, 11-24); else Fly selected object
 			// the picker's object following the mouse: no other key runs anything (PlacementAttachRefuses) but the slide's own (G and F above, Esc before) and the camera's, whose held
-			// state is read each frame (the move keys, Insert's zoom, Home, and Shift, Ctrl and Alt on their own). Frost's MUST 1 on 3270e559: J would fly the very object the slide
+			// state is read each frame (the move keys, Insert's zoom, Home, and Shift, Ctrl and Alt on their own). The MUST 1 on 3270e559: J would fly the very object the slide
 			// moves, ',' and '.' edit its alternate locations, the gizmo's Ctrl+Z undoes a move, and none of them goes through RunAction
 			if (message == kMsgKeyDown && attachedNew && snapLive && !IsAMoveKey(wParam) && wParam != kKeyInsert && wParam != kKeyHome && wParam != kKeyShift && wParam != kKeyCtrl &&
 				wParam != kKeyAlt && PlacementAttachRefuses()) { return 0; }
@@ -11778,7 +9273,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// A key of the layout in use does its action (editor_actions.h), read as the key itself, never as the letter it types. Not while
 			// a menu has the keys, not with Alt (or AltGr, Ctrl and Alt) held, and only on the key's first press: a key held down sends
-			// kMsgKeyDown again and again, with bit 30 of lParam saying it was down already. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+			// kMsgKeyDown again and again, with bit 30 of lParam saying it was down already. (Added 2026-11-14, F3.)
 			bool screenKeyDone = false;
 
 			// A key a SCREEN of inteng reads itself (screen_keys.h): the screen's own key wins over the editor's, as inteng's handler is the one that reads the key there
@@ -12001,7 +9496,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (wParam >= kKeyF1 && wParam <= kKeyF12 && host::SkyMapScreen_Is(barScreen))
 					{
-						// SKY MAP KEEPS NO CAMERA PLACES (added 2026-12-12 by Melanikus): F1 to F12 bring back the level modes' camera places, and Shift with them
+						// SKY MAP KEEPS NO CAMERA PLACES (added 2026-12-12): F1 to F12 bring back the level modes' camera places, and Shift with them
 						// keeps one. Over the star system they mean nothing: a level opens with every place at its middle (inteng's, the first frame below), so F8
 						// here put the camera at the system's middle, and Shift+F8 kept Sky Map's camera as a place the level modes brought back later. Sky
 						// Map's own F keys are taken above (F6 the ground view), and Shift+F12's screenshot before everything: the rest do nothing
@@ -12053,7 +9548,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == 'V' && !shiftHeld)
 					{
-						// the Edit Strategy dialog's "V : Edit Volume" (inteng's string), as a key on the Strategy screen: the same click pick as the item. (S-59, Vasquez 11-17: T no longer does the
+						// the Edit Strategy dialog's "V : Edit Volume" (inteng's string), as a key on the Strategy screen: the same click pick as the item. (S-59, 11-17: T no longer does the
 						// same with "T : Change Target": inteng reads T only inside the switch kinds' Edit views, which take it before this (52 / 61 / 66 / 68), and does nothing with it on page 0)
 						StrategyModeCommand(0x101);
 					}
@@ -12064,7 +9559,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == 'E')
 					{
-						// Strategy mode's E (FUN_00524e90 0x524ee7: slot 0xd87a85 makes the command 7): Edit Strategy. Shift too: the slot is set whatever Shift is (FUN_0058c010 0x58c182; S-52, Vasquez 11-18)
+						// Strategy mode's E (FUN_00524e90 0x524ee7: slot 0xd87a85 makes the command 7): Edit Strategy. Shift too: the slot is set whatever Shift is (FUN_0058c010 0x58c182; S-52, 11-18)
 						StrategyModeCommand(7);
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == kKeyTab && strategyFromPlacement && !StrategyLoopHoldsTheBar())
@@ -12260,7 +9755,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (textureColourPicking) { POINT const at = InThePanels(window, lParam); TextureColourPickPress(at.x, at.y, true); return 0; }   // Select Colour's grid (Shift+K, FUN_00560620)
 
-			// AN OPEN DIALOG TAKES THE PRESS FIRST (moved here 2026-12-12 by Melanikus): it is drawn over everything but Select Colour's grid (just above), so a
+			// AN OPEN DIALOG TAKES THE PRESS FIRST (moved here 2026-12-12): it is drawn over everything but Select Colour's grid (just above), so a
 			// press goes to it before anything under it: the water's picture grid, the texture chooser, an animation playing, a help text over the level.
 			// Before, a help text under "Save changes?" took the press on No, and the question stayed up
 			// inteng's message / confirm / text / list dialogs (dialog_box.h, list_picker.h) take every press; under a form whose view stays live (Water Options), a
@@ -12459,8 +9954,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// A press the menu bar took nothing from goes to the panels first (L-1: they are over the level): on a row of the object list it
 			// selects that row's object, even when the row was chosen already, as the selection may be something else by now (Added
-			// 2026-11-14 by Melanikus (Dietrich), F3); on any other panel's gray it does nothing. Only a press outside every panel reaches the
-			// level, where it is a pick, in the view's own pixels (Added 2026-11-14 by Melanikus (Frost)).
+			// 2026-11-14, F3); on any other panel's gray it does nothing. Only a press outside every panel reaches the
+			// level, where it is a pick, in the view's own pixels (Added 2026-11-14).
 			if (answer == ui::MenuAnswer::Nothing)
 			{
 				bool onRow = false;
@@ -12619,7 +10114,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// The button let go: a press on a menu's title, a drag and a release on an item picks it, as Windows' own menus do
-			// (MenuBar::Release). (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+			// (MenuBar::Release). (Added 2026-11-14, F3.)
 			POINT const at = InThePanels(window, lParam);
 
 			AfterMenu(menuBar.Release(at.x, at.y), menuBar);
@@ -12667,7 +10162,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		case kMsgSysKeyUp:
 			// A key let go of while Alt is down comes as kMsgSysKeyUp, not kMsgKeyUp: without this it stayed held in the table (Ctrl let go under Alt, then a plain B ran
 			// Ctrl+B, the Headlight: ML-M-76 of module-linking-map-dietrich.md). inteng reads its key table from the keys' real state, so a key let go is up. The message
-			// still goes on to DefWindowProc, as before. (Added 2026-11-17 by Melanikus (Dietrich).)
+			// still goes on to DefWindowProc, as before. (Added 2026-11-17.)
 			keyDown[wParam & 0xFF] = false;
 
 			if (wParam == 'S')
@@ -12732,7 +10227,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (textureColourPicking) { POINT const at = InThePanels(window, lParam); TextureColourPickPress(at.x, at.y, false); return 0; }   // Select Colour's grid: not a colour
 
-			// (moved here 2026-12-12 by Melanikus: before AutoLink's cancel, the texture windows and Show All, which are drawn under the dialog)
+			// (moved here 2026-12-12: before AutoLink's cancel, the texture windows and Show All, which are drawn under the dialog)
 			// an open dialog takes the right press too: a list's right-click handler (the sound chooser's listen), else nothing
 			if (ADialogIsOpen())
 			{
@@ -12952,10 +10447,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (ShapePickerScreen_IsOpen()) { POINT const at = InThePanels(window, lParam); ShapePickerScreen_Hover(at.x, at.y); }   // the placement picker's tile under the pointer says what it is (typed placement)
 			if ((wParam & kHeldLeft) && ShapePickerScreen_IsOpen() && ShapePickerScreen_Drag(InThePanels(window, lParam).y)) { return 0; }   // the placement picker's scroll thumb held: the rows follow it
-			if (!(wParam & kHeldLeft)) { ShapePickerScreen_Release(); }   // the left button is up: a thumb still held (let go outside the window) is let go (Frost's SHOULD 1)
+			if (!(wParam & kHeldLeft)) { ShapePickerScreen_Release(); }   // the left button is up: a thumb still held (let go outside the window) is let go (the SHOULD 1)
 			if ((wParam & kHeldLeft) && WaterPictureGrid_IsOpen() && WaterPictureGrid_Drag(InThePanels(window, lParam).y)) { return 0; }   // the picture grid's thumb held: the rows follow it
 			if (!(wParam & kHeldLeft)) { WaterPictureGrid_Release(); }   // and the picture grid's, let go outside the window
-			if (!(wParam & kHeldLeft)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
+			if (!(wParam & kHeldLeft)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; the SHOULD 1)
 			if (!(wParam & kHeldLeft)) { WaterfallGizmo_ButtonUp(); }   // and a waterfall's (waterfall_gizmo.h)
 			if (!(wParam & kHeldLeft)) { GizmoScreen_Release(); }   // and the mouse gizmo's drag, ended as a release: written where it was last shown (gizmo_screen.h; nothing without a drag)
 			if (!(wParam & kHeldLeft)) { WaypointGizmo_Release(); }   // and a waypoint box's drag (waypoint_gizmo.h)
@@ -13024,7 +10519,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				acousticPointerX = host::TextScale_ToOwn(MsgX(lParam));
 				acousticPointerY = host::TextScale_ToOwn(MsgY(lParam));
 			}
-			if (OnWaypointScreen() && window == hWndMain) WaypointNames_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // the names under the mouse (Vasquez 11-20)
+			if (OnWaypointScreen() && window == hWndMain) WaypointNames_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // the names under the mouse (11-20)
 
 			if (onTextureMap && textureFlagList && window == hWndMain)
 			{
@@ -13222,7 +10717,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				std::string why;
 				// REFUSED WHILE SOMETHING RUNS ON THE LEVEL, as the editor's own reopen is (ShapesReopenTheLevel): a plot's worker, AutoLink, a links delete or All
 				// stock maps reads the level, and a plot's worker is only stopped at the program's end (CloseTheLevel), so the level is never freed under one
-				// (Vasquez's MUST 1 on 5422d4f3). Changes not saved don't refuse it: a test may throw its changes away
+				// (the MUST 1 on 5422d4f3). Changes not saved don't refuse it: a test may throw its changes away
 				// The runs are the one list (LevelRunNow)
 				char const *const running = LevelRunNow();
 
@@ -13394,7 +10889,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		case kMsgDpiChanged:
 			// Moved to a screen with another scaling: Windows suggests the window's place and size there, which keeps it looking as big as it
 			// did. Only the editor's own window takes it; the panels and the view follow its new size on the next frame. (Added 2026-11-14 by
-			// Melanikus (Dietrich), F3.)
+			// Melanikus, F3.)
 			if (window == editorWindow && lParam)
 			{
 				RECT const *const suggested = (const RECT *)lParam;
@@ -13546,7 +11041,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// The game's own wait for a lost device (R_BeginScene, d3_func.cpp:352) pumps the messages and ends only on !bRunning, so
 			// closing the window has to say so to the game as well, or the editor would never close while the device was lost.
-			// (Modified 2026-11-14 by Melanikus (Dietrich), F3.)
+			// (Modified 2026-11-14, F3.)
 			running = false;
 			bRunning = false;
 			return 0;
@@ -13554,7 +11049,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	return EditorWindow_Default(window, message, wParam, lParam);
 }
 
-// Whether a move's key is held down (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+// Whether a move's key is held down (Added 2026-11-14, F3.)
 static bool Held(EditorMove move)
 {
 	uint8_t const key = EditorActions_MoveKey(move);
@@ -13778,7 +11273,7 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 		return;
 	}
 
-	// THE CAMERA'S TURN KEYS (Bishop 11-17 ~06:00; A-7's mapping, reassess/op-moving-dietrich.md): the camera block has the same mover as a flown object, so its turn is the same: this frame's angles
+	// THE CAMERA'S TURN KEYS (11-17 ~06:00; A-7's mapping, reassess/op-moving-dietrich.md): the camera block has the same mover as a flown object, so its turn is the same: this frame's angles
 	// (TurnKeysOfFrame: about 684 of 4096 a second for one key, at any frame rate), then THE WIDE VIEW (0x53de00-0x53de84: the camera block holds the camera object, +0x6c; when its view's +0x34 / +0x38,
 	// half the screen's width unless zoomed (FUN_004721a0), is over 512, the y turn becomes y x 512 / it and the x turn x x 512 / it (FUN_0053e5a0, cut toward 0), never 0 for a key that turned: +-1),
 	// then the view's matrix turned by them about its OWN axes (MatrixMultiply(+0x38, M, +0x38), MNormalise). Ours keeps the camera as its turn, look and roll: the view's matrix is made of them
@@ -13792,7 +11287,7 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 		TurnKeysOfFrame(cameraTurnCarry, angles);
 
 		// the view's scale (+0x34 / +0x38): half the width, times Insert's zoom (FUN_00471cb0 multiplies the scale, FUN_004721a0 puts half the width back), so a zoom in slows the turn
-		// (camera-closeout-drake.md CAM-2, Drake 11-17: the zoom was left out)
+		// (camera-closeout-drake.md CAM-2, 11-17: the zoom was left out)
 		int const half = (int)((double)(frameViewWidth / 2) * (double)zoomScale);
 
 		if (half > 0x200)
@@ -14149,7 +11644,7 @@ static bool SettingWritten(const char *settingsFile, const char *name)
 }
 
 // INTENG'S MENU FONT (view-state-table.md H-5b, H-5c, H-5e): its Tools\font16.fnt, in the editor itself (menu_font_data.h, its 4428 bytes copied one for one from the file).
-// Modified 2026-11-24 by Melanikus (Frost), the owner's ruling made plain ("Dude, I was specific about RIFs", "This ONLY applied to rifs": only Rebellion's RIF data stays
+// Modified 2026-11-24, the owner's ruling made plain ("Dude, I was specific about RIFs", "This ONLY applied to rifs": only Rebellion's RIF data stays
 // out of our source): it was read at run time from Tools\font16.fnt beside the program or in the IntengTools folder, so a player without inteng's files had the game's
 // smoothed font. The bytes are still read through MenuFont_Read's checks, as a file was (menu_font.h); refused, the menus keep the game's small font and the status line
 // says why.
@@ -14178,15 +11673,15 @@ static void MenuFontStart()
 	host::MenuPaint_SetMenuGlyphs(true);                 // glyph 2 marks a sub-menu's row
 }
 
-// THE SIZE THE EDITOR STARTS AT (reassess/startup-screen-frost.md SS-1..SS-13; Bishop's order 11-16 from Melanikus, "Set my inteng to start at max resolution", and his rulings). Inteng: 640 x 480,
+// THE SIZE THE EDITOR STARTS AT (reassess/startup-screen-frost.md SS-1..SS-13; the order 11-16 from Melanikus, "Set my inteng to start at max resolution", and his rulings). Inteng: 640 x 480,
 // then -r, then IntengOptions.ini's Screen Width / Height (read last: the file wins), full screen unless -w (FUN_0058c9e0, FUN_00493ce0, FUN_0058bdf0). Ours: IntengOptions.ini next to this
 // program first, then in the folder the setting IntengTools names, read as hostile input (at most 64 KB, inteng_options.h) and NEVER written (it is classic inteng's own file, SS-11); none
 // found: inteng's 640 x 480 (SS-12). The size is bounded to the primary monitor (at least 640 x 480); a popup over the whole monitor when the framed window wouldn't fit its work area (inteng's
 // full screen, without its display mode change or its exclusive screen: SS-8, SS-10), else a framed window whose client is that size, at the work area's corner (as -w's 0,0). -w: always
 // framed. A hidden test run (-picture) reads no IntengOptions.ini and keeps its 1024 x 768 window, which every acceptance's places hang on, unless -options <folder> or -r is given (SS-13).
-// Written 2026-11-16 by Melanikus (Frost). Modified 2026-11-18 by Melanikus (Frost), the owner's ruling (SS-14, named): our own AVP_OpenInteng.ini's StartWidth / StartHeight are the size over
+// Written 2026-11-16. Modified 2026-11-18, the owner's ruling (SS-14, named): our own AVP_OpenInteng.ini's StartWidth / StartHeight are the size over
 // inteng's 640 x 480 and under -r and IntengOptions.ini, and its Windowed=true frames the window as -w does (editor_options.h EditorOptions_Start); the release zip ships 1280 x 720, windowed.
-// Modified 2026-12-12 by Melanikus (Tao 1): the folder IntengTools names is held to the data folder's rule before anything is opened, so never another
+// Modified 2026-12-12: the folder IntengTools names is held to the data folder's rule before anything is opened, so never another
 // computer's share or a device's name, and each IntengOptions.ini is judged on its open handle before a byte is read (inteng_options_file.h). A refusal is
 // said in the log without the path, and the size stays as with no file.
 struct StartPlace
@@ -14346,7 +11841,7 @@ static int Stop(const char *why)
 // the level only while they are OPEN: the field panel opens when something is selected, the list from the View menu's Object list, and Esc
 // closes the one opened last. They share the left column below the bar (HostFrame_ShareTheColumn). Everything is added to the game's own
 // frame, after the level and before the frame is finished (LevelView_Draw), so it is in the shown frame and in every picture. A click goes to
-// the topmost panel under it first, and reaches the level only outside them all. (Added 2026-11-15 by Melanikus (Dietrich), L-1.)
+// the topmost panel under it first, and reaches the level only outside them all. (Added 2026-11-15, L-1.)
 
 static void ToggleTheObjectList()
 {
@@ -14425,7 +11920,7 @@ host::PaintBox GrayBehind(int32_t x, int32_t y, int32_t width, int32_t height)
 // ---- THE PROMPTS (M-1, object placement: inteng's Find and Move relative, and the editor's Name object) ----
 // A prompt is a line typed over the level: its words, what was typed so far and a hint, on gray, and nothing else takes a key or a press until
 // Enter answers it or Esc cancels it. What is typed is from a person, so it is checked as hostile: letters 32 to 126 only, at most 63. The
-// answers go through object_place_edit.h, which holds every limit. (Added 2026-11-15 by Melanikus (Dietrich), M-1.)
+// answers go through object_place_edit.h, which holds every limit. (Added 2026-11-15, M-1.)
 
 // What a prompt's status line says, in the buffer the status line reads from
 void Answer(const std::string &words)
@@ -14590,7 +12085,7 @@ std::string HexOf(const uint8_t *id)
 // adjacent modules" when there are none, and otherwise lists them in a chooser titled "Modules without adjacent modules". Here the status line
 // says how many there are and names the one now selected, and each press goes on to the next (the UI is ours, what is listed is inteng's).
 // matches FUN_00404a20 (menu-reads-1-full.txt:7332-7420). Its first step, FUN_00404040, writes the CURRENT module's list back, and does nothing while
-// no module is current (DAT_005c3868 < 0), which is always so until Set Current is built. (Added 2026-11-15 by Melanikus (Drake).)
+// no module is current (DAT_005c3868 < 0), which is always so until Set Current is built. (Added 2026-11-15.)
 static void FindNotDoneAfterTheWrite();
 
 static void FindNotDoneAdjacent()
@@ -14670,8 +12165,8 @@ static void FindNotDoneAfterTheWrite()
 // the questions in the run's order, then writes it all (NAMED: inteng works each entry out after the answers before it; an answer takes out one
 // entry only, so a later one comes out the same unless its AI group reads that list). inteng says "Entry points calculated" (0x5c39c8) and, once
 // the box is closed, WRITES THE LEVEL FILE (FUN_004719e0(DAT_0060801c, 0) at 0x4054a6, whether anything changed or not): ours saves there too
-// (SaveAtIntengsPoint), and the status line carries the save's words. (Added 2026-11-15 by Melanikus (Drake). The save added 2026-11-17 by
-// Melanikus (Dietrich), AD-1; the questions and the taking out, AD-2 / AD-5 of reassess/adjacent-closeout-dietrich.md.)
+// (SaveAtIntengsPoint), and the status line carries the save's words. (Added 2026-11-15. The save added 2026-11-17 by
+// Melanikus, AD-1; the questions and the taking out, AD-2 / AD-5 of reassess/adjacent-closeout-dietrich.md.)
 // FUN_00403d50 has three callers, and each goes on its own way once the run is done (AD-6): Adjacent's Recalculate Entry Points (0x405474: the box, then the save),
 // Module Linking's Exit + New / All Adjacencies (FUN_004c5a30 0x4c603a: the save, no box) and Waypoint's Recalculate all (FUN_00583d00 0x583fee: the markers made
 // again, no save). So the run is started by StartEntryRecalc (editor_shared.h) with what comes after it (done, given the run's words once all is written).
@@ -14954,8 +12449,8 @@ static void StrategyViewDistanceEveryFrame()
 		return;
 	}
 
-	// a kind's Edit view reads neither H nor N; the volume editor, the collector and the object pick it starts are FUN_00529370's loops, where H / N and the hiding go on (S-VOL-11, Drake 11-17;
-	// S-57, Bishop 11-18)
+	// a kind's Edit view reads neither H nor N; the volume editor, the collector and the object pick it starts are FUN_00529370's loops, where H / N and the hiding go on (S-VOL-11, 11-17;
+	// S-57, 11-18)
 	if (strategyEditFan && !StrategyInASubLoop())
 	{
 		return;
@@ -15051,7 +12546,7 @@ static void HubViewDistanceEveryFrame()
 	hubDistanceApplied = true;
 }
 
-static bool OnAPlacementScreen()
+bool OnAPlacementScreen()
 {
 	return barScreen < host::kIntengScreenCount && (strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 || strcmp(host::kIntengScreens[barScreen].name, "Placement mode 1 (sounds)") == 0);
 }
@@ -15155,7 +12650,7 @@ void SpecialIconTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 		}
 		else if (o.kind == host::SpecialKind::PlayerStart)
 		{
-			// turned by its AVPSTART matrix, which the game takes as the player's own (its reader leaves o.turn the identity, so the icon never turned: Bishop's item 4, 11-19); while a
+			// turned by its AVPSTART matrix, which the game takes as the player's own (its reader leaves o.turn the identity, so the icon never turned: The item 4, 11-19); while a
 			// drag holds it, by the matrix that drag's turn is written as (movable_matrix.h)
 			int32_t startMatrix[9];
 
@@ -15321,8 +12816,8 @@ void SpecialIconTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 	// overlap the one drawn LAST is seen. They were given nearest first, so a farther icon was painted over a nearer one (a V made Behind another, seen from behind, looked to
 	// be behind it). So they are given FARTHEST FIRST, the painter's order: the farthest object first, and each object's own faces farthest first too, so a nearer face is
 	// drawn over a farther one. (NAMED: the order is by each face's middle, as a painter's is; two faces that cross each other can't be put right by any order.)
-	// DEBT (Frost's NIT on 5c2283d6): the EXACT fix is in avpx, the hook writing the depth buffer for these triangles (d3d_render.cpp DrawEditorWorldTriangles,
-	// D3DRS_ZWRITEENABLE TRUE): a scratch build of it read the same numbers as this order on every depth scenario (Drake, 2026-11-25). For when avpx is next changed.
+	// DEBT (the NIT on 5c2283d6): the EXACT fix is in avpx, the hook writing the depth buffer for these triangles (d3d_render.cpp DrawEditorWorldTriangles,
+	// D3DRS_ZWRITEENABLE TRUE): a scratch build of it read the same numbers as this order on every depth scenario (2026-11-25). For when avpx is next changed.
 	auto const distance = [&eye](int32_t const a[3], int32_t const b[3], int32_t const c[3])
 	{
 		double sum = 0.0;
@@ -15572,8 +13067,8 @@ static void AddThePanels(void *context)
 }
 // (THE PROOF RUNS: in editor_proofs.cpp)
 
-// THE LEVEL THE EDITOR HOLDS, AND ITS OPEN AND CLOSE (moved out of main() unchanged in order, 2026-11-22 by Melanikus (Dietrich), for All stock maps:
-// Vasquez's plan, AvP-docs director/plan-all-stock-maps.md). main() opens the first level and closes the last through them, so a level can be
+// THE LEVEL THE EDITOR HOLDS, AND ITS OPEN AND CLOSE (moved out of main() unchanged in order, 2026-11-22, for All stock maps:
+// The plan, AvP-docs director/plan-all-stock-maps.md). main() opens the first level and closes the last through them, so a level can be
 // closed and the next opened in the same sitting. heldLevel was main()'s own openLevel.
 static std::unique_ptr<OpenLevelFile> heldLevel;
 
@@ -15585,7 +13080,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	std::string *outsideShapesWords, char *why, size_t whySize)
 {
 	openLevelName = levelName;
-	viewWantsEveryObject = false;   // a new level asks again below (Drake's NIT 2 on 025a79b6: a flag left by the last level's failed reload carried over to this open)
+	viewWantsEveryObject = false;   // a new level asks again below (the NIT 2 on 025a79b6: a flag left by the last level's failed reload carried over to this open)
 
 	// THE SKY MAP WINDS belong to a level's bodies, by their numbers, and are held only while the editor runs (star_air.h): none set on a level before this one is this one's
 	host::StarAir_ForgetWinds();
@@ -15602,7 +13097,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	// THE FIRST FRAME, as inteng's: the hub (FUN_00447550) ends with FUN_00470550(10), the camera from slot 10, which holds the origin (0, 0, 0) and the identity turn (DAT_00636f90 + 0x78,
 	// DAT_005d3b38 + 0x168: nothing but a camera file beside the level, <RIFFNAME>.cam, written by inteng's own Exit, fills them in, and the level's CAMORIGN adds its offset to every slot
 	// at FUN_00470950: both still to be read, the camera file by this editor never being written), and the Gouraud switch is OFF (lighting starts off: FUN_004d67f0's DAT_008f4f0c = 0). Every
-	// other slot starts the same. (Joined 2026-11-16 by Melanikus (Dietrich), startup-trace.md section 6.)
+	// other slot starts the same. (Joined 2026-11-16, startup-trace.md section 6.)
 	{
 		FlyCamera const atTheOrigin = { 0, 0, 0, 0, 0, 0 };
 
@@ -15622,7 +13117,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 
 
 	// A -picture run says at once where the level put things and where the camera starts (level_view.h), so a run cut short has it too.
-	// (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+	// (Added 2026-11-14, F3.)
 	if (pictureAfter)
 	{
 		printf("AVP_OpenInteng: start: %s\n", LevelView_StartWords());
@@ -15632,7 +13127,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	// The level as the editor holds it (NotHeldWords says what a failure means): its file's bytes, and the chunks the game's own loader
 	// made from exactly those bytes (level_file.h). LevelObjects_Hold opens it from the path the game loaded the level from, so the
 	// picture and the objects are of one file, and hands it to the lookups (level_objects.h); the stock proof opens its levels through
-	// the same call. It's let go of at the end, before the game's level is closed. (Added 2026-11-15 by Melanikus (Dietrich), after
+	// the same call. It's let go of at the end, before the game's level is closed. (Added 2026-11-15, after
 	// checkpoint 1's hidden run found the object list empty: the game's own copy of the level's file is gone once the level is loaded.)
 	heldLevel.reset(new OpenLevelFile);
 	OpenLevelFile *const openLevel = heldLevel.get();
@@ -15683,7 +13178,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	viewChanges = cageTaken ? changesAsLoaded : openLevel->Changes();   // the game's view is of these bytes (ShowTheWorkingBytes); of the file's, with the cage, when the cage was taken
 	ViewKey_AtOpen(openLevel, !notHeldWords && !cageTaken);   // and its key (editor_screen_keys.cpp: a change of the sky alone doesn't load the view again); none with the cage taken
 
-	// OP-137b (Bishop's ruling Q2, 11-17: EVERY open path, as inteng refreshes at every load, FUN_005149e0): a level opened by its NAME from the data folder (Level=, no file on the command
+	// OP-137b (the ruling Q2, 11-17: EVERY open path, as inteng refreshes at every load, FUN_005149e0): a level opened by its NAME from the data folder (Level=, no file on the command
 	// line) is never written, so its outside shapes are brought up to date on the HELD level, in memory (ReplaceLevel). Its Changes() then differs from the view's, so the view loads those
 	// working bytes on the next frame (ShowTheWorkingBytes); a save writes them, to the copy the user picks. The double-click path did it on the editor's own copy, above.
 	if (openedByName && !notHeldWords)
@@ -15725,7 +13220,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	}
 
 	// A file of objects with no modules (the HUD weapons, the character models) draws nothing through the game's modules: every object of it is made a display block of the game's own, where the file puts it
-	// (hierarchy_view.h, ModelObjects_Build), and the camera starts in front of them all. (Added 2026-11-15 by Melanikus (Frost), the marwep fix.)
+	// (hierarchy_view.h, ModelObjects_Build), and the camera starts in front of them all. (Added 2026-11-15, the marwep fix.)
 	if (pictureAfter)
 	{
 		printf("AVP_OpenInteng: model objects: the game has %d modules (ModuleArraySize)\n", (int)LevelView_ModuleCount());
@@ -15734,7 +13229,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 
 	// inteng starts with LIGHTING OFF in every file (Misc > Lighting, item 0x54, FUN_004d67f0 (0x4d67f0): its flag DAT_008f4f0c is 0 in .bss at the start and FUN_004d68e0 ticks the item from it at 0x4d8409; with the flag 0 the
 	// function keeps the textured polygons plain, item types 6 -> 5 and 0x18 -> 7): textures at their full colours, unshaded. The editor's Gouraud switch is that item; a -viewmode on the command line is what a person asked for and is kept.
-	// (Bishop 11-16 00:05, Melanikus's rule 10a: no substitutes. Added 2026-11-15 by Melanikus (Frost).)
+	// (11-16 00:05, Melanikus's rule 10a: no substitutes. Added 2026-11-15.)
 	if (gouraudAsInteng && ViewToggles_Now().gouraud == host::Gouraud::On)
 	{
 		statusWords = ViewToggles_UseNow(host::ViewToggle::GouraudSwitch);
@@ -15804,7 +13299,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		statusWords = starRecordsWords.c_str();
 	}
 
-	// OP-140 (Bishop's ruling 11-17, a named difference): which outside shapes the open brought up to date; after the start's Gouraud words, and a level not held says so over it
+	// OP-140 (the ruling 11-17, a named difference): which outside shapes the open brought up to date; after the start's Gouraud words, and a level not held says so over it
 	if (!outsideShapesWords->empty())
 	{
 		// whatever the start put on the line stays after them: a -viewmode's words (open-path-6), how many pictures are missing
@@ -15849,7 +13344,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	}
 
 	// The object list, from the level just opened (level_objects.h). The list copies what it shows at once, as the level's own bytes are
-	// only good while it stays open. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+	// only good while it stays open. (Added 2026-11-14, F3.)
 	{
 		std::vector<host::LevelObject> found;
 
@@ -15864,7 +13359,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		listSawChanges = host::Selection_Changes();
 
 		// A -picture run says how many rows the list got, its first row's ID and name, and whether the level's tree was read at all, so a
-		// list that came up empty (no tree, no objects in it, or every ID 0) is seen at once. (Added 2026-11-14 by Melanikus (Dietrich),
+		// list that came up empty (no tree, no objects in it, or every ID 0) is seen at once. (Added 2026-11-14,
 		// after checkpoint 1's hidden run found the list empty.)
 		if (pictureAfter)
 		{
@@ -15904,14 +13399,14 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 }
 
 // THE LEVEL'S SOUNDS LET GO, every one the editor holds, BEFORE THE GAME'S LEVEL GOES: at CloseTheLevel, and before the game's view loads the level again
-// (ShowTheWorkingBytes: at each new object, OP-26c, and at a screen change). ONE LIST for both (Frost's track player sounds join it). Vasquez 2026-11-24, the owner's "every
+// (ShowTheWorkingBytes: at each new object, OP-26c, and at a screen change). ONE LIST for both (the track player sounds join it). 2026-11-24, the owner's "every
 // object I place starts a loop of some sound, looks like gun reload"): the game's teardown lets go of every loaded sound and the load fills its table again, so
 // every sound the editor holds goes FIRST, as CloseTheLevel does, and the placed sounds are made again on the new table the next frame (placedSoundsOpen
 // cleared: Object Placement's frame syncs them). Before, they were kept across the reload with their old sample numbers and pointers into the freed sounds:
 // their loops played whatever sample took those numbers (MEASURED on Derelict: its SIREN.WAV x 2 and BrokenLight02.wav became wil_pulse_rifle_ready.wav x 2
 // and Ed_Sadar_reload.wav at the first placement), their OpenAL sources left on freed buffers (the owner's log: about 320 AL_INVALID_OPERATION a sitting),
 // and their next let-go (LoseSound) worked on freed sound data: a memory-safety bug (Tao 1). In every published alpha too (0 to 5)
-// THE FILM PREVIEW FIRST (Dietrich 2026-11-30, Bishop's order on the owner's "the audio just died and video kept going"): Video mode's or a Message window's
+// THE FILM PREVIEW FIRST (2026-11-30, the order on the owner's "the audio just died and video kept going"): Video mode's or a Message window's
 // preview plays its sound from an OpenAL source of its own, made in the game's sound system, which TrackPlay_EndSounds ends below. Left playing, its picture
 // went on with its source and buffers gone with that sound system: silent (acceptance-film-preview-reopen). A screen change already stopped it first; a
 // close (the level opened again, the program's end) didn't.
@@ -15943,7 +13438,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 
 	// AT THE PROGRAM'S END ONLY: a plot's worker still searching is stopped and waited for first, while the level and its grid are still there
 	// (autoplot_command.h; never between two levels: All stock maps closes a level only when no plot runs, and AutoPlotCommand_Stop is no cancel,
-	// Vasquez 11-22), and the Video screen's worker (a video read or a film made) stopped and waited for (video_mode_screen.h)
+	// 11-22), and the Video screen's worker (a video read or a film made) stopped and waited for (video_mode_screen.h)
 	if (programEnd)
 	{
 		AutoPlotCommand_Stop();
@@ -15956,20 +13451,20 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 		theCamera = nullptr;   // between levels the camera stays: it is main()'s own, and the next level's open sets it
 	}
 
-	// THE PLACEMENT PICKER closes before its level goes (Frost's lead, Bishop's order, 2026-11-23): its list and its tiles' shape numbers are this level's, and
+	// THE PLACEMENT PICKER closes before its level goes (the lead, the order, 2026-11-23): its list and its tiles' shape numbers are this level's, and
 	// left open across a reopen a tile could draw and place another shape than the one it names. (Its check of the level's generation catches any other way.)
 	ShapePickerScreen_Close(false);
 	host::FastFiles_Close();   // a Fast Files window still up: its pictures' textures go back before the renderer's end (fast_files_ui.h)
 	WaterPictureGrid_LevelGoes();   // the picture grid too: its choices are this level's, and the pictures it kept go before the level does (water_picture_grid.h)
 
-	// THE SHAPE CHOOSER is left before its level goes, as its Esc leaves it (Bishop's order 2026-11-24, acceptance-shape-chooser-reopen): its preview is a block of the
+	// THE SHAPE CHOOSER is left before its level goes, as its Esc leaves it (the order 2026-11-24, acceptance-shape-chooser-reopen): its preview is a block of the
 	// game's list, and its list holds the level's shape numbers. Not at the program's end: nothing is drawn after it, and leaving loads another screen's menus.
 	if (!programEnd)
 	{
 		ShapeChooser_LevelGoes();
 	}
 
-	// THE HIERARCHY VIEW'S MODEL goes before its level does (Bishop's LEAD A from Frost's reload audit, 2026-11-24). Its display block and its hierarchy are the game's level's
+	// THE HIERARCHY VIEW'S MODEL goes before its level does (the LEAD A from the reload audit, 2026-11-24). Its display block and its hierarchy are the game's level's
 	// memory, and the game's close empties both. The view went on moving them every frame, so a reopen while the Hierarchy screen or Object Placement's placed hierarchy showed
 	// a model crashed the editor (acceptance-hierarchy-reopen-shown, acceptance-placed-hierarchy-reopen). The screens' own knowledge of the model goes with it.
 	PlacedHierarchy_LevelGoes();
@@ -16069,7 +13564,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 
 	CloseTheLevel(false, 0);
 
-	// WAYPOINT MODE as it is when its screen is entered (Vasquez's review, MUST 1: a use-after-free): its lastOpen points at the level just let go,
+	// WAYPOINT MODE as it is when its screen is entered (the review, MUST 1: a use-after-free): its lastOpen points at the level just let go,
 	// and a Shift-drag reads it (SnapTo); its current module, group, picks and waypoint list are the level before's. A screen change does this
 	// (OnScreenChanged); a reopen stays on the screen, so it does it here
 	waypointMode.Enter();
@@ -16137,7 +13632,7 @@ bool TheHubIsQuiet()
 	return !AKeyOrButtonIsHeld();
 }
 
-// SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
+// SHAPES PART 3 (shapes_start_screen.h, the condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
 // stock maps opens a level (level_reopen.h): only when nothing runs on it and it has no changes not saved; else the status line says how to see them
 // Gives back "" when the level was opened again, else why not, for the search's end words (shapes_start_screen.h: said here, they would be put out of sight at once)
 static std::string ShapesReopenTheLevel()
@@ -16156,15 +13651,15 @@ static std::string ShapesReopenTheLevel()
 		return "open the level again to see the new shapes (" + mayNot + ")";
 	}
 
-	// THE SHAPE CHOOSER is left FIRST (Vasquez's NIT on ee706f38, Frost 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
+	// THE SHAPE CHOOSER is left FIRST (the NIT on ee706f38, 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
 	// looking at its preview, so the view taken below would be the chooser's and the player would be left there after the open. Left as its Esc leaves it, the
 	// camera is the player's again (CloseTheLevel would leave it too, but only after the view below is taken). Nothing when it isn't up.
 	ShapeChooser_LevelGoes();
 
-	// THE PLAYER'S VIEW KEPT (Drake's review of 6fda3ba5, SHOULD 1): the open sets the camera, its slots and the Gouraud switch as inteng's first frame has
+	// THE PLAYER'S VIEW KEPT (the review of 6fda3ba5, SHOULD 1): the open sets the camera, its slots and the Gouraud switch as inteng's first frame has
 	// them (OpenTheLevel: all at the origin, Gouraud off). This reopen is the editor's own, not the player's, so the view they had is put back after it, as
 	// All stock maps puts its camera back (all_stock_maps_host.cpp PutTheCameraBack); the slots and the switch too, which a Yes must never wipe.
-	// (the slots' count is the arrays' own, so a change to it can't miss one: Drake's nit)
+	// (the slots' count is the arrays' own, so a change to it can't miss one: The nit)
 	size_t const slotCount = sizeof(cameraSlots) / sizeof(cameraSlots[0]);
 	static_assert(sizeof(cameraSlots) / sizeof(cameraSlots[0]) == sizeof(cameraSlotSet) / sizeof(cameraSlotSet[0]), "a camera slot and its set flag, one each");
 	FlyCamera const camera = theCamera ? *theCamera : FlyCamera();
@@ -16182,7 +13677,7 @@ static std::string ShapesReopenTheLevel()
 	std::string why;
 
 	// A failed open leaves the editor holding NO level, and its caller opens the level before again (level_reopen.h): here that is this same level, so the
-	// second call IS that open again (Drake's SHOULD 2). Both failing: the status line says so.
+	// second call IS that open again (the SHOULD 2). Both failing: the status line says so.
 	bool const opened = LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why);
 
 	if (!opened)
@@ -16353,7 +13848,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 
 	// -picture <frames>: a whole number from 1 to 100000, nothing else. -viewmode <word>: one of the View menu's modes, for a proof run
-	// (ViewToggles_FromCommandWord, view_toggles.h; added 2026-11-14 by Melanikus (Frost)). And at most one level file.
+	// (ViewToggles_FromCommandWord, view_toggles.h; added 2026-11-14). And at most one level file.
 	long pictureAfter = 0;
 	size_t startScreen = host::kIntengHub;
 	bool screenGiven = false;
@@ -16698,7 +14193,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else if (wcscmp(args[i], L"-w") == 0)
 		{
-			// inteng's -w (0x58cae5): a framed window, even when the size fills the monitor (Bishop's ruling 11-16, startup-screen-frost.md SS-1)
+			// inteng's -w (0x58cae5): a framed window, even when the size fills the monitor (the ruling 11-16, startup-screen-frost.md SS-1)
 			startFramed = true;
 		}
 		else if (wcsncmp(args[i], L"-r", 2) == 0 && (args[i][2] != L'\0' || i + 1 < argCount))
@@ -16793,7 +14288,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// STARTED WITH NO FILE (inteng: FUN_0058c9e0 -> FUN_0042b8c0 finds no file, FUN_00447ed0: FUN_00474030 message, FUN_0057c800 run it, FUN_0057d2b0, and WinMain returns 0): the words
 	// "Please load a rif file by double clicking on it", Ok, and the program ends. Nothing else is read or opened. The ini's Level= is not looked at, as inteng has no such thing; only a
-	// -picture run (nobody at the screen, the hidden proofs) may still take its level from there, unless it says -nofile. (Written 2026-11-16 by Melanikus (Dietrich), Bishop's start-up order;
+	// -picture run (nobody at the screen, the hidden proofs) may still take its level from there, unless it says -nofile. (Written 2026-11-16, the start-up order;
 	// startup-trace.md. The box is Windows' for now: inteng's own toolkit window needs the level's view up, which has no level to open.)
 	bool const noFile = levelFile.empty() && !openAt.shot && (!pictureAfter || noFileProof);   // the window is made as for any start, and the message is shown in it (NoFileScreen); no level is opened
 
@@ -16818,7 +14313,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	host::FilePicker_UseFrame(EditorPickerFrame, nullptr);   // the file picker runs the editor's own frames (file_picker.h): set before any picker is asked for, the first launch's too
 #endif
 	// The table of actions and the camera's keys, checked whole (editor_actions.h). A table that isn't sound is a mistake in the editor's
-	// own code, so the editor doesn't start. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+	// own code, so the editor doesn't start. (Added 2026-11-14, F3.)
 	if (const char *const tableWrong = EditorActions_CheckTable(kEditorActions, kEditorActionCount, kEditorMoves, (size_t)EditorMove::Count))
 	{
 		return Stop(tableWrong);
@@ -16879,7 +14374,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	{
 		return Stop("the program's own folder has too long a name");
 	}
-	// THE DATA FOLDER (Drake 2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX"): the ini's DataFolder= when it has that line with
+	// THE DATA FOLDER (2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX"): the ini's DataFolder= when it has that line with
 	// something after the "="; with none, the game's folder above the program's own, when the editor sits in the game's Tools folder (game_folder.h): the release
 	// zip's file names none. Either one is held to the same checks below. A written line always wins, even one too long to read: that stops the editor here, in
 	// words, and is never swapped for the game's folder.
@@ -17053,7 +14548,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	host::VideoMode_SetSaveHoldMs((int64_t)(int32_t)GetPrivateProfileIntA("Editor", "FilmSaveHoldMs", 0, layoutSettingsFile));   // the harness's FilmSaveHoldMs (video_mode.h)
 	host::AutoPlotClosers_Load(layoutSettingsFile);   // the gap closers' switch (autoplot_closers.h): AutoPlotClosers=1, a scored candidate, off unless asked
 	host::AutoPlot_SetShown(GetPrivateProfileIntA("Editor", "AutoPlot", 0, layoutSettingsFile) == 1);   // the owner's "hide auto pilot" (11-19): Waypoint's Auto-plot items only with AutoPlot=1 (autoplot_switch.h)
-	host::PlotPreview_SetOn(GetPrivateProfileIntA("Editor", "PlotPreview", 1, layoutSettingsFile) != 0);   // THE PLOT'S PREVIEW: on unless the ini says 0 (Frost's timing)
+	host::PlotPreview_SetOn(GetPrivateProfileIntA("Editor", "PlotPreview", 1, layoutSettingsFile) != 0);   // THE PLOT'S PREVIEW: on unless the ini says 0 (the timing)
 	// THE AVPX SWITCH (avpx_switch.h): AvPx= read as text and judged whole; a line that is missing reads as 1 (the default text has a line break, which no ini
 	// value can hold). With 0: no Carries riders box, AvPx's look taken off after every open, and a start on Sky Map (-screen) starts on Construction
 	{
@@ -17084,7 +14579,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 	}
 	// THE PLOT'S BUDGET (autoplot_command.h): AutoPlotMostModuleLooks= lowers or raises it, 1 to 16000000. Read as TEXT and judged whole (autoplot_budget.h): the
-	// number read straight from the ini kept a number's leading digits and wrapped past 32 bits, so 8,000,000 gave a budget of 8 (Drake's review of 6774ce25, MUST 1).
+	// number read straight from the ini kept a number's leading digits and wrapped past 32 bits, so 8,000,000 gave a budget of 8 (the review of 6774ce25, MUST 1).
 	// One that is refused or held is said in the log now, and on the status line once the first level is open (its own words are made then, and would replace them)
 	std::string budgetWords;
 	{
@@ -17117,8 +14612,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 
 	// ShapeFolder= (shape_search.h): the first folder both lookup orders look in. Anyone can write it, so the orders judge it each time they look (the data folder's
-	// check, a local drive); one that fails it now is said in the log at the start too, so it is found early. (Added 2026-11-15 by Melanikus (Frost); the orders
-	// 2026-11-23 by Melanikus (Vasquez).)
+	// check, a local drive); one that fails it now is said in the log at the start too, so it is found early. (Added 2026-11-15; the orders
+	// 2026-11-23.)
 	{
 		char shapeSetting[MAX_PATH] = "";
 
@@ -17149,7 +14644,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// The data folder is held to the same rules as the editor's own settings folder (save_folder.h, SaveFolder_WhyNotUsable): a drive's
 	// letter, a colon and a slash, then a plain folder that's there, with no ".." part, no other colon, no network share or device form,
 	// and no link. The editor moves into it below and copies "Open with" levels into it, so a relative one would be read from inside
-	// itself (Vasquez's find, 2026-11-14), and a share, a device or a link would send its reads and that copy somewhere else (Apone's
+	// itself (the find, 2026-11-14), and a share, a device or a link would send its reads and that copy somewhere else (Apone's
 	// cold read, F1). Its checked form is only looked at, never used: the folder is used as it was written.
 	char checkedDataFolder[MAX_PATH];
 	if (char const *const notUsable = SaveFolder_WhyNotUsable(dataFolder, checkedDataFolder, sizeof(checkedDataFolder)))
@@ -17167,7 +14662,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 	DWORD const rifsKind = GetFileAttributesA(rifs);
 	// ... and its avp_rifs is held to the data folder's own rule: a plain folder, never a link or any other reparse point (a junction is a folder too, so the folder check below let one
-	// through), as every level the editor reads, saves and copies goes through it (Vasquez's find F-b, 2026-11-22; Bishop 2's order, Tao 1). GetFileAttributesA asks of the name itself.
+	// through), as every level the editor reads, saves and copies goes through it (the find F-b, 2026-11-22; Bishop 2's order, Tao 1). GetFileAttributesA asks of the name itself.
 	if (rifsKind != INVALID_FILE_ATTRIBUTES && (rifsKind & FILE_ATTRIBUTE_REPARSE_POINT))
 	{
 		return Stop((std::string(dataFolderFrom) + " can't be used: its avp_rifs folder is a link, or another reparse point, not a plain folder, and every level is read and saved "
@@ -17268,14 +14763,14 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// The windows (view_surface.h). The editor's own window holds the panels, and the level's view is a child window over the view's
 	// box, which is the window the game's renderer draws into: hWndMain, as a window of its own (WindowModeSubWindow), never the whole
 	// screen. The editor's window clips its children, so the panels never draw over the view. Both windows share one window procedure:
-	// the keyboard stays with the editor's window, and the view only reads the mouse. (Modified 2026-11-14 by Melanikus (Dietrich), F3:
+	// the keyboard stays with the editor's window, and the view only reads the mouse. (Modified 2026-11-14, F3:
 	// the view used to be the editor's window itself.)
 	// (Both made by editor_window.h's EditorWindow_Open since 2026-12-19, the beta.0 plan's piece C: the Windows side is editor_window_win32.cpp.)
 	// With nobody at the screen the editor's window is made so that it can't become the active one (WS_EX_NOACTIVATE, as the game makes
 	// its own for a test run, win_proj.cpp:593), and it's never shown: the frames are drawn into the view's child window all the same, and
 	// saved from there. That's how the F4 stock proof treats its window, and it never took the keyboard in 63 levels; a -picture run that
 	// showed its window with ShowWindow(SW_SHOWNOACTIVATE), without WS_EX_NOACTIVATE, did (2026-11-14). Which of the two let it happen
-	// wasn't pinned down, so both are done the proof's way. (Joined 2026-11-14 by Melanikus (Hicks) with Dietrich's child window.)
+	// wasn't pinned down, so both are done the proof's way. (Joined 2026-11-14 with the child window.)
 	StartPlace const startPlace = ChooseTheStartPlace(pictureAfter != 0, startSize, startSizeGiven, startFramed, optionsFolder);   // -r, IntengOptions.ini, the monitor (SS-1..SS-13)
 
 	LogString(startPlace.words);
@@ -17357,7 +14852,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// The small font the panels' text and the menu bar are drawn in is loaded by LevelView_Start above, as the game's own start loads it
 	// (winmain.cpp:915-934): its picture, its letters' widths, the red grid taken off it, and the menus' two slider pictures. (Joined
-	// 2026-11-14 by Melanikus (Hicks): F3 loaded it here too, which would have made it twice.)
+	// 2026-11-14: F3 loaded it here too, which would have made it twice.)
 
 	// The menu bar, from the table of actions for the key layout in use (LoadTheMenus, which also switches off the items that can't be
 	// used now). A table the bar refuses is a mistake in the editor's own code: it stops here, saying so.
@@ -17394,7 +14889,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		return Stop(why);
 	}
 
-	// the plot budget's setting, refused or held (read above): first on the status line, before the level's own words (the run's first look at the line, Dietrich 11-23:
+	// the plot budget's setting, refused or held (read above): first on the status line, before the level's own words (the run's first look at the line, 11-23:
 	// set before the level opened, the level's missing-pictures words replaced it)
 	if (!budgetWords.empty())
 	{
@@ -17403,7 +14898,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		statusWords = both.c_str();   // a copy (status_words.h)
 	}
 
-	// THE LIVE PANES' TEST SWITCH (shape_pane_gpu.h ShapePaneGpu_RefuseQueries; Dietrich's proof of rule 6): PickerPaneQueriesRefused=1 under [Editor], read
+	// THE LIVE PANES' TEST SWITCH (shape_pane_gpu.h ShapePaneGpu_RefuseQueries; the proof of rule 6): PickerPaneQueriesRefused=1 under [Editor], read
 	// ONLY in a hidden run, as ShapesInTests below
 	{
 		char refused[8] = "";
@@ -17414,9 +14909,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 	}
 
-	// SHAPES PART 3 (shapes_start_screen.h; the owner's Option C rule, Drake's spec): the FOUND form, or the search of the maps not yet searched, from the
+	// SHAPES PART 3 (shapes_start_screen.h; the owner's Option C rule, the spec): the FOUND form, or the search of the maps not yet searched, from the
 	// first frame. A hidden test run does none of it unless its ini says ShapesInTests=1 under [Editor], and that line is read ONLY in a hidden run, so a
-	// player's ini can't switch anything with it (Drake, 11-23)
+	// player's ini can't switch anything with it (11-23)
 	{
 		char inTests[8] = "";
 		bool const testsAsk = pictureAfter && ReadSetting(settingsFile, "ShapesInTests", inTests, sizeof(inTests)) && strcmp(inTests, "1") == 0;
@@ -17466,7 +14961,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	bool deviceBroken = false;
 	bool tookTheKeyboard = false;
 	// For a -picture run's report: the sizes the last frame was drawn at, and how many frames waited for the device instead (Added
-	// 2026-11-14 by Melanikus (Dietrich), F3.)
+	// 2026-11-14, F3.)
 	ui::Box drawnView = { 0, 0, 0, 0 };
 	int drawnWindowWidth = 0;
 	int drawnWindowHeight = 0;
@@ -17612,7 +15107,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		// Whether this frame can be drawn (view_surface.h), with the view's child window where the layout puts it. When it can't, while
 		// the window is minimised or the device is lost, the processor is given back for about 10 ms, or until a message comes, so the
-		// editor never spins a whole core waiting. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+		// editor never spins a whole core waiting. (Added 2026-11-14, F3.)
 		RECT window = { 0, 0, 0, 0 };
 		RECT view = { 0, 0, 0, 0 };
 		EditorWindow_Inside(editorWindow, &window);
@@ -17711,7 +15206,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		ViewToggles_Apply();   // the View menu's switches, given to the game before it draws the level (view_toggles_game.h)
 		frames++;
 
-		// THE FRAME CAP (view-state-table.md H-8; Bishop's ruling 11-16, 10b: copy inteng). inteng's loop waits, after its text and before it draws (WinMain 0x58d012-0x58d02e: GetTickCount
+		// THE FRAME CAP (view-state-table.md H-8; the ruling 11-16, 10b: copy inteng). inteng's loop waits, after its text and before it draws (WinMain 0x58d012-0x58d02e: GetTickCount
 		// again and again), until 40 ms (0x28) have passed since the last frame: at most 25 frames a second (his screenshot: "Frame Rate = 21", GetTickCount's own steps). What depends
 		// on frames runs at inteng's speed then: Light Sourcing's blinking attribute (frame % 3, FUN_004ac430), keys held for a number of frames. NAMED: ours sleeps to that moment
 		// instead of spinning.
@@ -17922,7 +15417,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				int32_t const frameTime = (int32_t)(((int64_t)frameMs * 65536) / 1000);
 				int32_t const quarter = (frameTime + ((frameTime >> 31) & 3)) >> 2;
 
-				// ',' first, then '.', each its own call as inteng's two tests (0x48a018 / 0x48a026): with both held a stopped delta is already running after ',' (Vasquez's review)
+				// ',' first, then '.', each its own call as inteng's two tests (0x48a018 / 0x48a026): with both held a stopped delta is already running after ',' (the review)
 				if (keyDown[kKeyComma])
 				{
 					ShiftDown() ? HierarchyView_ScrubSecond(-quarter, hierarchyMode.deltaSelected) : HierarchyView_ScrubMain(-quarter, hierarchyPlayAll);
@@ -18089,10 +15584,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			uint32_t const hubSelection = moduleOverlapsOn ? 0xFF00FF00u : 0xFFFF7F00u;
 
 			// Module Linking draws no selection colour: only the tree's colours (FUN_004c0720) and its picks 0x7f007f (FUN_004c17a0 0x4c18b2). Our selection's green went to a picked DOOR
-			// (an object by its ID) before the pick's colour, and the first colour given to a block wins: the door showed green, not 0x7f007f (Dietrich 11-16)
+			// (an object by its ID) before the pick's colour, and the first colour given to a block wins: the door showed green, not 0x7f007f (11-16)
 			// Copy Strategy's collector: the source (the selection) is not red while it runs (FUN_00528340 0x5283a5 FUN_00529480; back at 0x5285bd); its members are (FlagViewTints)
 			// while a view's OBJECT PICK runs (FUN_00527540) the selection is the pick, and it IS red: 0x52754a / 0x527629 FUN_00529470, off at 0x527620 / 0x52763a / 0x527676 (S-62)
-			// LIGHT SOURCING (light-closeout-frost.md TB-L4, Vasquez 11-18): RED too. Its Object mode's pick sets item flag 0x80 on the object straight (FUN_004ab200 -> FUN_0046db60; the last one's
+			// LIGHT SOURCING (light-closeout-frost.md TB-L4, 11-18): RED too. Its Object mode's pick sets item flag 0x80 on the object straight (FUN_004ab200 -> FUN_0046db60; the last one's
 			// taken off, FUN_0046db90, and by Select > Light, 0x4aac7a) and Light mode's pick marks the block 0x40000000 (0x4aaeb0), both drawn 0xff0000 by FUN_004980f0; ours was green there
 			uint32_t const selectedColour = OnModuleLinkingScreen() || (OnStrategyScreen() && ((strategyEditFan && strategyPickField.empty()) || copyCollecting)) ? 0u :
 				(OnAPlacementScreen() || OnStrategyScreen() || OnALightScreen() ? 0xFFFF0000u : (onTheHub ? hubSelection : 0xFF00FF00u));
@@ -18105,7 +15600,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
 
-			// HIERARCHY'S PLATFORM FLOOR (hierarchy-closeout-frost.md TB-4; Vasquez 11-17): FUN_0048d230 makes it at the mode's start (0x4887e0), one polygon of four points 100,000 of inteng's units
+			// HIERARCHY'S PLATFORM FLOOR (hierarchy-closeout-frost.md TB-4; 11-17): FUN_0048d230 makes it at the mode's start (0x4887e0), one polygon of four points 100,000 of inteng's units
 			// either side across x and 1,000,000 along z at y 0 (1 m and 10 m of the world's), the texture "Platform.rim" (FUN_0057a850 0x57a978: DAT_00915078) loaded through CL_LoadImageOnce,
 			// and when that finds no file a flat WHITE polygon (0x48d30e: kind 2, colour 0xffffff); FUN_0048d5c0 shows it while the platform is on (Toggle on/off, DAT_00637118) and hides it
 			// when it is off, scrolling the texture's v by the speed. His Tools folder (and the tools' own install) has no Platform.rim, so inteng draws the white floor: ours draws that.
@@ -18297,8 +15792,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 			GizmoScreen_ViewAt(threeMainBox.width > 0 ? threeMainBox.x : 0, threeMainBox.width > 0 ? threeMainBox.y : 0);   // the split screen's 3D view is its bottom right quarter (its pick's box)
 			GizmoScreen_Frame(threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height, barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : nullptr);   // the mouse gizmo's lines (P1)
-			WaypointGizmo_Frame(layout.view.width, layout.view.height);   // the waypoint-box gizmo's lines, after Drake's (waypoint_gizmo.h)
-			WaterGizmo_Frame(layout.view.width, layout.view.height);   // the water surface's gizmo lines, after Drake's (water_gizmo.h)
+			WaypointGizmo_Frame(layout.view.width, layout.view.height);   // the waypoint-box gizmo's lines, after the (waypoint_gizmo.h)
+			WaterGizmo_Frame(layout.view.width, layout.view.height);   // the water surface's gizmo lines, after the (water_gizmo.h)
 			WaterfallGizmo_Frame(layout.view.width, layout.view.height);   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
 			WaterTapGizmo_Frame(layout.view.width, layout.view.height);   // the camera the taps' outlines and presses are made from (water_tap_gizmo.h)
 			host::ShapeMode_EditFrame(threeMainBox.width > 0 ? threeMainBox.x : 0, threeMainBox.width > 0 ? threeMainBox.y : 0, threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height);   // Shape Mode's piece gizmo, after the other gizmos' (shape_mode.h)
@@ -18474,8 +15969,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				worldLinesShown = true;
 				host::WorldOverlay_Lines(worldWaypoints.data(), worldWaypoints.size());
 			}
-			else if (!PlotPreviewView_Shown().on && WaypointAllPass()) worldLinesShown = true;   // THE WAYPOINT DISPLAY (Vasquez 11-19): mode 0 draws every AI module's alien network (strategy_data_screen.cpp); not while THE PLOT'S PREVIEW sends its own lines (plot_preview_view.h)
-			else if (RainPreviewPass()) worldLinesShown = true;   // RAIN (AvPx)'S ROOF PREVIEW (Drake 11-29): View Flag > Rain (AvPx) shows where each ticked module's rain lands (strategy_data_screen.cpp)
+			else if (!PlotPreviewView_Shown().on && WaypointAllPass()) worldLinesShown = true;   // THE WAYPOINT DISPLAY (11-19): mode 0 draws every AI module's alien network (strategy_data_screen.cpp); not while THE PLOT'S PREVIEW sends its own lines (plot_preview_view.h)
+			else if (RainPreviewPass()) worldLinesShown = true;   // RAIN (AvPx)'S ROOF PREVIEW (11-29): View Flag > Rain (AvPx) shows where each ticked module's rain lands (strategy_data_screen.cpp)
 
 			// The current module of the module screens is drawn purple, as inteng draws the picked module there (Construction, Adjacent Modules, Module Linking)
 			{
@@ -18618,8 +16113,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				LevelViewExtra views[3] =
 				{
 					{ { centre[0], centre[1], centre[2] - 5000, 0, 0 }, threeBox.x, threeBox.y, halfW, halfH },                   // along +z
-					{ { centre[0] - 5000, centre[1], centre[2], 3072, 0 }, threeBox.x + halfW, threeBox.y, halfW, halfH },        // along +x: turn 3072 in the editor's camera (1024 looked along -x, away from the object; Drake 11-19)
-					{ { centre[0], centre[1] - 5000, centre[2], 0, 1024 }, threeBox.x, threeBox.y + halfH, halfW, halfH },        // along +y: down, look +1024 (the editor's look is plus-down; 3072 looked up; Drake 11-19)
+					{ { centre[0] - 5000, centre[1], centre[2], 3072, 0 }, threeBox.x + halfW, threeBox.y, halfW, halfH },        // along +x: turn 3072 in the editor's camera (1024 looked along -x, away from the object; 11-19)
+					{ { centre[0], centre[1] - 5000, centre[2], 0, 1024 }, threeBox.x, threeBox.y + halfH, halfW, halfH },        // along +y: down, look +1024 (the editor's look is plus-down; 3072 looked up; 11-19)
 				};
 
 				LevelView_SetExtraViews(views, 3);
@@ -19013,7 +16508,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		// A click waiting from before this frame picks from it now, while the game's camera and its list of what's on screen are this
 		// frame's (pick_game.h). The place was in the view's pixels then; a view resized since only moves the line a little, and
-		// PickGame_AtClick refuses a place outside it. (Added 2026-11-14 by Melanikus (Frost).)
+		// PickGame_AtClick refuses a place outside it. (Added 2026-11-14.)
 		if (textureArrowAsked)
 		{
 			int const asked = textureArrowAsked;
@@ -19057,7 +16552,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			AcousticPointerFrame(view.right - view.left, view.bottom - view.top);
 		}
-		if (OnWaypointScreen()) WaypointNames_Frame(view.right - view.left, view.bottom - view.top);   // the AI module whose box is under the mouse (Vasquez 11-20)
+		if (OnWaypointScreen()) WaypointNames_Frame(view.right - view.left, view.bottom - view.top);   // the AI module whose box is under the mouse (11-20)
 
 		if (onTextureMap && textureFlagList && textureHoverSet)
 		{
@@ -19180,7 +16675,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			{
 				// Waypoint mode, AI modules: the click took an entry point marker (statusWords says which)
 			}
-			else if (!pickShift && !pickCtrl && WaypointAllClick(picked, pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top)) {}   // THE WAYPOINT DISPLAY (Vasquez 11-19): mode 0, a box of any network opens its AI module in mode 1
+			else if (!pickShift && !pickCtrl && WaypointAllClick(picked, pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top)) {}   // THE WAYPOINT DISPLAY (11-19): mode 0, a box of any network opens its AI module in mode 1
 			else if (OnWaypointScreen() && (waypointMode.Mode() == 1 || waypointMode.Mode() == 2))
 			{
 				// Waypoint mode's waypoints: the box nearest the click on the screen (FUN_00584ee0 0x58542d), not the current one or the base; Edit Extents' press in the 3D quarter the same
@@ -19307,7 +16802,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			firstPanelsSaved = panelsSavedNow;
 		}
 
-		// THE PICTURE HELD (Drake 2026-11-23, Bishop 2's card): a frame that couldn't save the harness's picture (drawn false) keeps the ask for the next frame, so the
+		// THE PICTURE HELD (2026-11-23, Bishop 2's card): a frame that couldn't save the harness's picture (drawn false) keeps the ask for the next frame, so the
 		// picture is taken on the first frame that can save it and nothing is said meanwhile. MEASURED: acceptance-all-stock-maps-refusals' picture 104, asked just after
 		// the Ok while All stock maps closes one level and opens the next, lands now and then on the frame between them, when NO LEVEL IS OPEN (the level view's log:
 		// "picture not saved: no level is open this frame"; no save step failed in any run): "NOT SAVED" in 2 of 8 runs on 980697e2, 8 of 8 on c76c9cca (the race's
@@ -19349,7 +16844,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			// The view mode in -viewmode's own words, the whole of it: the draw mode, then "+unlit" with the Gouraud switch off and
 			// "+headlight" with the headlight on, so a mix is never named by only one of its parts. At most 30 letters, inside the 31 the
-			// harness reads (drive_editor.cpp). (Modified 2026-11-14 by Melanikus (Frost): inteng's own modes, view-state-table.md.)
+			// harness reads (drive_editor.cpp). (Modified 2026-11-14: inteng's own modes, view-state-table.md.)
 			auto const now = ViewToggles_Now();
 			const char *const drawWord = now.drawMode == host::DrawMode::Polyline ? "polyline" : now.drawMode == host::DrawMode::FilledPolyline
 				? "filledpolyline" : now.drawMode == host::DrawMode::WireTextured ? "wire-textured" : "polygon";
@@ -19420,8 +16915,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 				StateLine_Add("process", host::ProcessCounters_Read(&counters) ? host::ProcessCounters_Words(counters) : std::string("unreadable"));
 			}
-			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)
-			StateLine_Add("tracksounds", host::TrackPlay_HeldSoundsWords());   // track_play_game.h: the sounds the track player keeps, and whether the game freed them with the level (the reload audit, Frost 2026-11-24)
+			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (2026-11-21)
+			StateLine_Add("tracksounds", host::TrackPlay_HeldSoundsWords());   // track_play_game.h: the sounds the track player keeps, and whether the game freed them with the level (the reload audit, 2026-11-24)
 			std::string surfaceCopy = GizmoScreen_LiveCopyWords();
 
 			if (snapLive && snapForSurface && snapSpecial)
@@ -19615,7 +17110,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("dialogoverlist", dialogNow.overlist);   // the window's words painted over its open drop-down list (dialogs.cpp WordsOverTheOpenList)
 			StateLine_Add("dialogpast", dialogNow.past);           // a form's parts reaching past its window (dialogs.cpp PastTheWindow), "none" when all fit
 			StateLine_Add("dialogwindow", dialogNow.window);       // a form's own window box, "<x> <y> <width> <height>"
-			StateLine_Add("dialoglabels", dialogNow.labels);       // a form's labels' words, in its order (Dietrich 11-27)
+			StateLine_Add("dialoglabels", dialogNow.labels);       // a form's labels' words, in its order (11-27)
 			StateLine_Add("dialogpictures", dialogNow.pictures);   // a form's pictures and where they are drawn (dialogs.h; added 2026-12-18 for the AvP port)
 			StateLine_Add("dialogfocus", dialogNow.focus);         // a form's box in focus, "<n>" or "<n> whole" (dialogs.h; added 2026-12-04 for the AvP port)
 			StateLine_Add("dialogbuttonsoff", dialogNow.buttonsOff);   // a form's off buttons, drawn grey (dialogs.h; added 2026-12-04 for the AvP port)
@@ -19871,10 +17366,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		// The last frame of a -picture run, once the level and the panels are both shown: the window as Windows shows it, as
 		// first-screen.png (screen_picture.h). The screen's composer is given a moment to take in both, and the patch it's checked against
-		// is the toolbar's right end, past every menu title, where only the panels' own colour is drawn. (Added 2026-11-14 by Melanikus
-		// (Dietrich), F3.) A hidden run's window is never on the screen, so there's nothing of it to take: that's said on a line of its own
+		// is the toolbar's right end, past every menu title, where only the panels' own colour is drawn. (Added 2026-11-14, F3.) A hidden run's window is never on the screen, so there's nothing of it to take: that's said on a line of its own
 		// and isn't a failure, so a hidden run's result rests only on what it can prove, the level's and the panels' pictures. A shown run
-		// keeps the self-check exactly as it is. (Modified 2026-11-14 by Melanikus (Dietrich), F3, at Apone's ask.)
+		// keeps the self-check exactly as it is. (Modified 2026-11-14, F3, at the ask.)
 		// Since 2026-12-19 the patch is no longer the toolbar's right end: it is a part of a panel drawn on this last frame, and when no panel is drawn the
 		// check can't be made, which is said and isn't a failure, as for a hidden run (ScreenCheck_Patch says which panel, and why).
 		if (lastFrame)

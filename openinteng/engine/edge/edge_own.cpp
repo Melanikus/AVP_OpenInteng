@@ -1,5 +1,5 @@
 // edge_own.cpp: the editor's own versions of the few functions the game keeps in its network files but calls in a game played alone.
-// Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng (R-INT-15). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// Written 2026-11-14 for AVP_OpenInteng (R-INT-15). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //
 // WHY: the editor leaves out the game's network files (docs/avpx-files.md), and tools/make-edge.js gives every function in them a
@@ -10,7 +10,7 @@
 // defined here out of its stand-ins, and checks that each one is still a name the game calls.
 //
 // One game file that isn't a network file is left out too, on purpose, and answered here: ConfigFile.cpp, the player's game settings
-// file. The last part of this file says why. (Added 2026-11-14 by Melanikus (Hicks).)
+// file. The last part of this file says why. (Added 2026-11-14.)
 
 #include <windows.h>
 #include <stdio.h>

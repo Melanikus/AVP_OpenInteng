@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-23, Bishop's card for beta.0), part 2 of acceptance-shapes-gone-1 (#ini-keep: it runs right after it, in the same
+# ACCEPTANCE (red first; 2026-11-23, the card for beta.0), part 2 of acceptance-shapes-gone-1 (#ini-keep: it runs right after it, in the same
 # shard, on the same data copy and the ini part 1 wrote): THE NEXT START, THE LIST KEPT AND shape_rifs GONE. The list says every map was searched, but what
 # they gave is gone. A kept list counts only while shape_rifs holds a shape file (shapes_start.h ShapesStart_ShapeFilesThere): with none, every map is searched
 # again, without asking (the player's Yes is kept), the shapes are written again, the list is written again, and the words say why.

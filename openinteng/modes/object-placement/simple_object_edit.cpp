@@ -724,7 +724,7 @@ namespace host
 				continue;
 			}
 
-			// NAMED (OP-130a (b), Bishop 11-17): an object with no strategy gets the simple object as inteng's, but its header keeps its own game-mode and difficulty bits (inteng's load gives it
+			// NAMED (OP-130a (b), 11-17): an object with no strategy gets the simple object as inteng's, but its header keeps its own game-mode and difficulty bits (inteng's load gives it
 			// 0xb800, so its save would drop a difficulty bit and any game mode the header did not have)
 			if (draft.strategyKind == 0)
 			{
@@ -875,7 +875,7 @@ namespace host
 
 		// WHICH OBJECTS' STRATEGY THE EDIT WRITES. inteng's load (FUN_004e0ed0 0x4e0aaf-0x4e0bc0) sets the object's +0x5c, and its save (FUN_004e1f90 0x4e2521 / 0x4e2808) writes the
 		// strategy only when it is set: no strategy, a legacy 53, a simple object (62, 1003) and the other game's 2000 / 2001 / 2002 are given (or keep) a simple object; ANY OTHER strategy (a
-		// door, a switch, a lift ...) is left as it is, and only the header's flags are written. OUR BUG, FIXED 2026-11-17 (Drake): it was replaced by a simple object, so Edit and OK on a door
+		// door, a switch, a lift ...) is left as it is, and only the header's flags are written. OUR BUG, FIXED 2026-11-17: it was replaced by a simple object, so Edit and OK on a door
 		// made it stop being a door.
 		// (WritesStrategy and MakesNewStrategy, above, hold the kinds, so SimpleObject_SaveAll picks the objects this gives a new strategy by the same test)
 		if (WritesStrategy(have, kind))

@@ -1,5 +1,5 @@
 // The test for screen_picture.h's measuring (screen_measure.cpp): the self-check that a screen picture really shows the editor's panels,
-// and the view's brightness that says whether it's black. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3).
+// and the view's brightness that says whether it's black. Written 2026-11-14 for AVP_OpenInteng (F3).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: first-screen.png is the proof Apone checks that the level reached the screen. A self-check that passed on a blank or wrong picture

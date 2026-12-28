@@ -1,6 +1,6 @@
 // shot_read.h: a screenshot of the editor read back (GitHub #78: Print Screen or Shift+F12; its PNG carries the editor's context, shot_context.h), so the editor can open where the shot was
 // (-shot <png>, open_at.h: the owner, 11-18, "make inteng take a map and coordinates so you can open it for me in a specific place") and a scenario can start there (the harness's from-shot).
-// Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE PNG IS HOSTILE INPUT (a picture can come from anyone): png_meta.cpp reads it (every chunk checked, one iTXt "AVP_OpenInteng", at most 256 KB of UTF-8 holding one JSON object); the JSON is
 // read again here by a parser of its own, bounded (depth 64, at most 4096 values, strings at most 4096 bytes, \u escapes 1 to 255 only, as the shot writes them), and each field taken is held

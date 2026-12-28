@@ -1,9 +1,9 @@
 // image_import.h: A USER'S PICTURE READ FOR A TEXTURE (the RIM import's steps 1 and 2: AvP-docs director/plan-rim-import.md; the owner: "we want it to drag and drop and
-// create .rims"). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// create .rims"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE FILE IS HOSTILE INPUT, read by exactly Video mode's rules (video_import.h VideoImport_ReadPlainFile): a plain path, every folder on the way checked, one
 // handle opened without following a link, judged and read whole on it, at most kImageImportMostBytes. Its name must end in .png or .bmp (Stage 1), or .jpg or .jpeg
-// (Drake 2026-11-24, the owner's "Add JPEG in beta.0"), and its first bytes must say the same (a PNG's eight, a BMP's "BM", a JPEG's start marker FF D8 FF): a name
+// (2026-11-24, the owner's "Add JPEG in beta.0"), and its first bytes must say the same (a PNG's eight, a BMP's "BM", a JPEG's start marker FF D8 FF): a name
 // and its bytes that disagree are refused. A PNG must end with its IEND part and a JPEG with its end marker (FF D9): WIC decodes either one cut short without a
 // word, filling in what is missing.
 // DECODED BY WINDOWS' OWN WIC, FROM MEMORY, never by its path: the decoder is made by its own class (Microsoft's PNG, BMP or JPEG decoder, never one WIC would pick from
@@ -52,7 +52,7 @@ namespace host
 	};
 
 	// THE READ AND THE DECODE (above). Done with the picture in *out; else why not in *why, and *out left empty.
-	// mostPixels (0: none): THE WORK BOUNDED FROM THE PICTURE'S OWN SIZE, before a pixel is decoded (Dietrich's review of e20ccef6, MUST 1, Bishop 2's ruling:
+	// mostPixels (0: none): THE WORK BOUNDED FROM THE PICTURE'S OWN SIZE, before a pixel is decoded (the review of e20ccef6, MUST 1, Bishop 2's ruling:
 	// a 4096 x 4096 picture, a few KB as a PNG, made the fit allocate one 512 MB plane in a 32-bit editor). A picture of more pixels is scaled down by WIC's
 	// own scaler (Fant: every source pixel counted), its sides in the same proportion, to at most mostPixels, as it is decoded; the caller asks for what its
 	// use needs (the texture import: twice the texture's side, squared).

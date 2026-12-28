@@ -2,7 +2,7 @@
 # stronger even at night". A planet's or a moon's settings form has a last row, Cloud strength, 100 = as now (0 to 1000), kept in the star
 # system's record (avpx star_system.h, layout 6); the clouds' light is multiplied by the home's strength, each colour kept to 255 (avpx
 # sun_light.h SunLight_CloudLight). The cloudlight field says the light the clouds were given and the strength. A black light stays black at
-# any strength. His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...): PLANET 2 the home, the second of three bodies.
+# any strength. The level as it was saved at 05:12:50 (Als-dm, sha256 2b978b06...): PLANET 2 the home, the second of three bodies.
 # 1. As saved (layout 5, updated as the editor opens it): strength 100.
 # 2. Typed 1001, then abc: each refused in words (a message box), nothing changed.
 # 3. Typed 150: taken. Hour 120, STAR 1 up and clear: the clouds' light 1.5 times (100 131 233 at 100), picture 1.

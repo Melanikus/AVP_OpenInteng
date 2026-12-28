@@ -1,5 +1,5 @@
 # SPLIT OBJECT > AS MODULE (0xc7) then SAVE (hidden run, Invasion): polygons 130 and 131 of Bigtube06 (object row 166) are picked, the y/n question is answered, the polygons are marked (flag 0x80000000) and the saved copy carries the split out: one new shape of
-# those two polygons with a new module round it, the old shape two polygons fewer (verify_poly split2). (Hicks)
+# those two polygons with a new module round it, the old shape two polygons fewer (verify_poly split2).
 # Run: LANE=T4 LEVEL=Invasion bash AvP-docs\tools\hicks\drive-scenario-poly.sh <tree> <this file> <name>  (build the verifier first: AvP-docs\tools\hicks\build-verify.sh <tree> poly)
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
@@ -11,7 +11,7 @@ pick-poly 166 130
 pick-poly 166 131
 expect-status 2 selected
 item 0xc7
-# inteng's confirm box (FUN_005746b0; TM-C H6, Drake 11-18: it was a typed y)
+# inteng's confirm box (FUN_005746b0; TM-C H6, 11-18: it was a typed y)
 expect-dialog-kind confirm
 click-button Yes
 expect-no-dialog

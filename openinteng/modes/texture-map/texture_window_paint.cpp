@@ -1,4 +1,4 @@
-// texture_window_paint.cpp: see texture_window_paint.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_window_paint.cpp: see texture_window_paint.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
 #include "module.h"         // MODULE, which d3d_render.h needs

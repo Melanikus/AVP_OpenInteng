@@ -2,7 +2,7 @@
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): on a REAL level (the first program argument) it finds two objects Merge Objects takes, at least one with SHPMRGDT,
 // merges the second into the first through the edit store, saves a COPY, loads it with the game's own loader, and checks the merged SHPMRGDT: the first's entries, then the second's, each -1
 // kept and any other plus the first's count (FUN_00449cf0 0x44a466-0x44a4ba); a shape without SHPMRGDT counts as all -1 (INTENG BUG, FIXED: inteng reads an empty list).
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (made from host_shape_merge_edit_test.cpp). AVP_OpenInteng's own code: see License.txt.
+// Written 2026-11-17 for AVP_OpenInteng (made from host_shape_merge_edit_test.cpp). AVP_OpenInteng's own code: see License.txt.
 //
 // USE: host_shape_merge_edit_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes, so the test list can hold it.
 //

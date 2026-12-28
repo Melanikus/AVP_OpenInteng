@@ -1,5 +1,5 @@
 // asc_level.h: from a level (the game's chunk library) to the numbers of inteng's Write Asc File (asc_export.h): the walk over the objects and their
-// shapes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (P7). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// shapes. Written 2026-11-15 for AVP_OpenInteng (P7). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The walk is FUN_00506f90's (menu-reads-2.txt:11242-11623): every RBOBJECT of the level in the level's own order; an object's shape is the one it is
 // tied to (FUN_004d0fd0: Object_Chunk::get_assoc_shape); a shape whose header (SHPHEAD1) has flag 0x1000 set is left out; with "doors closed"

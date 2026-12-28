@@ -1,6 +1,6 @@
-// gizmo_sources.cpp: what the mouse gizmo moves on the screens whose current thing is not a placed object (P2 of Hicks's plan .claude/plans/streamed-twirling-spindle.md;
+// gizmo_sources.cpp: what the mouse gizmo moves on the screens whose current thing is not a placed object (P2 of the plan .claude/plans/streamed-twirling-spindle.md;
 // the owner's addition, inteng had none). Each screen's current thing is given to the gizmo as a movable.h ref by GizmoScreen_UseRefSource (gizmo_screen.h), once at start-up;
-// the gizmo reads and writes it through that kind's adapter (movable_<kind>.cpp). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// the gizmo reads and writes it through that kind's adapter (movable_<kind>.cpp). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // The screens and what each gives (kind None while nothing of it is current, or while the screen's own wait holds it):

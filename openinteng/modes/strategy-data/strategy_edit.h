@@ -1,5 +1,5 @@
 // strategy_edit.h: from an object's ID to its strategy's bytes in the store, and an edit of one field of them. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng (the edit path, S3b). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (the edit path, S3b). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The selection names an object (selection.h); strategy_lookup.h finds its AVPSTRAT chunk in the open level; field_edit.h edits the bytes the
 // store holds for a chunk. This joins them: ApplyStrategyEdit looks the chunk up by the object's ID and edits its bytes, and

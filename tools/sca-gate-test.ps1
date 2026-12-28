@@ -1,5 +1,5 @@
 <#
-sca-gate-test.ps1: the test of tools/sca-gate.ps1, the release's gate on AvPx's library scan of the pin. Written 2026-11-22 by Melanikus (Vasquez)
+sca-gate-test.ps1: the test of tools/sca-gate.ps1, the release's gate on AvPx's library scan of the pin. Written 2026-11-22
 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 It asks GitHub nothing. Here "gh" is a PowerShell function of this test's own, which PowerShell finds before the real program, so the gate's
@@ -72,7 +72,7 @@ function WorldWith([object]$blockers = @($nothing), [object]$pinAnswer = $null)
     return $world
 }
 
-# ONLY READS (Dietrich, 11-22: in the draft's job the gate holds a token that can write). A question is let through only in the one form a
+# ONLY READS (11-22: in the draft's job the gate holds a token that can write). A question is let through only in the one form a
 # plain read has: gh api, one repos/... path, --paginate, and --jq with its filter. gh api turns to POST once it is given a field, and anything
 # else (-X/--method, -f/-F/--field/--raw-field, --input, -H/--header, or a word this doesn't know) is refused and kept in $script:NotReads,
 # which no run of the gate, in any case below, may ever add to

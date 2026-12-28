@@ -1,4 +1,4 @@
-// drive_editor.cpp: the simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md). Written 2026-11-14 by Melanikus (Hicks)
+// drive_editor.cpp: the simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md). Written 2026-11-14
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the viewer's checklist (AvP-docs\engine\inteng\owner-intent.md) asks whether the menus open where they're clicked, whether the
@@ -33,7 +33,7 @@
 
 static int checksFailed = 0;
 
-// ALLOW-FAIL (drive_scenario's "allow-fail <reason> | <check line>", Bishop / Dietrich 2026-11-18): while checkAllowedReason holds a reason, a check that fails is logged ALLOWED with the
+// ALLOW-FAIL (drive_scenario's "allow-fail <reason> | <check line>", Bishop / 2026-11-18): while checkAllowedReason holds a reason, a check that fails is logged ALLOWED with the
 // reason and not counted as failed (checksAllowed counts it); one that passes counts in checkAllowedPassed, so the step can say the prefix may go
 static std::string checkAllowedReason;
 static int checksAllowed = 0, checkAllowedPassed = 0, checkAllowedFailed = 0;
@@ -136,7 +136,7 @@ static bool StartTheEditor(std::wstring const &exe, std::wstring const &recordFo
 
 	// Its window AND the view in it, within mostMs (60 seconds: the level loads first). The editor makes the two one after the other (editor_main.cpp:
 	// the window, then the view as its child), so a look between the two finds the window alone: the wait goes on until the view is there too.
-	// (Frost 11-18, "the editor didn't start under load": the view was looked for once, right after the window was found; under a round's load
+	// (11-18, "the editor didn't start under load": the view was looked for once, right after the window was found; under a round's load
 	// a look fell in that gap, the start was called failed, and the harness's close then ended an editor that was starting well, once its level
 	// had loaded: "0 frames", "the window 0 by 0". tests/drive_editor_start_test.cpp makes the gap on purpose.)
 	FoundWindow found = { editor->process.dwProcessId, NULL };
@@ -301,12 +301,12 @@ static bool TakePictures(Editor *editor, std::wstring const &recordFolder, int n
 		return false;
 	}
 	// In a hidden run the editor's window is never shown, so the screen picture can't be it: that's said, not failed. In a run with the
-	// window shown (only ever with the owner's word, while he's away), it has to be.
+	// window shown (only ever with the owner's word, while nobody is at the machine), it has to be.
 	bool const screenIsTheEditors = said.find("the screen " + std::to_string(n) + " ok") != std::string::npos;
 	printf("  (picture %d: the screen picture %s)\n", n, screenIsTheEditors ? "is the editor's window" : "isn't the editor's window, as in a hidden run");
 
 	// The panels' picture is saved inside the game's draw to their swap chain, before it's shown, and says so on a line of its own
-	// (Dietrich's contract): "AVP_OpenInteng: panels <n> saved", or "... NOT SAVED"
+	// (the contract): "AVP_OpenInteng: panels <n> saved", or "... NOT SAVED"
 	std::string const panelsSaid = WaitForLine(editor, "AVP_OpenInteng: panels " + std::to_string(n) + " ", 20000);
 	if (panelsSaid.empty() || panelsSaid.find("NOT SAVED") != std::string::npos)
 	{
@@ -588,7 +588,7 @@ static void CheckTheMenus(Editor *editor, std::wstring const &recordFolder)
 	CheckTheMenusAtThisSize(editor, recordFolder, 102);
 }
 
-// The View menu's item n, by the keyboard (Dietrich's menu bar, menu_bar.cpp:196-201): F10 opens File with its first item that's on
+// The View menu's item n, by the keyboard (the menu bar, menu_bar.cpp:196-201): F10 opens File with its first item that's on
 // lit, Right opens View the same way, and each Down moves to the next item that's on. The state line then says which item is lit, and
 // that's checked before Enter, so a menu that moved never makes this choose the wrong item. Gives back the item lit, or -1.
 static int ChooseViewItem(Editor *editor, int downs)

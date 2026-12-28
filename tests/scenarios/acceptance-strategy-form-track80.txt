@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Frost 2026-11-24, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs like we have across the rest of inteng"): a
+# ACCEPTANCE (red first; 2026-11-24, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs like we have across the rest of inteng"): a
 # TRACK OBJECT (DESTRUCTABLE) (80) edits in a FORM (strategy_forms_paths.cpp EffectsRow + DestructRows; strategy_views.cpp TrackLines, FUN_005345d0): "Point Effects", a line per
 # point with its targets under it and the "+" that asks "Which track point?" (0 to the track's sections, as P), then Integrity (a number box, 0 or more), the destruct target's
 # on / off (target_request bit 0) and the Destruct Target (drop-down, Pick, Extra data). Stat101's vid10 is one, with no point effects, Integrity 1, no destruct target, off.

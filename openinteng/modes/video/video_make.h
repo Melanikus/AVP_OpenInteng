@@ -1,6 +1,6 @@
 // video_make.h: WHAT IS DONE TO A READ VIDEO before it is encoded, for the editor's Video mode (the owner's, 11-22: "cut start and ending, turn
-// volume up and down"), in its own library (videomake_static.vcxproj). Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng, its level code
-// Vasquez's (11-18). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// volume up and down"), in its own library (videomake_static.vcxproj). Written 2026-11-22 for AVP_OpenInteng, its level code
+// The (11-18). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The clip comes from video_import.h (frames of 128 x 96 at 15 a second, its sound at 22050 Hz, 1470 samples a frame, in 8 bits and in 16); it goes to smk_encoder.h.
 // THE CUT keeps a run of whole frames and exactly their sound. THE LEVEL brings the sound to AvP's own message videos' loudness (or keeps the source's), then the
@@ -31,7 +31,7 @@ namespace host
 
 	// THE CUT, as a film is made from it: frames fromFrame .. toFrame - 1 of `clip`, READ WHERE THEY ARE HELD (*firstFrame points at the first of them in
 	// clip.frames; nothing of the pictures is copied), and exactly their sound COPIED into *sound (8-bit and 16-bit alike; its frames left empty, its frameCount
-	// the cut's). Vasquez's MEDIUM on b6956a3d: the film was made from a whole copy of the held clip, asked for on the editor's own thread outside every catch, 370 MB
+	// the cut's). The MEDIUM on b6956a3d: the film was made from a whole copy of the held clip, asked for on the editor's own thread outside every catch, 370 MB
 	// at 600 s in a 32-bit editor, so a failed allocation ended the editor; the sound alone is at most 13 + 26 MB, and is copied in the job's thread, inside its
 	// catch. False, nothing given, unless 0 <= fromFrame < toFrame <= clip.frameCount and the clip holds all its frames
 	bool VideoMake_Cut(VideoImportClip const &clip, int32_t fromFrame, int32_t toFrame, uint8_t const **firstFrame, VideoImportClip *sound);

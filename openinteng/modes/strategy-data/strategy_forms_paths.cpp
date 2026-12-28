@@ -1,5 +1,4 @@
-// The paths' forms (strategy_forms.h): 72 / 80 Track Object, 76 Placed Hierarchy, 69 Enemy, 79 Generator, and the E extra-data pages. Written 2026-11-24 by Melanikus
-// (Vasquez, the empty start; Frost, the rows) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The paths' forms (strategy_forms.h): 72 / 80 Track Object, 76 Placed Hierarchy, 69 Enemy, 79 Generator, and the E extra-data pages. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each row writes what inteng's own page and windows write (strategy_views.cpp EnemyLines / GeneratorLines, strategy_screen.cpp MissionTypeWindow and SelectPathWindow): the same
 // fields, the same values, the same words. Only the look is ours (the owner, 2026-11-24: "our pretty drop downs").
@@ -356,7 +355,7 @@ namespace host
 		return true;
 	}
 
-	// THE E PAGES as forms (Bishop 2026-11-24: their own MVP after the kinds). A target's "Extra data..." opens the page of the TARGET's kind (StrategyView_RequestPageOf);
+	// THE E PAGES as forms (2026-11-24: their own MVP after the kinds). A target's "Extra data..." opens the page of the TARGET's kind (StrategyView_RequestPageOf);
 	// each page edits the switch's request word for that target: data = word >> 1, its bit 0 kept (StrategyView_RequestOpen / RequestWord). The rows below say what each page's
 	// lines say, in inteng's words, and write what its clicks write (strategy_views.cpp StrategyView_RequestLines / RequestClick). Their field is the page's data ("request.data";
 	// the builder reads and writes it, strategy_forms.h); a shown rule or a choicesFrom gets the data as its 4 bytes, little-endian. NotUsed, NotMarine and Nothing have no form:

@@ -1,6 +1,6 @@
-// autoplot_lane.h: THE LANES' PROOF (Bishop 11-19, the owner's "continuous lanes": an alien on a module's ceiling stays up through the doorway into the next one's ceiling).
+// autoplot_lane.h: THE LANES' PROOF (11-19, the owner's "continuous lanes": an alien on a module's ceiling stays up through the doorway into the next one's ceiling).
 // The stock game's own route choice for one alien, made as bh_waypoint.cpp makes it, on an alien list as it is written (the file's units and the level's scale), so the
-// auto-plot can say which lanes hold before anyone plays them. Pure. Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// auto-plot can say which lanes hold before anyone plays them. Pure. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT COPIES (avpx/avpx/game/alien-paths, Rebellion's code as it is):
@@ -65,7 +65,7 @@ namespace host
 	// climbing boxes only until the target's box. Continuous when every step's first link is aliens-only; why: the first box where it is not
 	LaneCrossing Lane_Through(std::vector<WaypointRec> const &list, double scale, int32_t from, int32_t const target[3], std::vector<bool> const &climbing);
 
-	// THE SAME, ON EVERY LINK SHIFT'S ROUTE (Vasquez 11-20: the game gives each alien its own GlobalLinkShift, so where two routes have as many boxes some aliens take
+	// THE SAME, ON EVERY LINK SHIFT'S ROUTE (11-20: the game gives each alien its own GlobalLinkShift, so where two routes have as many boxes some aliens take
 	// one and some the other; Lane_Through walks shift 0's only, and read Object16's tie 1-4-11-13 against 1-6-5-13 as continuous). From each box on the way, the
 	// second box of all 16 shifts' routes, each branch walked on (a box once). Continuous when every branch reaches the target's box over climbing boxes, each step's
 	// first link aliens only. why, at the first fault found (fewest steps first): Lane_Through's own words, and for a floor box on the way the shift that took that branch,
@@ -73,7 +73,7 @@ namespace host
 	LaneCrossing Lane_ThroughAll(std::vector<WaypointRec> const &list, double scale, int32_t from, int32_t const target[3], std::vector<bool> const &climbing);
 
 	// CONSOLIDATED (the owner 11-20: "the game is not dealing well with discreet squares"): the plan with the BIGGEST floor boxes whose lanes along the AI module all hold. The floor
-	// tiles merged to at most kAutoPlotFloorMost a side first, then 2400, 1200 and not merged (Drake's floor price: the route with the fewest boxes wins, so a short room's floor in two
+	// tiles merged to at most kAutoPlotFloorMost a side first, then 2400, 1200 and not merged (the floor price: the route with the fewest boxes wins, so a short room's floor in two
 	// boxes beats its ceiling); a lane along it: from each exit's door box toward every other exit's point (Lane_Through). The first with no lane broken, else the one with the fewest
 	// broken (the biggest of those). *broken: its broken lanes; *mostSide: the side used (0: not merged)
 	AutoPlotPlan AutoPlot_PlanConsolidated(std::vector<AutoPlotWay> const &ways, std::vector<std::vector<int32_t> > const &exits, AutoPlotFloor const &floor,

@@ -1,6 +1,6 @@
 // strategy_forms_paths_editor.cpp: the editor's answers to the paths' form rows (strategy_forms_paths.h): the selected object's species and the level's paths, read where the
 // pages read them (strategy_screen.cpp: EnemySpeciesOf, Select Path's list). Only the editor builds this file; the forms' unit test has its own stand-ins. Written 2026-11-24
-// by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "strategy_forms_paths.h"
 

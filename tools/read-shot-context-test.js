@@ -1,5 +1,5 @@
 // read-shot-context-test.js: the test of tools/read-shot-context.js (GitHub #78). Each refusal has a check of its own, on a picture made wrong in one way (the picture is hostile, Tao 3), as
-// tests/host_png_meta_test.cpp checks png_meta.cpp. Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// tests/host_png_meta_test.cpp checks png_meta.cpp. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root: node tools/read-shot-context-test.js. It prints "ok" or "FAILED" for each check and gives back 1 if any failed. It writes one file in the system's temporary
 // folder and deletes it.

@@ -1,4 +1,4 @@
-// editor_options.h: the three switches of Construction's Options menu that inteng keeps in its settings file, and ours in AVP_OpenInteng.ini. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng.
+// editor_options.h: the three switches of Construction's Options menu that inteng keeps in its settings file, and ours in AVP_OpenInteng.ini. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: FUN_004452b0's cases 0x1f4, 0x1f5 and 0x1f6 (dump-all-1.txt:54064-54075) and the settings writer / reader FUN_004732a0 / FUN_00473430
 // (dump-all-2.txt:6687-6689, 6812-6820), which keep DAT_00631268, DAT_00636f88 and DAT_00636f84 in inteng.ini (14 numbers in a row, each read only when 4 bytes come back).
 //

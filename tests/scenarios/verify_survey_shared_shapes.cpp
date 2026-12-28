@@ -1,5 +1,5 @@
 // verify_survey_shared_shapes.cpp: SURVEY_SHARED_SHAPES, a survey and not a check (the "verify_" in the name is only so that build-verifier.sh builds it). Written
-// 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng, from Bishop's verify_survey_merge_pairs.cpp: Texture Map's Return asks about a SHARED shape (FUN_0055aa50), and its test
+// 2026-11-18 for AVP_OpenInteng, from the verify_survey_merge_pairs.cpp: Texture Map's Return asks about a SHARED shape (FUN_0055aa50), and its test
 // needs a shape of the level's own (not imported: a write command drops imported polygons) that two or more objects use. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

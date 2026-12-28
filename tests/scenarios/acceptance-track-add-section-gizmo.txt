@@ -1,8 +1,8 @@
-# ACCEPTANCE (red first): issue #168, his words "Add section (2 sections) does not to seem to work properly all of the time and suffers from the problem we don't see
+# ACCEPTANCE (red first): issue #168, the words "Add section (2 sections) does not to seem to work properly all of the time and suffers from the problem we don't see
 # the correct previous/next image or moving" (the alpha.14 regression test, 2026-12-17). Add Section opens the END EDIT of the new section, which starts and ends at the
 # old end ("from the old end"); the gizmo there moved the end the track held while the object stayed at the end marker, and Finish End Pos Edit put the end back at
 # the marker (issue #167, acceptance-track-end-edit-gizmo). So the new section kept no length: its start and its object were drawn at one place, and Previous Section /
-# Next Section showed nothing moving. Red on his Tools' alpha.14 (sha256 863f5ba5): after the drag and after Finish, trackobjects (the object at the section's end and
+# Next Section showed nothing moving. Red on the Tools' alpha.14 (sha256 863f5ba5): after the drag and after Finish, trackobjects (the object at the section's end and
 # the start marker) is as Add Section left it. On kens-co-op's switch 1 (1 section): Edit Track, Add Section, the gizmo's x arrow, Finish End Pos Edit, Previous Section
 # (section 1 as it was), Next Section (section 2 as finished).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF

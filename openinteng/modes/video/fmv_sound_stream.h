@@ -1,5 +1,5 @@
 // fmv_sound_stream.h: an FMV preview's SOUND, STREAMED (the owner 11-21, through Bishop: "her video is long so it got stuck for a few seconds, we need a loading video %").
-// Written 2026-11-21 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the decoder gives a frame's sound only as it decodes that frame (smacker_dll.h). The preview first read the whole first track into one sound buffer before its picture
 // started, which meant decoding EVERY frame of the film first: 2,471 frames for his 164.7 s film, seconds of the editor's own thread with its window not drawn.

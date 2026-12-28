@@ -1,4 +1,4 @@
-// verify_chooser.cpp: the check program of acceptance-shape-chooser.txt (Vasquez, 2026-11-16): the level saved by Save a copy after Create > With shape > Choose is read back through the game's own loader. The copy has
+// verify_chooser.cpp: the check program of acceptance-shape-chooser.txt (2026-11-16): the level saved by Save a copy after Create > With shape > Choose is read back through the game's own loader. The copy has
 // exactly one object more than the original, that object is named as the scenario typed, and its shape is the one the chooser showed (the outside file's name, as the chooser lists it).
 // USAGE: verify_chooser <original> <copy> <object name> <shape name>
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

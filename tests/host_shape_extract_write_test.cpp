@@ -7,7 +7,7 @@
 //   - REFUSED before anything is written, each in its own words: the folder a junction; the folder the old tools' Tools\shape_rifs; shapes.txt a hard link;
 //     a map that isn't one;
 //   - the one call per map (ShapeExtract_LevelToFolder) on a map's file: read, its SHA-256 the file's, the shape written; a missing map read = false.
-// Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdint.h>
@@ -22,7 +22,7 @@
 
 #include <windows.h>
 
-#include "make_junction.h"   // a junction made without a shell (Vasquez)
+#include "make_junction.h"   // a junction made without a shell
 #include "shape_extract.h"
 #include "shape_extract_files.h"
 #include "shape_import.h"
@@ -48,7 +48,7 @@ void Sound_ForgetAddressesInside(const void *, size_t)
 {
 }
 
-// THE OUT-OF-MEMORY SWITCH (Vasquez's MUST 2, 11-23): when armed with N, the Nth allocation of at least kBig bytes from then on throws std::bad_alloc, once,
+// THE OUT-OF-MEMORY SWITCH (the MUST 2, 11-23): when armed with N, the Nth allocation of at least kBig bytes from then on throws std::bad_alloc, once,
 // as a 32-bit editor's would when a map at the limits needs 250-300 MB. Off (0), every allocation is malloc's.
 static int failBigAllocationIn = 0;
 static size_t const kBig = 64 * 1024;
@@ -351,7 +351,7 @@ int main()
 	Check(!r13.failed && r13.written.empty() && Joined(r13.alreadyThere) == "drum_medbox01.rif", "the same bytes as the whole file, from another map, are there already (" +
 		Joined(r13.alreadyThere) + "), nothing written");
 
-	// THE WORK, KEPT IN STEP (Vasquez's MUST, 11-23): a map of 1,024 parts of one file, each other bytes of one size, written into an empty folder, in
+	// THE WORK, KEPT IN STEP (the MUST, 11-23): a map of 1,024 parts of one file, each other bytes of one size, written into an empty folder, in
 	// seconds (the writer before it listed the folder and read back every file it had written for every new shape: about K^2/2 reads)
 	{
 		std::vector<Bytes> parts1024;
@@ -376,7 +376,7 @@ int main()
 		Check(many.scanned && !r14.failed && r14.written.size() == 1024 && ms < 60000, "1,024 parts of one file, all other bytes, written into an empty folder in " +
 			std::to_string(ms) + " ms (under 60 s; each file flushed to the disk): " + std::to_string(r14.written.size()) + " written " + r14.why);
 
-		// THE COUNT, which no disk's speed can move (Vasquez's nit 3): into the empty folder no file was read at all; the same map again reads each of its
+		// THE COUNT, which no disk's speed can move (the nit 3): into the empty folder no file was read at all; the same map again reads each of its
 		// 1,024 files once (each of the shape's size), and writes nothing
 		Check(r14.filesRead == 0, "into an empty folder, no file of it read (" + std::to_string(r14.filesRead) + ")");
 		ShapeLevelReport r18;
@@ -385,7 +385,7 @@ int main()
 			"the same map again: 1,024 already there, each file read once (" + std::to_string(r18.filesRead) + " read)");
 	}
 
-	// OUT OF MEMORY (Vasquez's MUST 2): anywhere in the one call per map, it fails the MAP in words, never the editor; report.read says whether the bytes were
+	// OUT OF MEMORY (the MUST 2): anywhere in the one call per map, it fails the MAP in words, never the editor; report.read says whether the bytes were
 	// read. And in the stock check, the same.
 	{
 		std::vector<Bytes> big;
@@ -495,7 +495,7 @@ int main()
 			"Tools\\shape_rifs named with a trailing dot: REFUSED by the folder's final path (\"" + r16.why + "\")");
 	}
 
-	// WHOLE OR NOT AT ALL (Drake's question, 11-23): a shape is written into a ".part" file and renamed to its name only once it is whole and flushed, so an
+	// WHOLE OR NOT AT ALL (the question, 11-23): a shape is written into a ".part" file and renamed to its name only once it is whole and flushed, so an
 	// editor killed part way leaves no half <name>.rif. After a write no .part is left; one left by a killed editor (not a .rif) blocks nothing and is
 	// never read as a shape.
 	{

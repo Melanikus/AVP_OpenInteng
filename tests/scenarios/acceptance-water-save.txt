@@ -1,6 +1,6 @@
-# THE WATER IN THE FILE THE GAME LOADS (Bishop, 11-29 19:1x: "on his path, the water surface doesn't reach the level file the game loads"; his data was a grep of his
-# saved Derelict.RIF, which is PACKED (REBCRIF1): a grep can't see a chunk's name in packed bytes. Unpacked, his 19:08 Derelict.RIF holds one AVPXDATA, last, with his
-# surface, as his OpenedByEditor copy does: Dietrich read both with check-water.js). His path, on a private copy of stock Derelict (c4866feb): Create > Water Surface
+# THE WATER IN THE FILE THE GAME LOADS (11-29 19:1x: on a person's path the water surface did not reach the level file the game loads; the data was a grep of the
+# saved Derelict.RIF, which is PACKED (REBCRIF1): a grep can't see a chunk's name in packed bytes. Unpacked, the 19:08 Derelict.RIF holds one AVPXDATA, last, with the
+# surface, as the OpenedByEditor copy does: Dietrich read both with check-water.js). The path, on a private copy of stock Derelict (c4866feb): Create > Water Surface
 # (AvPx), Object Placement's Mode > Save (written OVER the opened file, with its .bak; a hidden run's stand-in for the opened file is edited\Derelict-edited.rif, the
 # same writer: level_save.h), read back from that file itself; then Mode > Exit, the hub's File > Export map..., and the exported avp_rifs\Custom\Derelict.RIF read
 # back too. Not Save a copy (acceptance-water-surface and -look read that one).

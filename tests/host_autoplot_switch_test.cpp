@@ -1,5 +1,5 @@
 // host_autoplot_switch_test.cpp: the owner's "hide auto pilot" rule (openinteng/modes/waypoint/autoplot_switch.h): the two Auto-plot commands are hidden while AutoPlot= is not 1, and shown with it;
-// no other command is ever hidden, the Waypoint commands round them included; the switch holds what was set. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng.
+// no other command is ever hidden, the Waypoint commands round them included; the switch holds what was set. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 

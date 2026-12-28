@@ -1,6 +1,6 @@
 // verify_colour.cpp: the Texture Map colour scenarios' check (Shift+K / Ctrl+K, TM-B). Usage: verify_colour.exe <copy before> <copy after> <count> <colour word, hex>: the game's own loader
 // takes both; every shape has the same points and polygons in both; EXACTLY <count> polygons differ, and each of them is now a plain polygon (engine type 2) of that colour word with its
-// corners, normal and flags as they were; every other polygon is number for number the same. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// corners, normal and flags as they were; every other polygon is number for number the same. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,6 +1,6 @@
 // verify_hierarchy_edits.cpp: the check program of the Hierarchy FULL-EDIT scenario (tests/scenarios/hierarchy-save-edits.txt): a model edited in the running editor (a keyframe flag and a new
 // frame sound, the sequence's time, a delta sequence's time, the distance of a detail level) and saved by Save a copy is read back through the game's own loader and compared with a copy saved
-// BEFORE any edit (the no-edit-save baseline). Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// BEFORE any edit (the no-edit-save baseline). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_hierarchy_edits <baseline copy> <edited copy> <hierarchy> <sequence> <sub> <wav name> <sequence ms> <delta place> <delta ms> <detail level> <detail distance mm>
 //   <sequence ms> / <delta ms> / <detail distance mm> of -1: that edit was not made (the value must then be the baseline's).

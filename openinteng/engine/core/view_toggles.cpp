@@ -1,5 +1,5 @@
-// See view_toggles.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): the draw modes and the headlight; then reshaped to the old
+// See view_toggles.h. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code". (Modified 2026-11-14: the draw modes and the headlight; then reshaped to the old
 // inteng's own, view-state-table.md.)
 // Modified 2026-12-06 for the AvP port: AvPx lighting's three looks (view_toggles.h, AVPX LIGHTING): an item each, L's step through them,
 // their words, and the game's number for the marks (ViewToggles_TintLook).

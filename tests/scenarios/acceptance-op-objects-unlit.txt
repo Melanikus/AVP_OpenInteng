@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, the owner's ruling through Bishop 2: "Yes, unlit like the level"): IN OBJECT PLACEMENT THE PLACED OBJECTS ARE DRAWN
-# UNLIT, LIKE THE LEVEL. His report (on the cut 8275930d): "In object placement mode all placed objects are taking lights in account (dark, have textures, all works,
+# ACCEPTANCE (red first; 2026-11-23, the owner's ruling through Bishop 2: "Yes, unlit like the level"): IN OBJECT PLACEMENT THE PLACED OBJECTS ARE DRAWN
+# UNLIT, LIKE THE LEVEL. The report (on the cut 8275930d): "In object placement mode all placed objects are taking lights in account (dark, have textures, all works,
 # but dark/lit by real game lights) while environment is not". The look (OP-3, level_view.cpp LevelView_PlacementLighting, from inteng's FUN_004d67f0) drew the
 # modules plain and switched only the objects WITH BAKED COLOURS (ShapeFlag_PreLit: the game's loader sets it for an object with a SHPVTINT chunk); every other
 # object was lit by the level's lights. Stock Genshd1 has 174 placed objects and NONE has baked colours (its 293 baked shapes are all modules), so none was plain.
-# NOW (a named difference from inteng, by his ruling): Lighting off, the mode's start, every placed object is plain too; Lighting on, they are drawn as inteng
+# NOW (a named difference from inteng, by the ruling): Lighting off, the mode's start, every placed object is plain too; Lighting on, they are drawn as inteng
 # draws them (baked colours, else the level's lights). The state line's placementlight says it: "unbaked <items>", the items of the objects without baked colours
 # held plain (0 while Lighting is on).
 # HOW: stock Genshd1 (a double click), Object Placement, the camera on a placed chair (chair01, a plain object), Lighting off, on, off: the counts each time, and

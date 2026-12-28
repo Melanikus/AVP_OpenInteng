@@ -1,4 +1,4 @@
-// verify_uv_turn: the check of acceptance-texture-turn-mirror (Texture Map's O and V: FUN_00571310 / FUN_00571910). Written 2026-11-18 by Melanikus (Frost) for
+// verify_uv_turn: the check of acceptance-texture-turn-mirror (Texture Map's O and V: FUN_00571310 / FUN_00571910). Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_uv_turn.exe <before> <after> <object name> <polygon> <turn|mirror> [<partner>]

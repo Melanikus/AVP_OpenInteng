@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): DELETE STRATEGY (command 0xc, the pop-up's fifth row) on a PLACED HIERARCHY, on Melanikus's path (reassess/strategy-data.md S-39; strategy-regen-suite-design.md F2 / V3;
-# Bishop 2026-11-17). inteng (FUN_00528790): with a current record whose holder (+0x14) is set, the Yes / No box "Are you sure you want to delete the \nstrategy on this object?" (0x5ee254); Yes
+# 2026-11-17). inteng (FUN_00528790): with a current record whose holder (+0x14) is set, the Yes / No box "Are you sure you want to delete the \nstrategy on this object?" (0x5ee254); Yes
 # destroys the holder and clears +0x14. For a placed hierarchy the record is class 0x5afae0 (FUN_0053b5a0) and its holder is the PLACHIER's first AVPSTRAT child, so Yes takes that chunk alone:
 # the PLACHIER and its PLACHIDT stay. Invasion (a read-only stock copy): its one placed hierarchy "dropship ken" (kind 76, Hierarchy Object).
 # RED before: Delete Strategy looked for the object among the level's objects only (StrategyMode_Has), so a placed hierarchy got "Delete Strategy: no object has that name", and the placed-hierarchy

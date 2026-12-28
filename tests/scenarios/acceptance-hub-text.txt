@@ -1,9 +1,9 @@
-# ACCEPTANCE: the hub's first screen on Melanikus's own file, against his picture of the real inteng (Documents\AVP_OpenInteng\inteng-shots\OpeningMelPyth_MarHUDFirstScreen.png:
+# ACCEPTANCE: the hub's first screen on Melanikus's own file, against the picture of the real inteng (Documents\AVP_OpenInteng\inteng-shots\OpeningMelPyth_MarHUDFirstScreen.png:
 # the white wireframe of the hands and weapon, and at the top left "Frame Rate = 21", "Speed   :2", "View Distance :2", "Polygon count : 6256 / 6256", then the current object's lines).
 # Traced (AvP-docs\engine\inteng\view-state-table.md H-1, H-2): the main loop 0x58cfe3 -> FUN_00471b60 draws "Frame Rate = %d" at (10, 0) and "Speed   :%d" (the camera speed / 3) at
 # (10, 0x10) on every screen, every frame; the hub's FUN_004452b0 0x447138 draws "View Distance :%d" (the distance / 500000) at (10, 0x20). The hub itself is the white wire
 # (FUN_00447550, R-1). NOT YET (rows): the polygon count line, the current object's lines and its orange, the "+".
-# His path: the file opened as a double click opens it (start-args).
+# The path: the file opened as a double click opens it (start-args).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on
 state
@@ -19,7 +19,7 @@ expect-screen-text View Distance :2
 type ]
 wait 200
 expect-screen-text Speed   :3
-# THE HUB'S OWN LINES (TB-C7, reassess/construction-closeout-frost.md; hub_text.h): "Polygon count : %d / %d" at (10, 0x32), his inteng picture's numbers on this file (FUN_00472720 at the
+# THE HUB'S OWN LINES (TB-C7, reassess/construction-closeout-frost.md; hub_text.h): "Polygon count : %d / %d" at (10, 0x32), the inteng picture's numbers on this file (FUN_00472720 at the
 # hub's start: every shape that an object uses, its polygons once, and those times its users)
 expect-screen-text Polygon count : 6256 / 6256
 # one object selected: its "<name> radius <r>" line and its "Location x y z" line under it (FUN_004452b0 0x446c56-0x4470df)

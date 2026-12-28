@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Light Sourcing, C on a PLACED light and V at the camera make a NEW PLACED OBJECT with that light, as inteng's FUN_004ac080 -> FUN_004abb00 does (Frost, 2026-11-17;
+# ACCEPTANCE (red first): Light Sourcing, C on a PLACED light and V at the camera make a NEW PLACED OBJECT with that light, as inteng's FUN_004ac080 -> FUN_004abb00 does (2026-11-17;
 # Melanikus: "isn't sure creating works"; the map: AvP-docs/engine/inteng/reassess/light-create-frost.md). inteng: the Name Object box with "Light<n>" (the first number no object's name has),
 # then an object of that name, the copied object's shape, at the camera's place turned as the camera, a Placed Object strategy (Type / ExtraData / mass copied, integrity with bit 31, flags 1),
 # and a PLOBJLIT with the copied light's 15 numbers (its local flags with 4, changed, in). INTENG BUG, FIXED: inteng's header had the placed bit alone (0x400), so the game never loaded the new lamp; here it takes the copied

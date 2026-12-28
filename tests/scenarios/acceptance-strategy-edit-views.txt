@@ -1,10 +1,10 @@
-# ACCEPTANCE: Strategy Data's Edit Strategy of every kind, on Melanikus's path (Drake, 2026-11-16; Bishop's order of 09:4x: ONE mode with ALL functionality, Strategy Data).
+# ACCEPTANCE: Strategy Data's Edit Strategy of every kind, on Melanikus's path (2026-11-16; the order of 09:4x: ONE mode with ALL functionality, Strategy Data).
 # One block per kind: click the object in the view, Assign Strategy on the bar, click the kind, see ITS lines (the state line's strategyview: "x@y:text|..." as drawn, from inteng's own method +0x14 of the kind), click a line, change it
 # in the dialog (or the click flips it), see the new line. Every line of text, its place and its words, is traced from the kind's method +0x14 (strategy-kind-vtables.md); a kind's creation values are its constructor's.
-# Level: Invasion, a read-only copy. NOTE: a placed object is picked from the object list (select-row 0) until Frost's selection rewrite lets a click in the view pick it; a MODULE is picked by a click. The object is flam014 (a placed object: it can take Platform Lift 54, Multi Switch 66, Linked Switch 61, Track Object 72, Track Object (Destructable) 80, Fan 75, Placed Object 62).
+# Level: Invasion, a read-only copy. NOTE: a placed object is picked from the object list (select-row 0) until the selection rewrite lets a click in the view pick it; a MODULE is picked by a click. The object is flam014 (a placed object: it can take Platform Lift 54, Multi Switch 66, Linked Switch 61, Track Object 72, Track Object (Destructable) 80, Fan 75, Placed Object 62).
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> sevacc verify_light
 
-# the level opened as a double click (start-args), his path (was "screen Construction" + "level", the harness's own way in)
+# the level opened as a double click (start-args), the path (was "screen Construction" + "level", the harness's own way in)
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -23,7 +23,7 @@ click-button Yes
 expect-dialog Select Strategy
 click-button Platform_Lift
 wait 300
-# (Drake 2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
+# (2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
 expect-dialog flam014 : Platform Lift
 expect-dialog-text Starts enabled|Once enabled , continues working until switched off
 click-combo 1
@@ -36,7 +36,7 @@ click-combo-row Starts enabled
 expect-dialog-text Starts enabled|Becomes disabled after one use
 click-button Ok
 expect-no-dialog
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog flam014 : Platform Lift
@@ -54,7 +54,7 @@ click-button Yes
 expect-dialog Select Strategy
 click-button Fan
 wait 300
-# (Drake 2026-11-24: the Fan edits in a FORM now, strategy_forms_modules.cpp FanRows: its three boxes, written at Ok; 5000 is out of its range (1 to 999): refused with its
+# (2026-11-24: the Fan edits in a FORM now, strategy_forms_modules.cpp FanRows: its three boxes, written at Ok; 5000 is out of its range (1 to 999): refused with its
 # range and the form comes back as it was left, where the page left the line as it was and said nothing)
 expect-dialog flam014 : Fan
 expect-dialog-text 10|10|100
@@ -69,7 +69,7 @@ form-field 1 12
 click-button Ok
 expect-no-dialog
 wait 300
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog flam014 : Fan
@@ -87,7 +87,7 @@ item 0x8
 expect-dialog Select Strategy
 click-button Door
 wait 300
-# (Drake 2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: the drop-downs write as they are picked, the times at Ok; a time out of its range is
+# (2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: the drop-downs write as they are picked, the times at Ok; a time out of its range is
 # refused with its range said and the form comes back as it was left)
 expect-dialog gARAGDOR : Door
 expect-field-has dialogcombos Proximity_door
@@ -131,7 +131,7 @@ click-button Yes
 expect-dialog Select Strategy
 click-button Switch_Door
 wait 300
-# (Drake 2026-11-25) its edit is a FORM now (strategy_forms_modules.cpp): the page's one line as one row, the Associated door, (none) for the null ID
+# (2026-11-25) its edit is a FORM now (strategy_forms_modules.cpp): the page's one line as one row, the Associated door, (none) for the null ID
 expect-dialog gARAGDOR : Switch door
 expect-field-has strategyform Associated door
 expect-dialog-text (none)

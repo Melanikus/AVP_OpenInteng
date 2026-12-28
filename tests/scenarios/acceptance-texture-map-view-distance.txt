@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first): TM-B, H / N in Texture Map (0xe5 / 0xe6, FUN_0054d260 0x54f676 / 0x54f691; the rule FUN_00544070; Dietrich, 2026-11-18). The polygon screen hides, every frame, each
+# ACCEPTANCE (red first): TM-B, H / N in Texture Map (0xe5 / 0xe6, FUN_0054d260 0x54f676 / 0x54f691; the rule FUN_00544070; 2026-11-18). The polygon screen hides, every frame, each
 # object whose distance from the camera less its radius is at least the view distance (DAT_005fd678, the distance Module Linking's J / M change), but one with a selected polygon; H adds 500,000
-# to it and N takes 500,000 away, never below 0. Ours: H and N did nothing in Texture Map and nothing was hidden. His path: Invasion, Mode > Texture Map, a polygon clicked (its object is kept),
+# to it and N takes 500,000 away, never below 0. Ours: H and N did nothing in Texture Map and nothing was hidden. The path: Invasion, Mode > Texture Map, a polygon clicked (its object is kept),
 # H (the distance up), N six times (down to 0): the level is gone from the view but the selected polygon's object (pictures 470 / 471 / 472).
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

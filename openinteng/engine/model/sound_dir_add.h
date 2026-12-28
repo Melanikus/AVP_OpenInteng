@@ -1,6 +1,6 @@
 // sound_dir_add.h: a level with no sound folder of its own given one, in the level's bytes: the sound import's step for a level whose REBENVDT holds no SOUNDDIR
 // (AvP-docs director/design-dietrich-sound-import-export-map.md section 4, step 5: "None, or a new level: set to Custom\<level>"). Written 2026-11-27 by
-// Melanikus (Dietrich) for AVP_OpenInteng, the way bitmap_add.h adds a picture to the level's list. AVP_OpenInteng's own code: see License.txt,
+// Melanikus for AVP_OpenInteng, the way bitmap_add.h adds a picture to the level's list. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // WHAT IT CHANGES. The level's bytes as the next save writes them (OpenLevelFile::BuildLevel's: REBINFF2, then its chunks) are given back with one chunk more at

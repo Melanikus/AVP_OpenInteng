@@ -1,6 +1,6 @@
 // autolink_views.h: AutoLink's cameras for one portal and the read-back of one picture, as inteng's FUN_004c7ab0 places them and FUN_004c6fb0 reads them
 // (AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-1..AP-8). Pure functions: no file, no device, safe on any thread.
-// Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

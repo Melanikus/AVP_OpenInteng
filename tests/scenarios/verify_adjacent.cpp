@@ -1,5 +1,5 @@
 // verify_adjacent: the check of the Adjacent Modules scenarios (tests/scenarios/adjacent-*.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_adjacent.exe <the level the editor opened> <the copy it saved> touch <module> <member> <module2> <member2> (names): Recalculate Entry Points's Yes / No (AD-2): the first entry gone, the second kept, every other list the same modules
 //      ... touch <module> <member> <module2> <member2> others-may-change: the same two checks, after Module Linking's Exit + New / All Adjacencies (AD-6), whose own work makes chunks and puts
@@ -242,7 +242,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// same: nothing of the adjacency changed (every module's list, each entry's flags and point), with the chunk counts above: the "change nothing" check of the write-back (Dietrich, 2026-11-17)
+	// same: nothing of the adjacency changed (every module's list, each entry's flags and point), with the chunk counts above: the "change nothing" check of the write-back (2026-11-17)
 	if (strcmp(argv[3], "same") == 0)
 	{
 		Check(changed.empty(), "no module's adjacency changed (" + std::to_string(was.size()) + " objects compared, " + std::to_string(changed.size()) + " differ)");
@@ -303,7 +303,7 @@ int main(int argc, char **argv)
 
 	if (touch)
 	{
-		// AD-2 (Dietrich, 2026-11-17): Recalculate Entry Points with a Yes on the first don't-touch pair (that entry taken out) and a No on the second (kept); other
+		// AD-2 (2026-11-17): Recalculate Entry Points with a Yes on the first don't-touch pair (that entry taken out) and a No on the second (kept); other
 		// entries may have their points worked out again, so only the LISTS (the modules, their order) are compared
 		std::map<std::string, int32_t> byName;
 		List<Object_Chunk *> objects;

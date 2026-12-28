@@ -1,6 +1,6 @@
 // The test for openinteng/engine/core's table of actions: every command the menu bar offers, its key, and the camera's keys.
-// Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
-// code". (Modified 2026-11-14 by Melanikus (Dietrich), F3: the two key layouts. Modified 2026-11-25 by Melanikus (Frost): one layout,
+// Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// code". (Modified 2026-11-14, F3: the two key layouts. Modified 2026-11-25: one layout,
 // inteng's, the Modern WASD layout's code removed; its keys freed.)
 //
 // It runs none of the editor. The editor's own table is checked as the editor checks it at start; then tables with one thing wrong each
@@ -87,7 +87,7 @@ static void TestTheTable()
 		&& KeysAre(kActionViewHeadlight, "Ctrl+B") && KeysAre(kActionHelpKeys, 0),
 		"each item shows its key's words: inteng's 8, 7, 9, B and Ctrl+B for the draw modes; Windows' Alt+F4 is only shown");
 
-	// THE MODERN (WASD) LAYOUT IS GONE (Frost 2026-11-25, the owner: "WASD mode is off"): no action picks a layout any more
+	// THE MODERN (WASD) LAYOUT IS GONE (2026-11-25, the owner: "WASD mode is off"): no action picks a layout any more
 	bool noLayoutItem = true;
 	for (size_t a = 0; a < kEditorActionCount; a++)
 	{
@@ -154,7 +154,7 @@ static void TestTheMoves()
 	Check(EditorActions_MoveKey(EditorMove::Count) == 0 && EditorActions_MoveKey((EditorMove)200) == 0,
 		"a move that isn't one has no key");
 
-	// the keys the Modern (WASD) layout held are freed (Frost 2026-11-25): none of W, S, D, R, F or the arrows is a move's key now
+	// the keys the Modern (WASD) layout held are freed (2026-11-25): none of W, S, D, R, F or the arrows is a move's key now
 	bool noModernKey = true, noMainRowDigit = true;
 	for (size_t m = 0; m < kMoveCount; m++)
 	{

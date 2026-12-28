@@ -1,5 +1,5 @@
 // The test that a click lands on what's drawn under it: the editor's menu bar, with the editor's own menus, at several window sizes and
-// several stretches between the window and the panels' picture. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3).
+// several stretches between the window and the panels' picture. Written 2026-11-14 for AVP_OpenInteng (F3).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: in Melanikus's first build with the menu bar (2026-11-14) a click on the right of the first menu's title opened the second. The

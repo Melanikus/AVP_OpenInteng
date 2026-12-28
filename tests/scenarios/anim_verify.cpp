@@ -1,7 +1,7 @@
 // anim_verify.cpp: the Texture Map Anim menu scenario's check of one step. Usage: anim_verify.exe <the level before> <the level after (a saved copy)> <added> <sequences> <frames per sequence, comma separated, or -> <anim number or -> [removed <n>]
 // Both files are opened with the game's own chunk library. It checks: the polygons that have a TEXTANIM record in the second and none in the first are exactly <added> (all in one group, each holding <sequences> sequences with the given frame counts and
 // the anim number); <removed> polygons (default 0) lost their record; every other record of every shape is exactly as it was; and every frame of an added record holds the picture and the coordinates the polygon itself has in the second file (the
-// scenario makes no other edit, so the frames and the polygon agree). Exit 0 only when every check holds. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// scenario makes no other edit, so the frames and the polygon agree). Exit 0 only when every check holds. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

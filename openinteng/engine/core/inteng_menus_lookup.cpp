@@ -1,5 +1,5 @@
 // The hand-written half of inteng_menus.h: finding an item by its number, and a tag's words. (inteng_menus.cpp, the generated half, holds
-// the screens.) Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
+// the screens.) Written 2026-11-15 for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 
 #include <string.h>

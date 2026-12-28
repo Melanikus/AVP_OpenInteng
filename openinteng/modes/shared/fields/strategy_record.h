@@ -1,5 +1,5 @@
 // strategy_record.h: turns one strategy (an AVPSTRAT payload from a level) into the field panel host's record, read-only. Written
-// 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng (the two-dev sprint: the back end of the strategy rows' inspect step).
+// 2026-11-14 for AVP_OpenInteng (the two-dev sprint: the back end of the strategy rows' inspect step).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. The field panel host (field_panel_host.h) shows a title and a list of fields, each with its old-editor label, its limits

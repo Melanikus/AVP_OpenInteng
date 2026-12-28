@@ -1,4 +1,4 @@
-// editor_proofs.cpp: THE PROOF RUNS: -allkindsproof, -strategyproof, -trackproof, -modelproof, -sclickproof, -exitproof and -movementproof, each a step a frame. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// editor_proofs.cpp: THE PROOF RUNS: -allkindsproof, -strategyproof, -trackproof, -modelproof, -sclickproof, -exitproof and -movementproof, each a step a frame. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -174,7 +174,7 @@
 // functions and the prompts' own answers: pick a placed object (A) -> Assign Strategy (kind 1 of the list) -> Edit a field of its strategy (the field-edit path the panel uses) -> pick a second
 // placed object (B) and Copy Strategy from A -> Save a copy -> open the copy through the game's loader and compare both objects' strategies. A picture is asked at each step
 // (picture-1..5.png, panels-1..5.png beside the program). One line per step is printed ("AVP_OpenInteng: strategy proof: ..."), and the last says whether the main job works.
-// A candidate that refuses a step (a module, an object other objects name) is passed over for the next one. (Added 2026-11-15 by Melanikus (Frost).)
+// A candidate that refuses a step (a module, an object other objects name) is passed over for the next one. (Added 2026-11-15.)
 // Presses the bar item of the screen now shown that has these words, the way a click on it does (RunAction with the item's own number): false when the screen has no such item
 bool PressTheBarItem(char const *words)
 {
@@ -586,7 +586,7 @@ void RunTheStrategyProof(long frame)
 // kind (modules: Door 50, Lift 51, Airlock 57, Switch Door 59, Lighting 64; placed objects: Platform Lift 54, Linked Switch 61, Multi Switch 66, Track 72, Track (Destructable) 80, Fan 75, Placed Object 62)
 // an object that can take it is picked, the bar's Assign Strategy is pressed with the kind's number typed, a field of the new strategy is edited (the first the model takes a new value for) and the
 // record read back from the level's bytes. At the end Save a copy and the game's loader on the copy: every object keeps its kind and the edited value. One line per kind; the last says whether it works.
-// (Added 2026-11-15 by Melanikus (Frost).)
+// (Added 2026-11-15.)
 int proofViewWidth = 0, proofViewHeight = 0;   // the 3D view's size, for the proof's clicks
 
 void RunTheAllKindsProof(long frame)
@@ -1017,7 +1017,7 @@ void RunTheAllKindsProof(long frame)
 // -> Sound > Edit (a name and numbers) -> Play Track (the game's own track code moves the object: the pose must change) -> Stop track play -> Stop Track Edit (the edit is written into the level)
 // -> Save a copy -> the game's loader on the copy: the object's track has the new section, with its end where the cursor was, its time and its sound -> Edit Track again -> Next Section to
 // the new one -> Delete > Section -> Stop Track Edit (back on Object Placement). The windows on the way (the time, Track Properties, Sound Edit) are answered with their own keys and presses. One line per step is printed
-// ("AVP_OpenInteng: track proof: ..."), and the last says whether the main job works. (Added 2026-11-15 by Melanikus (Frost).)
+// ("AVP_OpenInteng: track proof: ..."), and the last says whether the main job works. (Added 2026-11-15.)
 // -autolinkshowfeed (a hidden run): STANDS IN FOR THE AUTOLINK DRIVER (Dietrich's, not in yet), feeding the display the way it will (AvP-docs/director/autolink-interfaces-2026-11-16.md
 // section 3): on the fifth frame Begin (the words at (200, 220)), the counter at record 7, and five pictures of stripes of the IDs 1 to 6 (picture k: the stripe 40 pixels wide at x has the ID
 // 1 + (x / 40 + k) % 6), one more than a 2 x 2 grid holds, so the fifth goes round into the first tile; then, as the driver asks before each step, a right press (AutoLinkShow_Cancelled)
@@ -2238,13 +2238,13 @@ void RunTheTrackProof(long frame)
 // -exitproof (a hidden -picture run): the Strategy mode's leftovers and the Exit sweep through the bar, the user's way: Construction > Mode > Strategy Data -> View Flag (Airduct) colours the modules that
 // hold it (a picture) and Stop Flag View clears them -> Help shows inteng's 829 letters -> Assign Strategy on an object (the level changes) -> Exit asks "Would you like to save first?", yes saves a copy
 // (the game's loader takes it and the object keeps the strategy), "Camera position saved", the hub is shown -> Strategy Data again, Exit with nothing changed: no question -> Object Placement:
-// a change (Copy Track, Paste Track Absolute, Stop Track Edit), Exit saves a copy without asking and shows the hub. (Added 2026-11-15 by Melanikus (Frost).)
+// a change (Copy Track, Paste Track Absolute, Stop Track Edit), Exit saves a copy without asking and shows the hub. (Added 2026-11-15.)
 // -sclickproof (a hidden -picture run): Strategy Data's S + click through the window's own pick path: Construction > Mode > Strategy Data, then S held (the Classic layout) and a press at places of the view until one finds a
 // textured polygon. Said and checked: the selection grew; every module in it uses the clicked polygon's picture (by NAME, read a second way, UvEdit_ReadPolygon) for more than half its polygons; and a sample of the
-// modules left out do not. A second S + click adds without letting go of the first, and a click without S still picks the one object. (Added 2026-11-15 by Melanikus (Frost).)
+// modules left out do not. A second S + click adds without letting go of the first, and a click without S still picks the one object. (Added 2026-11-15.)
 // -modelproof (a hidden -picture run on a file of objects with no modules: marwep, MelPyth_MarWep ...): the user's way through the window: the objects are drawn (ModelObjects_Count > 0 and a picture), a click on one picks it
 // (a place of the view found by trying a grid; the camera flown back a little from the origin as a user would), the Hierarchy screen is entered from the Construction bar, and the Hierarchy mode is open on THAT object's
-// hierarchy with its first sequence selected and playing (the view's position moves). Said and checked: each step. (Added 2026-11-15 by Melanikus (Frost), the marwep fix.)
+// hierarchy with its first sequence selected and playing (the view's position moves). Said and checked: each step. (Added 2026-11-15, the marwep fix.)
 void RunTheModelProof(long frame)
 {
 	static int step = 0;
@@ -3485,7 +3485,7 @@ void RunTheExitProof(long frame)
 
 // -movementproof (a hidden -picture run): the Movement help's keys that the editor now has, through the window as a person's keys: keypad 9 and 7 roll the camera (a picture of the tilted view), Insert starts the zoom
 // ("Zoom... Choose centre"), a press chooses the centre, the pointer moves the rectangle (checked against inteng's rule), a left press zooms in (the scale times width / (2 x half), and the camera turned toward the
-// centre: its facing is checked against the direction through the pixel), a right press zooms out, Home puts the default zoom back, Esc cancels. (Added 2026-11-15 by Melanikus (Frost).)
+// centre: its facing is checked against the direction through the pixel), a right press zooms out, Home puts the default zoom back, Esc cancels. (Added 2026-11-15.)
 void RunTheMovementProof(long frame)
 {
 	static int step = 0;

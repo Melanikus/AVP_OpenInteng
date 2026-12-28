@@ -1,8 +1,8 @@
 // The test for openinteng/modes/video/video_make (what is done to a read video before it is encoded: the cut, the level and volume, the save with its backup), for the Video mode
-// and the editor's Video mode. Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// and the editor's Video mode. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the owner's Video mode (11-22) cuts a video's start and end and turns its volume, and a slip there is a film a frame short, its sound out of step with its
-// picture, a sound that clips, or a film of his replaced and lost. Checked: the frame at a time; the cut's frames and exactly their 1470 samples a frame, in 8 and
+// picture, a sound that clips, or a person's own film replaced and lost. Checked: the frame at a time; the cut's frames and exactly their 1470 samples a frame, in 8 and
 // 16 bits; refused cuts leave the clip as it was; the level brought to AvP's and to the source's own, the volume's steps up and down, never past 8 bits; the
 // volume in words; the save: a new file written, an existing one kept in the backup folder before it is replaced, a backup never written over.
 //
@@ -96,7 +96,7 @@ static void TestCut()
 {
 	puts("The cut:");
 
-	// THE CUT READS THE CLIP WHERE IT IS (Vasquez's MEDIUM on b6956a3d: a film was made from a whole copy of it): the cut's first picture is a pointer into the
+	// THE CUT READS THE CLIP WHERE IT IS (the MEDIUM on b6956a3d: a film was made from a whole copy of it): the cut's first picture is a pointer into the
 	// clip's own frames, its sound alone is copied, and the clip is left exactly as it was
 	host::VideoImportClip const clip = MadeClip(90, 8000);
 	host::VideoImportClip const whole = MadeClip(90, 8000);

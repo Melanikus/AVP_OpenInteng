@@ -1,8 +1,8 @@
 # ACCEPTANCE (red first): Track Editing's Sound / Start Sound / End Sound > Edit open edobtype's SOUND EDIT window, as inteng's FUN_004f2bf0 does (T-1 of reassess/track-editing-closeout-vasquez.md;
-# Vasquez, 2026-11-17). inteng hands the track's sound to the window the placed sounds and the particle generators open: the wav name; the two ranges in its memory units (the file's x 100 x the
+# 2026-11-17). inteng hands the track's sound to the window the placed sounds and the particle generators open: the wav name; the two ranges in its memory units (the file's x 100 x the
 # level's scale, FUN_004f2af0 0x4f2b41) shown x 1e-5 m; the pitch x 0.0078125; the volume as a percentage; only Sound Loops live (mask 2), ticked when the sound's bit 0 is set. After OK OR Cancel
 # alike the four numbers come back through __ftol and the ranges go into the file's units as the save makes them (FUN_004f1300 0x4f17bd: ftol(memory / unit)). A track with no such sound gets
-# FUN_004f2a60's new one first ("Not Set", 500000 / 1000000 in memory units, volume 127, pitch 0, loops), and inteng keeps it on Cancel too: INTENG BUG TB-T1, FIXED (Bishop's ruling 11-17):
+# FUN_004f2a60's new one first ("Not Set", 500000 / 1000000 in memory units, volume 127, pitch 0, loops), and inteng keeps it on Cancel too: INTENG BUG TB-T1, FIXED (the ruling 11-17):
 # ours adds nothing on Cancel of a sound that Edit made (a "Not Set" sound is no wav the game can find); OK on it, and OK or Cancel on a sound the track had, are inteng's.
 # RED before T-1: ours was a gray form of its own ("Track Sound" / "Start Sound" / "End Sound", five edits and a Loop box). RED before TB-T1: switch6 got a "Not Set" start sound.
 # Invasion, read from a copy: Platlift (row 75) holds all three sounds (wil_viro_lift_03_mid_lp / _start / _end, 20000 / 30000, 127, 0; the middle one loops); switch6 (row 6) only the

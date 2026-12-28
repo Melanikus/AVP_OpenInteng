@@ -1,7 +1,7 @@
 // given_paths.h: a test's paths from its command line, made WHOLE and checked before any path is made from them, so nothing a test is given is used as
 // it came (Snyk Code reads a command line's text as hostile: cpp/PT and cpp/IntegerOverflow on paths built from argv). As verify_shape_identities' and
 // verify_level_same's WholeFolder do: no "..", shorter than a path can be, made whole by Windows (GetFullPathNameA), then judged by what is there; what is
-// used afterwards is the whole path, never the argument. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng, after the Snyk gate on vasquez-rimimport
+// used afterwards is the whole path, never the argument. Written 2026-11-23 for AVP_OpenInteng, after the Snyk gate on vasquez-rimimport
 // 41e310df (13 notes in host_texture_import_test and host_shape_import_read_test). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 

@@ -1,6 +1,6 @@
 // surface_turn.h: THE TURN of placement mode (the gizmo's centre ball, surface_place.h), by the CLOSEST CARDINAL AXIS (the owner, 11-19: "lights (and I assume all other assets) are
 // snapping their 'UP' to the normal ... this causes lights (3d modelled in a way the up axis is not aligned with the light direction) to flip and try to align the wrong axis. We want
-// the 'Closest cardinal axis' (in dot product/angle), on the object's local coordinates to be the side that snaps"). Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng.
+// the 'Closest cardinal axis' (in dot product/angle), on the object's local coordinates to be the side that snaps"). Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Pure maths, no level and no window. TWO STEPS, each its own function, so a later rule changes only the first (the owner: a weapon lying on a floor and slid onto a wall meets it with
@@ -40,8 +40,8 @@ namespace host
 	// The direction R0 turns a local axis (0 to 5) to, in the world (unit length); false for an axis out of range or a turn of no length
 	bool SurfaceAxis_World(float const turn[4], int axis, double out[3]);
 
-	// ----- THE FLIP (Frost 2026-11-24; the owner: "I want "F" for "Flip" each press rotates 90% around an axis, after 4 presses goes to next axis ... So people can just tap F
-	// real fast to rotate (first in up axis) then left/right/front/back and down", "So 6x "faces" of a cube times 4x angles"; Bishop's order) -----
+	// ----- THE FLIP (2026-11-24; the owner: "I want "F" for "Flip" each press rotates 90% around an axis, after 4 presses goes to next axis ... So people can just tap F
+	// real fast to rotate (first in up axis) then left/right/front/back and down", "So 6x "faces" of a cube times 4x angles"; the order) -----
 	// The 24 ways a box can stand, in the owner's order. Flip k (0 to 23) puts FACE k / 4 down, then makes k % 4 quarter turns about up:
 	//   face 0 UPRIGHT (its own down, +y, down: as it stands; y is down), 1 on its LEFT side (-x down), 2 on its RIGHT side (+x down), 3 on its FRONT (+z down), 4 on its BACK (-z
 	//   down), 5 UPSIDE DOWN (-y down).

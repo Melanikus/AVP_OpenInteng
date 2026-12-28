@@ -1,4 +1,4 @@
-// construction_modes_screen.cpp: CONSTRUCTION'S MODES: Delete Module's Data and Merge Objects, the Shape Chooser, Adjacent Modules (Link, Base, Find Not Done, Recalculate Entry Points), the Entry Point Markers and their Fly. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// construction_modes_screen.cpp: CONSTRUCTION'S MODES: Delete Module's Data and Merge Objects, the Shape Chooser, Adjacent Modules (Link, Base, Find Not Done, Recalculate Entry Points), the Entry Point Markers and their Fly. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -83,7 +83,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -134,8 +134,8 @@
 #include "waypoint_view.h"
 #include "autoplot_command.h"
 #include "all_stock_maps_screen.h"   // a Waypoint command waits while All stock maps runs
-#include "alien_auto_waypoint.h"   // the owner's "Alien auto waypoint" > Modules (Vasquez 11-20)
-#include "waypoint_delete.h"       // the owner's Delete Waypoints / Delete All Waypoints (Dietrich 11-21)
+#include "alien_auto_waypoint.h"   // the owner's "Alien auto waypoint" > Modules (11-20)
+#include "waypoint_delete.h"       // the owner's Delete Waypoints / Delete All Waypoints (11-21)
 #include "can_crawl_offer.h"       // the Can Crawl offer: the module's Airduct flag instead of the bit the game never reads (the owner 11-21)
 #include "track_pages.h"
 #include "editor_options.h"
@@ -185,7 +185,7 @@
 #include "editor_shared.h"
 #include "editor_keys.h"   // the editor's own key and message names
 
-// ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts by Vasquez, wired by Melanikus (Drake) 2026-11-15) ----
+// ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts by Vasquez, wired 2026-11-15) ----
 // Both work on inteng's list of selected objects (DAT_00631230; here the selection set, in pick order).
 //
 // Delete Module's Data (FUN_004452b0 case 0x50, menu-reads-1-full.txt:6125-6140): when something is selected, every VMDARRAY inside the MODULEDT of
@@ -361,14 +361,14 @@ static void MergeTheSelectedObjectsNow()
 // Replace shape (0x1d) opens it for the selected placed object: one shape at a time ("Shape '%s'", "Polys %d, Verts %d"), Previous / Next through the list, S for a list pick,
 // Return (Exit with shape: the object is given the shape, FUN_004e2e10) and Escape (Exit without shape). The screen's menu (table 0x5e78c8) has the same two exits. OUR LOOK:
 // text lines over the level, no 3D preview of the shape (inteng's FUN_0053c4f0 draws it turning), no Show items (All Shapes / Sprites / Dynamic Objects: not read). (Added
-// 2026-11-15 by Melanikus (Drake).)
+// 2026-11-15.)
 std::vector<host::ShapeChoice> chooserList;
 size_t chooserAt = 0;
 static uint8_t chooserObject[host::kSelectionIdBytes];
 static std::string chooserWords;   // the status line's words (statusWords points at it)
 static size_t chooserBack = 0;   // the screen it was opened from: it goes back there (inteng: FUN_004d68e0, the placement screen)
 static std::string createShapeName;     // the shape Create > Choose took (the placement picker's tile), while the name is being asked: the new object's name base
-static int32_t createShapeNumber = -1;  // the level's shape of that NUMBER, which the object is made of (Vasquez 2026-11-23); -1: the file is brought in (the picker)
+static int32_t createShapeNumber = -1;  // the level's shape of that NUMBER, which the object is made of (2026-11-23); -1: the file is brought in (the picker)
 static host::ShapeIdentityRow const *createShapeKnown = nullptr;   // that shape's row in the identity table (a row of the built-in table, never freed), or null: unknown
 static std::string createShapeResized;  // when that row was found by the shape's SIZE, not its SHA-256 (shape_resized.h): the picker's words for it, else ""
 
@@ -405,7 +405,7 @@ static void ShapeChooserShow()
 	host::ShapeChoice const &now = chooserList[chooserAt];
 
 	// The shape the text names, by its place in the game's list (found by the name the game loaded it by). now.number is the FILE's id for it, another numbering, and drew another
-	// shape (Drake 11-17: "Shape 'Glass01'" over a room piece). A shape the game's list does not hold draws nothing.
+	// shape (11-17: "Shape 'Glass01'" over a room piece). A shape the game's list does not hold draws nothing.
 	if (!ShapePreview_Show(ShapePreview_PlaceOf(now.gameName.c_str()), &chooserCameraZ))
 	{
 		chooserCameraZ = -4000;
@@ -481,7 +481,7 @@ static void ShapeChooserLeave(bool withShape, size_t *screen)
 	statusWords = chooserWords.c_str();
 }
 
-// THE LEVEL GOES while the chooser is up (CloseTheLevel, before the game's close; Bishop's order 2026-11-24, the chooser preview of Frost's reload audit;
+// THE LEVEL GOES while the chooser is up (CloseTheLevel, before the game's close; the order 2026-11-24, the chooser preview of the reload audit;
 // acceptance-shape-chooser-reopen). Its preview is a block of the game's list, which the close resets, and its list holds the level's shape numbers. So the
 // chooser is left first, as its Esc leaves it: no shape given, the camera put back, and back on the screen it came from.
 void ShapeChooser_LevelGoes()
@@ -499,7 +499,7 @@ static void CreateThePickersObject();
 // placement "slide" mode ... until I either click it (place it somewhere) or right click it (cancel)", and "Never ask, auto-name"). INTENG DIFFERENCE, NAMED: inteng's
 // chooser asked the name ("Name Object", FUN_004d9af0 0x4d9450-0x4d97be) and made the object at the view. number: the level's own shape of that file, by its number; -1:
 // the level holds none, so the file is brought in from the folder the lookup order finds it in, judged again then, as Quick-create's Yes does. known: the identity
-// table's row of that very shape (null: unknown), so the object is made as the game object its kind says (typed placement, editor_shared.h). resizedWords: how it was known, when by its size (Vasquez)
+// table's row of that very shape (null: unknown), so the object is made as the game object its kind says (typed placement, editor_shared.h). resizedWords: how it was known, when by its size
 void ShapeChooserCreateFromPicker(std::string const &name, int32_t number, host::ShapeIdentityRow const *known, std::string const &resizedWords)
 {
 	createShapeName = name;
@@ -631,7 +631,7 @@ bool ShapeChooserKey(WPARAM key)
 	return true;   // every key belongs to the chooser while it is open
 }
 
-// Create > With shape > Choose, after the shape: a new placed object of that shape is made at the VIEW's place with the view's turn (host::CreateObjectFromShape, Frost's maker,
+// Create > With shape > Choose, after the shape: a new placed object of that shape is made at the VIEW's place with the view's turn (host::CreateObjectFromShape, the maker,
 // the one Quick-create uses), named as Quick-create names one: the first free "<shape><n>" (FUN_004d5620, "%s%d" with a counter from 0; a part's base is its object's name,
 // ShapePicker_NameBase). It is made the current object and then follows the surface under the pointer (editor_main.cpp PlacementAttachStart): a left click puts it down there,
 // a right click or Esc gives it up, the level put back as it was before it was made (PlacementAttachKeep took it). The object number is inteng's (V-27): the lowest number
@@ -654,7 +654,7 @@ static void CreateThePickersObject()
 	ViewFilePlace(place);
 
 	// the chosen shape: the level's own, by its NUMBER (inteng's chooser answers with DAT_00634004[number]: by its file's name, every part of one fragment file is one
-	// name, and the file's first part was made; Vasquez 2026-11-23, office's "Game" made "Aerosol"); or, for a placement picker's file the level doesn't hold
+	// name, and the file's first part was made; 2026-11-23, office's "Game" made "Aerosol"); or, for a placement picker's file the level doesn't hold
 	// (number -1), that file brought in from the folder the lookup order finds it in, judged again now, as Quick-create's Yes does (shape_search.h)
 	host::ShapeSearchFolder found;
 	bool const bringIn = createShapeNumber < 0;
@@ -674,7 +674,7 @@ static void CreateThePickersObject()
 		LogString("Create: " + createShapeName + ".rif from " + found.path);
 	}
 
-	// TYPED PLACEMENT (Dietrich 2026-11-23; the owner: "Yes, set the known type"): a shape the identity table knows, by the SHA-256 of its file, is made as the game
+	// TYPED PLACEMENT (2026-11-23; the owner: "Yes, set the known type"): a shape the identity table knows, by the SHA-256 of its file, is made as the game
 	// object its kind says, only ever one of the closed list's, or furniture with its own stock placement (shape_identity.h ShapeIdentity_PlacedWith); any other
 	// shape is made static, as before
 	host::ShapePlacedWith placedWith;
@@ -714,7 +714,7 @@ static void CreateThePickersObject()
 
 	// which game object it was made as, and why ("placed as health (the game's Type 4 ..."), and where a shape brought in came from, as Quick-create says it
 	std::string const shownName = host::ShapePicker_SafeName(autoName);
-	std::string const placedAs = host::ShapeIdentity_PlacedAsWords(createShapeKnown) + (createShapeResized.empty() ? "" : "; " + createShapeResized) +   // a resized copy: Vasquez's words
+	std::string const placedAs = host::ShapeIdentity_PlacedAsWords(createShapeKnown) + (createShapeResized.empty() ? "" : "; " + createShapeResized) +   // a resized copy: The words
 		(bringIn ? "; its shape " + host::ShapePicker_SafeName(createShapeName) + ".rif came from " + found.label : "") +
 		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
 
@@ -734,7 +734,7 @@ static void CreateThePickersObject()
 // ---- ADJACENT MODULES: Link > Add, Link > Delete, Base > Set Current, Mode > Exit, Base > Show All, Find Not Done (inteng's FUN_00404a20 0x32 / 0x34 / 100 / 10 / 0x66 / 0x68, FUN_004025d0) ----
 // The rules are host::AdjacentList's (adjacent_list.h); the write-back (FUN_00404040) is adjacent_write.h's. The module picked is the first of the picked modules (the selection set, as Module Linking's
 // are). The list is put into the current module's ADJMDLEP when another module is made current, at Find Not Done and at Exit (the three places inteng calls FUN_00404040), only when it was changed;
-// then its entries are worked out with the "modules don't touch" questions and the level file is written (0x404511; AD-6a, WriteTheAdjacentListThen). (Added 2026-11-15 by Melanikus (Drake).)
+// then its entries are worked out with the "modules don't touch" questions and the level file is written (0x404511; AD-6a, WriteTheAdjacentListThen). (Added 2026-11-15.)
 std::unique_ptr<host::AdjacentList> adjacentList;
 bool adjacentShowAllPaint = false;   // showAllModules / showAllColours hold the Adjacent Modules screen's Show All (blue: has an ADJMDLEP, white: none)
 static std::string adjacentWriteWords;      // what the last write-back did, for the answers
@@ -746,7 +746,7 @@ static std::string adjacentExitWords;       // what that write-back did, for the
 // modules don't touch" for a pair that doesn't touch (StartEntryRecalc kept to the module; a Yes takes that entry out), then the level file is written (FUN_004719e0 at 0x404511, on the
 // empty list's way too). then(true) when there is nothing more to do: at once when nothing was to be written or nothing asked, after the last answer otherwise; then(false) when the list
 // could not be written (the answer says why and the list stays, so a later Set Current / Exit tries again). INTENG BUG, FIXED (NAMED, adjacent_write.h): only the entry answered Yes
-// goes, not every later one. (The questions and the save added 2026-11-17 by Melanikus (Dietrich), AD-6a of reassess/adjacent-closeout-dietrich.md; until then nothing was asked and
+// goes, not every later one. (The questions and the save added 2026-11-17, AD-6a of reassess/adjacent-closeout-dietrich.md; until then nothing was asked and
 // the data was kept in the editor's bytes until Save a copy.)
 void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepChanged)
 {
@@ -1169,7 +1169,7 @@ bool LinkMakeCurrent(int32_t module)
 // Set Current (command 0xc8): the first picked module becomes the current one (LinkMakeCurrent), and the picks are let go of. (The picks are object indexes, the same after the level is swapped.)
 void LinkSetCurrent()
 {
-	// S / Set Current turns Shift+S's follow OFF first (DAT_00704384 = 0, FUN_004c1a90 0x4c2314-0x4c2322), with picks or without (row ML-M-19, Drake's review R2)
+	// S / Set Current turns Shift+S's follow OFF first (DAT_00704384 = 0, FUN_004c1a90 0x4c2314-0x4c2322), with picks or without (row ML-M-19, the review R2)
 	LinkFollowOff();
 
 	std::vector<int32_t> const picked = PickedModules();
@@ -1283,7 +1283,7 @@ void AddReverseLinksCommand(bool all)
 
 // AutoLink > Module (0xa1), Environment (0xa2), Module (delete old) (0xa5), Environment (delete old) (0xa6): FUN_004c8930 (a copy of the picks, or 0 for every module; delete old 0 or 1),
 // run by host::AutoLinkRunner (autolink_runner.h: the pictures on a worker thread, the trees written by the frame; rows ML-A-1..7). The current module's links are written first; the
-// display (Frost's autolink_show_draw.h) shows "Right click to cancel", the counter and the pictures; AutoLinkFrame steps the run each frame; at its end every tree is written and the module
+// display (the autolink_show_draw.h) shows "Right click to cancel", the counter and the pictures; AutoLinkFrame steps the run each frame; at its end every tree is written and the module
 // that was current is made current again (FUN_004c8930 0x4c8aa5-0x4c8ad2). The visibility distance is the one Set Visibility holds. NAMED (the owner's ruling): the view goes on while it
 // runs; the link commands are refused until it ends (inteng held the program).
 // Module Linking's start takes out every link that names no module (FUN_004c90c0 at 0x4c3a15, module_links_clean.h, row ML-E-12): a link to a placed object or to an object the level no
@@ -1623,7 +1623,7 @@ void EntryMarkerLines(std::vector<host::TrackLine> *lines)
 // light's direction, +-24650 / 24371 across; five flat polygons of colours 0x0080ff, 0x00c800, 0x008000, 0x000080 for the four sides and 0x808000 for the base). Hide All / Unhide All and the I key hide and show them (the invisible flag); the selected light's is flat red.
 // The polygons are filled (the avpx hook R_SetEditorWorldTriangles: the four sides as one triangle each, the base as two); the shape's numbers are inteng's own.
 // The memory units are 100 to a world unit (the place is file x 100 x scale in inteng), so the world numbers are the shape's divided by 100.
-// (Restored 2026-11-24 by Melanikus (Vasquez), the owner's ruling "Any 'art' in inteng's disassemble is OURS ... get them as they were": the numbers below are the
+// (Restored 2026-11-24, the owner's ruling "Any 'art' in inteng's disassemble is OURS ... get them as they were": the numbers below are the
 // ones copied before 11-16's 10007079 read them from his inteng.exe at run time, word for word; the code around them moved here from editor_main.cpp since, and
 // each face becomes one triangle of LightMarkerTriangle for the marker code below. No inteng.exe is needed or looked for.)
 struct LightMarkerTriangle
@@ -1751,8 +1751,8 @@ void LightMarkerTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 	// is seen where two overlap; they were given in the shape's own order, light after light, so the pyramid's base was seen through its sides and a farther marker over a nearer
 	// one. So each marker's faces are kept here, and given below FARTHEST FIRST, the painter's order: the farthest marker first, and each marker's own faces farthest first (by
 	// each face's middle). (NAMED: two faces that cross each other can't be put right by any order.)
-	// DEBT (as editor_main.cpp's icons; Frost's NIT on 5c2283d6): the EXACT fix is in avpx, the hook writing the depth buffer for these triangles (d3d_render.cpp
-	// DrawEditorWorldTriangles, D3DRS_ZWRITEENABLE TRUE): a scratch build of it read the same numbers as this order (Drake, 2026-11-25). For when avpx is next changed.
+	// DEBT (as editor_main.cpp's icons; the NIT on 5c2283d6): the EXACT fix is in avpx, the hook writing the depth buffer for these triangles (d3d_render.cpp
+	// DrawEditorWorldTriangles, D3DRS_ZWRITEENABLE TRUE): a scratch build of it read the same numbers as this order (2026-11-25). For when avpx is next changed.
 	struct MarkerFaces { double away; std::vector<LevelViewTriangle> faces; };
 	std::vector<MarkerFaces> drawn;
 	double const eye[3] = { theCamera ? (double)theCamera->x : 0.0, theCamera ? (double)theCamera->y : 0.0, theCamera ? (double)theCamera->z : 0.0 };
@@ -1966,7 +1966,7 @@ size_t LightMarkerUnderPointer(host::PickCamera const &camera, int32_t x, int32_
 
 // The box of light n's marker (n from 0, the set's order, as LightMarkerUnderPointer numbers them) as it is drawn now, in the camera's units: every corner of its triangles at its turn
 // (LightMarkerAxes / LightMarkerFace, the same as the drawing and the click), so its middle is the marker's body (the light's place is the pyramid's point). For the harness's
-// camera-orbit / camera-corner "light <n>" (orbit_command.cpp; Dietrich 2026-11-18, Bishop: an ordinary light has no name). False when the level has no such light.
+// camera-orbit / camera-corner "light <n>" (orbit_command.cpp; 2026-11-18, Bishop: an ordinary light has no name). False when the level has no such light.
 bool LightMarkerBox(size_t light, int32_t mins[3], int32_t maxs[3])
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -2160,7 +2160,7 @@ int32_t WaypointPickedObject(OpenLevelFile *open)
 	return -1;
 }
 
-// waypoint_mode.h: the multi-module set (Vasquez 11-19), else inteng's pick alone, for the commands that work on the set (Dietrich's "Auto-plot selected AI modules")
+// waypoint_mode.h: the multi-module set (11-19), else inteng's pick alone, for the commands that work on the set (the "Auto-plot selected AI modules")
 std::vector<int32_t> host::WaypointMode_SelectedModules()
 {
 	if (!waypointMode.Selection().empty())
@@ -2229,7 +2229,7 @@ void DoWaypointCommand(int32_t command, EditorHostState &host)
 	// Entry points > Recalculate all (0x26, FUN_00583d00 0x583fe9-0x583ff8): FUN_00588770 first (a marker being moved is written back, FUN_0058b5e0 at 0x588779, the hover is let go and the
 	// markers are gone while it asks), FUN_00403d50 with its "modules don't touch" questions (StartEntryRecalc, as Adjacent's Recalculate Entry Points: a Yes takes that entry out), then the
 	// picked AI module's markers made again (FUN_00588260); no box and no save. The written-back marker swaps the level, so it comes before the run is worked out. The mode's own 0x26
-	// (waypoint_mode.cpp, the same work with no question) is what its unit test drives. (Added 2026-11-17 by Melanikus (Dietrich), AD-6 of reassess/adjacent-closeout-dietrich.md.)
+	// (waypoint_mode.cpp, the same work with no question) is what its unit test drives. (Added 2026-11-17, AD-6 of reassess/adjacent-closeout-dietrich.md.)
 	if (command == 0x26 && waypointMode.Mode() == 0)
 	{
 		StopFlyingTheEntryPoint("Recalculate all");

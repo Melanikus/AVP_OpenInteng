@@ -2,7 +2,7 @@
 // runs on a REAL level (the first program argument): the level is opened with the game's loader, two objects are chosen by this program, the weld is done,
 // the level is saved as a COPY (never the opened file) and loaded again with the game's loader, and the numbers are checked against sums made HERE from
 // the rules (the rule: a point of the first object's shape whose world place, its point plus its object's place, is within the tolerance on every axis of
-// a point of the second object's shape, the first such point in order, goes to that point's world place). Written 2026-11-15 by Melanikus (Apone) for
+// a point of the second object's shape, the first such point in order, goes to that point's world place). Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_fix_tears_test.exe <a level .rif> <a folder it may write its copies into (made if it isn't there)>. With no arguments it says so and passes.

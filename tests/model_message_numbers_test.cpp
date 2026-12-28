@@ -1,11 +1,11 @@
 // The test for openinteng/engine/model's message numbers (message_numbers.h): which numbers a mapper's film can take, and the Save dialog's words about each.
-// Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, Video mode (alpha.5). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-22 for AVP_OpenInteng, Video mode (alpha.5). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT CAN'T CHECK HERE: that the table is what the game's own data makes. That data (language.txt, FMVs\ and the 63 stock levels) is
 // Rebellion's, and never on a public machine, so GitHub can't run that check: tools/make-message-numbers.js --check, run from the game's folder, does, by hand,
 // on the owner's PC, on the STOCK files (checked against Steam's own depot manifests; a mapper's own edited levels are not the stock game, and a
-// player who gets his map has the stock levels). This test checks the table's own consistency (the counts the stock data gave, 2026-11-22: 118
+// player who gets the map has the stock levels). This test checks the table's own consistency (the counts the stock data gave, 2026-11-22: 118
 // clean, 45 old-line, 2 stock films no level uses, 144 and 237; nothing past 450) and the rules and words built on it. (The 11-21 lists, 44
 // old-line and 103 / 144 / 237, were read from a folder holding the owner's own edited Derelict, where 103 is dropped and 1 is used.) It runs none of the editor and reads no file. The program gives back a non-zero
 // result if any check failed. Each check's words say what it proves.
@@ -151,7 +151,7 @@ int main()
 	Check(MessageNumbers_StockLevels(103) == "Derelict.RIF", "103 is stock Derelict's briefing: " + MessageNumbers_StockLevels(103));
 	Check(MessageNumbers_StockLevels(417).empty() && MessageNumbers_StockLevels(144).empty(), "a free number and a stock film no level plays name no level");
 
-	// THE STOCK FILMS' BYTES (Vasquez 2026-11-27, Export map's film gathering, design-vasquez-export-films.md): each stock FMVs\message<N>.smk's size and
+	// THE STOCK FILMS' BYTES (2026-11-27, Export map's film gathering, design-vasquez-export-films.md): each stock FMVs\message<N>.smk's size and
 	// SHA-256, as the tool read them from a folder checked against Steam's depot manifests (53 films: 51 a stock level plays, and 144 and 237). Here: the
 	// list's own consistency, and the rule built on it (a film is Rebellion's own only when its number, size and SHA-256 are all one row's)
 	bool filmsAscending = kStockFilmCount > 0, filmsKinds = true, filmsHashes = true, everyF = true;

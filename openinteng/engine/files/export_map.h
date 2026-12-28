@@ -1,6 +1,6 @@
 // export_map.h: EXPORT MAP, the owner's "we'll add a 'export map' option to inteng that will output the structure to be pasted at the root of AVP (avp_rifs +
 // sounds, FMVs, textures, extra shape_rifs, etc)" (2026-11-27). The hub's File > Export map... writes the open level's tree into the editor's folder for exports.
-// Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 5, approved by the owner
+// Written 2026-11-27 for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 5, approved by the owner
 // via Bishop). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // PASTE AND PLAY, LOOSE FILES (the owner's choice, 2026-11-27, from data: "Loose WAVs, paste-and-play"). Steam's own fastfile\ffinfo.txt lists only stock

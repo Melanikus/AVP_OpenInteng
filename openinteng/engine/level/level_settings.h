@@ -1,14 +1,14 @@
 // level_settings.h: THE LEVEL'S OWN SETTINGS, EDITABLE: the old editor's (cencon's) two dialogs "AvP Environment Settings" (the AVPENVIR chunk:
 // the sky colour, the stars, the Predator's starting kit and spears, the Marine's jetpack) and "Global AvP generator properties" (the GLOGENDC
 // chunk: how many NPCs the generators make, how fast, and the hive's attack and regroup time). Inteng has no edit for either; cencon's dialogs
-// are the authority for the fields and their words. Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// are the authority for the fields and their words. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code". The design, with the owner's two answers: AvP-docs/director/design-vasquez-oi-envgen.md.
 //
 // This file is the data side only: reading the two chunks as the game reads them, setting a field (refused outside its range, with the field's
 // own reason from the model's table, openinteng/engine/model/chunk_fields.cpp), and writing the chunk back. The two forms that use it are Strategy mode's
 // (strategy_screen.cpp, the commands below).
 //
-// HOW THE GAME READS THEM (the avpx pin, avp_chunk.cpp/.hpp; Drake's read of 2026-11-27, AvP-docs/tools/drake/oi-envgen-read-20261127.md):
+// HOW THE GAME READS THEM (the avpx pin, avp_chunk.cpp/.hpp; the read of 2026-11-27, AvP-docs/tools/drake/oi-envgen-read-20261127.md):
 //  - Both are children of the level's REBENVDT (every one of the 63 stock levels has one). The game takes the FIRST of each name.
 //  - AVPENVIR: 24 bytes as cencon wrote it: its own size, the sky's red, green and blue, one word of kit bits (0 pistol, 1 plasma caster, 2 disc,
 //    3 grappling hook, 4 medicomp, 5 jetpack, 6 stars; 7-31 spare), the spear count. The game chooses its defaults by the block's first number:
@@ -25,7 +25,7 @@
 //    loader. If the loader won't take it, nothing changes. Only this chunk's bytes change; the spare kit bits and the two spares are kept.
 //  - AVPENVIR is always written whole: 24 bytes (or the longer block a level holds), its first number its own size.
 //  - A chunk the editor can't read as the game does is never edited: the form doesn't open, and says why. That covers an AVPENVIR under 24
-//    bytes (Bishop 11-27: the game's minimum is 24 from Drake's PR #313, and every one of 1,133 known RIFs holds 24 that say 24; the pinned
+//    bytes (11-27: the game's minimum is 24 from the PR #313, and every one of 1,133 known RIFs holds 24 that say 24; the pinned
 //    game still reads a shorter one with its defaults, which the model's table keeps until the pin moves) and any size the model refuses.
 #pragma once
 

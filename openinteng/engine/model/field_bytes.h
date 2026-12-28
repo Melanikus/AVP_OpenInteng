@@ -1,5 +1,5 @@
 // The small pieces every model rule shares: reading and writing little-endian numbers one byte at a time, and the setters that put
-// a checked value at a known place. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// a checked value at a known place. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // This header is for openinteng/engine/model's own files. Everything outside the model uses field_model.h.

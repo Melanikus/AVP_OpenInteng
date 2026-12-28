@@ -1,4 +1,4 @@
-// See shape_pane_plan.h. Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See shape_pane_plan.h. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shape_pane_plan.h"
 
 #include <math.h>
@@ -10,7 +10,7 @@
 namespace
 {
 	// Whether a float is a number (not infinity, not NaN): read from its bits, because the editor builds with /fp:fast, under which a compiler may take every
-	// number to be finite and drop a test a NaN fails (Drake's NIT on 0ae66bf9; shape_pane_pack.cpp reads them the same way)
+	// number to be finite and drop a test a NaN fails (the NIT on 0ae66bf9; shape_pane_pack.cpp reads them the same way)
 	bool IsNumber(float f)
 	{
 		uint32_t bits = 0;

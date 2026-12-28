@@ -1,4 +1,4 @@
-// The test for openinteng/modes/shared/widgets's short text field. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// The test for openinteng/modes/shared/widgets's short text field. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // It drives the field's model with the same events the window will send, and reads no file. Text from a level is hostile (the coding
@@ -292,7 +292,7 @@ static void TestPasting()
 	Check(field.CopySelection(copied, 2) == 2, "and never more than the room it's given");
 }
 
-// Apone's case for rule 6: a level's name holding bytes the editor can't show stays byte for byte until the mapper changes the field
+// The case for rule 6: a level's name holding bytes the editor can't show stays byte for byte until the mapper changes the field
 static void TestLettersItCantType()
 {
 	puts("A level's name with letters the editor can't type:");

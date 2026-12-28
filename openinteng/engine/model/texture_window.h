@@ -1,6 +1,6 @@
 // texture_window.h: the Texture Map's texture window as inteng lays it out - its view of the picture, its scale, where it sits on the screen, where a node is - and the Texture
 // Resize mode's drags (T, 0x103), as pure maths on the window's state (reassess/tm-b-window-layout.md: FUN_00555ad0, FUN_0055d290, FUN_0055d350, FUN_005567b0, FUN_00556710,
-// FUN_00553be0, FUN_005546b0, FUN_00554ca0, FUN_00555070). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt,
+// FUN_00553be0, FUN_005546b0, FUN_00554ca0, FUN_00555070). Written 2026-11-18 for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #pragma once
 

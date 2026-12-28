@@ -1,4 +1,4 @@
-// verify_shot: the check of a screenshot the editor took with Print Screen or Shift+F12 (GitHub #78), for an acceptance. Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng.
+// verify_shot: the check of a screenshot the editor took with Print Screen or Shift+F12 (GitHub #78), for an acceptance. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_shot.exe <the shot .png, or a name with a * in it: the newest file that matches> [<check> ...]

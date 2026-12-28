@@ -1,5 +1,5 @@
 // The test for the text of inteng's Write Asc File (asc_text.h): every line's bytes, as inteng's format strings make them. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdio.h>
 #include <string.h>

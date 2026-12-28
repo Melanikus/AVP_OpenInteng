@@ -1,5 +1,5 @@
 // The test for the three Options switches (openinteng/engine/core/editor_options.h): the defaults, a round trip through a real settings file, a value that is read only when it is exactly 0 or 1, and hostile input (long, signed,
-// spaced, empty, binary-looking values, a missing file, no file name, another key). Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// spaced, empty, binary-looking values, a missing file, no file name, another key). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <stdio.h>
@@ -119,7 +119,7 @@ static void TestTheStart()
 	Check(strcmp(data, "none") == 0, "it names no data folder: in the game's Tools folder the editor takes the game's folder above it (game_folder.h), and "
 		"anywhere else the mapper adds their own (the editor says so at its start)");
 
-	// No Level= either (Bishop 2, 11-22): it is read only by a hidden test run (-picture); someone at the screen opens a level by giving it to the editor
+	// No Level= either (11-22): it is read only by a hidden test run (-picture); someone at the screen opens a level by giving it to the editor
 	char level[16];
 	GetPrivateProfileStringA("Editor", "Level", "none", level, sizeof(level), full);
 	Check(strcmp(level, "none") == 0, "and no Level=: only a hidden test run reads it");

@@ -1,11 +1,11 @@
-// video_import.h: IMPORT VIDEO (the owner's addition 11-18, Bishop's order; inteng had none): a user's own MP4 / AVI / WMV made into what an AvP message FMV holds, frames of
-// 128 x 96 RGB pixels at 15 a second (letterboxed, the picture's shape kept) and the sound as PCM at 22050 Hz, 8 bits, mono, for Frost's Smacker encoder. Read through Windows' own Media
-// Foundation (its source reader, its audio resampler): no third-party code or binary. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// video_import.h: IMPORT VIDEO (the owner's addition 11-18, the order; inteng had none): a user's own MP4 / AVI / WMV made into what an AvP message FMV holds, frames of
+// 128 x 96 RGB pixels at 15 a second (letterboxed, the picture's shape kept) and the sound as PCM at 22050 Hz, 8 bits, mono, for the Smacker encoder. Read through Windows' own Media
+// Foundation (its source reader, its audio resampler): no third-party code or binary. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE FILE IS HOSTILE INPUT. Only a regular file is read: not a folder, a link (a symbolic link or a junction), a device (NUL, CON, COM1, \\.\...), nor a file's own stream (name:stream).
 // It is opened once without following a link, judged on that handle, and read into memory from it, so what was judged is what is read (Media Foundation never opens the path itself).
-// THE FOLDERS ON THE WAY TO IT (Vasquez's review, the MUST; Drake 11-22): that open does not follow the FILE if it is a link, but Windows still goes through a FOLDER on the way
+// THE FOLDERS ON THE WAY TO IT (the review, the MUST; 11-22): that open does not follow the FILE if it is a link, but Windows still goes through a FOLDER on the way
 // that is one, and a folder made with mklink /D can name another computer (\\server\share): opening through it hands that computer the user's login hash. So before the
 // open, every folder from the drive's root down to the file's own is read ITSELF, in that order, each before anything goes through it (VideoImport_FoldersOnTheWayTaken). A
 // junction or a mounted volume (only ever local) and OneDrive's placeholders are taken; a symbolic link and any other kind of link are refused, and nothing is opened.
@@ -111,7 +111,7 @@ namespace host
 	// mostBytes: 1 to kVideoImportLongestBytes (BadCall otherwise); a file the memory can't hold is refused (CantRead), never a crash
 	VideoImportResult VideoImport_ReadFile(std::wstring const &path, std::vector<uint8_t> *bytes, std::string *why, uint64_t mostBytes = kVideoImportMostBytes);
 
-	// THE SAME READ for a file that isn't a video (the RIM import's picture, Vasquez 2026-11-23: one set of rules for every file a user hands the editor): every
+	// THE SAME READ for a file that isn't a video (the RIM import's picture, 2026-11-23: one set of rules for every file a user hands the editor): every
 	// check of VideoImport_ReadFile but the name's ending, which the caller makes itself first. what: the words' start ("Import texture"); noun: what the file is
 	// in them ("the picture", as in "is a link ..., not the picture itself"). VideoImport_ReadFile is this with its ending check, "Import video" and "the video"
 	VideoImportResult VideoImport_ReadPlainFile(std::wstring const &path, std::vector<uint8_t> *bytes, std::string *why, uint64_t mostBytes, char const *what, char const *noun);
@@ -142,7 +142,7 @@ namespace host
 	// THE PICTURE'S PART OF A DECODED FRAME, as a film or its decoder names it (its minimum display aperture or geometric aperture: left, top, width, height),
 	// taken only when it lies wholly inside the frame (frameWidth x frameHeight): no offset below 0, no side of 0, no part past an edge (exactly at one is inside).
 	// The numbers come from the user's file (Tao 3: hostile input; the open reads a film's own since 12-01), and the frame's rows are read through them. Any
-	// int64_t is taken without wrapping (Dietrich's SHOULD 1 on 9632b9e4: the rule as a function of its own, with its rows)
+	// int64_t is taken without wrapping (the SHOULD 1 on 9632b9e4: the rule as a function of its own, with its rows)
 	bool VideoImport_ShownPartFits(int64_t left, int64_t top, int64_t width, int64_t height, uint32_t frameWidth, uint32_t frameHeight);
 
 	// Crop's part of the picture, in its own pixels (left, top, width, height; parts of a pixel at its edges): the largest middle part of 128 : 96's shape as seen. False as above.
@@ -161,7 +161,7 @@ namespace host
 	// before time (100 ns): those the picture shown until then fills. *next moves past them. Time is held to 0 .. (kVideoImportLongestSeconds + 1) s, so no sum overflows.
 	int64_t VideoImport_TicksBefore(int64_t *next, int64_t time);
 
-	// A DECODED PICTURE PLACED (card 2c, Vasquez's review of 18a55a36, SHOULD 1): its ticks (VideoImport_TicksBefore) in *count, or TooLong when its own time is past
+	// A DECODED PICTURE PLACED (card 2c, the review of 18a55a36, SHOULD 1): its ticks (VideoImport_TicksBefore) in *count, or TooLong when its own time is past
 	// the read's bound (mostSeconds; *count 0, *next unmoved). The decoder gives each picture its time, and a time past the bound would otherwise fill frames up to
 	// TicksBefore's hard ceiling (kVideoImportLongestSeconds + 1 s) instead of the read's own (kVideoImportMostSeconds by default). BadCall for a bound not 1 to kVideoImportLongestSeconds
 	VideoImportResult VideoImport_PlacePicture(int64_t *next, int64_t time, int64_t mostSeconds, int64_t *count);

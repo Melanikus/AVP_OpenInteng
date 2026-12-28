@@ -2,7 +2,7 @@
 // built none of it (the non-builder's check for the Waypoint MVP). It runs on a REAL level (the program arguments after the folder: the first level that has an AI module whose master
 // holds at least two waypoints in one list is used): each scenario is done on a freshly opened level, the level is SAVED AS A COPY and loaded again with the game's loader, and what the
 // scenario promises is read back from the COPY's bytes. The point of this check is what must NOT change: every other module's adjacency, links and WAYPOINT chunk stay byte for byte as
-// they were, the other list of the same module is the same, and the chunk-name counts (objects, shapes, modules, AI chunks) are the same. Written 2026-11-15 by Melanikus (Apone) for
+// they were, the other list of the same module is the same, and the chunk-name counts (objects, shapes, modules, AI chunks) are the same. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_waypoint_check_test.exe <a folder it may write its copies into> <a level .rif> [more levels]. With fewer arguments it says so and passes. The levels are only read; the

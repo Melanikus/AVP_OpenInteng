@@ -1,5 +1,4 @@
-// verify_placedlight: the check of the placed light scenario (tests/scenarios/light-placed.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_placedlight: the check of the placed light scenario (tests/scenarios/light-placed.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_placedlight.exe <the level the editor opened> <the copy it saved> <the object (its number, or its name as verify_list_objects prints it) that has the placed light>
 // CHECKS: both levels are read by the game's loader; the object's PLOBJLIT in the copy has a larger brightness (the + key held), the same UP colour, a DOWN colour whose red is larger (T, then the colour attribute Red and the
@@ -62,8 +61,8 @@ void Sound_ForgetAddressesInside(const void *, size_t)
 {
 }
 
-// the object asked for: its number (OBJHEAD1 index_num) or, when the argument is not a plain number, its NAME as verify_list_objects prints it (Dietrich 2026-11-18: the owner-path walk on
-// his Genshd1 names yardlight01; the state line has no object numbers). A name is read as at most 64 bytes up to its first zero (the file is hostile input).
+// the object asked for: its number (OBJHEAD1 index_num) or, when the argument is not a plain number, its NAME as verify_list_objects prints it (2026-11-18: the owner-path walk on
+// the Genshd1 names yardlight01; the state line has no object numbers). A name is read as at most 64 bytes up to its first zero (the file is hostile input).
 static bool IsTheObject(Object_Chunk *object, std::string const &which)
 {
 	char *end = NULL;

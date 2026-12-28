@@ -1,6 +1,6 @@
 // verify_shape_extract.cpp: Option C's stock check and report (openinteng/engine/files/shape_extract.h): every outside shape the given levels place, made back into its
 // shape file by the editor's own extractor, written into a scratch folder, and compared with the old tools' package file of the same name. Written
-// 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_shape_extract <a new scratch folder> <the package's shape folder> <level folder> [<level folder> ...]
 // Reads every .rif right in each level folder (packed or plain, each at most 64 MB, unpacked by the game's own decoder with its checks), lists its outside

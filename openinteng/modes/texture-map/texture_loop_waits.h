@@ -3,7 +3,7 @@
 // the texture chooser 0x2a FUN_005575a0 and the repeats grid 0x10f FUN_00557c00 (both the chooser's flag), Wrap / Tile's plane polygon 0x2e FUN_0055e400 / 0x2f
 // FUN_0055e5d0, Get UV coords 0x31 and Get Anim 0xb3 FUN_0055c210, Anim's Select 0x9d FUN_005406a0, the base polygon 0xe7 FUN_00556ff0 and Invert's object 0x101 (its own
 // wait). NOT Copy Texturing's Object (0xb5, only sets DAT_00914d80) or Multiple (0x13f / 0x140): inteng keeps those in its frame, so they have no place here.
-// Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng (CAM-9's unit). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-19 for AVP_OpenInteng (CAM-9's unit). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #pragma once
 

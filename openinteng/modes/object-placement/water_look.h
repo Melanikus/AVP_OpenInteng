@@ -1,13 +1,13 @@
 // water_look.h: THE LEVEL EDITOR'S WATER, AS IT LOOKS AND AS IT MOVES (the owner, 2026-12-01, through Bishop: "how hard is it to toggle water visibility in object
 // mode? We don't want deformable water, just animated smoothly, same for waterfall"; "make it so the water is not deformable by map, but double clicking anywhere in
 // the water surface in inteng makes a dip/starts ripples like a marine had jumped into the water"; "And if you drag it should deform too"; "Anywhere in the volume,
-// when it's selected, right, not all the time"). Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// when it's selected, right, not all the time"). Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // - ON OBJECT PLACEMENT, TRACK EDITING AND STRATEGY DATA ONLY, AND SHOWN OR HIDDEN THERE: AvPx's water surfaces and waterfalls (their sheets, spray and foot ripples) are
 //   drawn only on Object Placement's screen, on Track Editing's (added 2026-12-17, OI #169; his words there, as relayed that day: "Water doesn't show, seems to be its own rendering mode", while he edited tracked
 //   objects; his pick: "Track Editing only") and on Strategy Data's, never on the hub or in any other mode (his words, 2026-12-01: "water only draws in
-//   object mode right? =)", then "Water should also be visible in strategy mode"), and there only while they're shown. Shown starts true each time the editor starts, and nothing saves it. Frost's Water Options (AvPx) window ticks and unticks it
+//   object mode right? =)", then "Water should also be visible in strategy mode"), and there only while they're shown. Shown starts true each time the editor starts, and nothing saves it. The Water Options (AvPx) window ticks and unticks it
 //   (WaterLook_SetShown).
 // - THE LOOK UNDER THE WATER GOES WITH IT (added 2026-12-08 for the AvP port, asked: it showed on the hub, and is to show only "in Object Placement mode, or
 //   in Strategy mode with water turned on", "follow the water"): AvPx's look when the eye is under a water's surface (avpx's underwater_view.h, the tint and
@@ -27,7 +27,7 @@
 // - THE GAME'S RIPPLES MOVE ON each frame (HandleRipples: wider and lower until they are gone, about two seconds), as the game's own frame does.
 // - AVPX'S WATER FOLLOWS THE EDITS: AvPx reads a level's water surfaces and waterfalls when it loads it; after each edit of the open level (Create, a
 //   drag, a picture, Ctrl+Z, anything) its AVPXDATA records are handed to AvPx to read again when they changed (AvPxData_ReadWaterAgain), so what is
-//   drawn is the level as it is now, with no mode change (Bishop's order, 2026-12-01, from Frost's proof: a surface made by Create drew 0 tiles).
+//   drawn is the level as it is now, with no mode change (the order, 2026-12-01, from the proof: a surface made by Create drew 0 tiles).
 //
 // The pointer is in the editor's own pixels from the view's top left (text_scale.h ToOwn), as the pick takes it.
 
@@ -37,7 +37,7 @@
 
 namespace host
 {
-	void WaterLook_SetShown(bool shown);   // every AvPx water surface and waterfall shown (true) or hidden (false) where it is drawn (Frost's Water Options window)
+	void WaterLook_SetShown(bool shown);   // every AvPx water surface and waterfall shown (true) or hidden (false) where it is drawn (the Water Options window)
 	bool WaterLook_Shown();                // what the window shows ticked; false with AvPx=0 (avpx_switch.h)
 	// THE AVPX SWITCH'S PLAIN LOOK (added 2026-12-18, avpx_switch.h): with AvPx=0, after every open of a level (LevelView_SetAfterOpen), the game is handed the
 	// level's AVPXDATA as none: no water surface, no waterfall, no sun or star system of the level's own and no ship, as Steam's AvP, which never reads the

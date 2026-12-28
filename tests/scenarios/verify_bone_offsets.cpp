@@ -1,8 +1,8 @@
 // verify_bone_offsets.cpp: the check program of the bones' point offsets (TB-3: inteng's FUN_0041eae0 after Attach shape to bones and after Shift + V; reassess/hierarchy-closeout-frost.md). Written
-// 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_bone_offsets.exe prepare <a model file> <the copy to write>
-//        No file of his (nor any stock one) holds the reference sequence (10000, 0) that Attach needs, which the art tools make: the copy's first hierarchy has its first one-frame sequence given
+//        No file of the (nor any stock one) holds the reference sequence (10000, 0) that Attach needs, which the art tools make: the copy's first hierarchy has its first one-frame sequence given
 //        those numbers (HierarchyEdit_RenumberSequence, as the unit test does). The model file is only read.
 //      verify_bone_offsets.exe check <a saved model file>
 //        Every object of the file attached to a hierarchy: each SHPBONDT point record's +4..+0xc is the point's place in its bone's own frame in the reference pose. A turn and a move keep distances,

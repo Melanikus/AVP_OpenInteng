@@ -1,4 +1,4 @@
-// See autolink_render.h. Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autolink_render.h. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // THE DIRECT3D 9 SIDE (autolink_render.cpp until 2026-12-19; Windows builds it). The scene's triangles and the camera's matrices are autolink_render_common.cpp's, the
 // same for every card; the OpenGL side is autolink_render_gl.cpp.
 

@@ -1,4 +1,4 @@
-// The test for inteng's text layout (inteng_text.h; view-state-table.md H-1f: FUN_0057be40's new lines, tabs and wrapping). Written 2026-11-16 by Melanikus (Frost) for AVP_OpenInteng.
+// The test for inteng's text layout (inteng_text.h; view-state-table.md H-1f: FUN_0057be40's new lines, tabs and wrapping). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdio.h>

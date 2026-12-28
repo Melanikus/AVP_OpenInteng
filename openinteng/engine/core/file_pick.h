@@ -1,6 +1,6 @@
 // file_pick.h: the FILE-SHAPE PICK, a service next to P1's pick (pick_game.h): a ray through a click, against the polygons of an object's shape as the LEVEL FILE
 // holds them (the shape model's polygons of 3 to 5 corners, never split), giving back the file's own polygon number, the hit point and the polygon's plane. Move rel.
-// to poly (0x51) needs it, and so will face selection and the Texture Map mode (owner-intent 11). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng.
+// to poly (0x51) needs it, and so will face selection and the Texture Map mode (owner-intent 11). Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY NOT THE GAME'S OWN PICK. The game's line of sight (pick_game.h) numbers the polygons of its LOADED shape, where a polygon of more than 4 corners is split and the

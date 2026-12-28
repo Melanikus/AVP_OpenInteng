@@ -1,5 +1,5 @@
 // autoplot_handoff.cpp: THE PLOT AND THE WINDOW IN STEP (autoplot_handoff.h: who owns what, and who waits for whom).
-// Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_handoff.h"
 
 #include <chrono>

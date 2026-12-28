@@ -1,5 +1,5 @@
 // light_paste.h: Light Sourcing's V with a PLACED light copied (C on a placed object's light): a new placed object is made at the camera, as inteng's FUN_004ac080 ->
-// FUN_004abb00 makes it. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// FUN_004abb00 makes it. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The map: AvP-docs\engine\inteng\reassess\light-create-frost.md.
 //
 // WHAT inteng MAKES (FUN_004abb00, dump-all-2.txt:42274; listing-all-2b.txt 0x4abb95-0x4abc1b):

@@ -1,11 +1,11 @@
 // verify_waypoint_nets.cpp: the check program of the alien auto-plot scenarios (tests/scenarios/acceptance-autoplot-*.txt): a level saved by Save a copy, read back through the game's own
-// loader, and its AI modules' alien networks checked as the stock game would use them (openinteng/modes/waypoint/waypoint_net_level.h, waypoint_net_check.h). Written 2026-11-18 by Melanikus (Frost) for
+// loader, and its AI modules' alien networks checked as the stock game would use them (openinteng/modes/waypoint/waypoint_net_level.h, waypoint_net_check.h). Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_waypoint_nets <the saved copy> <master> [except <master>:<exit> ...] <check> [<check> ...]
 //   master: the AI module's master's object index (as Waypoint mode counts modules), or "all" for every AI module that has a network
 //   check: network     it has an alien network (one box at least)
-//          none        it has NO alien network (no box; with all: no AI module has one), as after Delete Waypoints (Dietrich 11-21, waypoint_delete.h)
+//          none        it has NO alien network (no box; with all: no AI module has one), as after Delete Waypoints (11-21, waypoint_delete.h)
 //          exits       every exit point lies in a box (EXIT OUTSIDE: none)
 //          connected   every box reaches every other (CANNOT REACH: none)
 //          most        99 boxes at most (TOO MANY: none)
@@ -13,7 +13,7 @@
 //          clean       no problem of any kind
 //   except: the exits named after it, each "<master>:<exit>" (e.g. except 364:3 367:3: AI module 364's exit 3 and 367's), print as an EXCEPTION with the reason (no alien route
 //          to this exit: an alien heading there walks the floor way, D4), not as a failure, in exits and in clean; only EXIT OUTSIDE, only the exits named; anything not named
-//          fails as before, and a name that finds no such exit in no box fails (Bishop 11-20, his rule-6(a) ruling: verify_waypoint_nets_except.h). Without except, as before.
+//          fails as before, and a name that finds no such exit in no box fails (11-20, the rule-6(a) ruling: verify_waypoint_nets_except.h). Without except, as before.
 // It passes (exit 0) when every check does; the lines say what was found.
 
 #include <stdio.h>
@@ -163,10 +163,10 @@ int main(int argc, char **argv)
 
 	Check(WaypointNets_CheckLevel(&open, &nets, &why), "its AI modules' networks are read" + (why.empty() ? std::string() : " (" + why + ")"));
 
-	// THE STOCK SET (Frost's rule 11-20 for "<master>:*"): the AI modules whose network is the same in the copy as in the stock file (refused or not shaped by the
+	// THE STOCK SET (the rule 11-20 for "<master>:*"): the AI modules whose network is the same in the copy as in the stock file (refused or not shaped by the
 	// auto-plot, so they kept stock's): only those can be excepted whole
 	// (matched by the master's object index: the auto-plot writes only WAYPOINT chunks and never renumbers a module, which verify_level_same {save1} {copy} --ignore
-	// WAYPOINT checks on the same run; a tool that renumbers modules would have to match by the master's name too: Frost's review 11-20)
+	// WAYPOINT checks on the same run; a tool that renumbers modules would have to match by the master's name too: The review 11-20)
 	std::set<int32_t> stock;
 
 	if (stockFile)

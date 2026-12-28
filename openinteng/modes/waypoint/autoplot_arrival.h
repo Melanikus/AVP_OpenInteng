@@ -1,8 +1,8 @@
 // autoplot_arrival.h: A DOORWAY B'S PLAN DOES NOT KNOW, for THE LANES (the owner's continuous lanes: an alien on a module's ceiling stays up through the doorway into the
 // next one's ceiling). AI module A has an exit to B through a doorway, and B's entry points (ADJMDLEP, as the game's loader takes them, projload.cpp:2255-2335) name A only at
-// ANOTHER doorway: Genshd1's office lists doormp06 only at a doorway 7.8 m from doormp06 exit 0's, the whole-level gate's last lane end under a ceiling (Drake's lanes26 on
-// Dietrich's b6eac9c3, 11-20). A's side has a doorway (autoplot_command.cpp's "A DOORWAY WITH NO EXIT POINT BACK", Dietrich's 7b4be05e: the way through from A's nearest
-// stand spot), but B's plan had no door box where A's aliens come in, so the lane stopped there. Pure: no level, no game. Written 2026-11-20 by Melanikus (Vasquez) for
+// ANOTHER doorway: Genshd1's office lists doormp06 only at a doorway 7.8 m from doormp06 exit 0's, the whole-level gate's last lane end under a ceiling (the lanes26 on
+// The b6eac9c3, 11-20). A's side has a doorway (autoplot_command.cpp's "A DOORWAY WITH NO EXIT POINT BACK", the 7b4be05e: the way through from A's nearest
+// stand spot), but B's plan had no door box where A's aliens come in, so the lane stopped there. Pure: no level, no game. Written 2026-11-20 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULE (agreed with Dietrich 11-20): B gets an ARRIVAL for each such exit of A, an exit of B's plan after B's own (the level's), so B's plan makes a door box where A's

@@ -1,5 +1,5 @@
 // light_scene.h: the open level's lights and shapes as inteng's lighting calculation wants them, and the calculation for a whole level (Light Sourcing; light_maths.h has what one light gives one vertex). Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
+// 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
 //
 // WHAT IT DOES: reads the level's lights (the STDLIGHT chunks of the light set named NORMALLT, as FUN_004ae5d0 turns them into engine lights: place and range = the file's number x 100 x the level's scale
 // truncated, the direction = the third row of the light's matrix, the spread's cosine from the game's cosine table, the engine flags with 0x300 added for "No PreLight"), reads every module's shape (the points

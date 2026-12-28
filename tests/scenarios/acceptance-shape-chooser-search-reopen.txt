@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; Frost 2026-11-24, Vasquez's NIT on ee706f38, Bishop's order; after beta.0): THE START SEARCH'S REOPEN WITH THE SHAPE CHOOSER UP gives back the view
+# ACCEPTANCE (red first; 2026-11-24, the NIT on ee706f38, the order; after beta.0): THE START SEARCH'S REOPEN WITH THE SHAPE CHOOSER UP gives back the view
 # the player had, not the chooser's. The start search (SHAPES PART 3) runs one map a frame on every screen, and when it has written new shapes it opens the level again so
-# they are drawn (editor_main.cpp ShapesReopenTheLevel), putting the player's view back after the open (Drake's SHOULD 1 on 6fda3ba5). It took that view BEFORE the open; with
+# they are drawn (editor_main.cpp ShapesReopenTheLevel), putting the player's view back after the open (the SHOULD 1 on 6fda3ba5). It took that view BEFORE the open; with
 # the Shape Chooser up (Object > Replace shape) the camera then was the chooser's own, looking at its preview, so after the reopen the player was left at the chooser's view.
 # (The reopen leaves the chooser, as its Esc does, before the game's level goes: ShapeChooser_LevelGoes in CloseTheLevel, ee706f38.) Now the chooser is left first, before
 # the view is taken, so the view put back is the player's.
-# His path: the FOUND form's Yes on Invasion (ShapesInTests=1), Object Placement's first object selected, Object > Replace shape while the search runs, and the search's end.
+# The path: the FOUND form's Yes on Invasion (ShapesInTests=1), Object Placement's first object selected, Object > Replace shape while the search runs, and the search's end.
 #ini ShapesInTests=1
 # changes-data
 # the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there

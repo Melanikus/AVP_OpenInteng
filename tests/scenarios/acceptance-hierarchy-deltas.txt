@@ -1,8 +1,8 @@
-# ACCEPTANCE: Hierarchy's DELTAS on his file (AvP-docs/engine/inteng/reassess/hierarchy-deltas-vasquez.md HD-0a, HD-10, HD-11, HD-12, HD-13, HD-16).
+# ACCEPTANCE: Hierarchy's DELTAS on the file (AvP-docs/engine/inteng/reassess/hierarchy-deltas-vasquez.md HD-0a, HD-10, HD-11, HD-12, HD-13, HD-16).
 # inteng, right-click pop-up (AvP's set at ESP+0x154c): Add delta (FUN_0048c640) refuses with a MESSAGE BOX "None of the sequences have been flagged as delta sequences" when no sequence's delta frame
 # (+0x10, FUN_00478930) is set; Flag delta > Deltas relative to middle frame (0x13, which runs on into 0x14: the CURRENT frame ends as the base) marks one and HOLDS its frame; Add delta then lists
 # it in "Select Delta Sequence" and a pick adds a delta player (FUN_00478780) whose difference changes the pose; Remove delta (0xa, FUN_00479410) takes it away and the pose is back.
-# MelPyth_MarHUD (his HUD file), the Shotgun hierarchy.
+# MelPyth_MarHUD (the HUD file), the Shotgun hierarchy.
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on

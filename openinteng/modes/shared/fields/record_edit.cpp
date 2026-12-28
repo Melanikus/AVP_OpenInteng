@@ -1,4 +1,4 @@
-// See record_edit.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See record_edit.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "record_edit.h"
@@ -544,7 +544,7 @@ namespace host
 	// inteng's light mode: the Shadows, Runtime and No PreLight items and the engine's bits are changed in the light's master record by FUN_004acf30 (out\lightmode.txt:68-206).
 	// Turning No PreLight (local 0x40) ON also sets 0x304 in the engine word, and the light save (FUN_004ad630) writes the engine word without 0x300: what is saved
 	// is the engine word with the Omni bit (0x4) set. Turning it OFF clears only 0x300, which the save never writes: nothing saved changes. This does the same after the panel
-	// has changed that bit of a STDLIGHT: the engine word gets 0x4. (Added 2026-11-15 by Melanikus (Drake), Bishop's audit: F-LIGHT-COUPLING of frost-deviations.md copied.)
+	// has changed that bit of a STDLIGHT: the engine word gets 0x4. (Added 2026-11-15, the audit: F-LIGHT-COUPLING of frost-deviations.md copied.)
 	ApplyLightCouplingAnswer ApplyLightCoupling(PayloadStore *store, Chunk *chunk, model::ChunkKind const &kind, FieldRecord const &record, size_t field)
 	{
 		if (!store || !chunk || field >= record.sources.size() || memcmp(kind.id, "STDLIGHT", 8) != 0)

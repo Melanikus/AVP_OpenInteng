@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17): AutoLink > Module's "links added" on the owner's path, where he read "0 links added" as wrong while links were there (Genshd1, SHED06; Bishop's list).
+# ACCEPTANCE (red first; 11-17): AutoLink > Module's "links added" on the owner's path, where a person read "0 links added" as wrong while links were there (Genshd1, SHED06; the list).
 # It is RIGHT: AutoLink (not "delete old") keeps the links a module has (FUN_004c10c0(i, 0, 0) reads them first) and adds only modules its pictures see that the tree does not hold; SHED06's 20
 # links already hold every module its 47 pictures see. Module (delete old) starts from no links: 16 added, and the tree then holds 16 (the stock file's 4 more were made another way). The words
 # are ours (inteng says nothing at the end): they now say why when nothing was new. SHED06 = object number 216 (AvP-docs/tools/drake/path-graph: its one neighbour is SHDRMP01).

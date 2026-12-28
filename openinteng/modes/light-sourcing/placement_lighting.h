@@ -1,4 +1,4 @@
-// placement_lighting.h: Object Placement's LIGHTING (reassess/object-placement.md OP-3, OP-44). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// placement_lighting.h: Object Placement's LIGHTING (reassess/object-placement.md OP-3, OP-44). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // inteng's entry FUN_004d68e0 (not from the Shape Chooser, 0x4d843e) draws every module unlit (its shapes' items get flag 2, iflag_nolight, 0x4d84e6-0x4d8526) and calls FUN_004d67f0 with

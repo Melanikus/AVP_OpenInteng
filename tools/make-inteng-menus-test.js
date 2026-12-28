@@ -1,6 +1,6 @@
 // make-inteng-menus-test.js: the test of tools/make-inteng-menus.js. Each refusal the tool makes has a check of its own, on a file made
 // wrong in one way (the menus file is hostile, Tao 3), and the C++ it writes is checked to escape what it must. Written 2026-11-15 by
-// Melanikus (Dietrich) for AVP_OpenInteng (A6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (A6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root: node tools/make-inteng-menus-test.js. It prints "ok" or "FAILED" for each check, as the C++ tests do,
 // and gives back 1 if any failed. It reads docs/inteng's two files and writes nothing.
@@ -118,7 +118,7 @@ check(sha(builtBytes) === tool.kBuiltSha256, 'docs/inteng/inteng-menus-built.jso
 
 const strategy = screens.find((s) => s.name === 'Strategy Data');
 
-// row 1 is inteng's 4 titles and ONE of ours, "Level" (the level's own settings, Vasquez 2026-11-27, menu-status.json extras; named in tests/host_inteng_menus_test.cpp)
+// row 1 is inteng's 4 titles and ONE of ours, "Level" (the level's own settings, 2026-11-27, menu-status.json extras; named in tests/host_inteng_menus_test.cpp)
 // and since 2026-12-14 a second, "AvPx Sky Map" (Play the sky..., the sky clock window), last on each of its row 1 pages
 check(strategy && strategy.pages.length === 6 && strategy.menus.length === 6 && strategy.menus[4].title === 'Level' && strategy.menus[5].title === 'AvPx Sky Map' && strategy.secondRow.length === 8,
 	"Strategy Data has the 6 live pages inteng registers for game kind 0, inteng's 4 titles, our Level and our AvPx Sky Map on row 1, and 8 on row 2");

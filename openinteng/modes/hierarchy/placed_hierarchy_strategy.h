@@ -1,5 +1,5 @@
 // placed_hierarchy_strategy.h: a PLACED HIERARCHY's strategy (Strategy Data's kind 76, Hierarchy Object: Assign, Delete and the view's edits), written into the level's bytes. Written 2026-11-16 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE IT LIVES: a placed hierarchy is a PLACHIER chunk in REBENVDT > SPECLOBJ (special_objects_edit.h); its strategy is the PLACHIER's AVPSTRAT child (avpx hierplace.cpp: the game reads it there and
 // refuses a level whose placed hierarchy holds a kind other than 76). inteng's Assign makes the holder when there is none (the wrapper's +0xc, FUN_0053b790: FUN_0051e130 on the PLACHIER; S-K76-W).

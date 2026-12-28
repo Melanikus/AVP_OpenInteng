@@ -1,4 +1,4 @@
-// verify_snap: the check of a Snap To Vertex scenario's saved copy (acceptance-object-snap-vertex), read back through the game's own loader. Written 2026-11-17 by Melanikus (Vasquez)
+// verify_snap: the check of a Snap To Vertex scenario's saved copy (acceptance-object-snap-vertex), read back through the game's own loader. Written 2026-11-17
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_snap.exe <the level the editor opened> <the copy it saved> <the moved object's name> [place <x> <y> <z> [turned]]

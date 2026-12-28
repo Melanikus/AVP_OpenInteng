@@ -1,12 +1,12 @@
 // The test for ShapeExtract_ReadMapFile (openinteng/engine/files/shape_extract_files.h): a map's file read as HOSTILE input, the read Option C makes of every map
-// (Frost's shapes piece for Dietrich, 2026-11-23: "THE HOSTILE MAP READ", All stock maps' own rules as a call of its own). Real files, in a folder this
+// (the shapes piece for Dietrich, 2026-11-23: "THE HOSTILE MAP READ", All stock maps' own rules as a call of its own). Real files, in a folder this
 // test makes in the temp folder and takes away again:
 //   a plain file is read whole, and its SHA-256 is the right one (known bytes, a known sum: not only the helper's own word); one of exactly 16 MB is read
 //   and each of these is REFUSED, in its own words: no such file; a hard link's second name (and its first, which has two names too); a junction named
 //   x.rif; a folder named x.rif; an empty file; a file of 16 MB and 1 byte; and NUL, which is no file on a disk
 // A symbolic link is the same rule (a reparse point), but Windows makes one only with Developer Mode on or the symbolic-link privilege, so it has a test of
 // its own, host_shape_extract_files_symlink_test, which FAILS where it can't make one (a check that can't run fails, never skips): this one runs anywhere.
-// Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdio.h>
@@ -18,7 +18,7 @@
 
 #include <windows.h>
 
-#include "make_junction.h"   // a junction made without a shell (Vasquez)
+#include "make_junction.h"   // a junction made without a shell
 #include "shape_extract.h"
 #include "shape_extract_files.h"
 

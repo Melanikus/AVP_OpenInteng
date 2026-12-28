@@ -1,4 +1,4 @@
-// uv_nodes.cpp: cycle and reverse a polygon's nodes (uv_nodes.h says what and why). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// uv_nodes.cpp: cycle and reverse a polygon's nodes (uv_nodes.h says what and why). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "uv_nodes.h"

@@ -1,6 +1,6 @@
 // The test for the simulated-input harness's own parts (tests/drive_editor/drive_editor.cpp): the state line read into its parts, the
 // camera's forward and right made from its turn, the menu titles found in a picture, and pictures compared. Written 2026-11-14 by
-// Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: a harness that reads a line wrongly, or finds titles where there are none, would pass an editor that's broken: the checker needs
 // checking too (Tao 4). Every input here is made up, so the answer each part must give is known. It starts no editor.

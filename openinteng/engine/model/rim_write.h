@@ -1,5 +1,4 @@
-// rim_write.h: a paletted picture written as a RIM, the game's own texture file, in the form every stock level texture has. Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng, the RIM import's step 5 (AvP-docs director/plan-rim-import.md; the owner: "we want it to drag and drop and create .rims").
+// rim_write.h: a paletted picture written as a RIM, the game's own texture file, in the form every stock level texture has. Written 2026-11-23 for AVP_OpenInteng, the RIM import's step 5 (AvP-docs director/plan-rim-import.md; the owner: "we want it to drag and drop and create .rims").
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files; the bytes are given back for the caller to save.
 //
 // THE FORM, measured on the game's own files (2026-11-23: all 1,040 stock RIMs; 621 of the level textures exactly so, e.g. graphics\Envrnmts\GenShd1\Airvent01.RIM

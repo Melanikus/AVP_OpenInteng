@@ -1,4 +1,4 @@
-# ACCEPTANCE: the keys are inteng's (Bishop 11-16). The F-keys are camera places (F8 restores slot 7, every slot starts at the origin, so this holds whatever camera file an earlier run left; Shift+F10 saves slot 9) and F10 does NOT open
+# ACCEPTANCE: the keys are inteng's (11-16). The F-keys are camera places (F8 restores slot 7, every slot starts at the origin, so this holds whatever camera file an earlier run left; Shift+F10 saves slot 9) and F10 does NOT open
 # the menu bar; Ctrl+E does nothing (no save, no message); Ctrl+O does nothing.
 level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
 pictures on

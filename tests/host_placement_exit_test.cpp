@@ -1647,18 +1647,19 @@ static void TestSaidOnTheScreen()
 static void TestDeclinedGoesWithItsLevel()
 {
 	std::string const editor = FileText("openinteng/engine/core/editor_main.cpp");
+	std::string const commands = FileText("openinteng/engine/core/editor_commands.cpp");   // SaveTheCopy and the No's count, moved there whole from editor_main.cpp
 	std::string const atOpen = "\tcopySavedChanges = openLevel->Changes();";
 	std::string const atSave = "\tstatusWords = savedWords.c_str();\n\tcopySavedChanges = open->Changes();";
 	std::string const letGo = "\n\tdeclinedChanges = ~0u;";
-	size_t const open = editor.find(atOpen), saved = editor.find(atSave);
+	size_t const open = editor.find(atOpen), saved = commands.find(atSave);
 	size_t const openLineEnd = open == std::string::npos ? std::string::npos : editor.find('\n', open);
-	size_t const savedLineEnd = saved == std::string::npos ? std::string::npos : editor.find('\n', saved + atSave.size() - 1);
+	size_t const savedLineEnd = saved == std::string::npos ? std::string::npos : commands.find('\n', saved + atSave.size() - 1);
 
 	Check(openLineEnd != std::string::npos && editor.compare(openLineEnd, letGo.size(), letGo) == 0,
 		"a level opened lets go of a \"Save changes?\" No said for the level before it (editor_main.cpp OpenTheLevel)");
-	Check(savedLineEnd != std::string::npos && editor.compare(savedLineEnd, letGo.size(), letGo) == 0,
-		"a save lets go of it too: every change is saved then (editor_main.cpp SaveTheCopy)");
-	Check(editor.find("static unsigned declinedChanges = ~0u;") != std::string::npos && editor.find("static unsigned declinedChanges = ~0u;") < saved,
+	Check(savedLineEnd != std::string::npos && commands.compare(savedLineEnd, letGo.size(), letGo) == 0,
+		"a save lets go of it too: every change is saved then (editor_commands.cpp SaveTheCopy)");
+	Check(commands.find("unsigned declinedChanges = ~0u;") != std::string::npos && commands.find("unsigned declinedChanges = ~0u;") < saved,
 		"the No's count is declared before the save that lets go of it");
 }
 
@@ -1666,11 +1667,11 @@ static void TestDeclinedGoesWithItsLevel()
 //     ObjectMake_NextShapeNumber, which says the level is full when it is, never that it can't be read. RED: the call before, with no words
 static void TestPickupSaysWhyNoNumber()
 {
-	std::string const editor = FileText("openinteng/engine/core/editor_main.cpp");
+	std::string const editor = FileText("openinteng/engine/core/editor_commands.cpp");   // the Predator Pick-up, moved there whole from editor_main.cpp
 
 	Check(editor.find("host::ObjectMake_NextShapeNumber(open, &number, &why)") != std::string::npos &&
 		editor.find("host::ObjectMake_NextShapeNumber(open, &number)") == std::string::npos,
-		"the Predator Pick-up passes its words to ObjectMake_NextShapeNumber, so a full level is said as full (editor_main.cpp)");
+		"the Predator Pick-up passes its words to ObjectMake_NextShapeNumber, so a full level is said as full (editor_commands.cpp)");
 }
 
 // 4. AssignStrategyMany on a level

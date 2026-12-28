@@ -12,7 +12,7 @@
 
 // THE CAMERA FILE AS INTENG WRITES IT, for the camera file's acceptance (tests/scenarios/acceptance-camera-file-restore.txt): the one .cam in the editor's camera folder is read by its bytes, as inteng's
 // format has them (FUN_00470610: the places of slots 0 to 9, 12 bytes each; their matrices, 36 bytes each; then slot 10's place and matrix: 528 bytes), with no code of the editor's.
-// Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_camera_file <the camera folder> <slot, 0 to 10> <x> <y> <z> [<nine matrix numbers>]
 //   the folder holds exactly one .cam file, of 528 bytes; that slot's place in it is x y z (the file's own numbers: inteng's 1/100 mm), and, when given, its matrix the nine numbers (each within 2,
