@@ -11,7 +11,7 @@ namespace host
 {
 	char const kAllStockMapsTitle[] = "All stock maps";
 
-	// BISHOP 2'S SHORT DRAFT for the owner ("make our disclaimer shorter"), with the run's time from the plan (plan-all-stock-maps.md), and what the
+	// THE SHORT DRAFT for the owner ("make our disclaimer shorter"), with the run's time from the plan (plan-all-stock-maps.md), and what the
 	// Overwrite tick does to every level (11-22: the tick is the plot's answer, its own question never opens during the run)
 	char const kAllStockMapsWords[] =
 		"All stock maps adds alien wall and ceiling waypoints to every Marine and Predator campaign level, one after another, with the options "
