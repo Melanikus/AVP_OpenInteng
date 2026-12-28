@@ -93,6 +93,8 @@
 #include "topology_match.h"
 #include "texture_anim.h"
 #include "polygon_items.h"
+#include "find_rules.h"
+#include "anim_front.h"
 #include "module_poly_count.h"
 #include "hierarchy_mode.h"
 #include "list_picker.h"
@@ -1753,6 +1755,33 @@ void TextureFakePairSet(OpenLevelFile *open, uint8_t const *id, int32_t polygon,
 	}
 }
 
+// The merge numbers of a shape as the mode works with them, one for each polygon (-1 none): the pairing in use, as TexturePartnerOf has it (the fake merge's while it is on, else the
+// file's; a file's numbers of another count than the polygons are no pairing). Read once for a shape, so a walk over every polygon does not read the file's chunk for each.
+static std::vector<int32_t> TextureMergeNumbersInUse(OpenLevelFile *open, uint8_t const *id, size_t count)
+{
+	std::vector<int32_t> numbers(count, -1);
+
+	if (textureFakeMerge)
+	{
+		for (size_t p = 0; p < count; p++)
+		{
+			numbers[p] = TexturePartnerOf(open, id, (int32_t)p);
+		}
+
+		return numbers;
+	}
+
+	std::vector<int32_t> filed;
+	bool hasMerge = false;
+
+	if (open && open->Level() && host::PolygonItems_ReadMergeData(open, open->Level(), id, &filed, &hasMerge) && hasMerge && filed.size() == count)
+	{
+		numbers = filed;
+	}
+
+	return numbers;
+}
+
 // The polygons of a shape as the game loaded them (the file's numbers to its items): what inteng's texture record of a polygon holds, its type and its picture
 struct TextureLoaded
 {
@@ -2256,14 +2285,14 @@ void TextureSelectRect(int x0, int y0, int x1, int y1, int viewW, int viewH, boo
 	statusWords = textureWords.c_str();
 }
 
-// Every shape of the level the mode works on, once each: the modules' and the placed objects' (imported shapes, which inteng hides here, are left out)
-void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
+// Every shape of the level the mode works on that lookInto lets through, once each: the modules' and the placed objects'
+static void TextureWalkShapes(OpenLevelFile *open, std::function<bool(uint8_t const *id)> const &lookInto, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
 {
 	for (int32_t m = 0; m < LevelView_ModuleCount(); m++)
 	{
 		uint8_t id[8];
 
-		if (ModuleObject(open, m, id) && (textureShowImported || !host::PolygonItems_ShapeHasOwnPictureList(open->Level(), id)))
+		if (ModuleObject(open, m, id) && lookInto(id))
 		{
 			each(id, true, m);
 		}
@@ -2275,11 +2304,23 @@ void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const 
 
 	for (std::vector<uint8_t> const &id : active)
 	{
-		if (id.size() >= 8 && (textureShowImported || !host::PolygonItems_ShapeHasOwnPictureList(open->Level(), id.data())))
+		if (id.size() >= 8 && lookInto(id.data()))
 		{
 			each(id.data(), false, -1);
 		}
 	}
+}
+
+// Every shape of the level the mode works on, once each: the modules' and the placed objects' (imported shapes, which inteng hides here, are left out unless Show Imported Shapes is on)
+void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
+{
+	TextureWalkShapes(open, [&](uint8_t const *id) { return textureShowImported || !host::PolygonItems_ShapeHasOwnPictureList(open->Level(), id); }, each);
+}
+
+// The shapes one of the three Finds looks into (find_rules.h: an imported shape, one with a SHPEXTFL, is looked into by the current texture's Find alone, with Show Imported Shapes on)
+static void TextureForEveryFindShape(OpenLevelFile *open, int32_t kind, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
+{
+	TextureWalkShapes(open, [&](uint8_t const *id) { return host::FindLooksIntoShape(kind, host::PolygonItems_ShapeHasExternalFile(open->Level(), id), textureShowImported); }, each);
 }
 
 // Selects (or deselects) every polygon of one object
@@ -2689,7 +2730,13 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x3:
-			statusWords = "Texture Map: Mode > Texture: the texture window edits the polygon's nodes (Tab opens it, and Tab again leaves it)";
+			// Mode > Texture (FUN_0054d260 0x54d2c6, dump-full-4:6895-6903): with polygons selected it enters the texture window, or the multiple node mode while All Nodes Shown is on
+			// (FUN_0054caf0(1) or (3)), as Tab does; with none selected it does nothing, and the status line stays as it was
+			if (!texturePolygons.empty())
+			{
+				TextureTab();
+			}
+
 			break;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
 			TextureMapEdit(command);
@@ -5225,6 +5272,13 @@ static void TextureAnimCommand(int32_t command)
 
 	TextureDropImported();
 
+	// THE FRONT STEP (inteng's FUN_005702e0, before eight rows: Play, Sequence Next / Previous / Add / Copy, Frame Next / Previous / Add; anim_front.h): the selected polygons are
+	// brought back by whole pictures onto their picture, with their partners, BEFORE the row takes what they show into a frame. A frame of ours held coordinates whole pictures off.
+	if (host::AnimRowWrapsFirst(command))
+	{
+		TextureWrapPolygons(texturePolygons);
+	}
+
 	if (command == 0x9d)
 	{
 		textureAnimPick = true;
@@ -7640,8 +7694,8 @@ void TextureAnimFlush()
 }
 
 // THE FIND ITEMS of the Misc menu (0xb7 Untextured polys, 0xb8 textured poly, 0xb9 Invalid PSX UV coords, and 0xba / 0xbb / 0xbc the same with "Find and select"; FUN_0054d260 cases 0xb7-0xbc, FUN_00561970, FUN_00561e00, FUN_00562770): the polygons
-// of every shape that is not imported are listed - the ones with no picture (0xb7), the ones using the current texture (0xb8), the ones with a texture coordinate outside the picture (0xb9: for the first three corners, a number below 0 or not below
-// the picture's width: FUN_00562770, 0x562909 / 0x5629df) - one for each pair of triangles (the first of a quad's two); the selecting forms also select them (FUN_0056db80). G (0xbd) goes to the next polygon of the list, Shift+G to the previous: the camera is put
+// of every shape that is not imported (one with a SHPEXTFL: only 0xb8 looks into one, and only with Show Imported Shapes on) are listed - the ones with no picture (0xb7), the ones using the current texture (0xb8), the ones with a texture coordinate outside the picture (0xb9: for the first three corners, a number below 0 or not below
+// the picture's width: FUN_00562770, 0x562909 / 0x5629df) - one for each pair of triangles (the SECOND of a quad's two, the higher number: a polygon is listed when its partner is none or lower, 0x561ad7 / 0x561ff8 / 0x562944); the selecting forms select every polygon that passes, both of a pair (FUN_0056db80). G (0xbd) goes to the next polygon of the list, Shift+G to the previous: the camera is put
 // in front of the polygon, 2.5 metres out along its normal, looking at it (FUN_00563100, dist 250000 of inteng's unit). NAMED: inteng asks "N polygons haven't been done in <object>. Would you like to go to this object?" and goes to the first
 // object on a yes; here the list is kept, the first polygon is gone to at once, and "All polygons have been done." is said for an empty list; the animated-texture lists (the polygons whose texture has animation frames) are not walked; the camera's look up/down
 // sign is the game's pan angle (positive looks up) as read from its Euler matrix, not tried against inteng.
@@ -7775,7 +7829,7 @@ static void TextureFind(int32_t command)
 
 	if (kind == 2)
 	{
-		TextureForEveryShape(open, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
+		TextureForEveryFindShape(open, kind, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
 		{
 			model::ShapeModel shape;
 			std::string why;
@@ -7833,7 +7887,7 @@ static void TextureFind(int32_t command)
 	bool full = false;
 	size_t chosen = 0;
 
-	TextureForEveryShape(open, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
+	TextureForEveryFindShape(open, kind, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
 	{
 		model::ShapeModel shape;
 		std::string why;
@@ -7842,6 +7896,8 @@ static void TextureFind(int32_t command)
 		{
 			return;
 		}
+
+		std::vector<int32_t> const merge = TextureMergeNumbersInUse(open, id, shape.polygons.size());
 
 		for (size_t p = 0; p < shape.polygons.size(); p++)
 		{
@@ -7887,13 +7943,17 @@ static void TextureFind(int32_t command)
 				continue;
 			}
 
-			TextureFound one;
+			// THE LIST HAS A MERGED PAIR ONCE (find_rules.h): its second, the higher number; the selecting forms select both
+			if (host::FindListsPolygon(merge, (int32_t)p))
+			{
+				TextureFound one;
 
-			memcpy(one.id, id, 8);
-			one.isModule = isModule;
-			one.moduleIndex = moduleIndex;
-			one.polygon = (int32_t)p;
-			textureFound.push_back(one);
+				memcpy(one.id, id, 8);
+				one.isModule = isModule;
+				one.moduleIndex = moduleIndex;
+				one.polygon = (int32_t)p;
+				textureFound.push_back(one);
+			}
 
 			if (select && !TextureSelectPolygon(id, isModule, moduleIndex, (int32_t)p, true))
 			{
