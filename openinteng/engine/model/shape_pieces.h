@@ -97,6 +97,26 @@ namespace model
 		int32_t count = 1;            // how many of it one break throws (FRAGDATA)
 	};
 
+	// Whether a piece stands anywhere but where a drag found it: its place is not `place`, or its points are not those of `mesh` (a count or any point's x, y or z). A drag that ends where it began is no
+	// move; a press and release with the pointer still is none either (SM-2: only a move is a hand edit of the pieces)
+	inline bool PieceMovedFrom(ShapePiece const &piece, int32_t const place[3], PieceMesh const &mesh)
+	{
+		if (piece.place.x != place[0] || piece.place.y != place[1] || piece.place.z != place[2] || piece.mesh.points.size() != mesh.points.size())
+		{
+			return true;
+		}
+
+		for (size_t p = 0; p < mesh.points.size(); p++)
+		{
+			if (piece.mesh.points[p].x != mesh.points[p].x || piece.mesh.points[p].y != mesh.points[p].y || piece.mesh.points[p].z != mesh.points[p].z)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	// One straight line a cut made across the shape's surface, in the shape's space, for the screen to draw.
 	struct CutLine
 	{

@@ -1,0 +1,69 @@
+# ACCEPTANCE (red first): A PRESS AND RELEASE ON A GIZMO HANDLE WITH NO MOVE IS NOT A HAND EDIT (SM-2; Shape Mode > Edit the pieces (gizmo)).
+# Colony's drum drum01 is cut into 8 pieces and a piece is picked, so the gizmo is up. A click on one of its arrows, the button let go with no move, changed nothing, but the release marked the
+# pieces "edited by hand" (state field shapemode edited=1), so the next Slice asked whether to throw hand edits away when there were none. Now the release marks them only when the piece
+# stands somewhere else than the press found it. Control: the same arrow dragged marks them (acceptance-shapemode-gizmo.txt checks edited=1 after a drag).
+# The arrow's place is the one that scene drags from (0.532 0.456), the camera and the piece the same.
+# RED on the build before: after the click the state line says edited=1.
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit drum01 45 30 3000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+remember-field levelchanged
+click-bar Shape > Slice the shape...
+wait 600
+click-button Slice
+wait 1500
+click-button Close
+wait 500
+state
+expect-field-has shapemode sliced=8
+# the edit mode: nothing picked yet
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+state
+expect-field-has shapemode edit=1
+expect-field-has shapemode sel=-1
+expect-status editing the 8 new pieces
+expect-status each rounded to a whole file unit, about a millimetre
+picture 1
+# a click picks a piece: it is lit, the gizmo is on it
+click-view 0.5 0.45
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+expect-field-not-has shapemode gizmo=-
+expect-field-has shapemode edited=0
+
+# ---- a click on the arrow, no move: the pieces are not edited by hand
+click-view 0.532 0.456
+wait 500
+state
+expect-field-has shapemode edited=0
+expect-field-has shapemode drag=0
+expect-field-not-has shapemode sel=-1
+
+# ---- so a new slice asks nothing: it cuts at once
+click-bar Shape > Slice the shape...
+wait 600
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode sliced=8
+expect-field-has shapemode edited=0
+expect-status-not throws away your hand edits
+click-button Close
+wait 400

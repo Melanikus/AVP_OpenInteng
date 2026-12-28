@@ -1630,6 +1630,17 @@ namespace host
 		return true;
 	}
 
+	// Whether the piece the drag is on stands anywhere but where the press found it (model::PieceMovedFrom): a drag that ends where it began, or a press with no move, has changed nothing (SM-2)
+	static bool DragPieceMoved()
+	{
+		if (!held.has || held.selectedPiece < 0 || (size_t)held.selectedPiece >= held.result.pieces.size())
+		{
+			return false;
+		}
+
+		return model::PieceMovedFrom(held.result.pieces[(size_t)held.selectedPiece], dragStartPlace, dragStartMesh);
+	}
+
 	bool ShapeMode_EditRelease()
 	{
 		if (!dragging)
@@ -1638,8 +1649,14 @@ namespace host
 		}
 
 		dragging = false;
-		held.editedByHand = true;
-		held.discardAsked = false;
+
+		// only a drag that moved the piece is a hand edit: a press and release on a handle with no move leaves the pieces as they were, so the next Slice asks nothing (SM-2)
+		if (DragPieceMoved())
+		{
+			held.editedByHand = true;
+			held.discardAsked = false;
+		}
+
 		return true;
 	}
 
