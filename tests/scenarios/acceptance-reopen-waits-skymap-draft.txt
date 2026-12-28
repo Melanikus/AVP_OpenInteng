@@ -1,0 +1,22 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN WHILE SKY MAP HOLDS A CHANGED DRAFT (SK-4; level_holders.h, level_reopen.h LevelReopen_MayGo). Stars added to a level with
+# no system are a draft the editor holds until the system has a planet (nothing of it is in the level's bytes); a reopen threw it away with no word. It is a row of the holders'
+# table (the window's close names it too: acceptance-close-asks-skymap-draft), so every reopen now waits on it.
+# genshd1, a stock level with no AvPx data: Sky Map opens on a drafted sun (one body); Add a star makes a binary (two bodies), still a draft.
+# RED on the build before: the level is opened again and the draft is gone ("reopen-level refused" fails).
+start-args genshd1 -at 0 0 0 0 0
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field-has starproof draft: NEW SYSTEM: 1 bodies
+click-win 950 100 right
+wait 300
+click-popup 1
+wait 900
+state
+expect-field-has starproof draft: NEW SYSTEM: 2 bodies
+reopen-level refused
+state
+expect-field-has starproof draft: NEW SYSTEM: 2 bodies

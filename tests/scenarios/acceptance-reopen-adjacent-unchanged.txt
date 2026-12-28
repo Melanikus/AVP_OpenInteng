@@ -1,0 +1,13 @@
+# ACCEPTANCE (green before and after: a control): AN ADJACENT-MODULES LIST THAT WAS NOT CHANGED DOES NOT HOLD THE LEVEL (level_holders.h: the Adjacent Modules row holds only a CHANGED list; the design
+# of the reopen's waits, AM-2). Invasion: module 54 made current and nothing else: the reopen runs.
+screen Adjacent Modules
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Adjacent Modules
+pick-module 54
+item 0x64
+expect-status Current module
+reopen-level
+wait 1500
+state

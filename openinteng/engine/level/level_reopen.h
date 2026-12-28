@@ -17,6 +17,8 @@
 
 // MAY THE LEVEL GO NOW? False, with *why, while a window WAITS its turn or a BOX is open (dialogs.h: a message, a question, a form): either was asked for on the level
 // that is open, and its answer would come on the next one, still holding this one's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered.
+// False too while any screen HOLDS something tied to the open level (level_holders.h, the window's close's own table: a flight, Gravity, a track being edited, a changed list
+// of adjacent modules, Sky Map's draft or a drag, Texture Map): *why is the first one's words.
 // LevelReopen_Open asks this itself, first, so no caller can forget it; a caller asks it too when it has something better to do with a no than to fail (wait a frame,
 // or say how to see the change later).
 bool LevelReopen_MayGo(std::string *why);

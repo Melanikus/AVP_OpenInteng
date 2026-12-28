@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER TRACK EDITING (level_holders.h, level_reopen.h LevelReopen_MayGo). A track being edited is written into the level only when its
+# editing stops (Stop Track Edit, 0x51c): opened again under the screen, the track in memory would be the old level's and its stop would write it into the new one. Track Editing is a row of
+# the holders' table (the close asks the same row), so every reopen waits on it: refused, the screen and its track as they were; after Stop Track Edit the reopen runs.
+# Invasion: smart1 holds no track (a pickup); Edit Track gives it the one-section track it starts with.
+# RED on the build before: the level is opened again under Track Editing ("reopen-level refused" fails).
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is smart1
+expect-no-dialog
+wait 400
+click-bar Object > Edit Track
+expect-screen Track Editing
+state
+reopen-level refused
+state
+expect-screen Track Editing
+# Stop Track Edit writes the track and leaves the screen; then nothing holds the level, and the reopen runs
+item 0x51c
+wait 600
+expect-screen Object Placement
+reopen-level
+wait 1500
+state
+expect-screen Object Placement

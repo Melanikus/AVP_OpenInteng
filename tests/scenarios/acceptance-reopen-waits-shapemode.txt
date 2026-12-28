@@ -1,0 +1,41 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER A SHAPE HELD IN SHAPE MODE (level_holders.h, level_reopen.h LevelReopen_MayGo). Shape Mode holds a shape by its number and the
+# slice it cut from the level's bytes: opened again under it, the shape's Apply would write into whichever shape of the next level has that number (SM-F1). Shape Mode is a row of the
+# holders' table, so every reopen waits on it: refused, the shape as it was; after Mode > Exit (the shape let go) the reopen runs.
+# As acceptance-shapemode-enter: Object Placement, a right click far from the picked object, Shape Mode at the end of the pop-up.
+# RED on the build before: the level is opened again and the held shape is gone ("reopen-level refused" fails).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+expect-field shapemode off
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object B1A2A0A1BB81A700
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 6
+wait 800
+state
+expect-screen Shape Mode
+expect-field-has shapemode shape polygons=
+reopen-level refused
+state
+expect-screen Shape Mode
+expect-field-has shapemode shape polygons=
+click-bar Mode > Exit
+wait 800
+state
+expect-screen Object Placement
+expect-field shapemode off
+reopen-level
+wait 1500
+state
+expect-screen Object Placement
