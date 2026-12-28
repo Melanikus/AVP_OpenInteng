@@ -1,4 +1,4 @@
-// Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+// Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 for AVP_OpenInteng.
 // Why it's done this way, and what a save does step by step, are at the top of level_file.h.
 
 #include "level_file.h"
@@ -95,7 +95,7 @@ Sha256 Sha256Of(std::vector<char> const & bytes)
 }
 
 // Whether the game's loader, loading a file, read exactly these bytes: the same count, and the same SHA-256 (the loader's MD5 is for the
-// game's log; a proof needs SHA-256, as two files can be made with one MD5. Changed 2026-11-17 by Melanikus: it compared MD5 sums)
+// game's log; a proof needs SHA-256, as two files can be made with one MD5. Changed 2026-11-17: it compared MD5 sums)
 bool LoaderReadThese(File_Chunk const & loaded, std::vector<char> const & bytes)
 {
 	Sha256 const sum = Sha256Of(bytes);
@@ -945,8 +945,7 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 	// The game's own loader, as the game loads a level, given a private copy of the bytes read above (PrivateCopy) instead of the
 	// picked file, so it reads those very bytes. The SHA-256 it keeps of what it read is still asked to be the sum of those bytes: if it
 	// isn't, the copy changed in between, and the two can't be trusted together. The level keeps the copy's name, which is gone once
-	// it's loaded; the editor never uses that name, and never asks the library to save the level. (Changed 2026-11-14 by Melanikus
-	// (Drake), F7 L9; it was the picked file, read by name a second time.)
+	// it's loaded; the editor never uses that name, and never asks the library to save the level. (Changed 2026-11-14, F7 L9; it was the picked file, read by name a second time.)
 	PrivateCopy const forTheLoader(fileBytes, leftBehind);
 
 	if (!forTheLoader.Made())
@@ -1348,8 +1347,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 			}
 
 			// A chunk that holds only numbers has to be the size in the file that the library would write it as, so that a change to it
-			// writes back all of what the file held, and nothing else. Every one in the game's own levels is. (Added 2026-11-14 by Melanikus
-			// (Drake), F7 L3.)
+			// writes back all of what the file held, and nothing else. Every one in the game's own levels is. (Added 2026-11-14, F7 L3.)
 			// SINCE 2026-12-26, OR A SIZE THAT DIFFERS BY PADDING ALONE (MostPaddingApart): at most 4 bytes, and where the file is the longer one, its extra bytes are
 			// zeros. Unchanged, such a chunk is still written back as its own bytes; changed, as the library writes it. Only in a level the game's loader read
 			// whole (pairAcrossPadding). For a level another program wrote and the game loads: the editor holds every level the game's loader takes.
@@ -1722,8 +1720,7 @@ bool OpenLevelFile::BuildLevelUnguarded(std::vector<char> & out)
 	}
 
 	// The level handed out has to be the tree that was paired, chunk for chunk: none added, none removed (TreeIsAsPaired). That's
-	// asked even with nothing changed, as a chunk added would be left out of the file without a word. (Added 2026-11-14 by Melanikus
-	// (Drake), F7 L13.)
+	// asked even with nothing changed, as a chunk added would be left out of the file without a word. (Added 2026-11-14, F7 L13.)
 	size_t bytesNow = 0;
 
 	if (!TreeIsAsPaired(level, HeadingBytes, levelBytes.size(), &bytesNow))

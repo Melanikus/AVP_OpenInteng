@@ -1,5 +1,4 @@
-// dialog_box.h: inteng's MESSAGE, CONFIRM and TEXT dialogs (the small windows its screens put up with FUN_0057c800): what each shows, where its parts are, and what each way of leaving it answers. Written 2026-11-16 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// dialog_box.h: inteng's MESSAGE, CONFIRM and TEXT dialogs (the small windows its screens put up with FUN_0057c800): what each shows, where its parts are, and what each way of leaving it answers. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (read 2026-11-16 in dump-all-1/2/4.txt and listing-all-1b/2/4.txt; the list dialog, FUN_00475bf0, is list_picker.h):
 // - FUN_0057c800 is the run of every such window (modal): it puts the window in the MIDDLE of the screen, ((screen width - window width) / 2, (screen height - window height) / 2) at 0x57c80e-0x57c82d (the "(10, 10)" the callers show is

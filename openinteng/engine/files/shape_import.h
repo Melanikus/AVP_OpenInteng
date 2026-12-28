@@ -1,6 +1,5 @@
 // shape_import.h: inteng's "load a shape that the level doesn't hold yet, from the shape folder" (the no-shape branch of FUN_004de260, the Quick-create
-// maker's first step), as two plain functions: read the shape's rif file, and make the shape chunk the level takes in. Written 2026-11-15 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// maker's first step), as two plain functions: read the shape's rif file, and make the shape chunk the level takes in. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (out\menu-reads-15.txt:2424-2735; the callees FUN_004bef40 (the rif load), FUN_0050e460 (the shape's header), FUN_00512f30 (SHPEXTFL),
 // FUN_00514dc0 (SHPEXTFN), FUN_0046ca80 ("RifSearchPath") are NOT read): it finds <shape>.rif on the RifSearchPath, loads it, and makes the level's

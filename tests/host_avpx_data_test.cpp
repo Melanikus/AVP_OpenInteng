@@ -546,8 +546,7 @@ static Bytes RainV2(int32_t index, char const *name, int32_t intensity, int32_t 
 	return Chunk("AVPXRAIN", b);
 }
 
-// RAIN, AS BYTES (avpx_rain.h): versions 1 and 2, the intensity's hold, what the editor keeps, and what it writes, byte for byte. Added 2026-11-30 by Melanikus
-// (Drake): the owner's "Rain intensity ... default to the light rain it is now"
+// RAIN, AS BYTES (avpx_rain.h): versions 1 and 2, the intensity's hold, what the editor keeps, and what it writes, byte for byte. Added 2026-11-30: the owner's "Rain intensity ... default to the light rain it is now"
 static void TheRain()
 {
 	printf("THE RAIN: AVPXRAIN versions 1 and 2, as bytes\n");

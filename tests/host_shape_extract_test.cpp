@@ -1,5 +1,4 @@
-// The test for openinteng/engine/files/shape_extract.h (Option C): a level's outside shape made back into the shape file it came from. Written 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for openinteng/engine/files/shape_extract.h (Option C): a level's outside shape made back into the shape file it came from. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE ROUND TRIP is the proof: a shape file laid out as the old tools' package lays one out (RIFVERIN, the shape, its object, its environment data with
 // ENDTHEAD) is imported (ShapeImport_Build, the Quick-create maker's own step), the level's shape is made back into a file (ShapeExtract_File), and that

@@ -21,7 +21,7 @@
 # A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
 # and what to do if its tool is gone.
 # The build, tests, take-out rows, Snyk, same-flags and coding-standard gates come with the editor's first code (the phase 2 plan, F1-F2).
-# Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+# Written 2026-11-14 for AVP_OpenInteng.
 name: Checks
 
 on:

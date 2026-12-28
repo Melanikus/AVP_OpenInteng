@@ -1,7 +1,6 @@
 // editor_actions.h: the editor's one table of actions: every command the menu bar offers, its words, its key, and what it does; and the
 // camera's keys. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code". (Modified 2026-11-14, F3: two key layouts. Modified 2026-11-25 by Melanikus
-// (Frost): ONE layout again, inteng's keypad + mouse. The owner: "WASD mode is off", "Integ is perfect with keypad+mouse"; the Modern
+// "AVP_OpenInteng's own code". (Modified 2026-11-14, F3: two key layouts. Modified 2026-11-25: ONE layout again, inteng's keypad + mouse. The owner: "WASD mode is off", "Integ is perfect with keypad+mouse"; the Modern
 // WASD layout was switched off on 11-16 and its code is gone now: no layout setting, no second column of keys.)
 //
 // The menu bar (openinteng/modes/shared/widgets/menu_bar.h) is made from this table, so a command and its menu item can never say different things. The
@@ -40,8 +39,7 @@ struct EditorHostState
 	bool running;              // false: the editor closes, as when its window is closed
 	const char *statusWords;   // what the status line says now, or null to leave it as it was: the editor's own words only
 	size_t screen;             // the old editor's screen in use, as a place in kIntengScreens (inteng_menus.h): its bar is the one shown.
-	                           // When a pick changes it, the loop makes that screen's bar (editor_bar.h). (Added 2026-11-15 by Melanikus
-	                           // (Dietrich), A6.)
+	                           // When a pick changes it, the loop makes that screen's bar (editor_bar.h). (Added 2026-11-15, A6.)
 	bool toggleObjectList;     // true: the object list opens, or closes if it is open (the panels are drawn over the level only while open).
 	                           // (Added 2026-11-15, L-1.)
 	bool deleteSelectedObject; // true: the selected object is taken out of the level (Object Placement's Delete; object_edit.h). The loop does
@@ -259,8 +257,7 @@ struct EditorAction
 int32_t const kActionOpenLevel = 1;
 int32_t const kActionQuit = 2;
 int32_t const kActionSaveCopy = 3;               // Save a copy: <name>-edited.rif in the editor's own folder (save_copy.h), never over the opened file
-// The View menu, inteng's own draw modes and Gouraud switch (view_toggles.h; view-state-table.md). (Modified 2026-11-14 by Melanikus
-// (Frost): reshaped to inteng's. 102 (Fully lit, now the Gouraud switch off), 111 and 112 (the green wireframes, now Polyline with the
+// The View menu, inteng's own draw modes and Gouraud switch (view_toggles.h; view-state-table.md). (Modified 2026-11-14: reshaped to inteng's. 102 (Fully lit, now the Gouraud switch off), 111 and 112 (the green wireframes, now Polyline with the
 // switch on or off) are RETIRED: never used again. So are 151 and 152, the two key layouts' (Frost 2026-11-25: one layout, inteng's).)
 int32_t const kActionViewPolyline = 101;         // inteng's 8: every polygon a white line. Off while ViewToggles_OutlinesCanBeShown says false
 int32_t const kActionViewBackFaces = 103;        // off while ViewToggles_BackFacesCanBeShown says false (view_toggles_game.h)

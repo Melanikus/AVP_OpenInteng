@@ -15,7 +15,7 @@
 // letter it underlined (that letter isn't used yet). All of this is OURS until Vasquez's run 1 reads how inteng drew and chose its menus.
 //
 // THE TAGS. An item the editor does has none. Every other item's words end in one: " [wip]" (not built yet), " [Blender]" (geometry and
-// textures, which the Blender plugin edits, by Melanikus's ruling) or " [no AvP]" (camera tracks, cutscenes and the other game's
+// textures, which the Blender plugin edits, by the project's ruling) or " [no AvP]" (camera tracks, cutscenes and the other game's
 // objects, which AvP never reads). Choosing a tagged item does nothing but say why on the status line.
 //
 // THE CODE-BUILT MENUS. Some of inteng's screens build their menus in code, not from a table (strategy data, waypoints, paths, the

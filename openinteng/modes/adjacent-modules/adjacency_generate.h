@@ -1,5 +1,4 @@
-// adjacency_generate.h: Module Linking's Mode > Exit + New Adjacencies (0x66) and Exit + All Adjacencies (0x65): inteng's FUN_004c5a30 on the open level. Written 2026-11-15 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\drake-autolink-facts.md section 9.
+// adjacency_generate.h: Module Linking's Mode > Exit + New Adjacencies (0x66) and Exit + All Adjacencies (0x65): inteng's FUN_004c5a30 on the open level. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\drake-autolink-facts.md section 9.
 //
 // WHAT inteng DOES (FUN_004c5a30(newOnly), listing-all-2.txt:113288-113790, dump-all-2.txt:61984): the list is every object of the level (RBOBJECT), in the file's order; with newOnly (0x66) the
 // objects whose MODULEDT already has an ADJMDLEP are taken out of it. For each object left:

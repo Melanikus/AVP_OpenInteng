@@ -1,5 +1,4 @@
-// texture_colour_pick.cpp: the Texture Map's colours (TM-B): Select Colour (Shift+K, 0x40, inteng FUN_00560620) and Apply Colour (Ctrl+K, 0x41, FUN_00570490). Written 2026-11-18 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_colour_pick.cpp: the Texture Map's colours (TM-B): Select Colour (Shift+K, 0x40, inteng FUN_00560620) and Apply Colour (Ctrl+K, 0x41, FUN_00570490). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS INTENG:
 //  - Select Colour covers the screen with a 16 x 16 grid of inteng's 256 colours (its table at 0x5d77c8, in the editor itself: texture_colour_table.h) and waits for a mouse press;

@@ -895,8 +895,7 @@ bool LoadTheMenus()
 	return true;
 }
 // A click on the level's view waits here until the next frame has been drawn, because the game's camera and its list of what's on screen
-// are only that frame's right after it's drawn (pick_game.h). The place is in the view's own pixels. (Added 2026-11-14 by Melanikus
-// (Frost).)
+// are only that frame's right after it's drawn (pick_game.h). The place is in the view's own pixels. (Added 2026-11-14.)
 bool pickAsked = false;
 bool pickInBox = false;   // the pick is a click in the 3D view's quarter of the window (the three views): its place is from the quarter's corner
 bool pickWithS = false;   // S was held at the press on the Strategy Data screen (inteng's S + click: select by texture)
@@ -963,8 +962,7 @@ static void SelectTheChosenObject()
 // The field panel host (field_panel_host.h), at the foot of the list's column (HostFrame_ShareTheColumn). It follows the selection as the
 // list does: when the selection changes, the record the field adapters build for it (field_adapters.h) is shown. The host copies a record's
 // descriptors but not the words they point to, so shownRecord keeps the record alive while it's shown, and lets go of it only after the
-// host has. fieldsSawChanges is the selection's count of changes when the panel last followed it. (Added 2026-11-14 by Melanikus
-// (Dietrich), F3.)
+// host has. fieldsSawChanges is the selection's count of changes when the panel last followed it. (Added 2026-11-14, F3.)
 host::FieldPanelHost fieldHost;
 static host::FieldRecord shownRecord;
 static LevelIdentity fieldsOn;   // V-30b: which open of the level, and which swap of it (level_file.h), the field panel's record, and the chunks it holds, are of
@@ -2588,8 +2586,7 @@ static bool OnAPanel(int32_t x, int32_t y);
 
 
 // The level's own settings in the field panel (L), editable, in place of what's selected: the sky colour and kit, the enemy generated, the scale
-// and the sound folder, as the open level holds them (field_adapters.h). Shown until the selection changes. (Added 2026-11-15 by Melanikus
-// (Drake), L.)
+// and the sound folder, as the open level holds them (field_adapters.h). Shown until the selection changes. (Added 2026-11-15, L.)
 static void ShowTheLevelSettings()
 {
 	host::FieldRecord next;
@@ -11260,7 +11257,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (textureColourPicking) { return 0; }   // Select Colour's grid: FUN_00560620's loop reads no key, only a mouse press (0x56086a)
 
-			// AN OPEN DIALOG TAKES THE KEYS FIRST (moved here 2026-12-12 by Melanikus): it is drawn over everything but Select Colour's grid (just above), so a
+			// AN OPEN DIALOG TAKES THE KEYS FIRST (moved here 2026-12-12): it is drawn over everything but Select Colour's grid (just above), so a
 			// key goes to it before anything under it: a help text over the level, a pick or a zoom waiting, the volume editor, Stability flags, the collector.
 			// Before, a help text under "Save changes?" took every key, so the question could not be answered by Enter or Esc
 			// the letter of the key that opened the window (dialogKeySwallowChar): only the one character message that comes next
@@ -11899,7 +11896,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (wParam >= kKeyF1 && wParam <= kKeyF12 && host::SkyMapScreen_Is(barScreen))
 					{
-						// SKY MAP KEEPS NO CAMERA PLACES (added 2026-12-12 by Melanikus): F1 to F12 bring back the level modes' camera places, and Shift with them
+						// SKY MAP KEEPS NO CAMERA PLACES (added 2026-12-12): F1 to F12 bring back the level modes' camera places, and Shift with them
 						// keeps one. Over the star system they mean nothing: a level opens with every place at its middle (inteng's, the first frame below), so F8
 						// here put the camera at the system's middle, and Shift+F8 kept Sky Map's camera as a place the level modes brought back later. Sky
 						// Map's own F keys are taken above (F6 the ground view), and Shift+F12's screenshot before everything: the rest do nothing
@@ -12158,7 +12155,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (textureColourPicking) { POINT const at = InThePanels(window, lParam); TextureColourPickPress(at.x, at.y, true); return 0; }   // Select Colour's grid (Shift+K, FUN_00560620)
 
-			// AN OPEN DIALOG TAKES THE PRESS FIRST (moved here 2026-12-12 by Melanikus): it is drawn over everything but Select Colour's grid (just above), so a
+			// AN OPEN DIALOG TAKES THE PRESS FIRST (moved here 2026-12-12): it is drawn over everything but Select Colour's grid (just above), so a
 			// press goes to it before anything under it: the water's picture grid, the texture chooser, an animation playing, a help text over the level.
 			// Before, a help text under "Save changes?" took the press on No, and the question stayed up
 			// inteng's message / confirm / text / list dialogs (dialog_box.h, list_picker.h) take every press; under a form whose view stays live (Water Options), a
@@ -12630,7 +12627,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (textureColourPicking) { POINT const at = InThePanels(window, lParam); TextureColourPickPress(at.x, at.y, false); return 0; }   // Select Colour's grid: not a colour
 
-			// (moved here 2026-12-12 by Melanikus: before AutoLink's cancel, the texture windows and Show All, which are drawn under the dialog)
+			// (moved here 2026-12-12: before AutoLink's cancel, the texture windows and Show All, which are drawn under the dialog)
 			// an open dialog takes the right press too: a list's right-click handler (the sound chooser's listen), else nothing
 			if (ADialogIsOpen())
 			{
@@ -19726,8 +19723,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		// The last frame of a -picture run, once the level and the panels are both shown: the window as Windows shows it, as
 		// first-screen.png (screen_picture.h). The screen's composer is given a moment to take in both, and the patch it's checked against
-		// is the toolbar's right end, past every menu title, where only the panels' own colour is drawn. (Added 2026-11-14 by Melanikus
-		// (Dietrich), F3.) A hidden run's window is never on the screen, so there's nothing of it to take: that's said on a line of its own
+		// is the toolbar's right end, past every menu title, where only the panels' own colour is drawn. (Added 2026-11-14, F3.) A hidden run's window is never on the screen, so there's nothing of it to take: that's said on a line of its own
 		// and isn't a failure, so a hidden run's result rests only on what it can prove, the level's and the panels' pictures. A shown run
 		// keeps the self-check exactly as it is. (Modified 2026-11-14, F3, at Apone's ask.)
 		// Since 2026-12-19 the patch is no longer the toolbar's right end: it is a part of a panel drawn on this last frame, and when no panel is drawn the

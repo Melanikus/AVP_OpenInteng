@@ -1,4 +1,4 @@
-// The tables for the AI chunks (see ai_fields.h) and the rules that find their parts in a payload. Written 2026-11-14 by Melanikus for
+// The tables for the AI chunks (see ai_fields.h) and the rules that find their parts in a payload. Written 2026-11-14 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx a26621c7 (branch

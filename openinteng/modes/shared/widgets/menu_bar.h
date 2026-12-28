@@ -55,8 +55,7 @@ namespace ui
 		int32_t action;       // what it does, as the editor's table numbers it: above 0, each once in the whole bar
 		const char *tag = nullptr;   // words shown right after the name and never cut, such as " [wip]" for an item that isn't built
 		                             // yet, or null for none: 1 to kMenuTagMost font letters. Null unless set, so an item made field by field
-		                             // (ui_menu_bar_test's TestSmallRooms makes ten on the stack) has none. (Added 2026-11-15 by Melanikus
-		                             // (Frost), A6.)
+		                             // (ui_menu_bar_test's TestSmallRooms makes ten on the stack) has none. (Added 2026-11-15, A6.)
 		int32_t access = -1;         // the place in name of the letter drawn underlined (inteng's '&': FUN_0046ce70 0x46ceac, view-state-table.md H-5c), -1 for none
 		bool subMenu = false;        // the item opens a menu of its own: its row shows inteng's sub-menu mark (glyph 2 of the menu font, FUN_004b6f70 0x4b71c5; H-5b)
 		// A CASCADE (reassess/dialog-look-drake.md BAR-10..12; Melanikus 11-16 "Strategy texture/notexture is a sub menu"): the rows the item opens beside the drop-down, inteng's kind-2 records under its

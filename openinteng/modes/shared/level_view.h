@@ -87,8 +87,7 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 const char *LevelView_SayMissingPictures(const char *otherwise);
 
 // Where the last level opened put things, in plain words for a run's report: the level's own start (its AVPSTART record), the player's
-// body, the player's display block, and the room the camera starts in. Empty until a level is open. (Added 2026-11-14 by Melanikus
-// (Dietrich), F3.)
+// body, the player's display block, and the room the camera starts in. Empty until a level is open. (Added 2026-11-14, F3.)
 const char *LevelView_StartWords();
 
 // The path the game read the open level's file from, as the game builds it to load a level (system.cpp, LoadTheLevel): its folder's
@@ -106,8 +105,7 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
 // Draws one frame of the open level, as seen from camera. With savePictureTo, the finished frame is also saved there as a PNG picture
 // before it's shown: that's how a run proves what it drew, with nobody watching. Gives back false only if a picture was asked for and
 // couldn't be saved. With addToFrame, the editor's panels are added to the frame after the level and before it is finished, as the game adds
-// its HUD: they are over the level, in the picture, and in the frame shown, and their places are in pixels. (Added 2026-11-15 by Melanikus
-// (Dietrich), L-1.)
+// its HUD: they are over the level, in the picture, and in the frame shown, and their places are in pixels. (Added 2026-11-15, L-1.)
 bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*addToFrame)(void *context) = nullptr, void *context = nullptr);
 
 // LIVE PANES IN THE FRAME (Vasquez 2026-11-23, the placement picker's turning shapes: shape_pane_gpu.h, the interface agreed with Frost): draw, when given, is

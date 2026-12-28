@@ -1,5 +1,5 @@
 // The test for openinteng/engine/model's name kinds: each name's bound is never more than the game's own limit, and the length rule refuses what
-// the game would cut, refuse or fail to open. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// the game would cut, refuse or fail to open. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // Two of the game's limits are checked against the game's own headers, read here as they are in the pinned AvPx commit, so a change

@@ -1,6 +1,6 @@
 // The test for openinteng/engine/model's acoustics tables (acoustics_fields.h, chunk_fields_acoustics.cpp): each chunk's layout is the game's reader's,
 // every limit refuses the value just outside it and any number that isn't one, the 26 rooms are the game's own list in its order, and
-// the rules for a room's echo are the game's. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// the rules for a room's echo are the game's. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // One of the game's headers is read here as it is in the pinned AvPx commit, so a change there fails this test instead of leaving the

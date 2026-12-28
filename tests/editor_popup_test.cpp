@@ -1,5 +1,4 @@
-// The test for the right-click pop-up's table (editor_bar.h): which screens have one and what it holds. Written 2026-11-15 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
+// The test for the right-click pop-up's table (editor_bar.h): which screens have one and what it holds. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdio.h>
 #include <string.h>

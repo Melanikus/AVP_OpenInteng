@@ -1,4 +1,4 @@
-// Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+// Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 for AVP_OpenInteng.
 //
 // TWO THINGS, kept apart:
 // - THE LEVEL THE EDITOR HOLDS, and builds again for its own edits (BuildLevel): a chunk nobody changed is the very bytes it was read

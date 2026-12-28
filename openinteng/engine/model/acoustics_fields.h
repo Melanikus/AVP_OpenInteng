@@ -1,5 +1,5 @@
 // The field model's tables for a level's acoustics (how each room echoes sound) and, from the second commit on, for the light set's own
-// settings: what each number in these chunks means, where it is, and what values it may take. Written 2026-11-14 by Melanikus for
+// settings: what each number in these chunks means, where it is, and what values it may take. Written 2026-11-14 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT THIS IS. field_model.h describes the chunks a mapper edits, and chunk_fields.cpp holds the first tables (lights, sounds and

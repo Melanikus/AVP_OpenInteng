@@ -1,5 +1,4 @@
-// The number box's model: a number a mapper types, such as a light's range or a door's time to open. Written 2026-11-14 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The number box's model: a number a mapper types, such as a light's range or a door's time to open. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES.
 // - The text is read by the game's own reader, ReadPlainNumber (avpx/avpx/game/player/shoulder_lamp.cpp), so the editor and the game read a typed

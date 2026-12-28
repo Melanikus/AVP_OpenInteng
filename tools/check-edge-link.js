@@ -1,5 +1,4 @@
-// check-edge-link.js: proves the editor's program took code from no library but the ones it's allowed. Written 2026-11-14 by Melanikus
-// (Hicks) for AVP_OpenInteng (R-INT-15).
+// check-edge-link.js: proves the editor's program took code from no library but the ones it's allowed. Written 2026-11-14 for AVP_OpenInteng (R-INT-15).
 //
 // WHY: the editor compiles most of the game but none of its network code (the edge, tools/make-edge.js). R-INT-15 asks for a gate
 // that fails if the network's libraries are linked anyway: ENet (the game's network layer) and mlkem and mldsa (its post-quantum key

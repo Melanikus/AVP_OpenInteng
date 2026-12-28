@@ -19,7 +19,7 @@
 # depends on), so a kept build is used only when it is exactly what this run would build: anything changed is built from source again.
 # Each source archive is checked by vcpkg against the SHA-512 its port names before it's used. A pull request's cache is its own: it can't
 # reach main's runs or the release (GitHub keeps caches apart by branch).
-# Written 2026-11-17 by Melanikus for AVP_OpenInteng.
+# Written 2026-11-17 for AVP_OpenInteng.
 name: Build and tests
 
 on:

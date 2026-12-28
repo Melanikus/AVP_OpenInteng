@@ -1,5 +1,4 @@
-// shape_picker_pictures.cpp: a placement picker tile's PICTURE read and decoded (shape_picker_screen.h ShapePickerScreen_ReadPicture). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// shape_picker_pictures.cpp: a placement picker tile's PICTURE read and decoded (shape_picker_screen.h ShapePickerScreen_ReadPicture). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS THE LEVEL'S OWN PICTURES ARE READ (Bishop 2's ruling, 2026-11-23, option A): the name already held to the level open's own rule (shape_thumb.h: avpx
 // level_file_name.h, a refused or empty path never comes here, and is refused here again), then the game's RimLoader through its FileStream (a loose file under the

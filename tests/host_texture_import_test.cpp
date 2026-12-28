@@ -1,5 +1,4 @@
-// The test for a picture made a texture of the open level, end to end (openinteng/modes/texture-map/texture_import.h: the RIM import, Stage 1). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for a picture made a texture of the open level, end to end (openinteng/modes/texture-map/texture_import.h: the RIM import, Stage 1). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // It runs on a stock level, opened read-only (it is never saved), with a scratch folder as the game's folder:   <the level> <a scratch folder>
 //   (1) a BMP of 64 x 32, red on the left and blue on the right, imported as Wall01 at 128, Fit: Imported, the name Custom\<level>\Wall01.RIM, the file in
 //       the scratch folder's graphics\Custom\<level>\, the index the list's largest + 1, and the level swapped (Generation one more)

@@ -1,5 +1,4 @@
-// bitmap_edit_screen.cpp: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (bitmap_edit_screen.h says what and why). Written 2026-11-29 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// bitmap_edit_screen.cpp: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (bitmap_edit_screen.h says what and why). Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "bitmap_edit_screen.h"
 
 #include <windows.h>

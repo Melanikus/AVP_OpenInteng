@@ -19,7 +19,7 @@ with (only those that do). GitHub runs "without" in its Unit tests job, beside t
 (GitHub runs 4 parts side by side). Every test is in exactly one part.
 
 Usage: tools/run-unit-tests.ps1 [-OutFolder <folder>] [-Only <test name>] [-Libraries all|without|with] [-Part <n> -Parts <count>]
-Written 2026-11-17 by Melanikus for AVP_OpenInteng.
+Written 2026-11-17 for AVP_OpenInteng.
 #>
 param(
     [string]$OutFolder = (Join-Path ([IO.Path]::GetTempPath()) 'avp-openinteng-tests'),

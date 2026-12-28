@@ -1,5 +1,4 @@
-// frame_sound_index.h: the index rules of inteng's Hierarchy-mode "New sound" command (0x4d, FUN_00481440). Hierarchy mode, slice 3. Written 2026-11-15 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// frame_sound_index.h: the index rules of inteng's Hierarchy-mode "New sound" command (0x4d, FUN_00481440). Hierarchy mode, slice 3. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. The hierarchy's sounds are kept in a list, each with an INDEX (the number a frame names to play it); New sound (out\dump-all-2.txt "== FUN_00481440"):
 // the prompt "Select sound index" is first offered the SMALLEST index from 1 up that no sound has (0x481461-0x48147a); the typed number must be 1 to 127 ("Index must be

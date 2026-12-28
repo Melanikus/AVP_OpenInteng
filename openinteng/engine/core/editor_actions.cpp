@@ -1,6 +1,5 @@
 // See editor_actions.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code". (Modified 2026-11-14, F3: the two key layouts. Modified 2026-11-25 by Melanikus
-// (Frost): one layout again, inteng's: the Modern WASD layout's code is gone, editor_actions.h.)
+// "AVP_OpenInteng's own code". (Modified 2026-11-14, F3: the two key layouts. Modified 2026-11-25: one layout again, inteng's: the Modern WASD layout's code is gone, editor_actions.h.)
 
 #include "editor_actions.h"
 #include "view_toggles.h"

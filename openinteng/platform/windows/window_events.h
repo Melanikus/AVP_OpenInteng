@@ -1,5 +1,4 @@
-// window_events.h: the editor's window messages, turned into the UI kit's events (openinteng/modes/shared/widgets/ui_event.h). Written 2026-11-14 by Melanikus
-// (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// window_events.h: the editor's window messages, turned into the UI kit's events (openinteng/modes/shared/widgets/ui_event.h). Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The widgets never see the window: the host hands each event to the widget with focus. This decides which messages are events, and
 // makes sure each key press becomes one event, never two.

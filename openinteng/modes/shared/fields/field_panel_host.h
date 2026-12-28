@@ -1,6 +1,5 @@
 // field_panel_host.h: the field panel in the editor's window: it shows the fields of whatever is selected (an object, its strategy, a
-// generator, a light...), with the old editor's labels and limits, drawn in the panels' fields place. Written 2026-11-14 by Melanikus
-// (Dietrich) for AVP_OpenInteng (the two-dev sprint: the front end of every inspect row). AVP_OpenInteng's own code: see License.txt,
+// generator, a light...), with the old editor's labels and limits, drawn in the panels' fields place. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint: the front end of every inspect row). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHO GIVES IT WHAT. The back end (Drake's adapters: an object's header, its AVPSTRAT strategy, and the rest, one adapter per chunk kind)

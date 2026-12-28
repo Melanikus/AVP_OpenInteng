@@ -5673,7 +5673,7 @@ int main(int argc, char **argv)
 
 		PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
 
-		// THE STATE ASKED AGAIN (added 2026-12-15 by Melanikus): the editor answers an ask in its next frame, and one frame can take many
+		// THE STATE ASKED AGAIN (added 2026-12-15): the editor answers an ask in its next frame, and one frame can take many
 		// seconds (a lost graphics device being reset took 13.7 s in a run of 2026-12-15, while the computer was in use). One ask of 5 s
 		// then found no answer, nobody pressed No, and the question stayed up until the close below ended the editor as "not closing".
 		// So the state is asked again, until it comes or the editor has ended, for up to 25 s after the close
@@ -5772,7 +5772,7 @@ int main(int argc, char **argv)
 			printf(answered ? "  (the editor asked \"Save changes?\" as it closed: No, as a person leaving a test level does)\n" :
 				"  NOTE  the editor asked \"Save changes?\" as it closed, and its No button wasn't found\n");
 
-			// THE ANSWER REACHED THE QUESTION (added 2026-12-12 by Melanikus): 3 s after the click on No, the editor is gone or the question is. A question still
+			// THE ANSWER REACHED THE QUESTION (added 2026-12-12): 3 s after the click on No, the editor is gone or the question is. A question still
 			// up means the click went to something else (a help text over the level took it, until 2026-12-12): said as that, with the text screen under
 			// it if one was, and the editor is ended at once, so the close below adds no second FAILED that would only say it didn't close in 30 s
 			if (answered && WaitForSingleObject(s.editor.process.hProcess, 3000) != WAIT_OBJECT_0 && AskState(&s, 5000) && Field(s.last, "dialog") == "Save changes?")

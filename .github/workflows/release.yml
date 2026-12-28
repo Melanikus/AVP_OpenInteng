@@ -1,5 +1,5 @@
 # Makes a release of the editor, only when the owner asks for it ("Run workflow", on main, with a version number such as 1.0.0, or an
-# alpha or beta of one such as 1.0.0-alpha.0, which makes a pre-release). Written 2026-11-17 by Melanikus for AVP_OpenInteng, after AvPx's
+# alpha or beta of one such as 1.0.0-alpha.0, which makes a pre-release). Written 2026-11-17 for AVP_OpenInteng, after AvPx's
 # own release.yml, whose steps and reasons it keeps.
 #
 # It never publishes anything. It ends with a draft release that only people with write access can see, and the owner reads that and

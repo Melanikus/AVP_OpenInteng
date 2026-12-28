@@ -1,4 +1,4 @@
-// The field model: what each number in a level file means, where it is, and what values it may take. Written 2026-11-14 by Melanikus
+// The field model: what each number in a level file means, where it is, and what values it may take. Written 2026-11-14
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT THIS IS. A level (.rif) is a tree of chunks. Each chunk has an 8-letter name, its size, and then its "payload": the numbers it

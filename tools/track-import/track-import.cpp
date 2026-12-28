@@ -1,6 +1,5 @@
 // track-import.cpp: animated track objects from a baked animation (the owner, 11-19: "a walking mech ... exported from Blender as an animated robot as a few dozen tracked objects in
-// sync"; Bishop's proof order: a small Blender-baked arm, written as track objects into a stock level, played by the game's own track code). Written 2026-11-19 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// sync"; Bishop's proof order: a small Blender-baked arm, written as track objects into a stock level, played by the game's own track code). Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A command-line tool built from the editor's own code: the level is read, changed and checked by the game's loader through OpenLevelFile, as every editor change is. No window.
 //

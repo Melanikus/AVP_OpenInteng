@@ -87,8 +87,7 @@ namespace host
 	// game module's): EVERY cell a marine stands on whose floor point (the cell's middle on its sheet, the world's mm, y down) is inside the box lo..hi (each end in), of ANY
 	// module or still object; each with surface Floor and its game module (MODULE::m_index, -1 for none), in no set order. The look goes by the grid's columns of such cells
 	// (made once a grid), so a box costs its own area, never the level's. True with none (cells empty); false (with why) when the grid isn't ready, or more than
-	// kAutoPlotMostFloorCells are in the box (cells empty). A box with an end past the other on any axis holds none. One caller at a time, as Way. Added 2026-11-20 by Melanikus
-	// (Drake).
+	// kAutoPlotMostFloorCells are in the box (cells empty). A box with an end past the other on any axis holds none. One caller at a time, as Way. Added 2026-11-20.
 	bool AutoPlotGrid_FloorsIn(int32_t const lo[3], int32_t const hi[3], std::vector<AutoPlotPoint> *cells, std::string *why);
 
 	// THE CEILING OVER A PLACE (the world's mm), for the auto-plot's ceiling LANES (Bishop 11-19, the owner's "continuous lanes"): the nearest cell an alien fits on that is a

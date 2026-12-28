@@ -1,5 +1,5 @@
 // The rules for strategies (the AVPSTRAT chunk): how big each one has to be, which values a field may take, the bits that are always
-// set, the upgrades of old files, and how a new one starts. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own
+// set, the upgrades of old files, and how a new one starts. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A level can come from anyone, so everything here reads a payload as hostile: every read is measured against the payload's length

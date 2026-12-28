@@ -255,7 +255,7 @@ int main()
 		Check(fabs(host::StarOrbit_TrueScale(small) - host::kStarOrbitFit / farthestKm) < 1e-12,
 		      "the small system: the planet's farthest (1,000,000 km) is drawn at the view's 30,000 mm, no body's width added");
 
-		// A BODY'S WIDTH NEVER MOVES THE SCALE (added 2026-12-12 by Melanikus): a moon given a new look (our Moon's 3,474 km to Ganymede's 5,268) and,
+		// A BODY'S WIDTH NEVER MOVES THE SCALE (added 2026-12-12): a moon given a new look (our Moon's 3,474 km to Ganymede's 5,268) and,
 		// in another copy, the star and the planet made far wider: the same scale. Before, half of each width was added to the farthest, so a new
 		// look moved every orbit on the screen
 		StarSystem::System withMoon = small;
