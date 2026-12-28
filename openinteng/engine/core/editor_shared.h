@@ -839,6 +839,7 @@ std::string LitLightsWords();   // the lights the last lighting counted on, for 
 void LightStateOfThisLevel();
 void EnterLightSourcing();
 void LeaveLightSourcing();
+void LightClipboardForget();   // the copied light is let go of (the screen's start, and the level going)
 extern host::LightState lightState;
 
 // made in editor_main.cpp

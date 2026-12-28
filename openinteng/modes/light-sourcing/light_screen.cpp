@@ -210,8 +210,14 @@ void RelightTheView();
 void LightStateOfThisLevel();
 static void ForgetPlacedColours();
 
+// THE COPIED LIGHT is forgotten when the screen starts (inteng: its clipboard, DAT_00703e50, is 0 at the start, 0x4aa851) and when the level goes: the number of a light of one level, or the ID of a placed
+// light of it, means nothing in another
+void LightClipboardForget();
+
 void EnterLightSourcing()
 {
+	LightClipboardForget();
+
 	// the screen's start makes every light's record afresh (FUN_004ae5d0): each placed light's [5] is 0 again, its colour keys on its UP colour (TB-L5)
 	ForgetPlacedColours();
 
@@ -530,6 +536,11 @@ static void SetPlacedColourDown(uint8_t const *id, bool down)
 	{
 		placedColourDownOf.erase(std::string((char const *)id, 8));
 	}
+}
+
+void LightClipboardForget()
+{
+	lightClipboard = LightClipboard();
 }
 
 static void ForgetPlacedColours()
