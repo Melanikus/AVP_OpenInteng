@@ -375,6 +375,17 @@ static void Numbers()
 		Check(quad.polygons[0].normalIndex == 0 && quad.polygons[1].normalIndex == 1 && quad.polygonNormals.size() == 2, "each has its own normal number");
 		Check(merge[0] == 1 && merge[1] == 0, "with merge data they name each other");
 
+		// TM-14: inteng pairs the two triangles only when its own joinable test passes them (FUN_0055a360, dump-full-4:8184-8187): corners 0, 1, 2 and 4 make two triangles bent along the shared edge
+		// (point 4 is off the square's plane), which PolyEdit_Joinable refuses: they stay two triangles
+		model::ShapeModel bent = SquareShape();
+		std::vector<int32_t> bentMerge;
+		int32_t const bentCorners[4] = { 0, 1, 2, 4 };
+
+		bent.polygons.clear();
+		Check(host::PolyEdit_CreateInModel(&bent, &bentMerge, bentCorners, 4, against, nullptr) == host::PolyCreateResult::Done && bent.polygons.size() == 2 && bentMerge.size() == 2, "four corners that bend make two polygons");
+		Check(!host::PolyEdit_Joinable(bent, 0, 1, false, nullptr), "the joinable test refuses the bent pair (the control: it says no on its own)");
+		Check(bentMerge[0] == -1 && bentMerge[1] == -1, "so they stay two triangles: no merge numbers (TM-14)");
+
 		// refusals change nothing
 		model::ShapeModel base = SquareShape();
 		model::ShapeModel work = SquareShape();
