@@ -271,6 +271,7 @@ extern std::string strategyPickRequest;
 
 // made in strategy_screen.cpp
 void StrategyPickEnd();
+host::LevelHolder StrategyData_Holder();   // the reopen and the window's close: Strategy Data's loops hold the level until they end (level_holders.h)
 void LiftPositionsEnd();
 void MissionTargetsEnd();
 void MissionToggleUnderPointer(int32_t bit);

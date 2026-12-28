@@ -106,6 +106,7 @@
 #include "dialogs.h"
 #include "camera_file.h"
 #include "strategy_repair.h"
+#include "strategy_loop_hold.h"   // which of Strategy Data's loops holds the level, for the holders' table (StrategyData_Holder)
 #include "special_mode.h"
 #include "generator_settings.h"
 #include "bad_guy_edit.h"
@@ -7149,4 +7150,35 @@ static bool StrategyFormStart(int32_t kind)
 	formEntryPendingOn = false;
 	StrategyFormOpen(nullptr);
 	return true;
+}
+
+// THE HOLDERS' ROW OF STRATEGY DATA'S LOOPS (strategy_loop_hold.h): Stability flags, Module flags, Copy Strategy's collector, a strategy's page, the volume editor, a pick waiting. Each is a loop over this
+// level's objects, so the reopen waits until it ends. No write: a loop holds the level without work of its own to write here (TheLevelHolders, editor_main.cpp)
+host::LevelHolder StrategyData_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Strategy Data";
+	row.holds = [](std::string *what)
+	{
+		host::StrategyLoopFlags flags;
+
+		flags.pickWaiting = !strategyPickField.empty();
+		flags.volume = volume.on;
+		flags.page = strategyEditFan;
+		flags.stability = stabilityActive;
+		flags.collector = copyCollecting;
+		flags.flagPage = strategyFlagPage;
+
+		char const *const words = host::StrategyLoop_Holds(flags);
+
+		if (words && what)
+		{
+			*what = words;
+		}
+
+		return words != nullptr;
+	};
+
+	return row;
 }
