@@ -9144,7 +9144,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				}
 			}
 
-			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, Page Up / Page Down: the previous / next shape, S: pick from the list)
+			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, , / .: the previous / next shape, S: pick from the list)
 			if (chooserActive && message == kMsgKeyDown && ShapeChooserKey(wParam))
 			{
 				return 0;
