@@ -105,6 +105,17 @@ namespace host
 		return true;
 	}
 
+	bool MovableLive_PoseOfLight(size_t number, MovablePose *pose)
+	{
+		if (!active || !pose || liveRef.kind != MovableKind::Light || liveRef.number < 0 || (size_t)liveRef.number != number)
+		{
+			return false;
+		}
+
+		*pose = livePose;
+		return true;
+	}
+
 	bool MovableLive_PoseOfTrackEnd(uint8_t const id[8], size_t section, MovablePose *pose)
 	{
 		if (!active || !pose || !id || liveRef.kind != MovableKind::TrackSectionEnd || liveRef.number < 0 || (size_t)liveRef.number != section ||

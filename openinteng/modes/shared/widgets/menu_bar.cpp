@@ -139,6 +139,17 @@ namespace ui
 			{
 				const MenuItem &item = menu.items[i];
 
+				// A blank row: no words, no keys, no tag, no cascade and no action, so nothing to check and no action to count (any number of them may stand in a bar)
+				if (item.blank)
+				{
+					if ((item.name && item.name[0] != 0) || item.keys || item.tag || item.action != 0 || item.subItems || item.subCount > 0)
+					{
+						return false;
+					}
+
+					continue;
+				}
+
 				if (!IsWords(item.name, kMenuNameMost) || (item.keys && !IsWords(item.keys, kMenuKeysMost)) || item.action <= 0)
 				{
 					return false;
@@ -179,6 +190,18 @@ namespace ui
 			}
 		}
 
+		// a blank row is off for good: never lit, never picked
+		for (size_t m = 0; m < newCount; m++)
+		{
+			for (size_t i = 0; i < newMenus[m].count; i++)
+			{
+				if (newMenus[m].items[i].blank)
+				{
+					enabled[m][i] = false;
+				}
+			}
+		}
+
 		menus = newMenus;
 		count = newCount;
 		return true;
@@ -190,7 +213,7 @@ namespace ui
 		{
 			for (size_t i = 0; i < menus[m].count; i++)
 			{
-				if (menus[m].items[i].action == action)
+				if (!menus[m].items[i].blank && menus[m].items[i].action == action)
 				{
 					enabled[m][i] = on;
 				}
@@ -211,7 +234,7 @@ namespace ui
 		{
 			for (size_t i = 0; i < menus[m].count; i++)
 			{
-				if (menus[m].items[i].action == action)
+				if (!menus[m].items[i].blank && menus[m].items[i].action == action)
 				{
 					checked[m][i] = on;
 				}
@@ -344,9 +367,9 @@ namespace ui
 
 		size_t const item = first + (size_t)(((int64_t)y - drop.y) / itemHeight);
 
-		if (item >= menus[open].count || (int)item == lit)
+		if (item >= menus[open].count || (int)item == lit || menus[open].items[item].blank)
 		{
-			return false;
+			return false;   // a blank row is never lit
 		}
 
 		lit = (int)item;
@@ -398,6 +421,11 @@ namespace ui
 		}
 
 		// An item that's off is never picked: the menu stays open, and the editor is told which, to say why on the status line
+		if (menus[open].items[item].blank)
+		{
+			return MenuAnswer::Nothing;   // a blank row picks nothing, and says nothing: the menu stays open
+		}
+
 		if (!enabled[open][item])
 		{
 			refused = menus[open].items[item].action;
@@ -707,6 +735,11 @@ namespace ui
 		}
 
 		// An item that's off is never picked: the menu stays open, and the editor is told which, to say why on the status line
+		if (menus[open].items[item].blank)
+		{
+			return MenuAnswer::Nothing;   // a blank row picks nothing, and says nothing: the menu stays open
+		}
+
 		if (!enabled[open][item])
 		{
 			refused = menus[open].items[item].action;

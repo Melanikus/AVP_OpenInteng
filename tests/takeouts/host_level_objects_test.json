@@ -52,9 +52,9 @@
 			"name": "a row's ID is cut to its first 4 bytes",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/level_objects.cpp",
-					"from": "memcpy(row.id, &object->object_data.ID, host::kObjectIdBytes);",
-					"to": "memcpy(row.id, &object->object_data.ID, host::kObjectIdBytes / 2);"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "memcpy(out, &key, kObjectKeyBytes);",
+					"to": "memcpy(out, &key, kObjectKeyBytes / 2);"
 				}
 			]
 		},
@@ -83,7 +83,7 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/level/level_objects.cpp",
-					"from": "memcpy(header->id, &object->object_data.ID, host::kSelectionIdBytes);",
+					"from": "memcpy(header->id, id, host::kSelectionIdBytes);",
 					"to": ""
 				}
 			]
@@ -92,9 +92,9 @@
 			"name": "of two objects with one ID, the last is the one a header is found for",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/level_objects.cpp",
-					"from": "\t\t// The first with this ID is the one: the list and a pick find it too\n\t\tObject_Header_Chunk *const head = object->get_header();",
-					"to": "\t\tObject_Chunk *later = object;\n\n\t\tfor (each.next(); !each.done(); each.next())\n\t\t{\n\t\t\tif (each() && memcmp(&each()->object_data.ID, id, host::kSelectionIdBytes) == 0)\n\t\t\t{\n\t\t\t\tlater = each();\n\t\t\t}\n\t\t}\n\n\t\tObject_Header_Chunk *const head = later->get_header();"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "\t\tfor (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())\n\t\t{\n\t\t\tif (each() && IdOf(each()) == AsNumber(key))\n\t\t\t{\n\t\t\t\treturn each();\n\t\t\t}\n\t\t}\n\n\t\treturn nullptr;\n\t}\n\n\tbool ObjectKey_IdentityOf",
+					"to": "\t\tObject_Chunk *last = nullptr;\n\n\t\tfor (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())\n\t\t{\n\t\t\tif (each() && IdOf(each()) == AsNumber(key))\n\t\t\t{\n\t\t\t\tlast = each();\n\t\t\t}\n\t\t}\n\n\t\treturn last;\n\t}\n\n\tbool ObjectKey_IdentityOf"
 				}
 			]
 		},

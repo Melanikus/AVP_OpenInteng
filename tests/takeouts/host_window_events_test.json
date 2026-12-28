@@ -12,8 +12,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_LEFT: return ui::Key::Left;",
-					"to": "case VK_LEFT: return ui::Key::None;"
+					"from": "case kKeyLeft: return ui::Key::Left;",
+					"to": "case kKeyLeft: return ui::Key::None;"
 				}
 			]
 		},
@@ -22,8 +22,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_RIGHT: return ui::Key::Right;",
-					"to": "case VK_RIGHT: return ui::Key::None;"
+					"from": "case kKeyRight: return ui::Key::Right;",
+					"to": "case kKeyRight: return ui::Key::None;"
 				}
 			]
 		},
@@ -32,8 +32,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_UP: return ui::Key::Up;",
-					"to": "case VK_UP: return ui::Key::None;"
+					"from": "case kKeyUp: return ui::Key::Up;",
+					"to": "case kKeyUp: return ui::Key::None;"
 				}
 			]
 		},
@@ -42,8 +42,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_DOWN: return ui::Key::Down;",
-					"to": "case VK_DOWN: return ui::Key::None;"
+					"from": "case kKeyDown: return ui::Key::Down;",
+					"to": "case kKeyDown: return ui::Key::None;"
 				}
 			]
 		},
@@ -52,8 +52,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_HOME: return ui::Key::Home;",
-					"to": "case VK_HOME: return ui::Key::None;"
+					"from": "case kKeyHome: return ui::Key::Home;",
+					"to": "case kKeyHome: return ui::Key::None;"
 				}
 			]
 		},
@@ -62,8 +62,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_END: return ui::Key::End;",
-					"to": "case VK_END: return ui::Key::None;"
+					"from": "case kKeyEnd: return ui::Key::End;",
+					"to": "case kKeyEnd: return ui::Key::None;"
 				}
 			]
 		},
@@ -72,8 +72,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_PRIOR: return ui::Key::PageUp;",
-					"to": "case VK_PRIOR: return ui::Key::None;"
+					"from": "case kKeyPageUp: return ui::Key::PageUp;",
+					"to": "case kKeyPageUp: return ui::Key::None;"
 				}
 			]
 		},
@@ -82,8 +82,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_NEXT: return ui::Key::PageDown;",
-					"to": "case VK_NEXT: return ui::Key::None;"
+					"from": "case kKeyPageDown: return ui::Key::PageDown;",
+					"to": "case kKeyPageDown: return ui::Key::None;"
 				}
 			]
 		},
@@ -92,8 +92,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_BACK: return ui::Key::Backspace;",
-					"to": "case VK_BACK: return ui::Key::None;"
+					"from": "case kKeyBackspace: return ui::Key::Backspace;",
+					"to": "case kKeyBackspace: return ui::Key::None;"
 				}
 			]
 		},
@@ -102,8 +102,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_DELETE: return ui::Key::Delete;",
-					"to": "case VK_DELETE: return ui::Key::None;"
+					"from": "case kKeyDelete: return ui::Key::Delete;",
+					"to": "case kKeyDelete: return ui::Key::None;"
 				}
 			]
 		},
@@ -112,8 +112,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_RETURN: return ui::Key::Enter;",
-					"to": "case VK_RETURN: return ui::Key::None;"
+					"from": "case kKeyEnter: return ui::Key::Enter;",
+					"to": "case kKeyEnter: return ui::Key::None;"
 				}
 			]
 		},
@@ -122,8 +122,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_ESCAPE: return ui::Key::Escape;",
-					"to": "case VK_ESCAPE: return ui::Key::None;"
+					"from": "case kKeyEscape: return ui::Key::Escape;",
+					"to": "case kKeyEscape: return ui::Key::None;"
 				}
 			]
 		},
@@ -132,8 +132,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "case VK_TAB: return ui::Key::Tab;",
-					"to": "case VK_TAB: return ui::Key::None;"
+					"from": "case kKeyTab: return ui::Key::Tab;",
+					"to": "case kKeyTab: return ui::Key::None;"
 				}
 			]
 		},
@@ -262,18 +262,18 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "if (message == WM_KEYDOWN)",
-					"to": "if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN)"
+					"from": "if (message == kMsgKeyDown)\n\t{",
+					"to": "if (message == kMsgKeyDown || message == kMsgSysKeyDown)\n\t{"
 				}
 			]
 		},
 		{
-			"name": "Alt's letters and dead keys are letters",
+			"name": "Alt's letters are letters",
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "if (message == WM_CHAR)",
-					"to": "if (message == WM_CHAR || message == WM_SYSCHAR || message == WM_DEADCHAR)"
+					"from": "if (message == kMsgChar)\n\t{",
+					"to": "if (message == kMsgChar || message == kMsgSysChar)\n\t{"
 				}
 			]
 		},
@@ -322,8 +322,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "\t\t\ttap->alone = false;\n\t\t\treturn false;\n\n\t\tcase WM_SYSKEYUP:",
-					"to": "\t\t\treturn false;\n\n\t\tcase WM_SYSKEYUP:"
+					"from": "\t\t\ttap->alone = false;\n\t\t\treturn false;\n\n\t\tcase kMsgSysKeyUp:",
+					"to": "\t\t\treturn false;\n\n\t\tcase kMsgSysKeyUp:"
 				}
 			]
 		},
@@ -332,7 +332,7 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "bool const ends = message == WM_SYSKEYUP && tap->alone;",
+					"from": "bool const ends = message == kMsgSysKeyUp && tap->alone;",
 					"to": "bool const ends = tap->alone;"
 				}
 			]
@@ -362,8 +362,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "\t\tcase WM_KILLFOCUS:\n\t\t\ttap->down = false;\n\t\t\ttap->alone = false;",
-					"to": "\t\tcase WM_KILLFOCUS:"
+					"from": "\t\tcase kMsgFocusLost:\n\t\t\ttap->down = false;\n\t\t\ttap->alone = false;",
+					"to": "\t\tcase kMsgFocusLost:"
 				}
 			]
 		},
@@ -372,8 +372,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "return (wParam & 0xFFF0) == SC_KEYMENU && lParam == 0;",
-					"to": "return wParam == SC_KEYMENU && lParam == 0;"
+					"from": "return (wParam & 0xFFF0) == kSysCommandMenuKey && lParam == 0;",
+					"to": "return wParam == kSysCommandMenuKey && lParam == 0;"
 				}
 			]
 		},
@@ -382,8 +382,8 @@
 			"changes": [
 				{
 					"file": "openinteng/platform/windows/window_events.cpp",
-					"from": "return (wParam & 0xFFF0) == SC_KEYMENU && lParam == 0;",
-					"to": "return (wParam & 0xFFF0) == SC_KEYMENU;"
+					"from": "return (wParam & 0xFFF0) == kSysCommandMenuKey && lParam == 0;",
+					"to": "return (wParam & 0xFFF0) == kSysCommandMenuKey;"
 				}
 			]
 		}

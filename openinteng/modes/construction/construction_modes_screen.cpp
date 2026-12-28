@@ -38,6 +38,8 @@
 #include "light_intensities_edit.h"
 #include "light_state.h"
 #include "light_pick.h"
+#include "movable_live.h"
+#include "movable_matrix.h"
 #include "level_objects.h"
 #include "level_view.h"
 #include "uv_project.h"
@@ -737,6 +739,7 @@ std::unique_ptr<host::AdjacentList> adjacentList;
 bool adjacentShowAllPaint = false;   // showAllModules / showAllColours hold the Adjacent Modules screen's Show All (blue: has an ADJMDLEP, white: none)
 static std::string adjacentWriteWords;      // what the last write-back did, for the answers
 bool adjacentExitHeld = false;              // Exit's write-back is asking its questions: RunAction keeps the screen until the last answer (AD-6a)
+bool adjacentExitRefused = false;           // Exit's write-back was refused (the answer says why): RunAction keeps the screen
 static std::string adjacentExitWords;       // what that write-back did, for the words of the Exit run again after the answers
 
 // FUN_00404040: the list of the current module goes into the level when it was changed, then (0x404361-0x4044a6) each of its entries is worked out again, asking "Warning adjacent
@@ -928,6 +931,34 @@ static void MakeTheModuleCurrent(int32_t pick, std::string const &written)
 	Answer("Current module: " + ModuleNameOfIndex(pick) + " (" + std::to_string(adjacentList->Members().size()) + " adjacent modules)" + (written.empty() ? std::string() : "; the one before: " + written));
 }
 
+// The scenario's base-gone (editor_main.cpp kHarnessBaseGone): the screen's base is made a module the level has not, with a change in its list, so the screen's write-back is refused
+std::string HarnessMakeTheBaseGone()
+{
+	int32_t const gone = 1000000;
+
+	if (OnModuleLinkingScreen())
+	{
+		linkTree.reset(new host::LinkTree(gone));
+		linkTree->MarkChanged();
+		return "Module Linking: the current module is " + std::to_string((long long)gone) + ", which the level has not, and its links are changed";
+	}
+
+	if (OnAdjacentModulesScreen())
+	{
+		if (!adjacentList)
+		{
+			adjacentList.reset(new host::AdjacentList());
+		}
+
+		adjacentList->SetCurrent(gone, std::vector<int32_t>());
+		adjacentList->Add(gone + 1);
+		return "Adjacent Modules: the base is " + std::to_string((long long)gone) + ", which the level has not, and its list is changed";
+	}
+
+	return "not on Module Linking or Adjacent Modules";
+}
+
+
 // Find Not Done's row (FUN_00404a20 0x40522b-0x4052e4): the module picked in the list is made current WITHOUT writing the list of the one before (inteng's row does not go through
 // FUN_004025d0: Find Not Done wrote it already, and the row clears the changed mark, 0x4052e4) (AD-6a-2)
 void AdjacentMakeCurrentFromList()
@@ -945,6 +976,16 @@ void AdjacentMakeCurrentFromList()
 	{
 		MakeTheModuleCurrent(picked[0], std::string());
 	}
+}
+
+// Adjacent Modules is entered (FUN_00404780 0x40484f-0x4048e7): no base, nothing selected, the list emptied. What the last way out left (a refused Exit kept the base and the changed list)
+// is let go of
+void AdjacentModulesEntered()
+{
+	adjacentList.reset(new host::AdjacentList());
+	adjacentExitHeld = false;
+	adjacentExitRefused = false;
+	host::Selection_Clear();
 }
 
 void AdjacentEdit(int32_t what)
@@ -984,6 +1025,7 @@ void AdjacentEdit(int32_t what)
 
 			if (!ok)
 			{
+				adjacentExitRefused = true;   // a refused write keeps the screen, with the refusal's words (WriteTheAdjacentListThen said them): our rule, as the questions keep it
 				return;
 			}
 
@@ -1730,7 +1772,20 @@ void LightMarkerTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 
 	for (size_t i = 0; i < markers.size(); i++)
 	{
-		host::LightMarker const &m = markers[i];
+		host::LightMarker m = markers[i];
+		host::MovablePose liveLight;
+		bool const dragged = host::MovableLive_PoseOfLight(i, &liveLight);   // the light the gizmo is dragging: its marker goes with the drag, not with the level
+
+		if (dragged)
+		{
+			for (int a = 0; a < 3; a++)
+			{
+				m.place[a] = (double)liveLight.place[a];
+			}
+
+			host::Movable_MatrixOfTurn(liveLight.turn, m.matrix);
+		}
+
 		bool const spins = m.changed && !(lightFlying && haveSelected && selected == i);
 
 		if (!spins)
@@ -1757,6 +1812,14 @@ void LightMarkerTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 		{
 			// the state line's lightspin: "<light from 1>:<its turn, tenths of a degree>" for each turning marker
 			lightSpinWord += (lightSpinWord.empty() ? "" : "|") + std::to_string(i + 1) + ":" + std::to_string((long long)(fmod(angle * 180.0 / 3.14159265358979323846, 360.0) * 10.0));
+		}
+
+		// where the selected light's marker is drawn, for the harness (the state line's currenticon): its place in the world and its axes
+		if (flashing)
+		{
+			double const drawnAt[3] = { m.place[0] * scale, m.place[1] * scale, m.place[2] * scale };
+
+			host::MovableLive_NoteDrawn("light", drawnAt, axes);
 		}
 
 		// how far the marker's light is from the camera (squared, as only the order counts)
