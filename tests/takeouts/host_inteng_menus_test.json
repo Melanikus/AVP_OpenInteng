@@ -22,7 +22,7 @@
 		},
 		{
 			"name": "[menus] a stand-in's Exit doesn't work",
-			"changes": [ { "file": "openinteng/engine/core/inteng_menus.cpp", "from": "{ \"Exit\", 0x150000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },", "to": "{ \"Exit\", 0x150000, 0x0, IntengTag::Wip, IntengWork::None, -1, -1 }," } ]
+			"changes": [ { "file": "openinteng/engine/core/inteng_menus.cpp", "from": "{ \"Exit\", 0x160000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },", "to": "{ \"Exit\", 0x160000, 0x0, IntengTag::Wip, IntengWork::None, -1, -1 }," } ]
 		},
 		{
 			"name": "[menus] the wip tag has no words",

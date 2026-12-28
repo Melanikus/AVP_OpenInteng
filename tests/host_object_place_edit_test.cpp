@@ -23,6 +23,9 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "object_place_edit.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 
@@ -287,7 +290,7 @@ static void TestRename(OpenLevelFile *open)
 	// into the old room, so the header's bytes (72) and the library's chunk (64) were of different sizes: after a save the level paired with nothing, and the next save was
 	// refused (NothingOpen). Now the header is written at the library's size, and the level is saved twice.
 	FoundObject door;
-	std::string const folder = "object_edit_test_rename_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\object_edit_test_rename_" + std::to_string(GetCurrentProcessId());
 	std::string const first = folder + "\\first.rif", second = folder + "\\second.rif";
 
 	CreateDirectoryA(folder.c_str(), 0);
@@ -358,9 +361,19 @@ static void TestRename(OpenLevelFile *open)
 	RemoveDirectoryA(folder.c_str());
 }
 
-int main()
+int main(int argc, char **argv)
 {
-	std::string const folder = "object_edit_test_" + std::to_string(GetCurrentProcessId());
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_object_place_edit_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
+	std::string const folder = scratchFolder + "\\object_edit_test_" + std::to_string(GetCurrentProcessId());
 	std::string const path = folder + "\\a.rif";
 
 	if (!CreateDirectoryA(folder.c_str(), 0))

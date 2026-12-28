@@ -42,6 +42,9 @@
 #include "level_save.h"
 #include "module_links.h"
 #include "object_edit.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 
@@ -265,6 +268,16 @@ static bool StockLevelIsUsable(char const *path, std::string *why)
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_level_save_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	if (argc < 2)
 	{
 		printf("  FAILED  usage: host_level_save_test <Invasion .rif>\n");
@@ -279,8 +292,8 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	// the test's own folder, in the folder it runs in, with a name it makes itself
-	std::string const folder = "host_level_save_test_" + std::to_string(GetCurrentProcessId());
+	// the test's own folder, in the runner's scratch folder, with a name it makes itself
+	std::string const folder = scratchFolder + "\\host_level_save_test_" + std::to_string(GetCurrentProcessId());
 
 	if (GetFileAttributesA(folder.c_str()) != INVALID_FILE_ATTRIBUTES || !CreateDirectoryA(folder.c_str(), nullptr))
 	{

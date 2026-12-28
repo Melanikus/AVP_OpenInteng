@@ -489,51 +489,80 @@ namespace host
 			}
 		}
 
-		// The object of the walked bytes a key names: for an editor key the one object whose number, kind and name it stands for (none, or more than one: false), for an ID the
-		// first object with its name
-		bool FindKeyed(image::KeyedObject const &keyed, Bytes const &image, std::vector<ObjectInfo> const &objects, size_t *found)
+		// THE OBJECTS OF THE WALKED BYTES, FOUND BY WHAT A KEY NAMES. Made once, so an edit finds its object by a look-up and not by a walk of every object (an edit of thousands of
+		// modules would walk thousands of times). The rule is the one image::ObjectOfKey states: for an editor key the one object whose number, kind and name it stands for (none, or more
+		// than one: false), for an ID the first object with its name.
+		class ObjectsByKey
 		{
-			size_t matched = 0;
-
-			for (size_t i = 0; i < objects.size(); i++)
+		public:
+			ObjectsByKey(Bytes const &image, std::vector<ObjectInfo> const &objects) : walked(image), objectList(objects)
 			{
-				bool same = false;
-
-				if (keyed.byIdentity)
+				for (size_t i = 0; i < objects.size(); i++)
 				{
-					// the object's header bytes say whether it is that identity (object_key.h: its number, kind and name); one test for it
-					for (Piece const &child : objects[i].children)
-					{
-						if (child.size >= HeadingBytes && NameIs(image, child.at, "OBJHEAD1"))
-						{
-							same = ObjectKey_HeaderIs((uint8_t const *)image.data() + child.at + HeadingBytes, child.size - HeadingBytes, keyed.identity);
-							break;
-						}
-					}
-				}
-				else
-				{
-					same = objects[i].name == keyed.name;
-				}
+					firstNamed.insert(std::make_pair(objects[i].name, i));
 
-				if (same)
-				{
-					if (matched == 0)
+					if (objects[i].hasHeader)
 					{
-						*found = i;
-					}
-
-					matched++;
-
-					if (!keyed.byIdentity)
-					{
-						break;
+						sameNumberAndName[std::make_pair(objects[i].index, objects[i].name)].push_back(i);
 					}
 				}
 			}
 
-			return keyed.byIdentity ? matched == 1 : matched != 0;
-		}
+			bool Find(image::KeyedObject const &keyed, size_t *found) const
+			{
+				if (!keyed.byIdentity)
+				{
+					const std::map<std::string, size_t>::const_iterator first = firstNamed.find(keyed.name);
+
+					if (first == firstNamed.end())
+					{
+						return false;
+					}
+
+					*found = first->second;
+					return true;
+				}
+
+				const std::map<std::pair<int32_t, std::string>, std::vector<size_t> >::const_iterator same = sameNumberAndName.find(std::make_pair(keyed.identity.number, keyed.identity.name));
+
+				if (same == sameNumberAndName.end())
+				{
+					return false;
+				}
+
+				size_t matched = 0;
+
+				for (size_t const i : same->second)
+				{
+					// the object's header bytes say whether it is that identity (object_key.h: its number, kind and name); one test for it
+					for (Piece const &child : objectList[i].children)
+					{
+						if (child.size >= HeadingBytes && NameIs(walked, child.at, "OBJHEAD1"))
+						{
+							if (ObjectKey_HeaderIs((uint8_t const *)walked.data() + child.at + HeadingBytes, child.size - HeadingBytes, keyed.identity))
+							{
+								if (matched == 0)
+								{
+									*found = i;
+								}
+
+								matched++;
+							}
+
+							break;
+						}
+					}
+				}
+
+				return matched == 1;
+			}
+
+		private:
+			Bytes const &walked;
+			std::vector<ObjectInfo> const &objectList;
+			std::map<std::string, size_t> firstNamed;   // the first object of each name
+			std::map<std::pair<int32_t, std::string>, std::vector<size_t> > sameNumberAndName;   // the objects whose header holds a number and a name (the kind is tested on the bytes)
+		};
 
 		// The open level as the next save would write it, its objects, and the first of them with this ID
 		ObjectEditResult Prepare(OpenLevelFile *file, uint8_t const *id, Bytes *image, std::vector<ObjectInfo> *objects, size_t *found)
@@ -597,7 +626,7 @@ namespace host
 				return ObjectEditResult::CantBuild;
 			}
 
-			return FindKeyed(keyed, *image, *objects, found) ? ObjectEditResult::Done : ObjectEditResult::NoSuchObject;
+			return ObjectsByKey(*image, *objects).Find(keyed, found) ? ObjectEditResult::Done : ObjectEditResult::NoSuchObject;
 		}
 
 		// Takes the object with this ID out (remove), or adds a copy of it
@@ -1200,6 +1229,45 @@ namespace host
 			return result;
 		}
 
+		// One change to the image, in the places of the image as it was: from `at`, `removeBytes` bytes go, and `insert` comes in their place
+		struct Splice
+		{
+			size_t at;
+			size_t removeBytes;
+			Bytes insert;
+		};
+
+		// All the changes in ONE pass over the image, not one move of the rest of the image for each (a level of thousands of modules would move it thousands of times). The changes are
+		// in the places of the image as it was, none over another; the sizes they change are the caller's to write into `image` BEFORE this, in those same places; the size of the whole file
+		// is put here
+		void ApplySplices(Bytes &image, std::vector<Splice> &splices)
+		{
+			std::sort(splices.begin(), splices.end(), [](Splice const &a, Splice const &b) { return a.at < b.at; });
+
+			size_t total = image.size();
+
+			for (Splice const &one : splices)
+			{
+				total = total - one.removeBytes + one.insert.size();
+			}
+
+			Bytes made;
+			size_t from = 0;
+
+			made.reserve(total);
+
+			for (Splice const &one : splices)
+			{
+				made.insert(made.end(), image.begin() + (std::ptrdiff_t)from, image.begin() + (std::ptrdiff_t)one.at);
+				made.insert(made.end(), one.insert.begin(), one.insert.end());
+				from = one.at + one.removeBytes;
+			}
+
+			made.insert(made.end(), image.begin() + (std::ptrdiff_t)from, image.end());
+			PutIntAt(made, 8, (int32_t)made.size());
+			image.swap(made);
+		}
+
 		// Puts a whole VMDARRAY chunk in place of the module's, or in at the end of its MODULEDT when it has none, and makes the sizes around it again
 		void PutLinks(Bytes &image, ObjectInfo const &object, Bytes const &chunk)
 		{
@@ -1224,7 +1292,7 @@ namespace host
 
 		ObjectEditResult EditLinks(OpenLevelFile *file, uint8_t const *id, ModuleLinkItem const *items, size_t count)
 		{
-			if (!items || count == 0 || count > 100000)
+			if (!items || count == 0 || count > kModuleLinksMostItems)
 			{
 				return ObjectEditResult::BadLinks;
 			}
@@ -1292,12 +1360,65 @@ namespace host
 			std::vector<Place> places;
 			std::set<size_t> usedObjects;
 
+			// Each edit's object is found by a look-up made once (ObjectsByKey), as the key names it. An ID's name is found in a map made once for all the edits: NameOfObject walks the level for
+			// each ID, which a level of thousands of modules cannot afford. An editor key goes through image::ObjectOfKey, which tells it by its number, kind and name.
+			ObjectsByKey const byKey(image, objects);
+			std::map<uint64_t, std::string> nameOfId;
+
+			{
+				List<Object_Chunk *> listed;
+
+				file->Level()->list_objects(&listed);
+
+				for (LIF<Object_Chunk *> each(&listed); !each.done(); each.next())
+				{
+					Object_Chunk *const object = each();
+
+					if (object)
+					{
+						uint64_t id = 0;
+
+						memcpy(&id, &object->object_data.ID, sizeof(id));
+						nameOfId.insert(std::make_pair(id, std::string(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)))));
+					}
+				}
+			}
+
 			for (size_t e = 0; e < edits.size(); e++)
 			{
 				image::KeyedObject keyed;
 				size_t at = 0;
 
-				if (edits[e].items.empty() || edits[e].items.size() > 100000 || IdIsAllZero(edits[e].id) || !image::ObjectOfKey(file->Level(), edits[e].id, &keyed) || !FindKeyed(keyed, image, objects, &at))
+				if (edits[e].items.empty() || edits[e].items.size() > kModuleLinksMostItems || IdIsAllZero(edits[e].id))
+				{
+					continue;
+				}
+
+				if (ObjectKey_IsEditorKey(edits[e].id))
+				{
+					if (!image::ObjectOfKey(file->Level(), edits[e].id, &keyed))
+					{
+						continue;
+					}
+				}
+				else
+				{
+					uint64_t id = 0;
+
+					memcpy(&id, edits[e].id, sizeof(id));
+
+					const std::map<uint64_t, std::string>::const_iterator named = nameOfId.find(id);
+
+					if (named == nameOfId.end())
+					{
+						continue;
+					}
+
+					keyed.byIdentity = false;
+					keyed.name = named->second;
+				}
+
+				if (!byKey.Find(keyed, &at))
 				{
 					continue;
 				}
@@ -1316,6 +1437,8 @@ namespace host
 			}
 
 			std::sort(places.begin(), places.end(), [&objects](Place const &a, Place const &b) { return objects[a.object].whole.at > objects[b.object].whole.at; });
+
+			std::vector<Splice> splices;
 
 			for (Place const &place : places)
 			{
@@ -1336,8 +1459,19 @@ namespace host
 					PutIntAt(chunk, at + 12, items[i].spare);
 				}
 
-				PutLinks(image, objects[place.object], chunk);
+				// the sizes around the chunk, in the places of the image as it was; the chunk goes in place of the module's own, or at the end of its MODULEDT when it has none
+				ObjectInfo const &object = objects[place.object];
+				size_t const gone = object.hasLinks ? object.links.size : 0;
+
+				PutIntAt(image, object.moduleData.at + 8, (int32_t)(object.moduleData.size - gone + chunk.size()));
+				PutIntAt(image, object.whole.at + 8, (int32_t)(object.whole.size - gone + chunk.size()));
+
+				Splice one = { object.hasLinks ? object.links.at : object.moduleData.at + object.moduleData.size, gone, chunk };
+
+				splices.push_back(std::move(one));
 			}
+
+			ApplySplices(image, splices);
 
 			ObjectEditResult const result = FromLoader(file->ReplaceLevel(image));
 
@@ -1625,6 +1759,14 @@ namespace host
 			// which object each edit is for (the first object with that number)
 			std::map<size_t, std::vector<size_t> > editsOf;   // object position in `objects` -> its edits, in the order given
 
+			// the first object of each number, made once for all the edits (an edit finds its object by a look-up, not by a walk of the level's objects)
+			std::map<int32_t, size_t> firstOfNumber;
+
+			for (size_t i = 0; i < objects.size(); i++)
+			{
+				firstOfNumber.insert(std::make_pair(objects[i].index, i));
+			}
+
 			for (size_t e = 0; e < edits.size(); e++)
 			{
 				if (!edits[e].remove && (edits[e].chunk.size() < HeadingBytes || edits[e].chunk.size() > (1u << 28)))
@@ -1632,17 +1774,11 @@ namespace host
 					continue;
 				}
 
-				for (size_t i = 0; i < objects.size(); i++)
-				{
-					if (objects[i].index == edits[e].objectIndex)
-					{
-						if (objects[i].module)
-						{
-							editsOf[i].push_back(e);
-						}
+				const std::map<int32_t, size_t>::const_iterator first = firstOfNumber.find(edits[e].objectIndex);
 
-						break;
-					}
+				if (first != firstOfNumber.end() && objects[first->second].module)
+				{
+					editsOf[first->second].push_back(e);
 				}
 			}
 
@@ -1651,9 +1787,10 @@ namespace host
 				return ObjectEditResult::Done;
 			}
 
-			for (std::map<size_t, std::vector<size_t> >::reverse_iterator it = editsOf.rbegin(); it != editsOf.rend(); ++it)
+			std::vector<Splice> splices;
+
+			for (std::map<size_t, std::vector<size_t> >::const_iterator it = editsOf.begin(); it != editsOf.end(); ++it)
 			{
-				// the objects are in file order, but `editsOf` is by position in `objects`, which is the same order: the last object is first
 				ObjectInfo const &object = objects[it->first];
 				std::vector<Bytes> children;
 
@@ -1691,17 +1828,20 @@ namespace host
 					body.insert(body.end(), child.begin(), child.end());
 				}
 
-				// only the chunks that are children are replaced: the bytes between the heading and the end are exactly the children (ReadObject refuses anything else)
-				image.erase(image.begin() + (std::ptrdiff_t)inside, image.begin() + (std::ptrdiff_t)oldEnd);
-				image.insert(image.begin() + (std::ptrdiff_t)inside, body.begin(), body.end());
-
+				// only the chunks that are children are replaced: the bytes between the heading and the end are exactly the children (ReadObject refuses anything else); the sizes are put in
+				// the places of the image as it was, and the changes are made together
 				size_t const newModuleSize = HeadingBytes + body.size();
 				size_t const newWholeSize = object.whole.size - object.moduleData.size + newModuleSize;
 
 				PutIntAt(image, object.moduleData.at + 8, (int32_t)newModuleSize);
 				PutIntAt(image, object.whole.at + 8, (int32_t)newWholeSize);
-				PutIntAt(image, 8, (int32_t)image.size());
+
+				Splice one = { inside, oldEnd - inside, std::move(body) };
+
+				splices.push_back(std::move(one));
 			}
+
+			ApplySplices(image, splices);
 
 			ObjectEditResult const result = FromLoader(file->ReplaceLevel(image));
 

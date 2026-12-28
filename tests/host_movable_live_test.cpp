@@ -130,6 +130,26 @@ int main()
 	host::MovableLive_Clear();
 	Check(!host::MovableLive_PoseOfTrackEnd(idA, 2, &got), "Clear: drawn as the track holds it again");
 
+	printf("A LIGHT\n");
+	ref = host::MovableRef();
+	ref.kind = host::MovableKind::Light;
+	ref.number = 6;
+	host::MovableLive_Show(ref, PoseAt(300, -40, 900));
+	Check(host::MovableLive_PoseOfLight(6, &got) && got.place[0] == 300 && got.place[1] == -40 && got.place[2] == 900 && got.turn[0] == 0.5f, "light 6: its marker is drawn at the drag's pose, its turn too");
+	Check(!host::MovableLive_PoseOfLight(5, &got) && !host::MovableLive_PoseOfLight(7, &got), "another light: as the level holds it");
+	Check(!host::MovableLive_PoseOfSpecial(host::SpecialKind::BadGuy, 6, &got) && !host::MovableLive_PoseOfVirtual(idA, &got), "a light is no special object nor virtual object");
+	ref.number = -1;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	Check(!host::MovableLive_PoseOfLight((size_t)-1, &got), "a ref with no number: not a light");
+	ref.kind = host::MovableKind::BadGuy;
+	ref.number = 6;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	Check(!host::MovableLive_PoseOfLight(6, &got), "a bad guy with that number: not a light");
+	ref.kind = host::MovableKind::Light;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	host::MovableLive_Clear();
+	Check(!host::MovableLive_PoseOfLight(6, &got), "Clear: drawn as the level holds it again");
+
 	printf("THE STATE LINE\n");
 	{
 		double const at[3] = { 10.4, -20.6, 30.5 };

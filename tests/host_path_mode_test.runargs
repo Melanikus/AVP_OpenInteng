@@ -1,2 +1,2 @@
 # timeout 600
-{LEVELS}
+{OUT} {LEVELS}

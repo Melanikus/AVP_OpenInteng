@@ -2,7 +2,7 @@
 // by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_acoustic_mode_test.exe <Invasion .rif> <a level with no ENVACOUS: Battle .rif>. The levels are only read. Their edited copies are written into a folder of the test's own,
-// acoustic_mode_test_<process id>, made in the folder it runs in (it stops if that folder is already there) and deleted at the end.
+// acoustic_mode_test_<process id>, made in the runner's scratch folder (its first word; it stops if that folder is already there) and deleted at the end.
 // THE CASES:
 //  1. the 26 names (FUN_004f69e0) and "Invalid type" around them; a typed reverb kept as inteng keeps it (above 1.0: 2.0, at or below 0.0: 0.0);
 //  2. on Invasion: a module A that has a MODACOUS, a module B with a MODULEDT and none, a module C with neither (each found in the level, or
@@ -34,6 +34,9 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "acoustic_mode.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 
@@ -159,6 +162,16 @@ static std::string Lines(std::vector<host::AcousticLine> const &lines)
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_acoustic_mode_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	// ---- 1. the names and the reverb's keeping
@@ -270,7 +283,7 @@ int main(int argc, char **argv)
 	Check(Lines(lines).find("16@32:Default Type : Hangar") == 0, "\"Default Type : Hangar\"");
 
 	// ---- 7. the copy, read again by the game's loader
-	std::string const folder = "acoustic_mode_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\acoustic_mode_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))
 	{

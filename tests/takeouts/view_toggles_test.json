@@ -73,8 +73,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/core/view_toggles.cpp",
-					"from": "ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true };",
-					"to": "ViewToggles const toggles = { DrawMode::Polygon, Gouraud::Off, false, false, kBrightnessAsBuilt, true };"
+					"from": "ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true, LitLook::AsBefore };",
+					"to": "ViewToggles const toggles = { DrawMode::Polygon, Gouraud::Off, false, false, kBrightnessAsBuilt, true, LitLook::AsBefore };"
 				}
 			]
 		},

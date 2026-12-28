@@ -123,7 +123,7 @@
 			"changes": [
 				{
 					"file": "openinteng/modes/shared/widgets/menu_bar.cpp",
-					"from": "if (newMenus[earlierMenu].items[j].action == item.action)",
+					"from": "if (std::find(actions.begin(), actions.end(), item.action) != actions.end())",
 					"to": "if (false)"
 				}
 			]
@@ -133,8 +133,8 @@
 			"changes": [
 				{
 					"file": "openinteng/modes/shared/widgets/menu_bar.cpp",
-					"from": "size_t const earlierCount = earlierMenu < m ? newMenus[earlierMenu].count : i;",
-					"to": "size_t const earlierCount = earlierMenu < m ? 0 : i;"
+					"from": "\t\t\tconst Menu &menu = newMenus[m];\n\n\t\t\tif (!IsWords(menu.title",
+					"to": "\t\t\tconst Menu &menu = newMenus[m];\n\n\t\t\tactions.clear();\n\n\t\t\tif (!IsWords(menu.title"
 				}
 			]
 		},
@@ -283,8 +283,8 @@
 			"changes": [
 				{
 					"file": "openinteng/modes/shared/widgets/menu_bar.cpp",
-					"from": "if (!picks || lit < 0 || !enabled[open][lit])",
-					"to": "if (!picks || lit < 0)"
+					"from": "if (!picks || lit < 0 || !enabled[open][lit] || menus[open].items[lit].subCount > 0)",
+					"to": "if (!picks || lit < 0 || menus[open].items[lit].subCount > 0)"
 				}
 			]
 		},
@@ -423,8 +423,8 @@
 			"changes": [
 				{
 					"file": "openinteng/modes/shared/widgets/menu_bar.cpp",
-					"from": "\t\tif (!enabled[open][item])\n\t\t{\n\t\t\trefused = menus[open].items[item].action;\n\t\t\treturn MenuAnswer::Refused;\n\t\t}\n\n\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n}",
-					"to": "\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n}"
+					"from": "\t\tif (!enabled[open][item])\n\t\t{\n\t\t\trefused = menus[open].items[item].action;\n\t\t\treturn MenuAnswer::Refused;\n\t\t}\n\n\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n\n\tvoid MenuBar::SetCascadeWidths",
+					"to": "\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n\n\tvoid MenuBar::SetCascadeWidths"
 				}
 			]
 		},
@@ -433,8 +433,8 @@
 			"changes": [
 				{
 					"file": "openinteng/modes/shared/widgets/menu_bar.cpp",
-					"from": "\t\t\trefused = menus[open].items[item].action;\n\t\t\treturn MenuAnswer::Refused;\n\t\t}\n\n\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n}",
-					"to": "\t\t\treturn MenuAnswer::Refused;\n\t\t}\n\n\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n}"
+					"from": "\t\t\trefused = menus[open].items[item].action;\n\t\t\treturn MenuAnswer::Refused;\n\t\t}\n\n\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n\n\tvoid MenuBar::SetCascadeWidths",
+					"to": "\t\t\treturn MenuAnswer::Refused;\n\t\t}\n\n\t\tpicked = menus[open].items[item].action;\n\t\tClose();\n\t\treturn MenuAnswer::Picked;\n\t}\n\n\tvoid MenuBar::SetCascadeWidths"
 				}
 			]
 		},
