@@ -2025,8 +2025,9 @@
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\avpx_rain_doors.cpp" />
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\avpx_rain_roofs.cpp" />
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\avpx_rain_roofs_level.cpp" />
-    <!-- AvPx's weather: the build-up of water and snow (avpx_weather_buildup.cpp) and the flood and snow layers (flood_snow_source.cpp, flood_snow_draw.cpp), which d3d_render.cpp draws -->
+    <!-- AvPx's weather: the build-up of water and snow (avpx_weather_buildup.cpp, with the water map's making in water_map.cpp since the game's #551) and the flood and snow layers (flood_snow_source.cpp, flood_snow_draw.cpp), which d3d_render.cpp draws -->
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\avpx_weather_buildup.cpp" />
+    <ClCompile Include="..\..\avpx\avpx\game\weather-water\water_map.cpp" />
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\flood_snow_source.cpp" />
     <ClCompile Include="..\..\avpx\avpx\renderer\shared\flood_snow_draw.cpp" />
     <!-- AvPx's weather on the card (the avpx pin move to the joined snow and water head, 2026-12-24): the height fog (height_fog_draw.cpp) and the card's step
