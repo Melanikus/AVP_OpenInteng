@@ -1472,12 +1472,20 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		PostMessageW(s->editor.window, WM_CLOSE, 0, 0);
 
 		bool closed = WaitForSingleObject(s->editor.process.hProcess, (DWORD)close_wait::kLimitMs) == WAIT_OBJECT_0;
+		std::string atLimit;   // what the editor says the moment the limit has passed with the close not done: alive and answering, or not answering (its state, in words)
+
+		if (!closed && !stays)
+		{
+			bool const answered = AskState(s, 500);
+
+			atLimit = answered ? " (at the limit the editor answered: status \"" + Field(s->last, "status") + "\", dialog \"" + Field(s->last, "dialog") + "\")" : std::string(" (at the limit the editor answered no state line in 500 ms)");
+		}
 
 		while (!closed && !stays && GetTickCount64() - closeAsked < close_wait::kMeasureMostMs)
 		{
-			AskState(s);
-
-			if (Field(s->last, "dialog") == expectedDialog)
+			// a short ask (250 ms): an editor that is alive but not answering must not hold the loop for the ask's default 10 s before the process is looked at again, or the time printed would be
+			// off by that much; with no line the ask only says "look again", and s->last (the line before) is not read
+			if (AskState(s, 250) && Field(s->last, "dialog") == expectedDialog)
 			{
 				break;   // it asks, as a close with changes not saved does
 			}
@@ -1487,7 +1495,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		uint64_t const tookMs = (uint64_t)(GetTickCount64() - closeAsked);
 		bool const withinLimit = close_wait::Within(tookMs, close_wait::kLimitMs);
-		std::string const took = close_wait::Words(tookMs, close_wait::kLimitMs);
+		std::string const took = close_wait::Words(tookMs, close_wait::kLimitMs) + (withinLimit ? std::string() : atLimit);
 
 		// what the close did (a review's SHOULD, 2026-12-08): the editor ended, with nothing to save, or it asks "Save changes?". Anything else is a
 		// close that did nothing, FAILED with the state line. An editor that ended is gone on purpose, as kill-editor's: the steps after it find it gone
