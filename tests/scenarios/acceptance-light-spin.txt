@@ -15,7 +15,8 @@ key Period
 expect-status Spread
 hold Plus 600
 expect-status Spread
-wait 500
+# the marker starts turning a frame or more after the key: wait for the word to show (up to 10 s), then read it
+wait-field lightspin 5: 0 10000
 state
 expect-field-has lightspin 5:
 remember-field lightspin
@@ -30,6 +31,7 @@ wait 300
 state
 expect-field-empty lightspin
 key Plus
+wait-field lightspin 5: 0 10000
 wait 2500
 state
 expect-field-has lightspin 5:
