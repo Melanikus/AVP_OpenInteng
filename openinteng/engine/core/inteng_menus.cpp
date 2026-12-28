@@ -41,6 +41,8 @@ namespace host
 			{ "Sky Map", 0x1ff08, 0x0, IntengTag::None, IntengWork::SkyMapEnter, -1, 1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): SHAPE MODE (2026-12-18, asked that day: a POC of shape mode, also reached by right-clicking a shape that may break in Object Placement; shape_mode.h): one shape alone, cut into pieces. Its number is ours; it has no inteng command
 			{ "Shape Mode", 0x1ff0b, 0x0, IntengTag::None, IntengWork::ShapeModeEnter, -1, 3 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): WEATHER (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather; water_tap_gizmo.h, weather_screen.h): the screen of what a level says about weather and water flow. Its number is ours; it has no inteng command
+			{ "Weather (AvPx)", 0x1ff0c, 0x0, IntengTag::None, IntengWork::WeatherEnter, -1, 4 },
 			{ "Strategy Data", 0x1000e, 0x38, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Normal", 0x1000f, 0x39, IntengTag::None, IntengWork::ToScreen, 19, 0, 2 },
 			{ "No Textures", 0x10010, 0x3a, IntengTag::None, IntengWork::ToScreenNoTextures, 19, 3, 2 },
@@ -95,7 +97,7 @@ namespace host
 		IntengMenu const kMenus0[] =
 		{
 			{ "File", kItems0_0, 6, 0 },
-			{ "Mode", kItems0_1, 14, 0 },
+			{ "Mode", kItems0_1, 15, 0 },
 			{ "Object", kItems0_2, 10, 0 },
 			{ "Shape", kItems0_3, 3, 0 },
 			{ "Miscellaneous", kItems0_4, 4, 6 },
@@ -2248,6 +2250,33 @@ namespace host
 			{ "Mode", kItems25_1, 2, -1 },
 		};
 
+		// 26: Weather (AvPx), a stand-in for a menu inteng builds in code
+		IntengItem const kItems26_0[] =
+		{
+			{ "The level's weather...", 0x1b0001, 0x7370, IntengTag::None, IntengWork::Weather, -1, 12 },
+		};
+		IntengItem const kItems26_1[] =
+		{
+			{ "Water Source (AvPx)", 0x1b0002, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
+			{ "Water Drain (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
+		};
+		IntengItem const kItems26_2[] =
+		{
+			{ "Edit", 0x1b0004, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
+			{ "Delete", 0x1b0005, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+		};
+		IntengItem const kItems26_3[] =
+		{
+			{ "Exit", 0x1b0000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
+		};
+		IntengMenu const kMenus26[] =
+		{
+			{ "Weather", kItems26_0, 1, 0 },
+			{ "Create", kItems26_1, 2, 0 },
+			{ "Object", kItems26_2, 2, 0 },
+			{ "Mode", kItems26_3, 1, -1 },
+		};
+
 	}
 
 	IntengScreen const kIntengScreens[] =
@@ -2278,6 +2307,7 @@ namespace host
 		{ "Video", "", kMenus23, 2, nullptr, 0, nullptr, 0 },
 		{ "Sky Map", "", kMenus24, 2, nullptr, 0, nullptr, 0 },
 		{ "Shape Mode", "", kMenus25, 2, nullptr, 0, nullptr, 0 },
+		{ "Weather (AvPx)", "", kMenus26, 4, nullptr, 0, nullptr, 0 },
 	};
 
 	size_t const kIntengScreenCount = sizeof(kIntengScreens) / sizeof(kIntengScreens[0]);

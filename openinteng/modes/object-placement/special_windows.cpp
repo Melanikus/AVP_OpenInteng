@@ -181,6 +181,7 @@
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
 #include "water_gizmo.h"   // Edit on a current water surface: its own window (the owner's Water Surface (AvPx))
 #include "waterfall_gizmo.h"   // Edit on a current waterfall: its own window (the owner's Waterfall (AvPx))
+#include "water_tap_gizmo.h"   // Edit on a current water source or drain: its own window
 
 // Object Placement's special objects (special_mode.h; the dialogs are edobtype.dll's, read in AvP-docs/engine/inteng/edobtype-dialogs.md): Create AVP generator / Bad Guy / Player starting position /
 // Sound / Particle Generator at the view (the view's place and turn, as inteng's FUN_004d9af0 cases take them), Edit, Delete, and Find on the sounds screen. (Added 2026-11-15 by Melanikus (Vasquez).)
@@ -1283,6 +1284,17 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 	}
 
 	bool const create = command == 0x34 || command == 0x35 || command == 0x3a || command == 0x37 || command == 0x39;
+
+	// the WEATHER SCREEN holds only the taps (Gravity is Object Placement's, and does not hold them): a current water source or drain's own window (water_tap_gizmo.h: litres a second, radius, name), or the words that none is current
+	if (command == 0x18 && WaterTapGizmo_OnWeather())
+	{
+		if (!WaterTapGizmo_Edit())
+		{
+			Answer("Edit: pick a water source or drain first");
+		}
+
+		return;
+	}
 
 	// OP-12 / OP-47 (V-8, V-21): Edit (0x18, key E) and Delete (0x16) need Gravity off (0x4dc1fe); Delete does nothing while an object flies (0x4dc343): nothing happens, as in inteng
 	if ((command == 0x18 || command == 0x16) && (PlacementGravityOn() || (command == 0x16 && PlacementIsFlying())))

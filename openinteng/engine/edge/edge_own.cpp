@@ -125,6 +125,14 @@ bool Net_BlocksAreShort()
 	return false;
 }
 
+// networking.cpp:2505-2517, net_alone.h:28: "nobody else can be here" is true with no network game (AvP.Network == I_No_Network), whatever the rest says.
+// The game's drawing asks it every frame (d3d_render.cpp:549, :14551: a developer's view is only shown to a player who is alone). The editor never has a
+// network game, so this gives the game's own answer for one played alone
+bool Net_NobodyElseCanBeHere()
+{
+	return true;
+}
+
 // pldnet.cpp:14226: if (AvP.Network != I_Host || ...) return;
 void Net_CoopHostSays(void)
 {

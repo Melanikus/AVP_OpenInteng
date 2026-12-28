@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (460; the project names 457, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (472; the project names 468, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -232,6 +232,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/avpx_rain_preview.cpp
 	openinteng/modes/object-placement/avpx_water.cpp
 	openinteng/modes/object-placement/avpx_water_level.cpp
+	openinteng/modes/object-placement/avpx_water_taps.cpp
+	openinteng/modes/object-placement/avpx_water_taps_level.cpp
 	openinteng/modes/object-placement/avpx_waterfall.cpp
 	openinteng/modes/object-placement/avpx_waterfall_level.cpp
 	openinteng/modes/object-placement/bad_guy_edit.cpp
@@ -239,6 +241,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/movable_placed_hierarchy.cpp
 	openinteng/modes/object-placement/movable_placed_object.cpp
 	openinteng/modes/object-placement/movable_special.cpp
+	openinteng/modes/object-placement/movable_water_tap.cpp
 	openinteng/modes/object-placement/move_rel_poly.cpp
 	openinteng/modes/object-placement/move_rel_poly_edit.cpp
 	openinteng/modes/object-placement/object_base.cpp
@@ -267,8 +270,10 @@ set(OI_SOURCES_OWN
 	openinteng/modes/object-placement/water_options.cpp
 	openinteng/modes/object-placement/water_picture_grid.cpp
 	openinteng/modes/object-placement/water_surface_gizmo.cpp
+	openinteng/modes/object-placement/water_tap_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_gizmo.cpp
 	openinteng/modes/object-placement/waterfall_sheet_gizmo.cpp
+	openinteng/modes/object-placement/weather_screen.cpp
 	openinteng/modes/path/path_mode.cpp
 	openinteng/modes/path/path_screen.cpp
 	openinteng/modes/point-editing/poly_edit.cpp
@@ -327,6 +332,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/shared/widgets/text_field.cpp
 	openinteng/modes/sky-map/avpx_sun.cpp
 	openinteng/modes/sky-map/avpx_sun_level.cpp
+	openinteng/modes/sky-map/avpx_weather.cpp
+	openinteng/modes/sky-map/avpx_weather_level.cpp
 	openinteng/modes/sky-map/ground_proof_view.cpp
 	openinteng/modes/sky-map/sky_clock_window.cpp
 	openinteng/modes/sky-map/sky_map_balls.cpp
@@ -456,14 +463,19 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shader_text_data_1.cpp
 	openinteng/renderer/shared/shader_text_data_2.cpp
 	openinteng/renderer/shared/shader_text_data_3.cpp
+	openinteng/renderer/shared/shader_text_data_4.cpp
+	openinteng/renderer/shared/shader_text_data_5.cpp
+	openinteng/renderer/shared/shader_text_data_6.cpp
+	openinteng/renderer/shared/shader_text_data_7.cpp
 	openinteng/renderer/shared/shader_text_glsl_data.cpp
 	openinteng/renderer/shared/shader_text_glsl_data_1.cpp
 	openinteng/renderer/shared/shader_text_glsl_data_2.cpp
+	openinteng/renderer/shared/shader_text_glsl_data_3.cpp
 	openinteng/renderer/shared/shape_thumb.cpp
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (292 of the project's 316)
+# The game's compile units the editor takes that the game's Linux build compiles too (300 of the project's 324)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
@@ -478,6 +490,14 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_rain_doors.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs_level.cpp
+	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
+	avpx/avpx/game/weather-water/flood_snow_source.cpp
+	avpx/avpx/renderer/shared/flood_snow_draw.cpp
+	avpx/avpx/renderer/shared/height_fog_draw.cpp
+	avpx/avpx/renderer/shared/snow_card_draw.cpp
+	avpx/avpx/engine/files/shader_folder.cpp
+	avpx/avpx/game/levels/save_layout_shared.cpp
+	avpx/avpx/game/levels/save_layout_map.cpp
 	avpx/avpx/game/level-objects/avpx_ride.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges_level.cpp

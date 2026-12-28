@@ -1,0 +1,15 @@
+# THE WEATHER SCREEN READS AND KEEPS TAPS SAVED BY OBJECT PLACEMENT'S OWN ROWS (the earlier build, where Create had Water Source (AvPx) and Water Drain (AvPx)): the input is a level really saved by that build with one
+# source and one drain (the fixture is kept in vasquez-water-fixtures: a scene input, never cleaned). On the Weather screen the taps field shows both as written; a save keeps them, read back by the game's own loader:
+# both taps exactly as made, nothing left over (kept 0). RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-water-fixtures/Invasion-taps-op.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+wait 800
+state
+expect-screen Weather (AvPx)
+expect-field-has taps 2|1 source at 0 -5 4000 r 500 ml 100000 turn 0 0 0 10000
+expect-field-has taps |2 drain at 0 -25 22641 r 1000 ml 100000
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 1 tap 1 source 0 -5 4000 500 100000 "" tap 2 drain 0 -25 22641 1000 100000 "" kept 0

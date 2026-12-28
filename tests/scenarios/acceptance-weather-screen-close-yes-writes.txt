@@ -1,0 +1,17 @@
+# THE WEATHER SCREEN, THE WINDOW'S CLOSE WITH A TAP, YES (weather_screen.h): a water source made on the Weather screen is written into the level at once, so the screen holds nothing unwritten of its own; the question
+# "Save changes?" comes from the level being changed, as in every other mode. Yes saves the level as a copy and closes the editor, and the saved copy holds the source (read by the game's own loader).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-status Water source 1 made ahead of the view
+close-editor
+expect-dialog Save changes?
+click-button-closes Yes
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1 0 tap 1 source 0 -5 4000 500 100000 ""

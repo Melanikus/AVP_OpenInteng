@@ -1,0 +1,28 @@
+# CREATE'S PLACES, THE SOURCE'S EDIT (tap_places.h): the radius is the footprint, so Edit can take a source off its room. A source made over a room's edge (the camera at x -34000: the room's side is half a metre from its middle,
+# inside its footprint of 500) is kept as made; Object > Edit with a radius of 50 (the smallest) would leave no room under it, so it is refused in the same words ("not changed") and the saved copy keeps the radius 500. RED on the build
+# before the rule: the radius 10 was written.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+camera -34000 0 0 0
+camera-look 0 0
+wait 300
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-status Water source 1 made ahead of the view
+expect-field-has taps 1|1 source at -34001 -5 4000 r 500
+click-bar Object > Edit
+expect-dialog Water source 1
+form-field 2 50
+click-button OK
+wait 300
+state
+expect-status not changed: no room lies under it, and the game pours nothing for it
+expect-field-has taps 1|1 source at -34001 -5 4000 r 500
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 0 tap 1 source -34001 -5 4000 500 100000 ""

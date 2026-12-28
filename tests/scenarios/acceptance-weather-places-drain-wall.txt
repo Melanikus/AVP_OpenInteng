@@ -1,0 +1,18 @@
+# CREATE'S PLACES, THE DRAIN (tap_places.h): a drain is made only on a FLOOR, the face the view's middle meets pointing up. Looking at a wall (the start camera, level, the view's middle meets the far wall) Create > Water Drain
+# (AvPx) is refused in words and nothing is written. RED on the build before the rule: the drain was made on the wall.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+camera 0 0 0 0
+camera-look 0 0
+wait 300
+click-bar Create > Water Drain (AvPx)
+wait 400
+state
+expect-status Water drain not made: the view's middle meets no floor
+expect-field taps 0
+expect-field-empty tapcurrent

@@ -89,6 +89,7 @@ struct EditorHostState
 	int32_t hierarchyCommand;  // a Hierarchy mode item's command number (hierarchy_mode.h), or 0
 	int32_t placedHierarchyCommand;   // the current placed hierarchy's pop-up item (0x7d0 Play, 0x7d1 Stop, ...: reassess/object-placement.md PH-2..PH-13), or 0
 	int32_t skyMapCommand;     // the Sky Map screen's Sky menu: its item's command (sky_map_screen.h; editor_main.cpp acts on it), 0 none
+	int32_t weatherCommand;    // the Weather screen's Weather menu: its item's command (weather_screen.h; editor_main.cpp acts on it), 0 none
 	int32_t shapeModeCommand;  // the Shape Mode screen's Shape menu: its item's command (shape_mode.h; editor_main.cpp acts on it), 0 none
 	bool videoBrowse;          // true: the Video screen's Load, Browse... (video_mode.h VideoMode_Browse: Windows' own Open dialog for one video)
 	bool textureImport;        // true: Texture Map's Import, Import texture... (texture_import_screen.h TextureImportScreen_Browse: the Open dialog, then the form)
@@ -97,6 +98,8 @@ struct EditorHostState
 	bool soundLoad;            // true: Object Placement's Create, Load sound... (sound_import.h SoundImport_Browse: the Open dialog, each WAV taken as a drop)
 	bool waterSurface;         // true: Object Placement's Create, Water Surface (AvPx) (water_gizmo.h WaterGizmo_Create: a surface made ahead of the view)
 	bool waterfall;           // true: Object Placement's Create, Waterfall (AvPx) (waterfall_gizmo.h WaterfallGizmo_Create: a sheet made ahead of the view)
+	bool waterSource;         // true: the Weather screen's Create, Water Source (AvPx) (water_tap_gizmo.h WaterTapGizmo_Create: a source made 4 m ahead of the view)
+	bool waterDrain;          // true: the Weather screen's Create, Water Drain (AvPx) (water_tap_gizmo.h WaterTapGizmo_Create: a drain made where the view's middle meets the level)
 	bool waterOptions;        // true: Object Placement's Water Options (AvPx), Water Options... (water_options.h WaterOptions_Open: the water's window)
 	bool skyClock;            // true: AvPx Sky Map, Play the sky... (sky_clock_window.h SkyClockWindow_Open: the sky's clock, in the modes that show the sky)
 	bool predatorPickup;      // true: Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430: the weapon's list, then the pick-up made at the view)

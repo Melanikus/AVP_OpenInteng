@@ -17,6 +17,8 @@
 //   EntryPoint (Waypoint 0)    no      the fly's stop (construction_modes_screen.cpp)          movable_entry_point.cpp         Frost (P2)
 //   WaypointBox                no      Waypoints_Translate (new), WaypointMode::Write          movable_waypoint.cpp            Dietrich (P4)
 //   TrackSectionEnd            yes     TrackData_FinishEnd / TrackData_SetEndTurn              movable_track_end.cpp           Frost (P2)
+//   WaterSource                yes     WaterTaps_Write (the record: avpx_water_taps.h)         movable_water_tap.cpp           (2026-12-27)
+//   WaterDrain                 no      WaterTaps_Write                                         movable_water_tap.cpp           (2026-12-27)
 //
 // Since 2026-12-17 (issue #171) AvpGenerator and BadGuy turn too, by their AVPGENER heading, the turn about the vertical axis alone (Movable_HeadingOnly), written by
 // SpecialObject_Write; Sound still holds no turn. Since 2026-12-18 only those whose heading the game reads (Movable_TurnShown).
@@ -56,6 +58,8 @@ namespace host
 		EntryPoint,
 		WaypointBox,
 		TrackSectionEnd,
+		WaterSource,
+		WaterDrain,
 		Count
 	};
 
@@ -92,6 +96,11 @@ namespace host
 
 	// What an answer means, for the status line: static text, never null
 	char const *Movable_ResultWords(MovableResult result);
+
+	// THE REASON OF THE LAST REFUSAL, when the kind's own writer had one to give (a water source with no room under it): the words, or "" when the last Movable_Set gave none. Cleared at the start of every
+	// Movable_Set; a kind's Set gives it with Movable_GiveWhyNot before it answers WriterRefused. The status line says it in place of the general words
+	char const *Movable_WhyNot();
+	void Movable_GiveWhyNot(char const *why);
 
 	// Whether the kind holds a turn (the gizmo shows its rings): the table above
 	bool Movable_CanRotate(MovableKind kind);
@@ -149,4 +158,6 @@ namespace host
 	MovableResult MovableWaypoint_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose);
 	MovableResult MovableTrackEnd_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose);
 	MovableResult MovableTrackEnd_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose);
+	MovableResult MovableWaterTap_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose);   // WaterSource and WaterDrain: the ref's number is the tap's id
+	MovableResult MovableWaterTap_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose);
 }

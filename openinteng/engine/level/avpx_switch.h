@@ -103,10 +103,14 @@ namespace host
 		switch (work)
 		{
 			case IntengWork::SkyMapEnter:
+			case IntengWork::WeatherEnter:
+			case IntengWork::Weather:
 			case IntengWork::SkyMap:
 			case IntengWork::SkyClock:
 			case IntengWork::WaterSurface:
 			case IntengWork::Waterfall:
+			case IntengWork::WaterSource:
+			case IntengWork::WaterDrain:
 			case IntengWork::WaterOptions:
 			case IntengWork::PredatorPickup:
 				return true;

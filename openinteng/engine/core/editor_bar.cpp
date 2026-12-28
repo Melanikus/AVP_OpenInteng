@@ -11,6 +11,7 @@
 #include "sky_map_screen.h"   // SkyMapScreen_Number: the Sky Map screen Mode > Sky Map shows
 #include "video_mode_screen.h"   // VideoModeScreen_Number: the Video screen Mode > Video shows
 #include "shape_mode.h"   // ShapeModeScreen_Number: the Shape Mode screen Mode > Shape Mode shows
+#include "weather_screen.h"   // WeatherScreen_Number: the Weather screen Mode > Weather (AvPx) shows
 
 using host::kIntengScreenCount;
 using host::kIntengScreens;
@@ -896,6 +897,17 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::ShapeMode:
 			host->shapeModeCommand = item->command;
 			break;
+		case host::IntengWork::WeatherEnter:
+			// Construction's Mode, Weather (AvPx) (ours, 2026-12-27): the Weather screen, found by its name (weather_screen.h)
+			if (host::WeatherScreen_Number() < kIntengScreenCount)
+			{
+				host->screen = host::WeatherScreen_Number();
+				host->statusWords = kIntengScreens[host->screen].name;
+			}
+			break;
+		case host::IntengWork::Weather:
+			host->weatherCommand = item->command;
+			break;
 		case host::IntengWork::VideoBrowse:
 			host->videoBrowse = true;
 			break;
@@ -916,6 +928,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 			break;
 		case host::IntengWork::Waterfall:
 			host->waterfall = true;
+			break;
+		case host::IntengWork::WaterSource:
+			host->waterSource = true;
+			break;
+		case host::IntengWork::WaterDrain:
+			host->waterDrain = true;
 			break;
 		case host::IntengWork::WaterOptions:
 			host->waterOptions = true;

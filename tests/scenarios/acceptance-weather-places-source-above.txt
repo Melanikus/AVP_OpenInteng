@@ -1,0 +1,18 @@
+# CREATE'S PLACES, THE SOURCE (tap_places.h): ABOVE a room's box (higher than its top: a smaller y) is a place: a source 30 metres over the start room, inside the level's box, is MADE, and the saved copy holds it there.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+expect-screen Weather (AvPx)
+wait 800
+camera 0 -30000 0 0
+camera-look 0 0
+wait 300
+click-bar Create > Water Source (AvPx)
+wait 400
+state
+expect-status Water source 1 made ahead of the view
+expect-field-has taps 1|1 source at 0 -30005 4000 r 500
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 0 tap 1 source 0 -30005 4000 500 100000 ""
