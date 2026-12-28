@@ -97,6 +97,17 @@ int main()
 	Check(!left.empty() && left.find("state = host::TrackState::Off") == std::string::npos, "it sets the state to Off nowhere: the state is Off only when the unit's own command made it Off");
 	Check(left.find("return false;") != std::string::npos && left.find("return true;") != std::string::npos, "and answers false for a refused write and true for a track let go");
 
+	// the pivot point's own edit is ended by its own item (0x51e) first; when that is refused the state is still the pivot edit and the leave is refused with that item's words, before 0x51c is asked
+	// (0x51c is not on the pivot edit's page: asking it would answer "not on this page" in place of the reason)
+	size_t const pivotItemAt = left.find("0x51e");
+	size_t const stopAt = pivotItemAt == std::string::npos ? std::string::npos : left.find("0x51c", pivotItemAt);
+	size_t const stillPivotAt = pivotItemAt == std::string::npos ? std::string::npos : left.find("TrackState::PivotEdit", pivotItemAt);
+	size_t const refuseAt = pivotItemAt == std::string::npos ? std::string::npos : left.find("return false;", pivotItemAt);
+
+	Check(pivotItemAt != std::string::npos && stopAt != std::string::npos && stillPivotAt != std::string::npos && refuseAt != std::string::npos && stillPivotAt < refuseAt && refuseAt < stopAt,
+		"a pivot edit that 0x51e could not end is still the pivot edit: the leave answers false before 0x51c is asked");
+	Check(left.find("pivotWritten") != std::string::npos && left.find("LoadTheObjectListAgain();") != std::string::npos, "and what the pivot's write changed in the level is kept for the list's reload, as the track's own write is");
+
 	printf("%s: %d failed\n", checksFailed ? "FAILED" : "ok", checksFailed);
 	return checksFailed ? 1 : 0;
 }
