@@ -1,4 +1,4 @@
-// The test of inteng's SAVE on real levels (Bishop's audit 2026-11-15): a save does what inteng's write_file does (File_Chunk::write_file, mishchnk.cpp:391): prepare_for_output() on the
+// The test of inteng's SAVE on real levels (the audit 2026-11-15): a save does what inteng's write_file does (File_Chunk::write_file, mishchnk.cpp:391): prepare_for_output() on the
 // WHOLE tree (every object header's version number goes up by one, the environment's and the sprites' too, the shape headers get their numbers), then the library writes the whole tree.
 // A save with NOTHING changed on a stock level is therefore not the file's bytes: it is what inteng would write. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -311,7 +311,7 @@ static bool IdNamed(OpenLevelFile &level, char const *name, uint8_t id[8])
 
 // S-35a (11-17): after an edit that adds, renames or takes out an object, a save leaves the level held AS THE FILE IT WROTE, the prepared bytes, as inteng's own tree is after its
 // save: the edit kept the shape's header list of its objects' names as the save makes it (Shape_Header_Chunk::prepare_for_output), so the editor's tree pairs with the prepared
-// bytes. Before, it paired only with its own image (Frost's fallback), and the next save's version numbers went up once less than inteng's.
+// bytes. Before, it paired only with its own image (the fallback), and the next save's version numbers went up once less than inteng's.
 static void HeldIsTheFileWritten(OpenLevelFile &level, std::string const &path, char const *edit)
 {
 	std::vector<char> file, held;
@@ -322,7 +322,7 @@ static void HeldIsTheFileWritten(OpenLevelFile &level, std::string const &path, 
 
 // An object taken out of the level, a save, a second object taken out, a save again: both edits and both saves are made, and the second copy has neither object. Until
 // 2026-11-17 the save paired the editor's tree with the prepared bytes only; once an object was taken out they no longer paired, the level was left unpaired, and the second
-// delete and the second save were refused. The info lines say where the prepared level's chunks differ from the level as held. (Added 2026-11-17 by Frost, Bishop's report
+// delete and the second save were refused. The info lines say where the prepared level's chunks differ from the level as held. (Added 2026-11-17 by Frost, the report
 // from close-out F-1.)
 static void DeletedThenSaved(char const *levelPath, char const *first, char const *second)
 {
@@ -484,9 +484,9 @@ int main(int argc, char **argv)
 	DeleteFileA(copyPath.c_str());
 	DeleteFileA((copyPath + ".bak").c_str());
 
-	// 11-17 (Drake): an object COPIED (Object Placement's Create Duplicate of a shape with no outside file, CreateObjectLike). Preparing the level grows the shape's header (the list
+	// 11-17: an object COPIED (Object Placement's Create Duplicate of a shape with no outside file, CreateObjectLike). Preparing the level grows the shape's header (the list
 	// of the objects that use it), so the tree held stopped pairing with the bytes the first save wrote and every later save was refused (NothingOpen): Object Placement's Exit
-	// saves, so the Save a copy after it failed. Frost's 657abcb pairs the level with the image it holds when the prepared bytes do not pair: this is the P path's red-first case.
+	// saves, so the Save a copy after it failed. The 657abcb pairs the level with the image it holds when the prepared bytes do not pair: this is the P path's red-first case.
 	{
 		OpenLevelFile edited;
 		uint8_t like[8] = {};
@@ -593,7 +593,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// 11-17 (Drake): P's OTHER branch, a placed object whose shape HAS an outside file (Invasion's first: Flam01; Genshd1's locker02 is "Cabinet"): a new object made from the shape
+	// 11-17: P's OTHER branch, a placed object whose shape HAS an outside file (Invasion's first: Flam01; Genshd1's locker02 is "Cabinet"): a new object made from the shape
 	// (CreateObjectFromShape, named "<shape><n>"), renamed (svB), saved three times. The shape's header still lists the made name and the object's chunks were changed in their
 	// bytes, so the editor's tree pairs with neither the prepared bytes nor its own image: SaveAs's step 7 makes the level held the one written. Red on 406f11e (the
 	// second save answered NothingOpen).

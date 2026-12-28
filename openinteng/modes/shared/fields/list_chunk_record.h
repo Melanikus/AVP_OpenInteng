@@ -1,6 +1,6 @@
 // list_chunk_record.h: turns ONE ITEM of a chunk that holds a list (a track's section, one alternate location, one point of a patrol path, one
 // waypoint, ...) into the field panel host's record, read-only. Written 2026-11-15 for AVP_OpenInteng (the records
-// for the chunks Drake's registry says have items). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for the chunks the registry says have items). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY IT ISN'T BuildChunkRecord (chunk_record.h). That one shows a chunk whose fields are numbers counted from the start of its payload.
 // The chunks here are a few numbers of their own and then a LIST, each item with numbers of its own, so the count in the file says how many

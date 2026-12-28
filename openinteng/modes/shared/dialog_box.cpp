@@ -10,7 +10,7 @@ namespace host
 	{
 		size_t const kMostFieldLetters = 10;   // FUN_00474350 builds its fields with FUN_0057de30, an edit of up to 10 letters
 
-		// NO FULL PATH ON THE SCREEN (Drake 2026-11-18, Bishop's privacy item for alpha.1: Sound Edit's title showed "C:\Users\<name>\..."): the words a dialog SHOWS, its title, its
+		// NO FULL PATH ON THE SCREEN (2026-11-18, the privacy item for alpha.1: Sound Edit's title showed "C:\Users\<name>\..."): the words a dialog SHOWS, its title, its
 		// text, its labels, buttons, check boxes and group boxes, have every full path cut to its file's or folder's name (screen_names.h). An edit's contents and a combo's rows are
 		// left as they are: they are what the user types or picks, and what the dialog gives back. A label that asks for its paths whole (wholePaths: only the
 		// first-start form's words, the owner's "Full paths here", 2026-11-23) is left as it is too.
@@ -246,7 +246,7 @@ namespace host
 		buttons.clear();
 		fields.clear();
 
-		// DECIDED (Bishop's Q9c, 11-17; the Strategy box batch): ONE field with no label is inteng's number / text box FUN_00474170 (whole number), FUN_004747f0 (decimal) or FUN_00474bc0 (a
+		// DECIDED (the Q9c, 11-17; the Strategy box batch): ONE field with no label is inteng's number / text box FUN_00474170 (whole number), FUN_004747f0 (decimal) or FUN_00474bc0 (a
 		// name): 400 x 200 (0x47419c, 0x47481c, 0x474bec), the text at 0x12, 0x12 in 0x172 x 0x28 (0x4741d6), the field at 0x1e, 100, 300 x 0x12 (0x47420c), Ok at 100, 0x96 and Cancel at
 		// 200, 0x96, 0x32 x 0x10 (0x474248 / 0x474287). Fields with labels, or more than one, are FUN_00474350's box: 400 x 250 (0x47437c), the text 0x50 high, each field 0x96 wide with its
 		// label at 0xbe (0x4743fd / 0x474438), the next at 0x7c. (Was: every text box 400 x 250.)

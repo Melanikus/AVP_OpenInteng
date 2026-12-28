@@ -12,12 +12,12 @@ picture 1
 # HE-0x49 / HE-F-0047b170: Copy Hierarchy with NO hierarchy chosen does nothing (case 0x49 needs DAT_0063711c): no dialog
 click-bar Hierarchy > Copy Hierarchy
 expect-no-dialog
-# a hierarchy chosen (Frost's open: the right button's pop-up, Select Hierarchy, the list's row M79)
+# a hierarchy chosen (the open: the right button's pop-up, Select Hierarchy, the list's row M79)
 click-win 500 300 right
 click-popup 1
 expect-dialog Select Hierarchy
 click-choice M79
-# the open asks for the sequence at once (Frost's rows): its first row
+# the open asks for the sequence at once (the rows): its first row
 expect-dialog Select Sequence
 click-row 1
 expect-no-dialog

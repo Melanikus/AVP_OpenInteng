@@ -8,7 +8,7 @@
 #include <string.h>
 
 #include "avpx_data.h"
-#include "avpx_data_rules.h"    // the game's own rules on an AVPXRIDE record: RideRecordWhy, RideObjectWhy, RideTrackWhy (Drake's MUST 2: one rule set)
+#include "avpx_data_rules.h"    // the game's own rules on an AVPXRIDE record: RideRecordWhy, RideObjectWhy, RideTrackWhy (the MUST 2: one rule set)
 #include "chunk_object.hpp"     // Object_Chunk, OBJECT_FLAG_PLACED_OBJECT, OBJECT_FLAG_MODULE_OBJECT
 #include "chunk_object_name.hpp"   // OBJECT_NAME_BYTES: an object's name field, as RideObjectWhy reads it
 #include "level_file.h"         // OpenLevelFile: BuildLevel, ReplaceLevel; LevelSeen

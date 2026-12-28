@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop 2's order for alpha.6, its (c)): THE PLOT'S BUDGET. An AI module whose way searches look at more cells than
+# ACCEPTANCE (red first; 2026-11-23, Bishop 2's order for alpha.6, its (c)): THE PLOT'S BUDGET. An AI module whose way searches look at more cells than
 # the budget (autoplot_command.h kAutoPlotMostModuleLooks, 4,000,000: 1.8 times the most of the 10,770 stock AI modules, measured on the 63 stock levels) is
 # stopped there, refused and NAMED with its numbers, and nothing of it is written. Before it the caps alone let one module look at 16,000,000 cells, and a
 # hostile map's plot ended only after a very long time.
@@ -23,6 +23,6 @@ expect-status Auto-plot: 0 AI modules written,
 expect-status not written: stopped by the plot's budget: its way searches looked at
 expect-status more than the 1 an AI module may (lowered by [Editor] AutoPlotMostModuleLooks)
 # ---- and how to plot it in full (the owner, 11-23: "Don't decrease map precision because it would take longer"): the words say the setting that raises it
-# (its section named too, as the lowered and raised words do: Drake's SHOULD 2 on 6774ce25)
+# (its section named too, as the lowered and raised words do: The SHOULD 2 on 6774ce25)
 expect-status raise AutoPlotMostModuleLooks= under [Editor] in AVP_OpenInteng.ini (up to 16000000) to plot it in full
 expect-field plotbudget 1

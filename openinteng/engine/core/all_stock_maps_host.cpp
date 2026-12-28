@@ -1,7 +1,7 @@
 // all_stock_maps_host.cpp: see all_stock_maps.h. Written 2026-11-22 for AVP_OpenInteng (the owner's priority: "my waypoint all
 // maps"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE STEPS of one level (Vasquez's plan, AvP-docs director/plan-all-stock-maps.md), one a frame, so the editor keeps drawing:
+// THE STEPS of one level (the plan, AvP-docs director/plan-all-stock-maps.md), one a frame, so the editor keeps drawing:
 //   Check    <data>\avp_rifs\<name>.RIF opened without following a link, judged on its handle (a plain file on a disk, one name, at most 16 MB),
 //            read whole and hashed (SHA-256); anything else is Skipped, named
 //   Backup   <name>.RIF.bak written CREATE_NEW from the bytes just read; one there already is kept as it is (the oldest copy is always kept); one
@@ -36,7 +36,7 @@ host::LevelSaveSitting &EditorSaveSitting();   // editor_main.cpp
 
 namespace
 {
-	uint64_t const kLevelMostBytes = 16ull * 1024 * 1024;   // open_with.cpp's cap on a level file (Vasquez's plan, step 2)
+	uint64_t const kLevelMostBytes = 16ull * 1024 * 1024;   // open_with.cpp's cap on a level file (the plan, step 2)
 
 	enum class Step
 	{
@@ -221,7 +221,7 @@ namespace
 				return "Windows error " + std::to_string((unsigned long)error);
 			}
 
-			// SOMETHING IS THERE ALREADY (Vasquez's MUST 2): it counts as the kept backup only if it is a plain file, as the editor's own Save rules
+			// SOMETHING IS THERE ALREADY (the MUST 2): it counts as the kept backup only if it is a plain file, as the editor's own Save rules
 			// (level_file.cpp, F7 L6: "a folder or a link of that name isn't the file's copy"). Judged on its handle: on a disk, not a folder or a
 			// reparse point (a link, a dangling one too), one name only (a hard link is another file's), not empty. Anything else is no backup.
 			HANDLE const there = CreateFileW(bak.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
@@ -459,7 +459,7 @@ std::string host::AllStockMaps_WhyNot(bool changesAllowed)
 	else if (!OnWaypointScreen() || waypointMode.Mode() != 0)
 	{
 		// the plot runs only on the Waypoint screen in its first mode (autoplot_command.cpp), so anywhere else every level would come out FAILED
-		// with a new .bak (Vasquez's review, SHOULD 4)
+		// with a new .bak (the review, SHOULD 4)
 		said = "start it from the Waypoint screen in its first mode, where the plot runs";
 	}
 
@@ -485,7 +485,7 @@ bool host::AllStockMaps_Start(host::AutoPlotVolumeCounts const &counts, bool ove
 	run.counts = counts;
 	run.overwriteLinked = overwriteLinked;
 	run.before = openLevelName;
-	// A LEVEL OPENED WITH "OPEN WITH" RUNS TOO (the owner's first real test, 2026-11-23: refused here until then, on Vasquez's review SHOULD 5).
+	// A LEVEL OPENED WITH "OPEN WITH" RUNS TOO (the owner's first real test, 2026-11-23: refused here until then, on the review SHOULD 5).
 	// That review's two points stand, so such a level is never opened again at the end: by its name it would be another file (the editor's
 	// copy in avp_rifs\OpenedByEditor, not his), and its Save would no longer know where it came from. The report says so instead, naming
 	// the file. Nothing of his is touched: a level is closed with nothing to save (or his answer to "Save your level first?"), and every
@@ -741,7 +741,7 @@ void host::AllStockMaps_Frame()
 
 			PutTheCameraBack();   // the camera as it was when the run began
 			run.step = Step::Idle;
-			// said, never silent (Vasquez's review, SHOULD 5): the editor may end holding no level, or another one
+			// said, never silent (the review, SHOULD 5): the editor may end holding no level, or another one
 			run.stage = notReopened ? "your level " + (run.beforeFile.empty() ? std::string("open before") : run.beforeFile) +
 				" was opened with Open with, so it was not opened again: double-click it to open it again" :
 				reopened ? "done" : "done, but the level open before, " + run.before + ", could not be opened again: " + said;
@@ -774,7 +774,7 @@ host::AllStockMapsProgress host::AllStockMaps_Progress()
 	host::AllStockMapsProgress progress;
 
 	// opening the level before (the run's end, or a stop between levels): no level is being worked, so it says how many were reached and names
-	// none, never the first one not started (Drake's find: "level 8 of 22, xxx.RIF: opening the level before" read as if level 8 ran)
+	// none, never the first one not started (the find: "level 8 of 22, xxx.RIF: opening the level before" read as if level 8 ran)
 	bool const ending = run.step == Step::ReopenBefore;
 
 	progress.level = run.step == Step::Idle ? 0 : (ending ? run.at : run.at + 1);

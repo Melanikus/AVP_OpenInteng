@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first): Object Placement's Edit of a BAD GUY opens edobtype's "Edit object properties" in the AvP mode 1:1 (A-8, reassess/object-placement.md OP-132; bad_guy_edit.h). Resource 129 as
 # the bad-guy class shows it: "Type of Object" and its combo, the type's own controls, "Texturing ID" (live for a Marine), "Starts Inactive" - the ONLY box: Game mode and Difficulty are hidden as inteng
-# hides them (Bishop's ruling 11-16: resource style 0x48010003, OnInitDialog 0x10003de0 never shows them) and their flags must come back unchanged (the copy is read back). A pick in the type combo shows
+# hides them (the ruling 11-16: resource style 0x48010003, OnInitDialog 0x10003de0 never shows them) and their flags must come back unchanged (the copy is read back). A pick in the type combo shows
 # that type's controls at once (FUN_10005400). The state line's dialogtext lists the shown combos' and edits' words in the window's order.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Construction

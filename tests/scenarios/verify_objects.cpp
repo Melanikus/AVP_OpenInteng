@@ -268,7 +268,7 @@ static void CheckUp(OpenLevelFile &level, std::string const &asked)
 // "touching <name>|<px>|<py>|<pz>|<nx>|<ny>|<nz>|<within>": the object's box TOUCHES the surface through (px py pz) whose normal, pointing out of it, is (nx ny nz) (65536 = length 1, any
 // length but 0): of the eight corners of its shape's box (its SHAPE chunk's min and max, the shape's own frame), turned by its OBJHEAD1 turn with the turn's own matrix R (as "up" above) and
 // put at its place, the one deepest along the normal is on that plane, within <within> (the file's units) either way: not floating off it, not sunk into it. For placement mode's place
-// (11-19, Bishop's order: the push-out off the surface is the box's extent on the side that meets it).
+// (11-19, the order: the push-out off the surface is the box's extent on the side that meets it).
 static void CheckTouching(OpenLevelFile &level, std::string const &asked)
 {
 	std::vector<std::string> const fields = BarFields(asked, 8);

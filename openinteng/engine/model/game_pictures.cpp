@@ -88,7 +88,7 @@ std::vector<model::GamePicture> model::GamePictures_List(std::vector<std::string
 	}
 
 	// 2. this level's own list, in its order and spelling: every name it holds is one a polygon or a record can name, whatever its kind, but only a name the game's
-	// own rule takes (the list is the level's, so hostile: Tao 3; Dietrich's SHOULD 1 on 556339d0), as the game's own names are held to it
+	// own rule takes (the list is the level's, so hostile: Tao 3; the SHOULD 1 on 556339d0), as the game's own names are held to it
 	for (std::string const &name : levelOwn)
 	{
 		if (list.size() >= kGamePicturesMost)

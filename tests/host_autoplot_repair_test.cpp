@@ -1,5 +1,5 @@
 // host_autoplot_repair_test.cpp: THE REPAIR of a planned alien list (openinteng/modes/waypoint/autoplot_repair.h AutoPlot_Repair) on made lists, one for each of Genshd1's three refusal
-// kinds (69c0f1a0's whole run: 24 overlapping centres in 3 shapes, 14 islands), each checked by Frost's own checker (Waypoints_Check) after the pass; then what it must never
+// kinds (69c0f1a0's whole run: 24 overlapping centres in 3 shapes, 14 islands), each checked by the own checker (Waypoints_Check) after the pass; then what it must never
 // do (take out or trim away an exit, touch a clean list) and the hostile lists. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
@@ -278,7 +278,7 @@ int main()
 				"after (a) the pass goes on: the two door boxes made one, only the excepted exit left (" + (left.empty() ? std::string("nothing else") : left[0].words) + "; " + said + ")");
 		}
 
-		// THE CHECKER'S EXCEPTIONS (11-20: write them, the finding still printed with its reason; Frost's checker unchanged)
+		// THE CHECKER'S EXCEPTIONS (11-20: write them, the finding still printed with its reason; the checker unchanged)
 		host::AutoPlotPlan split;
 		std::vector<WaypointPoint> splitExits;
 

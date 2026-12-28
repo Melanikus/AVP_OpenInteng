@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): the editor's SCREENSHOT KEY on Melanikus's path (GitHub #78, the owner's addition: "a system to show my map, position on it, selected module, mode I was in", for
-# the manual's pictures and as a bug report; Drake, 2026-11-17, Bishop's brief AvP-docs/director/brief-screenshot-key.md; shot_context.h, png_meta.h by Dietrich). inteng has no such key:
+# the manual's pictures and as a bug report; 2026-11-17, the brief AvP-docs/director/brief-screenshot-key.md; shot_context.h, png_meta.h by Dietrich). inteng has no such key:
 # Print Screen's slot is never read, and Shift+F12 saves nothing (FUN_004705a0 saves camera slots with Shift + F1 to F10 only).
 # Print Screen (Windows hands it to a window as a key-UP only: posted that way here) and Shift+F12 save the frame AS SHOWN into Documents\AVP_OpenInteng\shots (a hidden run: the run's own
 # AVP_OpenInteng\shots) as <map>-<YYYYMMDD>-<HHMMSS>.png, with the context as JSON in the PNG's iTXt "AVP_OpenInteng". They are taken before any menu or dialog and CHANGE NOTHING: an open

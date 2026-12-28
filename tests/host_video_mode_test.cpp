@@ -1,10 +1,10 @@
 // The test for openinteng/modes/video/video_mode.cpp, the owner's Video mode's engine, pressed as its screen presses it. Written 2026-11-22 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY: two of the mode's refusals can't be reached from its screen (Frost's acceptance, 11-22: with no video the screen offers no control at all, and Cancel only
+// WHY: two of the mode's refusals can't be reached from its screen (the acceptance, 11-22: with no video the screen offers no control at all, and Cancel only
 // while a video is read or made), so only a test that presses the engine itself proves them: "Drop a video first (or use Load -> Browse)" and "Nothing is being
 // read or made". And the Save's window is the user's last look before a film is written over: its number box is one row tall (a combo's box height is its row's,
-// dialog_box.cpp), and a number a stock level plays says so in the question itself (Vasquez's review, 11-22: 103 is stock Derelict's briefing), as the question
+// dialog_box.cpp), and a number a stock level plays says so in the question itself (the review, 11-22: 103 is stock Derelict's briefing), as the question
 // about one of Rebellion's films no level plays already did.
 //
 // The windows the engine opens are stand-ins here (Dialogs_Form, Dialogs_Confirm, FmvPreview_Start/Stop, below): each keeps what it was asked, and the test
@@ -99,7 +99,7 @@ bool host::FmvPreview_Ended()
 	return false;
 }
 
-// THE MEMORY MADE SHORT, for "A film made with the memory short" below (Vasquez's MEDIUM on b6956a3d): while refuseOver is above 0, every C++ block over that many
+// THE MEMORY MADE SHORT, for "A film made with the memory short" below (the MEDIUM on b6956a3d): while refuseOver is above 0, every C++ block over that many
 // bytes, asked for on any thread, is refused as Windows refuses one when a 32-bit editor's 2 GB are used up (std::bad_alloc); refusedBlocks counts them. At 0 (the
 // rest of the test) a block is malloc's, as the library's own operator new gives it
 static std::atomic<size_t> refuseOver{ 0 };
@@ -320,7 +320,7 @@ int main()
 
 	std::string const filmsFolder = std::string(theGameFolder) + "\\FMVs\\";
 
-	// ---- with no video: every press but Cancel is refused with the way to give one; Cancel, with nothing being read or made, says so (Frost's two words)
+	// ---- with no video: every press but Cancel is refused with the way to give one; Cancel, with nothing being read or made, says so (the two words)
 	puts("No video:");
 	CheckRefused("Cancel", "Nothing is being read or made", "Cancel with nothing read or made");
 	CheckRefused("Fit", "Drop a video first (or use Load -> Browse)", "Fit with no video (the empty screen's own \"Load -> Browse\")");
@@ -413,7 +413,7 @@ int main()
 
 	Check(encodes == 0, "no film was made: every No made nothing");
 
-	// ---- A FILM MADE WITH THE MEMORY SHORT (Vasquez's MEDIUM on b6956a3d): Save and Preview made their film from a whole copy of the held clip, asked for on the
+	// ---- A FILM MADE WITH THE MEMORY SHORT (the MEDIUM on b6956a3d): Save and Preview made their film from a whole copy of the held clip, asked for on the
 	// editor's own thread outside every catch, so in a 32-bit editor a video near 600 s (370 MB of it) could end the editor. Here, while Preview is pressed and its film
 	// made, no block over 512 KB can be had, and the held clip's pictures are 1.1 MB (30 frames): a copy of them can't be had. No exception may leave the press, no
 	// block may be refused at all (nothing the size of the pictures is asked for, on any thread), and the encoder must be handed the cut's own 30 frames and their
@@ -467,7 +467,7 @@ int main()
 	Check(Said() == "there is not the memory for this video in the editor (a shorter video may fit)", "and the job ends in words: \"" + Said() + "\"");
 	Check(host::VideoMode_View().phase == host::VideoModePhase::Loaded && host::VideoMode_View().sourceWords == heldWords, "the clip still held, as it was");
 
-	// ---- ONE PREVIEW FILM PER EDITOR (card 2d, cards-after-alpha5.md; Dietrich 2026-11-23, Bishop 2: in alpha.6). Two editors previewing at once (run-shards'
+	// ---- ONE PREVIEW FILM PER EDITOR (card 2d, cards-after-alpha5.md; 2026-11-23, Bishop 2: in alpha.6). Two editors previewing at once (run-shards'
 	// shards, or the owner's two windows) shared one %TEMP%\AVP_OpenInteng-video-preview\preview.smk: the one playing it held it open, so the other's preview was
 	// refused, "Windows won't put the new file in place of preview.smk (error 5)" (the alpha.6 final rounds on b0e2f932 and f881cc47: acceptance-video-mode and
 	// -video-preview-over). Here two other editors' films are held open as a playing editor holds its own: the shared name of the editors before this fix, and
@@ -542,7 +542,7 @@ int main()
 			"plus the preview folder's name (" + std::to_string(longFolder.size()) + " letters: \"" + Narrow(longFolder) + "\")");
 	}
 
-	// ---- THE PLAYER'S PATH IN THE SYSTEM'S OWN LETTERS (Vasquez's review of 605357a1, SHOULD 1): Barry's decoder opens the preview by a name in the system's code
+	// ---- THE PLAYER'S PATH IN THE SYSTEM'S OWN LETTERS (the review of 605357a1, SHOULD 1): Barry's decoder opens the preview by a name in the system's code
 	// page, and the conversion's result was never looked at: a folder that doesn't fit, or letters the code page can't say, gave the player a cut name or one of '?'s.
 	// Georgian letters are in no Windows code page, so the second case is the same on every PC
 	puts("The player's path in the system's own letters:");

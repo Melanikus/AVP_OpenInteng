@@ -83,7 +83,7 @@ namespace host
 	// The whole JSON object, format 1, every text through Shot_ScrubPaths and Shot_JsonString, every list bounded
 	std::string Shot_Json(ShotContext const &context);
 
-	// "<map>-<YYYYMMDD>-<HHMMSS>.png" (Bishop's brief for #78): the map's name without its ending, made safe as a file name (letters, digits, "_" and "-"; anything else "_"; at most 48;
+	// "<map>-<YYYYMMDD>-<HHMMSS>.png" (the brief for #78): the map's name without its ending, made safe as a file name (letters, digits, "_" and "-"; anything else "_"; at most 48;
 	// "level" when nothing is left), the date and the time; number 1 to 99 adds "-<number>" before ".png" (more shots in the same second). Empty for a number outside 0 to 99 or a
 	// time outside the calendar (year 1601 to 9999, as SYSTEMTIME has it).
 	std::string Shot_FileName(std::string const &map, ShotTime const &when, int number);

@@ -54,7 +54,7 @@ namespace host
 
 		// THE TARGET FOLDER: made if it isn't there (one folder, in a folder that is), then opened and judged on its OWN HANDLE: a folder on a disk, not a link or
 		// a junction, and never the old tools' package (<game>\Tools\shape_rifs: the owner's, read only). The package is told by the folder's own final path,
-		// as Windows gives it from the handle, so no short 8.3 name ("TOOLS~1\SHAPE_~1") and no trailing dot can stand in for it (Vasquez's review, 11-23).
+		// as Windows gives it from the handle, so no short 8.3 name ("TOOLS~1\SHAPE_~1") and no trailing dot can stand in for it (the review, 11-23).
 		// The handle is KEPT OPEN for the whole map, sharing no deletion, so the folder can't be renamed or swapped for a junction while its shapes are written.
 		// "" when it may be written in (*held is then the open handle, the caller's to close).
 		std::string FolderOpen(std::string const &folder, HANDLE *held)
@@ -127,7 +127,7 @@ namespace host
 			return name;
 		}
 
-		// THE FOLDER, LISTED ONCE A MAP (Vasquez's MUST, 11-23: each shape listed the folder and read the files there again, about K^2/2 opens for a map's K
+		// THE FOLDER, LISTED ONCE A MAP (the MUST, 11-23: each shape listed the folder and read the files there again, about K^2/2 opens for a map's K
 		// shapes, each file read whole): every name in it, in small letters, with its size and whether it is a plain file (not a folder or a link), and the
 		// SHA-256 of each one read so far, so a file is read at most once a map, and only when its size is the shape's. The names this map writes join it.
 		struct Entry
@@ -138,7 +138,7 @@ namespace host
 			bool read = false;       // read this map already (its sha256 then known, "" when it couldn't be read)
 			std::string sha256;
 			std::vector<char> bytes; // kept only when its sha256 is one of this map's shapes' (Listing::wanted), for the byte compare without a second read
-			std::vector<char> const *own = nullptr;   // a file this map wrote: its bytes ARE the map's own shape's, pointed at, not copied (Vasquez, 11-23)
+			std::vector<char> const *own = nullptr;   // a file this map wrote: its bytes ARE the map's own shape's, pointed at, not copied (11-23)
 		};
 
 		struct Listing
@@ -184,7 +184,7 @@ namespace host
 			do
 			{
 				// (WC_NO_BEST_FIT_CHARS: a letter the code page lacks is never "best fitted" onto another, so one name can't take another's place in the
-				// listing; such a name is listed as taken, not as a plain file: Vasquez's review, 11-23, as StockCheck's RifNames does)
+				// listing; such a name is listed as taken, not as a plain file: The review, 11-23, as StockCheck's RifNames does)
 				BOOL unsaid = FALSE;
 				int const length = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, found.cFileName, -1, nullptr, 0, nullptr, &unsaid);
 				std::string name(length > 1 ? (size_t)length - 1 : 0, '\0');
@@ -269,7 +269,7 @@ namespace host
 			return std::string();
 		}
 
-		// The written file renamed THROUGH ITS OWN HANDLE to `target` (a whole path), never over a name that is there (Drake's and Vasquez's SHOULD, 11-23: a
+		// The written file renamed THROUGH ITS OWN HANDLE to `target` (a whole path), never over a name that is there (the and the SHOULD, 11-23: a
 		// rename by path, after the close, could give the shape's name to whatever stood under the .part's name by then). FILE_RENAME_INFO has a variable
 		// length, so it is a FIXED buffer, the name put in a letter at a time, each place checked against the buffer's own room (as tests/make_junction.h does):
 		// no byte count is made from the path. True when renamed; else *error is Windows' (ERROR_ALREADY_EXISTS: the name is taken).
@@ -307,13 +307,13 @@ namespace host
 			return true;
 		}
 
-		// Bytes written as a NEW file, WHOLE OR NOT AT ALL (Drake's question, 11-23: an editor killed part way, by taskkill or a power cut, must never leave a
+		// Bytes written as a NEW file, WHOLE OR NOT AT ALL (the question, 11-23: an editor killed part way, by taskkill or a power cut, must never leave a
 		// half shape under a shape's name, for the import to meet later). They go first into a file of a name no reader looks at ("~<process>-<n>.part": not a
 		// .rif, and short, so a folder whose path fits the .rif fits it too; CREATE_NEW, never through a link: FILE_FLAG_OPEN_REPARSE_POINT), are flushed to
 		// the disk, and only then is that very file, through its own handle, renamed to the shape's name, a rename that never replaces: so <name>.rif is either
 		// the whole shape or not there, and no name is used by its path after the write. A kill before the rename leaves only a .part, which nothing reads (a
 		// player who finds one may delete it: shapes.txt's heading says so). "" written, "taken" when something of the shape's name is there now, else why. A
-		// file that couldn't be written whole, or not named, is deleted through its own handle before it is closed (Vasquez's review, 11-23).
+		// file that couldn't be written whole, or not named, is deleted through its own handle before it is closed (the review, 11-23).
 		std::string WriteNew(std::string const &folder, std::string const &name, std::vector<char> const &bytes)
 		{
 			static unsigned long count = 0;
@@ -409,7 +409,7 @@ namespace host
 		}
 
 		// A field of shapes.txt as one plain field: every letter below 32 (a tab, a line end) and 127 made a space, since a name from a stranger's map can
-		// hold any byte and the file is split by tabs and lines (Vasquez's review, 11-23)
+		// hold any byte and the file is split by tabs and lines (the review, 11-23)
 		std::string OneField(std::string text)
 		{
 			for (char &c : text)
@@ -599,7 +599,7 @@ namespace host
 					continue;   // (taken by something else: the next name)
 				}
 
-				// its shapes.txt line and its listing entry made BEFORE the write, so after it only shapes.txt's own disk write is left (Vasquez's nit, 11-23:
+				// its shapes.txt line and its listing entry made BEFORE the write, so after it only shapes.txt's own disk write is left (the nit, 11-23:
 				// out of memory between the write and the line would leave a .rif with no line)
 				std::string const line = ProvenanceLine(shape, name, mapName, map.sha256);
 				Entry written;
@@ -662,7 +662,7 @@ namespace host
 	{
 		bool LevelToFolderUnguarded(std::string const &levelPath, std::string const &shapeFolder, ShapeLevelReport *report);
 
-		// OUT OF MEMORY anywhere in a one call per map (Vasquez's MUST, 11-23: a 32-bit editor, and a map at the limits holds about 250-300 MB of large
+		// OUT OF MEMORY anywhere in a one call per map (the MUST, 11-23: a 32-bit editor, and a map at the limits holds about 250-300 MB of large
 		// blocks at its peak) fails the MAP, in words, never the editor, as the level open does (level_file.cpp OpenLevelFile::Open). report->read stays
 		// as it was. Both one calls (from a path, from bytes read already) are guarded by it.
 		template <typename Work>
@@ -926,7 +926,7 @@ namespace host
 		return check;
 	}
 
-	// OUT OF MEMORY in the stock check (Vasquez's MUST, 11-23) is said, never the end of the editor: the check comes back with the refusal in words
+	// OUT OF MEMORY in the stock check (the MUST, 11-23) is said, never the end of the editor: the check comes back with the refusal in words
 	ShapeStockCheck ShapeExtract_StockCheck(std::string const &dataFolder)
 	{
 		try

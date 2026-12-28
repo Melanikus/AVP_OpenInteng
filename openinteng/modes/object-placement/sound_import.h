@@ -46,7 +46,7 @@ namespace host
 	void SoundImport_DroppedElsewhere(std::vector<std::wstring> const &paths);
 
 	// True when at least one path ends in ".wav" (any capitals). WAVs dropped TOGETHER with other files (a picture): nothing is taken, and the status line says
-	// to drop them apart (Vasquez's review SHOULD 1, 11-27: the texture import's words told a WAV that a video goes in Video mode)
+	// to drop them apart (the review SHOULD 1, 11-27: the texture import's words told a WAV that a video goes in Video mode)
 	bool SoundImport_AnySound(std::vector<std::wstring> const &paths);
 	void SoundImport_DroppedMixed();
 

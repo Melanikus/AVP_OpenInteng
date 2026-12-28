@@ -6,12 +6,12 @@
 // WHERE IT LIVES: one AVPXRIDE record for each ticked track object, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water's, the rain's and the waterfalls'
 // records. Only AvPx reads it; Steam's AvP keeps AVPXDATA as plain bytes and never looks inside, so its track objects move as they always did and carry nothing.
 // The released Open Inteng alpha.11, which has none of this, keeps the record byte for byte through an edit and a save (measured 2026-12-02).
-//   AVPXRIDE version 1 (Frost's design, AvP-docs review/avpxride-record-frost.md section 1; his golden writer AvP-docs tools/frost/ghost/ghost-append.js
+//   AVPXRIDE version 1 (the design, AvP-docs review/avpxride-record-frost.md section 1; his golden writer AvP-docs tools/frost/ghost/ghost-append.js
 //   "ride <index> <name>" writes it): 84 bytes, its 12-byte heading included, AVPXRAIN version 1's shape:
 //     version (1), the track object's object number (its OBJHEAD1 index_num, 0 to 65535), then 64 bytes: its name (1 to 63 printable letters), a NUL, zeros.
 //   Both the number and the name: names repeat in a level, and a number can be used again once its object is deleted.
 //
-// ONE RULE SET (Drake's MUST 2 on 0aa73796): whether an object CARRIES is what the game decides, by its own three rules (avpx_data_rules.h, AvPxRules), run here in
+// ONE RULE SET (the MUST 2 on 0aa73796): whether an object CARRIES is what the game decides, by its own three rules (avpx_data_rules.h, AvPxRules), run here in
 // the game's order (its TakeRide, projload.cpp) over the open level: the record alone (RideRecordWhy: version, size, the cap counted over the records ACCEPTED so
 // far, the number, the name, a number an ACCEPTED record named already), the object (RideObjectWhy: there, its name, a track object, made), and its track as the
 // game makes it (RideTrackWhy: 50 m/s, a turn a second). The info line's note for a record left out is the game's own words.

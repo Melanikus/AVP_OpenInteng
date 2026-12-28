@@ -34,7 +34,7 @@ expect-field-has dialoglabels stock 1 (the fall's stream)
 expect-field-has dialogbuttons Pick_picture...
 expect-field-not-has dialogcombos Stock_
 # ITS TICK BOX'S WORDS ARE DRAWN (a tick box draws only its box and its X, dialogs.cpp: its words are a label beside it, as every inteng window has them), and the
-# box is a tick box's own 12 x 12 (red: the words given to the box itself, never drawn, and the box drawn as a long empty frame; Bishop's order, 2026-12-01)
+# box is a tick box's own 12 x 12 (red: the words given to the box itself, never drawn, and the box drawn as a long empty frame; the order, 2026-12-01)
 expect-field-has dialoglabels Spray at its foot
 expect-field-has dialogchecks 12 12
 picture 1

@@ -192,7 +192,7 @@ namespace host
 
 		// A shape's chunk is one of these (the subset's refusals): none may be present on either shape. SHPUVCRD and SHPTEXFN are merged (TB-C8a), SHPMRGDT too (TB-C8c, below),
 		// and the first's first SHPPCINF goes (TB-C8g, below).
-		// NAMED (Bishop's ruling 2026-11-17, TB-C8e / C8f): ANIMSEQU and CONSHAPE are refused, not merged: no placed object of six stock levels has either, inteng's ANIMSEQU merge
+		// NAMED (the ruling 2026-11-17, TB-C8e / C8f): ANIMSEQU and CONSHAPE are refused, not merged: no placed object of six stock levels has either, inteng's ANIMSEQU merge
 		// corrupts (FUN_004497a0 / 004495f0: the frames' points are not moved, an unmatched first sequence is deleted), and a CONSHAPE was copied through unmerged (wrong data).
 		// SHPMORPH: inteng refuses it too, before anything is merged (TB-C8i).
 		char const *const kRefusedChunks[] = { "ANIMSEQU", "CONSHAPE", "SHPMORPH" };   // TEXTANIM is merged (TB-C8d, below)
@@ -398,7 +398,7 @@ namespace host
 		// made): version 0 (+0x54; the save adds 1), its number one past the highest (+0x58 = -1: the library numbers it), its name list the first object's alone. Two parts
 		// differ, named: INTENG BUG, FIXED: inteng's flags are 0 (+0x50), so the copy lost the shape's own SHAPE_FLAG_ bits the game reads (projload.cpp: SHAPE_FLAG_EXTERNALFILE);
 		// ours keeps them, less GENERAL_FLAG_LOCKED (a new shape is nobody's, as inteng's 0 has it). INTENG BUG, FIXED: inteng never writes the lock user (+0x2c..+0x3c), so the
-		// file got whatever its heap held there; ours writes none. (Dietrich 2026-11-18, TB-C8's "fresh SHPHEAD1, TO CHECK".)
+		// file got whatever its heap held there; ours writes none. (2026-11-18, TB-C8's "fresh SHPHEAD1, TO CHECK".)
 		size_t const kShapeFlagsAt = 0;
 		size_t const kShapeLockUserAt = 4;
 		size_t const kShapeLockUserBytes = 16;

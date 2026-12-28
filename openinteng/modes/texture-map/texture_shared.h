@@ -1,4 +1,4 @@
-// texture_shared.h: the Texture Map's SHARED calls, for every part of the mode that edits polygons (TM-A, texture-map-closeout-frost.md: Frost's; Dietrich's sub-mode
+// texture_shared.h: the Texture Map's SHARED calls, for every part of the mode that edits polygons (TM-A, texture-map-closeout-frost.md: Frost's; the sub-mode
 // frames, corners and Merge call them where inteng does). The pure maths they use, the merged pair as one quad (FUN_0055cdf0) and the wrap's move, are in
 // openinteng/engine/model/texture_quad.h; the undo ring itself is openinteng/engine/model/undo_ring.h. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".

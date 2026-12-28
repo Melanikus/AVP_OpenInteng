@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "all_stock_maps_screen.h"   // All stock maps' disclaimer (Drake)
+#include "all_stock_maps_screen.h"   // All stock maps' disclaimer
 #include "all_stock_maps_ui.h"       // kWaypointAlienAutoAllStockMaps
 #include "chunk.hpp"
 #include "chunk_object.hpp"
@@ -78,7 +78,7 @@ namespace
 		return true;
 	}
 
-	// THE RUN: Dietrich's entry point (see the file's head) with the counts and the Overwrite box (off: the AI modules already linked are kept); false only when a run is
+	// THE RUN: The entry point (see the file's head) with the counts and the Overwrite box (off: the AI modules already linked are kept); false only when a run is
 	// going already
 	void RunTheModules(std::vector<int32_t> const &modules, host::AutoPlotVolumeCounts const &counts, bool overwriteLinked)
 	{
@@ -139,7 +139,7 @@ bool host::AlienAutoWaypointCommand(int32_t command, int32_t pickedModule)
 		return true;
 	}
 
-	// ALL STOCK MAPS (the owner's wishlist item 5, Drake's all_stock_maps_screen.h): the disclaimer first; it needs no level of its own open
+	// ALL STOCK MAPS (the owner's wishlist item 5, the all_stock_maps_screen.h): the disclaimer first; it needs no level of its own open
 	if (command == kWaypointAlienAutoAllStockMaps)
 	{
 		AllStockMaps_Open();

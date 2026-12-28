@@ -235,7 +235,7 @@ namespace host
 	// null): how many pairs the checks parted.
 	PolyMergeResult PolyEdit_SetMergeData(OpenLevelFile *file, uint8_t const *id, std::vector<int32_t> const &numbers, std::string *why, size_t *parted = nullptr);
 
-	// FUN_0055d500 on the shape of object `id` as the level holds it (Texture Map's start checks every slot, FUN_00544510 0x5449cc; Frost, 2026-11-18): the checks of
+	// FUN_0055d500 on the shape of object `id` as the level holds it (Texture Map's start checks every slot, FUN_00544510 0x5449cc; 2026-11-18): the checks of
 	// PolyEdit_CheckMergedPairs on its pairing and polygons. *parted: how many pairs they part; *polygonsChanged: whether a polygon's flags, type or colour change. With
 	// `write`, and only when something changes, the parted pairing (the shape's own SHPMRGDT, not its sub-shapes': FUN_0055d500 changes the working array) and the
 	// polygons are written, and the loader reads the level again; without, nothing is written (a survey). A shape with no SHPMRGDT: Done, nothing checked.
@@ -289,7 +289,7 @@ namespace host
 	// A NEW placed object named `name` (plain letters, no object of the level has it), at place (millimetres) and turned as turn (an object header's four floats), around a COPY of the shape of
 	// the object with that ID: every chunk of the shape copied as it is but its SHPHEAD1, whose list of users is emptied and which gets the number one past the level's highest (as Split's
 	// copy, CloneShapeChunk). The copy is the new object's alone, so Rescale can then size it without touching the original. One change, read by the game's loader before it is swapped in.
-	// (Frost 2026-11-19, the mech proof: small stand-ins from the level's own shapes, its own objects left as they are.)
+	// (2026-11-19, the mech proof: small stand-ins from the level's own shapes, its own objects left as they are.)
 	PolySplitResult PolyEdit_CopyShapeAsObject(OpenLevelFile *file, uint8_t const *id, char const *name, int32_t const *place, float const *turn, uint8_t *newId, std::string *newName, std::string *why);
 
 	// Whether polygons of the object's shape may be flagged for deletion: inteng's Delete polys refuses a shape with a SHPMORPH or an ANIMSEQU ("Can't alter shapes with morphing data", FUN_0056fd40). False for an object that is not there.

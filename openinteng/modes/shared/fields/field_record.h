@@ -8,7 +8,7 @@
 //   them hold (a vector of strings would move short strings about);
 // - so the record can't be copied (a copy would point into the one it came from), only moved.
 //
-// A strategy's builder (BuildStrategyRecord, Drake's strategy_record.h) fills this same record, so an object's header and its strategy
+// A strategy's builder (BuildStrategyRecord, the strategy_record.h) fills this same record, so an object's header and its strategy
 // can be shown in one.
 
 #pragma once

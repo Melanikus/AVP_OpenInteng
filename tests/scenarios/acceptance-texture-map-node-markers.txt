@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): TM-B, the texture windows' node markers are inteng's sprites (FUN_005535a0 / FUN_00553ab0: a node's a plus three pixels thick, white in the middle and
-# blue either side; the current node's a thin blue plus; Dietrich, 2026-11-18). Ours drew 9 x 9 boxes, white, the current one red (ff4040): an invented look. The path: Invasion,
+# blue either side; the current node's a thin blue plus; 2026-11-18). Ours drew 9 x 9 boxes, white, the current one red (ff4040): an invented look. The path: Invasion,
 # Mode > Texture Map, the quad at 0.50 0.60, Tab: no red round the window (875,560 133 x 140); M, Tab: the same. Pictures.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

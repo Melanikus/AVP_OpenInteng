@@ -297,7 +297,7 @@ void BeginTheFrameStep()
 	seconds = seconds < 0.0 ? 0.0 : (seconds > 0.1 ? 0.1 : seconds);
 
 	// speed x 16384 of inteng's engine units a second; its engine unit is a hundredth of the game's millimetre (DAT_00607bd8 = 100 x the file's scale, and the game's world is the file's
-	// units x that same scale), so the step is speed x 163.84 game millimetres a second on every level, with NO scale factor (Vasquez's read through Bishop, 2026-11-16: the step was
+	// units x that same scale), so the step is speed x 163.84 game millimetres a second on every level, with NO scale factor (the read through Bishop, 2026-11-16: the step was
 	// multiplied by local_scale, too fast or too slow on any level whose scale isn't 1)
 	stepCarry += (double)speedUnits * 16384.0 / 100.0 * seconds;
 	stepMillimetres = floor(stepCarry);

@@ -3,7 +3,7 @@
 # Why (11-29, the Stranded): a start made in Open Inteng was ADDED beside the level's own; the game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position),
 # so the new one did nothing, and once he deleted the old one, the level was left with only the new start, in the air above base2c (AvPx: "in room (no room)").
 # Now Create writes the view's place and turn into the level's FIRST AVPSTART: no second chunk, the list shows one start, "Player Start 1", and every other start chunk and every
-# generator stay as they are. A level with no start gets one, as before. (Drake's 11-18 reading of inteng, FUN_004d9af0 0x4db273-0x4db31a, FUN_004216d0, FUN_00422110: the start
+# generator stay as they are. A level with no start gets one, as before. (the 11-18 reading of inteng, FUN_004d9af0 0x4db273-0x4db31a, FUN_004216d0, FUN_00422110: the start
 # goes LAST on the list and the starts are numbered; the owner's spec decides, and OP-29's row says so.)
 # The start is drawn as inteng's shape 9, the human figure: red 0xfc0000 with a blue 0x0000fc edge (reassess/editor-icons.md). It flies as every placed object does (slot +0x48,
 # 0x4def60). The AVPSTART chunk holds the place, the turn and a module ID, no name (avp_chunk.cpp AVP_Player_Start_Chunk).
@@ -37,7 +37,7 @@ wait 400
 picture 1
 expect-colour picture 0 0 1008 729 0000fc 0.0003 40
 # the start's red fc0000 faces are behind its blue ones from here, so they are not seen (drake-icondepth: the icons are drawn as a depth buffer draws them, as
-# inteng's display blocks; Drake's control with the depth buffer on reads 0.0000 for it here too; Frost's NIT: asserted, not only left out)
+# inteng's display blocks; the control with the depth buffer on reads 0.0000 for it here too; the NIT: asserted, not only left out)
 expect-colour-at-most picture 0 0 1008 729 fc0000 0.0005 40
 
 # ---- 3. Found again by Object > Find, it flies as the others do; the save holds it moved, still the only start, nothing else changed

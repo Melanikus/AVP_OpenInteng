@@ -1,5 +1,5 @@
 // The test of AutoLink's cameras and read-back (openinteng/modes/module-linking/autolink_views.*), against the rows AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-1..AP-8. Written 2026-11-16 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It reads no file. Each check's words say what it proves.
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It reads no file. Each check's words say what it proves.
 
 #include <stdio.h>
 #include <string.h>

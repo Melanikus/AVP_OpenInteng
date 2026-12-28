@@ -11,8 +11,8 @@ namespace host
 {
 	char const kAllStockMapsTitle[] = "All stock maps";
 
-	// BISHOP 2'S SHORT DRAFT for the owner ("make our disclaimer shorter"), with the run's time from Vasquez's plan (plan-all-stock-maps.md), and what the
-	// Overwrite tick does to every level (Dietrich 11-22: the tick is the plot's answer, its own question never opens during the run)
+	// BISHOP 2'S SHORT DRAFT for the owner ("make our disclaimer shorter"), with the run's time from the plan (plan-all-stock-maps.md), and what the
+	// Overwrite tick does to every level (11-22: the tick is the plot's answer, its own question never opens during the run)
 	char const kAllStockMapsWords[] =
 		"All stock maps adds alien wall and ceiling waypoints to every Marine and Predator campaign level, one after another, with the options "
 		"below. It takes a while: about 30 to 45 minutes.\n\n"
@@ -111,7 +111,7 @@ namespace host
 			return words;
 		}
 
-		// A REASON ON THE SCREEN (Vasquez's review, SHOULD): the engine's words can end with a level's whole path ("...: C:\Users\<name>\...\derelict.RIF"),
+		// A REASON ON THE SCREEN (the review, SHOULD): the engine's words can end with a level's whole path ("...: C:\Users\<name>\...\derelict.RIF"),
 		// and inteng's text screen, unlike the status line, shows a path as it is, so the user's own folder would be on the owner's recording. On the
 		// screen every full path is cut to its last part (screen_names.h ScreenNames_Cut, the status line's own rule); the log keeps the whole path
 		std::string Shown(std::string const &text, bool onScreen)

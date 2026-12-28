@@ -11,7 +11,7 @@
 //   partner (the partner's wins where both have it), and the near one own-first.
 // - With Shift (param 1): the same on every frame of the polygon's texture animation (a frame: six numbers, u0 v0 u1 v1 u2 v2, as TEXTANIM holds them), and for a pair on both polygons'
 //   frames together when both animate in the same group (0x571666-...).
-// DECIDED UV-NODES-FILE-QUAD (Drake 11-18): a polygon of the FILE with four corners of its own (inteng holds none: its quads are two triangles and their pairing) is turned as inteng turns a
+// DECIDED UV-NODES-FILE-QUAD (11-18): a polygon of the FILE with four corners of its own (inteng holds none: its quads are two triangles and their pairing) is turned as inteng turns a
 // merged quad's four corners, in its own order: Cycle k <- k + 1, 3 <- 0; Reverse 0 <-> 3, 1 <-> 2.
 
 #pragma once

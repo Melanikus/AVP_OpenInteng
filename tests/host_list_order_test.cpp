@@ -1,5 +1,5 @@
 // The test for the list dialog's order (list_order.h): the same order as inteng's insertion (FUN_00475bf0 0x476403-0x476670, each row after the ones not above it), and fast on a hostile
-// level's row count (Vasquez's find through Bishop, 2026-11-16: 100,000 rows froze Find / Select). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own
+// level's row count (the find through Bishop, 2026-11-16: 100,000 rows froze Find / Select). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt. No window, none of the game.
 
 #include <stdint.h>

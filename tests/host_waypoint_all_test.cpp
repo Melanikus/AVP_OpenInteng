@@ -1,5 +1,5 @@
 // host_waypoint_all_test.cpp: waypoint_all.h (THE WAYPOINT DISPLAY's data: every AI module's alien list at once, cached) on PRIVATE copies of stock Genshd1 and of the auto-plot's v2d
-// Genshd1 (AvP-builds-excluded/autoplot-genshd1-v2, sha 21f1578e; never the Steam file). Frost's waypoint_net_level.h reads the same lists the stock loader's way and is the oracle.
+// Genshd1 (AvP-builds-excluded/autoplot-genshd1-v2, sha 21f1578e; never the Steam file). The waypoint_net_level.h reads the same lists the stock loader's way and is the oracle.
 // Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Arguments: the stock Genshd1, the v2d Genshd1 (its checks are skipped, and say so, where it isn't there: CI), a scratch folder of its own (the copies go there).
@@ -23,7 +23,7 @@
 
 static int checks = 0, checksFailed = 0;
 
-// the game's file and message calls the loader makes, as host_waypoint_net_level_test.cpp has them (Frost): files opened for reading only
+// the game's file and message calls the loader makes, as host_waypoint_net_level_test.cpp has them: files opened for reading only
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
 	if (access != GENERIC_READ || creation != OPEN_EXISTING)
@@ -135,7 +135,7 @@ static double MsSince(std::chrono::steady_clock::time_point from)
 	return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
 }
 
-// the same masters in the same order, the same boxes each, as Frost's reader (the stock loader's way: projload.cpp 2497)
+// the same masters in the same order, the same boxes each, as the reader (the stock loader's way: projload.cpp 2497)
 static bool SameAsFrost(OpenLevelFile *open, std::vector<host::AlienNet> const &nets, std::string *words)
 {
 	std::vector<host::WaypointNetModule> frost;

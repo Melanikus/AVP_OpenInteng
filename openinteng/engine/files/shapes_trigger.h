@@ -1,7 +1,7 @@
 // shapes_trigger.h: THE SEARCH OF NEW MAPS FOR OBJECT SHAPES, one map a frame (the owner, 2026-11-23: "whenever any new map not in its ini is found it'll scan
 // it too"; the spec: AvP-docs/director/plan-first-launch-shapes.md, "The owner's new rule", 2 to 4). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: the reading and the search are given to it (the host gives
-// Frost's ShapeExtract_ReadMapFile and ShapeExtract_LevelToFolder), so it is tested without files.
+// The ShapeExtract_ReadMapFile and ShapeExtract_LevelToFolder), so it is tested without files.
 //
 // WHAT IT DOES with the maps found (every .rif under the data folder's avp_rifs and avp_huds, and a level the editor opens, in a fixed order) and the lists
 // already kept (shapes_scanned.h: the maps searched, and the maps whose shapes the player declined): each Step takes ONE map, so the editor keeps drawing:
@@ -32,7 +32,7 @@
 
 namespace host
 {
-	// What one map's search gave (the host fills it from Frost's ShapeLevelReport)
+	// What one map's search gave (the host fills it from the ShapeLevelReport)
 	struct ShapesMapSearch
 	{
 		size_t written = 0;        // new shape files written into shape_rifs
@@ -45,7 +45,7 @@ namespace host
 	{
 		size_t fresh = 0;          // its shapes that no file in shape_rifs holds
 		std::string why;           // empty when it was scanned, else why it couldn't be
-		// the scan failed for a passing reason, not for the map's bytes (the editor short of memory; Vasquez's NIT 1 on 5fcbb844): it is NOT put on the list,
+		// the scan failed for a passing reason, not for the map's bytes (the editor short of memory; the NIT 1 on 5fcbb844): it is NOT put on the list,
 		// so it is scanned again when it is next opened. A map whose bytes can't be scanned (again false) is listed, as a failed search is
 		bool again = false;
 	};
@@ -60,7 +60,7 @@ namespace host
 		std::function<bool(const std::string &sha256)> rebellions;
 		// how many of the map just read's shapes would be new (no file in shape_rifs holds their bytes): the map scanned in memory, nothing written
 		std::function<ShapesMapScan(const std::string &path)> newShapes;
-		// the bytes of the map just read let go (up to 16 MB): called whenever a map's turn ends without a search, which lets them go itself (Vasquez's NIT 2
+		// the bytes of the map just read let go (up to 16 MB): called whenever a map's turn ends without a search, which lets them go itself (the NIT 2
 		// on 5fcbb844: after Don't load, Escape or nothing new they stayed until the next read, which may be the next open)
 		std::function<void()> letGo;
 	};
@@ -74,7 +74,7 @@ namespace host
 		// One map; false when every map has been taken, or while a map waits for the player's answer (Asking: then nothing happens)
 		bool Step(ShapesTriggerHooks const &hooks);
 
-		// A MAP OPENED (a level the editor opens: at the start, Open, Open with, a reopen; Frost 11-23, the spec's 2): taken after the maps still to be taken,
+		// A MAP OPENED (a level the editor opens: at the start, Open, Open with, a reopen; 11-23, the spec's 2): taken after the maps still to be taken,
 		// by the same rules (read as hostile input, its SHA-256 judged), and as OPENED: a map not by Rebellion is scanned, and asks if it has new shapes. A path
 		// still waiting is not added twice (it is marked opened); one already taken is added again, since a level saved since has another SHA-256 (the owner:
 		// a changed map is searched again). Done() is false again until it is taken.

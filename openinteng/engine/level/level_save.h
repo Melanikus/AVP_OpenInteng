@@ -7,7 +7,7 @@
 // the temporary file is removed, and *why says what and where. A failed replace is looked at on the disk before anything is deleted (2026-12-12, level_save.cpp's
 // AfterAFailedReplace): ReplaceFile can fail after moving the file that was there, and then nothing that could be the only copy is deleted (ReplaceLeftFiles names each file).
 //
-// THE FILE SAVED OVER IS ITSELF CHECKED (Vasquez's find F-a, 2026-11-22; Bishop 2's order, Tao 1). The temporary file is written by OpenLevelFile::SaveAs, whose checks of the file it
+// THE FILE SAVED OVER IS ITSELF CHECKED (the find F-a, 2026-11-22; Bishop 2's order, Tao 1). The temporary file is written by OpenLevelFile::SaveAs, whose checks of the file it
 // replaces therefore only ever saw the temporary name: until then the real file got only a .rif's name, not a folder, not read-only. Now OpenLevelFile::MayWriteOver asks SaveAs's own
 // checks of the real file first: it is written over only when it is a plain file on a disk with one name only (never a link, any other reparse point, a device, or one of a hard link's
 // names: writing through a link changes some other file, and over one hard link's name leaves the other as it was), and, when it is the file the level stands for, only when it is as
@@ -15,7 +15,7 @@
 // check read (LevelFile_StillThese), so a change while the save was being made is caught too. After a save the level stands for the file saved over (OpenLevelFile::ReadyToStandFor, then NowStandsForTheReady). inteng writes over the level it opened with no backup (FUN_004719e0, asking only when the file is read-only or the write fails); the backup is the
 // owner's addition, named.
 //
-// ONE .bak A SITTING (Bishop's ruling B, 2026-11-16 23:4x): the editor saves at inteng's own points with no question (Module Linking's Exit, AutoLink's end, ...), so a .bak that moved on
+// ONE .bak A SITTING (the ruling B, 2026-11-16 23:4x): the editor saves at inteng's own points with no question (Module Linking's Exit, AutoLink's end, ...), so a .bak that moved on
 // with every save would lose the level as it was opened within one AutoLink. LevelSaveSitting (one run of the editor): the FIRST save of a file in the sitting keeps the file as it was as
 // "<file>.bak" (an older .bak replaced); every later save of that file in the sitting writes over it and leaves that .bak alone. So the .bak is always "the level before this sitting".
 #pragma once

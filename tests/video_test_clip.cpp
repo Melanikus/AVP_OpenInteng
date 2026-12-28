@@ -1,5 +1,5 @@
 // video_test_clip.cpp: the test video maker (video_test_clip.h). Moved 2026-11-22 from tests/host_video_import_read_test.cpp (Vasquez's, 11-18),
-// unchanged but for its names, and (later that day, Frost's find) for writing the pictures and the sound in time order. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// unchanged but for its names, and (later that day, the find) for writing the pictures and the sound in time order. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-01: the sound's format, AAC or Dolby AC-3 (the AC-3 film of host_video_import_read_test).
 #include "video_test_clip.h"
 

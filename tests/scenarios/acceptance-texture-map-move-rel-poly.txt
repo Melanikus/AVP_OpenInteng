@@ -1,6 +1,6 @@
 # ACCEPTANCE (a proof, no change: the generated menu's row reaches the built command): TM-B, Texture Map's Misc > Move rel. to poly (0xca, FUN_0054d260 0x54edc4: FUN_00564b60 of the
 # view's own block, DAT_00962304 +0x68): "Move relative to which poly" waits for a click on a polygon, the window asks "distance to move from the poly in metres :" (a form: its words are not on the state line, the prompt is drawn on the frame), and the VIEW is put in
-# front of the polygon, looking along its normal, that far back (FUN_005633e0; Vasquez's OP-42 read, 11-17). The path: Invasion, Mode > Texture Map, Misc > Move rel. to poly, the quad at
+# front of the polygon, looking along its normal, that far back (FUN_005633e0; the OP-42 read, 11-17). The path: Invasion, Mode > Texture Map, Misc > Move rel. to poly, the quad at
 # 0.50 0.60, 2 metres, Ok: the camera moved. State line.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
@@ -12,7 +12,7 @@ remember-field camera
 item 0xca
 wait 300
 # the wait's own line at (200, 100) (FUN_00564b60 0x564ba2-0x564bb0, then its own loop, FUN_0058b700, until a press): Texture Map's bar is always up, and the line is the wait's, not the
-# mode's text inside the menu loop, so the bar takes nothing away from it (Frost's find, 11-18; as CAM-8's Scroll Lock lines)
+# mode's text inside the menu loop, so the bar takes nothing away from it (the find, 11-18; as CAM-8's Scroll Lock lines)
 expect-field-has hierarchylines 6@200:Move relative to which poly
 click-view 0.50 0.60
 wait 400

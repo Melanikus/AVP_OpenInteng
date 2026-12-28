@@ -11,7 +11,7 @@
 #include "level_view.h"       // LevelView_AddImportedPicture
 #include "panel_pass.h"       // PanelPass_MenuWidth: a letter's width in the font in use (inteng's menu font, else the small one)
 #include "rim_save.h"         // RimSave_SuggestedName
-#include "texture_import.h"   // Vasquez's engine: TextureImport_Make
+#include "texture_import.h"   // The engine: TextureImport_Make
 #include "video_drop.h"       // the path rules a dropped film is checked by
 #include "water_picture_grid.h"   // WaterPictureGrid_Forget: a picture the texture pickers kept of the same name, read before the file was written again
 #include "water_look_game.h"  // WaterLookGame_KeepPicture: AvPx's water knows the new picture too
@@ -159,7 +159,7 @@ void host::TextureImportScreen_Open(std::wstring const &picture)
 
 		if (offered)
 		{
-			WaterLookGame_KeepPicture(done.entry, (int32_t)texture);   // a water or a waterfall that takes it is drawn at once, with no reload (Frost's NIT 3)
+			WaterLookGame_KeepPicture(done.entry, (int32_t)texture);   // a water or a waterfall that takes it is drawn at once, with no reload (the NIT 3)
 		}
 
 		std::string const words = TextureImport_DoneWords(done) + (offered ? "; in Texture Map now (Next / Prev Texture, or the chooser)" :

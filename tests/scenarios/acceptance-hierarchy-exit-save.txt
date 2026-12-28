@@ -1,4 +1,4 @@
-# ACCEPTANCE: Hierarchy's EXIT SAVES a changed file, and the collections' text file (2026-11-16; reassess/hierarchy-play-frost.md HP-1 / HP-29; Bishop's ruling: beside the saved copy).
+# ACCEPTANCE: Hierarchy's EXIT SAVES a changed file, and the collections' text file (2026-11-16; reassess/hierarchy-play-frost.md HP-1 / HP-29; the ruling: beside the saved copy).
 # inteng: Exit (case 0x2, FUN_004888d0 0x488967): when the hierarchy code marked the file changed (DAT_00637134: FUN_0047da50 sets it when + writes OBASEQTM) it saves the file with no question
 # (FUN_004719e0) and then FUN_0048cac0 writes one line per shape-set collection, "%d\t%s\n" (number, name), into a text file named ".txt" (DAT_0091506c "." + RIFFNAME cut at the first '.').
 # Ours: the saved COPY (Melanikus's rule: never the file) in the editor's folder for copies, and the text file beside it. Its name: INTENG BUG, FIXED (MAPPING-ORDERS section 15,

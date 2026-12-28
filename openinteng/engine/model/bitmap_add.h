@@ -48,7 +48,7 @@ namespace model
 	char const *BitmapAddResultWords(BitmapAddResult result);
 
 	// A PICTURE'S NAME CHANGED in the list (Texture Map's Rename texture... and Replace texture...; AvP-docs director/design-vasquez-bitmaps-rename-replace.md,
-	// Vasquez 2026-11-27): the entry that names oldName (the first, in any capitals, as the game looks one up) gets newName, its zero and zeros to a multiple of 4;
+	// 2026-11-27): the entry that names oldName (the first, in any capitals, as the game looks one up) gets newName, its zero and zeros to a multiple of 4;
 	// its five numbers (flags, INDEX, version, priority, size word) are not touched, so every polygon that picks the picture by its index shows the picture the
 	// new name names, mapped as before. The sizes of BMPNAMES, REBENVDT and the file are made right; every other byte is the same. BMNAMVER doesn't move.
 	// REFUSED, nothing given back, *why saying why: no room for the answer, or a new name the game's rule refuses (BadCall); bytes that can't be walked; no

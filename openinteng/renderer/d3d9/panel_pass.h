@@ -29,7 +29,7 @@ uint32_t const kPanelPassBackground = 0xFF202428u;
 // The small menu font's lines, in pixels (HUD_FONT_HEIGHT, hud_layout.h, for the full game)
 int32_t const kPanelPassLineHeight = 15;
 
-// The most extra boxes, and the most extra lines, one frame draws. 256 since 2026-11-16 (Vasquez): at 64 a window with many parts (edobtype's "Generator Settings": about 100 boxes and 80 lines) did not fit,
+// The most extra boxes, and the most extra lines, one frame draws. 256 since 2026-11-16: at 64 a window with many parts (edobtype's "Generator Settings": about 100 boxes and 80 lines) did not fit,
 // and a dialog that does not fit is not drawn at all (editor_main.cpp), so Melanikus saw no window while its keys still went to it. The letters stay well under the game's ortho buffer (4096 vertices, d3_func.cpp).
 size_t const kPanelPassMostExtras = 256;
 

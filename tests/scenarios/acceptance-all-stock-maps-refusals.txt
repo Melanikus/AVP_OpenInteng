@@ -1,13 +1,13 @@
-# ACCEPTANCE (red first; Frost 2026-11-22): All stock maps REFUSES or FAILS a level it can't do safely, leaves it untouched, and goes on (Vasquez's review of the engine, as
+# ACCEPTANCE (red first; 2026-11-22): All stock maps REFUSES or FAILS a level it can't do safely, leaves it untouched, and goes on (the review of the engine, as
 # Dietrich listed it: "a folder named <level>.RIF.bak, and a hard-linked .bak ... should say REFUSED, untouched"; "a truncated .RIF mid-run: FAILED, the next level CHANGED, and the
 # level before opened again"). The shard's private data copy holds four of the 22 Marine and Predator levels, each set up by verify_all_stock_maps prepare:
 #   derelict (level 1): a FOLDER named derelict.RIF.bak where its backup would go: REFUSED (a backup is written only as a new plain file), untouched, the folder still a folder;
 #   genshd1 (level 2): its .rif.bak is one of a HARD LINK's two names (the other outside the data folder): REFUSED, untouched, that name unchanged;
 #   sulaco (level 5): its .RIF cut to half its bytes: FAILED (the game's loader refuses it), not saved;
 #   hangar (level 6): stock: CHANGED, with a new .rif.bak of its stock bytes, so the run goes on past the refusals and the failure.
-# The other 18 are missing (Skipped). At the end: "1 of 22 levels changed, 18 skipped, 2 refused, 1 failed (the report is open)" (Drake's end line), the report in the log
+# The other 18 are missing (Skipped). At the end: "1 of 22 levels changed, 18 skipped, 2 refused, 1 failed (the report is open)" (the end line), the report in the log
 # under each heading, the Alien campaign and every other file untouched.
-# RED on exe-cache/76f29d1f.exe (Drake's build before Dietrich's fixes, 990f3bfd): the folder and the hard link said CHANGED + backupKept (Dietrich's words). GREEN wanted on
+# RED on exe-cache/76f29d1f.exe (the build before the fixes, 990f3bfd): the folder and the hard link said CHANGED + backupKept (the words). GREEN wanted on
 # exe-cache/39afb952.exe and later.
 # changes-data
 #ini AutoPlot=1

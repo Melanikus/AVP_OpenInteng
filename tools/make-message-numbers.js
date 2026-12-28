@@ -10,7 +10,7 @@
 //   F  a stock film no level uses: FMVs\message<N>.smk is Rebellion's, and no stock level names N;
 //   C  free and clean: no stock level names it, no stock film, and its text line is Rebellion's placeholder or empty;
 //   O  free, but its text line is an old Rebellion line, which the console prints when the film plays.
-// Only the numbers and their kinds are written: no Rebellion text goes into our source (Bishop's rule).
+// Only the numbers and their kinds are written: no Rebellion text goes into our source (the rule).
 //
 // THE FOLDER MUST BE THE STOCK GAME: Rebellion's own files, each checked against Steam's own depot manifests (AvP-docs tools/bishop/msgnumbers
 // verify-stock.js; 2026-11-22: AvP-builds-excluded\AvP-play-release, all 117 files equal). Never a mapper's own game folder: his edited levels
@@ -53,7 +53,7 @@ function refuse(why) {
 	process.exit(1);
 }
 
-// A file read whole, through ONE open handle (Vasquez's review, 2026-11-22: no gap between the check and the read): opened once, its kind and
+// A file read whole, through ONE open handle (the review, 2026-11-22: no gap between the check and the read): opened once, its kind and
 // size taken from the open handle (fstat), and read through it, one byte past its size so a file that grows under the read is refused too. A link
 // is refused first by its name as well (lstat), only as an extra: what decides is the handle's.
 function readBounded(file, most, what) {
@@ -81,7 +81,7 @@ function readBounded(file, most, what) {
 	}
 }
 
-// A folder's names, or a plain refusal naming the folder when it is not there or not a folder (Vasquez's review: a missing FMVs\ or avp_rifs\ threw raw)
+// A folder's names, or a plain refusal naming the folder when it is not there or not a folder (the review: a missing FMVs\ or avp_rifs\ threw raw)
 function folderNames(folder, what) {
 	let stat;
 	try { stat = fs.lstatSync(folder); } catch (e) { refuse(`no ${what} folder at ${folder}`); }
@@ -248,11 +248,11 @@ function numbersTheLevelsUse(gameFolder, containers) {
 	return { used, levels: levels.length };
 }
 
-// The stock films: each FMVs\message<N>.smk's number, and its size and SHA-256 (Vasquez 2026-11-27, for Export map, which leaves Rebellion's own
+// The stock films: each FMVs\message<N>.smk's number, and its size and SHA-256 (2026-11-27, for Export map, which leaves Rebellion's own
 // films out: design-vasquez-export-films.md). Each is read whole within kFilmMost, as every file here is; only its size and hash go into the
 // table. The pattern takes no leading zero (the game opens message%d.smk, so message05.smk is never one); a number twice, which only names that differ
 // in capitals on a case-sensitive copy can give (message5.smk, MESSAGE5.SMK), stops the run: the table holds one film a number. A folder with no
-// message film stops it too (stock has 53, and an empty list wouldn't compile: Frost's review NITs, 2026-11-27).
+// message film stops it too (stock has 53, and an empty list wouldn't compile: The review NITs, 2026-11-27).
 const kFilmMost = 64 * 1024 * 1024;       // the biggest stock message film is a few MB
 function stockFilms(gameFolder) {
 	const films = new Map();

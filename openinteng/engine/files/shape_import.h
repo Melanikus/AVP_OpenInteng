@@ -43,7 +43,7 @@
 namespace host
 {
 
-	// THE CHUNK HELPERS this file's reader uses, made public so the outside-shape update (shape_update.h) reads hostile bytes with the SAME hardened code (Frost, 2026-11-16:
+	// THE CHUNK HELPERS this file's reader uses, made public so the outside-shape update (shape_update.h) reads hostile bytes with the SAME hardened code (2026-11-16:
 	// one parser, not two that drift apart). Moved here unchanged, 2026-11-16.
 	namespace shape_chunks
 	{
@@ -161,7 +161,7 @@ namespace host
 
 		// A texture name of a BMPNAMES / BMPLSTST list (avpx bitmap_names.cpp Chunk_With_BMPs: flags, index, version and id, priority, transparency, then the name
 		// ended by a 0 and padded to 4). Moved here from shape_update.cpp, 2026-11-23, so the placement picker reads a shape file's
-		// texture list with the SAME hardened code as the outside-shape update (one parser, not two: Frost's rule of 2026-11-16, above). The same checks; the two
+		// texture list with the SAME hardened code as the outside-shape update (one parser, not two: The rule of 2026-11-16, above). The same checks; the two
 		// helpers it called there (TextIn, Payload) are written in place, and the list is also held inside the bytes.
 		struct BitmapEntry
 		{
@@ -235,7 +235,7 @@ namespace host
 		BadFile,        // the file isn't a shape file this can copy (the words say what: see ShapeImportWords)
 		NumberTaken,    // no shape number is left (more than kShapeImportMostNumber, below)
 		NotPlain,       // something named <name>.rif is there, but isn't a plain file this reads: a link or a junction, a second name of another file (a
-		                // hard link), a folder, not a file on a disk, or one that can't be opened or read whole (Vasquez 2026-11-23: never NotFound, so a
+		                // hard link), a folder, not a file on a disk, or one that can't be opened or read whole (2026-11-23: never NotFound, so a
 		                // lookup over several folders stops at it: shape_search.h)
 	};
 
@@ -258,7 +258,7 @@ namespace host
 	bool ShapeImport_NameIsPlain(std::string const &name);
 
 	// Reads <folder>\<name>.rif into *bytes. *fileName is the name as it will be kept in the level (name + ".rif").
-	// ON ONE HANDLE (Tao 3; Vasquez 2026-11-23, for the lookup order): opened without following a link (FILE_FLAG_OPEN_REPARSE_POINT), judged on that handle (a
+	// ON ONE HANDLE (Tao 3; 2026-11-23, for the lookup order): opened without following a link (FILE_FLAG_OPEN_REPARSE_POINT), judged on that handle (a
 	// file on a disk, not a reparse point, not a folder, ONE name: a hard link would let a file elsewhere be read under a shape's name), and read whole from it,
 	// so what was judged is what is read.
 	ShapeImportResult ShapeImport_Read(char const *folder, std::string const &name, std::vector<char> *bytes, std::string *fileName);

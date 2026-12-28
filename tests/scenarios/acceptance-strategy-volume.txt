@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data's VOLUME EDITOR, THE PATH (2026-11-16, Bishop's order for Melanikus's "zones, triggers": the volume of an Area Switch (68) and a Volume of Death (77), FUN_005277c0).
+# ACCEPTANCE: Strategy Data's VOLUME EDITOR, THE PATH (2026-11-16, the order for Melanikus's "zones, triggers": the volume of an Area Switch (68) and a Volume of Death (77), FUN_005277c0).
 # inteng's editor is NOT two clicks for corners: it draws the volume as a RED WIREFRAME CUBE (FUN_00583130 with 0xff0000), writes six help lines at (16, 0) ("S : Set volume to module extents", "X : Expand volume to include
 # module", "Shift+Left Click : Select face of cube", "+/- : Move selected face", "Hold shift to move face faster", "Press return when finished"), a left click picks a MODULE (red), Shift + left click picks a FACE of the
 # cube (green), S sets the cube to the module's box, X grows it to include the box, + / - move the selected face (2 m a second, 20 with Shift), Return or the right button ends and the numbers are written into the strategy.
@@ -22,8 +22,8 @@ type ZoneVO
 key Enter
 expect-no-dialog
 # (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; 11-16. From 1450 mm behind it the new object is
-# drawn as inteng's own light blue V, about 240..770 x 70..655 of the view (Vasquez's restore, 2026-11-24; before it, our solid square). The V is hollow: a click in its open middle,
-# (504, 364), picks what is behind it, the garage door gARAGDOR, as inteng does. So the clicks are on the V's foot, where its arms meet: (504, 610). Frost, 2026-11-24)
+# drawn as inteng's own light blue V, about 240..770 x 70..655 of the view (the restore, 2026-11-24; before it, our solid square). The V is hollow: a click in its open middle,
+# (504, 364), picks what is behind it, the garage door gARAGDOR, as inteng does. So the clicks are on the V's foot, where its arms meet: (504, 610). 2026-11-24)
 camera 0 0 -1450 0
 wait 400
 click-win 504 610
@@ -104,7 +104,7 @@ wait 300
 # ---- VOLUME OF DEATH (77, FUN_00535970 0x535b20-0x535c52): the same editor on volume_min / volume_max (+0x14 / +0x20 of the record); Assign again: the replace confirm (0x5ee2b4), Yes
 click-win 504 364 right
 click-popup 4
-# Assign asks FIRST when the object has a strategy (FUN_00528830 0x528874-0x52889d, Drake's 4ed6ac4); Yes opens "Select Strategy" (0x5288db)
+# Assign asks FIRST when the object has a strategy (FUN_00528830 0x528874-0x52889d, the 4ed6ac4); Yes opens "Select Strategy" (0x5288db)
 expect-dialog-kind confirm
 click-button Yes
 expect-dialog Select Strategy

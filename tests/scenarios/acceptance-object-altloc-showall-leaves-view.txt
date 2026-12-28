@@ -1,5 +1,5 @@
 # ACCEPTANCE (2026-11-25, the owner's alpha.7 bug through Bishop: "every other way an object leaves the level"): Alt Locations > Change shown location (all objects) PUTS THE OBJECT ON THE TYPED
-# LOCATION IN THE VIEW AT ONCE. Drake's acceptance-object-delete-leaves-view's level and place: a pulam placed from the picture grid (picture 2), Add new (its place), moved with the
+# LOCATION IN THE VIEW AT ONCE. The acceptance-object-delete-leaves-view's level and place: a pulam placed from the picture grid (picture 2), Add new (its place), moved with the
 # gizmo (picture 3), Add new (the new place, the shown one), Change shown location with its 0 (the first): the object goes back to its first place, so where it was put down the view is again picture 2's, and where it
 # was moved to, picture 1's (before it was placed).
 #ini DataFolder={datadir}-altloc-game

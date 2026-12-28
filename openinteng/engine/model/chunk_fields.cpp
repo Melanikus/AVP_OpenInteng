@@ -45,7 +45,7 @@ namespace model
 		uint32_t const EngineLightBits = 0x1 | 0x2 | 0x4 | 0x10 | 0x800;   // LFlag_CosAtten, _CosSpreadAtten, _Omni, _NoShadows, _NoSpecular
 		// A level's own light (STDLIGHT): inteng's light mode changes engine 0x1, 0x2, 0x4 and 0x800 and never 0x10 (No shadows): the master record's engine word has no case for it
 		// (FUN_004acf30, outightmode.txt:68-206; the 0x10 only goes into the engine's working copy from the Shadows bit, :41-47), so here it is shown and not changed
-		// (Bishop's audit 2026-11-15). The placed light (PLOBJLIT) keeps the wider set until its Light FX dialog is read.
+		// (the audit 2026-11-15). The placed light (PLOBJLIT) keeps the wider set until its Light FX dialog is read.
 		uint32_t const StdLightEngineBits = 0x1 | 0x2 | 0x4 | 0x800;
 		// A level's own light (STDLIGHT) local flags the old editor changes: Shadows (LOFlag_ShadowData 0x2), Runtime (0x10) and No PreLight (0x40)
 		// (attributes 3, 7 and 11, FUN_004acf30, out/lightmode.txt:131-138, 160-167, 189-197). LOFlag_On (0x1) is NOT offered: inteng's on/off is
@@ -106,7 +106,7 @@ namespace model
 		char const CenconGenerators[] = "cencon's dialog 139, \"Global AvP generator properties\" (vasquez-tools.md)";
 		char const EnemyWhy[] = "the game's loader refuses a level whose generators make anything but aliens (0) or marines (1)";
 
-		// The ranges the level's settings forms keep to (2026-11-27, Vasquez, design-vasquez-oi-envgen.md; Drake's read of the game at the avpx
+		// The ranges the level's settings forms keep to (2026-11-27, Vasquez, design-vasquez-oi-envgen.md; the read of the game at the avpx
 		// pin). The game reads any number here; these are the numbers it can work with. A map that already holds a number outside them keeps it
 		// (the forms show it, flagged): only a newly typed one is refused.
 		char const SpearsWhy[] = "the game multiplies the spear count by 65,536 into a signed number (inventory.cpp:621): more than 32,767 overflows, "
@@ -430,7 +430,7 @@ namespace model
 	// smallest size here is the 60 bytes (every header in the game's own levels has them). The place and the turn have the loader's limits
 	// (CheckPlace, CheckTurn). The old editor
 	// drew none of these numbers in a box, so none has a label: its prompts took a place ("Type in the new coordinates"). (Added 2026-11-15 by
-	// Melanikus (Frost), S9.)
+	// Melanikus, S9.)
 	static Field const ObjectHeaderFields[] =
 	{
 		{ "flags", "", S, 0, Storage::UInt32, Unit::Flags, ObjectHeaderBits, Limit::None, 0, 0, "", false, 0, "win95/chunk_object.cpp:409-416; chunk_object.hpp:18-36" },

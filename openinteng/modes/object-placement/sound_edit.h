@@ -79,7 +79,7 @@ namespace host
 	// The names of the folder's *.wav files ("%s\\*.wav", FindFirstFile / FindNextFile: their order, not sorted), at most `most`; a name of 256 letters or more is left out
 	std::vector<std::string> SoundEdit_WavNames(std::string const &folder, size_t most = 4096);
 
-	// THE SAME LIST WHEN THE RAW FOLDER IS NOT THERE (Bishop's ruling 11-16; NAMED: inteng read only the raw folder, an installed game has its sounds in the fastfiles): from the names of
+	// THE SAME LIST WHEN THE RAW FOLDER IS NOT THERE (the ruling 11-16; NAMED: inteng read only the raw folder, an installed game has its sounds in the fastfiles): from the names of
 	// the files the game's loader holds (FastFile.cpp: lowercase, '/' between), those under `prefix` (e.g. "sound/env/invasion/", any case, either slash) ending in ".wav", in the order the
 	// finder would give them from such a folder: in each folder its files first, then its folders, each set as Windows orders an NTFS folder (the names compared in capitals), depth first.
 	// Each name is the path under the prefix with '\' between ("sub\x.wav"). The names are HOSTILE (a fastfile can come from anyone): one with a letter outside ' '..'~' or one Windows
@@ -87,7 +87,7 @@ namespace host
 	// 32 folders deep; the same name twice (a file in two fastfiles) is given once. At most `most`.
 	std::vector<std::string> SoundEdit_WavNamesFromFiles(std::string const &prefix, std::vector<std::string> const &files, size_t most = 4096);
 
-	// THE TWO LISTS TOGETHER (Dietrich 2026-11-27, the sound import, NAMED: inteng lists only the raw folder): the raw folder's names first, as they are, then each
+	// THE TWO LISTS TOGETHER (2026-11-27, the sound import, NAMED: inteng lists only the raw folder): the raw folder's names first, as they are, then each
 	// of the fastfiles' that the raw folder doesn't have (any capitals: the game finds a name in either), at most `most` in all. So a level's sounds loaded into a
 	// raw folder of a stock folder's name (sound_import.h) don't hide the stock sounds the game still plays from its packs
 	std::vector<std::string> SoundEdit_MergeNames(std::vector<std::string> const &raw, std::vector<std::string> const &packed, size_t most = 4096);

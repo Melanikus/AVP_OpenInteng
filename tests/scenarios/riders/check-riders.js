@@ -4,9 +4,9 @@
 // (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
 //   - with riders: exactly ONE top chunk is AVPXDATA, it is the LAST, and it holds that many AVPXRIDE records; with none: no AVPXRIDE record at all;
-//   - each AVPXRIDE record is Frost's version 1 (AvP-docs review/avpxride-record-frost.md section 1): 84 bytes, version 1, a number from 0 to 65535 named once,
+//   - each AVPXRIDE record is the version 1 (AvP-docs review/avpxride-record-frost.md section 1): 84 bytes, version 1, a number from 0 to 65535 named once,
 //     and a name of 1 to 63 printable letters, a NUL, then zeros;
-//   - with a number and a name: that record is there, and it is BYTE FOR BYTE the record Frost's golden writer makes for them (ghost-append.js "ride <index>
+//   - with a number and a name: that record is there, and it is BYTE FOR BYTE the record the golden writer makes for them (ghost-append.js "ride <index>
 //     <name>": "AVPXRIDE", 84, 1, the number, the name padded with zeros to 64).
 // Records of other kinds (the water's, the rain's) are counted and named, not checked. Read only: it writes nothing.
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
@@ -109,9 +109,9 @@ function chunks(data, start, end, what, four) {
 }
 
 const kRideNameBytes = 64;                            // AVPXRIDE's name field: the name, a NUL, then zeros
-const kRideRecordBytes = 12 + 2 * 4 + kRideNameBytes; // AVPXRIDE version 1, 84 bytes (src/host/avpx_ride.h, Frost's design)
+const kRideRecordBytes = 12 + 2 * 4 + kRideNameBytes; // AVPXRIDE version 1, 84 bytes (src/host/avpx_ride.h, the design)
 
-// The record Frost's golden writer makes for this number and name (ghost-append.js ride): the heading, version 1, the number, the name padded to 64
+// The record the golden writer makes for this number and name (ghost-append.js ride): the heading, version 1, the number, the name padded to 64
 function golden(index, name) {
 	const b = Buffer.alloc(kRideRecordBytes);
 	b.write('AVPXRIDE', 0, 'latin1');

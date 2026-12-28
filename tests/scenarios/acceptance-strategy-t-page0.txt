@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): T on Strategy Data's first page does NOTHING, as in inteng (S-59 of reassess/strategy-data.md; Vasquez, 2026-11-17). inteng reads T (slot 0xd87a94) only inside
+# ACCEPTANCE (red first): T on Strategy Data's first page does NOTHING, as in inteng (S-59 of reassess/strategy-data.md; 2026-11-17). inteng reads T (slot 0xd87a94) only inside
 # the switch kinds' Edit views ("T : Change Target (+Ctrl to choose environment)", FUN_0052f700: 52 / 61 / 66 / 68, which ours take before the screen's keys); on the page itself it is no key.
 # RED before S-59: ours ran a NAMED stand-in: with the current object holding a strategy, T started a target pick ("Change Target: click the object in the view that is to be the target") and
 # the next click wrote the strategy's first object field.

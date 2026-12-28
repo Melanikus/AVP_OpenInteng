@@ -81,7 +81,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"

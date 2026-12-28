@@ -2,7 +2,7 @@
 # walk with lamp on, throwing flares when aliens approach him"; Drake named the modules from the picture and he OK'd them ("Yes, that's it"): 13 AI modules in path order,
 # SHED05, gencor04, gencor05, SHED01, gencor03, gencor01, SHED10, gencor02, shedent02, shedent03, genent03, genent02, genent01. On a private copy of STOCK Genshd1 (19f00eae),
 # selected by clicks in that order, then Alien auto waypoint > Modules at the default counts (1 climb-in, 1 get-out an AI module) with the Airduct box unticked as it opens (the owner 11-20 19:06: no Airduct). The saved
-# copy is the input of the quick checks (Drake's whole-gate2.sh: Frost's checker, lanes, Vasquez's climbwalk) and of the gold compare on hand6g's five
+# copy is the input of the quick checks (the whole-gate2.sh: The checker, lanes, the climbwalk) and of the gold compare on hand6g's five
 # (AvP-docs/tools/drake/lanes/gold-compare.sh); Drake adds the start, the lights and the generator for Hudson's walk.
 #ini AutoPlot=1
 screen Waypoint

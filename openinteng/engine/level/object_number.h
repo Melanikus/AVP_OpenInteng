@@ -1,6 +1,6 @@
 // object_number.h: a NEW object's OBJHEAD1 number and lock user, as inteng's save gives them (V-27, AvP-docs/engine/inteng/reassess/object-placement.md). Header-only (inline), so
 // every maker of a new object (object_make.cpp's CreateObjectFromShape, object_edit.cpp's CreateObjectLike) keeps one rule with no new file to link. Written 2026-11-18 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (traced read-only, FUN_004e0ed0 and the save FUN_004e1f90): nothing is numbered when the object is made; at its first save the new RBOBJECT is made by the
 // Object_Chunk maker FUN_004d0e80, which (its parent being "REBINFF2") takes FUN_004bebc0's number: the FIRST EMPTY slot of the file's object table (FUN_004be970 builds it with

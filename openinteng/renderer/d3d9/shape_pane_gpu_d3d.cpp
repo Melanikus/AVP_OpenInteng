@@ -12,13 +12,13 @@
 //      a state block doesn't hold, kept and put back by hand, BEFORE the Apply (setting a render target resets the viewport, which the block then puts back).
 //   3. BOUNDED: the frame's triangles (shape_pane_plan.h, kShapePanesTrianglesAFrame) and the atlas's room; a pane past either keeps its still picture.
 //   5. A LOST DEVICE: the atlas is the texture manager's (released for the reset and made again, its slot held); the depth surface, the state block and the
-//      timing queries are let go through device_reset_hooks.h before the reset (Drake's hole 2), safely every frame the device stays lost, and made again at the
+//      timing queries are let go through device_reset_hooks.h before the reset (the hole 2), safely every frame the device stays lost, and made again at the
 //      next frame that draws. No surface of the atlas is held from one frame to the next. The hook's owner is this file's own, kept as long as the program runs,
 //      so it is never taken away (at the program's end the device goes after it).
-//   8. Drake's four: the main thread only (every call here comes from the frame or the paint); every Create* failure becomes words, and no null is ever used;
+//   8. The four: the main thread only (every call here comes from the frame or the paint); every Create* failure becomes words, and no null is ever used;
 //      timestamp queries may be refused or disjoint ("gpu unknown"), read a frame later, never waited on; the panes are drawn once a frame (the screen side's
 //      hook runs once; FrameEnd draws only what was asked for since the last).
-//   9. THE PANES' OWN VERTEX SHADER (section 9, and Drake's four on it): our HLSL text below, compiled once at run time by D3DX, a failure remembered for the
+//   9. THE PANES' OWN VERTEX SHADER (section 9, and the four on it): our HLSL text below, compiled once at run time by D3DX, a failure remembered for the
 //      sitting and its words logged once, cut short; it never normalizes (a face with no area comes from the store with a zero normal, which lights it at the
 //      floor, as the still pictures do); it writes the shade to red, green and blue and 1 to alpha; each constant has a fixed register, set with exactly that
 //      start and count.
@@ -160,7 +160,7 @@ namespace
 		return atlasMade && !Tex_GetRealSize(atlas, &width, &height) && Tex_GetTextureDetails(atlas).heldForReset;
 	}
 
-	// the atlas's number still means the atlas: in the list, its texture there, its own name and usage (Drake's hole 1). If not (the level was opened again and
+	// the atlas's number still means the atlas: in the list, its texture there, its own name and usage (the hole 1). If not (the level was opened again and
 	// every texture let go, say), the number is forgotten at once, never used, and the atlas made again when next needed. One only held for a reset is still ours,
 	// and simply isn't used until it is made again.
 	bool AtlasIsOurs()
@@ -339,7 +339,7 @@ namespace host
 {
 	void ShapePaneGpu_Draw(int handle, int32_t const windowBox[4], float turn)
 	{
-		// a box starting left of the window or above it is refused (Drake's NIT on 0ae66bf9): the composite queues its place as a whole number of pixels from the
+		// a box starting left of the window or above it is refused (the NIT on 0ae66bf9): the composite queues its place as a whole number of pixels from the
 		// window's top left, so a negative one would land far off; the picker's grid never asks for one
 		if (handle < 0 || !windowBox || windowBox[0] < 0 || windowBox[1] < 0 || windowBox[2] <= 0 || windowBox[3] <= 0 || queued.size() >= kMostQueued)
 		{

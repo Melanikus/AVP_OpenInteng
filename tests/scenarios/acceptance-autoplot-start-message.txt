@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-22, alpha.5 item 1, the owner: "Alien Waypoint screen, buttons give no feedback they were clicked and screen stays there
+# ACCEPTANCE (red first; 2026-11-22, alpha.5 item 1, the owner: "Alien Waypoint screen, buttons give no feedback they were clicked and screen stays there
 # frozen to wait the process, screen should disappear instantly and if we have some background running task while the little right bottom screen loads then we
 # put a big message on the screen 'Loading X%' or 'Calculating some stuff' until the little screen shows"). On Colony (Genshd1.RIF as Steam ships it), Waypoint >
 # Alien auto waypoint > Environment: first Cancel, which closes at once and starts nothing; then the Overwrite box ticked, Ok, the replace question, Yes.

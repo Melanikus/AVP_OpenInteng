@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Frost 2026-11-23): SHAPES PART 3, the FOUND form and the first search (Bishop 2's order for alpha.6; Drake's spec, AvP-docs/director/
+# ACCEPTANCE (red first; 2026-11-23): SHAPES PART 3, the FOUND form and the first search (Bishop 2's order for alpha.6; the spec, AvP-docs/director/
 # plan-first-launch-shapes.md and the answers of 11-23). The shard's data copy (hicks-try-run\data, as run-shards mirrors it) holds the game's levels, its
 # OpenedByEditor copies and its HUD files, and NO shape_rifs; the run's ini holds no [ShapesScanned] list. So at the start the FOUND form opens over the level
 # (Open Inteng: where it is, where it belongs, what it found, "Make them now?", Yes / Not now). Yes searches every map found, one a frame: the shapes go into
@@ -19,14 +19,14 @@ expect-field-has dialogbuttons Not_now
 picture 1
 click-button Yes
 expect-no-dialog
-# THE PLAYER'S VIEW KEPT (Drake's review of 6fda3ba5, SHOULD 1): the player moves while the maps are searched; the level opened again at the end keeps the
+# THE PLAYER'S VIEW KEPT (the review of 6fda3ba5, SHOULD 1): the player moves while the maps are searched; the level opened again at the end keeps the
 # camera where they put it (the open alone puts it at the origin, OpenTheLevel)
 remember-field camera
 hold Up 800
 wait 300
 expect-field-changed camera
 remember-field camera
-# ... and the search still going when the camera was remembered (Drake's review of 33fd339d: on a machine that searches every map before this, the reopen
+# ... and the search still going when the camera was remembered (the review of 33fd339d: on a machine that searches every map before this, the reopen
 # would come first and the check after it would pass whatever the reopen did: so such a run FAILS here instead)
 expect-field-has shapes searching
 # the search, one map a frame, until every map found has been taken (it says so on the status line and in the "shapes" field)

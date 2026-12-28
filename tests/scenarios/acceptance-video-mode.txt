@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-22, alpha.5 ITEM 2, THE OWNER'S VIDEO MODE, the words: "let's add a new mode for video, it only has load and mode exit and
+# ACCEPTANCE (red first; 2026-11-22, alpha.5 ITEM 2, THE OWNER'S VIDEO MODE, the words: "let's add a new mode for video, it only has load and mode exit and
 # displays a black screen 'Drag and drop .mp4 or use Load -> Browse', while video loads you'll put a loading message with % let them fit/crop/expand, cut start and ending,
 # turn volume up and down, drawn a rectangle over the video to show how it'll display down (the '128p' aspect ratio)"; and "Don't put it directly on strategy mode").
 # Mode > Video opens a black screen with the words (the types widened by the ruling 11-22: Media Foundation's common ones). A video dropped anywhere on the window is read
@@ -12,7 +12,7 @@
 # host_video_drop_test, tries every other: other computers, devices, streams).
 # RED on the build before it (bishop-int cca02724): the Mode menu has no Video.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-# THE SHARD MADE AFRESH AFTER IT (2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, the card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So
 # run-shards mirrors the data afresh after it.
 # changes-data
@@ -103,7 +103,7 @@ picture 4
 click-video Save
 wait 300
 expect-dialog-kind form
-# its number box one row tall (a combo's height is its row's: 120 drew it over the buttons; Dietrich's find)
+# its number box one row tall (a combo's height is its row's: 120 drew it over the buttons; the find)
 expect-field-has dialogcombos 330 18
 picture 6
 click-combo 1
@@ -129,7 +129,7 @@ wait 300
 expect-status Not saved: FMVs\message417.smk kept as it was
 verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 45
 
-# ---- a number a stock level plays, its film there (the message47.smk): the question itself says a stock level plays it (Vasquez's review (b)); No keeps the film
+# ---- a number a stock level plays, its film there (the message47.smk): the question itself says a stock level plays it (the review (b)); No keeps the film
 click-video Save
 wait 300
 form-field 1 47

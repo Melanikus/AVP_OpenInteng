@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a DOOR (50) EDITED AS A FORM on the path, the saved copy read back through the game's own loader.
+# ACCEPTANCE (red first; 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a DOOR (50) EDITED AS A FORM on the path, the saved copy read back through the game's own loader.
 # Until 11-24 this scenario clicked each line of the Door's page (FUN_0052cbb0, S-K50-3..11, 11-17); the form holds the same fields with the same rules (strategy_forms_modules.cpp
 # DoorRows): its kind (bits 2 / 8 of DoorFlags), then a proximity door's Locked (bit 1) and Way (bit 0x10) or a switch door's Open / Closed (bit 4), shown by its kind, and the two times typed
 # in seconds and kept in tenths (x 10 + 0.01). Genshd1's medoor01 is a proximity door that starts locked (DoorFlags 0x3, open 1.0 s, close 0.5 s). The drop-downs write as they are picked:
@@ -38,7 +38,7 @@ click-button Ok
 expect-no-dialog
 wait 300
 
-# opened again: what was written, the times as typed (Vasquez's FormNumberWords shows value / factor, cda9b15d); then the kind made a switch activated door shows its Open / Closed in place of
+# opened again: what was written, the times as typed (the FormNumberWords shows value / factor, cda9b15d); then the kind made a switch activated door shows its Open / Closed in place of
 # Locked and Way
 click-win 500 300 right
 click-popup 3

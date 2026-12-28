@@ -1,5 +1,5 @@
 // level_objects.h: the open level's objects, as the game loaded them, for the object list (object_list.h). Written 2026-11-14 by
-// Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THE LEVEL COMES FROM: the editor's own open of it (OpenLevelFile, level_file.h), which the editor hands these lookups with
 // LevelObjects_Use. That open holds the level file's bytes, and the chunks the game's own loader made from exactly those bytes (the sum
@@ -38,7 +38,7 @@ void LevelObjects_Use(OpenLevelFile const *open);
 
 // THE LEVEL'S GENERATION: a number that steps every time LevelObjects_Use is called (a level given, opened again, or taken away). What was built from one level
 // (the placement picker's list and its shape numbers) compares it with the number it was built under: another number, another level, even when the level was
-// opened again into the same OpenLevelFile at the same address (Vasquez, 2026-11-23, Frost's lead: the picker stayed open across a reopen)
+// opened again into the same OpenLevelFile at the same address (2026-11-23, the lead: the picker stayed open across a reopen)
 uint64_t LevelObjects_Generation();
 
 // Holds the level LevelView has open, as the editor does when it opens a level: opens it in *open, by the path the game loaded it from

@@ -1,5 +1,5 @@
 // message_numbers.h: which message numbers a mapper's film can take, and the words the Save dialog says about each. Written 2026-11-22 by
-// Melanikus (Frost) for AVP_OpenInteng, Video mode (alpha.5; Dietrich's interface, Bishop 2's rules). AVP_OpenInteng's own code: see License.txt,
+// Melanikus for AVP_OpenInteng, Video mode (alpha.5; the interface, Bishop 2's rules). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // A Message strategy's number N is both a film, FMVs\message<N>.smk, and a text line (the game's string N - 1 + TEXTSTRING_LEVELMSG_001), and the
@@ -56,7 +56,7 @@ namespace model
 	// ascending. A number a stock level uses is never in it (MessageNumbers_Info still says what it is).
 	std::vector<MessageNumberInfo> MessageNumbers_FreeList();
 
-	// THE STOCK FILMS' BYTES (Vasquez 2026-11-27, for Export map's film gathering: a film the level plays that is Rebellion's own is left out of
+	// THE STOCK FILMS' BYTES (2026-11-27, for Export map's film gathering: a film the level plays that is Rebellion's own is left out of
 	// the export; design-vasquez-export-films.md). Each FMVs\message<N>.smk the stock game ships, by its size and SHA-256 (64 small hex letters),
 	// ascending by number, written by tools/make-message-numbers.js from a folder checked against Steam's depot manifests (AvP-docs tools/bishop/
 	// msgnumbers/verify-stock.js). Hashes only: no Rebellion bytes are in our source, and no SHA-1 (the owner's ruling).

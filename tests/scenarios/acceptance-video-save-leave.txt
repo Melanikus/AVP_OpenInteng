@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-30): THE OWNER'S BLIND MELON FILM, the words through Bishop: "Open inteng allows you go quit video mode without all data
+# ACCEPTANCE (red first; 2026-11-30): THE OWNER'S BLIND MELON FILM, the words through Bishop: "Open inteng allows you go quit video mode without all data
 # being written", "make a safeguard for it a % screen", "Write tests to prevent this". On the path (Mode > Video, a video dropped, Save as a message film), Mode > Exit
 # pressed WHILE THE FILM IS SAVED: a window asks first. "Wait" keeps the Video screen and its "Saving N%" until the film is in place and checked, then the exit goes
 # ahead; "Stop the save" takes away what was written and leaves the film there as it was. The clip is 181 s at 2 pictures a second, no sound (2715 frames, as

@@ -169,8 +169,8 @@ static std::string Joined(std::vector<std::string> const &names)
 	return all;
 }
 
-// The list from the fastfiles' names (Bishop's ruling 11-16): the finder's order, the hostile names left out
-// THE TWO LISTS TOGETHER (SoundEdit_MergeNames, the sound import, Dietrich 2026-11-27): the raw folder's names first as they are, then the fastfiles' the raw
+// The list from the fastfiles' names (the ruling 11-16): the finder's order, the hostile names left out
+// THE TWO LISTS TOGETHER (SoundEdit_MergeNames, the sound import, 2026-11-27): the raw folder's names first as they are, then the fastfiles' the raw
 // folder doesn't have (any capitals), at most `most` in all
 static void TestMergeNames()
 {

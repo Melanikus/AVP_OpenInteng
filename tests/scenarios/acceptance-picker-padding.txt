@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, Bishop's card; the owner: "make the object picker take 80% of width and height with 10% padding on
+# ACCEPTANCE (red first; 2026-11-24, the card; the owner: "make the object picker take 80% of width and height with 10% padding on
 # top/left/right/bottom"). The placement picker's grid, its scroll bar and its lines of words sit inside the box from 10% to 90% of the editor's width and of
 # its height (shape_picker.h ShapePickerLayout's box; the level shows round it), never above the bars nor into the status line.
 # THE STATE LINE: pickerbox "<x> <y> <w> <h> of <frame w> <frame h>" (the window's pixels, as pickerboxes); pickerboxes and pickerscroll as before.

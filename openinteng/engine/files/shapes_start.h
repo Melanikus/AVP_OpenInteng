@@ -1,5 +1,5 @@
 // shapes_start.h: SHAPES PART 3, the player's maps found and searched for object shapes, on the disk. Written 2026-11-23 for
-// AVP_OpenInteng, on Bishop 2's order (alpha.6, with Vasquez's picker), to Drake's spec (AvP-docs/director/plan-first-launch-shapes.md, "The owner's new
+// AVP_OpenInteng, on Bishop 2's order (alpha.6, with the picker), to the spec (AvP-docs/director/plan-first-launch-shapes.md, "The owner's new
 // rule"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (the owner, 11-23): "Open Inteng will save a list of map shas that it already searched assets from in his ini, whenever any new map not in its ini is
@@ -9,7 +9,7 @@
 //   - THE MAPS FOUND: every .rif at the top of <data>\avp_rifs, <data>\avp_rifs\Custom, <data>\avp_rifs\OpenedByEditor and <data>\avp_huds, in that order;
 //   - THE STOCK SHAPES MISSING from <data>\shape_rifs, by the identity table's names (one listing, nothing read);
 //   - THE FOUND FORM'S FACTS and whether to ask (first_launch_ui.h);
-//   - THE READ AND THE SEARCH for Drake's trigger (shapes_trigger.h): each map read once, hashed on that same handle, and those very bytes searched.
+//   - THE READ AND THE SEARCH for the trigger (shapes_trigger.h): each map read once, hashed on that same handle, and those very bytes searched.
 // The editor's part (the form, one map a frame, the list written, the level reopened) is shapes_start_screen.h.
 #pragma once
 
@@ -36,7 +36,7 @@ namespace host
 	// Every one of them when the folder isn't there or can't be listed
 	size_t ShapesStart_StockShapesMissing(std::string const &dataFolder);
 
-	// THE SHAPES THE LIST STANDS FOR (Drake 2026-11-23, Bishop's card for beta.0, the owner testing "like a fresh player would"): whether <data>\shape_rifs
+	// THE SHAPES THE LIST STANDS FOR (2026-11-23, the card for beta.0, the owner testing "like a fresh player would"): whether <data>\shape_rifs
 	// holds at least one shape file (a plain file, never a folder or a link, whose name ends in ".rif" in any capitals). The ini's [ShapesScanned] list says
 	// which maps were searched, but what they gave lives in that folder: a player who deletes it (or a search whose writes were all refused) would keep a list
 	// saying "searched" over nothing, and no map would ever be searched again. False when the folder isn't there or holds no shape file; true when it can't be
@@ -49,7 +49,7 @@ namespace host
 	// when it is opened, and then only after it asks: shapes_trigger.h.)
 	FirstLaunchFacts ShapesStart_Facts(std::string const &programFolder, std::string const &dataFolder, bool fromIni);
 
-	// WHETHER THE FORM ASKS (Drake's spec; the owner: "Ask again next start"): only when no list is kept yet (the player never said Yes) and there is something
+	// WHETHER THE FORM ASKS (the spec; the owner: "Ask again next start"): only when no list is kept yet (the player never said Yes) and there is something
 	// to search (shapesToWrite above). Once a list is kept, no form: a map not on it is searched without asking
 	bool ShapesStart_ShouldAsk(bool listKept, FirstLaunchFacts const &facts);
 

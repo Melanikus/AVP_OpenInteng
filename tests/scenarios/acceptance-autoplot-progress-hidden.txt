@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; Drake 2026-11-21, Bishop's release item from the owner's own use of Tools 53c29335: "When I try to run alien auto link I
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, the release item from the owner's own use of Tools 53c29335: "When I try to run alien auto link I
 # don't see anything", "It takes forever?", "Finished it"): THE AUTO-PLOT SHOWS ITSELF. The plot said its progress and its end line all along, as plain settings, and since
 # alpha.3's status-line call (129afd80) the Waypoint screen draws the line only for its mouse tool's words: every word was kept (the state line's "status") and none drawn
 # ("statusdrawn"). Now the auto-plot's own words (StatusSayer::WaypointPlot) are drawn there, and its end line ends with the run's time.

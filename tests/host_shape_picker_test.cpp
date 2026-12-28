@@ -7,7 +7,7 @@
 //       a gap, past the last)
 //   (3) THE KEYS AND THE WHEEL: the selection stops at the ends, never wraps; the rows shown follow it; the wheel stops at the first and the last page
 //   (4) THE WORDS: drawing, drawn with textures, a texture that wasn't read, can't be drawn, a fragment file (placed only from the level), in this level
-//   (5) HOSTILE WORDS MADE SAFE (Frost's review of 4f0db774, SHOULD 1): a byte outside the space to the tilde, and the state line's '|' and '~', each a '?';
+//   (5) HOSTILE WORDS MADE SAFE (the review of 4f0db774, SHOULD 1): a byte outside the space to the tilde, and the state line's '|' and '~', each a '?';
 //       at most 255 letters; in the tile's words, its name and every why from a file
 //   (6) A TILE'S WORDS IN LINES: broken at spaces, a longer word cut, at most the lines asked for
 //   (7) THE STATE LINE'S PICKER FIELD: the selected name made safe; "selected none" with no tile (red by mutation, the raw name: 1 of 2 fails)
@@ -259,7 +259,7 @@ int main()
 		Check(words == "pul?am: the game's shape_rifs; textures 0 of 1; texture Bad?name.rim?: refused" && words.find('|') == std::string::npos,
 			"a tile's words carry no '|', '~' or line end from its file's name or a texture's: " + words);
 
-		// a NAME's ';' is a '?' too (Frost's nit on ec8a4d0e: the tile's words are parted by "; "), a why's isn't (ours hold "; ")
+		// a NAME's ';' is a '?' too (the nit on ec8a4d0e: the tile's words are parted by "; "), a why's isn't (ours hold "; ")
 		Check(ShapePicker_SafeName("x; in this level") == "x? in this level" && ShapePicker_SafeWords("a; b") == "a; b", "a name's ';' is a '?', a why's stays");
 
 		t.name = "x; in this level";
@@ -295,7 +295,7 @@ int main()
 		Check(spaces.empty() && none.empty() && joined(zero) == "a/b/c/d", "(6) only spaces or nothing: no line; a line of 0 letters taken as 1: " + joined(zero));
 	}
 
-	// ---- (7) THE STATE LINE'S PICKER FIELD: the selected tile's name made safe, as pickerboxes' and pickertiles' are (Drake's nit on df479439). A shape folder
+	// ---- (7) THE STATE LINE'S PICKER FIELD: the selected tile's name made safe, as pickerboxes' and pickertiles' are (the nit on df479439). A shape folder
 	// takes files from anywhere, and a Windows file name may hold '~' (pickerboxes' own mark), ';' and bytes past 0x7E.
 	{
 		ShapePickerLayout const g = ShapePicker_Layout(1024, 768);
@@ -495,7 +495,7 @@ int main()
 			"no note");
 	}
 
-	// ---- (12) THE LEVEL'S OWN TILE SURVIVES A FOLD (2026-11-24, Bishop's card "fold the LEVEL's own tiles too", the default the owner may change): a
+	// ---- (12) THE LEVEL'S OWN TILE SURVIVES A FOLD (2026-11-24, the card "fold the LEVEL's own tiles too", the default the owner may change): a
 	// folder holds pulse_als-dm and zeta, the level holds pulse (its own tile, levelOnly) and zeta (so the folder's zeta is "in this level"); pulse and
 	// pulse_als-dm look the same, and so do zeta and a folder's apple
 	{

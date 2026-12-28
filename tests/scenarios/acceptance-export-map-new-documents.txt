@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-28, a bug of mine in published alpha.8, found by acceptance-plugin-map): EXPORT MAP ON A NEW PLAYER'S PC. Export map writes into
+# ACCEPTANCE (red first; 2026-11-28, a bug of mine in published alpha.8, found by acceptance-plugin-map): EXPORT MAP ON A NEW PLAYER'S PC. Export map writes into
 # the folder for copies, <Documents>\AVP_OpenInteng\Export\<level>. A new player who has never used Save a copy, a screenshot or Write C File has no
 # Documents\AVP_OpenInteng yet, and Export map never made it: NewFile_Save makes only the folders below it, so every export was refused, "Not exported:
 # couldn't make the folder Export (Windows error 3)". Now Export map makes the folder for copies first, as every other writer into it does (MakeTheCopiesFolder).

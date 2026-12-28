@@ -1,4 +1,4 @@
-# ACCEPTANCE, ON SCREEN (pictures on: lane G; Drake 2026-11-21, the live plot part 2): THE LOOK of the plot's preview, for the owner's eyes. The owner, 11-21: "I want to see
+# ACCEPTANCE, ON SCREEN (pictures on: lane G; 2026-11-21, the live plot part 2): THE LOOK of the plot's preview, for the owner's eyes. The owner, 11-21: "I want to see
 # the modules updating on the map as they are build and the little image should show progress as volumes are being placed on it", and "Can you also give the render bottom
 # right pane the slightest border so we can see it's a 'pop up' people understand it'll dissappear?".
 # Three rooms of stock Genshd1 (PROC11, MOD-03, MOD-11), as acceptance-plot-preview, in a 1024 x 768 view, the main camera at PROC11's 45-degree corner (camera-corner).

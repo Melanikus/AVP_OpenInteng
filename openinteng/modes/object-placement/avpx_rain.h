@@ -2,7 +2,7 @@
 // flag like stars", "In the module's own properties", "Inside each ticked module", "Yes, a fifth module flag"). Strategy Data's Module flags page ticks it, as a
 // fifth flag after Fogged: "Rain (AvPx)" in Add Flag and Remove Flag, and a row under "Flags for <name> :". Written 2026-11-29 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// Modified 2026-12-01 for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (Bishop's order, the owner's wind per room).
+// Modified 2026-12-01 for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (the order, the owner's wind per room).
 //
 // WHERE IT LIVES: one AVPXRAIN record for each ticked module, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water's records. Only AvPx reads it;
 // Steam's AvP never looks inside, and the module's own flags (MODFLAGS) are never touched: that word has no bit free (AvPx refuses its low bits, and retail
@@ -25,7 +25,7 @@
 //     version (3), the object number, the 64-byte name, the intensity, then the way the wind blows TOWARD, in whole degrees from 0 to 359 (0 is +z, 90 is
 //     +x), then its lean, in whole degrees from straight down, from 0 to kRainMostLean (30). AvPx rains a direction or a lean past those straight down (the
 //     record kept, a line in its log); the editor keeps such a record as it is, unread, and leaves its module's rain as it is (RainRead::newer).
-//   NO WIND OF ITS OWN IS NOT STRAIGHT DOWN (Vasquez, 2026-12-01, from AvPx's Drift, avpx_rain_world.h): AvPx gives a version 1 or 2 room its own old drift,
+//   NO WIND OF ITS OWN IS NOT STRAIGHT DOWN (2026-12-01, from AvPx's Drift, avpx_rain_world.h): AvPx gives a version 1 or 2 room its own old drift,
 //   toward +x at about 15 degrees (each drop's own slant, 0.2685 on the mean), and version 3 can't say that: its lean 0 is straight down. So a room with no
 //   wind of its own (RainModule::windLean kRainNoWind) is written as version 2, its bytes as they always were, and only a room given a wind as version 3;
 //   saving a level never changes the way its rain falls.
@@ -118,7 +118,7 @@ namespace host
 
 	char const *RainWords(RainResult result);
 
-	// A RECORD AvPx KEEPS (Frost's reading of the pin, 0a1d3b49, 12-01: RainRecordWhy, then TakeRain's object and box checks, projload.cpp 3788-3885; a record
+	// A RECORD AvPx KEEPS (the reading of the pin, 0a1d3b49, 12-01: RainRecordWhy, then TakeRain's object and box checks, projload.cpp 3788-3885; a record
 	// counts as its number's only once it passed them all, so a later record of that number can still be the one): every record the editor reads, as read,
 	// and every version 3 it holds back, as AvPx rains it (straight down: windDirection 0, windLean 0). A version newer than AvPx reads is no such record
 	struct RainAsAvPx
@@ -132,10 +132,10 @@ namespace host
 	{
 		std::vector<RainModule> modules;
 		std::vector<std::string> kept;      // e.g. "AVPXRAIN record 3: version 2 is newer than this editor reads (1); kept as it is"
-		// THE MODULES A RECORD THE EDITOR DOESN'T READ NAMES (Frost, 12-01; was "windy", version 3's, before the editor read version 3): a newer version than
+		// THE MODULES A RECORD THE EDITOR DOESN'T READ NAMES (12-01; was "windy", version 3's, before the editor read version 3): a newer version than
 		// kRainVersion, or a version 3 whose wind AvPx rains straight down, kept byte for byte with the rest of kept; its number and name, at version 1's
 		// places. The editor leaves their rain as it is (RainModules_Pick): a record of its own beside one it can't read would be a second record AvPx never
-		// reads (it takes the first), so the editor would show one rain while the game makes another (Bishop's order, 2026-12-01)
+		// reads (it takes the first), so the editor would show one rain while the game makes another (the order, 2026-12-01)
 		std::vector<RainModule> newer;
 		// the records AvPx keeps, in file order (RainAsAvPx): what the game takes rain from, the room's first one whose name is its module's (RainModules_Taken)
 		std::vector<RainAsAvPx> asAvPx;
@@ -180,17 +180,17 @@ namespace host
 	// now (liveNames: object number to name), the rain modules once the picked ones are ticked as asked (add: how hard it rains and its wind) or not. One record
 	// a number, as AvPx takes them: of a number's records, the first whose name is its module's name now, else the first. *changed is how many of the picked
 	// changed (the same intensity with another wind is a change); *leftAsTheyAre how many were left as they are: a module a record the editor doesn't read names
-	// (RainRead::newer) is neither ticked nor unticked, its record kept as it was (Bishop's order, 2026-12-01: never a second record for one module, nor a
+	// (RainRead::newer) is neither ticked nor unticked, its record kept as it was (the order, 2026-12-01: never a second record for one module, nor a
 	// wind dropped or changed without a word)
 	std::vector<RainModule> RainModules_Pick(RainRead const &read, std::map<int32_t, std::string> const &liveNames, std::vector<RainModule> const &picked, bool add,
 	                                         RainAsk const &asked, size_t *changed, size_t *leftAsTheyAre);
 
-	// THE RECORD THE GAME TAKES, for each room (Frost's rule from the pin, 12-01; Bishop: "the preview shows exactly what the game rains"): of the records AvPx
+	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01; Bishop: "the preview shows exactly what the game rains"): of the records AvPx
 	// keeps (RainRead::asAvPx), in file order, the first of each number whose name is its module's now (liveNames: object number to name). A room with no such
 	// record rains nothing. In the order the game takes them; a held-back one is as AvPx rains it, straight down
 	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames);
 
-	// Rain (AvPx) > Wind on every rain room... ON THE RECORDS ALONE (RainModules_SetWind's rule; the unit tests reach it; Frost's NIT 1 on acce9e99, Bishop's
+	// Rain (AvPx) > Wind on every rain room... ON THE RECORDS ALONE (RainModules_SetWind's rule; the unit tests reach it; the NIT 1 on acce9e99, Bishop's
 	// order 12-01): the rooms that rain, one record a number as the pick keeps them, each given this wind but a room whose record the game takes
 	// (RainModules_Taken) is one the editor holds back: that room is left as it is, its other records too. *changed counts the rooms changed, *rooms the rooms
 	// the wind was given to, *leftAsTheyAre the rooms left as they are, each room once (a held-back record the game takes, or only records the editor doesn't read)

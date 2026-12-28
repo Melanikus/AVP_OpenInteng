@@ -194,7 +194,7 @@ namespace host
 
 		kept.reserve(list->tiles.size());
 
-		// THE SURVIVOR OF EACH GROUP first (Dietrich 2026-11-24): the first tile of that look, unless a later one is the level's own and the first isn't
+		// THE SURVIVOR OF EACH GROUP first (2026-11-24): the first tile of that look, unless a later one is the level's own and the first isn't
 		for (size_t i = 0; i < list->tiles.size() && i < looks.size(); i++)
 		{
 			if (looks[i].noGeometry || looks[i].fingerprint.empty())

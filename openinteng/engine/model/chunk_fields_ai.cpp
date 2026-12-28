@@ -776,7 +776,7 @@ namespace model
 		unsigned const AdjacentModuleBytes = 20;   // an item of ADJMDLEP: 2 numbers and a place, win95/chunk_object.cpp:795
 
 			// CountedItemOrigin divides by an item's size, so a size of 0 would be a division by zero. Both are constants above 0, and a
-			// constant can't be tested at run time, so it's checked here, when the program is built (Apone's review of 08df80b and 65cb4c1).
+			// constant can't be tested at run time, so it's checked here, when the program is built (the review of 08df80b and 65cb4c1).
 			static_assert(VModuleBytes > 0 && AdjacentModuleBytes > 0, "an item of a counted list takes bytes: CountedItemOrigin divides by its size");
 
 		// The count at the start of the payload, measured as the game's ReadListCount does, for items of itemBytes each.

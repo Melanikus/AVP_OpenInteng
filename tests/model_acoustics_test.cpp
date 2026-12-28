@@ -863,7 +863,7 @@ static void LightSetChunksAreTheGames()
 	      spare3->hasCreation && spare3->creation == 0 && !lightMode->hasCreation,
 	      "a new light scale is the chunk library's: each multiply 1, each above and add 0, the spares 0, and the mode left to whoever makes it");
 
-	// The six fractions have the words of cencon's dialog 146, "Scaling For PSX Lights", in the order of its boxes (inferred: Apone's decision)
+	// The six fractions have the words of cencon's dialog 146, "Scaling For PSX Lights", in the order of its boxes (inferred: The decision)
 	Check(strcmp(prelightMultiply->label, "Prelight: Scale") == 0 && strcmp(prelightAbove->label, "Prelight: Scale if above") == 0 &&
 	      strcmp(prelightAdd->label, "Prelight: Add") == 0 && strcmp(runtimeMultiply->label, "Runtime: Scale") == 0 &&
 	      strcmp(runtimeAbove->label, "Runtime: Scale if above") == 0 && strcmp(runtimeAdd->label, "Runtime: Add") == 0,

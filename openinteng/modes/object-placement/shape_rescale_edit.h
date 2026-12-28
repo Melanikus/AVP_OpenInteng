@@ -9,16 +9,16 @@
 //   scale (ENVSDSCL; menu-reads-21.txt:554, 594) and _DAT_005ac438 is 0.01, so 100 x 0.01 x scale = the level's scale;
 // - FUN_004e1340(factor): the chunk-side shape record's points, extents and radius are multiplied by the factor, each integer truncated toward zero
 //   (FUN_00430210), the shape's chunks are made again (FUN_0050f570), and THE FIRST SHPEXTFN's rescale double is multiplied by the factor
-//   (0x4e1832-0x4e1862, Apone's run 11).
+//   (0x4e1832-0x4e1862, the run 11).
 //
 // WHAT THIS DOES. The same to the level's bytes, through the edit store (the same sizes: no count changes): the points, extents and radius of the
 // object's shape (host::ShapeEdit_Read / WriteSameCounts) and the first SHPEXTFN's rescale double.
 //
 // NAMED DEVIATIONS (drake-deviations.md): (1) inteng accepts a typed 0 (every point at 0); here 0 is refused. (2) A SHARED shape (used by other objects too)
-// is refused: inteng rescales a shared shape once per user (Vasquez's card), which is not copied. (3) x87 extended precision in inteng, double here (see
+// is refused: inteng rescales a shared shape once per user (the card), which is not copied. (3) x87 extended precision in inteng, double here (see
 // model::RescaleShape). (4) SHPCENTR (the centre from the new extents and the radius about it, FUN_0050f570) is written when the shape has the chunk; inteng
 // makes one when there is none (the chunk's size would change): not done. (5) inteng's dialog, its title and default text are not read: the editor's
-// own prompt asks. (6) The centre and record[10] that FUN_00430210 scales before the rebuild are not read (Apone's run 13 is queued); the rebuild sets the
+// own prompt asks. (6) The centre and record[10] that FUN_00430210 scales before the rebuild are not read (the run 13 is queued); the rebuild sets the
 // centre again, so only record[10] is unaccounted for.
 #pragma once
 

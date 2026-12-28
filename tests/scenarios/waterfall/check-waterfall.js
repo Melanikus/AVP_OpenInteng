@@ -3,7 +3,7 @@
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as check-water.js): the scenario copies the file into the editor's edited folder and runs it there.
 // It passes (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
-//   - exactly ONE top chunk is AVPXDATA, and it is the LAST (Frost's rule: design-frost-ghost-chunk.md section 2);
+//   - exactly ONE top chunk is AVPXDATA, and it is the LAST (the rule: design-frost-ghost-chunk.md section 2);
 //   - AVPXDATA holds that many AVPXWATR records and that many AVPXFALL records (no other kind), every size honest and a multiple of 4;
 //   - each AVPXFALL is version 1 of 192 bytes (agreed with 11-29; openinteng/modes/object-placement/avpx_waterfall.h), its picture field as AVPXWATR's (1 to 127 printable letters, a
 //     NUL and zeros with stock 0; all zeros with stock 1 to 5);

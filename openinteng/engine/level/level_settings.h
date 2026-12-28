@@ -8,7 +8,7 @@
 // own reason from the model's table, openinteng/engine/model/chunk_fields.cpp), and writing the chunk back. The two forms that use it are Strategy mode's
 // (strategy_screen.cpp, the commands below).
 //
-// HOW THE GAME READS THEM (the avpx pin, avp_chunk.cpp/.hpp; Drake's read of 2026-11-27, AvP-docs/tools/drake/oi-envgen-read-20261127.md):
+// HOW THE GAME READS THEM (the avpx pin, avp_chunk.cpp/.hpp; the read of 2026-11-27, AvP-docs/tools/drake/oi-envgen-read-20261127.md):
 //  - Both are children of the level's REBENVDT (every one of the 63 stock levels has one). The game takes the FIRST of each name.
 //  - AVPENVIR: 24 bytes as cencon wrote it: its own size, the sky's red, green and blue, one word of kit bits (0 pistol, 1 plasma caster, 2 disc,
 //    3 grappling hook, 4 medicomp, 5 jetpack, 6 stars; 7-31 spare), the spear count. The game chooses its defaults by the block's first number:
@@ -25,7 +25,7 @@
 //    loader. If the loader won't take it, nothing changes. Only this chunk's bytes change; the spare kit bits and the two spares are kept.
 //  - AVPENVIR is always written whole: 24 bytes (or the longer block a level holds), its first number its own size.
 //  - A chunk the editor can't read as the game does is never edited: the form doesn't open, and says why. That covers an AVPENVIR under 24
-//    bytes (Bishop 11-27: the game's minimum is 24 from Drake's PR #313, and every one of 1,133 known RIFs holds 24 that say 24; the pinned
+//    bytes (11-27: the game's minimum is 24 from the PR #313, and every one of 1,133 known RIFs holds 24 that say 24; the pinned
 //    game still reads a shorter one with its defaults, which the model's table keeps until the pin moves) and any size the model refuses.
 #pragma once
 

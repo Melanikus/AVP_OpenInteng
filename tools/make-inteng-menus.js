@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-// The menus file's sha256, as Vasquez's read wrote it (docs/inteng/README.md says which read and how to make it again)
+// The menus file's sha256, as the read wrote it (docs/inteng/README.md says which read and how to make it again)
 const kMenusSha256 = 'bf0cdf842d5b52b9a48d9598cb86848e6826d8721ff35bdd84ffe9702d3527ee';
 
 // The menu bar's limits (openinteng/modes/shared/widgets/menu_bar.h): the generated file checks them again with static_assert, so the two can never drift apart
@@ -402,7 +402,7 @@ function readStatus(bytes, menus) {
 		status.additions.forEach((addition, i) => {
 			const at = `status addition ${i}`;
 
-			// "newMenu": true is optional (Frost 2026-12-01, the owner's "Water Options (AvPx)" on Object Placement's bar): the addition is then a NEW MENU of its own,
+			// "newMenu": true is optional (2026-12-01, the owner's "Water Options (AvPx)" on Object Placement's bar): the addition is then a NEW MENU of its own,
 			// titled "title", put on the bar after inteng's menu "after", holding the one item "words"
 			exactKeys(addition, ['table', 'title', 'after', 'words', 'action', 'does', 'note'].concat('newMenu' in addition ? ['newMenu'] : []), at);
 
@@ -452,8 +452,8 @@ function readStatus(bytes, menus) {
 		status.extras.forEach((extra, i) => {
 			const at = `status extra ${i}`;
 
-			// "menu" is optional (Vasquez 11-20, the owner's "Alien auto waypoint" drop-down): extras with the same menu on one page are the items of ONE menu of that title
-			// "into" is optional too (Drake 11-29, the owner's "Rain (AvPx)", a fifth module flag): the extra is an item of INTENG's own menu of that title on the
+			// "menu" is optional (11-20, the owner's "Alien auto waypoint" drop-down): extras with the same menu on one page are the items of ONE menu of that title
+			// "into" is optional too (11-29, the owner's "Rain (AvPx)", a fifth module flag): the extra is an item of INTENG's own menu of that title on the
 			// page (Add Flag), after inteng's items, not a menu of its own. It can't be given with "menu". With "into", "before" (optional) puts it just before
 			// that menu's item of that name (View Flag's Stop Flag View) instead of after them all
 			exactKeys(extra, ['table', 'row', 'page', 'title', 'command', 'does'].concat('menu' in extra ? ['menu'] : [], 'into' in extra ? ['into'] : [],

@@ -1,15 +1,15 @@
 // drive_scenario.cpp: the SCENARIO harness: a hidden run of the editor that does a mode's main job from a small text file, step by step, and writes a picture after each step. Written 2026-11-15 by
-// Melanikus (Apone) for AVP_OpenInteng, at Bishop's order (Melanikus: "an MVP means IT WORKS"): a mode's MVP claim needs its scenario passing. AVP_OpenInteng's own code: see License.txt,
+// Melanikus for AVP_OpenInteng, at the order (Melanikus: "an MVP means IT WORKS"): a mode's MVP claim needs its scenario passing. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
-// It is Hicks's simulated-input harness (tests/drive_editor/drive_editor.cpp, whose parts it uses) with a script: the editor is started with -picture (hidden, nobody at the screen) on a screen,
+// It is the simulated-input harness (tests/drive_editor/drive_editor.cpp, whose parts it uses) with a script: the editor is started with -picture (hidden, nobody at the screen) on a screen,
 // and every step is a window message posted to the editor's own windows, as Windows would hand them over. It never moves the real mouse, never types on the real keyboard and never brings a
 // window forward; at the end it checks that the cursor and the foreground window are where they were. The editor answers six messages only in a -picture run (editor_main.cpp, kHarness*).
 //
 // USAGE: drive_scenario.exe <the editor's .exe> <a folder for the pictures and the record> <a scenario file>
 //    or: drive_scenario.exe --shot-to-scenario <a shot .png, or a pattern with *>: prints the from-shot line and the -at line it stands for (from_shot.h); starts nothing
 // It prints "ok" or "FAILED" lines, writes the pictures (picture-<n>.png, panels-<n>.png) into the record folder, and gives back 0 only if every check passed.
-// IDLE_SECONDS=<n> in the environment (idle_gate.h, Frost 2026-11-22): the editor starts only when nobody has touched the machine for n seconds, else nothing
+// IDLE_SECONDS=<n> in the environment (idle_gate.h, 2026-11-22): the editor starts only when nobody has touched the machine for n seconds, else nothing
 // is written and it gives back 24 (run-shards tries again later); a touch during the run is a FAILED check.
 //    or: drive_scenario.exe --idle-ms: prints "idle <ms>", how long ago the machine was last touched (run-shards asks it during a run); starts nothing
 //
@@ -37,7 +37,7 @@
 //                               The same by numbers: start-args <level name> -at <x> <y> <z> <turn> <look> ["<screen>"].
 //   env <AVP_NAME> <value>      before the editor starts: that variable in the editor's environment (it inherits the harness's), so a scenario carries the test hook it needs whatever runs it
 //                               (hierarchy-turret-sentry: AVP_HV_TURRET pivot, hierarchy_view.cpp). Only names that start with AVP_ are taken: a scenario never changes PATH or any
-//                               other variable of Windows. (Added 2026-11-17 by Frost: run-shards sets no variable, so the scenario went red in Bishop's round 1.)
+//                               other variable of Windows. (Added 2026-11-17 by Frost: run-shards sets no variable, so the scenario went red in the round 1.)
 //   pictures on|off             a picture after each step that changes something (on by default)
 //   item <command>              does the item of the bars (first bar, then second) with that inteng command number, as a click on it does (decimal or 0x hex); FAILED if no item has it
 //   expect-selected <n>         how many objects are selected (the set, with Shift+click or select-rows)
@@ -120,7 +120,7 @@
 //   window-over <number>        a message box "Harness window <number>" asked for over whatever is open (the editor's kHarnessWindowOver): up at once, or waiting behind the open
 //                               window, never in its place (dialogs.h: every answer is given once, by the person)
 //   reopen-level refused        the same ask, which must be REFUSED: FAILED unless the answer is "reopen: not opened again: ..." (the editor won't open the level
-//                               again while something runs on it: a plot, AutoLink, a links delete, All stock maps; Vasquez's MUST 1 on 5422d4f3)
+//                               again while something runs on it: a plot, AutoLink, a links delete, All stock maps; the MUST 1 on 5422d4f3)
 //   verify <program> [arguments]   runs a program (its path, then its words; {orig}, {prev} (the copy before the last one, or the level), {copy}, {exedir} (the editor's folder, with its closing backslash), {scenariodir} (the scenario file's own folder, likewise: a check script that travels with it), {record} (the run's record folder, its pictures, likewise) and {save1} to {save9} (the first to the ninth Save a copy of the run) are replaced by the level's and the copies' paths); its exit code 0 is a pass, and its lines are shown
 // A step the editor doesn't answer within its time fails, and the editor is closed.
 
@@ -229,7 +229,7 @@ static bool PlainFileFullPath(std::string const &given, std::string *full)
 }
 
 // LEVEL IS A NAME (2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
-// verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (Drake's owner's-path walk on 11-18 ran the stock Genshd1
+// verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (the owner's-path walk on 11-18 ran the stock Genshd1
 // where it named the, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
 // command line opens <path> itself (start-args <path>, as a double click does). Otherwise false, and why says which file the editor opens and what to write instead.
 static bool LevelLineIsTheFileOpened(std::string const &level, std::string const &name, std::string const &ini, std::wstring const &startArguments, std::string *why)
@@ -1061,7 +1061,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	std::string const &verb = w[0];
 	std::string const label = "step " + std::to_string(number) + ": " + line;
 
-	// allow-fail <reason> | <check line> (Bishop / Dietrich 2026-11-18): the check runs as usual; a failure is ALLOWED (logged "  ALLOWED  step N: <check> (<reason>)", not counted, so
+	// allow-fail <reason> | <check line> (Bishop / 2026-11-18): the check runs as usual; a failure is ALLOWED (logged "  ALLOWED  step N: <check> (<reason>)", not counted, so
 	// the file can stay GREEN), a pass is ok with a NOTE that the prefix may go. For a check that can't SEE what it looks for after a couple of camera tries (the owner's rule: allowed to
 	// fail, and he looks at the picture; failed-report.js lists the ALLOWED lines on the page). A step that can't go on still stops the scenario.
 	if (verb == "allow-fail")
@@ -1150,7 +1150,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// right-click-choice <words>: a RIGHT click in the middle of the list dialog's row (on the page shown) whose words hold these; the list stays open (inteng's list +0x6c handler: the
-	// sound chooser's "Right click to listen to sound"). Dietrich, 2026-11-16.
+	// sound chooser's "Right click to listen to sound"). 2026-11-16.
 	if (verb == "right-click-choice" && w.size() >= 2)
 	{
 		std::string const wanted = Rest(line, 1);
@@ -1398,7 +1398,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-field-not-has <name> <words>: a field of the editor's scenario line does NOT contain the words (no full path on the screen: "dialog" and "status" never hold ":\",
-	// Drake 2026-11-18, the privacy item)
+	// 2026-11-18, the privacy item)
 	if (verb == "expect-field-not-has" && w.size() >= 3)
 	{
 		if (!AskState(s))
@@ -1440,7 +1440,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// expect-number <field> <label> <least> <most>: the whole number written right after the label's words (_ for a space) in that state-line field lies in the range, ends included
 	// (a value the screen shows as text, e.g. "Timer :%d" of the Hierarchy rows in the field hierarchylines). A sixth word n (1 to 64) takes the label's n-th place in the field
 	// (the Hierarchy text has a "Timer :" row for the main, the turret and each delta), else the first.
-	// wait-field <field> <word> <n> [<most ms>] (11-18, Bishop's ask): asks the state line again every 100 ms until the number after <word> in that field (_ for a space,
+	// wait-field <field> <word> <n> [<most ms>] (11-18, the ask): asks the state line again every 100 ms until the number after <word> in that field (_ for a space,
 	// as expect-number reads it: "Timer_" is the number after "Timer ") is n or more, so a timed event (a placed hierarchy's Timer, a track's play) is met by its own clock and not by a
 	// guessed wait. FAILED, with the last number seen (or that the word never showed), when that has not happened within <most ms> (20000 if not given; 1 to 600000).
 	// kill-editor (11-18, the camera file kept): the editor the harness started is ended by its process handle (never by a name), as a crash ends it, and waited for; the run's end then has no
@@ -1854,7 +1854,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// expect-numbers-near <field> <word|-> <remembered field> <word|-> <count> <within> (2026-11-24, for Drake's attach: the F-flipped turn kept by the
+	// expect-numbers-near <field> <word|-> <remembered field> <word|-> <count> <within> (2026-11-24, for the attach: the F-flipped turn kept by the
 	// left click): <count> whole numbers of the field NOW and <count> of the remembered one (remember-field first), each pair at most <within> apart. Each side's
 	// numbers are the ones right after its <word> (a whole word of the field: "turn"), or its last <count> numbers for "-". A number is a word of digits, with a
 	// '-' before it if negative, its ',' or ';' after it dropped. Fewer numbers than <count> on either side: a failed check, never a pass.
@@ -1967,7 +1967,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-away <field> <remembered field> <least> <most>: the place (its first three numbers) the field says now lies at least <least> and at most <most> (the field's units)
-	// from the place the remembered field held (remember-field first). Drake 2026-11-19: DURING a gizmo drag, the live copy (gizmolive) is away from where the object was
+	// from the place the remembered field held (remember-field first). 2026-11-19: DURING a gizmo drag, the live copy (gizmolive) is away from where the object was
 	// (gizmodrawn remembered before it), so the object is drawn moving, not only the gizmo
 	if (verb == "expect-away" && w.size() >= 5)
 	{
@@ -2000,7 +2000,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// expect-near <field> <x> <y> <z> <most>: the place (its first three numbers) the field says now lies at most <most> from x y z (the field's units). Drake 2026-11-19: on the split
+	// expect-near <field> <x> <y> <z> <most>: the place (its first three numbers) the field says now lies at most <most> from x y z (the field's units). 2026-11-19: on the split
 	// screen, the centre ball's placement lands where the same drag lands in the full view
 	if (verb == "expect-near" && w.size() >= 6)
 	{
@@ -3433,7 +3433,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// drag-gizmo <move|turn> <x|y|z> <dx> <dy> [shift] [esc] [hold]: a drag from where the editor's gizmopoints field says that handle of the mouse gizmo is (window pixels: "move x 612 377|..."),
-	// by dx, dy; shift: Shift held through it (the turn's 15-degree snap); esc: Esc pressed before the button is let go (the drag given up). Drake 2026-11-18 (P1): the handles move
+	// by dx, dy; shift: Shift held through it (the turn's 15-degree snap); esc: Esc pressed before the button is let go (the drag given up). 2026-11-18 (P1): the handles move
 	// with the camera and the object, so no fixed pixel. hold (2026-11-19, the owner's "the object doesn't move with it"): the button stays down there, so the steps after it
 	// (state, expect-field, picture) see the drag IN THE MIDDLE; release-gizmo lets it go (or esc-gizmo gives it up)
 	if (verb == "drag-gizmo" && w.size() >= 5)
@@ -3441,7 +3441,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		AskState(s);
 
 		std::string const name = w[1] + " " + w[2] + " ";
-		// the waypoint-box gizmo's handles first (11-18, waypoint_gizmo.h: "min x" .. "max z" and its own "move x" / "centre ball"; it takes the press before Drake's gizmo on
+		// the waypoint-box gizmo's handles first (11-18, waypoint_gizmo.h: "min x" .. "max z" and its own "move x" / "centre ball"; it takes the press before the gizmo on
 		// its screen), then Drake's
 		// and the water surface's (2026-11-29, water_gizmo.h: "min x" .. "max z", "corner lowx-lowz" .., its own "move x" / "centre ball"; it takes the press first on Object
 		// Placement)
@@ -3685,7 +3685,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-last-answer-within <ms>: the last state the step before asked for came within that many milliseconds of its ask (AskState times every ask; the editor answers in its next
-	// frame), so the editor's window kept drawing through that step. Vasquez 2026-11-21, the owner's "her video is long so it got stuck for a few seconds": a stuck editor answers late.
+	// frame), so the editor's window kept drawing through that step. 2026-11-21, the owner's "her video is long so it got stuck for a few seconds": a stuck editor answers late.
 	if (verb == "expect-last-answer-within" && w.size() >= 2)
 	{
 		long long const most = atoll(w[1].c_str());
@@ -4188,7 +4188,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		// the editor's OrbitCommand_Run (orbit_command.h) through WM_COPYDATA, the only message that carries a name: it is answered with the editor's camera line (11-18)
 		Drain(s);
 
-		// the object's name is the REST OF THE LINE (Bishop / Dietrich 2026-11-18: the owner's MelPyth parts have spaces, "ppump palm"), or a name in double quotes (one that ends in a
+		// the object's name is the REST OF THE LINE (Bishop / 2026-11-18: the owner's MelPyth parts have spaces, "ppump palm"), or a name in double quotes (one that ends in a
 		// number: "door 2"); camera-orbit's <around> <up> <distance> are the last words that are plain numbers, at most 3, after at least one word of the name (or after the quoted name)
 		auto const plainNumber = [](std::string const &word)
 		{
@@ -5261,7 +5261,7 @@ int main(int argc, char **argv)
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	// --idle-ms: how long ago the machine was last touched, in milliseconds ("idle <ms>"), and nothing else (idle_gate.h): run-shards.sh asks it once a minute WHILE a
-	// file that waited for nobody at the machine runs, and stops that run when someone comes back (Vasquez's review, 2026-11-22). No editor, no file, no window.
+	// file that waited for nobody at the machine runs, and stops that run when someone comes back (the review, 2026-11-22). No editor, no file, no window.
 	if (argc == 2 && strcmp(argv[1], "--idle-ms") == 0)
 	{
 		LASTINPUTINFO info = {};
@@ -5647,7 +5647,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// A DEAD editor isn't asked to close (Dietrich's review of 0c57dcbe, nit 1): it can't answer (Windows' crash report may still hold it), so the ask would
+	// A DEAD editor isn't asked to close (the review of 0c57dcbe, nit 1): it can't answer (Windows' crash report may still hold it), so the ask would
 	// only wait its 30 s and add a second FAILED to the one that said CRASHED. It is ended at once, by its own handle, and the close below has nothing to do.
 	if (!s.gone.empty() && !s.goneOnPurpose && s.editor.process.hProcess)
 	{

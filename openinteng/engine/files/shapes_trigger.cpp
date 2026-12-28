@@ -169,7 +169,7 @@ namespace host
 
 		if (!scan.why.empty() && scan.again)
 		{
-			// a passing failure (the editor short of memory): named, NOT listed, so the map is scanned again when it is next opened (Vasquez's NIT 1 on 5fcbb844)
+			// a passing failure (the editor short of memory): named, NOT listed, so the map is scanned again when it is next opened (the NIT 1 on 5fcbb844)
 			named.push_back(file + ": " + PanelPaint_SafeText(scan.why) + " (it is scanned again when next opened)");
 			return;
 		}

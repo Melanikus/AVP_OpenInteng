@@ -63,7 +63,7 @@ namespace host
 	StrategyModeResult StrategyMode_Has(OpenLevelFile *file, uint8_t const *id);   // Done = it has one; NoStrategy = it has none
 
 	// StrategyMode_Has's answer for EACH of the ids (8 bytes each, count of them), in their order, into answers. The same answers, but the level's image is built and walked
-	// ONCE for all of them, where StrategyMode_Has builds the whole level again for each (Vasquez 2026-11-24: Strategy Data's green marks asked it for every object of the level
+	// ONCE for all of them, where StrategyMode_Has builds the whole level again for each (2026-11-24: Strategy Data's green marks asked it for every object of the level
 	// each time the level changed, about 6 ms an object: 3 s and more on Derelict after every Create Virtual Object, the owner's "3 second lock")
 	void StrategyMode_HasEach(OpenLevelFile *file, uint8_t const *ids, size_t count, std::vector<StrategyModeResult> *answers);
 
@@ -127,7 +127,7 @@ namespace host
 	// Done with *deleted 0 changes nothing. One image for all (read by the game's loader first: nothing changes when it refuses).
 	StrategyModeResult StrategyMode_DeleteKinds(OpenLevelFile *file, int32_t const *kinds, size_t kindCount, size_t *deleted);
 
-	// A MODULE FLAG EDIT FROM THE FIELD PANEL goes the way the Strategy bar's Add / Remove Flag items go (Bishop's audit 2026-11-15): the panel's old and new flag words differ in some bits;
+	// A MODULE FLAG EDIT FROM THE FIELD PANEL goes the way the Strategy bar's Add / Remove Flag items go (the audit 2026-11-15): the panel's old and new flag words differ in some bits;
 	// the bits that went away are removed and the bits that came are added, each through StrategyMode_SetModuleFlag (FUN_0052f360's rules: the MODULEDT and MODFLAGS made when a flag is being
 	// added, a placed object skipped). Removing first, then adding, as Doorway's two steps do. *changed (when not null) is how many modules were changed.
 	StrategyModeResult StrategyMode_FlagWordChanged(OpenLevelFile *file, uint8_t const *id, uint32_t oldWord, uint32_t newWord, size_t *changed);

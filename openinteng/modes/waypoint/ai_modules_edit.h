@@ -1,5 +1,5 @@
 // ai_modules_edit.h: the AI modules of Waypoint mode: Add Module (command 0x1a, FUN_00589310) and Remove Module (command 0x1b, FUN_00589570) on the open level. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\drake-waypoint-facts.md.
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\drake-waypoint-facts.md.
 //
 // THE DATA (avpx/avpx/engine/files/chunk_waypoint.cpp): an AI module is a MASTER module (an AIMODMAS chunk in its MODULEDT, no data) and its SLAVES (an AIMODSLA chunk in theirs, the master's
 // object number). The master's list of modules is made from the slaves when the level is read. The game's loader refuses a slave that names a module that is not a master or that is a
@@ -9,7 +9,7 @@
 // ITS list joins too (each given an AIMODSLA naming the new master, unless it already is there) and x's AIMODMAS is taken out; x gets an AIMODSLA naming the master; when x has a WAYPOINT
 // chunk its waypoints are moved into the master's (made when the master has none) after the master's own, and x's chunk is taken out (when it had waypoints).
 // REMOVE MODULE (FUN_00589570, first branch): the slave's AIMODSLA is taken out, so it is on its own again (a module that is not a master and not a slave).
-// ITS SECOND BRANCH (0x58992e-0x589b16; W-9 of reassess/waypoint-closeout-vasquez.md, Vasquez 11-17), the module being the MASTER itself: with an empty list its AIMODMAS is taken out and no
+// ITS SECOND BRANCH (0x58992e-0x589b16; W-9 of reassess/waypoint-closeout-vasquez.md, 11-17), the module being the MASTER itself: with an empty list its AIMODMAS is taken out and no
 // AI module is left; else the list's first slave n becomes the master: n's AIMODSLA goes and it gets an AIMODMAS (FUN_0058dcf0), every other slave names n (AddModule's re-pointing,
 // FUN_0058ddb0), the old master's AIMODMAS goes, its waypoints go after n's own (FUN_0058d850; its chunk taken out when it had waypoints, an empty one stays), and it is on its own.
 //

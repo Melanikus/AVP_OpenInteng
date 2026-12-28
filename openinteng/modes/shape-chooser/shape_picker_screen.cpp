@@ -83,11 +83,11 @@ namespace
 	std::vector<std::string> noPictureOf;         // each tile's: why its drawing has no picture
 	std::vector<int32_t> levelNumberOf;           // an "in this level" tile's: the level's first shape of its file, by number (drawn and placed); -1 for the others
 	std::vector<size_t> levelPartsOf;             // and how many of the level's shapes are of that file
-	// TYPED PLACEMENT (Dietrich 2026-11-23; the owner: "Those must have a green border around their render pane and when moused over explain that"): each tile's
+	// TYPED PLACEMENT (2026-11-23; the owner: "Those must have a green border around their render pane and when moused over explain that"): each tile's
 	// row in the identity table, null while unknown. Known by the SHA-256 of the very shape the tile places. A folder's file: its own bytes, read as it is
 	// drawn. An "in this level" tile: the file the level's own shape of that number makes (shape_extract.h ShapeExtract_FileSums), worked out as the picker opens.
 	std::vector<host::ShapeIdentityRow const *> knownOf;
-	// A RESIZED COPY (Vasquez 2026-11-24, Bishop's card; the owner: "Yes, same pickup"): a tile with no row by its SHA-256 whose shape is a stock pickup's at one
+	// A RESIZED COPY (2026-11-24, the card; the owner: "Yes, same pickup"): a tile with no row by its SHA-256 whose shape is a stock pickup's at one
 	// uniform scale (shape_resized.h) takes that pickup's row in knownOf, and its answer here (same: it came that way, with its scale). Compared only with the
 	// stock pickups read from the folders as the picker opened, so only after the first start's search made them (before it, nothing is typed by its size)
 	std::vector<host::ShapeResizedAnswer> resizedOf;
@@ -133,9 +133,9 @@ namespace
 	// THE OPENING'S LOOK at each tile drawn from its own file (shape_picker.h ShapePicker_Thin; the owner, 2026-11-23: "No picture means no geometry? if yes
 	// don't show!", and copies that look the same folded into one tile): read with the drawing's own read (ShapeImport_Read: one handle, a plain file, at most
 	// kShapeImportMostBytes; then ShapeThumb_Read, every count checked), at most kShapePickerMostLookMs in all. A tile of the LEVEL'S OWN shape ("in this
-	// level", or the level's alone) is looked at as it is drawn and placed: the level's shape of its number made a file (LevelShapeAsFile; Dietrich 2026-11-24,
+	// level", or the level's alone) is looked at as it is drawn and placed: the level's shape of its number made a file (LevelShapeAsFile; 2026-11-24,
 	// so the level's own tiles fold too); a file that can't be read, or no room to read it, keeps its tile and says why when it is drawn.
-	// THE SAME SURFACE IN ANOTHER POLYGON LIST, FOLDED (Vasquez 2026-11-24; the owner: "dedupe those", Bishop's approval): the files looked at below are grouped
+	// THE SAME SURFACE IN ANOTHER POLYGON LIST, FOLDED (2026-11-24; the owner: "dedupe those", the approval): the files looked at below are grouped
 	// by what one surface's files share (shape_resized.h ShapeResized_SurfaceKey); in each group the first by name (the plain one: "pulse" before "pulse_als-dm")
 	// is kept, and every other one that is ITS SURFACE (ShapeResized_SameSurface, either way round: every point exactly equal, its quads two of the other's
 	// triangles) is given its look, so ShapePicker_Thin folds it into that tile, named in its copies, as a lookalike is. The plain one is what is drawn and
@@ -168,7 +168,7 @@ namespace
 
 			std::sort(byName.begin(), byName.end(), [](SurfaceTile const *a, SurfaceTile const *b) { return a->tile < b->tile; });
 
-			// THE LEVEL'S OWN TILE KEPT (Dietrich 2026-11-24, Bishop's default): when the group holds a tile of the level's own shape, the first such is kept
+			// THE LEVEL'S OWN TILE KEPT (2026-11-24, the default): when the group holds a tile of the level's own shape, the first such is kept
 			// (placed by its number, nothing brought in), as ShapePicker_Thin keeps it
 			size_t keep = 0;
 
@@ -245,7 +245,7 @@ namespace
 					continue;   // (said when it is drawn, by the same read)
 				}
 
-				// what the identity table knows it by: these very bytes' SHA-256 (the order by kind, ShapePickerScreen_Open; Frost 2026-11-24); a level tile is known
+				// what the identity table knows it by: these very bytes' SHA-256 (the order by kind, ShapePickerScreen_Open; 2026-11-24); a level tile is known
 				// by the file its shape makes (ShapeExtract_FileSums, later), not by these bytes
 				looks[i].fileSha = fromLevel ? std::string() : host::ShapeExtract_Sha256(bytes);
 
@@ -287,7 +287,7 @@ namespace
 		return looks;
 	}
 
-	// THE LEVEL'S OWN SHAPE of that number, as the bytes of a shape file (Frost's SHOULD 2 on piece 1: an "in this level" tile is placed by its number, so it is
+	// THE LEVEL'S OWN SHAPE of that number, as the bytes of a shape file (the SHOULD 2 on piece 1: an "in this level" tile is placed by its number, so it is
 	// DRAWN from the level's shape too, and the picture is what gets placed): a REBINFF2 holding a REBSHAPE of the shape's own header, points, polygons,
 	// normals and texture coordinates, and a REBENVDT of its outside file's texture list (SHPEXTFL's BMPLSTST, BMPNAMES's very form: shape_import.h) and
 	// RIFFNAME, each chunk's bytes as the editor holds them (OpenLevelFile::PayloadOf). shape_thumb reads it as any file: hostile, every count checked.
@@ -802,7 +802,7 @@ namespace
 	// A resized copy, in words: "a resized copy of medbox01.rif (scale 0.800, every point within 0.4 mm of it; 0.9 allowed)"
 	std::string ResizedWords(host::ShapeIdentityRow const *row, host::ShapeResizedAnswer const &answer)
 	{
-		if (answer.sameSize)   // at the stock's own size, every point exactly its: another FILE of that shape (the old tools' package's, Bishop's (a))
+		if (answer.sameSize)   // at the stock's own size, every point exactly its: another FILE of that shape (the old tools' package's, the (a))
 		{
 			return "the same shape as " + host::ShapePicker_SafeName(row->fileName) + " (another file of it)";
 		}
@@ -861,7 +861,7 @@ namespace
 				host::ShapeIdentity_PlacedAsWords(knownOf[i]);
 		}
 
-		// A LEVEL TILE WHOSE LOOK-UP FAILED says the real why, not "not one the editor knows" (Frost's NIT on 6fd8d676: pickerlevelkinds said it, the
+		// A LEVEL TILE WHOSE LOOK-UP FAILED says the real why, not "not one the editor knows" (the NIT on 6fd8d676: pickerlevelkinds said it, the
 		// tile didn't)
 		if (levelSumsFailed && tile.inLevel && levelNumberOf[i] >= 0)
 		{
@@ -952,7 +952,7 @@ namespace
 		host::ShapePaneGpu_FrameEnd();
 	}
 
-	// THE ORDER BY KIND (Frost 2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
+	// THE ORDER BY KIND (2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
 	// fragment, debirs and unkonw last"; AvP-docs tools/frost/picker-sort/PLAN.md). As the picker opens, before anything is drawn: a folder's tile is known by
 	// its file's bytes as the opening's look read them (tile.fileSha), an "in this level" tile by the file the level's own shape makes (knownOf, worked out just
 	// before); then each tile gets its group (shape_picker.h ShapePicker_KindGroup) and every list kept per tile is put in the same new order
@@ -979,7 +979,7 @@ namespace
 		kindGroupOf.assign(count, host::kShapePickerKindGroups);
 
 		if (states.size() != count || shaOf.size() != count || noPictureOf.size() != count || levelNumberOf.size() != count || levelPartsOf.size() != count ||
-			knownOf.size() != count || resizedOf.size() != count)   // (resizedOf: Vasquez, a resized copy's answer moves with its tile, Frost's note)
+			knownOf.size() != count || resizedOf.size() != count)   // (resizedOf: Vasquez, a resized copy's answer moves with its tile, the note)
 		{
 			return;
 		}
@@ -1089,7 +1089,7 @@ bool ShapePickerScreen_IsOpen()
 
 // THE LEVEL CHANGED while the picker is open (level_objects.h LevelObjects_Generation: opened again, or another one): its list and its "in this level" tiles'
 // shape numbers are the old level's, and the drawing and the placing look a number up in the level open now, so a tile could draw and place another shape
-// than the one it names (Frost's lead, Bishop's order, 2026-11-23). It closes, saying so; opened again, it lists the level open now. CloseTheLevel closes it
+// than the one it names (the lead, the order, 2026-11-23). It closes, saying so; opened again, it lists the level open now. CloseTheLevel closes it
 // before a level goes (editor_main.cpp); this catches any other way a level changes. True when it closed.
 static bool ClosedForALevelChange()
 {
@@ -1147,7 +1147,7 @@ bool ShapePickerScreen_Open()
 	list = host::ShapePicker_List(folders, levelFiles);
 
 	// THE LEVEL'S OWN SHAPES as tiles too (shape_picker.h ShapePicker_AddLevelShapes; Bishop 2's decision on the owner's "items from shape_rifs + level"): a
-	// shape the level alone holds, and each part of a fragment file, drawn and placed by number. ADDED BEFORE THE LOOK (Dietrich 2026-11-24, Bishop's card:
+	// shape the level alone holds, and each part of a fragment file, drawn and placed by number. ADDED BEFORE THE LOOK (2026-11-24, the card:
 	// "fold the LEVEL's own tiles too"), each with its shape's number, so the look reads the level's shape and the thinning folds it like any other tile
 	std::vector<host::ShapePickerLevelShape> levelShapes;
 
@@ -1196,7 +1196,7 @@ bool ShapePickerScreen_Open()
 
 	host::ShapePicker_Thin(&list, looks, pastTime, &thinned);
 
-	// A SLOW LOOK SAID (Dietrich's NIT on 7ad5b295): the look runs before the window can draw again, so a word during it would never be seen; when it took a
+	// A SLOW LOOK SAID (the NIT on 7ad5b295): the look runs before the window can draw again, so a word during it would never be seen; when it took a
 	// second or more (a stranger's large folder; the owner's 352 files take about 70 ms), the status line says afterwards why the window waited
 	std::string const slowWords = lookMs >= 1000 ? " (looking at the files took " + std::to_string((unsigned long)(lookMs / 1000)) + "." +
 		std::to_string((unsigned long)((lookMs % 1000) / 100)) + " s: each one is read once, to leave out the empty ones and fold the copies)" : std::string();
@@ -1318,7 +1318,7 @@ bool ShapePickerScreen_Open()
 		}
 	}
 
-	// THE LEVEL'S RESIZED COPIES KNOWN BEFORE THE ORDER (Dietrich 2026-11-24, Bishop's card; Frost's find: a resized copy was known only as its tile was DRAWN,
+	// THE LEVEL'S RESIZED COPIES KNOWN BEFORE THE ORDER (2026-11-24, the card; the find: a resized copy was known only as its tile was DRAWN,
 	// after the order by kind, so Invasion's own rescaled pickups sorted as unknown, last, though they got their green border). Each level tile still unknown
 	// here is read as its drawing reads it (LevelShapeAsFile, then ShapeThumb_Read: every count checked, the level's bytes being hostile) and compared with
 	// the stock pickups (FindResized, shape_resized.h), so it sorts into its kind's group. At most kShapePickerMostLookMs in all; a tile past it, or out of
@@ -1475,10 +1475,10 @@ void ShapePickerScreen_Frame(int32_t ownWidth, int32_t ownHeight)
 	DWORD const start = GetTickCount();
 	int drawn = 0;
 
-	// THE TILES ON THE SCREEN, before anything is drawn (Frost, 2026-11-23: the owner's "poluted with a bunch of "no picture" entries"):
+	// THE TILES ON THE SCREEN, before anything is drawn (2026-11-23: the owner's "poluted with a bunch of "no picture" entries"):
 	// - each one's kept drawing is marked shown THIS frame. DrawTile lets go only drawings not shown this frame, and the paint marks them only after the
 	//   frame's drawing, so with more tiles on the screen than the picker keeps (kShapePickerMostKept; a 3840 x 2160 screen holds 540) a visible drawing would
-	//   be let go, drawn again, and another let go, every frame (Vasquez's review of 578f59d9). Marked here, a visible one is never let go: the kept ones grow
+	//   be let go, drawn again, and another let go, every frame (the review of 578f59d9). Marked here, a visible one is never let go: the kept ones grow
 	//   past the most only by what the screen holds.
 	// - one whose drawing was let go while it was off the screen goes back to waiting, so it is drawn again (its file read again) instead of showing "no
 	//   picture" for the rest of the sitting. A tile whose file couldn't be read has no SHA-256, so it stays as it failed and isn't tried every frame.
@@ -1656,7 +1656,7 @@ void ShapePickerScreen_Click(int32_t x, int32_t y)
 		return;
 	}
 
-	// a thumb still held is let go by any press (Frost's review of b4521891, SHOULD 1: let go outside the window, no kMsgLeftUp reached us, and the next press's
+	// a thumb still held is let go by any press (the review of b4521891, SHOULD 1: let go outside the window, no kMsgLeftUp reached us, and the next press's
 	// moves scrolled the rows)
 	dragging = false;
 
@@ -1738,7 +1738,7 @@ void ShapePickerScreen_StateFields()
 	if (!open)
 	{
 		StateLine_Add("picker", "closed");
-		host::ShapePaneGpu_StateFields();   // the draw path's fields closed too: no pane drawn (Dietrich's reopen proof reads "drawn 0")
+		host::ShapePaneGpu_StateFields();   // the draw path's fields closed too: no pane drawn (the reopen proof reads "drawn 0")
 		return;
 	}
 

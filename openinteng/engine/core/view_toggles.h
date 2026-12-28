@@ -1,7 +1,7 @@
 // The level view's draw mode and switches, as plain data a test can drive: the draw mode, the Gouraud switch, back faces, the headlight
 // and brightness. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code". (Modified 2026-11-14: reshaped to the old inteng's own, AvP-docs\engine\inteng\view-state-table.md,
-// from Vasquez's reads of inteng, vasquez-view-map.md. The old inteng is the spec: Melanikus, 21:44, "it just needs to work now as it
+// from the reads of inteng, vasquez-view-map.md. The old inteng is the spec: Melanikus, 21:44, "it just needs to work now as it
 // did then". Where a row says "ours", it's his request or not read yet, and says which.)
 //
 // Each is the game's own switch, or a light of the game's own kind, set by the editor, never a new way of drawing (the editor never edits
@@ -162,7 +162,7 @@ namespace host
 	// The plain colour of an untextured polygon, 0xAARRGGBB, before the level's light: inteng's WHITE, 0xFFFFFF (palette 0xf8), the colour FUN_0046da70 paints
 	// every polygon with when a screen starts that way (Construction: FUN_00447550; Strategy Data with flag 0x80: FUN_00522ab0, out\menu-reads-24.txt:290-303;
 	// p11-shape-handlers.md 35 and 37), lit by the level as the game's polygons are. What inteng's Untextured switch (DAT_005fd6b4) draws in each draw mode is
-	// the texture view's own and not yet paired (Vasquez), so that switch uses this colour too.
+	// the texture view's own and not yet paired, so that switch uses this colour too.
 	uint32_t const kUntexturedColour = 0xFFFFFFFFu;
 
 	// Filled polyline with the textures off (owner, 2026-11-15, through Bishop, owner-intent item 16: "filled becomes filled black polygons with no shading and hard white

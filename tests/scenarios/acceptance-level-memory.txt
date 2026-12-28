@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (red first; Frost 2026-11-21, Bishop's plan for the owner's track import, step 2): what an opened level takes of its memory. The owner:
+# ACCEPTANCE, HIDDEN (red first; 2026-11-21, the plan for the owner's track import, step 2): what an opened level takes of its memory. The owner:
 # "we calculated the limits based on AVP 1mb chunks and that we had 40mb of space in the RIF (before hitting engine crash limit) to put in anim".
 # The editor opens a level through the game's own loader (level_view.cpp: TryLoadRifFile, AssignAllSBNames, StartGame, StaticLevel_BuildThisLevel, the game's
 # winmain order), so the level memory it fills is the game's own: 40 blocks of 1 MB (avpx mempool.cpp, LevelMemoryPool_Use). The state line's "levelmemory" field

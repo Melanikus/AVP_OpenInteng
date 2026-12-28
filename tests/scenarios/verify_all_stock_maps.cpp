@@ -27,7 +27,7 @@
 //   untouched  nothing under avp_rifs changed, came or went (R12: AutoPlot=0)
 //   restore    as prepare's first half: the 32 back to stock and their .rif.bak files deleted (the end of a scenario, so the shard's copy is stock again)
 //   same <a> <b>   the two files are the same bytes (R1: a batch-saved level against a fresh single-level run's saved copy)
-// after, again and cancelled also take log <the editor's log>: the log holds the run's report (Drake's lines): "All stock maps: the run ended: ...", each of the 22 the
+// after, again and cancelled also take log <the editor's log>: the log holds the run's report (the lines): "All stock maps: the run ended: ...", each of the 22 the
 // copy held as "All stock maps: CHANGED <file>" (cancelled: or NOT STARTED), and each it didn't hold as "All stock maps: SKIPPED <file>".
 // It passes (exit 0) when every check does; the lines say what was found.
 
@@ -200,7 +200,7 @@ static bool ReadAll(fs::path const &file, std::vector<char> *bytes)
 		return false;
 	}
 
-	// opened without following a link, and judged and read on THAT handle, so nothing can be swapped in between the look and the read (Dietrich's review,
+	// opened without following a link, and judged and read on THAT handle, so nothing can be swapped in between the look and the read (the review,
 	// 11-23: it used to look by name, then open by name). Shared for writing and deleting too, as the stream it replaces was: the editor's log is still
 	// open for writing in the running editor when the checks read it (measured: with reading shared only, the log read as missing, 3 files RED)
 	HANDLE const handle = CreateFileW(file.wstring().c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
@@ -293,7 +293,7 @@ static std::map<std::string, std::string> Listing(fs::path const &rifs)
 	{
 		std::string const relative = LowerText(fs::relative(it->path(), rifs, e).string());
 
-		// (the editor's own folder, and only it: "openedbyeditor" or what is under it, never a file whose name merely starts so: Dietrich's review, 11-23)
+		// (the editor's own folder, and only it: "openedbyeditor" or what is under it, never a file whose name merely starts so: The review, 11-23)
 		if (relative == "openedbyeditor" || relative.rfind("openedbyeditor\\", 0) == 0)
 		{
 			if (it->is_directory(e))
@@ -413,7 +413,7 @@ static bool IsShardCopy(fs::path const &data, std::string *why)
 	std::string const run = full.parent_path().parent_path().parent_path().filename().string();
 	std::string const shards = LowerText(full.parent_path().parent_path().parent_path().parent_path().filename().string());
 	bool const shardName = shard.size() >= 2 && shard[0] == 's' && shard.find_first_not_of("0123456789", 1) == std::string::npos;
-	// run-shards' own layout, every part of it (Dietrich's review, 11-23): ...\shards\<run>\s<k>\lv\<folder>, the run's name as run-shards allows one
+	// run-shards' own layout, every part of it (the review, 11-23): ...\shards\<run>\s<k>\lv\<folder>, the run's name as run-shards allows one
 	// (letters, digits, '.', '_', '-', 1 to 60), so a folder that only ends like a shard's is no shard's
 	bool const runName = !run.empty() && run.size() <= 60 && run != "." && run != ".." &&
 		run.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-") == std::string::npos;
@@ -533,7 +533,7 @@ int main(int argc, char **argv)
 	fs::path const work = data.parent_path() / "all-stock-maps", snapshot = work / "before.txt";
 	std::string where;
 
-	// THE DATA FOLDER'S avp_rifs: never a link or a junction, and never the stock folder itself (Dietrich's review, 11-23). Through a junction to the stock
+	// THE DATA FOLDER'S avp_rifs: never a link or a junction, and never the stock folder itself (the review, 11-23). Through a junction to the stock
 	// folder, prepare's keep= deleted 21 levels from a copy of stock (measured on the verifier before this, AvP-builds-excluded/frost-should-test).
 	{
 		std::error_code e;
@@ -603,7 +603,7 @@ int main(int argc, char **argv)
 				Check(made, key == "replace" ? pair[0] + ".rif now holds stock " + pair[1] + "'s bytes (not Steam's own " + pair[0] + ")" :
 					pair[0] + ".rif.bak is there already, holding stock " + pair[1] + "'s bytes");
 			}
-			// THE RUN'S REFUSALS (Vasquez's review of the engine, 11-22): a FOLDER where the .rif.bak would go, and a .rif.bak that is one of a HARD LINK's
+			// THE RUN'S REFUSALS (the review of the engine, 11-22): a FOLDER where the .rif.bak would go, and a .rif.bak that is one of a HARD LINK's
 			// two names, must each make the run REFUSE that level (the backup can't be written as a new plain file), leaving it untouched; a level cut to
 			// half its bytes must make it FAIL (the loader refuses it), not saved, and the run go on to the next
 			else if ((key == "bakdir" || key == "baklink" || key == "truncate") && pair.size() == 1 && std::find(kChanged.begin(), kChanged.end(), pair[0]) != kChanged.end())
@@ -828,7 +828,7 @@ int main(int argc, char **argv)
 		std::vector<char> log;
 		fs::path logFile;
 		bool const read = WholePath(argv[5], false, &logFile) && ReadAll(logFile, &log);
-		// (Drake's report lines, all_stock_maps_ui.cpp AllStockMaps_LogLines: "All stock maps: the run ended: ...", then one per level in the run's order,
+		// (the report lines, all_stock_maps_ui.cpp AllStockMaps_LogLines: "All stock maps: the run ended: ...", then one per level in the run's order,
 		// "All stock maps: <CHANGED|SKIPPED|REFUSED|FAILED|NOT STARTED> <file>: ...", the file as the engine builds it, "derelict.RIF". The whole prefix is
 		// matched, case-blind, so the engine's own progress lines, which also name each file, can't stand in for the report.)
 		std::string const text = LowerText(std::string(log.begin(), log.end()));

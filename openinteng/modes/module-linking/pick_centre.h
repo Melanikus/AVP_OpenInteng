@@ -1,7 +1,7 @@
 // pick_centre.h: Module Linking's "Select With Centres" (Base > Select With Centres, 0xcd): which module a click takes when the flag is on, as plain sums a test can drive.
 // Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT inteng DOES (Vasquez's read, AvP-docs\engine\inteng\module-linking-reads.md section 3; FUN_004c3760 0x4c3773-0x4c37eb, FUN_0046ddb0): with the flag off a click is the normal
+// WHAT inteng DOES (the read, AvP-docs\engine\inteng\module-linking-reads.md section 3; FUN_004c3760 0x4c3773-0x4c37eb, FUN_0046ddb0): with the flag off a click is the normal
 // hit test; with it on, the click takes the module whose CENTRE is nearest the pointer ON THE SCREEN. For every loaded object it must pass all of:
 //   - its first word (record+0) is not below DAT_008f588c (set at 0x46e62b / 0x46ed88, meaning unread; FUN_00405690 has the same test): not read here, every object passes;
 //   - bit 4 of +0x5c clear (it is not hidden): the caller leaves hidden objects out of the candidates (hidden_objects.h);

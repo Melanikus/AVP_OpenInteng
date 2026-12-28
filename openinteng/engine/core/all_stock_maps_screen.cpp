@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "alien_auto_waypoint.h"   // Environment's own form, its reader and its counts
-#include "all_stock_maps.h"        // Dietrich's run
+#include "all_stock_maps.h"        // The run
 #include "all_stock_maps_ui.h"
 #include "autoplot_waits.h"        // what waits while a run goes, and its words
 #include "dialogs.h"
@@ -44,7 +44,7 @@ namespace
 	{
 		std::string why;
 
-		// the Overwrite tick IS the answer (Dietrich's engine never opens the plot's own replace question during the run)
+		// the Overwrite tick IS the answer (the engine never opens the plot's own replace question during the run)
 		if (!host::AllStockMaps_Start(counts, overwrite, changesAllowed, &why))
 		{
 			Say("All stock maps: not started: " + why);

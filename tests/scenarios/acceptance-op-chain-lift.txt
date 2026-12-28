@@ -1,4 +1,4 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's Platform Lift chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; Drake 2026-11-17): a PLATFORM LIFT (54) given
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's Platform Lift chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; 2026-11-17): a PLATFORM LIFT (54) given
 # its settings and a SWITCH placed beside it that targets it, saved and read back, on the path on Genshd1 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find opslev01 (a Binary Switch), the view put 3 m to the side of the lift liftplt (Strategy Data's Find Object > liftplt puts the camera at -72772 2325 102559,
 #    turn 0, 6553 back from the lift along z), P: "chainLs" made at the view, a copy of the whole switch. Mode > Exit (saves).

@@ -116,7 +116,7 @@ namespace host
 			return (there & ~(kLinkOneWay | kLinkOneWayBack)) | ((there & kLinkOneWay) ? kLinkOneWayBack : 0) | ((there & kLinkOneWayBack) ? kLinkOneWay : 0);
 		}
 
-		// THE AIM of box p (Bishop's (C'): "each piece's aim sits where a body is in no other box"): of the places on a grid over the box (about 100 mm apart, at most
+		// THE AIM of box p (the (C'): "each piece's aim sits where a body is in no other box"): of the places on a grid over the box (about 100 mm apart, at most
 		// 200 a side: a hostile box can't make it run on), at `want`'s height, the one nearest `want` that the box holds and where a body standing there, `round` round
 		// it, is in no other box of the list. False: no such place (the aim is then left as it was)
 		bool AimAt(std::vector<WaypointRec> *list, size_t p, int32_t const want[3], double round, double scale)
@@ -472,7 +472,7 @@ namespace host
 			list[o].min[2] = pieces[doorPiece].lo[1];
 			list[o].max[2] = pieces[doorPiece].hi[1];
 
-			// THE INNER TAKES THE OUTER'S TOP (Bishop's (a) 11-21): over its own area the inner entry now stands alone where the outer held the ceiling too, and an entry is
+			// THE INNER TAKES THE OUTER'S TOP (the (a) 11-21): over its own area the inner entry now stands alone where the outer held the ceiling too, and an entry is
 			// sized for its own ceiling cells only. doormp09: the roof over its door0 entry ramps from y -1558 up to -1948, the entry's top is -1794, so from z ~119400 on
 			// an alien hanging there was held by the outer (door1) entry alone; cut round as it was, 101 of 504 places over the old entry would be in no box
 			int32_t const innerTop = list[inner[0]].min[1];

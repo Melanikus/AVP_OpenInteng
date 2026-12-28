@@ -1,7 +1,7 @@
 // video_test_clip.h: a TEST VIDEO made with Windows' own Media Foundation sink writer, for the tests that read a user's video (video_import's own test, and the
 // video editor's acceptance through tests/scenarios/verify_videomake.cpp). The repository holds no game video (since 11-18; its only video is our own test clip in tests/ffmpeg-hostile), so each test makes the one it reads, in its
 // own folder. Moved here 2026-11-22 from tests/host_video_import_read_test.cpp (Vasquez's, 11-18), so both use the one maker; it writes the
-// pictures and the sound in time order (11-22, Frost's find: written one stream after the other, a clip with sound of 9 s or more never ended).
+// pictures and the sound in time order (11-22, the find: written one stream after the other, a clip with sound of 9 s or more never ended).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 

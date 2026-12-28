@@ -540,7 +540,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	pictureLabel.text = sets == Sets::Every ? "Picture: " + WaterGizmo_EveryLook() : std::string();
 	pictureLabel.box = { 160, 42, 428, 18 };
 	// a tick box draws only its box and its X (dialogs.cpp): its words are a label beside it, as inteng's windows have them (the box was given the words, never drawn,
-	// and drawn as a long empty frame: Bishop's order, 2026-12-01)
+	// and drawn as a long empty frame: The order, 2026-12-01)
 	shown.type = host::DialogWidgetType::Check;
 	shown.checked = host::WaterLook_Shown();
 	shown.box = { 12, 76, 12, 12 };

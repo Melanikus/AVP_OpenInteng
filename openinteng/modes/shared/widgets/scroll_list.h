@@ -1,5 +1,5 @@
 // The scroll list's model: which row is chosen, and which rows show, in a list such as the level's objects. Written 2026-11-14 by
-// Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES.
 // - It holds no copy of the rows. It only knows how many there are, how many show at once, which is chosen and which shows first. The

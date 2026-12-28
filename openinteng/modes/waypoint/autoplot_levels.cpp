@@ -354,7 +354,7 @@ namespace host
 			u.hi[1] = u.floorLow + kAutoPlotLevelInto;
 		}
 
-		// NESTED BOXES MERGE (Frost's rule 11-20, trench01 of the whole-level plot: a stair round both banks of a trench, boxed by its cells' bounding box, held the trench
+		// NESTED BOXES MERGE (the rule 11-20, trench01 of the whole-level plot: a stair round both banks of a trench, boxed by its cells' bounding box, held the trench
 		// floor's level whole, so no place in the level was outside it and the checker refused the module): a unit whose box lies inside another's along x and z, and
 		// over more than half its own height, merges
 		// into it, its cells and heights with them; the merged one keeps no cells (and gets no box)
@@ -387,7 +387,7 @@ namespace host
 					A.floorLow = std::max(A.floorLow, B.floorLow);
 					A.lo[1] = std::min(A.lo[1], B.lo[1]);
 					A.hi[1] = std::max(A.hi[1], B.hi[1]);
-					A.patch = A.patch < 0 ? B.patch : A.patch;   // a level merged into a stair keeps its room patch (Frost's review 11-20)
+					A.patch = A.patch < 0 ? B.patch : A.patch;   // a level merged into a stair keeps its room patch (the review 11-20)
 					B.cells.clear();
 					merged = true;
 				}
@@ -605,7 +605,7 @@ namespace host
 
 			k.from = (int)plan.boxes.size();
 			k.to = b.floor;
-			// AN EXIT INTO A PIT (corr10 into lift03's pit, Vasquez's run 220016: its point on the pit floor 768 under the floor, and on an aliens-only link the alien
+			// AN EXIT INTO A PIT (corr10 into lift03's pit, the run 220016: its point on the pit floor 768 under the floor, and on an aliens-only link the alien
 			// crawled with gravity off and flipped at the lip instead of dropping in): a point more than kAutoPlotLevelStep under its floor's lowest gets a GROUND link
 			// (no kLinkAlien: the alien walks with gravity and drops in; the pit's own network takes it on)
 			bool const pit = (double)exits[x][1] > units[(size_t)exitUnit[x]].floorLow + kAutoPlotLevelStep;
@@ -858,7 +858,7 @@ namespace host
 		// holds it has its top stop kAutoPlotLevelExitClear under the point, keeping its floor; then only the exit box holds the point. Not by the point's height over the
 		// box's lowest floor: an exit standing on a stair, and a point past the floor's cells with none under it, are not in mid-air (PROC04's exit, past its stair's cells,
 		// lost 147 of its 164 cells to that cut).
-		// NO CUT ALONG THE WAY THROUGH (Bishop's (B) 11-21): an exit point that is not in mid-air stays in the floor box that holds it. The cut that stopped such a box short
+		// NO CUT ALONG THE WAY THROUGH (the (B) 11-21): an exit point that is not in mid-air stays in the floor box that holds it. The cut that stopped such a box short
 		// of the point along the doorway's way through (SHED04 of Hudson's whole-map runs, b96c9080, and its guard 9682dbe4) uncovered real floor on the fully covered base
 		// (MOD-01, AI 70: a 3.06 m x 11.1 m strip, 8,362 standing bodies in no box), so it was taken out; SHED04's case is queued as "a cut that never uncovers a floor cell"
 		for (AutoPlotLevelBox const &x : boxes)
@@ -1083,7 +1083,7 @@ namespace host
 		plan.floorBoxes = floors;
 		plan.floorTile = (double)floorIn.cellEdge;
 
-		// NOT ONE NETWORK (opscen03 with no cell on its treads, Frost 11-20): floors with no cells between them aren't joined, and a network of parts fails the checker
+		// NOT ONE NETWORK (opscen03 with no cell on its treads, 11-20): floors with no cells between them aren't joined, and a network of parts fails the checker
 		// ("box 0 cannot reach box 1"), so none is written, and the note says why
 		if (plan.parts > 1)
 		{

@@ -10,7 +10,7 @@
 //   (5) one picture met twice (packed, and loose in other capitals) is offered once, the first spelling kept
 //   (6) a level's own picture that isn't an environment's (its HUD's) is still offered, as the level's own
 //   (7) at most kGamePicturesMost: 9,000 pictures give 8,192, the stock and the level's own first
-//   (8) a level's own name the game's rule refuses (Dietrich's SHOULD 1 on 556339d0, Tao 3: the level's list is the level's, hostile) isn't offered: one going
+//   (8) a level's own name the game's rule refuses (the SHOULD 1 on 556339d0, Tao 3: the level's list is the level's, hostile) isn't offered: one going
 //       up a folder, one starting at the top, one with a character the rule refuses
 // RED FIRST: on a stand-in that offers nothing, every check of (1) and (3) to (7) fails.
 

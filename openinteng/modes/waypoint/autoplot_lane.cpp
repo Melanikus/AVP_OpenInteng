@@ -452,7 +452,7 @@ namespace host
 						broken.insert("L " + std::to_string((unsigned long long)i) + " " + std::to_string((unsigned long long)j));
 					}
 
-					// the climb from each doorway floor box: only when asked (a floor alien that walks is no stall and no back place, the gate's measure; Bishop 11-20)
+					// the climb from each doorway floor box: only when asked (a floor alien that walks is no stall and no back place, the gate's measure; 11-20)
 					for (size_t n = 0; climbs && i < plan.doorFloors.size() && n < plan.doorFloors[i].size(); n++)
 					{
 						int32_t const f = plan.doorFloors[i][n];

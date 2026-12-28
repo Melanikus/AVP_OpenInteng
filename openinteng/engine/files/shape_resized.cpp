@@ -31,7 +31,7 @@ namespace host
 
 		// Whether a float is a number: its exponent's eight bits all ones is infinity or NaN. Read from its bits, because the editor builds with /fp:fast, under
 		// which a compiler may take every number to be finite and drop an isfinite test, and a NaN makes every comparison false, so "off by more than the slack"
-		// would never be true and a NaN would count as the same (Frost's SHOULD 1 on a844d4dc; as shape_pane_pack.cpp's IsNumber)
+		// would never be true and a NaN would count as the same (the SHOULD 1 on a844d4dc; as shape_pane_pack.cpp's IsNumber)
 		bool IsNumber(float f)
 		{
 			uint32_t bits = 0;
@@ -224,7 +224,7 @@ namespace host
 		}
 
 		// AT THE STOCK SHAPE'S OWN SIZE nothing was rescaled, so nothing was rounded: such a copy is the stock shape only when EVERY POINT IS EXACTLY WHERE THE
-		// STOCK ONE IS (0 mm, at scale exactly 1), whatever its other bytes (Bishop's (a), the owner's dupes, 2026-11-24: the old tools' package's Pulse.RIF is
+		// STOCK ONE IS (0 mm, at scale exactly 1), whatever its other bytes (the (a), the owner's dupes, 2026-11-24: the old tools' package's Pulse.RIF is
 		// Steam's pulse.rif point for point, its table row "anchored", but other bytes). An EDITED shape at that size is never taken for it: measured, medbox01
 		// with one point moved 1 mm fit scale 1.000 within the rounding's 1.01 mm, so the rounding's allowance is never given at the stock size
 		answer.sameSize = fabs(scale - 1.0) < kShapeResizedLeastChange;

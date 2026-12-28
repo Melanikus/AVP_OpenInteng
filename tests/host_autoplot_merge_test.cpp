@@ -1,4 +1,4 @@
-// host_autoplot_merge_test.cpp: THE FLOOR MERGE (openinteng/modes/waypoint/autoplot_merge.h AutoPlot_MergeTiles) on made grids: Dietrich's cases (an 8 x 39 m corridor of 600 mm squares,
+// host_autoplot_merge_test.cpp: THE FLOOR MERGE (openinteng/modes/waypoint/autoplot_merge.h AutoPlot_MergeTiles) on made grids: The cases (an 8 x 39 m corridor of 600 mm squares,
 // an L-shaped room, a step of 400 not merged across, two floors in one square never merged, a single tile), and every result checked whole: each tile in exactly one
 // group, each group one full rectangle of distinct squares no longer a side than mostSide, its members within `rise` of its seed. Then the hostile inputs (too many tiles,
 // edges and sides that are not numbers, a height that is not a number) and the work on the planner's most tiles. Written 2026-11-19 for AVP_OpenInteng.
@@ -113,7 +113,7 @@ static std::string Wrong(std::vector<host::AutoPlotTileRect> const &tiles, std::
 
 int main()
 {
-	// 1. Dietrich's corridor: 39 m by 8 m of 600 mm squares (65 x 13), mostSide 4000 (6 squares, 3600 mm), rise 300
+	// 1. The corridor: 39 m by 8 m of 600 mm squares (65 x 13), mostSide 4000 (6 squares, 3600 mm), rise 300
 	{
 		std::vector<host::AutoPlotTileRect> tiles;
 

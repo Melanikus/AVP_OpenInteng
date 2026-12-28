@@ -96,7 +96,7 @@ static void TestCut()
 {
 	puts("The cut:");
 
-	// THE CUT READS THE CLIP WHERE IT IS (Vasquez's MEDIUM on b6956a3d: a film was made from a whole copy of it): the cut's first picture is a pointer into the
+	// THE CUT READS THE CLIP WHERE IT IS (the MEDIUM on b6956a3d: a film was made from a whole copy of it): the cut's first picture is a pointer into the
 	// clip's own frames, its sound alone is copied, and the clip is left exactly as it was
 	host::VideoImportClip const clip = MadeClip(90, 8000);
 	host::VideoImportClip const whole = MadeClip(90, 8000);

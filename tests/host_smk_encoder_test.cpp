@@ -109,7 +109,7 @@ static void TestEncode()
 	Check(smk.size() == 6 && smk[0] == 'S' && smk[5] == 9, "its answer is kept, byte for byte");
 	Check(freedCount == 1 && freedLast == handedOut, "the encoder's bytes freed once, by its own call");
 
-	// A CUT'S FRAMES, READ WHERE THEY ARE (Vasquez's MEDIUM on b6956a3d: the Video mode no longer copies the clip to make its film): frames 10 .. 14 handed as a
+	// A CUT'S FRAMES, READ WHERE THEY ARE (the MEDIUM on b6956a3d: the Video mode no longer copies the clip to make its film): frames 10 .. 14 handed as a
 	// pointer into the clip's own, and only their bytes counted
 	Check(host::SmkEncoder_EncodeFrames(encoder, clip.frames.data() + 10 * frameBytes, clip.frames.size() - 10 * frameBytes, 5, clip.sound.data() + 10 * 1470, (size_t)5 * 1470, &smk, &why) &&
 		given.rgb == clip.frames.data() + 10 * frameBytes && given.rgbBytes == 5 * frameBytes && given.frameCount == 5 && given.pcm == clip.sound.data() + 10 * 1470,
@@ -135,7 +135,7 @@ static void TestEncode()
 	Check(!host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), clip.frames.size(), 30, clip.sound.data(), 0, &smk, &why) && givenCount == before &&
 		!host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), clip.frames.size(), 30, nullptr, 1470, &smk, &why) && givenCount == before,
 		"a sound pointer with no bytes, or bytes with no pointer: refused before the encoder is called");
-	// THE BUFFER'S OWN SIZE (Vasquez's SHOULD on 4db278d5): a pointer and a count can't say how big the buffer is, so the bytes held there are given too, and a
+	// THE BUFFER'S OWN SIZE (the SHOULD on 4db278d5): a pointer and a count can't say how big the buffer is, so the bytes held there are given too, and a
 	// buffer short of the frames asked is refused before the encoder reads a byte of it (the clip form checked this until the frames form took its place)
 	host::VideoImportClip broken = Clip(2, true);
 

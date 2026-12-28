@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first; 11-17, object-placement.md OP-85 / V-6, reassess/placed-hierarchy-drake.md): F FLIES A PLACED HIERARCHY, on the path (Invasion, the file opened as a double click).
 # inteng's F (vtable +0x48 = 0x4def60, the same for every class) flies the current object's block +4; a placed hierarchy's is made from its PLACHIDT (0x4e8d31) and the Hierarchy player lays the
 # model out from it each frame (FUN_004e9cb0 -> FUN_0047ef70), so the model flies; its save (FUN_004e96d0) writes the block's place into the PLACHIDT (0x4e96f1-0x4e97c6). Ours answered
-# "select an object first" for a current placed hierarchy. Now its place flies, the model follows, and F's stop writes the place (Vasquez's PlacedHierarchy_WritePlace; the turn kept, NAMED).
+# "select an object first" for a current placed hierarchy. Now its place flies, the model follows, and F's stop writes the place (the PlacedHierarchy_WritePlace; the turn kept, NAMED).
 # Invasion's one placed hierarchy is "dropship ken" (object-placement.md OP-105 / NA-6), at 72906 -27615 50151.
 # RED on bishop-int b7f8b540: F says "Fly selected object: select an object first".
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

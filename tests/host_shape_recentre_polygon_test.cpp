@@ -134,7 +134,7 @@ static void TestFile(std::string const & path)
 
 		FilePick_World(&file, level, id.data(), &after, &worldAfter, &normals);
 
-		// the polygon's centre is at the origin (a merged triangle's: the pair's, FUN_00565bd0; Dietrich 2026-11-18)
+		// the polygon's centre is at the origin (a merged triangle's: the pair's, FUN_00565bd0; 2026-11-18)
 		std::vector<int32_t> merge;
 		bool hasMerge = false;
 		int32_t partner = -1;

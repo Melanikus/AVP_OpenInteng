@@ -1,12 +1,12 @@
 // autoplot_merge.h: THE FLOOR MERGE of the consolidated auto-plot (the owner 2026-11-19 after playing v2d: "the game is not dealing well with discreet squares"; Dietrich's
-// planner calls it from Tiles(), Bishop's chain-A test): the planner's floor tiles made into fewer, bigger boxes, each one whole rectangle of the grid's squares. Pure: no
+// planner calls it from Tiles(), the chain-A test): the planner's floor tiles made into fewer, bigger boxes, each one whole rectangle of the grid's squares. Pure: no
 // level, no game. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULE (Dietrich's, "keep it simple, no optimal cover"): the tiles are taken in the order of their squares (z, then x, then their top, then their number); each one not
 // in a group yet is a SEED: its group grows along x while the next square holds a free tile that fits, up to the most squares a side, then along z one whole row at a time
 // while every square of the row holds one; then it is emitted and its tiles marked. A tile FITS the seed when its lo[1] and its hi[1] are each within `rise` of the seed's
 // (a step higher than that is not merged across). A square gives at most ONE member to a group (the free fitting tile nearest the seed's top; the lowest number on a tie),
-// so two tiles of one square (a floor over a floor) are never in one group. A side is at most mostSide / squareEdge squares: the caller's (Dietrich 11-20: Ops01's 39 m
+// so two tiles of one square (a floor over a floor) are never in one group. A side is at most mostSide / squareEdge squares: the caller's (11-20: Ops01's 39 m
 // floor one box along, not five); kAutoPlotMergeMostSquares only keeps that number whole (no level is 2.4 km across). The side never costs work: a group's tiles are
 // each looked at once, and only its one row that is not whole is looked at in vain.
 // FLOOR PRICE (the stock route search takes the fewest boxes): the caller keeps mostSide well under its ceiling lanes' length (Dietrich: 4000 against 12 m), so a floor

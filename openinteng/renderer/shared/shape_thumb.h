@@ -18,7 +18,7 @@
 // "<the file's RIFFNAME>/<its name>"; an entry with the NotInPC flag (0x800) sets no picture (the game's loop skips it), so its polygons are drawn shaded.
 // The path is the game's: under its graphics folder, as the level's own textures are read (projload.cpp load_rif_bitmap). IT IS THE FILE'S OWN BYTES, so it
 // is held to the level open's own rule for every texture name (avpx level_file_name.h LevelFileName_WhyRefused: plain letters in plain parts; no "..",
-// drive, stream, "\\server" or device): a refused one has no path, only why, and is never read (Frost's review, 2026-11-23, MUST 1).
+// drive, stream, "\\server" or device): a refused one has no path, only why, and is never read (the review, 2026-11-23, MUST 1).
 // Its corners' places come from the polygon's texture coordinate list (colour >> 16), in the picture's own texels: the triangles take them over its size.
 #pragma once
 
@@ -76,7 +76,7 @@ namespace host
 
 	// WHAT IS DRAWN, as bytes (the placement picker folds files that look the same into one tile: the owner, 2026-11-23, through Bishop 2): the shape's flags and
 	// the points' exact values, then each polygon's item type, flags, corners, its texture places and its picture's path in small letters ("" when shaded): what
-	// the GAME draws by, not only the thumbnail (Dietrich's SHOULD 1 on 7ad5b295: a see-through copy must keep its own tile); never the file's other bytes (its own
+	// the GAME draws by, not only the thumbnail (the SHOULD 1 on 7ad5b295: a see-through copy must keep its own tile); never the file's other bytes (its own
 	// number, its list's numbering, its other chunks), so two copies extracted from two levels with the same look give the same bytes, and a moved point or
 	// another picture gives others. Empty for a fragment file (more than one part: only its first is drawn, so it never folds)
 	std::string ShapeThumb_LookBytes(ShapeThumbModel const &model);

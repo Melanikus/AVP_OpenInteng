@@ -4,7 +4,7 @@
 // WASD layout was switched off on 11-16 and its code is gone now: no layout setting, no second column of keys.)
 //
 // The menu bar (openinteng/modes/shared/widgets/menu_bar.h) is made from this table, so a command and its menu item can never say different things. The
-// table is Dietrich's; Frost adds the View menu's draw modes and toggles, and Hicks's side the level opening, each as a line here.
+// table is Dietrich's; Frost adds the View menu's draw modes and toggles, and the side the level opening, each as a line here.
 // - Each action's number is above 0 and used once, its menu is one of the four, and its words are the editor's own.
 // - A key is the keyboard's own key (kMsgKeyDown's virtual key), with Ctrl and Shift held or not. The numeric
 //   keypad's 7 and the main row's 7 are different keys that do different things, which the letter a key types (kMsgChar) can't tell
@@ -258,7 +258,7 @@ int32_t const kActionOpenLevel = 1;
 int32_t const kActionQuit = 2;
 int32_t const kActionSaveCopy = 3;               // Save a copy: <name>-edited.rif in the editor's own folder (save_copy.h), never over the opened file
 // The View menu, inteng's own draw modes and Gouraud switch (view_toggles.h; view-state-table.md). (Modified 2026-11-14: reshaped to inteng's. 102 (Fully lit, now the Gouraud switch off), 111 and 112 (the green wireframes, now Polyline with the
-// switch on or off) are RETIRED: never used again. So are 151 and 152, the two key layouts' (Frost 2026-11-25: one layout, inteng's).)
+// switch on or off) are RETIRED: never used again. So are 151 and 152, the two key layouts' (2026-11-25: one layout, inteng's).)
 int32_t const kActionViewPolyline = 101;         // inteng's 8: every polygon a white line. Off while ViewToggles_OutlinesCanBeShown says false
 int32_t const kActionViewBackFaces = 103;        // off while ViewToggles_BackFacesCanBeShown says false (view_toggles_game.h)
 int32_t const kActionViewBrighter = 104;
@@ -272,7 +272,7 @@ int32_t const kActionViewObjectList = 111;        // ours: the object list, over
 int32_t const kActionViewWireTextured = 110;     // ours, his request: the game's own lines in their textures' colour
 int32_t const kActionViewTextures = 115;          // Textured / Untextured, for every draw mode (view_toggles.h; inteng's DAT_005fd6b4, run 25)
 int32_t const kActionViewGouraudLevelOnly = 114;  // inteng's Gouraud state 2 (command 0xcc): only the level's own gouraud polygons stay shaded. Off, [wip]: not built
-int32_t const kActionLevelSettings = 201;         // the Mode menu's: the level's settings in the field panel, READ-ONLY (inteng has no edit for them; Bishop's audit 2026-11-15)
+int32_t const kActionLevelSettings = 201;         // the Mode menu's: the level's settings in the field panel, READ-ONLY (inteng has no edit for them; the audit 2026-11-15)
 int32_t const kActionHelpKeys = 301;
 int32_t const kActionHelpAbout = 302;
 

@@ -55,7 +55,7 @@ namespace
 		std::shared_ptr<std::vector<uint8_t> const> bytes;   // Refit, and Load's out
 		wchar_t const *contentType = nullptr;
 		host::VideoImportFit fit = host::VideoImportFit::Fit;
-		// Make: the held clip itself, shared and never changed (no copy of it: Vasquez's MEDIUM on b6956a3d), and the cut's frames fromFrame .. toFrame - 1
+		// Make: the held clip itself, shared and never changed (no copy of it: The MEDIUM on b6956a3d), and the cut's frames fromFrame .. toFrame - 1
 		std::shared_ptr<host::VideoImportClip const> source;
 		int32_t fromFrame = 0, toFrame = 0;
 		double volumeDb = 0.0;
@@ -105,7 +105,7 @@ namespace
 	wchar_t const *heldType = nullptr;
 	host::VideoImportInfo heldInfo;
 	// THE CLIP HELD, owned by a shared pointer to a clip no one changes (a new read replaces it whole), so a Make job reads its pictures where they are, with no
-	// copy: Vasquez's MEDIUM on b6956a3d, a whole copy of it (370 MB at 600 s) asked for on the editor's own thread, outside every catch, ended a 32-bit editor
+	// copy: The MEDIUM on b6956a3d, a whole copy of it (370 MB at 600 s) asked for on the editor's own thread, outside every catch, ended a 32-bit editor
 	// that couldn't find the memory. Held() reads it: an empty clip when none is held
 	std::shared_ptr<host::VideoImportClip const> heldClip;
 
@@ -325,7 +325,7 @@ namespace
 			return;
 		}
 
-		// and byte for byte the film that was made (Drake's question on 912294c2: the walk and the counts alone don't prove every byte)
+		// and byte for byte the film that was made (the question on 912294c2: the walk and the counts alone don't prove every byte)
 		if (back.size() != j->smk.size() || !std::equal(back.begin(), back.end(), j->smk.begin()))
 		{
 			size_t at = 0;
@@ -604,7 +604,7 @@ namespace
 		view.progressWords.clear();
 
 		// A SAVE STOPPED AFTER ITS LAST STOP CHECK (Stop the save, or Cancel, pressed once it was checked): taken away here, so "the film there stays as it was" always
-		// holds (Drake's NIT 1 on 912294c2: it was put in place, saying Saved). The stop is set on this thread only, so this reads it as it stands
+		// holds (the NIT 1 on 912294c2: it was put in place, saying Saved). The stop is set on this thread only, so this reads it as it stands
 		if (ended->saveNumber >= 0 && ended->result == host::VideoImportResult::Done && ended->stop.load())
 		{
 			DeleteFileW(ended->partPath.c_str());
@@ -684,7 +684,7 @@ namespace
 			(ended->stockFilm ? "; it took the place of Rebellion's own film, which Steam's \"Verify integrity of game files\" puts back over it" : std::string()));
 	}
 
-	// A film made from the held clip as the cut says. NOTHING OF THE CLIP IS COPIED HERE, on the editor's own thread (Vasquez's MEDIUM on b6956a3d): the job shares
+	// A film made from the held clip as the cut says. NOTHING OF THE CLIP IS COPIED HERE, on the editor's own thread (the MEDIUM on b6956a3d): the job shares
 	// the held clip and is told the cut's frames; the cut's sound is copied in the job, inside its catch, and its pictures are read where they are held
 	void MakeFilm(int32_t saveNumber, bool stockFilm = false)
 	{
@@ -800,7 +800,7 @@ namespace
 				int32_t const n = info.number;
 				bool const stock = info.kind == model::MessageNumberKind::StockFilm;
 
-				// what the number is, said in the question itself before the Yes (Vasquez's review, 11-22): one of Rebellion's own films no level uses (both facts), a
+				// what the number is, said in the question itself before the Yes (the review, 11-22): one of Rebellion's own films no level uses (both facts), a
 				// number a stock level plays (that level would play the new film: 103 is stock Derelict's briefing), or a film there and nothing more known
 				std::string question = "FMVs\\" + name + " is there already: replace it with this video?";
 
@@ -879,7 +879,7 @@ void host::VideoMode_Frame()
 		}
 	}
 
-	// A PREVIEW STOPPED FROM OUTSIDE THIS MODE (Drake's NIT on fb9dd458, Bishop's order 2026-12-01). Something else can stop the preview: the level opened again or
+	// A PREVIEW STOPPED FROM OUTSIDE THIS MODE (the NIT on fb9dd458, the order 2026-12-01). Something else can stop the preview: the level opened again or
 	// the view reloaded (editor_main.cpp LetGoOfTheLevelsSounds stops it before the sound system ends), or the preview losing its place (fmv_preview.cpp). Its
 	// button already read Preview again (VideoMode_Previewing), but the status line still said "Previewing what the game will play: ..." with nothing playing; a
 	// reopen only adds its level memory after those words. So the first frame that finds this mode's preview no longer on says "Preview stopped", the words Stop
@@ -980,7 +980,7 @@ void host::VideoMode_Browse(void *owner)
 	open.lpstrFile = picked;
 	open.nMaxFile = (DWORD)(sizeof(picked) / sizeof(picked[0]));
 	open.lpstrTitle = L"Load a video";
-	// OFN_NODEREFERENCELINKS (Vasquez's review, the nit): a shortcut picked comes back as itself, never as its target, so the dialog never checks a target on another
+	// OFN_NODEREFERENCELINKS (the review, the nit): a shortcut picked comes back as itself, never as its target, so the dialog never checks a target on another
 	// computer, and the drop's check below refuses the .lnk as no video
 	open.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT | OFN_NONETWORKBUTTON | OFN_HIDEREADONLY | OFN_EXPLORER | OFN_NODEREFERENCELINKS;
 
@@ -1229,7 +1229,7 @@ void host::VideoMode_Leave()
 	}
 
 	FmvPreview_Stop();
-	previewStarted = false;   // (Vasquez's read, 11-22: so no preview of another screen's could ever read as this mode's)
+	previewStarted = false;   // (the read, 11-22: so no preview of another screen's could ever read as this mode's)
 
 	// this editor's preview film taken away, now the player has let it go (card 2d); another editor's is never touched
 	std::wstring const previews = VideoMode_PreviewFolder();

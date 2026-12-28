@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Drake 2026-11-22, Bishop 2's order after the owner's lock-up: "It's when I try to click save during preview, ui locks"; the scope: "Let's fix just the
-# overlay for now", "And preview stop/start"; "Get the team to help"). The second eye on Dietrich's acceptance-video-preview-over: what it does not read.
+# ACCEPTANCE (red first; 2026-11-22, Bishop 2's order after the owner's lock-up: "It's when I try to click save during preview, ui locks"; the scope: "Let's fix just the
+# overlay for now", "And preview stop/start"; "Get the team to help"). The second eye on the acceptance-video-preview-over: what it does not read.
 #   1. THE FORM'S OWN PARTS, DRAWN OVER THE FILM: the window's white frame on its four edges, the label's row, the number box, the open list and Ok and Cancel, each read
 #      where the state line says it is, while the film plays behind them. (Over's box reads the form's black: a film with black in it would pass that alone.)
 #   2. OK AND CANCEL BY A CLICK, mid-film: Cancel closes the form ("Not saved") and the film plays on; Ok saves the clip (FMVs\message3.smk, in the run's OWN data
@@ -14,7 +14,7 @@
 # no Stop. GREEN there too, as guards: the frames moving, the bar, the controls' frame, Cancel and Ok by a click, Preview again, and the open list (951ef25f already
 # drew an open list over the film: 0.0000 red in its box).
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-# THE SHARD MADE AFRESH AFTER IT (2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, the card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So
 # run-shards mirrors the data afresh after it.
 # changes-data
@@ -67,7 +67,7 @@ expect-colour panels 723 230 1 270 ffffff 0.95 40
 expect-colour panels 300 207 400 1 ffffff 0.95 40
 expect-colour panels 300 520 400 1 ffffff 0.95 40
 # the label's row (its words from x 297, y 220) and the number box (296 243 330 18): none of the film's red in them. The label's box starts at y 222, under the title
-# band: that band is the form's own red (dialogs.cpp, the window's title: white framed, filled red), rows 207 to 221 (Frost's round on 5e707b51 read its 2 rows)
+# band: that band is the form's own red (dialogs.cpp, the window's title: white framed, filled red), rows 207 to 221 (the round on 5e707b51 read its 2 rows)
 expect-colour-at-most panels 297 222 400 12 ff0000 0.02 60
 expect-colour-at-most panels 296 243 330 18 ff0000 0.02 60
 # Ok and Cancel: the middle of each, right of its word, its own blue

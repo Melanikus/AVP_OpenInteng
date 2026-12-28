@@ -320,7 +320,7 @@ namespace host
 		// FUN_005335f0 (row S-K70-R of reassess/strategy-data-kinds.md, SKD-70-7 of strategy-kinds-dietrich.md): a Mission Objective's alterations, the count at +40 and 12 bytes each from +44 (the target's ID, its word). Each
 		// entry whose target FUN_005219f0 rejects is removed: the count goes down and, when the entry was not the last, the LAST entry is moved into its place and looked at in turn (so the
 		// order changes); a kept entry moves the walk on. The list is shrunk (or freed at 0). The request-target list after it is not checked (inteng does not). True when it changed.
-		// The same walk, read on dump-full-3 11-17 (Vasquez), is FUN_00530820, the Multiple Target (66) and Area (68) Switch's repair (S-K66-12, S-K68-12): the targets' count at +36
+		// The same walk, read on dump-full-3 11-17, is FUN_00530820, the Multiple Target (66) and Area (68) Switch's repair (S-K66-12, S-K68-12): the targets' count at +36
 		// (the strategy's +0x24), 12 bytes each from +40 (the ID, the request), the Links / pad / flags after them kept. countAt: 40 for 70, 36 for 66 / 68; the entries follow it
 		bool RepairEntryList(OpenLevelFile *open, std::map<std::string, size_t> const &index, std::vector<Record> const &records, Record const &record, size_t countAt)
 		{

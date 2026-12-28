@@ -35,7 +35,7 @@
 
 namespace host
 {
-	// ITS STOCK PLACEMENT (Dietrich 2026-11-24, typed placement's furniture: "each shape's own stock placement"): the fields of the stock objects of the row's
+	// ITS STOCK PLACEMENT (2026-11-24, typed placement's furniture: "each shape's own stock placement"): the fields of the stock objects of the row's
 	// kind that place exactly that variant, the COMMONEST WHOLE SET of them (never the commonest of each field apart, so a row never mixes two placements),
 	// among the kind 62 objects with no light and no target. Read at strategy_fields.cpp's SimpleObjectFields offsets. known false: no such object.
 	struct ShapeIdentityPlacement
@@ -95,7 +95,7 @@ namespace host
 	// The stock file of that folder and name (any capitals), or null when Steam ships no file of that name there
 	ShapeIdentityStockFile const *ShapeIdentity_StockFile(std::string const &folder, std::string const &fileName);
 
-	// TYPED PLACEMENT (Dietrich 2026-11-23, Bishop's card for beta.0; the owner: "Yes, set the known type"). A new object of a KNOWN shape is made as the game
+	// TYPED PLACEMENT (2026-11-23, the card for beta.0; the owner: "Yes, set the known type"). A new object of a KNOWN shape is made as the game
 	// object its kind says, not as a static one. This says which: the game's Type and ExtraData for those kind words.
 	// THE CLOSED LIST: only the pickups Steam's 63 levels place, measured by AvP-docs tools/dietrich/kind-fields-survey.js on 2026-11-23:
 	//   - health (Type 4), armour (5) and field charge (15), ExtraData 0;
@@ -117,7 +117,7 @@ namespace host
 
 	bool ShapeIdentity_PlacedAs(std::string const &kind, ShapePlacedAs *as);
 
-	// THE WHOLE STRATEGY A KNOWN SHAPE'S NEW OBJECT IS MADE WITH (typed placement, Dietrich 2026-11-24: HAND 2 adds furniture). True for:
+	// THE WHOLE STRATEGY A KNOWN SHAPE'S NEW OBJECT IS MADE WITH (typed placement, 2026-11-24: HAND 2 adds furniture). True for:
 	//   - a pickup of the closed list above (ShapeIdentity_PlacedAs on the row's kind): its Type and ExtraData, and the maker's own fields, mass 50,
 	//     integrity 0x80000002, flags 1, which every stock placement of those kinds has; the special pickup takes its stock ones instead, integrity
 	//     0x80000015 (above 20: indestructible, as the game reads it) and flags 0x2, as both stock objects of Type 13 hold;

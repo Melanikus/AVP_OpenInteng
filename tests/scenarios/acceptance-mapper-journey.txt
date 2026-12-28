@@ -53,7 +53,7 @@ click-tile Smrtam01 twice
 expect-screen Object Placement
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Smrtam012 following
 click-win 504 420
 expect-field pickerattach off

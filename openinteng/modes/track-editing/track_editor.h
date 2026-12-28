@@ -162,7 +162,7 @@ namespace host
 	// SHIFT+T, "Updating track positions" (inteng's FUN_004efd50, object-placement.md OP-83), after its message box: a track being edited is let go first as Stop Track Edit lets it go (inteng's first
 	// FUN_004eff90(block, 0) writes it), then every object of the level that holds a track, in the list's order, has it loaded as Edit Track loads it (re-based onto where the object is now:
 	// FUN_004eff90(block, 0) -> FUN_004f0490) and let go as Stop Track Edit does (FUN_004f1300 writes it, FUN_004f0870 gives the object the track's start pose). An object with no track is passed
-	// over. INTENG BUG TB-T2, FIXED (Bishop's ruling 11-17): inteng's last FUN_004eff90(0, 0) lets the edited track go but leaves Track Editing on, with no track (its next command reads freed
+	// over. INTENG BUG TB-T2, FIXED (the ruling 11-17): inteng's last FUN_004eff90(0, 0) lets the edited track go but leaves Track Editing on, with no track (its next command reads freed
 	// sections); here the editing is over (*editor Off) and action->leave says so. action->changed when any bytes changed; the words say how many tracks, and any that could not be written.
 	void TrackEdit_UpdatePositions(OpenLevelFile *file, TrackEditor *editor, TrackAction *action);
 }

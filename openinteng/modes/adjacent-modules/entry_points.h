@@ -9,7 +9,7 @@
 //      bit 4 and that is all; else if the main module's place is inside the adjacent's box, bit 2 and that is all (FUN_004026e0).
 //   2. Each module stands for a LIST of module objects (FUN_004038a0: itself; an AI slave stands for its master; a master for itself and its slaves),
 //      the two lists are merged through the modules' ADJMDLEP (FUN_004039d0). The lists are made by entry_recalc.cpp (the helpers were read in
-//      Vasquez's runs 31, 33 and 36); ComputeEntryPoint here takes each module alone, which is what the group step gives for a module that is
+//      The runs 31, 33 and 36); ComputeEntryPoint here takes each module alone, which is what the group step gives for a module that is
 //      nobody's slave or master.
 //   3. Each list's box: the smallest and largest of its members' (extent + place). The overlap box: lo = the larger of the two minimums - 100, hi = the
 //      smaller of the two maximums + 100, on each axis.

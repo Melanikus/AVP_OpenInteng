@@ -8,7 +8,7 @@
 //     its intensity checked as version 2's and its wind printed (2026-12-01, acceptance-rain-wind-kept).
 // Records of other kinds (the water's) are counted and named, not checked. It prints each rain module. Read only: it writes nothing.
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
-// must lie inside its parent. The unpacker and the chunk walk are Dietrich's check-water.js's (the game's own huffman.cpp, Vasquez's port), copied here so
+// must lie inside its parent. The unpacker and the chunk walk are the check-water.js's (the game's own huffman.cpp, the port), copied here so
 // the check travels with its scenario ({scenariodir}).
 'use strict';
 
@@ -110,7 +110,7 @@ function chunks(data, start, end, what, four) {
 }
 
 // check-rain.js <how many rain modules, 0 to 1024> [i=<hundredths>] [rest=<hundredths>] [numbers=<n,n,...>] [<number> <name>]: with a number, a rain module of
-// that number and that name must be there (Vasquez's NIT 1 on 95d5c33a: checked, not only printed); the name is the rest of the words, joined by single
+// that number and that name must be there (the NIT 1 on 95d5c33a: checked, not only printed); the name is the rest of the words, joined by single
 // spaces (a module's name may hold one: "canyon 18"). i= its intensity, rest= every other rain module's, in hundredths of a drop per 100 square metres,
 // each of them then version 2 (the owner's rain intensity, 2026-11-30: what the editor writes). numbers= the rain modules' numbers, every one and no other
 // (the owner's one-click auto rain, on every room since 2026-11-30: the rooms one click ticked)

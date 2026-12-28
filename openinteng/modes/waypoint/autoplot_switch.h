@@ -32,7 +32,7 @@ namespace host
 	}
 
 	// The rule, a plain sum: an item of inteng's tables (its command number, IntengItem::command) is left out while the switch is off when it is one of the three (the third,
-	// Auto-plot selected AI modules, added 2026-11-19), or the owner's "Alien auto waypoint" > Modules and > Environment (added 2026-11-20), and > All stock maps (added 2026-11-22, after Frost's acceptance-all-stock-maps-autoplot-off found the menu kept on the bar by it alone)
+	// Auto-plot selected AI modules, added 2026-11-19), or the owner's "Alien auto waypoint" > Modules and > Environment (added 2026-11-20), and > All stock maps (added 2026-11-22, after the acceptance-all-stock-maps-autoplot-off found the menu kept on the bar by it alone)
 	inline bool AutoPlot_CommandHidden(int32_t command, bool shown)
 	{
 		return !shown && (command == kWaypointAutoPlotModule || command == kWaypointAutoPlotAll || command == kWaypointAutoPlotSelected || command == kWaypointAlienAutoModules ||

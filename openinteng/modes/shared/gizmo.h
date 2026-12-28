@@ -1,5 +1,5 @@
 // gizmo.h: the mouse gizmo's maths, with no window: three arrows that move an object along an axis and three rings that turn it about one (the owner's addition,
-// Hicks's plan .claude/plans/streamed-twirling-spindle.md, sections 2 and 3; P1). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code:
+// The plan .claude/plans/streamed-twirling-spindle.md, sections 2 and 3; P1). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // Everything is in the game's world: millimetres, y down, the camera as PickCamera holds it (pick_ray.h). The pointer is in the view's pixels from its top left.
@@ -40,7 +40,7 @@ namespace host
 		TurnX,
 		TurnY,
 		TurnZ,
-		Centre,   // the centre ball: Vasquez's surface placement (P3) takes a press on it; hit FIRST, within kGizmoCentrePixels, for every kind
+		Centre,   // the centre ball: The surface placement (P3) takes a press on it; hit FIRST, within kGizmoCentrePixels, for every kind
 	};
 
 	// Which rings the gizmo shows (added 2026-12-17 for issue #171): none, all three, or the y ring alone, for a kind whose turn is a heading (movable.h
@@ -125,7 +125,7 @@ namespace host
 	}
 
 	// A world point pulled toward the eye to kGizmoNear ahead along its own line of sight: the copy every gizmo draws, nearer than any wall.
-	// The one rule for it (Tao 1; Vasquez's review of 33fbce2a): false, and nothing written, when the point isn't in front of the view (ahead
+	// The one rule for it (Tao 1; the review of 33fbce2a): false, and nothing written, when the point isn't in front of the view (ahead
 	// not above 1 mm, as the gizmos' Projected asks) or a number isn't one; else each number held to the world's range and made whole by
 	// PickRay_Whole, rounded to the nearest
 	bool Gizmo_Pull(double const eye[3], double const point[3], double ahead, int32_t out[3]);

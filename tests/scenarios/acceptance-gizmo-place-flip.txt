@@ -4,7 +4,7 @@
 # object (acceptance-gizmo-place-live's object and floor), each F is the next of the 24 ways a box can stand (surface_turn.h SurfaceFlip_*): upright x 4 quarter turns about up, then
 # on its left side, right, front, back, upside down, x 4 each, then upright again. The first F in UP ("up to surface", G) switches the slide to CLOSEST, so the flip holds, and the
 # status line says so. The state line's surfaceflip: "<index> <words> <closest|up>"; surfacelast: what the slide met and the pose, its turn among it.
-# Released, the flipped pose is the one kept (Drake's contract: the slide's shown pose). Outside a slide F stays Fly selected object (not changed here).
+# Released, the flipped pose is the one kept (the contract: the slide's shown pose). Outside a slide F stays Fly selected object (not changed here).
 # RED on exe-cache/6e8f9150.exe (bishop-int, the card's base): no surfaceflip field, and F isn't the slide's.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
 pictures on

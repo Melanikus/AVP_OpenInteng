@@ -56,7 +56,7 @@
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "avpx_rain.h"
-#include "avpx_rain_preview.h"   // the rain's roof preview on the flag page (Drake 11-29)
+#include "avpx_rain_preview.h"   // the rain's roof preview on the flag page (11-29)
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -85,7 +85,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -133,7 +133,7 @@
 #include "adjacency_generate.h"
 #include "waypoint_mode.h"
 #include "waypoint_view.h"
-#include "waypoint_all.h"   // THE WAYPOINT DISPLAY: every AI module's alien list (Dietrich)
+#include "waypoint_all.h"   // THE WAYPOINT DISPLAY: every AI module's alien list
 #include "track_pages.h"
 #include "editor_options.h"
 #include "shape_chooser.h"
@@ -436,7 +436,7 @@ void StrategySelectByTexture(host::PickReport const &report)
 		return;
 	}
 
-	// GUARD (Bishop 11-15): a shape with its OWN list of pictures (an imported one, 16 of Invasion's 381) numbers its pictures by that list, not the level's: its texture number is not comparable here
+	// GUARD (11-15): a shape with its OWN list of pictures (an imported one, 16 of Invasion's 381) numbers its pictures by that list, not the level's: its texture number is not comparable here
 	if (host::PolygonItems_ShapeHasOwnPictureList(open->Level(), target))
 	{
 		statusWords = "S + click: that object is an imported shape (its pictures are numbered by its own list)";
@@ -1700,7 +1700,7 @@ static void FlagViewTints(OpenLevelFile *open)
 	static std::vector<uint8_t> objectIds;
 	static std::vector<uint32_t> objectColours;
 
-	// the harness's flagtints field: the last remake's rows and milliseconds (the owner's "3 second lock" after a Create Virtual Object was this remake; Vasquez 2026-11-24)
+	// the harness's flagtints field: the last remake's rows and milliseconds (the owner's "3 second lock" after a Create Virtual Object was this remake; 2026-11-24)
 	static std::string remadeWords = "none yet";
 
 	if (!SameLevel(tintsOn, open->Identity()) || tintsBit != strategyViewBit)
@@ -1717,7 +1717,7 @@ static void FlagViewTints(OpenLevelFile *open)
 		LevelObjects_Read(&rows);
 
 		// whether each row holds a strategy, the level's image walked once for all of them (StrategyMode_HasEach): asked one by one, each answer built the whole level again,
-		// about 6 ms a row, 3 s and more on Derelict after every Create Virtual Object (the owner's 3 s lock, Vasquez's probe 2026-11-24)
+		// about 6 ms a row, 3 s and more on Derelict after every Create Virtual Object (the owner's 3 s lock, the probe 2026-11-24)
 		std::vector<uint8_t> rowIds;
 		std::vector<host::StrategyModeResult> hasOne;
 
@@ -1772,7 +1772,7 @@ static void FlagViewTints(OpenLevelFile *open)
 		tintsBit = strategyViewBit;
 		remadeWords = std::to_string((unsigned long long)rows.size()) + " rows, " +
 			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms, " +
-			std::to_string((unsigned long long)orange) + " orange";   // the flag view's modules (Drake 11-29: a test reads how many the rain's view tints)
+			std::to_string((unsigned long long)orange) + " orange";   // the flag view's modules (11-29: a test reads how many the rain's view tints)
 	}
 
 	StateLine_Add("flagtints", remadeWords);
@@ -1872,7 +1872,7 @@ static void FlagViewTints(OpenLevelFile *open)
 	flagViewTintCount = modules.size();
 }
 
-// THE WAYPOINT DISPLAY (Vasquez 2026-11-19, the owner's ask through Bishop: "as I enter inteng to see ... all alien paths and volumes across all modules", "POC, I just need to vizualize it";
+// THE WAYPOINT DISPLAY (2026-11-19, the owner's ask through Bishop: "as I enter inteng to see ... all alien paths and volumes across all modules", "POC, I just need to vizualize it";
 // a named difference): on the AI modules page (Waypoint mode 0) the 3D view draws EVERY AI module's alien network (waypoint_all.h reads them, waypoint_view.h WaypointView_AllLines
 // draws them), no module hidden (mode 0 hides none). The view holds one list of world lines, so the picked module's entry-point markers go in front of them in the same list. The
 // list is made again only when the level was read again (WaypointAll_Reads), the markers changed, or the scale; between those it is the same list, so the overlay need not convert it.
@@ -1934,7 +1934,7 @@ bool WaypointAllPass()
 	return true;
 }
 
-// EDIT ACROSS MODULES (Vasquez 11-19; a NAMED DIFFERENCE: inteng shows one AI module's network and hides every other module): in Waypoint's modes 1 to 3 every OTHER AI module's
+// EDIT ACROSS MODULES (11-19; a NAMED DIFFERENCE: inteng shows one AI module's network and hides every other module): in Waypoint's modes 1 to 3 every OTHER AI module's
 // alien network is drawn DIMMED behind the current one (world_overlay.h WorldOverlay_Background, its own layer: the gizmo, the background, then the current network bright),
 // so the owner always sees which network an edit lands in. Made again, and sent under a new change number, only when the networks are read again, the level's scale, the
 // current AI module or the Ctrl set change. The Ctrl set's networks are left out of it (WaypointView_WorldLines draws them in inteng's plain colours with the current one).
@@ -2009,9 +2009,9 @@ static bool WaypointOthersPass(OpenLevelFile *open)
 
 // Waypoint's modes 1 to 3: only the AI module's modules are drawn (FUN_00583b40 0x583b69-0x583b8d sets +0x5c bit 4 on every module, then FUN_005890c0 clears it on the master and its slaves;
 // mode 1's Exit shows them all again, FUN_00583c10 -> FUN_004d41f0). The view rule's own hidden set carries it (Module Linking and Adjacent Modules set that set only on their screens).
-// MULTI-MODULE SELECTION (Vasquez 11-19, named; waypoint_mode.h): every other AI module of the set is kept with it (ShownGroup), and the state line says the set and the networks drawn.
-// EDIT ACROSS MODULES (Vasquez 11-19, named): while the other networks are drawn dimmed (WaypointOthersPass) NO module is hidden, so the dim networks have their rooms around them.
-// The harness's "waypointtints" (Vasquez 11-20, Drake's catch: 13 selected, 5 painted red): how many of Waypoint's painted modules the view was given a tint for, "<n> of <n> red, <n> of
+// MULTI-MODULE SELECTION (11-19, named; waypoint_mode.h): every other AI module of the set is kept with it (ShownGroup), and the state line says the set and the networks drawn.
+// EDIT ACROSS MODULES (11-19, named): while the other networks are drawn dimmed (WaypointOthersPass) NO module is hidden, so the dim networks have their rooms around them.
+// The harness's "waypointtints" (11-20, the catch: 13 selected, 5 painted red): how many of Waypoint's painted modules the view was given a tint for, "<n> of <n> red, <n> of
 // <n> in all" (UpdateModuleTints below). A module the paint names that the view is not given (its game module number not found) shows white
 static std::string waypointTintWords;
 
@@ -2147,7 +2147,7 @@ void UpdateModuleTints(bool onAdjacent)
 			}
 		}
 
-		// (and how many of those given are GREEN, a module whose AI module holds waypoints: Drake 11-21, so a scenario sees the paint follow a plot's writes)
+		// (and how many of those given are GREEN, a module whose AI module holds waypoints: 11-21, so a scenario sees the paint follow a plot's writes)
 		waypointTintWords = std::to_string((unsigned long long)redsGiven) + " of " + std::to_string((unsigned long long)reds) + " red, " + std::to_string((unsigned long long)games.size()) + " of " +
 			std::to_string((unsigned long long)paint.size()) + " in all, " + std::to_string((unsigned long long)greensGiven) + " green";
 		LevelView_SetObjectTints(nullptr, nullptr, 0);

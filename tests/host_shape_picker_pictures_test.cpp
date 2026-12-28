@@ -12,7 +12,7 @@
 //       pixels, decoded once, nothing more counted on the allowance, also when its name is written in other letters and when the picker is opened again; a file
 //       that isn't there is never kept; past the most kept the least recently given is let go and decoded again when next asked for; one larger than the most
 //       alone is never kept. ((4) lets every kept picture go before each of its reads, so it still spends the allowance.)
-//   (7) THE SAME PATH LEADING TO ANOTHER FILE (Vasquez's MUST on 578f59d9), in a scratch data folder of the test's own: a kept picture's file written again with
+//   (7) THE SAME PATH LEADING TO ANOTHER FILE (the MUST on 578f59d9), in a scratch data folder of the test's own: a kept picture's file written again with
 //       other pixels at another size, then the same bytes saved again with only the time last written moved: each time the new file is decoded, never the kept
 //       pixels given. MUTATION-PROVED: with the kept picture given without comparing the files, (7) fails.
 // RED FIRST: on the stand-in that read no picture (04c140f6's: "waiting for #293"), (1), (4) and (5) fail. On the stand-in that keeps nothing (the cache's red),
@@ -326,7 +326,7 @@ int main(int argc, char **argv)
 	ShapePickerPictures_End();
 	Check(RimLoader_BytesThisLevel() == levelBefore, "(6) and the visit's end puts the level's count back");
 
-	// ---- (7) THE SAME PATH LEADING TO ANOTHER FILE (Vasquez's MUST on 578f59d9: nothing failed when the kept picture was given without comparing the files). In a
+	// ---- (7) THE SAME PATH LEADING TO ANOTHER FILE (the MUST on 578f59d9: nothing failed when the kept picture was given without comparing the files). In a
 	// scratch data folder of the test's own (never the stock copy, which other runs share), a picture is kept, then the file its path leads to is written again with
 	// another picture's bytes (other pixels, another size), then written again with those same bytes and only its time last written moved: each time the NEW file
 	// is decoded, never the kept pixels given.

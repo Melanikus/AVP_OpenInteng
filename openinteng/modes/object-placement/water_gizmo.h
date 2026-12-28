@@ -1,5 +1,5 @@
-// water_gizmo.h: THE WATER SURFACES ON OBJECT PLACEMENT (the owner's addition, 2026-11-29: Create > "Water Surface (AvPx)"; avpx_water.h (Drake) holds what a surface is
-// and where the level keeps it, water_surface_gizmo.h the sums). Written 2026-11-29 for AVP_OpenInteng, after Frost's waypoint-box gizmo
+// water_gizmo.h: THE WATER SURFACES ON OBJECT PLACEMENT (the owner's addition, 2026-11-29: Create > "Water Surface (AvPx)"; avpx_water.h holds what a surface is
+// and where the level keeps it, water_surface_gizmo.h the sums). Written 2026-11-29 for AVP_OpenInteng, after the waypoint-box gizmo
 // (waypoint_gizmo.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // - CREATE > Water Surface (AvPx): a surface 4 m by 4 m is made ahead of the view and a metre below it, written into the level (the game's loader checking it), and made
@@ -14,8 +14,8 @@
 //   (special_windows.cpp SpecialRunCommand asks WaterGizmo_Edit first). Object > Delete takes it away (editor_main.cpp DeleteTheSelectedObject asks
 //   WaterGizmo_Delete first).
 // Nothing shows while the split screen, the placement picker, a dialog, prompt, menu or pop-up is open, the three views are up, F flies an object, or one of the
-// modal waits holds the frame (Insert's zoom, Scroll Lock's pick, Move rel. to poly's), as Drake's gizmo (gizmo_screen.h).
-// Each function is one line in editor_main.cpp, BEFORE Frost's WaypointGizmo_ one of the same kind (on its own screen each takes nothing). The pointer is in the
+// modal waits holds the frame (Insert's zoom, Scroll Lock's pick, Move rel. to poly's), as the gizmo (gizmo_screen.h).
+// Each function is one line in editor_main.cpp, BEFORE the WaypointGizmo_ one of the same kind (on its own screen each takes nothing). The pointer is in the
 // editor's own pixels from the view's top left (text_scale.h ToOwn), as the pick takes it.
 
 #pragma once
@@ -77,7 +77,7 @@ bool WaterGizmo_Press(int32_t x, int32_t y);                 // kMsgLeftDown on 
 bool WaterGizmo_PressOutline(int32_t x, int32_t y);          // the same press AFTER every gizmo, just before the pick: true when a surface's outline took it
 bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift);   // kMsgMouseMove on the view: true while a drag has the pointer
 bool WaterGizmo_Release();                                   // kMsgLeftUp: true when a drag ended (and was written)
-void WaterGizmo_ButtonUp();                                  // kMsgMouseMove with the left button up: a drag let go outside the window ends there (Vasquez's SHOULD 1)
+void WaterGizmo_ButtonUp();                                  // kMsgMouseMove with the left button up: a drag let go outside the window ends there (the SHOULD 1)
 
 // A DOUBLE CLICK ON THE WATER SELECTS IT (added 2026-12-05 for the AvP port; asked for as "clicking the water surface selects it and displays the
 // wireframe", then "Make it double click to select water surface"). On Object Placement, with the water shown, a double click whose line meets a water

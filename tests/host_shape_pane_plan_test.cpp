@@ -179,7 +179,7 @@ int main()
 	Check(!host::ShapePane_Matrix(at, at, 0.7f, 96, 96, none) && !host::ShapePane_Matrix(eye, at, 0.7f, 0, 96, none) && !host::ShapePane_Matrix(eye, at, 0.7f, 96, 0, none),
 		"(6) no matrix for the eye at the middle, or a box of no size");
 
-	// an eye or a middle that isn't a number (Drake's NIT on 0ae66bf9: this test builds /fp:fast, as the editor does, under which a compiler may drop a test
+	// an eye or a middle that isn't a number (the NIT on 0ae66bf9: this test builds /fp:fast, as the editor does, under which a compiler may drop a test
 	// that a NaN fails, so the numbers are read from their bits); built from bits here too, so no arithmetic of the test's own can be folded away
 	uint32_t const nanBits = 0x7FC00000u, infinityBits = 0x7F800000u;
 	float notANumber = 0.0f, infinity = 0.0f;

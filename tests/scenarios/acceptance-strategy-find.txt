@@ -13,7 +13,7 @@ expect-screen Strategy Data
 expect-selected 0
 camera 0 0 0 0 0
 
-# a virtual object that HAS a strategy is one record: one row (Drake's find, 11-16: on Invasion the row "Dropship room death volume" selected nothing, "No object matches";
+# a virtual object that HAS a strategy is one record: one row (the find, 11-16: on Invasion the row "Dropship room death volume" selected nothing, "No object matches";
 # ours listed it twice, once as an object whose ID no object chunk has)
 click-bar Find Object
 expect-dialog-kind list

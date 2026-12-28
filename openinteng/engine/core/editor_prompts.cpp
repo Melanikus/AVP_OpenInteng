@@ -82,7 +82,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -174,8 +174,8 @@
 #include "view_toggles_game.h"
 #include "window_events.h"
 #include "open_with.h"
-#include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
-#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
+#include "open_at.h"   // -at / -shot: the editor opened at a place (11-18)
+#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
 #include "placement_lighting.h"   // Object Placement's lighting (OP-3, OP-44)
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
@@ -270,7 +270,7 @@ void DeleteMultipleForm()
 			box++;
 		}
 
-		// S-87 (strategy-data.md, Vasquez 11-17): FUN_005380d0's order is the typed kinds first (0x53812e-0x5381da: Switches 52 / 61 / 66 / 68, Doors FUN_00536de0, Lighting effects, Mission
+		// S-87 (strategy-data.md, 11-17): FUN_005380d0's order is the typed kinds first (0x53812e-0x5381da: Switches 52 / 61 / 66 / 68, Doors FUN_00536de0, Lighting effects, Mission
 		// Objective, Messages, Volume of Death, Self Destruct), then the pickups (FUN_005373e0, 0x5381fc), the species (FUN_005375d0, 0x538699), OBSOLETE SWITCHES LAST (FUN_00537030, 0x53874f),
 		// then always the repair pass (FUN_00536ad0, 0x538764) and the recolouring (FUN_00522650, 0x538769). (Ours ran Obsolete Switches first and no repair after: a virtual switch whose
 		// only target went in the same Ok survived.)
@@ -1429,7 +1429,7 @@ static std::string rescaleWords;
 
 // THE OUTSIDE SHAPES' UPDATE (inteng FUN_00512fc0; reassess/object-placement.md section 7, OP-137..OP-141; shape_update.h). Added 2026-11-16.
 // Every outside shape of the held level (forced false: inteng does it at every load, silently), or the one the named object uses (forced true: Take scale), is brought up to date from its own
-// file, found in THE REFRESH'S ORDER (shape_search.h ShapeSearch_RefreshOrder, Frost's ruling 2026-11-23: ShapeFolder=, then the game's Tools\shape_rifs; NEVER the game's shape_rifs, where
+// file, found in THE REFRESH'S ORDER (shape_search.h ShapeSearch_RefreshOrder, the ruling 2026-11-23: ShapeFolder=, then the game's Tools\shape_rifs; NEVER the game's shape_rifs, where
 // Option C's files would swap a level's own copy for another level's variant; before: ShapeFolder= or shape_rifs beside the program). A file in no folder changes nothing, as in inteng. A
 // folder of the order that is refused, or a file there that is refused, keeps the level's own copy: it is never taken from a folder past it (fail closed). Each refusal goes to the log with
 // the file's name and why (OP-141 (g)). All the changes go to the game's own loader at once (OpenLevelFile::ReplaceLevel), which refuses the lot or takes it. The file is read on one handle,
@@ -1665,7 +1665,7 @@ int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onl
 
 // OP-137a (inteng: the SHPEXTFL's post_input_processing FUN_005149e0 -> FUN_00512fc0(0) runs WHILE THE RIF IS READ, vtable 0x5aeb9c +0x24, so nothing is ever drawn with the file's old
 // outside shapes): the refresh of a whole level FILE, for the open path to call on the editor's OWN copy (avp_rifs\OpenedByEditor\...) before the game loads it for the view (agreed with
-// Frost 11-16: the open path is his). The file is opened by the game's hardened loader (OpenLevelFile::Open: hostile input), every outside shape is brought up to date (OutsideShapesUpdate,
+// 11-16: the open path is his). The file is opened by the game's hardened loader (OpenLevelFile::Open: hostile input), every outside shape is brought up to date (OutsideShapesUpdate,
 // not forced), and only when one changed is the file written again, over THAT path (SaveAs: the game's loader checks the new bytes first). Never called with his own file. Silent as in
 // inteng (OP-139): each refusal goes to the log only. *why (when given) says what happened. Added 2026-11-16.
 // (its answer, OutsideRefresh, is in editor_shared.h: editor_main.cpp reads it too)
@@ -1833,7 +1833,7 @@ OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why)
 	else
 	{
 		result = OutsideRefresh::Changed;
-		words = OutsideShapesWordsOf(refreshed);   // OP-140 (Bishop's ruling 11-17): inteng's refresh is silent; ours says which shapes it brought up to date
+		words = OutsideShapesWordsOf(refreshed);   // OP-140 (the ruling 11-17): inteng's refresh is silent; ours says which shapes it brought up to date
 	}
 
 	if (result != OutsideRefresh::Unchanged)
@@ -1895,7 +1895,7 @@ static void RescaleShapeBox()
 		if (answer == 4)
 		{
 			// Take scale from shape rif (FUN_004e1970): the shape brought up to date from its own file, FORCED (FUN_00512fc0(1): rescale 1.0, then the file's ENVSDSCL when it has one), then every
-			// placed object of the shape rescaled by new / old (its +0x14 = FUN_004e1340, here Drake's ShapeRescale_ByValue with the value that gives that factor; NAMED there: a shape other
+			// placed object of the shape rescaled by new / old (its +0x14 = FUN_004e1340, here the ShapeRescale_ByValue with the value that gives that factor; NAMED there: a shape other
 			// objects use too is refused, where inteng scales it once per object)
 			std::vector<host::LevelObject> objects;
 			std::string name;

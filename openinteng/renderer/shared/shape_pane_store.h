@@ -1,6 +1,6 @@
 // shape_pane_store.h: THE LIVE PANES' STORE on the card: each listed shape's drawing, put on the card once a sitting, kept by a handle (the owner, 2026-11-23:
 // "The shapes don't change either (maps or shapes) they should live in the GPU", "3d render viewports rotating are back along all bug fixes previously planned").
-// Bishop's split of the GPU side, agreed by Frost and Vasquez, 2026-11-23: this store (Vasquez) implements shape_pane_gpu.h's ShapePaneGpu_Upload,
+// The split of the GPU side, agreed by Frost and Vasquez, 2026-11-23: this store implements shape_pane_gpu.h's ShapePaneGpu_Upload,
 // ShapePaneGpu_Forget and ShapePaneGpu_ForgetAll; the draw path (Frost, shape_pane_gpu.cpp) implements ShapePaneGpu_Draw, _FrameEnd, _Composite and _FrameTime,
 // and reads a drawing here by ShapePaneStore_Find. Written 2026-11-23 for AVP_OpenInteng, the INTERFACE first, on its own, so both halves
 // build against the same file from the start. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

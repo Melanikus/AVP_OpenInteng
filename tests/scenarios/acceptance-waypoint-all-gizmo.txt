@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; Frost 2026-11-19, THE OWNER'S ASK: "see and be able to edit all alien paths and volumes across all modules"; Vasquez's split: moving a box): EDITING A VOLUME
-# ACROSS MODULES WITH THE WAYPOINT-BOX GIZMO. In Waypoint mode 0 every network is drawn; a click on a box of opscen03 opens its AI module with that box current (Vasquez's pick,
+# ACCEPTANCE (red first; 2026-11-19, THE OWNER'S ASK: "see and be able to edit all alien paths and volumes across all modules"; the split: moving a box): EDITING A VOLUME
+# ACROSS MODULES WITH THE WAYPOINT-BOX GIZMO. In Waypoint mode 0 every network is drawn; a click on a box of opscen03 opens its AI module with that box current (the pick,
 # WaypointMode::OpenAt); the gizmo shows on the current box (its arrows and face handles: inteng moves a box only by its faces in Edit Extents' three views); its x arrow moves the
 # whole box, written into the level at once (WaypointMode::MouseSetBox, as every waypoint edit); Exit (every network again). Then the same on a box of Ops01 with its z arrow; File >
-# Save a copy. The copy, read back by the game's own loader (verify_waypoint_boxes, Vasquez's gate), holds exactly one moved box in each of the two AI modules (153 opscen03, 158 Ops01)
+# Save a copy. The copy, read back by the game's own loader (verify_waypoint_boxes, the gate), holds exactly one moved box in each of the two AI modules (153 opscen03, 158 Ops01)
 # and no other change in any of the 244 networks.
-# THE FILE: a private copy of the Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click.
+# THE FILE: a private copy of the Steam Genshd1, the auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click.
 # RED on vasquez-wpedit before it (26119a42): the box opens, but no gizmo is shown on it (no boxgizmo field).
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-wpall-level/Genshd1.RIF

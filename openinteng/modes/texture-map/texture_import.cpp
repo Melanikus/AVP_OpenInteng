@@ -1,5 +1,5 @@
 // texture_import.cpp: a picture made a texture of the open level, end to end (texture_import.h says the steps and their order). Written 2026-11-23 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-14 for the AvP port: a refused import takes back the folders and the file it made (rim_save.h's RimSave_TakeBack).
 #include "texture_import.h"
 
@@ -52,14 +52,14 @@ namespace host
 			std::string const lead = std::string(what) + ": ";
 
 			// THE SIZE FIRST, before it is multiplied: rim_write.h's limits, so the picture's bound below is at most 4 x 512 x 512 = 1,048,576 pixels. Unchecked, a
-			// side of 2^31 would make 4 x width x height wrap to 0 in 64 bits, and 0 tells the reader "no bound" (Dietrich's review of 246a4502, SHOULD 1)
+			// side of 2^31 would make 4 x width x height wrap to 0 in 64 bits, and 0 tells the reader "no bound" (the review of 246a4502, SHOULD 1)
 			if (!model::RimWrite_SizeIsTaken(width, height))
 			{
 				return Refuse(TextureImportResult::BadPicture, lead + "a texture is 16 to 512 on a side, its width a multiple of 16, not " + std::to_string(width) + " x " +
 					std::to_string(height), why);
 			}
 
-			// 2. THE PICTURE, read as hostile input and decoded to at most twice each side, squared (Dietrich's review of e20ccef6, MUST 1, Bishop 2's ruling: the work
+			// 2. THE PICTURE, read as hostile input and decoded to at most twice each side, squared (the review of e20ccef6, MUST 1, Bishop 2's ruling: the work
 			// bounded from the picture's own size before a pixel is decoded): a larger one is scaled down by WIC's own scaler first, so the fit's planes are at most
 			// (2 x 512)^2 pixels, 4 MB of BGRA and 32 MB of doubles, whatever the picture's size
 			uint64_t const mostPixels = 4ull * width * height;   // in 64 bits: at most 1,048,576 with the size checked
@@ -176,7 +176,7 @@ namespace host
 		}
 	}
 
-	// OUT OF MEMORY anywhere in the import (Dietrich's review of e20ccef6, MUST 1: the editor is 32-bit, 2 GB, and nothing caught it) is a refusal in words, never
+	// OUT OF MEMORY anywhere in the import (the review of e20ccef6, MUST 1: the editor is 32-bit, 2 GB, and nothing caught it) is a refusal in words, never
 	// the editor's end, as the level open's is (level_file.cpp OpenLevelFile::Open); what this import had put on the disk by then (the RIM and any folders made
 	// for it, running out inside the save included) is taken back, and the level is as it was (it is swapped only in the last step, by ReplaceLevel, which keeps
 	// the old level when it can't take the new)
@@ -237,7 +237,7 @@ namespace host
 			return Refuse(TextureImportResult::BadName, "Import texture: " + nameWhy, why);
 		}
 
-		// THE SIDE FIRST, before the picture is read (Dietrich's review of 246a4502, SHOULD 1): an import's texture is a square of 128, 256 or 512 (the words are
+		// THE SIDE FIRST, before the picture is read (the review of 246a4502, SHOULD 1): an import's texture is a square of 128, 256 or 512 (the words are
 		// ImageFit_Square's own for a side it won't take); a side of 0 was once refused with no words. MakeRimUnguarded then bounds the picture by it
 		if (!model::ImageFit_SideTaken(choice.side))
 		{

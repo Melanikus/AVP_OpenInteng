@@ -358,7 +358,7 @@ int main(int argc, char **argv)
 
 	Check(device == TextureImportResult::BadName, std::string("(6) a device's name: refused (") + TextureImportResultWords(device) + ": " + why + ")");
 
-	// (6) a side that isn't 128, 256 or 512: refused BEFORE the picture is read (Dietrich's review of 246a4502, SHOULD 1). The picture's bound is 4 x side x side,
+	// (6) a side that isn't 128, 256 or 512: refused BEFORE the picture is read (the review of 246a4502, SHOULD 1). The picture's bound is 4 x side x side,
 	// and a side of 2^31 would wrap it to 0, which the reader takes as "no bound"; side 0 was refused with no words. The picture given is the text file, so a
 	// side checked only after the picture is read would show the picture's words here, not the side's.
 	choice.picture = std::wstring(notPicture.begin(), notPicture.end());

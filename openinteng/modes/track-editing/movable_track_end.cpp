@@ -1,7 +1,7 @@
 // movable_track_end.cpp: movable.h's adapter for a TRACK SECTION END in Track Editing: the place the object takes at the end of a section, and that end's turn, read and
 // set on the track the editor holds (track_editor.h TrackEdit_SectionEnd / TrackEdit_SetSectionEnd, which put it as Finish End Pos Edit does: TrackData_SetEndTurn, then
 // TrackData_FinishEnd). The track stays in memory, as every Track Editing change does; Stop Track Edit writes it, and the game's loader checks it then. Written 2026-11-18 by
-// Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH ONE: ref.id is the object whose track is edited (it must be the editor's), ref.number the section. Only a section's END is moved: a section's start is the end of the
 // one before it, and the first section's start is the object's own place (the placed object adapter's).

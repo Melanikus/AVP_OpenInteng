@@ -19,7 +19,7 @@
 //
 // WHAT IT CAN'T SHOW: that the game really lets go of its copy (that's the game's own code, npcsetup.cpp, and the editor's -picture run
 // and the stock proof show the list full in the real editor), and that a file swapped in the middle of an open is refused (that's
-// OpenLevelFile's own check, which tests/level_file_test.cpp on Hicks's branch holds to).
+// OpenLevelFile's own check, which tests/level_file_test.cpp on the branch holds to).
 //
 // HOW IT RUNS: built with tests/host_level_objects_test.args, which has the game's real chunk library and level_file.cpp in it. The
 // program gives back a non-zero result if any check failed. tests/takeouts/host_level_objects_test.json breaks level_objects.cpp one way

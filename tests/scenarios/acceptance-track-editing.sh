@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ACCEPTANCE: Track Editing's hand-over of the object, the track in memory, the end marker and the sounds (2026-11-16, Bishop's orders #6, #5, #1, #2, #4). This file says what FINISHED is for these items;
+# ACCEPTANCE: Track Editing's hand-over of the object, the track in memory, the end marker and the sounds (2026-11-16, the orders #6, #5, #1, #2, #4). This file says what FINISHED is for these items;
 # each line names the inteng code it is traced from.
 #
 #   B6  Edit Track LOADS the track with FUN_004f0490 run on it (FUN_004eff90 0x4f01d2, third argument 0): the track is turned and moved so that it starts at the object's place and turn. An object the user
@@ -20,13 +20,13 @@
 #
 # RUN: bash tests/scenarios/acceptance-track-editing.sh <the editor exe built from the tree>   (lane T2; AvP-docs\tools\frost\track-proof-runs.sh does the run; the exit code is 0 only if nothing FAILED)
 #
-# EVERY CHECK READS ONLY WHAT THIS RUN MADE (2026-11-24, Bishop's order; Drake's two asks): until then the runner's exit was thrown away and the proofs were read from one
+# EVERY CHECK READS ONLY WHAT THIS RUN MADE (2026-11-24, the order; the two asks): until then the runner's exit was thrown away and the proofs were read from one
 # shared folder (frost-proofs/acc-track/<level>), so when the runner refused (lane T2 held: "LANE NOT FREE", exit 1, before it writes anything) the LAST run's proofs were read and
 # said ok: a green in 4-5 s that ran nothing (11-24 13:3x). Now:
 #   - the exe this run uses is named on the first line, with its SHA-256;
 #   - each run of the script has its own proofs folders (acc-track-<this run's number>, acc-sound-<...>), so neither an older run nor one going on at the same time can be read;
 #   - a run.txt counts only if it was written after its own call started (a mark file made just before), and only if the editor itself ended well: the runner writes the
-#     editor's exit as run.txt's last line and exits 0 itself (track-proof-runs.sh), so that line must be exactly "exit 0" (Drake's MUST 1: a crash at teardown, or a sanitizer
+#     editor's exit as run.txt's last line and exits 0 itself (track-proof-runs.sh), so that line must be exactly "exit 0" (the MUST 1: a crash at teardown, or a sanitizer
 #     report, after the WORKS lines is FAILED, and its run.txt kept, never deleted with a pass);
 #   - the runner's exit is read: "LANE NOT FREE" waits (30 s at a time, TRACK_EDITING_LANE_WAIT seconds in all, 1800 unless set), and any other refusal, or a lane never free,
 #     is FAILED, never ok.

@@ -11,7 +11,7 @@
 // - "Texturing ID" (1019) over combo 1022: "Random" 0 alone and disabled, except for a Marine: "Random" 0, "Original" 1 and the lines of hnpcmarine.txt / hnpc_civvie.txt (FUN_100063d0, read where the exe's
 //   string says; no install holds those files, NAMED: the two entries); the texture picked.
 // - "Starts Inactive" (1008, FUN_100059f0) ticked by 0x80000000. OK and Cancel.
-// - HIDDEN AS inteng (Bishop's ruling 11-16, a choice): the Game mode boxes 1005-1007 and the Difficulty boxes 1009-1011 (resource style 0x48010003, OnInitDialog 0x10003de0 never shows them); their
+// - HIDDEN AS inteng (the ruling 11-16, a choice): the Game mode boxes 1005-1007 and the Difficulty boxes 1009-1011 (resource style 0x48010003, OnInitDialog 0x10003de0 never shows them); their
 //   values pass through DoDataExchange 0x10003d20 unchanged. The explosion buttons, Mass, Integrity, Female, Child: hidden (the simple object's).
 // - A pick in the type combo shows that type's controls at once (FUN_10005400 with the new type; the subtype keeps its number, picked when the new list has it).
 // WHAT OK DOES (FUN_10005de0, DDX 0x10003d20, the exe's copy back 0x4e5db0): the texture = the picked row's number (none picked: kept); Predator: subtype = (secondary & 7) << 3 | (primary & 7) (none picked:

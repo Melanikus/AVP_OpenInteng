@@ -292,7 +292,7 @@ static void TestPasting()
 	Check(field.CopySelection(copied, 2) == 2, "and never more than the room it's given");
 }
 
-// Apone's case for rule 6: a level's name holding bytes the editor can't show stays byte for byte until the mapper changes the field
+// The case for rule 6: a level's name holding bytes the editor can't show stays byte for byte until the mapper changes the field
 static void TestLettersItCantType()
 {
 	puts("A level's name with letters the editor can't type:");

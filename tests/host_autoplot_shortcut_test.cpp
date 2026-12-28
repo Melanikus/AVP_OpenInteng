@@ -245,7 +245,7 @@ int main()
 		int32_t const a = host::kLinkAlien;
 
 		// (and a wall (8) down to the floor from a ceiling stub (7) off box 1: the floor's own way in, longer than the ceiling's, so with the exit boxes made ends the floor
-		// is still reached: else Frost's checker finds a box nothing steps into, and the try is rightly undone)
+		// is still reached: else the checker finds a box nothing steps into, and the try is rightly undone)
 		l = { Ceil(0, 3000), Ceil(3000, 6000), Ceil(-1000, 0), Floor(-1000, 0), Ceil(6000, 7000), Floor(6000, 7000), Floor(0, 6000), Ceil(3000, 4000, 1000, 2000),
 			Box(3000, kCeilTop, 1000, 3100, kFloorBottom, 1100) };
 		plan.climbing = { true, true, true, false, true, false, false, true, true };
@@ -360,10 +360,10 @@ int main()
 			"a link shift with no number, or more after it: not read");
 	}
 
-	// A TIE (Dietrich's Object16, 11-20): from exit 0's door box D0 (0) to exit 1's box T (3) the ceiling way D0 C2 D1 T and two floor ways, D0 F1 F3 T and D0 F2 F3 T,
+	// A TIE (the Object16, 11-20): from exit 0's door box D0 (0) to exit 1's box T (3) the ceiling way D0 C2 D1 T and two floor ways, D0 F1 F3 T and D0 F2 F3 T,
 	// each of 3 steps (F1 and F2 climb straight into D0, aliens only). The game gives each alien its own link shift, so some take a floor way: Lane_ThroughAll, which
 	// walks every shift's route, breaks. The pass walks the ARRIVAL lanes so (the alien carried through a doorway, from the box that holds it 600 back along the way through
-	// and 900 under the soffit, as Drake's gate): the one through exit 0's doorway, held by D0 alone, toward exit 1 is this tie. The door lanes stay on shift 0's walk,
+	// and 900 under the soffit, as the gate): the one through exit 0's doorway, held by D0 alone, toward exit 1 is this tie. The door lanes stay on shift 0's walk,
 	// where the tie reads continuous. The pass stops D0 -> F1 and D0 -> F2 in one chain, then every branch holds
 	{
 		host::AutoPlotPlan plan;

@@ -151,10 +151,10 @@ int main(int argc, char **argv)
 
 	Check(WaypointNets_CheckLevel(&open, &nets, &why), "its AI modules' networks are read" + (why.empty() ? std::string() : " (" + why + ")"));
 
-	// THE STOCK SET (Frost's rule 11-20 for "<master>:*"): the AI modules whose network is the same in the copy as in the stock file (refused or not shaped by the
+	// THE STOCK SET (the rule 11-20 for "<master>:*"): the AI modules whose network is the same in the copy as in the stock file (refused or not shaped by the
 	// auto-plot, so they kept stock's): only those can be excepted whole
 	// (matched by the master's object index: the auto-plot writes only WAYPOINT chunks and never renumbers a module, which verify_level_same {save1} {copy} --ignore
-	// WAYPOINT checks on the same run; a tool that renumbers modules would have to match by the master's name too: Frost's review 11-20)
+	// WAYPOINT checks on the same run; a tool that renumbers modules would have to match by the master's name too: The review 11-20)
 	std::set<int32_t> stock;
 
 	if (stockFile)

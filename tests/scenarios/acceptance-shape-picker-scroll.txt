@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, THE OWNER testing the alpha.6 cut: "there is no scroll to see all items from shape_rifs + level", "Ok I want a dragable
+# ACCEPTANCE (red first; 2026-11-23, THE OWNER testing the alpha.6 cut: "there is no scroll to see all items from shape_rifs + level", "Ok I want a dragable
 # scroll box on the top right, inteng folk do not mouse scroll"; Bishop 2's spec): THE PLACEMENT PICKER'S SCROLL BAR, down the right side of the grid from its top, in
 # the dialog lists' look, its thumb DRAGGED. The grid holds 106 tiles: the Predator's 3 pick-ups (AvP #430) and 103 shapes (pulam in Tools\shape_rifs, 80 variants of it that look apart (make_shape_game's variants80: whole copies fold into one tile since
 # 2026-11-23), pulam_cut and timdesk in shape_rifs, in a game

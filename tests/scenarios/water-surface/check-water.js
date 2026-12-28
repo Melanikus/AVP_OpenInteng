@@ -4,7 +4,7 @@
 // verify_level_same's to say (the scenario's save before the water and after it, with AVPXDATA dropped: a save moves every header's version counter on, so
 // no byte compare of two saves can be done here). It passes (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
-//   - exactly ONE top chunk is AVPXDATA, and it is the LAST (Frost's rule: design-frost-ghost-chunk.md section 2);
+//   - exactly ONE top chunk is AVPXDATA, and it is the LAST (the rule: design-frost-ghost-chunk.md section 2);
 //   - AVPXDATA holds that many AVPXWATR records, each version 1 to 6 of its version's exact size (172, 188, 224 for 3 to 5, 232 for 6), every size
 //     honest and a multiple of 4, and each written as the OLDEST layout that holds its numbers (the editor's rule, openinteng/modes/object-placement/avpx_water.h
 //     WaterSurface_WrittenVersion: 6 when a wind, colour or view number isn't 0, else 5 for a sharpness or ring edge, 4 for a floor, 3 for a height, 2
@@ -18,7 +18,7 @@
 // five, then its tint amount and view distance (232 bytes). "six <toward> <strength> <size> <flags> <tint> <amount> <view>" checks surface 1's layout
 // 6 numbers as the record holds them (all 0 for a record before layout 6).
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
-// must lie inside its parent. The unpacker is the game's own (avpx/engine/files/huffman.cpp), as tools/make-message-numbers.js has it (Vasquez's port), copied here so the
+// must lie inside its parent. The unpacker is the game's own (avpx/engine/files/huffman.cpp), as tools/make-message-numbers.js has it (the port), copied here so the
 // check travels with its scenario ({scenariodir}).
 'use strict';
 
@@ -27,7 +27,7 @@ const fs = require('fs');
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
 const kWaterTextureBytes = 128;                            // AVPXWATR's texture field: the name, a NUL, then zeros
-const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;  // AVPXWATR version 1, 172 bytes (Frost's design table; openinteng/modes/object-placement/avpx_water.h)
+const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;  // AVPXWATR version 1, 172 bytes (the design table; openinteng/modes/object-placement/avpx_water.h)
 const kWaterRecordBytesV2 = kWaterRecordBytes + 4 * 4;      // version 2: version 1's, then quad size, ripple spread, ripple fade, swell speed (188)
 const kWaterRecordBytesV3 = kWaterRecordBytesV2 + 9 * 4;    // version 3 (and layouts 4, 5): the height, then eight reserved numbers (224; added 2026-12-05)
 const kWaterRecordBytesL6 = kWaterRecordBytesV3 + 2 * 4;    // layout 6: then the tint amount and the view distance (232; added 2026-12-05)
@@ -125,7 +125,7 @@ function chunks(data, start, end, what, four) {
 }
 
 // <how many surfaces> [stock <1..5> <repeat> | texture <name> <repeat> [at <x_min> <z_min> <x_max> <z_max> <y>]]: what surface 1 must show
-// (acceptance-water-look.txt), and where it must lie (acceptance-water-trim.txt, Vasquez's SHOULD 1 on fb4f829d: the trimmed numbers read from the file itself);
+// (acceptance-water-look.txt), and where it must lie (acceptance-water-trim.txt, the SHOULD 1 on fb4f829d: the trimmed numbers read from the file itself);
 // a name is given exactly as the level holds it (one word: no spaces). None of them is a path.
 const countText = process.argv[2];
 const wanted = process.argv.slice(3);
@@ -156,7 +156,7 @@ records.forEach((r, i) => {
 			', 2 of ' + kWaterRecordBytesV2 + ', 3 to 5 of ' + kWaterRecordBytesV3 + ' or 6 of ' + kWaterRecordBytesL6);
 	}
 	const n = []; for (let k = 0; k < 7; k++) n.push(saved.readInt32LE(r.at + 16 + 4 * k));   // x min, z min, x max, z max, y, repeat, stock_water
-	// the texture field (Frost's table): with stock_water 0, 1 to 127 printable letters, a NUL, then zeros; with stock_water 1 to 5, all zeros
+	// the texture field (the table): with stock_water 0, 1 to 127 printable letters, a NUL, then zeros; with stock_water 1 to 5, all zeros
 	const field = saved.subarray(r.at + 12 + 8 * 4, r.at + kWaterRecordBytes);
 	// version 2's four, after the texture field (none in version 1)
 	const four = [];

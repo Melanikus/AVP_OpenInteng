@@ -63,7 +63,7 @@ namespace host
 	// (one image, one loader read). visibleDistance and levelScale as AutoLink_Run's.
 	AutoLinkResult AutoLink_FromMlf(OpenLevelFile *open, std::vector<MlfRecord> const &records, double levelScale, int32_t visibleDistance, MlfCounts *counts, std::string *why);
 
-	// FOR THE THREADED RUN (autolink_runner.h StartFromFile; Dietrich 2026-11-16). The module a record names (FUN_004c8be0 0x4c8e0c-0x4c8efa): the records are searched in their order
+	// FOR THE THREADED RUN (autolink_runner.h StartFromFile; 2026-11-16). The module a record names (FUN_004c8be0 0x4c8e0c-0x4c8efa): the records are searched in their order
 	// (scene.list, the modules in the file's order) and the FIRST whose name is the record's decides (inteng breaks there): its place within 1 unit of the record's on each axis (the
 	// level's file numbers or memory units, as (5) above) and *object is it; else *moved is set ("%s has moved since module file created", 0x4c907d) and the record is skipped. False
 	// when no module has that name. Names are matched ignoring case, as (4) above.

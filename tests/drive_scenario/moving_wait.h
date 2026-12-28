@@ -3,7 +3,7 @@
 //
 // WHY: a fixed time limit can't tell a slow run from a stuck one. acceptance-all-stock-maps-all waited 300 s for each of its 22 levels, and went RED twice
 // at the same step while Caverns was still plotting ("Auto-plot: module 69 of 120 (CAVERNH-02), way 860 of 1418: searching"): moving all the time, only
-// slower than the limit (Dietrich's round on 120b270f, 11-23). A longer fixed limit would only move the edge.
+// slower than the limit (the round on 120b270f, 11-23). A longer fixed limit would only move the edge.
 // WHAT IT DOES: wait-moving <stall ms> <field> <words>: the state is asked over and over until the field holds the words. It waits as long as the run
 // MOVES: every time the field's text changes, the stall clock starts again. It fails only when the field stays the same, word for word, for <stall ms>
 // (the run is stuck, or has stopped without ever saying the words), or after kMostMs in all (the file's own time limit, run-shards', comes first anyway).

@@ -1,4 +1,4 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's third chain (AvP-docs/director/strategy-100/PLAN.md THEN; Drake 2026-11-17): an ENEMY placed, edited, given its strategy (69),
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's third chain (AvP-docs/director/strategy-100/PLAN.md THEN; 2026-11-17): an ENEMY placed, edited, given its strategy (69),
 # its Mission set, saved and read back, on the path on Stat101 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find mar7 (a marine of the level), Create > AVP Bad Guy, "Name Object" chainE (made at the view; type Alien, OP-28).
 # 2. Object > Edit (E, OP-132): "Edit object properties", the type Marine with the Smartgun (subtype 10); Mode > Exit (saves).

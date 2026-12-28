@@ -72,7 +72,7 @@ function WorldWith([object]$blockers = @($nothing), [object]$pinAnswer = $null)
     return $world
 }
 
-# ONLY READS (Dietrich, 11-22: in the draft's job the gate holds a token that can write). A question is let through only in the one form a
+# ONLY READS (11-22: in the draft's job the gate holds a token that can write). A question is let through only in the one form a
 # plain read has: gh api, one repos/... path, --paginate, and --jq with its filter. gh api turns to POST once it is given a field, and anything
 # else (-X/--method, -f/-F/--field/--raw-field, --input, -H/--header, or a word this doesn't know) is refused and kept in $script:NotReads,
 # which no run of the gate, in any case below, may ever add to

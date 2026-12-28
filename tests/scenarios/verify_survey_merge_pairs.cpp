@@ -10,7 +10,7 @@
 //     as the editor's click (and pick-poly) selects only the polygon itself, not its partner.
 //     imported=yes: the shape has its own picture list (SHPEXTFL with BMPLSTST: host::PolygonItems_ShapeHasOwnPictureList), and a command that
 //     writes takes such polygons out of the selection first (TextureDropImported), so a test of a write wants imported=no. (Added 2026-11-18 by
-//     Melanikus (Frost).)
+//     Melanikus.)
 //     state=free: neither triangle is paired yet, so Merge selected polygons (0x119) joins them ("1 pairs made").
 //     state=paired: they are already each other's partners in the merge data, so Unmerge selected polygons (0x11a) parts them.
 //     state=taken: one of them is paired with some other triangle, so Merge leaves them (unmerge that pair first).

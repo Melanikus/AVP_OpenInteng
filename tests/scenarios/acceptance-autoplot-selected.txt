@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-19, Bishop's order for the owner's chain test): "Auto-plot selected AI modules" (0x7332, Dietrich's) on Waypoint mode 0's Ctrl+click set
+# ACCEPTANCE (red first; 2026-11-19, the order for the owner's chain test): "Auto-plot selected AI modules" (0x7332, Dietrich's) on Waypoint mode 0's Ctrl+click set
 # (WaypointMode_SelectedModules, waypoint_mode.h): chain A, opscen03 + Ops01 + opscen02 (genshd1-corridors.md), selected by clicks as the owner selects them, plotted in ONE go;
 # Show Alien Waypoints then shows the three new networks together (the multi-module set's view).
 # A stock Genshd1 (no alien network on the chain), opened as a double click; the auto-plot items need AutoPlot=1 (autoplot_switch.h).

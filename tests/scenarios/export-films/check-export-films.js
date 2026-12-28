@@ -1,5 +1,5 @@
 // check-export-films.js, run IN the tree (its working folder): the check of an EXPORT MAP tree's films (acceptance-export-map-films.txt). Written 2026-11-27 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT): the tree is its working folder (the scenario's line: cmd /c cd /d "<the tree>" && node <this>), and
 // the level is Invasion. The films' bytes are compared with the data copy's by the scenario's own lines; this checks what the tree holds and what its README

@@ -8,7 +8,7 @@
 //       <name>.rif there that is a folder, the game's shape_rifs a junction, the game's Tools a junction
 //   (4) nothing found: the words name every folder of the order by its label, and no folder of the user's; a name that isn't plain, and an empty order, are
 //       refused before any folder is looked in
-//   (5) the refresh's order (Frost's ruling 11-23): ShapeFolder= and the game's Tools\shape_rifs, never the game's shape_rifs, even when it holds the file;
+//   (5) the refresh's order (the ruling 11-23): ShapeFolder= and the game's Tools\shape_rifs, never the game's shape_rifs, even when it holds the file;
 //       a ShapeFolder= the user set to that very folder stays
 // RED FIRST: on a stand-in that finds nothing (NotFound, an empty order), (1) to (3) fail; (5) on a refresh order that is the whole order.
 
@@ -100,7 +100,7 @@ int main(int argc, char **argv)
 		"(1) no ShapeFolder=: the game's two; no game: ShapeFolder= alone; neither: none");
 	Check(ShapeSearch_Order("c:/games/avp/SHAPE_RIFS", "C:\\Games\\AvP").size() == 2, "(1) a ShapeFolder= that is the game's shape_rifs (other capitals and slashes): once");
 
-	// ---- (5) the refresh's order (Frost's ruling): never the game's shape_rifs
+	// ---- (5) the refresh's order (the ruling): never the game's shape_rifs
 	std::vector<ShapeSearchFolder> const refresh = ShapeSearch_RefreshOrder("C:\\mine\\shapes\\", "C:\\Games\\AvP\\");
 	std::vector<ShapeSearchFolder> const chosen = ShapeSearch_RefreshOrder("c:/games/avp/shape_rifs", "C:\\Games\\AvP");
 

@@ -16,13 +16,13 @@
 # Microsoft's D3DX9 and C++ runtime are Windows' own (SysWOW64), and the OpenAL32.dll the zip puts beside the editor is found on the program's PATH, in $DLLS_FROM
 # (default AvP-builds-excluded\libs-31c9b73c\bin: our own vcpkg build of it, the one the editor is built against; Bishop 2 checked its Rich header against the
 # CI-built one alpha.4 shipped, 11-22). Written 2026-11-22.
-#  6. and 7. AN avp_rifs THAT IS A JUNCTION (Vasquez's find F-b, 2026-11-22; Bishop 2's order, Tao 1): a folder "junction game" whose avp_rifs is a junction to the fake game's
+#  6. and 7. AN avp_rifs THAT IS A JUNCTION (the find F-b, 2026-11-22; Bishop 2's order, Tao 1): a folder "junction game" whose avp_rifs is a junction to the fake game's
 #     own, named by a written DataFolder= (6), and the editor in "junction game\Tools" with the zip's ini (7, the game's folder found above the editor's). Each stops, saying its
 #     avp_rifs is a link, opens nothing, and writes nothing through the junction (the fake game's avp_rifs\OpenedByEditor, the editor's copy folder, is taken away first and
 #     must not come back). RED on d2d2d909 (exe-cache/d2d2d909.exe), 4 FAILED: both took the junction as the game's avp_rifs, said nothing of it, and copied the level into
 #     OpenedByEditor THROUGH it; they stopped only later, for the junction game's missing language.txt. The junction is made and taken away by PowerShell's own commands
 #     (New-Item -ItemType Junction, and Directory.Delete, which takes the junction itself and never what it points at); nothing is rm -rf'd through it.
-#  8. and 9. THE EDITOR'S OWN OpenedByEditor FOLDER (Vasquez's find F-d, Frost's review SHOULD 2, 2026-11-22): a double-click copies the level into the fake
+#  8. and 9. THE EDITOR'S OWN OpenedByEditor FOLDER (the find F-d, the review SHOULD 2, 2026-11-22): a double-click copies the level into the fake
 #     game's avp_rifs\OpenedByEditor. 8: that folder a junction to another folder; 9: its Genshd1.rif a hard link's second name to another file. Each must
 #     stop, saying so, and write nothing through the link.
 set -u
@@ -31,7 +31,7 @@ X=/c/Users/Melanikus/source/AvP-builds-excluded
 tree=$(cd "$(dirname "$0")/../.." && pwd)
 from="${GAME_FROM:-$X/AvP-play-release}"
 dlls="${DLLS_FROM:-$X/libs-31c9b73c/bin}"
-# THE WORK FOLDER (Vasquez's note, Bishop's order, 2026-11-24): run by run-shards (the exe is <shards>/<run>/s<k>/stock/run/AVP_OpenInteng.exe), the SHARD'S OWN
+# THE WORK FOLDER (the note, the order, 2026-11-24): run by run-shards (the exe is <shards>/<run>/s<k>/stock/run/AVP_OpenInteng.exe), the SHARD'S OWN
 # folder, s<k>\first-launch, which run-shards deletes with the shard at the end, so two sweeps at once never delete and fill each other's fake game; every link
 # this script makes points inside it (the junctions to its fake game's avp_rifs and copies, the hard link's victim), so nothing outside the shard is ever reached
 # through one. Run by hand (any other exe), the fixed folder as before, one run at a time. FIRST_LAUNCH_WORK names another, inside AvP-builds-excluded
@@ -47,7 +47,7 @@ ok() { echo "  ok  $*"; }
 bad() { echo "  FAILED  $*"; fail=1; }
 
 # THE WORK FOLDER IS DELETED IN PARTS (the fake game when it is made again, the program's folders before each case), so it must be inside AvP-builds-excluded FOR REAL
-# (Vasquez's review, 11-22): written under it, with no ".." and no backslash anywhere in it (FIRST_LAUNCH_WORK=$X/../x would reach outside); and, before
+# (the review, 11-22): written under it, with no ".." and no backslash anywhere in it (FIRST_LAUNCH_WORK=$X/../x would reach outside); and, before
 # anything is made or deleted, each folder's real place (its links and junctions followed; for one not made yet, the nearest folder above it that is there) under the
 # real AvP-builds-excluded. Anything else stops the run, saying so, with nothing made or deleted
 case "$work" in "$X"/*) ;; *) echo "FAIL: the work folder has to be inside AvP-builds-excluded: $work"; exit 1 ;; esac
@@ -147,7 +147,7 @@ echo "$out" | grep -q "the editor can't find the game's files. Put it in the gam
 # files..\Fox\AVP..' and note if it has or has not found maps around it", "ask the user if he wants to set DataFolder="; first_launch_screen.h). Its words go to
 # the error output too ("first launch: ..."); with nobody at the screen its answer is Not now, and the editor closes as before.
 # RED on exe-cache/59d8e78c.exe (the start as it was): the five checks of the setup's words FAILED, only the stop's words were there; "nothing written" holds
-# there too. (Cases 6 to 9 are red on that exe as well: it predates Vasquez's F-b and F-d.) GREEN on the setup's first build: every check of 1 to 9.
+# there too. (Cases 6 to 9 are red on that exe as well: it predates the F-b and F-d.) GREEN on the setup's first build: every check of 1 to 9.
 wl=$(cygpath -w "$elsewhere"); wp=$(cygpath -w "$work")
 echo "$out" | grep -qF "first launch: Open Inteng is in: $wl " && ok "the setup says where Open Inteng is, its whole path" || bad "no setup saying where Open Inteng is"
 echo "$out" | grep -qF "It belongs in your game's Tools folder: Steam's ...\\steamapps\\common\\Aliens versus Predator Classic\\Tools, or the original install's C:\\Program Files (x86)\\Fox\\Aliens versus Predator\\Tools" \
@@ -195,7 +195,7 @@ went_through "7"
 unjoin
 [ -e "$jgame/avp_rifs" ] && bad "the junction could not be taken away: $jgame/avp_rifs" || ok "the junction is taken away, and the fake game's levels are still there: $(ls "$game/avp_rifs" | wc -l) entries"
 
-# 8. and 9. THE EDITOR'S OWN OpenedByEditor FOLDER (Vasquez's find F-d, Frost's review SHOULD 2): "Open with" copies the level into it, so it must be a plain
+# 8. and 9. THE EDITOR'S OWN OpenedByEditor FOLDER (the find F-d, the review SHOULD 2): "Open with" copies the level into it, so it must be a plain
 # folder, and what is there under the level's name a plain file with one name. Both made in the fake game, and put back as they were after
 elsewhere_copies="$work/elsewhere-copies"
 real_inside "$elsewhere_copies"

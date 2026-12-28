@@ -100,7 +100,7 @@ int main()
 
 		Check(realWhy.empty() && bytes.size() == 5, "and the file it points at, by its own name, is read (it says \"" + realWhy + "\")");
 
-		// THE MAPS FOUND at the editor's start (shapes_start.h, shapes part 3; Drake's review, SHOULD 3, 11-23): a .rif in avp_rifs that is itself a
+		// THE MAPS FOUND at the editor's start (shapes_start.h, shapes part 3; the review, SHOULD 3, 11-23): a .rif in avp_rifs that is itself a
 		// symbolic link is never a map; a plain one beside it is
 		std::string const game = root + "\\game", rifs = game + "\\avp_rifs";
 		bool const folders = CreateDirectoryA(game.c_str(), nullptr) && CreateDirectoryA(rifs.c_str(), nullptr) &&

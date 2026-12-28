@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Object Placement's '=' and '-' keys scale the current placed shape EVERY FRAME they are held (OP-14; Drake 2026-11-17; FUN_004d9af0 0x4dc2c3-0x4dc308: with a
+# ACCEPTANCE (red first): Object Placement's '=' and '-' keys scale the current placed shape EVERY FRAME they are held (OP-14; 2026-11-17; FUN_004d9af0 0x4dc2c3-0x4dc308: with a
 # current object, the keys live and Gravity off, '=' (slot 0xd87afb) calls the object's +0x14 with 10/7 and '-' (0xd87afd) with 0.7, the slots never cleared by this code; a placed shape
 # whose shape has an outside file is scaled by FUN_004e1340: its points, extents, radius and its SHPEXTFN's rescale, and the drawn shape at once). The path on Invasion (a read-only stock
 # copy, the file opened as a double click): Object Placement, Object > Find smart1 (a pickup whose shape has an outside file and no other user), '=' held: the status says how much it

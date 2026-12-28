@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop 2's two orders after the owner's first real test of All stock maps, build f7108dd7 from the Tools):
+# ACCEPTANCE (red first; 2026-11-23, Bishop 2's two orders after the owner's first real test of All stock maps, build f7108dd7 from the Tools):
 # (1) "All stock maps: not started: the open level was opened with Open with: open it by its name, or close it, before the run". He had opened the level the
 #     normal way, a double-click on a .rif, so the refusal blocked the most common way in. Now the run goes ahead whichever way the level was opened, and at
 #     the end the report says plainly that a level opened with Open with was not opened again (by its name it would be another file: all_stock_maps.h).
@@ -6,7 +6,7 @@
 #     place from the world's origin, its turn, its look) is put back on every level as it opens, before its plot draws, and once more at the end.
 # HOW: the level is opened as a double-click opens it (start-args: the editor works on its copy in avp_rifs\OpenedByEditor). The file is a copy of stock
 # Statue (not one of the 22) made fresh in the run's own data copy, so nothing of the owner's is used, and it must come out byte for byte as it went in. The
-# run's data copy keeps only the first two of the 22 levels, Derelict and Genshd1 (both changed by the plot in Frost's runs), so the other 20 are missing,
+# run's data copy keeps only the first two of the 22 levels, Derelict and Genshd1 (both changed by the plot in the runs), so the other 20 are missing,
 # skipped and named, and the run takes minutes, not 45.
 # RED on exe-cache/ddbb41ef.exe (bishop-int's head, 2026-11-23 01:26): Ok says "not started: the open level was opened with Open with ...", and no level opens.
 # "# changes-data" makes run-shards mirror the shard's data copy afresh after the run (it deletes 20 levels and writes two .rif.bak files there).

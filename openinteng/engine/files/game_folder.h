@@ -1,4 +1,4 @@
-// game_folder.h: THE GAME'S FOLDER ABOVE THE EDITOR'S, so a first start works out of the box (Drake 2026-11-22, alpha.5; Bishop 2's order: "FIRST LAUNCH MUST WORK
+// game_folder.h: THE GAME'S FOLDER ABOVE THE EDITOR'S, so a first start works out of the box (2026-11-22, alpha.5; Bishop 2's order: "FIRST LAUNCH MUST WORK
 // OUT OF THE BOX"). The editor is installed as inteng was, in the game's own Tools folder (<the game>\Tools\AVP_OpenInteng.exe), and the release zip's
 // AVP_OpenInteng.ini names no data folder, so a fresh install used to stop at once, asking for DataFolder=.
 //
@@ -23,7 +23,7 @@ namespace host
 	// above would be a whole drive ("C:\Tools\" or "C:\": the data folder's rule refuses a whole drive); and when the path isn't a plain one on a drive
 	bool GameFolder_AboveProgram(std::string const &programFolder, std::string *gameFolder);
 
-	// THE FOLDERS BELOW THE DATA FOLDER on the way to a file in it (Vasquez's find F-d, Frost's review SHOULD 2, 2026-11-22; Tao 1). A save of a level
+	// THE FOLDERS BELOW THE DATA FOLDER on the way to a file in it (the find F-d, the review SHOULD 2, 2026-11-22; Tao 1). A save of a level
 	// opened by its name goes through them (avp_rifs, avp_rifs\Custom, any folder part a level's name has), so a junction among them would send the save
 	// somewhere else; the editor's start holds avp_rifs itself to this already. Null when every folder from gameFolder down to path's own folder is a plain
 	// folder (asked of each folder's own name: GetFileAttributesA doesn't follow the last part of a path), and when path isn't below gameFolder at all (a

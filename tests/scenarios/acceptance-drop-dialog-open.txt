@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Vasquez's review of 5d337654, SHOULD 1): A DROP NEVER REPLACES AN OPEN WINDOW. A file dropped on the editor while a dialog
+# ACCEPTANCE (red first; 2026-11-23, the review of 5d337654, SHOULD 1): A DROP NEVER REPLACES AN OPEN WINDOW. A file dropped on the editor while a dialog
 # or a prompt is up was taken as if none were: a picture off the Video screen opened the RIM import page's form IN ITS PLACE (Dialogs_Form reopens the one box, and the
 # open one's answer is let go), so a TEXT prompt being typed was thrown away without a word; a video on the Video screen went the same way (the older gap in Video
 # mode's drop). Now any drop while a window is up is refused, in words, and the window stays as it was.

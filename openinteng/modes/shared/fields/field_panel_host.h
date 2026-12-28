@@ -2,7 +2,7 @@
 // generator, a light...), with the old editor's labels and limits, drawn in the panels' fields place. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint: the front end of every inspect row). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
-// WHO GIVES IT WHAT. The back end (Drake's adapters: an object's header, its AVPSTRAT strategy, and the rest, one adapter per chunk kind)
+// WHO GIVES IT WHAT. The back end (the adapters: an object's header, its AVPSTRAT strategy, and the rest, one adapter per chunk kind)
 // turns what's selected into a record: a title, a list of ui::FieldDescriptor (field_descriptor.h) and one ui::FieldValue each
 // (field_panel.h), built from the field model's tables (openinteng/engine/model/field_model.h). The host shows that record. It knows nothing of chunks.
 //

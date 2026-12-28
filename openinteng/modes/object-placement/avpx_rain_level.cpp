@@ -329,7 +329,7 @@ namespace host
 			return got;
 		}
 
-		// the rooms that rain, each given the wind but a room whose record the game takes is one the editor holds back (RainModules_Wind: Frost's NIT 1 on
+		// the rooms that rain, each given the wind but a room whose record the game takes is one the editor holds back (RainModules_Wind: The NIT 1 on
 		// acce9e99), each room left as it is counted once
 		std::vector<RainModule> const modules = RainModules_Wind(read, liveNames, windDirection, windLean, changed, rooms, leftAsTheyAre);
 

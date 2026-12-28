@@ -46,7 +46,7 @@ int main()
 	Check(host::AutoPlot_TimeWords(3.44) == "; in 3.4 s", "3.44 s: a tenth (" + host::AutoPlot_TimeWords(3.44) + ")");
 	Check(host::AutoPlot_TimeWords(-1.0) == "; in 0.0 s", "a clock that went back: 0 (" + host::AutoPlot_TimeWords(-1.0) + ")");
 
-	// THE VALUES A RUN PLOTTED WITH (Tao 2, Bishop's order 11-21: "the values used go into the plot notes and the status line's end line, so a saved file says how it was
+	// THE VALUES A RUN PLOTTED WITH (Tao 2, the order 11-21: "the values used go into the plot notes and the status line's end line, so a saved file says how it was
 	// plotted"): the numbers the planner used, each default filled in and each out-of-range number held to its range, and the Airduct tick
 	host::AutoPlotVolumeCounts asked;
 	std::string const v = host::AutoPlot_ValuesWords(asked);

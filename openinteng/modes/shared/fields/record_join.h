@@ -1,5 +1,5 @@
 // record_join.h: one record made of two (field_record.h): the fields of a second record added after the first's. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng (G and L: a module's flags after its strategy's fields, the level's settings, one chunk after another).
+// Melanikus for AVP_OpenInteng (G and L: a module's flags after its strategy's fields, the level's settings, one chunk after another).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A record keeps the words, choices and bytes its descriptors point to, so a record can't be copied, and the fields of another can't simply be

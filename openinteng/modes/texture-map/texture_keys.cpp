@@ -8,7 +8,7 @@ namespace host
 {
 	bool TextureMapKeys_Own(uint8_t key, bool windowOn)
 	{
-		// TM-A (Frost 2026-11-17): every key inteng's key table gives a command (any state: Q and W have one either way), and ours (named): S with an arrow (arrow selection),
+		// TM-A (2026-11-17): every key inteng's key table gives a command (any state: Q and W have one either way), and ours (named): S with an arrow (arrow selection),
 		// PageUp / PageDown (next / previous texture), and in the texture window its arrows, = / - and Esc
 		TextureKeyState state = {};
 

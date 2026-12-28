@@ -1,6 +1,6 @@
 // light_keys.h: Light Sourcing's KEYS as functions on the open level, as inteng's frame reads them: the selected light's attributes (< and > choose one of 13, + and - change it), I (invisible), U (the changed bit
 // cleared), O (the clipboard's numbers over the light), Shift + and Shift - (the ambience), and what Exit / Return write back (engine flags without bits 0x300). Written 2026-11-15 for
-// AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Built on Frost's light_edit.* (which makes, removes and finds the chunks). The facts: AvP-docs\engine\inteng\drake-lighting-facts.md
+// AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Built on the light_edit.* (which makes, removes and finds the chunks). The facts: AvP-docs\engine\inteng\drake-lighting-facts.md
 // section "Light Sourcing's keys".
 //
 // WHERE EACH RULE COMES FROM (dump-all-2.txt):

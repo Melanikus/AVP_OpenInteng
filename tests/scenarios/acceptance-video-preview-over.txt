@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-22, the owner's lock-up after alpha.5's final round: "It's when I try to click save during preview, ui locks"; the scope: "Let's
+# ACCEPTANCE (red first; 2026-11-22, the owner's lock-up after alpha.5's final round: "It's when I try to click save during preview, ui locks"; the scope: "Let's
 # fix just the overlay for now", "And preview stop/start").
 # THE CAUSE (measured on bishop-int 951ef25f): the Video mode's preview drew its film OVER every panel and dialog (the FMV preview's place in the frame was made for
 # Strategy's Message window, whose film is part of that dialog). So Save pressed while it played opened its form UNDER the film: open, taking every click, and invisible
@@ -12,7 +12,7 @@
 # 320 x 180, red then blue above green, with a 440 Hz tone.
 # RED on bishop-int 951ef25f (exe-cache/951ef25f.exe): the button never reads Stop, and inside the Save form is the film's red.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-# THE SHARD MADE AFRESH AFTER IT (2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, the card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So
 # run-shards mirrors the data afresh after it.
 # changes-data
@@ -31,7 +31,7 @@ expect-field-has videocontrols Preview
 picture 1
 
 # ---- Preview plays: its button reads Stop, and the video's own words at the top are drawn as they were (the Video screen's bar is hidden until the pointer is at
-# the top edge, as inteng's: Drake's acceptance-video-preview-form reads the bar itself, and the form's own parts)
+# the top edge, as inteng's: The acceptance-video-preview-form reads the bar itself, and the form's own parts)
 click-video Preview
 wait-status 120000 Previewing
 wait 1500

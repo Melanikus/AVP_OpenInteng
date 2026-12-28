@@ -6,7 +6,7 @@
 // as the start's other stops are. It says the three things (where Open Inteng is, where it belongs, that it found no levels and where it looked), then "Set the
 // game's folder now?":
 //   - Yes: Windows' own folder picker. The folder picked is held to the data folder's own checks (save_folder.h SaveFolder_WhyNotUsable: a plain folder on a
-//     drive, never a link) and its avp_rifs must be there and a plain folder (never a link: Vasquez's F-b). Only a folder that passes is written, as DataFolder=
+//     drive, never a link) and its avp_rifs must be there and a plain folder (never a link: The F-b). Only a folder that passes is written, as DataFolder=
 //     under [Editor] in AVP_OpenInteng.ini, every other byte of that file kept (first_launch_ui.h FirstLaunch_IniWithLine), and the start goes on with it, where
 //     every check of a written DataFolder= is made again. A folder refused says why, writes nothing, and offers to pick again.
 //   - No (Not now): the editor closes, as it did (the owner, 11-23: "Close, as today"); the box has said how to fix it.

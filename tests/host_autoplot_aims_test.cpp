@@ -1,4 +1,4 @@
-// host_autoplot_aims_test.cpp: THE ENTRIES' AIM POINTS (autoplot_volumes.h). Bishop's spec 11-21 (c): on a wall-part climb (THE WALL PART, the floor-only corridors'
+// host_autoplot_aims_test.cpp: THE ENTRIES' AIM POINTS (autoplot_volumes.h). The spec 11-21 (c): on a wall-part climb (THE WALL PART, the floor-only corridors'
 // rule b), the FAR entry's aim stays inside its own half (its own entry box), never landing where no candidate fits. A corridor's entries are its floor's two halves, one a
 // doorway, and each aims at the climb-in's end nearer its doorway: a whole side's climb (2.4 m at the side's middle) reaches into both halves, but a wall part's climb can
 // lie wholly in one half, and the other half's entry then aimed at a point in the first one's box (none fits: the volume repair moves it). new01 (Genshd1 AI module 396):

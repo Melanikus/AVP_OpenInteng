@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): the trip through the Shape Chooser, with inteng's bugs FIXED and named (MAPPING-ORDERS section 15, Melanikus 11-16 "Fix all inteng bugs"; reassess/object-placement.md OP-5a / OP-5b /
-# OP-5c, Frost's OX-SC; Vasquez).
+# OP-5c, the OX-SC; Vasquez).
 # (1) inteng's chooser start FUN_004dd910 drops the current object (DAT_008f4f3c = 0, 0x4dd9b5): ours drops it too, and PROPERLY (INTENG BUG, FIXED: inteng skips the unselect FUN_004d64a0 / +0x2c, so the old
 #     object stays drawn red as selected with nothing current, 0x4e2fa0 / 0x4e2fb0). Back from the chooser nothing is current.
 # (2) INTENG BUG, FIXED: inteng half-stops a flight there (0x4dd98d-0x4dd9ad: the flag, the axes and the speeds only, not FUN_004df090), and its dynamics FUN_0046da10 run on every screen (WinMain 0x58ced3),

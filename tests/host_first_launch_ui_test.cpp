@@ -1,6 +1,6 @@
 // The test for the first-launch setup form (openinteng/engine/core/first_launch_ui.h): its three things said whether the game is found or not, the question and its buttons,
 // every line inside the window, hostile names, and the one ini line it writes (DataFolder=) with every other byte of the file kept. Written 2026-11-23 by
-// Melanikus (Drake) for AVP_OpenInteng (the owner: the community can't set up maps without avptools' shape_rifs, and doesn't know the folders). AVP_OpenInteng's
+// Melanikus for AVP_OpenInteng (the owner: the community can't set up maps without avptools' shape_rifs, and doesn't know the folders). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Pure: every letter 8 pixels wide, a line 16 high. The program gives back a non-zero result if any check failed.
@@ -255,7 +255,7 @@ static std::string JoinedAfterBackslashes(std::string const &text)
 }
 
 // THE PATHS ARE SHOWN WHOLE (Bishop 2's TOP PRIORITY for alpha.6, 2026-11-23; the owner's answer 1 for this screen, plan-first-launch-shapes.md: "Full paths here",
-// whole paths on this screen only). Vasquez's picture on the cut 8275930d showed "Open Inteng is in: run" and a folder broken as "sh" / "ape_rifs": the words were
+// whole paths on this screen only). The picture on the cut 8275930d showed "Open Inteng is in: run" and a folder broken as "sh" / "ape_rifs": the words were
 // wrapped first, and the dialog then cut every full path on each line to its last part. Here the form is opened the way the editor opens it (InDialog::OpenForm, which
 // makes what the dialog shows), with folders long enough to wrap and a space inside a folder's name ("John Smith"). Every path must be on the screen whole, any line
 // break inside it coming right after a backslash, never inside a name; every line still inside the box.

@@ -1,5 +1,5 @@
 // The test for openinteng/modes/shared/fields's field panel host: the selected thing's record, shown read-only in the fields place. Written 2026-11-14 by
-// Melanikus (Dietrich) for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
 

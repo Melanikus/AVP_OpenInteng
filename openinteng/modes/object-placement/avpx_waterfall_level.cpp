@@ -1,5 +1,5 @@
 // See avpx_waterfall.h: the waterfalls of the OPEN level, read and written through the game's own loader (OpenLevelFile), apart from avpx_waterfall.cpp's bytes so
-// they need no level and no chunk library. Written 2026-11-29 for AVP_OpenInteng, after Drake's avpx_water_level.cpp of the same day.
+// they need no level and no chunk library. Written 2026-11-29 for AVP_OpenInteng, after the avpx_water_level.cpp of the same day.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_waterfall.h"

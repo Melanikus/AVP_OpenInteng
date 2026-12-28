@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (red first; Vasquez 2026-11-21, THE OWNER'S WORD through Bishop: "in the Auto linker screen, put a checkbox (default off) asking 'Overwrite already linked
+# ACCEPTANCE, HIDDEN (red first; 2026-11-21, THE OWNER'S WORD through Bishop: "in the Auto linker screen, put a checkbox (default off) asking 'Overwrite already linked
 # modules' (explaining these are likely hand made by Rebellion and overwritting them is off by default)"; alien_auto_waypoint.h). The Alien auto waypoint dialog has a second
 # tick box, "Overwrite already linked modules", UNTICKED as it opens, with its plain help beside it. OFF: an AI module that already has alien waypoints is kept as it is (no
 # question asked, nothing written there), and the end line counts it ("1 kept, already linked"). ON: as before, the replace question, and on Yes it is plotted again.

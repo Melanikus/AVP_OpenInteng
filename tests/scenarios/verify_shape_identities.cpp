@@ -7,9 +7,9 @@
 //                                                                        what it found on its error output
 //   verify_shape_identities check <stock copy> [<anchor shape folder>]   says whether the table built into this program is the one "make" would print
 //   verify_shape_identities stock <stock copy>                           the editor's own stock check (shape_extract_files.h ShapeExtract_StockCheck,
-//                                                                        Drake's FOUND form) on the copy: every file Steam's own (63 levels, 23 HUD
+//                                                                        The FOUND form) on the copy: every file Steam's own (63 levels, 23 HUD
 //                                                                        files), none missing, none not own, none refused (2026-11-23)
-//   verify_shape_identities endtoend <stock copy> <new scratch folder>   THE END-TO-END STOCK PROOF (2026-11-23, Frost's order): the editor's
+//   verify_shape_identities endtoend <stock copy> <new scratch folder>   THE END-TO-END STOCK PROOF (2026-11-23, the order): the editor's
 //                                                                        own one call per map (ShapeExtract_LevelToFolder) over all 86 stock files into a
 //                                                                        scratch folder made new, inside AvP-builds-excluded only (never Tools\shape_rifs
 //                                                                        or Steam's): every map read, none failed; every file written a row of the table,
@@ -281,7 +281,7 @@ struct Made
 	{
 		std::string sha256, fileName, kind, evidence, levels;
 		bool anchored = false;
-		ShapeIdentityPlacement placement = {};   // its commonest stock placement (shape_identity.h; Dietrich 2026-11-24)
+		ShapeIdentityPlacement placement = {};   // its commonest stock placement (shape_identity.h; 2026-11-24)
 	};
 	std::vector<Row> rows;
 	std::vector<Row> packageRows;   // the old tools' package's own files, a list of their own (shape_identity.h kShapeIdentityPackageRows)

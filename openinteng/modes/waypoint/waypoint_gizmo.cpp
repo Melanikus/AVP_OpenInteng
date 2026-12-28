@@ -85,7 +85,7 @@ namespace
 		return std::to_string((long long)v[0]) + " " + std::to_string((long long)v[1]) + " " + std::to_string((long long)v[2]);
 	}
 
-	// Mode 1, the alien list, a current waypoint, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
+	// Mode 1, the alien list, a current waypoint, and none of the modal states the gizmo hides in (gizmo_screen.cpp Usable)
 	bool OnIt()
 	{
 		int32_t const current = waypointMode.CurrentWaypoint();
@@ -262,7 +262,7 @@ void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		ballHeld = false;
 		shown = false;
 		hover = host::WaypointBoxHandle::None;
-		return;   // Drake's frame, before this one, has set the overlay's lines
+		return;   // The frame, before this one, has set the overlay's lines
 	}
 
 	int32_t const index = waypointMode.CurrentWaypoint(), module = waypointMode.CurrentModule();
@@ -310,9 +310,9 @@ void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 void WaypointGizmo_AfterEyes()
 {
-	// The frame's camera is in now (level_view.h LevelView_SetAfterEyes): Drake's gizmo has just been made again from it (GizmoScreen_AfterEyes), and
+	// The frame's camera is in now (level_view.h LevelView_SetAfterEyes): The gizmo has just been made again from it (GizmoScreen_AfterEyes), and
 	// with nothing of its own current it sent the overlay no lines, which took this gizmo's away, every frame from 11-25 (90543174) until this
-	// (Dietrich's lead, Bishop 11-29). So this one is made again after it, from the same camera, as the water gizmo is (water_gizmo.cpp
+	// (the lead, 11-29). So this one is made again after it, from the same camera, as the water gizmo is (water_gizmo.cpp
 	// WaterGizmo_AfterEyes), and drawn with the camera the frame is drawn from. Off its screen it sends nothing, so it takes no one's lines.
 	if (frameCalled)
 	{
@@ -335,7 +335,7 @@ bool WaypointGizmo_Press(int32_t x, int32_t y)
 	}
 
 	// the centre ball sits on the box's middle, where inteng's pick takes a box (FUN_00584ee0: the box nearest the click): its click is left to the pick, and G switches the
-	// arrows between the box and its aim point (Frost 11-19: acceptance-waypoint-mouse-delete's click on the current box was taken by the ball)
+	// arrows between the box and its aim point (11-19: acceptance-waypoint-mouse-delete's click on the current box was taken by the ball)
 	if (hit == host::WaypointBoxHandle::Ball)
 	{
 		return false;
@@ -453,7 +453,7 @@ bool WaypointGizmo_Key(unsigned key, bool shift, bool ctrl)
 		return true;
 	}
 
-	// G: the arrows switch between the box and its aim point (the Waypoint screen has no G of its own; Object Placement's G is Drake's gizmo's, the hub's the small-module step)
+	// G: the arrows switch between the box and its aim point (the Waypoint screen has no G of its own; Object Placement's G is the gizmo's, the hub's the small-module step)
 	if (key == 'G' && !ctrl && shown && !dragging && OnWaypointScreen() && waypointMode.Mode() == 1 && waypointMode.AlienList())
 	{
 		aim = !aim;
@@ -484,7 +484,7 @@ void WaypointGizmo_StateLine()
 {
 	StateLine_Add("boxgizmo", !shown ? "off" : (dragging ? std::string("dragging ") + (dragAim ? "aim " : "") + host::WaypointBoxGizmo_HandleName(handle) :
 		std::string(aim ? "aim " : "box ") + host::WaypointBoxGizmo_HandleName(hover)));
-	// DRAWN, not only shown (Dietrich's lead, Bishop 11-29: from 11-25 Drake's after-eyes frame sent the overlay no lines, so this gizmo's were never drawn,
+	// DRAWN, not only shown (the lead, 11-29: from 11-25 the after-eyes frame sent the overlay no lines, so this gizmo's were never drawn,
 	// while boxgizmo still said shown): yes when the overlay still holds the lines this gizmo last sent, as water_gizmo's waterdrawn
 	StateLine_Add("boxgizmodrawn", !shown ? "off" : (!sent.empty() && host::WorldOverlay_ExtraIs(sent) ? "yes" : "no"));
 	StateLine_Add("boxgizmolast", last);

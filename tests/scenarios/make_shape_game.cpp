@@ -9,7 +9,7 @@
 //   <level the shape is taken from>  a level of the data folder that places the shape ("Statue.RIF"): the shape's file is made from it by the editor's own
 //                   extractor (shape_extract.h ShapeExtract_File), so the file is what Option C writes. The extractor makes only a copy the level didn't
 //                   rescale, so the level must hold one: Lab14, Statue and Sulaco rescale the Quick-create weapons 1.5, but Lockdown4 holds sadar, pulse,
-//                   smart, flame, grenade and minigun at 1 (measured 11-23, after Frost's identity table; co-op_meat_factory's one skeeter is 1.5). The
+//                   smart, flame, grenade and minigun at 1 (measured 11-23, after the identity table; co-op_meat_factory's one skeeter is 1.5). The
 //                   acceptances use pulam from Statue (the ammo ones there are at 1)
 //   <shape>         its name without ".rif" ("pulam")
 //   <place>         where the file goes, each one:

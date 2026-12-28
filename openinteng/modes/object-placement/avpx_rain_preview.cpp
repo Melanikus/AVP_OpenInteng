@@ -2,9 +2,9 @@
 // alien ways list them). Written 2026-11-29 for AVP_OpenInteng, on autoplot_grid_game.cpp's pattern. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 // Modified 2026-12-01 for AVP_OpenInteng, at the avpx pin move to AvP #329's merge (426c092c): AvPx's own rule, from the sky, and its overlap
-// rule, through the pin, in place of the editor's copy of the old rule (Bishop's Q2 (a): "the preview shows exactly what the game rains")
+// rule, through the pin, in place of the editor's copy of the old rule (the Q2 (a): "the preview shows exactly what the game rains")
 // Modified 2026-12-01 for AVP_OpenInteng: the drops' lean (avpx_rain_preview.h), each room's wind through AvPx's own Drift; each room's
-// record as the game takes it (RainModules_Taken: a held-back version 3 drawn straight down; Frost's NIT 1 on acce9e99, Bishop 12-01).
+// record as the game takes it (RainModules_Taken: a held-back version 3 drawn straight down; the NIT 1 on acce9e99, 12-01).
 
 #include "3dc.h"
 #include "module.h"
@@ -94,7 +94,7 @@ namespace host
 			return false;
 		}
 
-		// THE TICKED MODULES IN AvPx'S ORDER (Vasquez's SHOULD on ccb5193d: the every-module cap gives its cells in the records' order, so the preview goes in it too):
+		// THE TICKED MODULES IN AvPx'S ORDER (the SHOULD on ccb5193d: the every-module cap gives its cells in the records' order, so the preview goes in it too):
 		// every module of the game's scene by the object it is (its own name and place, as the Path screen's tints find it), then the rain records in the file's
 		// order, each taking the module whose object has its number and its name, the first record of a number only, as AvPx's TakeRain takes them
 		std::map<std::pair<int32_t, std::string>, int32_t> sceneOf;
@@ -157,7 +157,7 @@ namespace host
 		std::vector<std::pair<int32_t, int32_t> > winds;   // each box's room's wind: its direction and its lean (kRainNoWind: AvPx's own drift)
 		std::set<int32_t> numbers;
 
-		// THE RECORD THE GAME TAKES for each room (RainModules_Taken, Frost's rule from the pin; Bishop 12-01: "the preview shows exactly what the game rains"):
+		// THE RECORD THE GAME TAKES for each room (RainModules_Taken, the rule from the pin; 12-01: "the preview shows exactly what the game rains"):
 		// the first record AvPx keeps whose name is its module's, a held-back version 3 among them, drawn as AvPx rains it, straight down
 		std::map<int32_t, std::string> sceneNames;
 
@@ -335,7 +335,7 @@ namespace host
 						continue;
 					}
 
-					// THE LINES' CAP, held inside a module too (Vasquez's NIT on ccb5193d): a cell adds at most 4, so it stops before one could pass it
+					// THE LINES' CAP, held inside a module too (the NIT on ccb5193d): a cell adds at most 4, so it stops before one could pass it
 					if (lines->size() + 4 > kRainPreviewMostLines)
 					{
 						full = true;

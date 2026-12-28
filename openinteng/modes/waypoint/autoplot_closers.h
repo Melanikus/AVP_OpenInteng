@@ -3,7 +3,7 @@
 //
 // WHY (the owner 11-21: "Gaps first", "fitter boxes as large as possible within the space we have and 'tetris together' to not leave gaps in the module", "no smaller than .9
 // right, need to hold the alien"). The game counts an alien IN a box when any of its body's 8 corners is inside it (bh_waypoint.cpp WaypointContainsNPC); in no box its route
-// is dropped and it heads straight at its target ("Waypoint dropout"). On Hudson's whole-2b runs (Vasquez's gaps.js, AvP-docs/tools/vasquez/seams) 3,073 frames of aliens
+// is dropped and it heads straight at its target ("Waypoint dropout"). On Hudson's whole-2b runs (the gaps.js, AvP-docs/tools/vasquez/seams) 3,073 frames of aliens
 // stuck on walls or ceilings had their body in no box, and 1,507 of them (49%) were on a WALL just above the floor box's top (73-111 mm over it) or just under an entry,
 // away from the 2.4 m climb-in: the floor box stops 1.5 m over the floor and the entries 450 mm under the ceiling, and between them only the climb-in stands. Rebellion's
 // own boxes reach floor to ceiling (129 of Genshd1's 136 stock boxes are 2.5 m or taller), so its walls have no such band.
@@ -19,7 +19,7 @@
 //   - touching every box round it, never overlapping one, holding no other box's aim point;
 //   - linked as the climb-in is (aliens only): the floor -> the closer (one way), the closer -> the entries over it (one way), closer <-> closer (both ways).
 // A stretch under kAutoPlotCloserLeast next to the climb-in is taken by the climb-in, stretched along the wall (its aim point stays); elsewhere it is left and named.
-// THE DOORWAY SIDES (Drake 11-21; PROC11's alien on its shut lift door's face, 897 mm beside the exit box, in no box): a doorway's span along its side is kept clear, its
+// THE DOORWAY SIDES (11-21; PROC11's alien on its shut lift door's face, 897 mm beside the exit box, in no box): a doorway's span along its side is kept clear, its
 // exit box's (600 each side of the doorway's middle) and 451 more each side: an alien centred in the exit box is held by it alone (the body's corners are exactly 450 out),
 // and the 451 left is under a body's width, so a body beside the doorway is always in one box or the other. No closer holds an exit's point either.
 #pragma once
@@ -49,7 +49,7 @@ namespace host
 	// The stretches of from..to left free by the blocked ones (each a from, to pair, in any order, overlapping or not), in order
 	std::vector<std::pair<double, double> > AutoPlot_CloserFree(double from, double to, std::vector<std::pair<double, double> > const &blocked);
 
-	// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds on Hudson's runs, Vasquez 11-21; Bishop: "a closer must not reach into the body of an alien standing at ANY
+	// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds on Hudson's runs, 11-21; Bishop: "a closer must not reach into the body of an alien standing at ANY
 	// other box's point within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role"). An alien whose body is in two boxes is sent by
 	// the game to its route's start box's point (bh_waypoint.cpp 169-189). Where it ends up there, its body is in that box; if a closer reaches into that body too, it is
 	// held by two again and sent to the same point, so it never moves on. Two places it ends up:
@@ -64,8 +64,8 @@ namespace host
 	// neither box): the margin is cut to keep it so, and the side is still done when the body itself is clear; else, and when the closer would be left under a body's
 	// height (the 0.9 m least: both sides, else the top alone, else the bottom alone), it is left as it is and named. The wall's way is read from the closer itself (its
 	// side kAutoPlotCloserDepth + kAutoPlotInto across; the plan keeps no wall); a closer with no such side has no foot looked at, and is counted in the note.
-	// It runs on the plan as written, after Drake's repair, which may move a centre (autoplot_volume_repair.h, V2): the planner can't know the final points. Says it in the
+	// It runs on the plan as written, after the repair, which may move a centre (autoplot_volume_repair.h, V2): the planner can't know the final points. Says it in the
 	// plan's notes; gives back how many closers it moved. Only "closer" boxes change, only up and down (with the switch off there are none: the plot is as before)
-	int32_t const kAutoPlotCloserClear = 100;    // the room a closer leaves round the body at another box's point (Bishop 11-21: the alien is never exactly at the point)
+	int32_t const kAutoPlotCloserClear = 100;    // the room a closer leaves round the body at another box's point (11-21: the alien is never exactly at the point)
 	int AutoPlot_CloserClearAims(AutoPlotPlan *plan, double scale);
 }

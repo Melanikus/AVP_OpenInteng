@@ -14,7 +14,7 @@ const char kEditorOpenNotYetWords[] = "Opening another level isn't here yet: the
 
 static void OpenLevel(EditorHostState *host)
 {
-	// Hicks's side puts the level opening here. Until then, the mapper is told what the editor does instead.
+	// The side puts the level opening here. Until then, the mapper is told what the editor does instead.
 	host->statusWords = kEditorOpenNotYetWords;
 }
 
@@ -67,7 +67,7 @@ static void ViewHeadlight(EditorHostState *host)
 	host->statusWords = ViewToggles_UseNow(host::ViewToggle::Headlight);
 }
 
-// inteng's Gouraud switch has three states (Vasquez's read of DAT_00914d6c): 0 textures unshaded, 1 (command 0xcd) every textured polygon shaded, 2 (command
+// inteng's Gouraud switch has three states (the read of DAT_00914d6c): 0 textures unshaded, 1 (command 0xcd) every textured polygon shaded, 2 (command
 // 0xcc) only the polygons that were gouraud in the level stay shaded and the rest are drawn as in 0. The Gouraud item above is states 0 and 1 (no B, B); this is
 // state 2, in the menu so it is not forgotten, off until it is built.
 static void ViewGouraudLevelOnly(EditorHostState *host)
@@ -118,7 +118,7 @@ static void HelpAbout(EditorHostState *host)
 	host->statusWords = kEditorAboutWords;
 }
 
-// THE TABLE. A line here is a command and its menu item. Frost's View draw modes and toggles go in the View range (101 on; 151 and 152, the
+// THE TABLE. A line here is a command and its menu item. The View draw modes and toggles go in the View range (101 on; 151 and 152, the
 // key layouts' two, are RETIRED with the Modern layout); the editor's modes go in the Mode range (201 on). A key is { the key, Ctrl held, Shift held }: { 'O', true } is
 // Ctrl+O. A line no key does is { 0 }, and is only in its menu. The draw modes' keys are inteng's own (keys.txt and the view state table,
 // AvP-docs\engine\inteng\view-state-table.md, 6a): the main row's 7 Polygon, 8 Polyline and 9 Filled polyline, B the Gouraud switch and

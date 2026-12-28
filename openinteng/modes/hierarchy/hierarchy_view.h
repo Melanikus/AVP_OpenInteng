@@ -66,12 +66,12 @@ bool HierarchyView_CurrentSequence(int *sequence, int *sub);
 // Takes the model away (its display block, its controller); safe when none is shown
 void HierarchyView_Close();
 
-// THE GAME'S LEVEL GOES (Bishop's LEAD A, 2026-11-24; called by CloseTheLevel BEFORE the game's close): the shown model (HierarchyView_Close) and a model file's own objects
+// THE GAME'S LEVEL GOES (the LEAD A, 2026-11-24; called by CloseTheLevel BEFORE the game's close): the shown model (HierarchyView_Close) and a model file's own objects
 // (ModelObjects_Close) are blocks in the game's list of display blocks, and the model's controller points into the game's library of hierarchies. The game's close empties
 // both (Destroy_CurrentEnvironment, EndNPCs). Kept across it, the view went on moving them every frame, and a reopen with a model shown crashed the editor.
 void HierarchyView_LevelGoes();
 
-// THE MODEL FILES THE EDITOR COPIED INTO THE GAME (Bishop's LEAD A, 2026-11-24): the view's models and the hierarchy player's are read with the game's loader
+// THE MODEL FILES THE EDITOR COPIED INTO THE GAME (the LEAD A, 2026-11-24): the view's models and the hierarchy player's are read with the game's loader
 // (avp_load_rif_non_env + copy_rif_data), which puts their shapes in the game's shape list, made of the level's memory pool. Every level close (a reopen, and the
 // view reloaded after each edit) frees that pool, so a copy kept after it left the list pointing at freed memory, and the editor read it every frame
 // (LevelView_PlacementLightingWords: a crash after a model was looked at). Each copy's handle is kept here, and LevelView_Close gives them all back right after

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Frost 2026-11-23, THE OWNER asking why the picker draws slowly, then: "cache every texture once", "list map and all shape textures and
+# ACCEPTANCE (red first; 2026-11-23, THE OWNER asking why the picker draws slowly, then: "cache every texture once", "list map and all shape textures and
 # cache it"; Bishop 2's rule: each picture kept by "its path as judged plus its identity, never by the name alone", at most 64 MB): THE PICKER DECODES EACH PICTURE
 # ONCE A SITTING, on the path. As the first start did, the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs (ShapesInTests=1,
 # read only in a hidden run; acceptance-shapes-found-1 proves the extraction itself); then Colony (Genshd1, the level), Object Placement, Choose: the grid of
@@ -27,7 +27,7 @@ click-bar Mode > Object Placement
 expect-screen Object Placement
 wait 400
 item 0x32
-# (317 since the shapes disclaimer, Drake 2026-11-29, measured on 5fcbb844: maps not by Rebellion are no longer searched at start-up, so the 34 such maps
+# (317 since the shapes disclaimer, 2026-11-29, measured on 5fcbb844: maps not by Rebellion are no longer searched at start-up, so the 34 such maps
 # of this data copy add no shape; on the same data the base 9dd25eb4 searched 120 maps for 350 shapes, 5fcbb844 86 maps for 343)
 # (323 tiles since the LEVEL's own tiles fold too (2026-11-24, measured on 3a8fecaf: Genshd1's own cabinet and medbox01 keep cabinet_elevator and
 # medbox01_kens-co-op); 325 since the fold by surface, 2026-11-24: 15 of the 340 are a stock shape's variant with the same surface, folded into its tile; measured
@@ -63,7 +63,7 @@ wait 3000
 expect-field-has picker count 320 drawn 320 failed 0
 # with the live panes (2026-11-24) each drawing's pictures are asked again as the store puts the drawing on the card: 299 + those same 409 = 708, every
 # one given from the kept ones, still 110 decoded (674 since the fold: 15 fewer tiles; 670 since the level's own tiles fold too: 2 fewer)
-# (106 decoded, 650 given from the kept ones, 106 kept in 6,946,816 bytes since the shapes disclaimer, Drake 2026-11-29: 6 tiles fewer, 4 distinct pictures
+# (106 decoded, 650 given from the kept ones, 106 kept in 6,946,816 bytes since the shapes disclaimer, 2026-11-29: 6 tiles fewer, 4 distinct pictures
 # fewer, as the maps not by Rebellion are no longer searched at start-up; measured on 5fcbb844)
 # (656 given from the kept ones, and 26 tiles on the last page, since the Predator's 3 pick-ups are tiles too, AvP #430: measured on 11c77d96)
 expect-field-has pickerpictures decoded 106 fromkept 656 kept 106 bytes 6946816 most 67108864 letgo 0

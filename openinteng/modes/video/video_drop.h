@@ -10,7 +10,7 @@
 // computer's own (GetDriveType: fixed, removable or CD; asked only once the table said it is no share). Then: exactly one file, whose ending is one of the ONE
 // list video_import.h keeps (VideoImport_EndingsWords: the owner's ruling 11-22, Media Foundation's common containers).
 // The letters can't show a FOLDER along the path that is itself a link to another computer (C:\Users\me\Videos\clips\a.mp4, where clips was made with mklink /D
-// \\server\share: Vasquez's review, the MUST). That is video_import.h's walk: before its one open, every folder from the drive's root down to the file's own is
+// \\server\share: The review, the MUST). That is video_import.h's walk: before its one open, every folder from the drive's root down to the file's own is
 // read itself, each before anything goes through it, and a symbolic link or a link of any kind not known is refused (VideoImport_FoldersOnTheWayTaken).
 // What is left (a regular file, no link, no stream, its size and length) is video_import.h's own check, which reads it.
 #pragma once
@@ -44,7 +44,7 @@ namespace host
 	// were handed over in all (the list may hold fewer: VideoDrop_FromHdrop's most)
 	bool VideoDrop_Check(std::vector<std::wstring> const &paths, size_t listed, std::wstring *path, std::string *why);
 
-	// THE SAME PATH RULES WITHOUT THE ENDING (Dietrich 2026-11-23, the RIM import page: a picture dropped on the window is checked as a film is, then by its own
+	// THE SAME PATH RULES WITHOUT THE ENDING (2026-11-23, the RIM import page: a picture dropped on the window is checked as a film is, then by its own
 	// endings, texture_import_screen.h): everything VideoDrop_Check does but its list of video endings; what names the kind in its words ("one picture at a time")
 	bool VideoDrop_CheckPath(std::vector<std::wstring> const &paths, size_t listed, char const *what, std::wstring *path, std::string *why);
 

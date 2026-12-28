@@ -16,10 +16,10 @@
 //     the BASE waypoint (Add Link 0x8, FUN_00586c60) or unlinked (Delete Link 0x10, FUN_00586db0); Finish Linking (0x12) goes back to mode 1.
 //
 // NAMED: (1) the waypoints are written into the level after EACH change, not when the mode is left (the level the editor holds is always the level it saves); (2) in mode 1 a waypoint is picked as
-// inteng picks it (the box nearest the click on the screen, PickBox; Vasquez 11-17), in Edit Extents by a click in the three views (W-5 is to build); (3) a new waypoint (an empty box at the AI module's
+// inteng picks it (the box nearest the click on the screen, PickBox; 11-17), in Edit Extents by a click in the three views (W-5 is to build); (3) a new waypoint (an empty box at the AI module's
 // master's place, as inteng's) is written when its sizing is done, and a box the game's loader refuses then (an axis with no room) gets its axes free again; (4) Add / Remove Module with nothing to work on say so (inteng does nothing).
 //
-// MODE 0's PICK AND CURRENT, 1:1 (Vasquez 2026-11-17, reassess/waypoint-closeout-vasquez.md W-1 / W-8; FUN_00583d00): inteng keeps two modules. The PICKED one (DAT_0091bed4): a click on a module of
+// MODE 0's PICK AND CURRENT, 1:1 (2026-11-17, reassess/waypoint-closeout-vasquez.md W-1 / W-8; FUN_00583d00): inteng keeps two modules. The PICKED one (DAT_0091bed4): a click on a module of
 // the current AI module picks that module, a click on a module of another AI module picks THAT AI MODULE'S MASTER (0x58402a-0x5841e4), a click on nothing picks none. The CURRENT AI module
 // (DAT_0091bedc, a master). Edit Module (0x19) makes the picked one's AI module current and lets the pick go; with nothing picked it leaves no AI module current. Add Module (0x1a) and Remove
 // Module (0x1b) let the pick go. Show Alien / Ground Waypoints (3 / 4) open the PICKED module's AI module (FUN_00583b40: the current one is let go, the pick becomes the master); with nothing
@@ -94,7 +94,7 @@ namespace host
 		// Mode 0: the picked module (inteng's DAT_0091bed4: a module of the current AI module, or another AI module's master), or -1
 		int32_t PickedModule() const { return picked; }
 
-		// MULTI-MODULE SELECTION (Vasquez 2026-11-19, the owner's ask through Bishop: "select multiple modules and apply to them", "Inteng hides unselected modules"; a named difference):
+		// MULTI-MODULE SELECTION (2026-11-19, the owner's ask through Bishop: "select multiple modules and apply to them", "Inteng hides unselected modules"; a named difference):
 		// - mode 0's Ctrl+click (SelectToggle) adds the clicked module's AI module (its master) to the SET, or takes it out; the first one starts the set from the pick's AI module. A plain
 		//   click (Click) clears the set, and so does the screen's entry; Shift is not touched. The set's AI modules are painted RED, as inteng paints its pick.
 		// - Show Alien / Ground Waypoints (3 / 4) opens the picked AI module as inteng's, and SHOWS every other AI module of the set with it: its modules are not hidden (ShownGroup) and its
@@ -122,7 +122,7 @@ namespace host
 		// the flag is cleared and the aim point goes back to the middle of the box, FUN_00586e90). Applies to the current waypoint.
 		WaypointOutcome ApplyExtentsText(std::string const &typed, WaypointContext const &context);
 
-		// DRAG EDITING of the box (FUN_00585750 0x585778-0x5860ff; Vasquez 11-17, waypoint-closeout-vasquez.md W-5): a press at a place (the file's units, the two coordinates the pane shows: axisMask
+		// DRAG EDITING of the box (FUN_00585750 0x585778-0x5860ff; 11-17, waypoint-closeout-vasquez.md W-5): a press at a place (the file's units, the two coordinates the pane shows: axisMask
 		// bits 0 x, 1 y, 2 z), in one of the three views:
 		// - SIZING (after Create Waypoint, while an axis of the new box is free): the free axes the pane shows get min, max and the aim point on the place; DragTo moves max on them; EndDrag fixes the
 		//   pane's axes and puts them in order; when all three are fixed the box is written;
@@ -162,12 +162,12 @@ namespace host
 		// pick_centre.h) becomes the current one, unless it is the current one already or the base; false when nothing changes
 		bool PickBox(int32_t index);
 
-		// THE WAYPOINT DISPLAY'S CLICK (Vasquez 2026-11-19, the owner's "see and be able to edit all alien paths and volumes across all modules"; named): mode 0 shows every AI module's
+		// THE WAYPOINT DISPLAY'S CLICK (2026-11-19, the owner's "see and be able to edit all alien paths and volumes across all modules"; named): mode 0 shows every AI module's
 		// alien network; a click on one of its boxes opens that AI module as inteng's pick + Show Alien Waypoints would (Click(master), command 3: mode 1, the alien list, the pick's colours,
 		// the others hidden), with that box the CURRENT waypoint. Outside mode 0, or a master that is not one, nothing changes and the words say why; the outcome's page is 1 when it opened.
 		WaypointOutcome OpenAt(OpenLevelFile *open, int32_t master, int32_t box);
 
-		// WAYPOINT BY MOUSE (the owner's addition 11-18; Hicks's plan section 6, waypoint_pick.h; the ALIEN list only, the one the game loads): mode 1's click takes ANY waypoint of the
+		// WAYPOINT BY MOUSE (the owner's addition 11-18; the plan section 6, waypoint_pick.h; the ALIEN list only, the one the game loads): mode 1's click takes ANY waypoint of the
 		// list, the current one and the base too (inteng's PickBox refuses those), or -1 lets the current go (the base stays); false when nothing changes, outside mode 1 or on the
 		// ground list, or for a number not in the list
 		bool MousePick(int32_t index);
@@ -191,7 +191,7 @@ namespace host
 		// Refused (not a module of the level, its waypoints unreadable, the loader): nothing changed, the words say why.
 		WaypointOutcome AutoPlotWrite(OpenLevelFile *open, int32_t master, std::vector<WaypointRec> const &alienList);
 
-		// THE SAME FOR MANY AI MODULES AT ONCE (Drake 11-21, the owner's "slow and sluggish": AutoPlotWrite reads the whole level three times and loads it again once, about
+		// THE SAME FOR MANY AI MODULES AT ONCE (11-21, the owner's "slow and sluggish": AutoPlotWrite reads the whole level three times and loads it again once, about
 		// 70 ms whatever the module, and a whole Genshd1 plot wrote 273 that way, 14 s): each `masters[i]`'s alien list replaced by `*alienLists[i]`, its ground list kept and
 		// its module links kept as AutoPlotWrite keeps them (inteng's W-6 drop of the names that are no module's), every network put into ONE new level image that the game's
 		// loader checks once. `written[i]`: that one is in the level now. When the loader refuses the image, nothing of it is kept and each is tried again alone
@@ -212,7 +212,7 @@ namespace host
 		// be read, the loader): nothing changed, and the words say why.
 		WaypointOutcome DeleteAlienLists(OpenLevelFile *open, std::vector<int32_t> const &masters, size_t *deleted);
 
-		// THE WAYPOINT-BOX GIZMO (Frost 11-18, waypoint_box_gizmo.h; mode 1, the alien list; defined in waypoint_box_mode.cpp): MouseShowBox puts box's corners, aim point and flags (its
+		// THE WAYPOINT-BOX GIZMO (11-18, waypoint_box_gizmo.h; mode 1, the alien list; defined in waypoint_box_mode.cpp): MouseShowBox puts box's corners, aim point and flags (its
 		// links stay) on waypoint `index` in memory only, so the 3D view draws it as a drag goes (nothing is written; the drag's start is put back the same way). MouseSetBox puts them there
 		// and WRITES it at once, as MouseCreate (refused: the lists as they were, and the words say why); `what` is the edit's words ("the box moved 120 along x").
 		bool MouseShowBox(int32_t index, WaypointRec const &box);
@@ -285,7 +285,7 @@ namespace host
 		void RefreshGroup(OpenLevelFile *open);
 	};
 
-	// For the commands that work on the set (Dietrich's "Auto-plot selected AI modules"): the editor's Waypoint mode's set (its masters' object indexes, in the order added); with none,
+	// For the commands that work on the set (the "Auto-plot selected AI modules"): the editor's Waypoint mode's set (its masters' object indexes, in the order added); with none,
 	// the picked module alone (inteng's pick); empty when nothing is picked. Defined beside the editor's waypointMode (construction_modes_screen.cpp).
 	std::vector<int32_t> WaypointMode_SelectedModules();
 }

@@ -224,7 +224,7 @@ namespace model
 		}
 
 		// where the picture goes in the texture, and which part of it. For a square texture these are the square's own sums (2026-11-23), unchanged: the
-		// picture's longer side fills it (Fit) or its shorter side does (Crop); for any other shape (Vasquez 2026-11-27, Replace texture at an entry's own size)
+		// picture's longer side fills it (Fit) or its shorter side does (Crop); for any other shape (2026-11-27, Replace texture at an entry's own size)
 		// the same rule by the two ratios: Fit takes the smaller, so the whole picture shows; Crop the larger, so the texture is filled and the middle is kept
 		uint32_t placeX = 0, placeY = 0, placeW = outWidth, placeH = outHeight;
 		double fromX = 0, fromY = 0, spanX = width, spanY = height;
