@@ -13599,6 +13599,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	}
 
 	ShapesSearchTheOpenedLevel();   // a level opened again joins the search for object shapes (shapes_start_screen.h)
+	StrategyCleanNow();   // and is its file again, so nothing of Strategy Data is unsaved (its clean mark named the open let go of, so its Exit asked to save with nothing changed)
 	return true;
 }
 

@@ -30,12 +30,9 @@ expect-screen Strategy Data
 expect-field-has gravity toggle 0
 expect-field-empty currentthing
 
-# ---- Tab back: Object Placement with Gravity off, unticked, and nothing current (the hand-over went with the old level). Strategy Data counts a level opened again as
-# changed (StrategyChanged: another open than its entry's), so its way back asks to save first; No goes back with nothing written
+# ---- Tab back: Object Placement with Gravity off, unticked, and nothing current (the hand-over went with the old level). The level opened again is its file, clean for
+# Strategy Data (LevelReopen_Open: StrategyCleanNow), so the way back asks nothing
 key Tab
-wait 400
-expect-dialog Would you like to save first?
-click-button No
 wait 400
 state
 expect-no-dialog
