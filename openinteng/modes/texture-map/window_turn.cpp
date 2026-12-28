@@ -3,6 +3,7 @@
 #include "window_turn.h"
 
 #include <math.h>
+#include <string.h>
 
 namespace host
 {
@@ -44,9 +45,10 @@ namespace host
 			float const x = (dx * cosine + middleX) - dy * sine;
 			float const y = dy * cosine + dx * sine + middleY;
 
-			// 0x556b18: __ftol, truncating toward zero; then held inside the rectangle: the smaller of it and right - 1, the larger of that and left, and the same for y
-			int32_t placeX = (int32_t)x;
-			int32_t placeY = (int32_t)y;
+			// 0x556b18: __ftol, truncating toward zero (model::WindowFtol: a number past the whole numbers holds at the end, a none is the lowest: never an undefined cast); then held inside the
+			// rectangle: the smaller of it and right - 1, the larger of that and left, and the same for y
+			int32_t placeX = model::WindowFtol((double)x);
+			int32_t placeY = model::WindowFtol((double)y);
 
 			placeX = placeX < rect.right - 1 ? placeX : rect.right - 1;
 			placeX = placeX > rect.left ? placeX : rect.left;
@@ -60,6 +62,16 @@ namespace host
 	void WindowTurnTexels(std::vector<WindowNode> *texels, int32_t degrees, bool aboutRectMiddle, model::TextureWindowState const &state)
 	{
 		if (!texels)
+		{
+			return;
+		}
+
+		// a scale that is not a number above 0 (a none or an infinite number are told by their bits: the compiler promises nothing about them) turns nothing: the nodes stay as they are
+		uint64_t scaleBits = 0;
+
+		memcpy(&scaleBits, &state.scaleF, sizeof(scaleBits));
+
+		if ((scaleBits & 0x7ff0000000000000ull) == 0x7ff0000000000000ull || !(state.scaleF > 0.0))
 		{
 			return;
 		}

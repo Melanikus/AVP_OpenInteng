@@ -6,7 +6,9 @@
 // result made a float; only the places where both ways agree are rows here: where the angle's sine or cosine is not exact, a place on a whole number can differ by one between the two).
 // The rows hold the numbers inteng gives, whole, as read from the game's code (dump-full-4: FUN_00556ce0 and FUN_00556a90).
 
+#include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <string>
 #include <vector>
@@ -130,6 +132,38 @@ int main()
 		Expect(turnedTexels(nodes, 90, false), { { 130, 110 }, { 130, 130 }, { 90, 130 }, { 90, 110 } }, std::string("90 turns the nodes clockwise about their own middle") + at);
 		Expect(turnedTexels(nodes, 180, false), { { 120, 140 }, { 100, 140 }, { 100, 100 }, { 120, 100 } }, std::string("180") + at);
 		Expect(turnedTexels(nodes, 270, false), { { 90, 130 }, { 90, 110 }, { 130, 110 }, { 130, 130 } }, std::string("270 turns them anticlockwise") + at);
+	}
+
+	puts("a hostile level's numbers: a node far past the whole numbers after the turn, and a none for the scale");
+	{
+		// the nodes of a level are whole numbers up to the ends of int32; 45 degrees about their middle takes a place to about 3e9, past int32: no undefined cast, and every place held in the rectangle
+		std::vector<WindowNode> const far = { { INT32_MAX, INT32_MIN }, { INT32_MIN, INT32_MAX }, { INT32_MAX, INT32_MAX } };
+		std::vector<WindowNode> const got = Turned(far, 45, false, rect);
+		bool inside = got.size() == far.size();
+
+		for (WindowNode const &node : got)
+		{
+			inside = inside && node.x >= rect.left && node.x <= rect.right - 1 && node.y >= rect.top && node.y <= rect.bottom - 1;
+		}
+
+		Check(inside, std::string("nodes at the ends of the whole numbers, turned 45: every place within 0 to 255: ") + Words(got));
+
+		model::TextureWindowState state;
+		double none = 0.0;
+		uint64_t const noneBits = 0x7ff8000000000000ull;
+
+		memcpy(&none, &noneBits, sizeof(none));
+		state.areaSL = 0; state.areaST = 0; state.areaSR = 256; state.areaSB = 256;
+		state.scaleF = none;
+
+		std::vector<WindowNode> texels = { { 10, 10 }, { 50, 10 }, { 50, 40 }, { 10, 40 } };
+
+		WindowTurnTexels(&texels, 90, true, state);
+		Check(Same(texels, quad), std::string("a none for the scale: the nodes stay as they were: ") + Words(texels));
+
+		state.scaleF = 0.0;
+		WindowTurnTexels(&texels, 90, true, state);
+		Check(Same(texels, quad), "a scale of 0: the nodes stay as they were");
 	}
 
 	printf("%d checks, %d failed\n", checks, failed);
