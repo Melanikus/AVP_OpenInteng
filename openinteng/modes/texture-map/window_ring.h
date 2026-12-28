@@ -27,7 +27,7 @@ namespace host
 		int32_t texture = 0;
 		int32_t area[4] = { 0, 0, 0, 0 };
 		int32_t view[4] = { 0, 0, 0, 0 };
-		std::vector<int32_t> nodes;   // x, y of each node: twice the node count
+		std::vector<float> nodes;   // x, y of each node: twice the node count, as the floats they are (a record holds their bits, so a node with a fraction, or none, comes back as it went)
 	};
 
 	class WindowRing
@@ -45,6 +45,10 @@ namespace host
 		// Step back / forward: swaps the record with *state. False (and *state as it was) when there is nothing to step to, or the state has not the ring's node count
 		bool StepBack(WindowState *state);
 		bool StepForward(WindowState *state);
+
+		// The ring let go: empty, with no stride, so the next Start begins it afresh. inteng allocates the ring at the texture mode's entry (0x54bc8c, with the steps back, the stride and the position
+		// zeroed, 0x54bca6-0x54bcb8) and frees it at its exit (0x54c530): it lives no longer than the mode, and so no longer than the level it was made on
+		void Clear();
 
 		size_t Stride() const { return stride; }
 		size_t Records() const { return stride ? room / stride : 0; }      // how many records the ring has room for

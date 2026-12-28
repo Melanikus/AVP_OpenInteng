@@ -1,7 +1,9 @@
 // host_window_ring_test: the texture window's own take-back ring (openinteng/modes/texture-map/window_ring.h; TM-15): the rules inteng's FUN_0055ff60, FUN_0055f7c0, FUN_0055f960 and FUN_0055fc60 keep, on
 // numbers. Written 2026-12-28 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
+#include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <string>
 #include <vector>
@@ -170,6 +172,45 @@ int main()
 
 		Check(ring.StepBack(&now) && now.texture == (int32_t)(room * 2 + 5), "after more records than the room, the last record is the newest made");
 		Check(ring.StepForward(&now) && now.texture == 77777, "and a step forward gives the window back");
+	}
+
+	puts("the nodes as the floats they are (a node with a fraction, or none, comes back as it went)");
+	{
+		WindowRing ring;
+		WindowState now = Window(1, 2);
+		float none = 0.0f;
+		uint32_t const noneBits = 0x7fc00001u;
+
+		memcpy(&none, &noneBits, sizeof(none));
+		ring.Start(2);
+		now.nodes = { 12.375f, -3.0625f, none, 1.0e30f };
+
+		WindowState before = now;
+
+		Check(ring.Record(now), "a window with a fraction, a none and a huge place is recorded");
+
+		WindowState later = Window(2, 2);
+
+		Check(ring.StepBack(&later), "and stepped back to");
+		Check(later.nodes.size() == 4 && later.nodes[0] == 12.375f && later.nodes[1] == -3.0625f, "the fractions as they were, not rounded");
+		Check(later.nodes.size() == 4 && memcmp(&later.nodes[2], &noneBits, sizeof(noneBits)) == 0 && later.nodes[3] == 1.0e30f, "the none by its bits, and the huge place as it was");
+	}
+
+	puts("the ring let go");
+	{
+		WindowRing ring;
+
+		ring.Start(4);
+		ring.Record(Window(1, 4));
+		ring.Record(Window(2, 4));
+
+		WindowState now = Window(3, 4);
+
+		Check(ring.Held() == 2, "two records held");
+		ring.Clear();
+		Check(ring.Held() == 0 && ring.StepsForwardOpen() == 0, "cleared: nothing to step back to, nothing forward");
+		Check(!ring.StepBack(&now), "a step back after the clear finds nothing (a level's close empties the ring)");
+		Check(ring.Start(4) && ring.Held() == 0, "the next entry starts it afresh, even with the same node count");
 	}
 
 	printf("%d checks, %d failed\n", checks, failures);

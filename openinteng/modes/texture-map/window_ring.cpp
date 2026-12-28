@@ -2,6 +2,8 @@
 
 #include "window_ring.h"
 
+#include <string.h>
+
 #include <utility>
 
 namespace host
@@ -9,6 +11,23 @@ namespace host
 	namespace
 	{
 		size_t const kHeader = 9;   // the texture, the area's four numbers and the view's four
+
+		// a node is a float; a record holds its bits, so a fraction, a none and a huge place come back exactly as they went
+		int32_t BitsOf(float value)
+		{
+			int32_t bits = 0;
+
+			memcpy(&bits, &value, sizeof(bits));
+			return bits;
+		}
+
+		float FloatOf(int32_t bits)
+		{
+			float value = 0.0f;
+
+			memcpy(&value, &bits, sizeof(value));
+			return value;
+		}
 
 		// The state as a record's numbers, and back: [texture, area x4, view x4, nodes...]
 		void Pack(WindowState const &state, int32_t *out)
@@ -23,7 +42,7 @@ namespace host
 
 			for (size_t i = 0; i < state.nodes.size(); i++)
 			{
-				out[kHeader + i] = state.nodes[i];
+				out[kHeader + i] = BitsOf(state.nodes[i]);
 			}
 		}
 
@@ -40,9 +59,22 @@ namespace host
 
 			for (size_t i = 0; i < state->nodes.size(); i++)
 			{
-				std::swap(state->nodes[i], record[kHeader + i]);
+				int32_t const was = BitsOf(state->nodes[i]);
+
+				state->nodes[i] = FloatOf(record[kHeader + i]);
+				record[kHeader + i] = was;
 			}
 		}
+	}
+
+	void WindowRing::Clear()
+	{
+		numbers.clear();
+		stride = 0;
+		room = 0;
+		position = 0;
+		oldest = 0;
+		back = 0;
 	}
 
 	bool WindowRing::Start(size_t nodeCount)
