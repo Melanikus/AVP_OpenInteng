@@ -2,7 +2,8 @@
 // "AVP_OpenInteng's own code".
 //
 // WHY: a close is TIMED, never waited out. From the moment the close is sent, the editor's process is waited on for one slice and its state line asked for one, again and again
-// (WaitForTheClose), so a close is timed to what it came to: the editor ended, or its question shown. The time is printed on the step's line, ok or FAILED, and a close that took
+// (WaitForTheClose), so a close is timed to what it came to: the editor ended, or its question shown. A close that ends is timed to its end; one that asks, to the look that saw the
+// question, within a slice and an ask of its showing (one shown at 80 ms reads 250 to 500 ms), so the number is not the question's own time. The time is printed on the step's line, ok or FAILED, and a close that took
 // longer than kLimitMs is FAILED however it ended. The driver goes on looking past the limit only TO MEASURE, never to pass: a harness that waited 30 s and called it ok would hide a slow
 // close, and finding a slow close is the point.
 // THE LIMIT is the old wait, 3000 ms. MEASURED 2026-12-28 (acceptance-weather-screen-ways, step 39, close-editor quiet, with the driver printing the time): 11 closes on two builds (the main
@@ -27,7 +28,7 @@ namespace close_wait
 
 	// THE CLOSE'S WAIT, from the moment the close is sent: the editor's process is waited on for kSliceMs (a close that ends the editor is seen the moment it ends: the wait returns then),
 	// then the state line is asked for, for up to kSliceMs, to see whether the question shows; again, until the editor has ended, its question shows, or kMeasureMostMs has passed. The first
-	// look past kLimitMs calls pastLimit, once, so the step's line can say what the editor was doing then. drive_scenario.cpp gives it the process, the state line and the clock;
+	// look past kLimitMs calls pastLimit, once, so the step's line can say what the editor was doing just past the limit (up to a slice and an ask after it). drive_scenario.cpp gives it the process, the state line and the clock;
 	// tests/harness_close_wait_test.cpp gives it a scripted editor and clock. An end that comes while the state is being asked is seen when the ask returns, at most one slice late; a close
 	// that ends within the first slice (the closes measured above all do) is timed to its end exactly.
 	// ended(ms): waits up to ms for the process to end, true if it has; asks(ms): asks the state for up to ms, true if the question shows; sinceMs(): the time since the close was sent

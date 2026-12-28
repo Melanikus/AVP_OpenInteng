@@ -1472,7 +1472,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		PostMessageW(s->editor.window, WM_CLOSE, 0, 0);
 
 		bool closed = false;
-		std::string atLimit;   // what the editor says the moment the limit has passed with the close not done: alive and answering, or not answering (its state, in words)
+		std::string atLimit;   // what the editor said at the first look past the limit, with the close not done: alive and answering, or not answering (its state, in words)
 
 		if (stays)
 		{
@@ -1490,8 +1490,8 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 				[closeAsked]() { return (uint64_t)(GetTickCount64() - closeAsked); },
 				[s, &answered, &atLimit]()
 				{
-					atLimit = answered ? " (at the limit the editor answered: status \"" + Field(s->last, "status") + "\", dialog \"" + Field(s->last, "dialog") + "\")" :
-						std::string(" (at the limit the editor answered no state line in ") + std::to_string((unsigned long long)close_wait::kSliceMs) + " ms)";
+					atLimit = answered ? " (just past the limit the editor answered: status \"" + Field(s->last, "status") + "\", dialog \"" + Field(s->last, "dialog") + "\")" :
+						std::string(" (just past the limit the editor answered no state line in ") + std::to_string((unsigned long long)close_wait::kSliceMs) + " ms)";
 				}) == close_wait::CloseEnd::Ended;
 		}
 
