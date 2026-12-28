@@ -8649,6 +8649,21 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	rows.push_back(textureMap);
 
+	// Texture Map's work for the close (TM-2): what the screen's own Exit does first, the selected polygons brought onto their picture and (its Yes) the polygons marked to be taken out. After the row
+	// above, so a reopen still says the screen is open (the reopen asks the first row that holds); the close lists this one, for it has a write
+	host::LevelHolder textureWork;
+
+	textureWork.who = "Texture Map's work";
+	textureWork.holds = [](std::string *what)
+	{
+		return TextureMap_CloseHolds(what);
+	};
+	textureWork.write = [](host::LevelHolderDone const &then)
+	{
+		TextureMap_CloseWrite(then);
+	};
+	rows.push_back(textureWork);
+
 	// Sky Map's drag (SK-4): a body being moved holds its place and its orbit's numbers in the view until the button is let go
 	host::LevelHolder skyDrag;
 
@@ -16583,6 +16598,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
+		StateLine_Add("texturewindow", onTextureMap ? TextureWindow_Words() : std::string("off"));   // Texture Map: what a record of the texture window's ring holds (TM-15's scenes remember it and compare it after a step)
+		StateLine_Add("texturerings", onTextureMap ? TextureRings_Words() : std::string("off"));   // Texture Map: the polygon screen's edits ring, the texture window's own ring (held / forward open), the current texture and the area (texture_shared.h)
 		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)
 		StateLine_Add("plotbudget", std::to_string((unsigned long long)AutoPlotCommand_ModuleBudget()));   // THE PLOT'S BUDGET a run uses: the cells an AI module's searches may look at (autoplot_command.h)
