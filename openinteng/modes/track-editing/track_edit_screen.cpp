@@ -1027,14 +1027,34 @@ bool TrackEditLeftByOtherWay()
 		return true;
 	}
 
-	// the pivot point's own edit takes no Stop Track Edit (track_editor.cpp OnPage): it is ended by its own item first, then the track is written
+	// the pivot point's own edit takes no Stop Track Edit (track_editor.cpp OnPage): it is ended by its own item first, which stores the pivot, then the track is written. A pivot that item refuses (outside the
+	// level, or its store refused) leaves the edit as it was: its words are the answer, and the track's write is not asked (it is not on that page)
+	bool pivotWritten = false;
+
 	if (trackEd.state == host::TrackState::PivotEdit)
 	{
 		host::TrackEdit_Command(open, &trackEd, 0x51e, threeCursor, &action);
-		action = host::TrackAction();
+		pivotWritten = action.changed;
+
+		if (trackEd.state == host::TrackState::PivotEdit)
+		{
+			trackEditWords = action.words;
+			statusWords = trackEditWords.c_str();
+			return false;
+		}
+
+		action.changed = false;
 	}
 
 	host::TrackEdit_Command(open, &trackEd, 0x51c, threeCursor, &action);
+
+	// what either write changed in the level stands, a refused track write or not: the list is read again
+	if (pivotWritten || action.changed)
+	{
+		trackDirty = true;
+		LoadTheObjectListAgain();
+		ShowTheSelected(host::Selection_Get());
+	}
 
 	if (trackEd.state != host::TrackState::Off)
 	{
@@ -1044,14 +1064,6 @@ bool TrackEditLeftByOtherWay()
 	}
 
 	TrackStopPlaying();
-
-	if (action.changed)
-	{
-		trackDirty = true;
-		LoadTheObjectListAgain();
-		ShowTheSelected(host::Selection_Get());
-	}
-
 	return true;
 }
 
