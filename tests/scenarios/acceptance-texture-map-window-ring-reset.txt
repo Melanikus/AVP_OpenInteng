@@ -12,6 +12,11 @@ item 0x46
 expect-screen Texture Map
 click-view 0.50 0.60
 expect-status 1 selected
+# the window is entered and left once first: the area is made for the picture then (made at the first entry, it would put the repeats back to 1X1), as acceptance-texture-map-reset-source-rect does
+key Tab
+wait 300
+key Tab
+wait 300
 # Select Number of Repeats 2 2 on the polygon screen (a click on the grid's cell), as acceptance-texture-map-reset-source-rect does
 item 0x10f
 wait 200

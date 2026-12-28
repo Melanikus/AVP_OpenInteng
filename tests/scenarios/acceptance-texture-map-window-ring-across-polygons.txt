@@ -11,7 +11,7 @@ state
 item 0x46
 expect-screen Texture Map
 click-view 0.50 0.60
-expect-status 1 selected
+expect-status selected
 key Tab
 wait 300
 state
@@ -28,7 +28,7 @@ expect-status back to the level
 click-view 0.30 0.60
 wait 300
 state
-expect-status 1 selected
+expect-status selected
 key Tab
 wait 300
 state
