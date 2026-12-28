@@ -43,6 +43,12 @@ void TextureUndo_BeginStep();
 bool TextureUndo_Undo();
 bool TextureUndo_Redo();
 
+// How many steps the polygon screen's edits ring holds (for the state line: the texture window's own ring must not push into it)
+int32_t TextureUndo_Steps();
+
+// The state line's "texturerings" words (texture_map_screen.cpp): the edits ring's steps, the texture window's own ring (steps back open / steps forward open), the current texture and the texture area
+std::string TextureRings_Words();
+
 // The edits ring emptied and made again (FUN_0057e630, at the mode's entry 0x54bcbe)
 void TextureUndo_Reset();
 
