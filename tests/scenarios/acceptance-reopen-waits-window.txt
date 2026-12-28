@@ -1,0 +1,20 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER AN OPEN LIST WINDOW (level_reopen.h LevelReopen_MayGo; the design's D3). A list (Object > Find's "Select Object") lists the
+# level that is open and its answer holds that level's numbers. The reopen used to take the list away unanswered (Dialogs_DismissList) with no word; a list that is open now refuses the
+# reopen like any other window, the list stays up, and its answer still works. After the list is answered (its Escape), the reopen runs.
+# Invasion. RED on the build before: the level is opened again and the list is gone ("reopen-level refused" fails).
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+item 0x52
+expect-dialog Select Object
+reopen-level refused
+expect-dialog Select Object
+key Esc
+wait 400
+expect-no-dialog
+reopen-level
+wait 1500
+state
+expect-screen Construction

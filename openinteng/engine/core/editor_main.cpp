@@ -15922,9 +15922,10 @@ static void ShapesSearchTheOpenedLevel()
 
 bool LevelReopen_MayGo(std::string *why)
 {
-	// a window WAITING its turn would be put up on the next level, and an open BOX (a message, a question, a form) answered after the level has gone: either one was
-	// asked for on this level, and its answer holds this level's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered (Dialogs_DismissList)
-	char const *const no = host::Dialogs_Waiting() > 0 ? "a window waits its turn" : host::Dialogs_OpenBox() != 0 ? "a window is open" : nullptr;
+	// a window WAITING its turn would be put up on the next level, and an open window (a message, a question, a form, or a LIST) answered after the level has gone: either one was
+	// asked for on this level, and its answer holds this level's numbers; and a typed question (promptFor) the same. The open list is asked too (design D3): the reopen no longer lets it
+	// go unanswered; once its window is answered, the reopen runs
+	char const *const no = host::Dialogs_Waiting() > 0 ? "a window waits its turn" : host::Dialogs_IsOpen() ? "a window is open" : promptFor != kPromptNone ? "a question is open" : nullptr;
 
 	if (no && why)
 	{
