@@ -137,6 +137,7 @@
 #include "from_shot.h"   // from-shot <png>, and --shot-to-scenario (Drake 11-18)
 #include "idle_gate.h"   // IDLE_SECONDS: no run while someone is at the machine (Frost 11-22)
 #include "moving_wait.h" // wait-moving: a wait that follows the run, failing only when it stalls (Frost 11-23)
+#include "close_wait.h" // close-editor: the close's time is measured, printed, and a close past the limit FAILS (2026-12-28)
 #include "editor_ended.h" // a dead editor fails every wait at once, as CRASHED or ENDED, in its log's own words (Frost 11-23)
 
 static std::string Narrow(std::wstring const &text)
@@ -1463,12 +1464,44 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			return true;
 		}
 
+		// THE CLOSE'S TIME IS MEASURED, NEVER WAITED FOR TO PASS (2026-12-28; close_wait.h): the wait was a guessed 3000 ms, and a close slower than that, on a machine under load, was a FAILED step that
+		// said nothing of the time. Now a close that has neither ended the editor nor asked its question by close_wait::kLimitMs is waited for on, up to kMeasureMostMs, looking at the dialog every
+		// 250 ms, only to measure it: its time is on the step's line, ok or FAILED alike, and a close that took longer than the limit is FAILED however it ended. A close that has to stay
+		// (close-editor stays) has no end to wait for: it is looked at once, after the limit, as before.
+		ULONGLONG const closeAsked = GetTickCount64();
+
 		PostMessageW(s->editor.window, WM_CLOSE, 0, 0);
+
+		bool closed = WaitForSingleObject(s->editor.process.hProcess, (DWORD)close_wait::kLimitMs) == WAIT_OBJECT_0;
+		std::string atLimit;   // what the editor says the moment the limit has passed with the close not done: alive and answering, or not answering (its state, in words)
+
+		if (!closed && !stays)
+		{
+			bool const answered = AskState(s, 500);
+
+			atLimit = answered ? " (at the limit the editor answered: status \"" + Field(s->last, "status") + "\", dialog \"" + Field(s->last, "dialog") + "\")" : std::string(" (at the limit the editor answered no state line in 500 ms)");
+		}
+
+		while (!closed && !stays && GetTickCount64() - closeAsked < close_wait::kMeasureMostMs)
+		{
+			// a short ask (250 ms): an editor that is alive but not answering must not hold the loop for the ask's default 10 s before the process is looked at again, or the time printed would be
+			// off by that much; with no line the ask only says "look again", and s->last (the line before) is not read
+			if (AskState(s, 250) && Field(s->last, "dialog") == expectedDialog)
+			{
+				break;   // it asks, as a close with changes not saved does
+			}
+
+			closed = WaitForSingleObject(s->editor.process.hProcess, 250) == WAIT_OBJECT_0;
+		}
+
+		uint64_t const tookMs = (uint64_t)(GetTickCount64() - closeAsked);
+		bool const withinLimit = close_wait::Within(tookMs, close_wait::kLimitMs);
+		std::string const took = close_wait::Words(tookMs, close_wait::kLimitMs) + (withinLimit ? std::string() : atLimit);
 
 		// what the close did (a review's SHOULD, 2026-12-08): the editor ended, with nothing to save, or it asks "Save changes?". Anything else is a
 		// close that did nothing, FAILED with the state line. An editor that ended is gone on purpose, as kill-editor's: the steps after it find it gone
 		// at once, and no state is asked of a window that isn't there
-		if (WaitForSingleObject(s->editor.process.hProcess, 3000) == WAIT_OBJECT_0)
+		if (closed)
 		{
 			DWORD closedCode = 0;
 
@@ -1480,8 +1513,8 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			s->editor.view = NULL;
 			s->gone = "ENDED: close-editor closed the editor, with nothing to save, as the scenario asks (exit code " + std::to_string((unsigned long)closedCode) + ")";
 			s->goneOnPurpose = true;
-			Check(!stays, label + (stays ? " (the editor closed, where the close had to leave it open; exit code " : " (the editor closed with no question: nothing to save; exit code ") +
-				std::to_string((unsigned long)closedCode) + ")");
+			Check(!stays && withinLimit, label + (stays ? " (the editor closed, where the close had to leave it open; exit code " : " (the editor closed with no question: nothing to save; exit code ") +
+				std::to_string((unsigned long)closedCode) + ")" + took);
 			return true;
 		}
 
@@ -1492,7 +1525,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			std::string const up = Field(s->last, "dialog");
 
 			Check(!s->last.empty() && up != expectedDialog, label + (s->last.empty() ? std::string(" (no state line)") : up == expectedDialog ? " (it asks \"" + expectedDialog +
-				"\", where the close had to ask nothing)" : " (the editor stays open and asks nothing new: the open window is \"" + up + "\")"));
+				"\", where the close had to ask nothing)" : " (the editor stays open and asks nothing new: the open window is \"" + up + "\")"));   // (a close that stays has no time to measure)
 			printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
 			PictureAfter(s, line);
 			return true;
@@ -1500,9 +1533,9 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		bool const asking = Field(s->last, "dialog") == expectedDialog;
 
-		Check(asking && !quiet, asking ? label + (quiet ? " (it asks \"Save changes?\", where a quiet close was asked: the level counts as changed)" :
-			" (it asks \"" + expectedDialog + "\")") :
-			label + " (the editor neither closed nor asked \"Save changes?\": " + (s->last.empty() ? std::string("no state line") : From(s->last, "scenario: ")) + ")");
+		Check(asking && !quiet && withinLimit, asking ? label + (quiet ? " (it asks \"Save changes?\", where a quiet close was asked: the level counts as changed)" :
+			" (it asks \"" + expectedDialog + "\")") + took :
+			label + " (the editor neither closed nor asked \"Save changes?\": " + (s->last.empty() ? std::string("no state line") : From(s->last, "scenario: ")) + ")" + took);
 		PictureAfter(s, line);
 		return true;
 	}
