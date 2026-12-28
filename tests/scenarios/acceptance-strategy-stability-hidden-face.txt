@@ -1,0 +1,30 @@
+# ACCEPTANCE (red first): Stability flags: a click takes the face that is SEEN. A face of the module's box that a nearer polygon of the level hides is not taken: the click
+# flips nothing, as in inteng (its pick takes the nearest polygon under the pointer, 0x527443-0x5274bb); a face in the open is taken as before.
+# On Invasion, the first module: with the faces filled (T), a click at the right of the view (908, 325) lands where a polygon of the level is nearer than the box's face:
+# every face stays green ("gggggg"); a click at (540, 325), on the face in the open, turns the fifth face red ("ggggrg"). Found by clicking a grid of 143 points on the old build
+# and on the new one: the old build took a face at the 33 points of the right-hand columns and the new one took none there; at the other 110 points the two builds did the same (the same face at 66, none at 44).
+# RED before (the click takes the box's face although a polygon is nearer: "ggggrg" at 908, 325).
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-win 504 364
+expect-selected 1
+click-bar Mode > Stability flags
+wait 400
+key T
+wait 400
+
+# the click where a nearer polygon of the level hides the face flips nothing
+click-win 908 325
+wait 400
+state
+expect-field-has stability gggggg
+
+# the click on the face in the open flips the fifth face
+click-win 540 325
+wait 400
+state
+expect-field-has stability ggggrg
