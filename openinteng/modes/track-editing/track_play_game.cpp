@@ -51,7 +51,7 @@ namespace host
 
 		PlayerState defaultPlayer;
 
-		// HELD SOUNDS ACROSS A LEVEL'S END (Frost 2026-11-24, the reload audit, Tao 1): a sound this file keeps is the game's, in its list of loaded sounds. When the
+		// HELD SOUNDS ACROSS A LEVEL'S END (2026-11-24, the reload audit, Tao 1): a sound this file keeps is the game's, in its list of loaded sounds. When the
 		// level the view shows goes (a placement shows the edited level again, a screen change, a close), the game frees every sound in that list. A sound kept past
 		// that is gone memory. InTheGamesList asks the list whether it still holds that very sound: the pointers are only compared, never read through.
 		int staleLetGos = 0;   // how many times a kept sound was let go AFTER the game had freed it (the tracksounds field says it)
@@ -69,7 +69,7 @@ namespace host
 		int keptEffectsVolume = -1;   // the effects' volume before a hidden run made it 0, given back if the silence ends; -1: none kept
 
 		// A HIDDEN RUN IS SILENT ON EVERY FRAME: the sound system's volume 0 AND the effects' volume 0. The volume alone (SoundSys_ChangeVolume(0)) lasted only to the next
-		// SoundSys_Management, which sets it back to the effects' volume on every call (psnd.cpp:133-139): a playing track's first frame (Vasquez 11-16). Nothing when not silent.
+		// SoundSys_Management, which sets it back to the effects' volume on every call (psnd.cpp:133-139): a playing track's first frame (11-16). Nothing when not silent.
 		void Hush()
 		{
 			if (!silent)

@@ -1,4 +1,4 @@
-// The test for openinteng/modes/object-placement/surface_place: placement mode's pose (an object dragged over walls and floors, its base flat on the surface; the owner's addition 11-18, Hicks's plan section 5).
+// The test for openinteng/modes/object-placement/surface_place: placement mode's pose (an object dragged over walls and floors, its base flat on the surface; the owner's addition 11-18, the plan section 5).
 // Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the pose is pure maths, and a sign slip (the world is y DOWN) or a turn read the wrong way round would stand an object on its head or sink it into the floor, which no picture shows
@@ -463,7 +463,7 @@ static double DeepestCorner(host::SurfacePlaceInput const &in, host::SurfacePlac
 	return deepest;
 }
 
-// CLOSEST'S PUSH-OUT (Bishop's order 11-19, the owner's: "with CLOSEST, the push-out off the surface must use the object's extent along the SNAPPED axis (the side that meets the surface),
+// CLOSEST'S PUSH-OUT (the order 11-19, the owner's: "with CLOSEST, the push-out off the surface must use the object's extent along the SNAPPED axis (the side that meets the surface),
 // not always its y extent"; "with UP (G) it stays the y extent"): the snapped axis points out of the surface, so the box's face on the other side meets it, and the object is pushed out
 // by that face's distance from its place. The smart gun's own box (smart1 in the Genshd1: -199 -181 -1210 .. 181 225 1476, uneven on every axis, so each face gives its own number):
 // upright onto each of a box room's six faces; turned a quarter about x (its +z up) onto a floor, which tells the snapped LOCAL axis from the normal's world axis; and UP on a wall. Each

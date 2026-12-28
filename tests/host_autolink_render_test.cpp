@@ -94,7 +94,7 @@ int main()
 	behind.place[2] = 5000;   // past both squares, looking the same way: nothing ahead
 	Check(renderer.Picture(behind, both, &pixels, &why) && at(160, 120) == 0, "a camera past both sees nothing (no polygon behind the near plane is drawn)");
 
-	// RECORDS (Dietrich's driver: the modules in file order, then one stand-in per door): the two squares, then a third record, a small square at depth 500 (x -100..100: columns
+	// RECORDS (the driver: the modules in file order, then one stand-in per door): the two squares, then a third record, a small square at depth 500 (x -100..100: columns
 	// 160 -/+ 32), drawn in 3; shown[] covers it too
 	host::AutoLinkScene standIn;
 

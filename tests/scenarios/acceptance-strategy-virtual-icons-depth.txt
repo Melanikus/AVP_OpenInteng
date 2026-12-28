@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-25, the owner through Bishop: "I tried a behind one that looked weird but might have been the angle, do they have Z depth or draw on top of each
+# ACCEPTANCE (red first; 2026-11-25, the owner through Bishop: "I tried a behind one that looked weird but might have been the angle, do they have Z depth or draw on top of each
 # other?"): THE EDITOR'S ICONS HIDE EACH OTHER BY DEPTH, as inteng's display blocks do (each editor object is a display block in the game's scene, FUN_004b2590: drawn with the depth buffer).
 # Ours are the avpx hook's triangles (R_SetEditorWorldTriangles): tested against the level's depth (a wall hides them) but NOT written into it, and they were given NEAREST FIRST
 # (editor_main.cpp: the nearest objects first, for the 65536 cap), so where two overlap the FARTHER one was painted over the nearer one.

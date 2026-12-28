@@ -9,7 +9,7 @@
 //   73 Message: bit 0 of the flags (Message starts activated / deactivated), the String number (0 to 450, the loader's range), and the page's press on its String line, which
 //      opens our Message window: its box lists the numbers the FMVs folder has a film for, and its Play plays one.
 //   70 Mission Objective: the Description and Completed Message numbers (0 to 450), the Order Number (any whole number), Shown and Possible at start (bits 0 and 1 of the
-//      flags), Special (Nothing / Complete level), and the alterations upon completion as a list (Vasquez's List row): each line an objective and its Visible / Possible bits.
+//      flags), Special (Nothing / Complete level), and the alterations upon completion as a list (the List row): each line an objective and its Visible / Possible bits.
 // A kind is switched to its form (its case below gives rows and true) only once it is complete and tested.
 
 #include "strategy_forms.h"

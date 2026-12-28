@@ -27,7 +27,7 @@ static bool SaveThePicture(const char *path, std::string *why)
 	D3DSURFACE_DESC size;
 	bool saved = false;
 
-	// WHICH STEP FAILED, said in the log with its HRESULT and the editor's own free address space (Dietrich's MUST on c76c9cca, 2026-11-23: a picture of
+	// WHICH STEP FAILED, said in the log with its HRESULT and the editor's own free address space (the MUST on c76c9cca, 2026-11-23: a picture of
 	// acceptance-all-stock-maps-refusals NOT SAVED during hangar's plot; if it is a 32-bit editor out of memory deep in a run, that is a crash risk to fix, not hide)
 	char const *step = "no device";
 	HRESULT result = E_FAIL;

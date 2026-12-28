@@ -138,7 +138,7 @@ bool ReadWhole(const char * path, std::vector<char> & bytes, bool plainOnly, boo
 	DWORD const how = plainOnly ? (FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT) : FILE_ATTRIBUTE_NORMAL;
 	HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, how, 0);
 
-	// A FAULT GUARD (Vasquez 11-16, Bishop's (a)): the game's own loader opens a level for reading with no sharing (avpx mishchnk.cpp:137 / 868), so while it, or another editor, reads the same file
+	// A FAULT GUARD (11-16, the (a)): the game's own loader opens a level for reading with no sharing (avpx mishchnk.cpp:137 / 868), so while it, or another editor, reads the same file
 	// this open is refused with a sharing violation. It is tried again, every 100 ms, for 2 seconds at most; one line says so in the log, and one names the file when it gives up.
 	if (file == INVALID_HANDLE_VALUE && (GetLastError() == ERROR_SHARING_VIOLATION || GetLastError() == ERROR_LOCK_VIOLATION))
 	{
@@ -506,7 +506,7 @@ bool HoldsTheseBytes(HANDLE file, std::vector<char> const & bytes)
 // the plain rename was refused 23 times in 3,000 (MoveFileExA 13 in 3,000), the POSIX rename 0 times. A program that has the file open
 // without sharing delete still stops it, and the save is refused with the file as it was. When Windows doesn't know that kind of
 // rename (older than Windows 10 1607, or a file system without it: ERROR_INVALID_PARAMETER or ERROR_NOT_SUPPORTED), the plain rename
-// (FileRenameInfo) is asked instead. (POSIX rename added 2026-11-14, at Hicks's word.)
+// (FileRenameInfo) is asked instead. (POSIX rename added 2026-11-14, at the word.)
 bool RenameHeld(HANDLE file, std::wstring const & whole, bool replace)
 {
 	if (whole.empty())
@@ -574,7 +574,7 @@ void DropSaving(HeldFile & held, std::string const & saving, std::vector<LeftFil
 // is how it's handed exactly the bytes the editor holds, never the picked file a second time. The copy is a new file (MakeOwnFile) in
 // the user's own temporary folder (GetTempPathA), named after this process's number and a count, and it's deleted again when this goes
 // out of reach. Until AvPx's loader can read bytes it's handed (an AvPx card), this is how the editor loads. (Added 2026-11-14 by
-// Melanikus (Drake), F7 L9.)
+// Melanikus, F7 L9.)
 class PrivateCopy
 {
 public:
@@ -1340,7 +1340,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 			holderOf[chunk] = holder;
 
 			// Whether it holds other chunks is asked here, while it's certainly the library's, and kept (holders), so nothing later has to
-			// ask the chunk itself. (Added 2026-11-14, F7, at Hicks's word.)
+			// ask the chunk itself. (Added 2026-11-14, F7, at the word.)
 			if (HoldsChunks(chunk))
 			{
 				holders.insert(chunk);
@@ -1404,7 +1404,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 
 // The chunk handed in is never used, only looked up: whether it's paired (holderOf) and whether it holds others (holders) were both
 // found when it was paired, so a chunk the library has deleted since is never read. (Changed 2026-11-14, F7, at
-// Hicks's word: it was asked HoldsChunks itself.)
+// The word: it was asked HoldsChunks itself.)
 bool OpenLevelFile::MarkChanged(Chunk * chunk)
 {
 	// A chunk whose bytes SetPayload has replaced can't be written the library's way: the library's class for it still says what the file
@@ -1560,7 +1560,7 @@ bool OpenLevelFile::Write(size_t from, size_t to, std::vector<char> & out)
 
 			// GuardBytes of zeros follow, and have to be zeros still afterwards. What it wrote has to start with the chunk's own name and
 			// the size it gave, too; otherwise the level can't be put together (CantBuild), and nothing is saved. (Added 2026-11-14 by
-			// Melanikus (Drake), F7 L5.)
+			// Melanikus, F7 L5.)
 			std::vector<char> written(bytes + GuardBytes, 0);
 			chunk->fill_data_block(written.data());
 
@@ -1774,7 +1774,7 @@ LevelSaveResult OpenLevelFile::SaveAs(const char * path)
 // tree (every Object_Header's version_no goes up, as do the environment, enum and sprite headers'; a Shape_Header gets its file_id_num when it has none, its list of
 // the names of the objects that use it is made again and each of those objects' headers is given its shape_id_no; the morphing chunks prepare too), then writes the
 // whole tree. This does the same on the level the editor holds: the image is read by the game's own loader, the tree is prepared, and the tree's own bytes are the
-// level that is saved. Gives GameWouldRefuse when the loader refuses the image, CantBuild when the tree can't be made or written, Saved when it is made. (Added 2026-11-15, Bishop's audit.)
+// level that is saved. Gives GameWouldRefuse when the loader refuses the image, CantBuild when the tree can't be made or written, Saved when it is made. (Added 2026-11-15, the audit.)
 static LevelSaveResult PrepareAsIntengDoes(std::vector<char> const & image, std::vector<LeftFile> & leftBehind, std::vector<char> & prepared)
 {
 	prepared.clear();
@@ -2044,7 +2044,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	// 4. The first time a file is saved over, a copy of it as it was. A .bak that's already there is kept, never replaced
 	// (MakeOwnFile's CREATE_NEW says so), and only a copy made here is ever deleted here. A .bak that's there counts only if it's a
 	// plain file: a folder or a link of that name isn't the file's copy, so the save is refused instead. (Added 2026-11-14 by
-	// Melanikus (Drake), F7 L6.) Nor does a .bak that an earlier save began and couldn't delete (IsOwnLeftover): it may not hold
+	// Melanikus, F7 L6.) Nor does a .bak that an earlier save began and couldn't delete (IsOwnLeftover): it may not hold
 	// the whole file. (Added 2026-11-14, F7 L10.)
 	if (there)
 	{
@@ -2149,7 +2149,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	// paired with the image they were built into (heldImage: the level as the editor holds it, every edit so far in it), so later edits and saves are still made; until
 	// 2026-11-17 the level was left unpaired there, and every later edit (ReplaceLevel) and save was refused as NothingOpen. INTENG DIFFERENCE, NAMED (that case only): the
 	// next save prepares the level as held, not a prepared one, so its headers' version numbers go up once less than inteng's would (version_no is read only by the
-	// library's "older than" checks of shapes taken from shape files). If neither pairs, no more saves are made from it. (Fixed 2026-11-17 by Frost: Bishop's report from F-1.)
+	// library's "older than" checks of shapes taken from shape files). If neither pairs, no more saves are made from it. (Fixed 2026-11-17 by Frost: The report from F-1.)
 	fileBytes.swap(newFile);
 	levelBytes.swap(newLevel);
 

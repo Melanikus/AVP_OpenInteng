@@ -1,4 +1,4 @@
-// text_scale.h: the editor's TEXT SCALE, the owner's addition (Melanikus 2026-11-16: "you can guess how well I see those 16px letters" at 2560 x 1440; Bishop's order 11-18, "start
+// text_scale.h: the editor's TEXT SCALE, the owner's addition (Melanikus 2026-11-16: "you can guess how well I see those 16px letters" at 2560 x 1440; the order 11-18, "start
 // now"). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES: nothing of the kind. Its text is font16.fnt, 16 pixels, drawn one pixel a bit, and every place it puts a line, a bar or a dialog is a number of its own 640 x 480

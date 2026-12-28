@@ -179,7 +179,7 @@ static double Margin(host::PickCamera const &camera, host::GizmoFrame const &fra
 
 // Every line end inside the world's +-2^24 (kPickMostPlace), and none empty. A handle pulled toward the eye from far to one side and a few
 // millimetres ahead went past what 32 bits hold, and the cast that made it a whole number was undefined; MSVC gives INT32_MIN, the far left
-// (Vasquez's review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
+// (the review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
 static bool AllInWorld(std::vector<host::TrackLine> const &lines, bool *right = nullptr)
 {
 	bool held = !lines.empty();

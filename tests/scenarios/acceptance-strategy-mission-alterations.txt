@@ -46,7 +46,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# THE FORM (2026-11-24, the owner's forms; strategy_forms_objects.cpp): the alterations are a list (Vasquez's List row), empty here; its "+" line's Pick picks in the world
+# THE FORM (2026-11-24, the owner's forms; strategy_forms_objects.cpp): the alterations are a list (the List row), empty here; its "+" line's Pick picks in the world
 # as the page's collector did (its foot "Select mission objectives"), the camera 3 m behind MO2, MO2's V clicked, Return: MO2 APPENDED with both bits (Visible, Possible), the form back
 expect-dialog end : Mission Objective
 expect-dialog-text 0|0|0|Shown at start|Possible at start|Complete level

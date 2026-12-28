@@ -30,7 +30,7 @@ wait-moving 30000 pickershown waiting 0
 picture 2
 
 # ---- a pickup's shape, by its name: medbox01 (the medipack), placed. No name box since 2d160043 (the owner: "Never ask, auto-name"): the object takes the
-# automatic name and follows the pointer; a left click in the view puts it down (Drake's attach to the mouse; as f3a761dc moved eight others)
+# automatic name and follows the pointer; a left click in the view puts it down (the attach to the mouse; as f3a761dc moved eight others)
 click-tile medbox01 twice
 expect-field-has pickerattach following
 click-win 504 420

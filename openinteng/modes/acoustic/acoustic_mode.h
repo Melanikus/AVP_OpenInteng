@@ -1,5 +1,5 @@
 // acoustic_mode.h: Object Placement's ACOUSTIC MODE, the data side (reassess/object-placement.md section 2, AC-1 .. AC-9). Written 2026-11-17 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES (dump-full-3, read 11-17: FUN_004f57b0 the mode's frame and commands, FUN_004f5cf0 / FUN_004f63a0 the Module items,
 // FUN_004f6010 / FUN_004f6560 the Default items, FUN_004f6670 / FUN_004f6760 the records, FUN_004f69e0 the names):

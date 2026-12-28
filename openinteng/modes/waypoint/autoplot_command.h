@@ -1,4 +1,4 @@
-// autoplot_command.h: WAYPOINT MODE'S AUTO-PLOT ALIEN WAYS (the owner's addition 11-18; Bishop's design AvP-docs/engine/inteng/reassess/alien-autoplot-design.md): mode 0's "Auto-plot AI
+// autoplot_command.h: WAYPOINT MODE'S AUTO-PLOT ALIEN WAYS (the owner's addition 11-18; the design AvP-docs/engine/inteng/reassess/alien-autoplot-design.md): mode 0's "Auto-plot AI
 // module" (the picked module's AI module) and "Auto-plot all AI modules" (every one), our menu items (menu-status.json "extras" on Waypoint's first bar). Each AI module's goals are its exit
 // points (its entry points, ADJMDLEP: where an NPC heads to leave it) and a few places a marine stands; AvPx's own pathfinder (autoplot_grid.h, Drake's) finds the ways between them, an
 // alien's (floor is lava) and a marine's on the floor; the generator (autoplot_plan.h) makes them stock alien waypoints; the checker (waypoint_net_check.h, Frost's) refuses a network the
@@ -22,7 +22,7 @@ namespace host
 
 	int32_t const kWaypointAutoPlotModule = 0x7330;   // ours: the picked module's AI module
 	int32_t const kWaypointAutoPlotAll = 0x7331;      // ours: every AI module
-	int32_t const kWaypointAutoPlotSelected = 0x7332; // ours: the AI modules selected in Waypoint mode 0 (Vasquez's Ctrl+click set; the owner 11-19, through Bishop: "select multiple
+	int32_t const kWaypointAutoPlotSelected = 0x7332; // ours: the AI modules selected in Waypoint mode 0 (the Ctrl+click set; the owner 11-19, through Bishop: "select multiple
 	                                                  // modules and apply to them"), planned as one set so their lanes join across the doorways between them
 	size_t const kAutoPlotMostSpotsPerAiModule = 6;   // marine stand spots added to the exits as goals
 	size_t const kAutoPlotMostPairs = 40;             // goal pairs searched per AI module (each twice: alien and floor)
@@ -67,17 +67,17 @@ bool AutoPlotCommand_BusyCursor();
 bool AutoPlotCommand_AirductOn(int32_t module, size_t *flagged, size_t *of, std::string *name);
 
 // Auto-plot these modules' AI modules (any module's object index, each taken to the head of the AI module that holds it, once, in the order given), or EVERY AI module when the
-// list is empty: the same run and status line as Auto-plot selected / all (Vasquez's "Alien auto waypoint" menu, the owner 11-20: "a drop down with environment or modules and
+// list is empty: the same run and status line as Auto-plot selected / all (the "Alien auto waypoint" menu, the owner 11-20: "a drop down with environment or modules and
 // accept a string of multiple modules"). What AutoPlotCommand gives back
 bool AutoPlotCommand_Run(std::vector<int32_t> const &modules);
 
-// The same, with the owner's counts for every AI module of the run (autoplot_volumes.h AutoPlotVolumeCounts: climb-ins and get-outs; Vasquez's plot dialog). overwriteLinked:
+// The same, with the owner's counts for every AI module of the run (autoplot_volumes.h AutoPlotVolumeCounts: climb-ins and get-outs; the plot dialog). overwriteLinked:
 // the dialog's "Overwrite already linked modules" box (alien_auto_waypoint.h, the owner 11-21; off as the dialog opens): false keeps every AI module of the run that already
 // has alien waypoints as it is (not plotted, not asked about; the end line's ", N kept, already linked"); true, the default for every other caller, plots them all as before,
 // after the replace question
 bool AutoPlotCommand_Run(std::vector<int32_t> const &modules, host::AutoPlotVolumeCounts const &counts, bool overwriteLinked = true);
 
-// THE LAST RUN'S END (All stock maps, all_stock_maps.h; Vasquez's plan: a structured result, never its words parsed). AutoPlotCommand_Run sets it
+// THE LAST RUN'S END (All stock maps, all_stock_maps.h; the plan: a structured result, never its words parsed). AutoPlotCommand_Run sets it
 // to "not ended"; each way the run then ends fills it: plotted (the networks checked and the passed ones written, or every AI module kept as
 // already linked), with its counts; or not plotted, with why (the pathfinder would not start or failed, another level was opened, nothing changed)
 struct AutoPlotResult
@@ -93,7 +93,7 @@ struct AutoPlotResult
 AutoPlotResult AutoPlotCommand_LastResult();
 
 // All stock maps with its form's Overwrite tick on: AutoPlotCommand_Run(modules, counts, true) with the replace question already answered Yes by
-// that form, so no question opens (its callback acts on whatever level is open when Yes is clicked: Vasquez's find, the question's own lambda)
+// that form, so no question opens (its callback acts on whatever level is open when Yes is clicked: The find, the question's own lambda)
 bool AutoPlotCommand_RunAnswered(std::vector<int32_t> const &modules, host::AutoPlotVolumeCounts const &counts);
 
 // The counts of the run going (or the last one): the defaults unless AutoPlotCommand_Run gave them
@@ -106,7 +106,7 @@ host::AutoPlotHandOff &AutoPlotCommand_HandOff();
 // The preview's drawing time this frame (ms), added up for the whole plot's time line; during a run, it also marks the preview's first frame drawn
 void AutoPlotCommand_PreviewDrew(double ms);
 
-// THE START'S MESSAGE (Drake 11-22, alpha.5 item 1; the owner: "screen should disappear instantly ... a big message on the screen 'Loading X%' or 'Calculating
+// THE START'S MESSAGE (11-22, alpha.5 item 1; the owner: "screen should disappear instantly ... a big message on the screen 'Loading X%' or 'Calculating
 // some stuff' until the little screen shows"): from the click until the preview's first frame, the words of the stage the run is in ("Calculating the alien
 // waypoints: the AI modules 37%", "... the grid", "... the doorways 54%", "... the first AI module"); empty otherwise. The panel pass draws them big on a black box
 // (editor_panels.cpp; the owner's pick 11-22) and says what it drew (MessageDrawn: "" for none; the box as "left L top T width W height H scale S view ..."), for the

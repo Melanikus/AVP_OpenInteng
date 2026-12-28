@@ -279,7 +279,7 @@ namespace host
 		}
 		else
 		{
-			// SEVERAL: the folder once, then each file's own words without it, the hint once (Vasquez's review NIT, 11-27)
+			// SEVERAL: the folder once, then each file's own words without it, the hint once (the review NIT, 11-27)
 			said = std::to_string((unsigned long long)loaded.size()) + " of " + std::to_string((unsigned long long)(loaded.size() + refused.size())) +
 				" sounds loaded into sound\\" + folder + newFolder + (loaded.empty() ? std::string() : ": pick them in a sound's Edit (E)");
 
@@ -347,7 +347,7 @@ namespace host
 
 		if (!GetOpenFileNameW(&open))
 		{
-			// cancelled, or more names than the box's room (Vasquez's review NIT, 11-27)
+			// cancelled, or more names than the box's room (the review NIT, 11-27)
 			statusWords = CommDlgExtendedError() == FNERR_BUFFERTOOSMALL ? "Load sound: too many files picked at once; pick fewer" : "Load sound: nothing picked";
 			return;
 		}

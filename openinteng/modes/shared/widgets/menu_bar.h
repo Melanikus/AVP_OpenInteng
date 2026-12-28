@@ -21,7 +21,7 @@
 //   is open, closes it. Its places come from LayOut, which the view gives the sizes it measured.
 // - And the gesture Windows' own menus take: a press on a title, a drag down, and the button let go on an item that's on picks that
 //   item (Release). Let go anywhere else, the menu stays open and nothing is picked, as after a click on its title. (Added 2026-11-14 by
-//   Melanikus (Dietrich): with only presses, Melanikus's press on View, drag and release on Polyline did nothing.)
+//   Melanikus: with only presses, Melanikus's press on View, drag and release on Polyline did nothing.)
 // - A drop-down goes under its title, moved left if need be to stay inside its room (the list panel's column, so it never reaches over
 //   the level's view, which the panels can't draw over), and it's cut to the room: when the room is smaller than it, it shows as many
 //   whole items as fit, and scrolls so the lit one is always among them. A room of no size shows nothing, and no press lands in it. Every

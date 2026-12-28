@@ -379,7 +379,7 @@ static void TheReport()
 	Check(hostileEnd == "All stock maps: 1 of 1 levels changed; done, but ?[2J?X%s (the report is open)", "a hostile end stage as the safe text rule makes it: \"" +
 		hostileEnd + "\"");
 
-	// A FULL PATH IN A REASON (Vasquez's review, SHOULD: LevelSave_Over's and the reopen's words end with the target's whole path): the pages (inteng's
+	// A FULL PATH IN A REASON (the review, SHOULD: LevelSave_Over's and the reopen's words end with the target's whole path): the pages (inteng's
 	// text screen, which the owner records) show only the file's name; the log keeps the path
 	std::vector<AllStockMapsLevel> pathy;
 	pathy.push_back(Level("derelict.RIF", StockMapOutcome::Refused, "the save refused it: C:\\Users\\someone\\Games\\avp_rifs\\derelict.RIF", true, false, 1));

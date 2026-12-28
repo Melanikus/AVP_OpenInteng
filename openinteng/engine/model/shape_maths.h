@@ -109,7 +109,7 @@ namespace model
 	// NAMED DEVIATION as RotateByTurn's: the sums and the length are double here, x87 there.
 	ShapeMathsResult TurnShapeByTurn(ShapeModel *shape, float const turn[4]);
 
-	// Rescale's numbers (Object Placement, Rescale; FUN_004e1340 calls FUN_00430210 on the CHUNK-side record, menu-reads-34.txt:8-57; Apone's run 11,
+	// Rescale's numbers (Object Placement, Rescale; FUN_004e1340 calls FUN_00430210 on the CHUNK-side record, menu-reads-34.txt:8-57; the run 11,
 	// apone-reads-3.md): every coordinate of every point, and the six extents numbers, become the old number times factor, truncated toward zero (__ftol);
 	// the radius (a float) becomes (float)(radius x factor). So the numbers come out RELATIVE to what the shape holds now (the live table inteng also
 	// keeps is absolute from a backup, which only the program's memory has). Overflow when any result leaves the 32-bit range or the factor is not a

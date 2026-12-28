@@ -47,7 +47,7 @@ static bool Textured(int32_t type)
 
 // The .c file's path from the command line, made whole (GetFullPathNameA) and checked to be an existing file, not a folder, before anything opens it; one that
 // climbs out of a folder ("..") or is longer than a path can be is refused. What is opened is the whole path, not the argument. (Added 2026-11-18 by
-// Melanikus (Drake): Snyk Code, a command line's path read unchecked.)
+// Melanikus: Snyk Code, a command line's path read unchecked.)
 static bool CFileWholePath(char const *given, std::string *out)
 {
 	if (!given || !given[0] || strlen(given) >= MAX_PATH || strstr(given, "..") != nullptr)

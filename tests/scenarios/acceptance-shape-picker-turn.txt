@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, THE OWNER: "The shapes don't change either (maps or shapes) they should live in the GPU: Goal, I want sub
+# ACCEPTANCE (red first; 2026-11-23, THE OWNER: "The shapes don't change either (maps or shapes) they should live in the GPU: Goal, I want sub
 # milisecond draw on each of the panes and I want them real-time renderered rotating in 3d"; Bishop 2's split: Frost the GPU side, Vasquez the screen side,
 # shape_pane_gpu.h the interface they agreed): THE PLACEMENT PICKER'S PANES TURN. The picker open on Invasion (its own 20 shapes and two folder shapes as tiles);
 # the selected tile (the first, WPDISC: the Predator's disc, first of the pickups since AvP #430) is drawn live in the level's frame, turning once round every 8 s: the state line says which panes were drawn live and

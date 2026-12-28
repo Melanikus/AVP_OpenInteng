@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): TM-B, the right drag in the texture window (FUN_005557a0: the nodes turned about their middle by the angle the mouse goes round it, FUN_00556a90; Ctrl scales
-# them, FUN_00556bd0; Dietrich, 2026-11-18). Ours: the right button did nothing in the window. The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60 (polygon 31: nodes 0,127 / 127,127 /
+# them, FUN_00556bd0; 2026-11-18). Ours: the right button did nothing in the window. The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60 (polygon 31: nodes 0,127 / 127,127 /
 # 127,67 / 0,60, their middle 63.5,95.25), Tab (the window at inteng's x1, the whole 128 x 128 picture in the screen's bottom-right corner: a node's place is its texel from the window's top
 # left), a right drag from 126,90 to 66,125 (a quarter turn about the middle, to within 0.002 degrees): the saved copy, read by the game's loader, has the corners 32,32 / 32,159 / 92,159 /
 # 99,32; then Ctrl+right drag from 66,61 to 111,69 (1.567 times as far from the middle, 63.75,95.5): 14,-4 / 14,195 / 108,195 / 119,-4. Places chosen so no corner lands within 0.24 of a

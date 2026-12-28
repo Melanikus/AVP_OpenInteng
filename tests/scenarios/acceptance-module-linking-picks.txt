@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's PICKS as inteng's (2026-11-16; row ML-M-61 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; Drake's review R3). The path: clicks with Shift / Delete
+# ACCEPTANCE: Module Linking's PICKS as inteng's (2026-11-16; row ML-M-61 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; the review R3). The path: clicks with Shift / Delete
 # held, keys, reading the picture. FUN_004c3760: the module under the pointer; a click on nothing does nothing. With the DELETE key held (slot 0x55 = VK 0x2e) FUN_004c3880 takes the module off the picks;
 # else FUN_004c0cb0(module, Shift): without Shift every pick is let go and the module is the one pick; WITH Shift it is ADDED at the end (a module picked already: nothing). Every pick is drawn 0x7f007f.
 # N (Normal Link) then links every pick in order. The harness's state field "linktree" (the bot's, not the screen's) says "module M changed C links N".

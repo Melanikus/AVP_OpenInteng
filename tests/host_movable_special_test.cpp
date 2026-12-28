@@ -434,7 +434,7 @@ int main(int argc, char **argv)
 
 	Check(MovableSpecial_Get(nullptr, RefOf(MovableKind::Sound, 0), &none) == MovableResult::NothingOpen, "no level open: NothingOpen");
 
-	// A PLAYER START'S ICON (Bishop's item 4, 11-19): its axes are its AVPSTART matrix's rows, unit length; the third the way it faces
+	// A PLAYER START'S ICON (the item 4, 11-19): its axes are its AVPSTART matrix's rows, unit length; the third the way it faces
 	{
 		int32_t const identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
 		int32_t const quarter[9] = { 0, 0, -65536, 0, 65536, 0, 65536, 0, 0 };   // a quarter turn about y: it faces +x

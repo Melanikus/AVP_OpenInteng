@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): P in Track Editing's END EDIT turns the flown end marker about its PIVOT (CAM-4 of reassess/camera-closeout-drake.md; Vasquez, 2026-11-17).
+# ACCEPTANCE (red first): P in Track Editing's END EDIT turns the flown end marker about its PIVOT (CAM-4 of reassess/camera-closeout-drake.md; 2026-11-17).
 # inteng: Edit Section End Position (FUN_004f0c70 0x4f0c97) sets the mover's point to minus the section's object offset; P (slot 0xd87a90, 0x4dc8a0-0x4dc8bd) flips DAT_005e5188 and DAT_00914afc;
 # while the marker flies the mover keeps the point place + M d still as it turns (0x53dedc-0x53df73), so the object swings round its pivot and Finish End Pos Edit (FUN_004f0cd0) keeps the
 # pivot where it was. Ours carries the marker with the camera (NAMED) and swings the carried place by (M_now - M_base) x the offset.

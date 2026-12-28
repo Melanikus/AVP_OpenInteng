@@ -467,7 +467,7 @@ namespace host
 			return stem;
 		}
 
-		// A conflict's name: <name>_<level>, then _2, _3 ... until one is free (the names the scan has given so far, as a set: Vasquez's review, 11-23, a walk
+		// A conflict's name: <name>_<level>, then _2, _3 ... until one is free (the names the scan has given so far, as a set: The review, 11-23, a walk
 		// over every shape for every try made K copies of one name cost about K^3/3 compares); cut to the 63 letters a plain name may have
 		std::string ConflictName(std::set<std::string> const &names, std::string const &plain, std::string const &levelName)
 		{
@@ -498,7 +498,7 @@ namespace host
 		skipped->clear();
 		refusedLevels->clear();
 
-		// THE WORK IS KEPT IN STEP WITH THE SHAPES (Vasquez's MUST, 11-23: a hostile map's copies compared byte for byte with every shape made so far, and
+		// THE WORK IS KEPT IN STEP WITH THE SHAPES (the MUST, 11-23: a hostile map's copies compared byte for byte with every shape made so far, and
 		// its names found by walking them all, cost K^2 and K^3): the shapes made so far by their SHA-256 (the bytes compared only where it is the same), the
 		// names given as a set, and how many shapes use each name as their original (their own, or for a conflict the one it came from)
 		std::map<std::string, std::vector<size_t>> bySha256;
@@ -715,7 +715,7 @@ namespace host
 				return "placed light";
 			}
 
-			// ITS OWN FIELDS (typed placement's furniture, Dietrich 2026-11-24): a whole kind 62 strategy (52 bytes at least) read at strategy_fields.cpp's
+			// ITS OWN FIELDS (typed placement's furniture, 2026-11-24): a whole kind 62 strategy (52 bytes at least) read at strategy_fields.cpp's
 			// SimpleObjectFields offsets, as AvP-docs tools/dietrich/kind-fields-survey.js read Steam's 63 levels
 			if (kind == 62 && size >= 52)
 			{
@@ -752,7 +752,7 @@ namespace host
 			size_t at;
 		};
 
-		// (by number, the FIRST shape of each number kept: Vasquez's review, 11-23, a walk over every shape for every object cost objects x shapes)
+		// (by number, the FIRST shape of each number kept: The review, 11-23, a walk over every shape for every object cost objects x shapes)
 		std::map<int32_t, Numbered> numbered;
 		std::vector<ShapeExtractPlaced> placed;
 

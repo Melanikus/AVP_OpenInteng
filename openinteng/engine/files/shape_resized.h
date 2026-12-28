@@ -1,4 +1,4 @@
-// shape_resized.h: IS THIS SHAPE A RESIZED COPY OF A STOCK ONE? (Vasquez 2026-11-24, Bishop's card for beta.0; the owner: "Yes, same pickup"). Written 2026-11-24
+// shape_resized.h: IS THIS SHAPE A RESIZED COPY OF A STOCK ONE? (2026-11-24, the card for beta.0; the owner: "Yes, same pickup"). Written 2026-11-24
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: typed placement (shape_identity.h) knows a shape only by its file's exact SHA-256. A level can hold a stock pickup at ANOTHER SIZE: its SHPEXTFN says
@@ -16,7 +16,7 @@
 //     turned: not the same.
 //   - and AT THE STOCK SHAPE'S OWN SIZE (a scale within kShapeResizedLeastChange of 1) nothing was rescaled, so nothing was rounded: every point must be
 //     EXACTLY where the stock one is (0 mm), whatever the file's other bytes (another file of the shape: the old tools' package's Pulse.RIF is Steam's
-//     pulse.rif point for point; Bishop's (a), 2026-11-24). An edited shape at the stock size (a point moved 1 mm) is never taken for it.
+//     pulse.rif point for point; the (a), 2026-11-24). An edited shape at the stock size (a point moved 1 mm) is never taken for it.
 // THE TOLERANCE, per coordinate: points are whole millimetres in a file, so a copy made at scale s holds round(s x t) where the stock file holds round(t), t the
 // shape as it was made: they differ by at most 0.5 + 0.5 x s. Allowed: kShapeResizedRoundingMm x (1 + s) + kShapeResizedSlackMm. A stock shape whose points all
 // sit within kShapeResizedLeastRadiusMm of its middle is too small for one scale to mean anything: never compared.
@@ -61,7 +61,7 @@ namespace host
 	// Is `copy` the `stock` shape at one uniform scale (above)? Both as ShapeThumb_Read made them.
 	ShapeResizedAnswer ShapeResized_Compare(ShapeThumbModel const &copy, ShapeThumbModel const &stock);
 
-	// THE SAME SURFACE, ANOTHER POLYGON LIST (Vasquez 2026-11-24; the owner: "dedupe those", Bishop's approval): a stock pickup's conflict variant is often the
+	// THE SAME SURFACE, ANOTHER POLYGON LIST (2026-11-24; the owner: "dedupe those", the approval): a stock pickup's conflict variant is often the
 	// same shape with its triangle pairs merged into quads (MEASURED: pulse.rif 142 triangles, pulse_als-dm 16 triangles and 63 quads, every point equal; so too
 	// smrtam01, sadar and pboost). `merged` is the same surface as `split` when, every part of it the same:
 	//   - one shape in each, the same shape flags (but the outside-file mark), the same points EXACTLY (each coordinate equal), at most kShapeResizedMostPoints;

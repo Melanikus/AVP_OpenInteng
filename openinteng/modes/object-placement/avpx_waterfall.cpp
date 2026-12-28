@@ -1,4 +1,4 @@
-// See avpx_waterfall.h: the waterfalls as BYTES, with no level open (the open level's read and write are avpx_waterfall_level.cpp). Written 2026-11-29 for AVP_OpenInteng, after Drake's avpx_water.cpp of the same day (its reader's words and checks). AVP_OpenInteng's own code: see License.txt,
+// See avpx_waterfall.h: the waterfalls as BYTES, with no level open (the open level's read and write are avpx_waterfall_level.cpp). Written 2026-11-29 for AVP_OpenInteng, after the avpx_water.cpp of the same day (its reader's words and checks). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "avpx_waterfall.h"

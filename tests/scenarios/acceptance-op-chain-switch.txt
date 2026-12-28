@@ -1,4 +1,4 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's eighth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; Drake 2026-11-17): a SWITCH placed,
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's eighth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; 2026-11-17): a SWITCH placed,
 # given its strategy (66), its targets picked in the view, saved and read back, on the path on Genshd1 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find opslev01 (a Binary Switch, 52), P (Create > With shape > Selected, OP-26): "chainSw" made at the view. Mode > Exit (saves).
 # 2. Strategy Data: Find Object chainSw, the right button's Assign Strategy: "Object already has a strategy. Would you like to replace it?" Yes (S-38), Multi Switch: its view

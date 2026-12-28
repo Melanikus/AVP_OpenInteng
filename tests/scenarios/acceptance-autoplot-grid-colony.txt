@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): THE ALIEN AUTO-PLOT'S PATHFINDER ON COLONY (colony_c.rif, stock f1919cad: the level the owner will play in stock Steam with the plotted
-# waypoints; Bishop's top priority, 11-18). The editor's own grid (autoplot_grid.h) builds on it, and the searches the auto-plot makes find ways between the exits:
+# waypoints; the top priority, 11-18). The editor's own grid (autoplot_grid.h) builds on it, and the searches the auto-plot makes find ways between the exits:
 # for every AI module, an alien's way (floor is lava) and a marine's between each pair of its exits (ADJMDLEP entry points, EntryMarkers_Of), as the harness's probe
 # AutoPlotProbe=2 runs them. autoplotgrid "done 1 ready 1 ms <build> cells <n> kb <kept>", autoplotexits "done 1 modules <n> pairs <p> found <f> climbing <c> toofar <t>
 # noway <w> floorfound <ff> ms <total> max <slowest>".

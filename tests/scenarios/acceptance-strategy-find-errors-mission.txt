@@ -43,7 +43,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# the form's alterations list (strategy_forms_objects.cpp, Vasquez's List row), empty: its "+" line's Pick in the world as the page's collector did, MO2's V, Return: MO2 appended
+# the form's alterations list (strategy_forms_objects.cpp, the List row), empty: its "+" line's Pick in the world as the page's collector did, MO2's V, Return: MO2 appended
 # with both bits; then its Possible box off (the page's P on its row); Ok
 expect-dialog end : Mission Objective
 expect-dialog-text 0|0|0|Shown at start|Possible at start|Complete level

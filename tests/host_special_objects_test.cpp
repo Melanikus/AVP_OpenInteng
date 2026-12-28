@@ -842,7 +842,7 @@ static bool AddASecondStart(OpenLevelFile *file, int32_t const place[3])
 	return file->ReplaceLevel(image) == LevelOpenResult::Opened;
 }
 
-// A NEW PLAYER START AND THE LEVEL'S OWN (the owner, 2026-11-29: "deletes the other player 'official' start position"; Drake's NIT on 30ee332d: the two cases the test
+// A NEW PLAYER START AND THE LEVEL'S OWN (the owner, 2026-11-29: "deletes the other player 'official' start position"; the NIT on 30ee332d: the two cases the test
 // above leaves out). The game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position), so:
 //   - a level with NO start: the new one is added, start 0, the only one;
 //   - a level with TWO: the new one is written over the FIRST, and the second stays exactly as it was.

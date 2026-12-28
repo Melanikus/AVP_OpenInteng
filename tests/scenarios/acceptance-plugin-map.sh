@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-plugin-map.sh <editor exe>: A MAP MADE BY OUR BLENDER PLUGIN, CHECKED ON THE MAPPER'S PATH THROUGH OPEN INTENG (2026-11-28, Bishop's order for the
+# acceptance-plugin-map.sh <editor exe>: A MAP MADE BY OUR BLENDER PLUGIN, CHECKED ON THE MAPPER'S PATH THROUGH OPEN INTENG (2026-11-28, the order for the
 # owner's goal: "I need to make a map from zero to fully test"; the BlendAvP milestone's checking end). It runs on ANY such map, so every plugin-made map is checked
 # the same way: PLUGIN_MAPS names them (one .rif path a line); without it, the two of 11-21, BlendAvP's "hello" level (one room, game textures, a light, a start):
 # AvP-blender/blendavp-hello/hello.rif (multiplayer, sha256 d41612ca...) and hello_sp.rif (single player, 6bf2aa96...), the very files then copied into the Steam.
@@ -40,7 +40,7 @@ DEVICE_NAME='^(CON|PRN|AUX|NUL|COM[123456789]|LPT[123456789])$'
 steps="$tree/tests/scenarios/plugin-map/steps.txt"
 steps_rooms="$tree/tests/scenarios/plugin-map/steps-rooms.txt"
 # THE CHUNKS AutoLink AND THE PLOT WRITE, which the plugin's level and the saved one may differ in, and nothing else (verify_level_same). Measured on testbase_sp
-# 11-28 (Drake's M2-4 map, five modules), every difference listed: each module's MODULEDT/VMDARRAY that AutoLink wrote (its visibility list: sizes and branch
+# 11-28 (the M2-4 map, five modules), every difference listed: each module's MODULEDT/VMDARRAY that AutoLink wrote (its visibility list: sizes and branch
 # numbers change), and a WAYPOINT the plot ADDED inside a MODULEDT (so --drop: it leaves that chunk out of both walks). AutoLink's module flag (0x200 in
 # OBJHEAD1) is one every plugin module already has (verify_list_objects: flags 200), so OBJHEAD1 is still compared whole.
 ROOMS_CHANGE=(--ignore VMDARRAY --drop WAYPOINT)
@@ -100,7 +100,7 @@ while IFS= read -r map; do
 	file=$(basename "$map")
 	name=${file%.*}
 	case "$file" in *.rif|*.RIF|*.Rif) ;; *) bad "its name doesn't end in .rif: $file"; continue ;; esac
-	# the WHOLE name is tested ([[ =~ ]]), never line by line as a grep does (a name with a newline in it would pass a grep on its first line; Frost's NIT
+	# the WHOLE name is tested ([[ =~ ]]), never line by line as a grep does (a name with a newline in it would pass a grep on its first line; the NIT
 	# 11-28), and each allowed letter is written out, so no language setting can widen a range
 	if ! [[ "$name" =~ $NAME_RULE ]]; then
 		bad "its name \"$name\" (${#name} letters) isn't 1 to 39 letters, digits, spaces, _ - ( ): the game's custom maps wouldn't list it, and Export map refuses it"
@@ -175,7 +175,7 @@ while IFS= read -r map; do
 			bad "the exported level isn't the plugin's (verify_level_same exit $code): $(printf '%s\n' "$cmpout" | head -6 | tr '\n' ' ' | cut -c1-300)"
 	else
 		# SEVERAL ROOMS: AutoLink and the plot change the level, so the export is held to the SAVED level, and the saved level to the plugin's but for
-		# the chunks those two write (ROOMS_CHANGE, below). WHICH SAVE (Drake's question, 11-29): <name>-edited.rif is the one file the editor's saves
+		# the chunks those two write (ROOMS_CHANGE, below). WHICH SAVE (the question, 11-29): <name>-edited.rif is the one file the editor's saves
 		# write (SaveTheCopy), and it saves at inteng's own points too (editor_main.cpp's SaveAtIntengsPoint: the end of AutoLink, every mode's Exit).
 		# In steps-rooms.txt it is written at AutoLink's end ("Saved a copy: <name>-edited.rif"), at Module Linking's Exit, by save-copy after the plot
 		# (the harness copies that one on to <name>-edited-stage1.rif), and last by the Waypoint mode's Exit before Export map: the file read here

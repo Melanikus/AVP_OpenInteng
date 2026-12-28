@@ -1932,7 +1932,7 @@ static void CheckPairsInNumbers()
 	Check(wrongSize.parted == 0 && !wrongSize.changed && wrongSize.merge.size() == 1, "merge data that is not one number for each polygon is left");
 }
 
-// The copy's FRESH header (2026-11-18, from Dietrich's TB-C8b read): inteng's FUN_0050e880 makes the copy's SHPHEAD1 anew (version 0, flags 0, number -1, no lock user), and
+// The copy's FRESH header (2026-11-18, from the TB-C8b read): inteng's FUN_0050e880 makes the copy's SHPHEAD1 anew (version 0, flags 0, number -1, no lock user), and
 // Texture Map's two copies of a shape go through it: Merge on a shared shape (FUN_0055aa50) and Split (FUN_00564300). Ours keeps the shape's own flags less the lock flag (inteng's 0 loses
 // them: INTENG BUG, FIXED, as shape_merge_edit.cpp FreshHead). Before the edit, the old shape is given a header the copy must NOT keep: the lock flag and a shape flag, a lock user, a
 // version. SHPHEAD1's payload: flags at 0, the lock user's 16 bytes at 4, the version at 60 (avpx chunk_shape.cpp Shape_Header_Chunk::fill_data_block); the save adds 1 to every

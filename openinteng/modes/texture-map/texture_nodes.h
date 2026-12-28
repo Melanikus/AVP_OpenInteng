@@ -7,7 +7,7 @@
 // NAMED: inteng says nothing; here the status line says how many polygons and frames turned. The coordinates and the animation are two writes of the level (the coordinates first): an
 // animation the loader refused would leave the coordinates turned, said on the status line. A pair whose two animations have different counts of sequences or frames turns its coordinates
 // but not its frames (inteng indexes the partner's frames by the polygon's own counts, past the end of a shorter one).
-// DECIDED UV-NODES-ALONE-PARTNER (Drake 11-18): a pairing TextureQuadOf can't use (Alone: a partner number outside the shape, the polygon itself, a partner not a triangle) turns the polygon
+// DECIDED UV-NODES-ALONE-PARTNER (11-18): a pairing TextureQuadOf can't use (Alone: a partner number outside the shape, the polygon itself, a partner not a triangle) turns the polygon
 // alone; inteng reads a stack word nothing wrote there (texture_quad.h's INTENG BUG, FIXED).
 
 #pragma once

@@ -1,4 +1,4 @@
-// The test for openinteng/modes/video/video_import: Import Video's parts that need no Media Foundation (the owner's addition 11-18, Bishop's order). Written 2026-11-18 for
+// The test for openinteng/modes/video/video_import: Import Video's parts that need no Media Foundation (the owner's addition 11-18, the order). Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the user's file is hostile input, and the frames go straight into a Smacker encoder, so a slip here is either a read of something that isn't the user's video (a device, a
@@ -280,7 +280,7 @@ static void TestFiles()
 	Check(MakeLongFile(atPath, 4096) && host::VideoImport_ReadFile(atPath, &bytes, &why) == host::VideoImportResult::Done && bytes.size() == 4096, "a file of 4096 bytes of 0 is read (the bound is on size, not on content)");
 
 	// the bound given per read: a byte under the file refuses it, the words saying the bound and naming no program's switch (the editor shows these words, and has
-	// none: Frost's acceptance, 11-22); the file's own size takes it; 0 and past the most are bad calls
+	// none: The acceptance, 11-22); the file's own size takes it; 0 and past the most are bad calls
 	why.clear();
 
 	bool const underRefused = host::VideoImport_ReadFile(atPath, &bytes, &why, 4095) == host::VideoImportResult::TooBig;
@@ -420,7 +420,7 @@ static void TestLetterboxArea()
 	Check(host::VideoImport_LetterboxArea(10, 10, 16, 1, area), "pixels of exactly 16:1: taken");
 }
 
-// THE PICTURE'S PART OF A FRAME, as a film names it (Dietrich's SHOULD 1 on 9632b9e4): only wholly inside the frame. The rows: a 160 x 120 picture in a 160 x 128
+// THE PICTURE'S PART OF A FRAME, as a film names it (the SHOULD 1 on 9632b9e4): only wholly inside the frame. The rows: a 160 x 120 picture in a 160 x 128
 // frame, as an HEVC film names it; exactly at the edge; one past it on each side; a negative offset; a side of 0; a frame of 0; numbers too big to add up
 static void TestShownPart()
 {
@@ -687,12 +687,12 @@ static void TestTicks()
 	next = 0;
 	Check(host::VideoImport_TicksBefore(&next, -5 * second) == 0 && next == 0, "a time before 0: no ticks");
 
-	// A DECODED PICTURE PLACED (card 2c, Vasquez's review of 18a55a36, SHOULD 1): the decoder gives each picture its own time, and one past the read's bound is
+	// A DECODED PICTURE PLACED (card 2c, the review of 18a55a36, SHOULD 1): the decoder gives each picture its own time, and one past the read's bound is
 	// refused as too long, never filled up to the hard ceiling (601 s of frames, about 332 MB, in the 32-bit editor)
 	int64_t count = -1;
 
 	// (each call made FIRST, then checked: MSVC may build a Check's message before its condition, and the message would show the count before the call;
-	// Vasquez's nit on abb0e543)
+	// The nit on abb0e543)
 	next = 0;
 	host::VideoImportResult const at2 = host::VideoImport_PlacePicture(&next, 2 * second, 180, &count);
 	Check(at2 == host::VideoImportResult::Done && count == 30 && next == 30, "a decoded picture at 2 s, the read's bound 180 s: its 30 ticks (" + std::to_string(count) + ")");

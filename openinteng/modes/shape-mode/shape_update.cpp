@@ -319,7 +319,7 @@ namespace host
 		size_t const kDeletedCount = sizeof(kDeletedExtras) / sizeof(kDeletedExtras[0]);
 	}
 
-	// THE FIDELITY REWRITE (Vasquez 11-17 ~23:00; the 11-17 review's fidelity-1..12, traced again in reassess/op138-fidelity-traces-vasquez.json): everything below follows inteng's FUN_00512fc0
+	// THE FIDELITY REWRITE (11-17 ~23:00; the 11-17 review's fidelity-1..12, traced again in reassess/op138-fidelity-traces-vasquez.json): everything below follows inteng's FUN_00512fc0
 	// step by step on the bytes. Each refusal that inteng does not have is NAMED where it is made (a duplicate chunk inteng's lookup_single_child stops the program on, a file a CONSHAPE makes
 	// inteng's loader stop on, a NULL shape inteng dereferences).
 

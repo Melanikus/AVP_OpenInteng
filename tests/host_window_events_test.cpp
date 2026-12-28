@@ -121,7 +121,7 @@ static void TestCtrl()
 	Check(!From(WM_KEYDOWN, '@', false, true, &event) && !From(WM_KEYDOWN, '[', false, true, &event), "the keys just outside A to Z aren't letters with Ctrl");
 }
 
-// AltGr comes from Windows as Ctrl and Alt held together (Apone's review W1)
+// AltGr comes from Windows as Ctrl and Alt held together (the review W1)
 static void TestAltGr()
 {
 	puts("AltGr:");

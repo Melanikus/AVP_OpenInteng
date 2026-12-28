@@ -3,7 +3,7 @@
 # page FUN_0052f700 (11-16; strategy-data.md S-K66-1..7) and its P form FUN_0052ea70. The form holds the same fields with the same rules: Rest State (+0x14, a whole word), Mode (all
 # five), Seconds, Security, Switch off message (+0x38's bits 1 and 2, modes 0 to 2), and the Targets, a line each: its object, Pick (the page's T), On (the request's bit 0, the page's S),
 # Extra data... (E on that row), Duplicate (D), Remove (Shift + D); a "+" line that APPENDS one (on: request 1, as the collector, 0x53035f); ten a page with < and >; then the Links.
-# The expectations are the level's BYTES (read with Drake's rif-read, scratchpad multi-bytes.js), not our output: Temple exitmultiswitch: Rest 1, Mode 1 (Wait), flags 0x80000000, 4
+# The expectations are the level's BYTES (read with the rif-read, scratchpad multi-bytes.js), not our output: Temple exitmultiswitch: Rest 1, Mode 1 (Wait), flags 0x80000000, 4
 # targets (downdoor02, downdoor01, S363, "delay temple sealed sound") all request 1, 4 links; s353multiswitch: Rest 0, Wait, 23 targets, requests 1 0 0 1 1 0 0 0 0 0 3 0 ... (target 10
 # is 3: on, with extra data), the rest 0, no links.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF

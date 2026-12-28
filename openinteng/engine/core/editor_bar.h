@@ -39,7 +39,7 @@ struct EditorBarRoom
 	ui::MenuItem subItems[kEditorBarMostItems];   // the cascades' rows (inteng's kind-2 records, reassess/dialog-look-drake.md BAR-10): each cascade item's subItems point in here
 };
 
-// THE RIGHT-CLICK POP-UP (inteng's second menu table of a screen, opened by the RIGHT mouse button at the pointer; Vasquez's read, board 03:04,
+// THE RIGHT-CLICK POP-UP (inteng's second menu table of a screen, opened by the RIGHT mouse button at the pointer; the read, board 03:04,
 // FUN_004b7c50 and the menu object's method +0xc). Module Linking's table at 0x5e2e38 has one, 0x5e2c88: its eight link commands. Which other screens
 // have one is not read yet, so only the ones read are in the list in editor_bar.cpp.
 size_t const kEditorNoPopup = (size_t)-1;
@@ -47,7 +47,7 @@ size_t const kEditorNoPopup = (size_t)-1;
 // The place in kIntengScreens of the table that is screen's pop-up, or kEditorNoPopup for a screen that has none
 size_t EditorBar_PopupScreen(size_t screen);
 
-// WHAT THE SECOND TABLE IS (Vasquez, 2026-11-15, FUN_004b7c50, FUN_004b8aa0, FUN_004b8b90, FUN_004b8350): inteng's menu object keeps, for each page, TWO tables: the bar's (method +0x10 stores it at +0x4c, the
+// WHAT THE SECOND TABLE IS (2026-11-15, FUN_004b7c50, FUN_004b8aa0, FUN_004b8b90, FUN_004b8350): inteng's menu object keeps, for each page, TWO tables: the bar's (method +0x10 stores it at +0x4c, the
 // bar shows it) and a second one (method +0x14 stores it at +0x50, which FUN_004b8c80 makes the object's +0x28 when the page is chosen). The per-frame method FUN_004b7c50 shows the bar on the left button at
 // the top of the window and, on the RIGHT button, the second table through method +0xc (FUN_004b8350: a pop-up at the pointer that takes the mouse until a pick: each level lists the table's entries, an entry with
 // items under it opens them to the side). So every table a screen registers with +0x14 is its RIGHT-CLICK POP-UP, not a second bar: Module Linking (0x5e2c88), Hierarchy (FUN_00485580 0x488723), Waypoint (FUN_00581650),
@@ -93,7 +93,7 @@ int32_t EditorBar_Page();
 void EditorBar_SetPopupPage(int32_t page);
 int32_t EditorBar_PopupPage();
 
-// TITLES THAT WRAP (Bishop 11-15: "when a row's titles don't fit, WRAP onto another row under it, never off the edge"). A screen's bars are two LOGICAL rows (inteng's row 1 with the editor's own menus, and
+// TITLES THAT WRAP (11-15: "when a row's titles don't fit, WRAP onto another row under it, never off the edge"). A screen's bars are two LOGICAL rows (inteng's row 1 with the editor's own menus, and
 // its row 2); when their titles are wider than the window, each logical row is cut into PHYSICAL rows, a menu never split and a logical row always starting a new physical row, so every title is in the window and
 // can be clicked at every window width the editor allows. kEditorBarMostRows physical rows at most; EditorBar_LeastWidth is the window width the widest page of every screen needs for that.
 size_t const kEditorBarMostRows = 4;

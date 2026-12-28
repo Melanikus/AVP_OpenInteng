@@ -13,7 +13,7 @@
 
 namespace host
 {
-	// A map's file read as HOSTILE input (Dietrich's All stock maps rules): opened without following a link, judged on that one handle (a file on a disk,
+	// A map's file read as HOSTILE input (the All stock maps rules): opened without following a link, judged on that one handle (a file on a disk,
 	// not a folder or a reparse point, one name only, 1 byte to 16 MB), read whole, and its SHA-256 worked out from those very bytes. "" when read, else
 	// why not, in plain words ("missing" when there is no such file).
 	std::string ShapeExtract_ReadMapFile(std::string const &path, std::vector<char> *bytes, std::string *sha256);
@@ -29,27 +29,27 @@ namespace host
 		std::vector<std::string> notes;          // for the log: what a written file's pictures needed (picture_zero.h PictureZero_Words), one line a file
 		bool failed = false;                     // the map couldn't be read or scanned, or a shape couldn't be written
 		std::string why;                         // when failed, why
-		size_t filesRead = 0;                    // files of the shape folder read this call: only those of a shape's size, each at most once (Vasquez, 11-23)
+		size_t filesRead = 0;                    // files of the shape folder read this call: only those of a shape's size, each at most once (11-23)
 	};
 
 	// THE WRITER (the part of the one call after the read): a scanned map's shapes (shape_extract.h ShapeExtract_ScanMap) written into shapeFolder, as
 	// ShapeExtract_LevelToFolder says below. mapName: the map file's own name ("Genshd1.RIF"), for a conflict's name and the provenance.
 	bool ShapeExtract_WriteMapShapes(ShapeExtractMap const &map, std::string const &mapName, std::string const &shapeFolder, ShapeLevelReport *report);
 
-	// THE ONE CALL PER MAP (Drake's trigger): the map at levelPath read (ShapeExtract_ReadMapFile), scanned (ShapeExtract_ScanMap), and each of its
+	// THE ONE CALL PER MAP (the trigger): the map at levelPath read (ShapeExtract_ReadMapFile), scanned (ShapeExtract_ScanMap), and each of its
 	// shapes written CREATE_NEW into shapeFolder (the game's shape_rifs): the same name with the same bytes there already, nothing; the same name with
 	// other bytes, <name>_<level> (then _2, ...); never over a file. The folder is refused if it is a link or a junction. Each shape is read back by the
 	// import (ShapeImport_Build) before it is written. Each written shape gets its line in shapeFolder\shapes.txt (name, SHA-256, what it is from the
 	// identity table or "unknown", the level and its SHA-256). False when the map failed (report->why says why). OUT OF MEMORY anywhere in it (a 32-bit
-	// editor, a map at the limits: Vasquez's review, 11-23) fails the map in words, never the editor; report->read stays as it was (the bytes read or not).
+	// editor, a map at the limits: The review, 11-23) fails the map in words, never the editor; report->read stays as it was (the bytes read or not).
 	bool ShapeExtract_LevelToFolder(std::string const &levelPath, std::string const &shapeFolder, ShapeLevelReport *report);
 
-	// THE SAME, FOR A MAP READ ALREADY (shapes part 3, Frost 11-23: the start's search, shapes_start.h): bytes the caller read with ShapeExtract_ReadMapFile
+	// THE SAME, FOR A MAP READ ALREADY (shapes part 3, 11-23: the start's search, shapes_start.h): bytes the caller read with ShapeExtract_ReadMapFile
 	// and hashed on that same handle, so the map searched is the very one whose SHA-256 goes on the list, with no second read in between. mapName: the
 	// map file's own name ("Genshd1.RIF"). Scanned and written as ShapeExtract_LevelToFolder says; out of memory fails the map in words, as there.
 	bool ShapeExtract_BytesToFolder(std::string const &mapName, std::vector<char> const &bytes, std::string const &shapeFolder, ShapeLevelReport *report);
 
-	// THE STOCK CHECK (Drake's FOUND form: "63 levels and 23 HUD files; 2 aren't Steam's own: derelict.RIF, genshd1.RIF. Missing: hangar.RIF"): what a
+	// THE STOCK CHECK (the FOUND form: "63 levels and 23 HUD files; 2 aren't Steam's own: derelict.RIF, genshd1.RIF. Missing: hangar.RIF"): what a
 	// data folder's avp_rifs and avp_huds hold, against the stock files of the identity table (shape_identity.h ShapeIdentity_StockFile)
 	struct ShapeStockCheck
 	{

@@ -1,7 +1,7 @@
-# ACCEPTANCE: Strategy Data's Edit Strategy of every kind, on Melanikus's path (2026-11-16; Bishop's order of 09:4x: ONE mode with ALL functionality, Strategy Data).
+# ACCEPTANCE: Strategy Data's Edit Strategy of every kind, on Melanikus's path (2026-11-16; the order of 09:4x: ONE mode with ALL functionality, Strategy Data).
 # One block per kind: click the object in the view, Assign Strategy on the bar, click the kind, see ITS lines (the state line's strategyview: "x@y:text|..." as drawn, from inteng's own method +0x14 of the kind), click a line, change it
 # in the dialog (or the click flips it), see the new line. Every line of text, its place and its words, is traced from the kind's method +0x14 (strategy-kind-vtables.md); a kind's creation values are its constructor's.
-# Level: Invasion, a read-only copy. NOTE: a placed object is picked from the object list (select-row 0) until Frost's selection rewrite lets a click in the view pick it; a MODULE is picked by a click. The object is flam014 (a placed object: it can take Platform Lift 54, Multi Switch 66, Linked Switch 61, Track Object 72, Track Object (Destructable) 80, Fan 75, Placed Object 62).
+# Level: Invasion, a read-only copy. NOTE: a placed object is picked from the object list (select-row 0) until the selection rewrite lets a click in the view pick it; a MODULE is picked by a click. The object is flam014 (a placed object: it can take Platform Lift 54, Multi Switch 66, Linked Switch 61, Track Object 72, Track Object (Destructable) 80, Fan 75, Placed Object 62).
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> sevacc verify_light
 
 # the level opened as a double click (start-args), the path (was "screen Construction" + "level", the harness's own way in)
@@ -36,7 +36,7 @@ click-combo-row Starts enabled
 expect-dialog-text Starts enabled|Becomes disabled after one use
 click-button Ok
 expect-no-dialog
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog flam014 : Platform Lift
@@ -69,7 +69,7 @@ form-field 1 12
 click-button Ok
 expect-no-dialog
 wait 300
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog flam014 : Fan

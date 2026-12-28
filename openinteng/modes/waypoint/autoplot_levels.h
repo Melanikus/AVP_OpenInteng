@@ -1,4 +1,4 @@
-// autoplot_levels.h: THE LEVELS, the auto-plot's rule for the AI modules the volume planner (autoplot_volumes.h) finds to be "stairs or levels" (Bishop 11-20, the owner's
+// autoplot_levels.h: THE LEVELS, the auto-plot's rule for the AI modules the volume planner (autoplot_volumes.h) finds to be "stairs or levels" (11-20, the owner's
 // "we need to get our auto-plot waypoint system to work"; the seam agreed with Dietrich 11-20: plain boxes and their kinds, and the links as triples; his planner builds
 // its volumes from them, and his EXIT rule makes each exit's box). Pure: no level, no game. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
@@ -48,7 +48,7 @@ namespace host
 	size_t const kAutoPlotLevelsMost = 12;           // levels at most (the rest of the cells count as left over)
 	size_t const kAutoPlotLevelMostCells = 200000;   // floor cells at most (a hostile level can't make the rule work for ever)
 
-	int const kAutoPlotLevelFloor = 0;   // the box kinds (Dietrich's numbering)
+	int const kAutoPlotLevelFloor = 0;   // the box kinds (the numbering)
 	int const kAutoPlotLevelClimb = 1;
 	int const kAutoPlotLevelEntry = 2;
 	int const kAutoPlotLevelExit = 3;
@@ -69,7 +69,7 @@ namespace host
 		int32_t flagsAtTo = 0;      // and as `to` lists it
 	};
 
-	// A LEVEL ROOM (the second cut's seam, Bishop 11-20): one flat level of the module, which the volume planner shapes as it shapes a module (its climb-ins and entries);
+	// A LEVEL ROOM (the second cut's seam, 11-20): one flat level of the module, which the volume planner shapes as it shapes a module (its climb-ins and entries);
 	// the stairs and risers link the rooms. A stair is in no room
 	struct AutoPlotLevelRoom
 	{
@@ -90,7 +90,7 @@ namespace host
 	// The plan for one AI module, from the volume planner's inputs (the floor cells as the grid gives them, before any rule drops a row; the exits and their doorways)
 	AutoPlotLevelPlan AutoPlot_PlanLevels(AutoPlotFloor const &floor, std::vector<std::vector<int32_t> > const &exits, std::vector<AutoPlotDoor> const &doors);
 
-	// THE LEVELS AS THE VOLUME PLANNER'S PLAN (Dietrich's seam, 11-20): the levels' boxes and links as AutoPlot_PlanVolumes gives its own (the file's numbers, each
+	// THE LEVELS AS THE VOLUME PLANNER'S PLAN (the seam, 11-20): the levels' boxes and links as AutoPlot_PlanVolumes gives its own (the file's numbers, each
 	// centre held by its own box, each exit's box by the volume planner's EXIT rule, the counts); plan.volumes false (with the notes) when the levels' rule can't shape it.
 	// kind: the volume planner's kind ("stairs or levels", or "duct" for crawl cells)
 	AutoPlotPlan AutoPlot_LevelsVolumes(AutoPlotFloor const &floor, std::vector<std::vector<int32_t> > const &exits, std::vector<AutoPlotDoor> const &doors, double levelScale,

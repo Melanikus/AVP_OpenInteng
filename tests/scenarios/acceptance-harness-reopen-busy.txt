@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Vasquez's MUST 1 on 5422d4f3): THE HARNESS'S REOPEN IS REFUSED WHILE SOMETHING RUNS ON THE LEVEL, as the editor's
+# ACCEPTANCE (red first; 2026-11-23, the MUST 1 on 5422d4f3): THE HARNESS'S REOPEN IS REFUSED WHILE SOMETHING RUNS ON THE LEVEL, as the editor's
 # own reopen is (ShapesReopenTheLevel: All stock maps, a plot, AutoLink or a links delete running). A plot's worker reads the level and is only stopped at the
 # program's end, never between two levels (CloseTheLevel's comment: "AutoPlotCommand_Stop is no cancel"), so opening the level again under it would free the
 # level the worker reads. HERE: Statue, its plot started, reopen-level at once: refused ("reopen: not opened again: ..."); the plot then ends as always, on the

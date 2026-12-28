@@ -40,7 +40,7 @@ void ShapePickerScreen_Close(bool sayNothingChosen);
 // editor's own pixels (text_scale.h)
 void ShapePickerScreen_Frame(int32_t ownWidth, int32_t ownHeight);
 
-// THE PAINT, apart from the work (Vasquez 2026-11-23, for Dietrich's overPanels hook: the owner's "Gray thingie over my scroll bar!", the object card kept in
+// THE PAINT, apart from the work (2026-11-23, for the overPanels hook: the owner's "Gray thingie over my scroll bar!", the object card kept in
 // inteng's look UNDER the picker): the tiles, their names, the selection's yellow frame, the scroll bar and the picker's words added to the frame's panels, as
 // ShapePickerScreen_Frame laid them out this frame (its own size, whatever the caller gives: kept so a hook's signature fits). Call it after the frame's work, at
 // the place in the panels' pass where the picker must stand: over the card and the object list, under the bar, its drop-downs and the dialogs.
@@ -64,7 +64,7 @@ bool ShapePickerScreen_Release();
 void ShapePickerScreen_Wheel(int delta);
 
 // The pointer moved, with or without a button, at (x, y) in the editor's own pixels, as a press's: the tile under it says what it is, in the line under the grid and
-// on the state line (typed placement, Dietrich 2026-11-23: the owner's "Those must have a green border around their render pane and when moused over explain
+// on the state line (typed placement, 2026-11-23: the owner's "Those must have a green border around their render pane and when moused over explain
 // that"). Nothing while the picker is closed.
 void ShapePickerScreen_Hover(int32_t x, int32_t y);
 
@@ -83,7 +83,7 @@ void ShapePickerScreen_StateFields();
 uint64_t const kShapePickerMostTileBytes = 32ull * 1024 * 1024;   // two of RimLoader's largest (2048 x 2048); a stock picture is 128 x 128 (64 KB)
 bool ShapePickerScreen_ReadPicture(host::ShapeThumbPicture const &picture, host::ShapeThumbTexture *out, std::string *why, uint64_t *tileBytes);
 
-// THE PICKER'S ONE ALLOWANCE for its pictures (the game's RimLoader.h RimLoaderToolAllowance; Bishop 2's ruling on Drake's review of #293: one a visit, never one
+// THE PICKER'S ONE ALLOWANCE for its pictures (the game's RimLoader.h RimLoaderToolAllowance; Bishop 2's ruling on the review of #293: one a visit, never one
 // a picture): begun as the picker opens, ended as it closes, the open level's own count put back then. While none is held, no picture is read.
 void ShapePickerPictures_Begin();
 void ShapePickerPictures_End();

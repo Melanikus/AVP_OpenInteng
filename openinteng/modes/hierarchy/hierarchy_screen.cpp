@@ -82,7 +82,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -172,8 +172,8 @@
 #include "view_toggles_game.h"
 #include "window_events.h"
 #include "open_with.h"
-#include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
-#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
+#include "open_at.h"   // -at / -shot: the editor opened at a place (11-18)
+#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
 #include "placement_lighting.h"   // Object Placement's lighting (OP-3, OP-44)
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
@@ -579,7 +579,7 @@ bool HierarchyModeKey(WPARAM key)
 {
 	bool const shift = ShiftDown();
 
-	// Dietrich's HierarchyKey (below) has the keys of the model's time, sequences, key frames, sounds, the turret and the delta variants; this one takes only the keys it lacks: T, W, C and Return
+	// The HierarchyKey (below) has the keys of the model's time, sequences, key frames, sounds, the turret and the delta variants; this one takes only the keys it lacks: T, W, C and Return
 	// U / I (Alter detail level) and Shift+D (Set distance for current detail level, FUN_00479a80) are this one's too
 	// and so are H and S (Select hierarchy, Select sequence): the first two keys of the screen's help
 	bool const detailKey = !shift && (key == 'U' || key == 'I');
@@ -822,7 +822,7 @@ void LeaveHierarchy()
 	promptList.clear();
 }
 
-// THE LEVEL GOES while this screen is up (CloseTheLevel, before the game's close; Bishop's LEAD A, 2026-11-24). The model shown is the game's level's memory, so it
+// THE LEVEL GOES while this screen is up (CloseTheLevel, before the game's close; the LEAD A, 2026-11-24). The model shown is the game's level's memory, so it
 // goes first, with everything the screen knew of it, as LeaveHierarchy lets it go. The screen itself stays, and the next Select Hierarchy starts afresh. The model
 // files of avp_huds stay offered: EnterHierarchy listed them from the game's folder, not from the level.
 void HierarchyScreen_LevelGoes()
@@ -854,7 +854,7 @@ void HierarchyScreen_LevelGoes()
 // says nothing). A click on no section lets the selected one go.
 void HierarchyClicked(host::PickReport const &report)
 {
-	// Vertex selection (V), inteng's way (hierarchy-closeout-frost.md TB-2; FUN_004889d0 0x489dd4-0x489efa, FUN_00485290; vertex_pick.h; Vasquez 11-17): the click must be on the skin object's
+	// Vertex selection (V), inteng's way (hierarchy-closeout-frost.md TB-2; FUN_004889d0 0x489dd4-0x489efa, FUN_00485290; vertex_pick.h; 11-17): the click must be on the skin object's
 	// polygons, else nothing; then the point nearest on the screen and every point within 1 of it on each axis (its duplicates) are ADDED to the selection, or with Shift TAKEN OFF it. (Until
 	// 11-17 ours toggled the one nearest point wherever the click was.) NAMED: the skin is the attached object in the reference pose where the view draws its points, not moved with the
 	// playing frame.
@@ -931,7 +931,7 @@ void HierarchyClicked(host::PickReport const &report)
 	Answer("Hierarchy: section " + sections[(size_t)index].name + " selected");
 }
 
-// What the mode says next. HIERARCHYSHOW IS THE ONE PLACE a Hierarchy step becomes what inteng shows (Bishop 2026-11-16: each owner traces the dialog kind of his asks and returns it):
+// What the mode says next. HIERARCHYSHOW IS THE ONE PLACE a Hierarchy step becomes what inteng shows (2026-11-16: each owner traces the dialog kind of his asks and returns it):
 //   step.messageBox            inteng's MESSAGE BOX (FUN_00474030 + FUN_0057c800(100, 100)): the words and Ok; with soundForm the Sound Edit window opens after the Ok
 //   step.soundForm             the Sound Edit window of hierarchyMode.soundBeingEdited (FUN_004ebd60 -> edobtype's edit_sound): HierarchySoundFormOpen, answered by HierarchyMode_SoundForm
 //   step.prompt + textDialog   inteng's TEXT DIALOG (FUN_00474170: the words, one edit holding defaultText, Ok / Cancel): Ok gives the edit's words to HierarchyMode_Typed (a number: read it with
@@ -1485,7 +1485,7 @@ void HierarchyRunCommand(int32_t command)
 // from bit 0, the MASK 0: both boxes off for a hierarchy's sound (FUN_004ebc80's third number is 0, 0x4ebe3b). The caption's folder is DAT_008f4dac, made by FUN_004f68b0: the base
 // FUN_0057a850 makes from inteng's own path with "Sound\" after it (DAT_00915060, 0x57a909-0x57a930), then the level's SOUNDDIR and "\" (0x4f6913-0x4f69a8; DAT_00606824 before it
 // is empty): ours, the game folder's "Sound\<SOUNDDIR>\". Back after OK (0x4ebf13-0x4ebf5d, SoundEdit_IndexedBack) into the sound (HierarchyMode_SoundWrite); Cancel writes nothing.
-// (Row C-4e of hierarchy-view-sound-dietrich.md, Dietrich 2026-11-18: until then a form of our own with the name as a plain edit and no Play.)
+// (Row C-4e of hierarchy-view-sound-dietrich.md, 2026-11-18: until then a form of our own with the name as a plain edit and no Play.)
 static void HierarchySoundFormOpen()
 {
 	uint32_t inner = 0, outer = 0;
@@ -1615,7 +1615,7 @@ void HierarchyTypedAnswer(std::string const &typed)
 	}
 }
 
-// A file of objects with no modules, an object picked, and the Hierarchy screen entered: the Hierarchy mode opens on THAT object's hierarchy, ready to play its sequences (Bishop's order for Melanikus's HUD and weapon files:
+// A file of objects with no modules, an object picked, and the Hierarchy screen entered: the Hierarchy mode opens on THAT object's hierarchy, ready to play its sequences (the order for Melanikus's HUD and weapon files:
 // "click an object, go to Hierarchy, and it opens on that object's hierarchy"). The hierarchy is the first of the file whose sections' objects include the picked one (HierarchyEdit_SectionObjects), the model is the file itself in
 // avp_huds (the way the mode opens a model), and the first sequence is selected, so the view shows the hierarchy playing it. Nothing happens when no object is picked, the file has no model objects, or avp_huds has no copy of the file.
 // The hierarchy of the open file that has the object with this 8-byte ID as one of its sections (HierarchyEdit_SectionObjects: the objects the sections' shapes are); empty when none does. *objectName gets the object's name.

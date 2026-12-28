@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-18, P4 item 3b: Waypoint mode BY MOUSE, the owner's addition, Hicks's plan section 6, alien list only): a CLICK on a link (the line between two aim
+# ACCEPTANCE (red first; 2026-11-18, P4 item 3b: Waypoint mode BY MOUSE, the owner's addition, the plan section 6, alien list only): a CLICK on a link (the line between two aim
 # points as the 3D view draws it; within 4 px of it, 12 px clear of its ends: waypoint_pick.h) SELECTS it: its ends the base and the current one, nothing written. Clicked AGAIN, its flags go
 # one on in the cycle both ways, one way base to current, one way back, then those Aliens only, then Deviation allowed (Waypoints_SetLinkFlags: exactly those flags, the mirror back; ours,
 # as inteng's Add Link only ORs bits in), each written at once through WaypointMode::Write (the game's loader checks it). Read back from a saved copy through the game's loader.

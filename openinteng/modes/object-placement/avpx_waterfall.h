@@ -1,6 +1,6 @@
 // avpx_waterfall.h: THE WATERFALLS (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop, after the waterfall study
 // AvP-docs/review/waterfalls-dietrich.md: "a curtain with spray at the foot", "world-aligned: the lip along x or z, pouring to one side", "ripples where it lands on
-// water", "its own sound", "nothing to play"). Written 2026-11-29 for AVP_OpenInteng, after Drake's avpx_water.h of the same day.
+// water", "its own sound", "nothing to play"). Written 2026-11-29 for AVP_OpenInteng, after the avpx_water.h of the same day.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THEY LIVE: one AVPXFALL record for each waterfall, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water (AVPXWATR) and the rain. Only AvPx reads it;
@@ -12,12 +12,12 @@
 //   THE SHEET: the LIP is a straight line at the height top y, world-aligned (the owner): with along 0 it runs along x, from lip from to lip to, at z = lip at; with
 //   along 1 it runs along z, from lip from to lip to, at x = lip at. The sheet hangs straight down from the lip to bottom y (y is down, so the bottom is the bigger
 //   number). pours (+1 or -1) is the side it pours to, along the OTHER axis: the side the sheet faces and the way its spray is thrown at the foot. No throw: the
-//   sheet is flat (Frost, 11-29).
+//   sheet is flat (11-29).
 //   THE LOOK: scroll is how fast the picture runs down, in the file's units a second (0: still); alpha how solid it is (0 to 255, 255 solid); spray 0 or 1, the
 //   spray at its foot. The picture and its repeat are AVPXWATR's (avpx_water.h): stock water 1 to 5 one of AvPx's built-in pictures by number (the 128 bytes then
 //   all zeros), or stock water 0 and a texture of the level's own named in the 128 bytes; a repeat of 0 stretches the picture once over the sheet, any other is the
 //   length after which it starts again.
-//   The sound (stock's waterfl1.wav) and the ripples where the foot meets AvPx water are always on: no field (Frost, 11-29).
+//   The sound (stock's waterfl1.wav) and the ripples where the foot meets AvPx water are always on: no field (11-29).
 //   The numbers are the world's millimetres, on the game's own axes, as the water's are.
 //
 // WHAT THE EDITOR KEEPS: every record it can't read is kept byte for byte, in its place, and never written again in its own way (another kind, a newer version, a
@@ -87,7 +87,7 @@ namespace host
 		std::string damage;                 // where, when damaged
 	};
 
-	// AvPx's rule for a waterfall record (Frost's reader holds the same): along 0 or 1, lip from below lip to, top above bottom (a smaller y), pours +1 or -1, every
+	// AvPx's rule for a waterfall record (the reader holds the same): along 0 or 1, lip from below lip to, top above bottom (a smaller y), pours +1 or -1, every
 	// place within kWaterfallMostPlace, scroll 0 to kWaterfallMostScroll, alpha 0 to 255, spray 0 or 1, and AVPXWATR's repeat and picture rules
 	bool Waterfall_Usable(Waterfall const &fall);
 

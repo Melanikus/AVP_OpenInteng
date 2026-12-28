@@ -4,7 +4,7 @@
 //   (1) a 32 x 16 PNG with see-through, half and whole alpha: read back exactly, every byte of BGRA
 //   (2) a 20 x 10 24-bit BMP (its rows bottom first, each padded to 4 bytes): read back, every pixel's alpha 255
 //   (3) a 16 x 8 32-bit BMP whose fourth bytes are 0: alpha 255 still (a plain BMP's fourth byte is not alpha, as BlendAvP reads it)
-//   (3b) THE WORK BOUNDED (Dietrich's review of e20ccef6, MUST 1): a 400 x 200 BMP asked for at most 100 x 100 pixels is decoded 141 x 70 by WIC's own scaler, its
+//   (3b) THE WORK BOUNDED (the review of e20ccef6, MUST 1): a 400 x 200 BMP asked for at most 100 x 100 pixels is decoded 141 x 70 by WIC's own scaler, its
 //       halves kept, its own size kept for the words; within the most, as it is (red on e20ccef6: the most wasn't there, the picture came whole)
 //   (4) refused, and nothing given back: a .gif's name; a .png whose bytes are a BMP's; an empty .png; a .bmp over 16 MiB; a PNG 5000 x 8 (a side over 4096); half a BMP;
 //       half a PNG; a folder named like a picture; a file that isn't there
@@ -251,7 +251,7 @@ int main()
 	Check(bmp32Saved && bmp32Read == ImageImportResult::Done && got.bgra == bmp32Pixels,
 		"(3) a 32-bit BMP's fourth byte (0) isn't taken as alpha: every pixel opaque: " + std::string(ImageImport_Words(bmp32Read)) + " " + why);
 
-	// ---- (3b) THE WORK BOUNDED FROM THE PICTURE'S OWN SIZE (Dietrich's review of e20ccef6, MUST 1): a picture of more pixels than its use asks for is scaled down
+	// ---- (3b) THE WORK BOUNDED FROM THE PICTURE'S OWN SIZE (the review of e20ccef6, MUST 1): a picture of more pixels than its use asks for is scaled down
 	// by WIC's own scaler as it is decoded, in the same proportion, its own size kept for the words; one within it, as it is
 	{
 		uint32_t const w = 400, h = 200;

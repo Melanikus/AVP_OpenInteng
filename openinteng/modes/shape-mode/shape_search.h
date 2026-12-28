@@ -1,5 +1,5 @@
 // shape_search.h: THE LOOKUP ORDER, where the editor finds a shape's file <name>.rif that the level doesn't hold yet (Quick-create's import: shape_import.h).
-// Written 2026-11-23 for AVP_OpenInteng, Frost's piece of Option C (Bishop 2's order). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-23 for AVP_OpenInteng, the piece of Option C (Bishop 2's order). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE ORDER, the first folder holding <name>.rif wins:
@@ -35,7 +35,7 @@ namespace host
 	// isn't empty. A folder that is the same as one before it (any capitals, either slash) is left out
 	std::vector<ShapeSearchFolder> ShapeSearch_Order(std::string const &setting, std::string const &gameFolder);
 
-	// THE REFRESH'S ORDER (Frost's ruling, 2026-11-23): the outside shapes' silent update (every level's open, Open with, Take scale: OutsideShapesUpdate) looks
+	// THE REFRESH'S ORDER (the ruling, 2026-11-23): the outside shapes' silent update (every level's open, Open with, Take scale: OutsideShapesUpdate) looks
 	// in ShapeFolder= and <gameFolder>\Tools\shape_rifs only, NEVER in <gameFolder>\shape_rifs. Option C's files there are for importing a shape a level
 	// doesn't hold. Option C writes a shape's FIRST variant under its plain name and the others as <name>_<level>.rif, so a refresh from that folder would
 	// swap a level's own copy for another level's variant, silently, and the next save would keep it. A level's own copy is never swapped that way.

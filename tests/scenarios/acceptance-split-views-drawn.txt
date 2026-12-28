@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-11-19, Bishop's ask on my finding; the owner's "drawn moving with the gizmo ... in the 3D view and the three views"): Object Placement's SPLIT SCREEN
+# ACCEPTANCE (2026-11-19, the ask on my finding; the owner's "drawn moving with the gizmo ... in the 3D view and the three views"): Object Placement's SPLIT SCREEN
 # DRAWS its three other views (Misc > Toggle Split Screen: three cameras 5 m from the object, back along z, x and y; the 3D view is the bottom right quarter). Each view runs the
 # game's AvpShowViews into its own box (level_view.cpp), and the game's backdrop (D3D_DrawBackdrop: in a wire mode, or with the player outside every module) filled the WHOLE
 # window at each one's start, so every view wiped the ones drawn before it and only the bottom right was left: the three others were black in every picture, and the picture is

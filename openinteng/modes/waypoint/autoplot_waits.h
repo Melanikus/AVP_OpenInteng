@@ -1,5 +1,5 @@
 // autoplot_waits.h: AN EDIT WAITS FOR THE PLOT. While Alien auto waypoint plots (the owner 11-21, choosing "Full map + inset on top": the main view keeps drawing
-// and the camera stays usable; Bishop's spec: "Edits that would touch the level being written wait until the plot ends, and the status line says so"), a menu
+// and the camera stays usable; the spec: "Edits that would touch the level being written wait until the plot ends, and the status line says so"), a menu
 // item that would change the level, or leave the Waypoint screen (the plot goes on only there, autoplot_command.h), is not done: the status line says it waits
 // for the plot's end, and it can be chosen again then. The items that only look are done as always: the view's draw modes and toggles, the keys' help, a
 // picture, the text size and the options kept in the settings file. Quit is done too: the plot is stopped and waited for first (AutoPlotCommand_Stop).

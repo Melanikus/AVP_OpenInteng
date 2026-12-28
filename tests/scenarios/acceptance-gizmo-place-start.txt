@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Frost 2026-11-29, THE OWNER'S RETEST: "the middle diamond does not work on player start (and because of it I cannot use G/F)", "Move and rotate work"):
+# ACCEPTANCE (red first; 2026-11-29, THE OWNER'S RETEST: "the middle diamond does not work on player start (and because of it I cannot use G/F)", "Move and rotate work"):
 # THE GIZMO'S CENTRE BALL ON A PLAYER START, on the path (kens-co-op, the file opened as a double click).
 # The centre ball starts P3 PLACEMENT MODE (editor_main.cpp SurfaceLiveStart): the object slides over the wall or floor under the pointer, G aligns it up to the surface, F flips
 # it a quarter turn a press (acceptance-gizmo-place-flip), Esc puts it back, the release keeps it. It was built for placed objects only (SnapLiveStart needs a selected placed

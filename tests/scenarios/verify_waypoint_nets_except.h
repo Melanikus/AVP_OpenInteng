@@ -18,7 +18,7 @@ namespace verify_nets
 {
 	// what an excepted exit prints, after the checker's own words
 	char const kExceptionWhy[] = "no alien route to this exit: an alien heading there walks the floor way (D4)";
-	// what a "<master>:*" exception prints: the module keeps stock's network (refused or not shaped by the auto-plot; Frost's rule 11-20: it holds only then)
+	// what a "<master>:*" exception prints: the module keeps stock's network (refused or not shaped by the auto-plot; the rule 11-20: it holds only then)
 	char const kStockWhy[] = "keeps stock's network: refused / not shaped";
 
 	struct ExceptedExit

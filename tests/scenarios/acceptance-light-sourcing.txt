@@ -81,7 +81,7 @@ wait 300
 # ---- L3 LIGHTS MENU: Hide All 0x32 (FUN_004ab5a0: +8 |= 0x20 on every light) and Unhide All 0x34 (FUN_004ab4d0: +8 &= ~0x20 and the marker's +0x5c &= ~4) hide and show the light markers; Switch all on 0x6e (FUN_004ac240(light, 1) for every light)
 # the marker in view (an olive base: the light is not selected) is picked with a click (FUN_004ab2c0: the object under the pointer, else the nearest by screen distance)
 # the marker's faces are drawn by depth (drake-lightdepth): from here its blue side 0080ff is seen and its base 808000 is behind it (0.0000, and 0.0000 with the
-# depth buffer on too, Drake's control); 0080ff is inteng's own colour, which the plain grey markers never had
+# depth buffer on too, the control); 0080ff is inteng's own colour, which the plain grey markers never had
 expect-colour picture 270 270 40 40 0080ff 0.1 8
 click-win 288 290
 wait 300
@@ -162,7 +162,7 @@ expect-dialog-checks off,off,on,on,off,off,off,off
 # the dialog's fields start with the record's numbers (FUN_004b0c00); Cancel leaves the light as it was, Ok writes them into the placed light's record (the loader-checked bytes are in light-placed.txt / verify_placedlight)
 click-button Cancel
 expect-no-dialog
-# OWED: the dialog kind name the harness will give a form (expect-dialog-kind form is a guess until Dietrich's set lands) and FUN_004b0c00's read-back limits
+# OWED: the dialog kind name the harness will give a form (expect-dialog-kind form is a guess until the set lands) and FUN_004b0c00's read-back limits
 
 
 # ---- L7 HELP > GENERAL (0x64, FUN_004aab60 -> FUN_004aa420): TWO texts one after the other (FUN_004724f0 twice): "Help for Light Sourcing / General keys ..." (0x5e1ea8) then "Help for Light Sourcing / Light states ..." (0x5e1c68); each stays until a key

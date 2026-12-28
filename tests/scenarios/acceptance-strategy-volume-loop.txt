@@ -17,7 +17,7 @@ key Enter
 expect-no-dialog
 camera 0 0 -1450 0
 wait 400
-# on the new object's V, at its foot: the V is hollow, and a click in its middle (504, 364) picks the garage door behind it (see acceptance-strategy-volume; Frost, 2026-11-24)
+# on the new object's V, at its foot: the V is hollow, and a click in its middle (504, 364) picks the garage door behind it (see acceptance-strategy-volume; 2026-11-24)
 click-win 504 610
 expect-selected 1
 click-win 504 610 right
@@ -71,7 +71,7 @@ picture 2
 remember-field volume
 key S
 expect-field-changed volume
-# (the box is inteng's V's, as drawn: 1490 x 1628 x 250, its centre 1 mm right of the object's place; our old square icon gave -250..250 on every axis. Frost, 2026-11-24)
+# (the box is inteng's V's, as drawn: 1490 x 1628 x 250, its centre 1 mm right of the object's place; our old square icon gave -250..250 on every axis. 2026-11-24)
 expect-field-has volume lo -744 -814 -125 hi 746 814 125
 # the Area Switch view's own keys are not read: P (its Switch Properties form, S-K52-3 / FUN_0052f700) opens nothing
 key P

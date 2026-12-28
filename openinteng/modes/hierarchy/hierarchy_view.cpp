@@ -91,7 +91,7 @@ bool HierarchyView_LoadModel(const char *modelName, std::string *why)
 	auto const known = libraryNameOf.find(lower);
 
 	// Loaded before AND still in the game's library. A level closed since then (opened again, or the view reloaded after an edit: LevelView_Close -> EndNPCs ->
-	// EmptyHierarchyLibrary) deleted every model the library held, so a name remembered from before is loaded again (Bishop's LEAD A, 2026-11-24)
+	// EmptyHierarchyLibrary) deleted every model the library held, so a name remembered from before is loaded again (the LEAD A, 2026-11-24)
 	if (known != libraryNameOf.end())
 	{
 		for (LIF<Global_Hierarchy_Store *> each(&Global_Hierarchy_Library); !each.done(); each.next())

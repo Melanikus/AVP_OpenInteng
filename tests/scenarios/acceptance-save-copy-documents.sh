@@ -68,7 +68,7 @@ made=$( { LC_ALL=C comm -13 "$work/before.txt" "$work/after.txt"; (cd "$game" &&
 # ALLOWED: the editor's own working copies, which the game's loader needs because it opens a level only by a name under avp_rifs. They sit in OpenedByEditor, the folder
 # of the editor's own where only the editor puts files (open_with.h), and are never the level the user opened nor a save of it. One path a line, as listed() gives it:
 # - avp_rifs/OpenedByEditor/Invasion.rif: the open's copy of the level, its bytes as they are (open_with.cpp:217, 11-14), checked byte for byte below;
-# - avp_rifs/OpenedByEditor/View/Invasion.rif: the view's own copy, every placed object in every game (level_save.h LevelSave_ViewEveryObjectCopy, Vasquez's 4e9ec3f2 for
+# - avp_rifs/OpenedByEditor/View/Invasion.rif: the view's own copy, every placed object in every game (level_save.h LevelSave_ViewEveryObjectCopy, the 4e9ec3f2 for
 #   alpha.8, the owner's "Every object, always"), written at the open when the level holds an object the Medium view leaves out (Invasion holds two).
 # Each may be written; neither must be (a build before 4e9ec3f2 writes no View copy).
 ALLOWED="avp_rifs/OpenedByEditor/Invasion.rif

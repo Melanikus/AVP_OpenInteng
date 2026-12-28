@@ -280,7 +280,7 @@ int main(int argc, char **argv)
 	Check(got == host::BitmapEditResult::BadCall && (unsigned)level.Identity().swap == generation, std::string("an entry the list doesn't name: ") + host::BitmapEditWords(got));
 	Check(host::BitmapEdit_Rename(nullptr, data, levelFile, ownEntry, "Other", &newEntry, &why) == host::BitmapEditResult::BadCall, "no level: BadCall");
 
-	// ---- 4b. A LIST NAME THE GAME WON'T OPEN (Drake's review of 2a77529c, MUST 1, Tao 3): the level's own list names a picture past its Custom\<level>\
+	// ---- 4b. A LIST NAME THE GAME WON'T OPEN (the review of 2a77529c, MUST 1, Tao 3): the level's own list names a picture past its Custom\<level>\
 	// prefix through "..\", out of graphics to a plain file there. The game never opens such a name (projload.cpp holds every texture name to
 	// level_file_name.h), and neither may Rename: it isn't the level's own, it is refused before any path is made of it, and nothing is read or saved.
 	// The name is put in the list by hand (the add takes only names the rule allows): a name of the same length added, then its letters changed

@@ -3,7 +3,7 @@
 //   - "Environment" (0x7335): every AI module of the level;
 //   - "Modules" (0x7334): the names of SEVERAL modules, spaces (or commas) between them, started with the Ctrl+click set's names (else the picked module's).
 //   Both ask, in a dialog of inteng's own parts, how many CLIMB-INS and GET-OUTS each AI module gets (the owner's tunable counts 11-20, autoplot_volumes.h: started with the
-//   planner's defaults) and whether the plotted modules get AIRDUCT (a tick box, unticked as it opens: the owner 11-20 19:06, "Let's not auto set it anymore"), and Ok runs Dietrich's planner (AutoPlotCommand_Run). A name the level has no module for, one that is not a module, or a count out of range, is NAMED
+//   planner's defaults) and whether the plotted modules get AIRDUCT (a tick box, unticked as it opens: the owner 11-20 19:06, "Let's not auto set it anymore"), and Ok runs the planner (AutoPlotCommand_Run). A name the level has no module for, one that is not a module, or a count out of range, is NAMED
 //   on the status line and NOTHING is plotted.
 // Both stay hidden unless AutoPlot=1 (autoplot_switch.h, Drake's). This file is the pure part: the typed words to module object indices, and the start words. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

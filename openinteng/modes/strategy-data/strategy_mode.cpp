@@ -127,7 +127,7 @@ namespace host
 	{
 		if (!answers)
 		{
-			return;   // nowhere to answer (Drake's review NIT)
+			return;   // nowhere to answer (the review NIT)
 		}
 
 		answers->assign(count, StrategyModeResult::BadCall);

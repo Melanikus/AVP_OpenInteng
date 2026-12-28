@@ -1,15 +1,15 @@
-# ACCEPTANCE (red first; Vasquez 2026-12-02, Drake's MUST 1 on 0aa73796 and Bishop's order), PART 3: THE RECORD FOLLOWS ITS OBJECT (avpx_riders.h). On a private
+# ACCEPTANCE (red first; 2026-12-02, the MUST 1 on 0aa73796 and the order), PART 3: THE RECORD FOLLOWS ITS OBJECT (avpx_riders.h). On a private
 # copy of Area52: VIDEO obs01 (#638, row 774) ticked "Carries riders (AvPx)"; then
-#   - DELETING AN OBJECT BEFORE IT (VIDEO ent01, #581, row 766; Bishop's ask) changes nothing of its flag: the game's library never renumbers an object (its number is in
+#   - DELETING AN OBJECT BEFORE IT (VIDEO ent01, #581, row 766; the ask) changes nothing of its flag: the game's library never renumbers an object (its number is in
 #     its own header, chunk_object.cpp:438), so VIDEO obs01, now row 773, still carries;
-#   - ITS DUPLICATE (P, Name Object "VIDEO train2") carries only when it comes out a track object with its track (Bishop's call): this one is made from its
+#   - ITS DUPLICATE (P, Name Object "VIDEO train2") carries only when it comes out a track object with its track (the call): this one is made from its
 #     shape, as inteng's Create Duplicate makes every object whose shape has an outside file (only a shape with none copies the whole object, its track too:
 #     editor_main.cpp PlacementDuplicateNamed), so it has no track and carries nothing, and the status says why (measured 2026-12-02); the save holds one record,
 #     #638's, byte for byte the golden writer's. A copy that carries is host_avpx_ride_test's (RideObjects_Copied);
 #   - DELETING IT takes its record out with it ("its riders record (AvPx) went with it"): the next save holds none.
 # (A rename has one way in the editor, View's "Name object..." prompt, which the harness can't open: its record's rename is host_avpx_ride_test's.)
 # RED (exe-cache/5d75bf93.exe, the proof build, run 2026-12-02 21:3x): the deleted object's record STAYS (the second save still holds #638 "VIDEO obs01", a stale
-# record the next object given that number and name would inherit: Drake's MUST 1), and neither status says a word about the riders.
+# record the next object given that number and name would inherit: The MUST 1), and neither status says a word about the riders.
 # timeout 900
 # changes-data
 screen Object Placement

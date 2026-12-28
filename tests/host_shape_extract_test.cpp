@@ -691,7 +691,7 @@ int main()
 		}
 	}
 
-	// THE WORK A HOSTILE MAP MAY ASK FOR (Vasquez's MUST, 11-23: the scan runs at every start on the editor's own thread). A map AT the limits (1,024 outside
+	// THE WORK A HOSTILE MAP MAY ASK FOR (the MUST, 11-23: the scan runs at every start on the editor's own thread). A map AT the limits (1,024 outside
 	// shapes, all one name and each other bytes of one size: the worst case for matching and for conflict names; 16,384 objects placing them) is scanned in
 	// seconds; one shape or one object over is refused in words, its SHA-256 still given. (The numbers are written out, not shape_extract.h's, so this
 	// test also builds against the code before the limits, for its red.)

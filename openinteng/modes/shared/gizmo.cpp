@@ -219,7 +219,7 @@ namespace host
 			return GizmoHandle::None;
 		}
 
-		// the centre ball before the arrows, which all start at the centre (Vasquez's placement, P3)
+		// the centre ball before the arrows, which all start at the centre (the placement, P3)
 		if (sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) <= kGizmoCentrePixels)
 		{
 			return GizmoHandle::Centre;

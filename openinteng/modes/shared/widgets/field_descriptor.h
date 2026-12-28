@@ -10,7 +10,7 @@
 // wrong, so a mistake in the table shows at once instead of as a field that's quietly missing or cut short.
 //
 // THE FIELD SPEC'S OWN WORDS. When a value is refused, the mapper is told the field spec's reason, never one the panel makes up
-// (Hicks, 2026-11-14). So a field can carry the spec's own check (a NumberCheck or a TextCheck), run on a value before it's kept, and
+// (2026-11-14). So a field can carry the spec's own check (a NumberCheck or a TextCheck), run on a value before it's kept, and
 // the reasons the spec gives for its limits (help, capacityWhy, requiredWhy). The boxes' own refusals are only about typing: a comma
 // for the dot, a letter that's never in a number, a letter the font doesn't have.
 //
@@ -34,7 +34,7 @@ namespace ui
 	size_t const kFieldPanelMost = kFocusMostWidgets;
 
 	// The longest label, help and unit, in bytes. The label sits in a column of its own, the help in the field panel's help row at its
-	// foot, and the unit beside its number. The field spec's longest reason is 118 bytes (Vasquez, 2026-11-14).
+	// foot, and the unit beside its number. The field spec's longest reason is 118 bytes (2026-11-14).
 	size_t const kFieldNameMost = 48;
 	size_t const kFieldHelpMost = 200;
 	size_t const kFieldUnitMost = 24;

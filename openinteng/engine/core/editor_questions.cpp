@@ -274,7 +274,7 @@
 // inteng keeps the current module's links as a tree in memory (module_links.h) and writes them into the level only when another module is made
 // current (FUN_004c10c0's write, here WriteTheLinks): the module's VMDARRAY is rebuilt from the tree when the tree was changed and has at least one
 // link. Its list of picked modules is the selection set here (selection.h: Shift+click adds), in the order they were picked. (Added 2026-11-15 by
-// Melanikus (Drake), P5.)
+// Melanikus, P5.)
 std::unique_ptr<host::LinkTree> linkTree;
 
 // For the harness's state line only (the bot reads it, the screen does not show it): the current module's tree, "none" or "module M changed C links N"
@@ -681,7 +681,7 @@ void AcousticCommand(int32_t command)
 
 // FUN_004c10c0's write (0x4c10e2-0x4c1430, menu-reads-4.txt) and Set Current's (FUN_004c1a90 0x4c2377-0x4c26a3, row ML-M-19): when the tree was changed and has a link, the current
 // module's VMDARRAY is rebuilt from it and the object's module flag (0x200) goes in (0x4c13b0 / 0x4c2611); when it was changed and has NO link, ONLY the flag comes out (0x4c1410 /
-// 0x4c267d): the old VMDARRAY is LEFT, as inteng leaves it (Bishop's ruling 2026-11-16, rule 10b: the earlier named deviation that destroyed it is gone), so a module made current again
+// 0x4c267d): the old VMDARRAY is LEFT, as inteng leaves it (the ruling 2026-11-16, rule 10b: the earlier named deviation that destroyed it is gone), so a module made current again
 // loads its old links. Gives false when that was needed and could not be done (the level is then as it was). The level is swapped for a new one, so what was made of the old one is made again.
 bool WriteTheLinks()
 {
@@ -850,7 +850,7 @@ std::string ModuleNameOfIndex(int32_t index)
 // (THE SCREEN KEYS: in editor_screen_keys.cpp)
 // (STRATEGY DATA'S SELECTION and the screens' picks and tints: in strategy_data_screen.cpp)
 
-// ALTERNATE LOCATIONS IN THE VIEW (the owner on alpha.7, through Bishop; Vasquez 2026-11-25). What is drawn is the game's own copy of the level, made by the game's
+// ALTERNATE LOCATIONS IN THE VIEW (the owner on alpha.7, through Bishop; 2026-11-25). What is drawn is the game's own copy of the level, made by the game's
 // own loader, and for every object with two or more alternate locations that loader ROLLS which one to use (avpx object_setup.cpp, select_alternate_location: a random
 // number unless QuantumObjectDieRollOveride is set). So the view drew such an object at a location picked by chance, not at the one the level shows, and an Alt
 // Locations command (Next, Prev, Delete Current, Change shown location) changed only the editor's copy, so the shape stayed where it was. The level shows a location by
@@ -2713,7 +2713,7 @@ void RunThePrompt()
 	}
 
 	uint8_t newId[8];
-	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record follows the new name (Frost's rule, Drake's MUST 1)
+	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record follows the new name (the rule, the MUST 1)
 	bool const rideKnown = host::RideObject_Of(editedLevel, id, &rideBefore);
 
 	if (host::ObjectEdit_Rename(editedLevel, LevelObjects_Level(), id, typed.c_str(), newId, &why) != host::ObjectEditAnswer::Done)
@@ -3280,7 +3280,7 @@ void VolumeClick(host::PickReport const &report, bool shift, int32_t x, int32_t 
 	{
 		// FUN_00559720 gives the record under the pointer, module or object (0x527a5b): it is the picked one (strategy-data.md S-VOL-4). Its records are inteng's display blocks, the editor's
 		// icons among them (a virtual object, a generator, a bad guy, a sound, a particle generator), so an icon nearer than what the level's pick met is the record, as on the screen's own
-		// click (StrategyIconUnderClick; Drake 11-17: the icons could not be picked here). S / X then take the icon's drawn box (StrategyIconBox; inteng's record box, 0x527b51-0x527ba4).
+		// click (StrategyIconUnderClick; 11-17: the icons could not be picked here). S / X then take the icon's drawn box (StrategyIconBox; inteng's record box, 0x527b51-0x527ba4).
 		// NAMED: a placed hierarchy's icon (shape 4, PLACHIER, 0x53b66c) is not drawn on Strategy Data in ours (SpecialIconTriangles' !strategy gate), so it cannot be picked here
 		uint8_t icon[8];
 		bool const levelHit = report.found == host::PickFound::Module || report.found == host::PickFound::Object;

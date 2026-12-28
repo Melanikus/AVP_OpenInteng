@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Frost 2026-11-24, Bishop's order for beta.0's third cut: the reload audit's HELD 1, Tao 1, memory safety): THE HIERARCHY SCREEN'S LISTEN keeps no sound past
+# ACCEPTANCE (red first; 2026-11-24, the order for beta.0's third cut: the reload audit's HELD 1, Tao 1, memory safety): THE HIERARCHY SCREEN'S LISTEN keeps no sound past
 # its level. A right click on a row of a sound list ("Right click to listen to sound") plays that sound, and the track player keeps it until the next listen, which stops it and lets it
 # go (track_play_game.cpp TrackPlay_Listen). When the level the view shows goes (leaving the screen with the level changed shows the edited level again, ShowTheWorkingBytes; a
 # placement; a close), the game frees every loaded sound with it (LoseAllNonCommonSounds), so the sound kept was gone memory, and the next listen let it go again. Now the listen's

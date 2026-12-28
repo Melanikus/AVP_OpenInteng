@@ -1,7 +1,7 @@
 // See shape_thumb_render.h. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // THE DIRECT3D 9 SIDE of the picker's pictures (the one Windows builds). The camera's two matrices and the halving are in shape_thumb_matrices.cpp, which has no
 // Direct3D in it; the OpenGL side is shape_thumb_render_gl.cpp.
-// The device, the hidden window and the read-back are autolink_render.cpp's (Drake), as that file does them.
+// The device, the hidden window and the read-back are autolink_render.cpp's, as that file does them.
 #include "shape_thumb_render.h"
 
 #include <windows.h>
@@ -128,7 +128,7 @@ namespace host
 			instance, NULL);
 		if (!parts->window)
 		{
-			*why = "the picker's pictures: their hidden window could not be made";   // (Drake's nit on 66a5284e: not "Direct3D is not there")
+			*why = "the picker's pictures: their hidden window could not be made";   // (the nit on 66a5284e: not "Direct3D is not there")
 			Close();
 			return false;
 		}
@@ -158,7 +158,7 @@ namespace host
 
 		DWORD const flags = D3DCREATE_FPU_PRESERVE;   // the game's code needs its floating point as it was
 
-		// one change a try (Drake's nit on 66a5284e): the depth buffer's form first, then the vertex processing
+		// one change a try (the nit on 66a5284e): the depth buffer's form first, then the vertex processing
 		struct Try
 		{
 			D3DFORMAT depth;
@@ -220,13 +220,13 @@ namespace host
 		{
 			if (tryLater)
 			{
-				*tryLater = lost;   // the card is busy, not the picture at fault: said in the result, not only in the words (Drake's SHOULD 1 on df479439)
+				*tryLater = lost;   // the card is busy, not the picture at fault: said in the result, not only in the words (the SHOULD 1 on df479439)
 			}
 
 			return false;
 		}
 
-		// the near plane below holds a framed sphere only for a lens up to about 89 degrees across: a wider one is refused (Drake's SHOULD 2 on 66a5284e)
+		// the near plane below holds a framed sphere only for a lens up to about 89 degrees across: a wider one is refused (the SHOULD 2 on 66a5284e)
 		if (!(fieldOfView > 0.01f && fieldOfView <= kShapeThumbMostFieldOfView))
 		{
 			*why = "the picker's pictures: a lens wider than the renderer frames";
@@ -253,7 +253,7 @@ namespace host
 		memcpy(camera.m, view, sizeof(camera.m));
 		memcpy(glass.m, lens, sizeof(glass.m));
 
-		// EVERY ALLOCATION BEFORE THE SCENE (Drake's SHOULD 1 on 66a5284e): the corners' room for the largest draw is taken first, so nothing in the scene can
+		// EVERY ALLOCATION BEFORE THE SCENE (the SHOULD 1 on 66a5284e): the corners' room for the largest draw is taken first, so nothing in the scene can
 		// throw: a throw there would leak the textures made below and leave the device inside BeginScene for every later picture
 		std::vector<Vertex> corners;
 
@@ -351,7 +351,7 @@ namespace host
 						corners[k] = { c.x, c.y, c.z, Shaded(grey, c.shade), texture ? c.u : 0.0f, texture ? c.v : 0.0f };
 					}
 
-					drewAll = SUCCEEDED(device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, (UINT)count, corners.data(), sizeof(Vertex))) && drewAll;   // (Drake's nit: said)
+					drewAll = SUCCEEDED(device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, (UINT)count, corners.data(), sizeof(Vertex))) && drewAll;   // (the nit: said)
 				}
 			}
 

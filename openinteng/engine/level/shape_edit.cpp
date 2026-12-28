@@ -328,7 +328,7 @@ namespace host
 		{
 			// FUN_00565bd0: the polygon's distinct corner points are added up and Q = ftol(sum / -n) (FUN_0042f9b0 divides, truncating toward 0): minus the average, so the polygon's centre goes to the origin.
 			// A triangle merged with another (its partner in the shape's SHPMRGDT, DAT_00914d3c: 0x565cef) adds the partner's corners it does not share (0x565de7-0x565e8e) and n is 4; one alone
-			// is its own corners. CORRECTED 2026-11-18 (Dietrich): ours took a merged triangle alone. INTENG BUG, FIXED: inteng divides a polygon alone by 3 whatever its corners (0x565d16), so a
+			// is its own corners. CORRECTED 2026-11-18: ours took a merged triangle alone. INTENG BUG, FIXED: inteng divides a polygon alone by 3 whatever its corners (0x565d16), so a
 			// file quad's centre came out a third too far; ours divides by the corners counted. NAMED: merge data that does not name another triangle of the shape is taken as none.
 			if ((size_t)polygon >= shape.polygons.size())
 			{

@@ -1,9 +1,9 @@
 // host_autoplot_floorside_test.cpp: THE FLOOR-ONLY CORRIDORS (autoplot_volumes.h, the climb side). Gap cause 2 (11-21: 25% of the no-box stalls): the volume
 // planner climbs a floor's wall only on a WHOLE side with no doorway on it, no other floor starting at it, and floor going on past it for under a quarter of its length.
 // A corridor that loses every side that way gets no climb-in and no entry: the levels' rule's floor walk only ("corridor, floor only"), and the ceiling lanes of its
-// neighbours end under its ceiling. Hudson's whole-corridor runs (Vasquez's gaps-2026-11-21.txt): SHED04 269 stalled frames (aliens come in on the ceiling over its exit
+// neighbours end under its ceiling. Hudson's whole-corridor runs (the gaps-2026-11-21.txt): SHED04 269 stalled frames (aliens come in on the ceiling over its exit
 // box), new02 469.
-// (a) THE WALL FOOT (Bishop's spec 11-21): floor past a side counts as "floor beyond" only where it goes on for at least 2 rows (600 mm); a one-row strip at the wall's
+// (a) THE WALL FOOT (the spec 11-21): floor past a side counts as "floor beyond" only where it goes on for at least 2 rows (600 mm); a one-row strip at the wall's
 // foot is the foot, and the climb box reaches over it to the wall. SHED04 (Genshd1 AI module 225): a tube corridor 18.3 m long, its north side a ragged one-row strip
 // at the floor's height under the wall, its south side the side room's seam, its ends the doorways.
 // The cells are the planner's own (its cell map, AUTOPLOT_VOLUME_MAP, on a hidden whole Genshd1 plot of bishop-int 0907c886: dietrich-proof/whole-map-0907c886): '#' a
@@ -251,7 +251,7 @@ int main()
 	// ---- (b) THE WALL PART: new02 ----
 	// new02 (Genshd1 AI module 398; Hudson: 469 stalled frames): its main floor (cells 12..29 x -22..-5, 5.4 m square) has a doorway on its south and its east side, a second
 	// floor's seam on its west side, and on its north side a wall for 3.3 m (cells 12..22: nothing past it) and an arm of floor going on for the rest (cells 23..29, five
-	// rows north): no whole side to climb, so a corridor, floor only. Bishop's spec (b): a side that is wall for at least 2.4 m gets its climb on that part only.
+	// rows north): no whole side to climb, so a corridor, floor only. The spec (b): a side that is wall for at least 2.4 m gets its climb on that part only.
 	// The planner's map (origin x -79050 z 96750), '#' y 1948, 'h' a raised object's top (the planner's grid has one there; any height over 100 above the floor reads
 	// the same: a fitting); the ceiling y -1363 over z 93450 and south (a lower band, lanes.exe), y -1948 north of it
 	puts("new02 (Genshd1 AI module 398), a room whose north side is wall for 3.3 m only, through the volume planner:");

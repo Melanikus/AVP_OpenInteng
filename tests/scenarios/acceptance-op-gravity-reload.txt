@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, Bishop's LEAD B from Frost's reload audit): Object Placement's Gravity lives through a placement. With Gravity on,
+# ACCEPTANCE (red first; 2026-11-24, the LEAD B from the reload audit): Object Placement's Gravity lives through a placement. With Gravity on,
 # the objects that fell stay where they fell when a new object is placed, and they go on falling: the game's engine still runs Gravity, as the toggle says.
 # WHY IT FAILED: every new object reloads the game's view of the level (PutTheNewObjectInPlay -> ShowTheWorkingBytes -> LevelView_ShowFile), and that close
 # switches the game's gravity off (LevelView_Close -> LevelView_SetGravity(false)) without writing where the objects fell. The view was made again from the

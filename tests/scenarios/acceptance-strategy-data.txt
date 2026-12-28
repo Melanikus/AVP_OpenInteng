@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data, THE PATH (2026-11-16, Bishop's order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
+# ACCEPTANCE: Strategy Data, THE PATH (2026-11-16, the order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
 # THE PATH means what Melanikus does with the mouse, nothing else: the file is OPENED (start-args, as a double click), the BAR is clicked to reach the screen (click-bar: the pointer goes to the top edge, a title and an item are
 # clicked where the editor draws them), an object is CLICKED in the 3D view, the RIGHT button opens the pop-up (inteng's second menu table: FUN_004b7c50 -> FUN_004b8350) and an entry of it is clicked, the window that opens is
 # answered by clicking its buttons or typing in its box. No select-row, no "item 0x..", no typed answers where inteng shows buttons. Every block names the inteng code it is traced from (dump-all-3.txt).
@@ -58,7 +58,7 @@ picture 7
 key Esc
 expect-selected 1
 # Assign once more on an object that has a strategy now: the confirm "Object already has a strategy.\nWould you like to replace it?" (0x5ee2b4), Yes / No, asked FIRST
-# (FUN_00528830 0x528874-0x52889d: only Yes opens "Select Strategy", Drake's 4ed6ac4); No keeps the strategy
+# (FUN_00528830 0x528874-0x52889d: only Yes opens "Select Strategy", the 4ed6ac4); No keeps the strategy
 click-win 120 500 right
 click-popup 4
 expect-dialog-kind confirm

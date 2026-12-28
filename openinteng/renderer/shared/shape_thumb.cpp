@@ -252,7 +252,7 @@ namespace host
 					picture.flags = e.flags;
 					picture.name = e.name;
 
-					// THE PATH IS THE FILE'S OWN BYTES (Frost's review of 4f0db774, MUST 1): held to the very rule the level's open holds every texture name to
+					// THE PATH IS THE FILE'S OWN BYTES (the review of 4f0db774, MUST 1): held to the very rule the level's open holds every texture name to
 					// (avpx level_file_name.h, as projload.cpp load_rif_bitmap does), so a stranger's shape can't name "..\..\x", "C:\x", "a.rim:stream" or a
 					// "\\server\share" path (opening a network path can hand the player's Windows sign-in to that server). A refused one is never read: its
 					// polygons are drawn shaded, and why is kept for the tile's words.
@@ -301,7 +301,7 @@ namespace host
 		uint32_t const pointValues = (uint32_t)model.points.size();
 
 		out += "shape";
-		add(&model.shapeFlags, sizeof(model.shapeFlags));   // what the game draws the shape by (Dietrich's SHOULD 1 on 7ad5b295)
+		add(&model.shapeFlags, sizeof(model.shapeFlags));   // what the game draws the shape by (the SHOULD 1 on 7ad5b295)
 		out += "points";
 		add(&pointValues, sizeof(pointValues));
 		add(model.points.data(), model.points.size() * sizeof(float));

@@ -1,5 +1,5 @@
 // verify_adjacent: the check of the Adjacent Modules scenarios (tests/scenarios/adjacent-*.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_adjacent.exe <the level the editor opened> <the copy it saved> touch <module> <member> <module2> <member2> (names): Recalculate Entry Points's Yes / No (AD-2): the first entry gone, the second kept, every other list the same modules
 //      ... touch <module> <member> <module2> <member2> others-may-change: the same two checks, after Module Linking's Exit + New / All Adjacencies (AD-6), whose own work makes chunks and puts

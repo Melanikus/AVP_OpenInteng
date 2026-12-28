@@ -49,9 +49,9 @@ namespace host
 #endif
 
 	// A film encoded (128 x 96 R G B frames at 15 a second, 22050 Hz 8-bit mono sound or none): *smk the .smk's bytes, false with the encoder's own words. The frames
-	// are read where they are held (the Video mode's cut, video_make.h VideoMake_Cut: no copy of them is made; Vasquez's MEDIUM on b6956a3d): frameCount frames of
+	// are read where they are held (the Video mode's cut, video_make.h VideoMake_Cut: no copy of them is made; the MEDIUM on b6956a3d): frameCount frames of
 	// kVideoImportFrameBytes at rgb, out of rgbHeld bytes held there (from rgb to the end of the caller's buffer), and pcmBytes of 8-bit sound at pcm (null and 0
-	// for none). False, the encoder never called, for no frames, a count whose bytes don't fit a size_t or are more than rgbHeld (Vasquez's SHOULD on 4db278d5: a
+	// for none). False, the encoder never called, for no frames, a count whose bytes don't fit a size_t or are more than rgbHeld (the SHOULD on 4db278d5: a
 	// pointer and a count can't say how big the buffer is, so a short one is refused here, whoever calls), or a sound pointer and count that don't go together.
 	// (It took a whole clip until 2026-11-29.)
 	bool SmkEncoder_EncodeFrames(SmkEncoder const &encoder, uint8_t const *rgb, size_t rgbHeld, int32_t frameCount, uint8_t const *pcm, size_t pcmBytes,

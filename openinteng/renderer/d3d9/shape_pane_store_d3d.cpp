@@ -1,5 +1,5 @@
 // shape_pane_store.cpp: THE LIVE PANES' STORE, ITS D3D PART (shape_pane_store.h; shape_pane_gpu.h's ShapePaneGpu_Upload, _Forget and _ForgetAll). Written
-// 2026-11-23 for AVP_OpenInteng: Bishop's split of the store at Frost's seam, its pure part Vasquez's (shape_pane_pack.h), this the card's.
+// 2026-11-23 for AVP_OpenInteng: The split of the store at the seam, its pure part the (shape_pane_pack.h), this the card's.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each listed shape's drawing is put on the card once a sitting (the owner: "The shapes don't change either (maps or shapes) they should live in the GPU"), and

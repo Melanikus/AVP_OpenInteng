@@ -193,7 +193,7 @@ int main()
 			std::to_string(t.min[1]) + ")");
 	}
 
-	// A PURE TARGET (Drake's gate 11-20, office01's exit 0, 981 under its doorway's top): the corridor's exit points 950 under its 3 m ceiling, between a hanging alien's
+	// A PURE TARGET (the gate 11-20, office01's exit 0, 981 under its doorway's top): the corridor's exit points 950 under its 3 m ceiling, between a hanging alien's
 	// low corners (900) and kAutoPlotHangClear (1000): both doorways still lanes, each exit's own box topped between those corners and its point
 	{
 		Corridor high = CorridorAt(0);
@@ -217,7 +217,7 @@ int main()
 		Check(clear && planHigh.exitsCovered == 2, "each exit's own box topped under a hanging alien's low corners (-2100) and at its point at most (-2050): tops" + tops);
 	}
 
-	// A PURE TARGET IN THE HANGING BAND (Drake's gate 11-20: Object11 exit 1, 874 under its doorway's top; BLOCK-10 exit 3, 841): the corridor's exit points 850 under its
+	// A PURE TARGET IN THE HANGING BAND (the gate 11-20: Object11 exit 1, 874 under its doorway's top; BLOCK-10 exit 3, 841): the corridor's exit points 850 under its
 	// 3 m ceiling, between a hanging alien's two corner heights (-3000 and -2100): both doorways still lanes, each exit's own box inside that band, clear of both
 	{
 		Corridor band = CorridorAt(0);
@@ -241,7 +241,7 @@ int main()
 		Check(inside && planBand.exitsCovered == 2, "each exit's own box between a hanging alien's corners (-3000, -2100), holding its point (-2150):" + spans);
 	}
 
-	// AN EXIT TO OPEN SKY STILL ENDS THE LANES THAT COME TO IT (Drake's gate on 0f3b6bcf: ENT-01's exit 0, RAMP-01's exit 2): the corridor's exit 1 with no ceiling over
+	// AN EXIT TO OPEN SKY STILL ENDS THE LANES THAT COME TO IT (the gate on 0f3b6bcf: ENT-01's exit 0, RAMP-01's exit 2): the corridor's exit 1 with no ceiling over
 	// its point nor past its doorway (no soffit, so no lane and no door box): its exit box linked aliens only to the ceiling's box, so the lane along the ceiling reaches it
 	{
 		Corridor sky = CorridorAt(0);
@@ -266,7 +266,7 @@ int main()
 		Check(toCeiling, "its exit box linked aliens only to the ceiling's box, so the lane along the ceiling ends at its doorway");
 	}
 
-	// A DOOR MODULE 0.4 M DEEP (Drake's gate on 164672c2, medoor02): its two exit boxes are linked to each other (the marine walks straight across), and the doorway pass's
+	// A DOOR MODULE 0.4 M DEEP (the gate on 164672c2, medoor02): its two exit boxes are linked to each other (the marine walks straight across), and the doorway pass's
 	// "a floor box linked to the exit box never climbs" took the earlier exit box's link to its own door box away: no lane could reach exit 0. Each exit's box keeps its door
 	{
 		Corridor thin = CorridorAt(0, 400);
@@ -322,7 +322,7 @@ int main()
 			")");
 	}
 
-	// A WALL BOX MADE (Drake's rule, the chain gate 11-20: Ops01's side doorways had no wall within 3 m, their strips walked, the exit box was the start): corridor B has no climb
+	// A WALL BOX MADE (the rule, the chain gate 11-20: Ops01's side doorways had no wall within 3 m, their strips walked, the exit box was the start): corridor B has no climb
 	// station at its doorway from A, so a wall box is made beside the opening, its centre in the doorway's wall (x 6000 + 100), and the doorway's floor climbs to it
 	size_t climbsToMade = 0;
 
@@ -404,7 +404,7 @@ int main()
 	Check(!oldCross.continuous && oldCross.why.find("its target's box") != std::string::npos, "v1's shape: the crossing breaks, the alien in its target's box (" +
 		oldCross.why + ")");
 
-	// THE DOORWAY START (Drake's hand2, 11-19 "fold it into v2"; Frost's probe of hand1 and Drake's lanes up on v2d, Genshd1's Ops01 81 and 78, opscen03 72): an
+	// THE DOORWAY START (the hand2, 11-19 "fold it into v2"; the probe of hand1 and the lanes up on v2d, Genshd1's Ops01 81 and 78, opscen03 72): an
 	// alien standing on B's floor just inside the doorway from A, heading for B's far exit. The stock heading (bh_waypoint.cpp after FindBestRoute): held by one box it
 	// heads for the route's second box's centre, by two or more for its start's own centre. v2d: the exit box (its centre 1 m past the doorway, in A) was the route's
 	// start, so the alien headed back out. hand2: the floor box at the doorway is the start, linked aliens only to the ceiling's box over it; the exit box links the
@@ -420,7 +420,7 @@ int main()
 
 	for (std::vector<int32_t> const &cell : tiledB.floor.cells) tiledB.floor.ceilings.push_back(std::vector<int32_t>{ cell[0], -3000, cell[2] });
 
-	// the climb station at the doorway from A (Drake's AutoPlotGrid_ClimbStation): up the -z side wall (z -1000) to the ceiling, its top the ceiling cell beside the wall
+	// the climb station at the doorway from A (the AutoPlotGrid_ClimbStation): up the -z side wall (z -1000) to the ceiling, its top the ceiling cell beside the wall
 	tiledB.doors[0].stationFound = true;
 	tiledB.doors[0].stationTop[0] = 6150; tiledB.doors[0].stationTop[1] = -3000; tiledB.doors[0].stationTop[2] = -850;
 
@@ -431,7 +431,7 @@ int main()
 	host::AutoPlotPlan const pt = host::AutoPlot_PlanConsolidated(tiledB.ways, tiledB.exits, tiledB.floor, tiledB.doors, 1.0);
 	int32_t const farExit[3] = { 12100, -310, 0 };
 
-	// Bishop's gate on the chain (11-20, Drake's lanes up: 52 stall/back places; Drake's rules): (1) the exit box a pure target: no standing alien's corner (feet, 900 up) is in it, so
+	// The gate on the chain (11-20, the lanes up: 52 stall/back places; the rules): (1) the exit box a pure target: no standing alien's corner (feet, 900 up) is in it, so
 	// it is never a route's start (no alien heads back past the doorway); (2) a floor box linked to the exit box never climbs (ceiling -> wall -> floor -> exit tied the lane);
 	// (3) a floor box climbs only to a centre in a wall (one over open floor: the alien stands under it, its speed 0)
 	size_t inExitBox = 0, climbingNeighbours = 0, openAir = 0;
@@ -478,7 +478,7 @@ int main()
 	size_t backOut = 0, startsInExit = 0, walks = 0, places = 0;
 	std::string firstBad;
 
-	// Drake's review of 1ac57e1b: (a) the floor box at the doorway starts AT its line (a corner reaches 450: a face further in leaves a band only the exit box holds);
+	// The review of 1ac57e1b: (a) the floor box at the doorway starts AT its line (a corner reaches 450: a face further in leaves a band only the exit box holds);
 	// (b) the ceiling's box it links has its centre IN the side wall at the ceiling's corner (a centre over the floor: the alien stands under it, its speed 0)
 	int nearestFace = 1 << 30, cornerZ = 0;
 

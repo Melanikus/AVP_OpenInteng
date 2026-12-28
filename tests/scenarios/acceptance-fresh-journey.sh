@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-fresh-journey.sh <editor exe>: A NEW PLAYER'S JOURNEY, END TO END (2026-11-24, Bishop's order for beta.0; R-INT-17: "the fresh-install path
+# acceptance-fresh-journey.sh <editor exe>: A NEW PLAYER'S JOURNEY, END TO END (2026-11-24, the order for beta.0; R-INT-17: "the fresh-install path
 # ... tested as a new player meets it"; the owner installs beta.0 as a fresh player: both shape_rifs folders moved away, [ShapesScanned] taken out of the ini).
 # Each step has its own acceptance (acceptance-first-launch.sh: the zip's ini in <game>\Tools; acceptance-shapes-found-1/2: the FOUND form and the search;
 # acceptance-shape-picker-letgo: the picker on the path; mapper-journey: placing through the picker; acceptance-hub-save: a hidden run's save), but none runs

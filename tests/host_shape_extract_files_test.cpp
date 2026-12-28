@@ -1,5 +1,5 @@
 // The test for ShapeExtract_ReadMapFile (openinteng/engine/files/shape_extract_files.h): a map's file read as HOSTILE input, the read Option C makes of every map
-// (Frost's shapes piece for Dietrich, 2026-11-23: "THE HOSTILE MAP READ", All stock maps' own rules as a call of its own). Real files, in a folder this
+// (the shapes piece for Dietrich, 2026-11-23: "THE HOSTILE MAP READ", All stock maps' own rules as a call of its own). Real files, in a folder this
 // test makes in the temp folder and takes away again:
 //   a plain file is read whole, and its SHA-256 is the right one (known bytes, a known sum: not only the helper's own word); one of exactly 16 MB is read
 //   and each of these is REFUSED, in its own words: no such file; a hard link's second name (and its first, which has two names too); a junction named
@@ -18,7 +18,7 @@
 
 #include <windows.h>
 
-#include "make_junction.h"   // a junction made without a shell (Vasquez)
+#include "make_junction.h"   // a junction made without a shell
 #include "shape_extract.h"
 #include "shape_extract_files.h"
 

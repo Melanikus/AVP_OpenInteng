@@ -1,4 +1,4 @@
-// autoplot_entry_reach.h: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (Bishop's spec (a) 11-21, the tall-entry refusals). Pure: boxes in,
+// autoplot_entry_reach.h: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (the spec (a) 11-21, the tall-entry refusals). Pure: boxes in,
 // boxes out, no level. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A ceiling entry is its ceiling's band (from 200 into the highest ceiling over its floor cells to 450 under the lowest: a hanging alien's reach), stretched to
@@ -38,7 +38,7 @@ namespace host
 	// place; the cuts made are returned (none: the box as it was)
 	std::vector<AutoPlotEntryReachCut> AutoPlot_EntryReachClear(double lo[3], double hi[3], double bandLo, double bandHi, std::vector<std::vector<double> > const &aims);
 
-	// ONLY WHERE THE REPAIR CAN'T (Bishop's (a') 11-21): whether box b of the list has a place for its centre that the volume repair's V2 would find, at its centre's
+	// ONLY WHERE THE REPAIR CAN'T (the (a') 11-21): whether box b of the list has a place for its centre that the volume repair's V2 would find, at its centre's
 	// height, inside b and in no other box (autoplot_volume_repair.cpp, Drake's: the places it tries on each axis are b's own two ends and just outside every other box's
 	// ends, 1 and 2 past them, inside b; one axis at a time from the centre, then both; the game's test on the loaded numbers, the file's times the scale, the loader
 	// taking 1 off each max). An aim whose box has such a place is the repair's to move: the planner leaves its entry whole (STEPS04 and genstrs, a get-out 1 mm inside

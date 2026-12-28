@@ -1689,7 +1689,7 @@ static std::vector<unsigned char> MessagePayload(int message)
 }
 
 // A level put back after an edit that's given up (the picker's object attached to the mouse, then a right click or Esc): the same bytes, and changed only
-// when the bytes put back aren't the level of the file it stands for (as opened or as last saved). (Added 2026-11-24, Bishop's order
+// when the bytes put back aren't the level of the file it stands for (as opened or as last saved). (Added 2026-11-24, the order
 // for the attach: "Same bytes AND the same changed state".)
 static void TestPutBackLevel()
 {

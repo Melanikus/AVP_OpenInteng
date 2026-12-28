@@ -6,7 +6,7 @@
 // ships in the editor. The project builds it with /p:StockProof=true, which swaps this file in for editor_main.cpp.
 //
 // It's not a test the repository runs: it needs the game's own levels, which are never in the repository, and a Direct3D device. It's
-// run by hand, in a lane, with Bishop's word. Nobody is at the screen (nobody_watching.h): its window is hidden as soon as Direct3D is in
+// run by hand, in a lane, with the word. Nobody is at the screen (nobody_watching.h): its window is hidden as soon as Direct3D is in
 // it, and never takes the keyboard.
 //
 // WHAT IT PROVES, in a data folder laid out as the game's own (avp_rifs, avp_huds, fastfile, shaders):

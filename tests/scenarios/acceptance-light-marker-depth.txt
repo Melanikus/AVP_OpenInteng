@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-25, Bishop's order after the owner's "do they have Z depth or draw on top of each other?" on the editor's icons): A LIGHT MARKER'S FACES
+# ACCEPTANCE (red first; 2026-11-25, the order after the owner's "do they have Z depth or draw on top of each other?" on the editor's icons): A LIGHT MARKER'S FACES
 # HIDE EACH OTHER BY DEPTH, as inteng's marker block does (a display block in the game's scene, drawn with the depth buffer). Ours are the avpx hook's triangles
 # (R_SetEditorWorldTriangles): tested against the level's depth but NOT written into it, and Light Sourcing gave them in the shape's own order, light after light
 # (construction_modes_screen.cpp LightMarkerTriangles), so a face drawn later was seen over a nearer one: the pyramid's base (808000, behind its apex) over its sides.

@@ -23,7 +23,7 @@ static OpenLevelFile const *theOpenLevel = nullptr;
 // The same open, when the editor gave it to be changed (LevelObjects_Hold): for the edits that add or take away an object
 static OpenLevelFile *theOpenLevelForEdit = nullptr;
 
-// How many times a level was given (or taken away) here: LevelObjects_Generation (Vasquez, 2026-11-23). A level opened again in the same OpenLevelFile has
+// How many times a level was given (or taken away) here: LevelObjects_Generation (2026-11-23). A level opened again in the same OpenLevelFile has
 // the same address, so only this tells that the level changed
 static uint64_t theGeneration = 0;
 

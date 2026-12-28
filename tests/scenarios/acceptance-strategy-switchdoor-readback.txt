@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-25, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): a SWITCH DOOR (59) edits in a FORM
+# ACCEPTANCE (red first; 2026-11-25, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): a SWITCH DOOR (59) edits in a FORM
 # (strategy_forms_modules.cpp SwitchDoorRows; its page was strategy_views.cpp SwitchDoorLinesAvp, FUN_0052d490): one row, the Associated door, a drop-down of the level's objects
 # with Pick. The drop-down's choice is written as the page's pick writes it (kPickSwitchDoor): the door named, and an object with no strategy given a Switch Door naming this one.
 # The path (Invasion, the file opened as a double click): gARAGDOR (no strategy in stock Invasion) given a Switch Door, Edit Strategy, APCmod chosen, Ok; the saved copy is read

@@ -64,7 +64,7 @@ static host::AutoPlotWay FloorWay(int32_t x0, int32_t x1, int32_t z, int32_t ste
 	return way;
 }
 
-// The game's own test of a place in a box (WaypointContainsPoint, as Frost's checker does it): each number times the level's scale with what's after the point cut off,
+// The game's own test of a place in a box (WaypointContainsPoint, as the checker does it): each number times the level's scale with what's after the point cut off,
 // inside = lowest <= place <= highest - 1
 static bool GameHolds(host::WaypointRec const &box, int32_t const place[3], double scale)
 {
@@ -472,7 +472,7 @@ int main()
 	Check(plan.floorBoxes >= 10 && plan.list.size() - plan.floorBoxes == 1, "6 m of corridor: " + std::to_string(plan.floorBoxes) + " floor tiles under 1 ceiling highway box (the floor price, " +
 		std::to_string(host::kAutoPlotFloorPrice) + ")");
 
-	// THE CEILING TILED (Drake's rule from the hand-built Ops01, 11-19): the route with the fewest boxes wins, so the ceiling a few long boxes edge to edge, the floor many.
+	// THE CEILING TILED (the rule from the hand-built Ops01, 11-19): the route with the fewest boxes wins, so the ceiling a few long boxes edge to edge, the floor many.
 	// The ways' ceiling covered only where an alien way went (Genshd1 v2d: Ops01's door box 0 an island 2 m past the ceiling's last box); the grid's ceiling over every floor
 	// cell covers it all
 	printf("THE CEILING TILED FROM THE CEILING OVER THE FLOOR CELLS\n");
@@ -588,7 +588,7 @@ int main()
 
 	Check(host::AutoPlot_Plan({}, {}, 1.0).list.empty() && host::AutoPlot_Words(host::AutoPlot_Plan({}, {}, 1.0)) == "0 boxes, 0 links (0 aliens only); exits covered 0 of 0", "no ways: nothing");
 
-	// Drake's gate 11-20, BLOCK-10: its roof and its ground were joined only by exit 3's box (the nearest pair of the two parts), so an alien on the roof going to exit 0 headed
+	// The gate 11-20, BLOCK-10: its roof and its ground were joined only by exit 3's box (the nearest pair of the two parts), so an alien on the roof going to exit 0 headed
 	// for that box's centre past the doorway, into EXT-05. A ground 4 m under a roof, no way between them, and an exit 2 m up that no way's box holds: its own box stands on
 	// the ground and its top is 0.3 m under the roof's box, nearer it than the ground's 2.3 m. The parts are joined by the roof's box and the ground's, never through the exit's
 	printf("AN EXIT BOX IS AN END, NEVER A WAY THROUGH: A ROOF AND A GROUND NO WAY JOINS, AN EXIT'S BOX NEARER THE ROOF THAN THE GROUND IS\n");
@@ -622,7 +622,7 @@ int main()
 	Check(groundToRoof && !exitToRoof, std::string("the ground's box linked to the roof's (") + (groundToRoof ? "yes" : "no") + "), the roof's not to the exit's box (" + (exitToRoof ? "it is" : "no") +
 		"): the exit's box is an end, never the way between two parts");
 
-	// Drake's gate on b99de13d, med02 (36 S): a raised floor no way joins (boxes 29, 30) was linked aliens only to the ceiling's band 0.55 m over it, its centre 10 m off,
+	// The gate on b99de13d, med02 (36 S): a raised floor no way joins (boxes 29, 30) was linked aliens only to the ceiling's band 0.55 m over it, its centre 10 m off,
 	// where floor boxes were 1.2 m beside it; heading for that centre the alien walks under it and stands. A hall (its floor, up its wall at x 2000, its ceiling 3 m up
 	// back to x -6000) and a ledge 0.8 m up under that ceiling, 2.2 m from the hall's floor, that no way joins: the ledge joins the floor, not the ceiling's box over it
 	printf("A FLOOR ISLAND JOINS A FLOOR OR A WALL FIRST, NOT A CEILING'S BOX OVER IT\n");
@@ -674,7 +674,7 @@ int main()
 	Check(ledgeToFloor && !ledgeToCeiling, std::string("the ledge linked to the hall's floor (") + (ledgeToFloor ? "yes" : "no") + "), not to the ceiling's box over it (" +
 		(ledgeToCeiling ? "it is" : "no") + "): a floor box climbs only into a wall");
 
-	// Drake's gate on e0a30bd6, Object11 (74 stall places): one 24 m ceiling tile over a ceiling sloping from -2377 down to -1500 held the head corners of the aliens
+	// The gate on e0a30bd6, Object11 (74 stall places): one 24 m ceiling tile over a ceiling sloping from -2377 down to -1500 held the head corners of the aliens
 	// standing on a platform under its high end (another module's floor), and the cut over their heads was refused by the tile's lowest place. A room 12 m long whose
 	// ceiling slopes from 3.0 m to 2.2 m up, and a platform 1.3 m up under the high end that is not the room's own floor: no ceiling box holds a head on the platform,
 	// and every place under the ceiling is still hung

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-18, THE OWNER'S ADDITION through Bishop: "the editor reads the user's FMVs"): a MESSAGE strategy's number names an FMV. Strategy n plays
+# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S ADDITION through Bishop: "the editor reads the user's FMVs"): a MESSAGE strategy's number names an FMV. Strategy n plays
 # FMVs\message<n>.smk from the data folder only (FmvCutscenes.cpp StartTriggerPlotFMV; (n - 1) + TEXTSTRING_LEVELMSG_001 = n; avp_fopen, no other folder: AvP-docs/engine/inteng/reassess/
 # fmv-trace-dietrich.md FMV-T-1..5). inteng never lists or checks one (FMV-I-1): ours lists the data folder's message FMVs in the Message window's number box (still typed into, as inteng's box)
 # and says on the status line what the game makes of the number: its FMV's numbers, that it is not AvP's message format, that it is not a video the game can play, or that there is none
@@ -6,7 +6,7 @@
 # THE PATH: the Genshd1 (the game folder's copy of 11-18 ~19:30, read-only, SHA256SUMS beside it; messages 47 on message13 and 48 on messageending), opened as a double click; the run's
 # own data folder gets three of the FMVs and two hostile files (message-fmv\make-fmvs.cmd: 47, 167 the; 238 the 11025 Hz 16-bit; 165 a Bink start; 166 50 bytes).
 # RED on the bishop-int before it (2037ce93): no FMV words, and the number box is inteng's plain box.
-# THE SHARD MADE AFRESH AFTER IT (2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, the card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So
 # run-shards mirrors the data afresh after it.
 # changes-data

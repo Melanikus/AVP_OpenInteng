@@ -627,7 +627,7 @@ namespace host
 		}
 
 		// V3: a HIGH's centre in another box (an entry, nearly always). The planner makes a HIGH on a floor rectangle's side, its centre 1 past the floor's edge and
-		// kAutoPlotInto over the ceiling, the box reaching kAutoPlotVolumeClimbRoom back into the room and out to the face's foot (autoplot_volumes.cpp, Drake's hand6g).
+		// kAutoPlotInto over the ceiling, the box reaching kAutoPlotVolumeClimbRoom back into the room and out to the face's foot (autoplot_volumes.cpp, the hand6g).
 		// From those numbers: the side (the axis on which the centre is kAutoPlotVolumeClimbRoom + 1 from the box's inner end), the face's slope (from the ceiling,
 		// the box's top + kAutoPlotInto, down to the vertex, its bottom, over the face's reach), and so the place past the holders' outer end at the same height over
 		// the face. (a) That place in the box and in no other: the centre slides there. (b) Else, a jump catcher (one link, to an entry holding its centre) is taken

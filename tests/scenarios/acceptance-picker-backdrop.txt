@@ -1,5 +1,5 @@
 # THE PICKER'S TILES ON A HALF-SEE-THROUGH BLACK BOX (2026-11-24; the owner, on the Tools build with the live panes: "I want a 50% oppacity background in
-# black behind the spinning images, bit hard to see"; Bishop's reading: each tile's square gets a black fill at 50% opacity, UNDER its turning shape, the level
+# black behind the spinning images, bit hard to see"; the reading: each tile's square gets a black fill at 50% opacity, UNDER its turning shape, the level
 # showing through it faintly; the names, the yellow frame, the green border and the scroll bar unchanged over it; every tile alike, a "can't be drawn" one too).
 # Measured on the editor's own frame (expect-tile-backdrop): each tile's two bottom corners, where no fitted shape, border or words reach, against the same
 # pixels with the picker closed (picture 1, the level alone): about half as bright with the box (0.5; 0.35 to 0.65 allowed for the level's own flicker and the

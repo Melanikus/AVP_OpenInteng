@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): V in Track Editing's END EDIT snaps the flying end marker to a vertex, live (T-3b of reassess/track-editing-closeout-vasquez.md; Vasquez, 2026-11-17).
+# ACCEPTANCE (red first): V in Track Editing's END EDIT snaps the flying end marker to a vertex, live (T-3b of reassess/track-editing-closeout-vasquez.md; 2026-11-17).
 # inteng's state 3 sends V (slot 0xd87a96, 0x4dc8f6-0x4dc902) to FUN_004dd280, as Object Placement's V does, on the FLYING object, which in the end edit is the end marker (F flies it):
 # its place and matrix are saved, every frame it is put back to them and snapped under the pointer (0x4dc995-0x4dca28, FUN_004f7000); a LEFT press keeps the snap, Escape (0x4dca33) puts
 # it back. Finish End Pos Edit then takes the marker as the section's end. RED before T-3b: V did nothing in Track Editing (the marker stayed at the end, the section ended where it did).

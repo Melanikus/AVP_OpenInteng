@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Frost 2026-11-25, the E pages' MVP): the Mission Objective E page as a FORM (strategy_forms_paths.cpp StrategyFormRows_Extra), reached from a nested
+# ACCEPTANCE (red first; 2026-11-25, the E pages' MVP): the Mission Objective E page as a FORM (strategy_forms_paths.cpp StrategyFormRows_Extra), reached from a nested
 # List's target line: Invasion's "dropship ken" (76, a Hierarchy Object) has flag 0 with one target, endmissionobject (70, a Mission Objective), on (request 1). Its line's
 # "Extra data..." opens "Target  -  endmissionobject": three boxes, the page's three bits (visible 1, possible 2, complete 4). "Make objective visible" ticked: data 1, so the
 # word read back is 1 << 1 | 1 = 3, the effect and its target otherwise as they were. RED before the E forms: Extra data... opened inteng's page.

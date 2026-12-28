@@ -1,5 +1,5 @@
 // verify_polyflags: two saves of one level hold the same polygon flags and types in every object's shape, read through the game's chunk library (as verify_texmap). Written 2026-11-17 by
-// Melanikus (Drake) for AVP_OpenInteng (Object Placement's lighting, OP-3 / OP-44: the look sets the game's own item bits, iflag_nolight, and none of it may reach the file). AVP_OpenInteng's own
+// Melanikus for AVP_OpenInteng (Object Placement's lighting, OP-3 / OP-44: the look sets the game's own item bits, iflag_nolight, and none of it may reach the file). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_polyflags.exe <copy A> <copy B>

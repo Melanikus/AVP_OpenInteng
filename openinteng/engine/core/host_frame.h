@@ -1,11 +1,11 @@
 // host_frame.h: where things are in the editor's window, from the fixed panels' layout (openinteng/modes/shared/widgets/panel_layout.h). Written 2026-11-14 by
-// Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Which panel a click lands in, so the click goes to that panel and no other, worked out as plain sums so a test can try every place.
 // A box holds a point as ui::BoxHolds says (panel_layout.h), and as the layout never puts two boxes on the same pixel, no point is in
 // two panels.
 // (The level's view has a child window of its own over its box, so it needs no viewport from here: the Direct3D viewport this file
-// used to work out went with it, Apone's review W2, 2026-11-14.)
+// used to work out went with it, the review W2, 2026-11-14.)
 
 #pragma once
 

@@ -1,6 +1,6 @@
 // The test of StrategyMode_HasEach (strategy_mode.h): for every object of a stock level, the same answer as StrategyMode_Has, which builds and walks the whole level again for each
 // object (Strategy Data's green marks asked it for every object each time the level changed: 3 s and more on Derelict after a Create Virtual Object, the owner's "3 second lock",
-// Vasquez's probe 2026-11-24). Also an ID no object has (NoObject) and no level (BadCall). The two times are printed, not checked (a busy machine moves them). Needs the stock levels
+// The probe 2026-11-24). Also an ID no object has (NoObject) and no level (BadCall). The two times are printed, not checked (a busy machine moves them). Needs the stock levels
 // (its .runargs: Derelict, Genshd1). Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <windows.h>

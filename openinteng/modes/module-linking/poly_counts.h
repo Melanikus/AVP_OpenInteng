@@ -1,7 +1,7 @@
 // poly_counts.h: Module Linking's polygon counts (Base > Show Poly Counts 0xcc, FUN_004c0950; Show All 0xca's colours), as plain functions over the open level. Written
 // 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT inteng DOES (Vasquez's read, AvP-docs\engine\inteng\module-linking-reads.md section 1; FUN_004d5e60, FUN_004c93f0, FUN_004c0950): the polygon count of a module is the
+// WHAT inteng DOES (the read, AvP-docs\engine\inteng\module-linking-reads.md section 1; FUN_004d5e60, FUN_004c93f0, FUN_004c0950): the polygon count of a module is the
 // polygons drawn when the player stands in it: its own shape's plus the shape of every distinct other module its VMDARRAY lists.
 //   count(shape) with no SHPMRGDT = the shape's polygon count; with SHPMRGDT = for each polygon i with merge_data[i] < i (-1, or the second half of a merged pair) 1, or 2 when
 //   the polygon's flag word has bit 31 (0x80000000).

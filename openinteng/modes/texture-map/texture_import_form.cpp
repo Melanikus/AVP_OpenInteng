@@ -68,7 +68,7 @@ host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWo
 		"A texture to replace " + lock.replacing + ", made from " + pictureWords + "\nat that texture's own size and saved under graphics\\Custom: every polygon keeps its mapping" :
 		"A texture for the open level, made from " + pictureWords + "\nand saved under graphics\\Custom: it is offered in Texture Map at once";
 
-	// AS WIDE AS ITS WORDS (Drake 2026-11-24, as the Save video form, video_mode.cpp): the label's words start 0x12 + 1 in (Dialogs_Draw draws a label from its
+	// AS WIDE AS ITS WORDS (2026-11-24, as the Save video form, video_mode.cpp): the label's words start 0x12 + 1 in (Dialogs_Draw draws a label from its
 	// box's x + 1), and its longest line must end inside the window with the same 0x12 to spare: so the width is that line's, in the font in use, plus 0x24 + 1,
 	// and never under 460. Each line is measured on its own (a label is drawn a line under a line).
 	int32_t width = 460;

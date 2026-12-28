@@ -2,9 +2,9 @@
 // the game's files and GitHub's runner runs it.
 //   (1) a good WAV (PCM, 16 bits, mono, 22,050 a second) is taken, with what it holds; 8 bits stereo too; one with an even chunk between the format and the data
 //       (as 5 stock sounds have: fact, smpl) too
-//   (2) every refusal by the game's own words (Drake's game PR 2, wav_chunks.h), each file one change from a good one: no RIFF, no WAVE, another chunk first, a format of 14 or 20 bytes, an 18-byte
+//   (2) every refusal by the game's own words (the game PR 2, wav_chunks.h), each file one change from a good one: no RIFF, no WAVE, another chunk first, a format of 14 or 20 bytes, an 18-byte
 //       format with cbSize set, format 2, 3 channels, 24 bits, a rate of 0, numbers that don't agree, no data, data past the end, empty data, an odd chunk before
-//       the data, a chunk past the end before the data, data of 64 MB + 1; and the game's own rules (Drake's game PR 2): the RIFF's size past the file, the
+//       the data, a chunk past the end before the data, data of 64 MB + 1; and the game's own rules (the game PR 2): the RIFF's size past the file, the
 //       data past the RIFF's size, data that isn't a whole number of frames
 //   (3) the 250,000-byte line: 250,000 taken without the flag, 250,001 taken WITH it (Steam AvP's limit is a warning)
 //   (4) every shorter copy of a good file is refused (nothing is read past the bytes given), and no bytes at all
@@ -217,7 +217,7 @@ static void TestRefused()
 	memset(&avg0[8], 0, 4);
 	Refused(Riff({ Chunk("fmt ", avg0), Chunk("data", Bytes(10, 1)) }), "its bytes a second aren't its rate times its block size", "bytes a second of 0");
 
-	// THE GAME'S OWN RULES (Drake's game PR 2): the RIFF's size inside the file; the data inside the RIFF's size; the data a whole number of frames
+	// THE GAME'S OWN RULES (the game PR 2): the RIFF's size inside the file; the data inside the RIFF's size; the data a whole number of frames
 	Bytes riffPast = Good();
 
 	riffPast[4] = (uint8_t)(riffPast[4] + 2);   // the RIFF says 2 bytes more than the file holds

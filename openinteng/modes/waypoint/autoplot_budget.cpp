@@ -27,7 +27,7 @@ size_t host::AutoPlotBudget_FromText(std::string const &text, std::string *words
 	std::string const given = text.substr(first, last - first);
 
 	// plain digits only: a sign, a comma or a dot between thousands (8,000,000; pt-BR's 8.000.000), a space inside or a letter is refused WHOLE (the old read kept a
-	// number's leading digits, so 8,000,000 was 8: Drake's review of 6774ce25, MUST 1)
+	// number's leading digits, so 8,000,000 was 8: The review of 6774ce25, MUST 1)
 	bool digits = true;
 
 	for (char const c : given)

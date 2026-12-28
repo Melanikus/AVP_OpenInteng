@@ -1,6 +1,6 @@
 // The test for writing an EMPTY link tree (the editor's WriteTheLinks when the last link of a module was deleted): host::DropModuleLinks (openinteng/modes/object-placement/object_edit.cpp) then the module flag out
 // (host::SetModuleObjectFlag, openinteng/modes/object-placement/object_base.cpp): the module has no VMDARRAY and no flag 0x200 afterwards, so its links and its flag agree. A NAMED DEVIATION from inteng, which
-// leaves the old VMDARRAY (AvP-docs\director\plans\drake-deviations.md; Apone's check, Bishop's ruling). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own
+// leaves the old VMDARRAY (AvP-docs\director\plans\drake-deviations.md; the check, the ruling). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_empty_links_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.

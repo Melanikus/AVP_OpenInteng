@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): F's FLIGHT LEAVES THE OBJECT DRAWN WHERE IT FLEW (Vasquez's find, 11-18). Object Placement's F flies a live copy of the object (inteng FUN_004dd280 moves the object
+# ACCEPTANCE (red first): F's FLIGHT LEAVES THE OBJECT DRAWN WHERE IT FLEW (the find, 11-18). Object Placement's F flies a live copy of the object (inteng FUN_004dd280 moves the object
 # itself every frame); J again writes its place and turn (TrackSetObjectPose) and ends the flight. The level and the saved copy had the new place, but the view drew the object where the
 # level was LOADED: ending the flight frees the copy, and the level's bytes never move a display block already made. Now the real block is put where it flew (LevelView_PutObjectAt).
 # The owner's Genshd1 copy as a double click: camera-corner on the lift platform, the click in the middle selects it, F, numpad 3 held (the object flies), J again.

@@ -34,20 +34,20 @@ namespace host
 {
 	int32_t const kAutoPlotVolumeClimbLength = 2400;   // the climb-in's and the get-out's length along their wall / the room
 	int32_t const kAutoPlotVolumeOffWall = 700;        // an entry's centre this far off the climb wall's face (R1: 76 degrees off the normal at the wall's top)
-	int32_t const kAutoPlotVolumeUnder = 300;          // the climb-in's centre this far under the ceiling, 100 beyond the side's face there (Drake's hand5b)
+	int32_t const kAutoPlotVolumeUnder = 300;          // the climb-in's centre this far under the ceiling, 100 beyond the side's face there (the hand5b)
 	int32_t const kAutoPlotVolumeHang = 1001;          // the get-out's top this far under the ceiling: a hanging alien (its lower corners 900 under) is never in it on a lane
-	                                                   // (Drake's hand5b 11-20: at 700 every entry centre was held by the get-out too, and held by 2 boxes it stalls)
-	int32_t const kAutoPlotVolumeClimbRoom = 100;      // the climb-in reaches this far into the room (Drake's hand5b: at 450 a hanging alien 700 out was still in it)
-	int32_t const kAutoPlotVolumeEntryClear = 600;     // an entry's centre at least this far (x and z) outside every other entry (Drake's hand5b corner)
-	int32_t const kAutoPlotVolumeTopClear = 1051;      // an exit volume's top this far under the soffit: MORE than 1000 under the real ceiling (Drake's D3; the grid's
+	                                                   // (the hand5b 11-20: at 700 every entry centre was held by the get-out too, and held by 2 boxes it stalls)
+	int32_t const kAutoPlotVolumeClimbRoom = 100;      // the climb-in reaches this far into the room (the hand5b: at 450 a hanging alien 700 out was still in it)
+	int32_t const kAutoPlotVolumeEntryClear = 600;     // an entry's centre at least this far (x and z) outside every other entry (the hand5b corner)
+	int32_t const kAutoPlotVolumeTopClear = 1051;      // an exit volume's top this far under the soffit: MORE than 1000 under the real ceiling (the D3; the grid's
 	                                                   // soffit reads a few mm high: at 1001 six exits on 1d4b78e7's path were 998-1000 under it)
 	int32_t const kAutoPlotVolumeAimUnder = 100;       // an entry's and a ceiling piece's (HIGH's) centre this far UNDER the ceiling face: a hanging alien's box (the
-	                                                   // ceiling to 900 under it) holds it, and a climber on an upper face heads along it (Bishop 11-20, the loop the
-	                                                   // owner sat through at gencor01's climb, Frost's run 153834: aims 100 INTO the ceiling, held by no box; at the
+	                                                   // ceiling to 900 under it) holds it, and a climber on an upper face heads along it (11-20, the loop the
+	                                                   // owner sat through at gencor01's climb, the run 153834: aims 100 INTO the ceiling, held by no box; at the
 	                                                   // climb's top the flattened move pushed into the upper chamfer, NPC_IsObstructed, then Avoidance down the tube.
 	                                                   // hand6g has it too: the gold compare names this difference)
 	int32_t const kAutoPlotVolumeSloped = 600;         // a side reaching more than this past the floor is SLOPED (a tube's 45-degree faces): its climb in LOW and HIGH
-	int32_t const kAutoPlotVolumeLowOver = 400;        // LOW reaches this far over the vertex's height, HIGH down to it: they overlap by this (the hand-over; Drake's hand6g
+	int32_t const kAutoPlotVolumeLowOver = 400;        // LOW reaches this far over the vertex's height, HIGH down to it: they overlap by this (the hand-over; the hand6g
 	                                                   // had 500: 400 keeps the climb-side HIGH's aim, 495 over it, out of LOW)
 	int32_t const kAutoPlotVolumeHighUp = 1000;        // VASQUEZ'S RULE 2 (11-20, the game's own frames at gencor01's climb with Rebellion's NPC_IsObstructed): a climb-side
 	int32_t const kAutoPlotVolumeHighUnder = 300;      // HIGH's aim this far up the upper face from the crease and this far under the face, this far along the tube
@@ -55,7 +55,7 @@ namespace host
 	                                                   // lands with its up axis 60-80 degrees behind the face: an aim far up it is turned into it (11 frames, Avoidance).
 	                                                   // At 400 the body (450 across) was in the other half, the game's own box, so it never moved on (5444c5b4); at 600
 	                                                   // (1fc3dd51) and 1500 a climber that JUMPED into the climb wedges in the crease, its y row behind, and gets Avoidance
-	                                                   // (Vasquez on Frost's run 174100, a10, both arrivals replayed); 2500 along, its move runs along the crease while the
+	                                                   // (Vasquez on the run 174100, a10, both arrivals replayed); 2500 along, its move runs along the crease while the
 	                                                   // y row turns, and both arrivals pass the entry
 	int32_t const kAutoPlotVolumeHighEndClear = 1050;  // a split piece's aim at least this far in from its ends (600, an exit box's reach inside its doorway, and the body's
 	                                                   // 450): on a short half it comes back toward the middle, never into the exit's box or the other half
@@ -66,23 +66,23 @@ namespace host
 	int32_t const kAutoPlotVolumeSide = 600;           // an entry's and an exit box's half width at the doorway
 	int32_t const kAutoPlotVolumeFlat = 1000;          // an entry takes the ceiling places this near the ceiling's top (a sloped edge lower than this is left out)
 	size_t const kAutoPlotVolumeFloorsMost = 6;        // floor rectangles at most (the cells' leftovers are the stock dropout, counted)
-	double const kAutoPlotVolumeFlatStep = 100.0;      // a floor level is a flat patch: neighbouring cells at most this apart in height (Frost's levels rule)
+	double const kAutoPlotVolumeFlatStep = 100.0;      // a floor level is a flat patch: neighbouring cells at most this apart in height (the levels rule)
 	double const kAutoPlotVolumeNarrow = 2000.0;       // after the first floor, a floor strip narrower than this is a sliver (a slope's row, a doorway's sill, the 1.8 m
 	                                                   // squares along SHED10's diagonal funnel sides; a corner's arm or a T's funnel is 3.6 m or more)
 	int const kAutoPlotVolumeHoleCells = 3;            // a hole in a flat floor up to this many cells across (along x or z) is floor (under a pipe run, a support)
-	int const kAutoPlotVolumeFloorOnRows = 2;          // THE WALL FOOT (Bishop 11-21): floor past a side is "floor going on" only this many cell lines deep (600 mm at 300);
+	int const kAutoPlotVolumeFloorOnRows = 2;          // THE WALL FOOT (11-21): floor past a side is "floor going on" only this many cell lines deep (600 mm at 300);
 	                                                   // a one-row strip under a wall is its foot, and the side is still a wall to climb (SHED04's north side)
-	int32_t const kAutoPlotVolumeWallPart = 2400;      // THE WALL PART (Bishop 11-21): a side that is wall for at least this (the climb-in's length) gets its climb on that
+	int32_t const kAutoPlotVolumeWallPart = 2400;      // THE WALL PART (11-21): a side that is wall for at least this (the climb-in's length) gets its climb on that
 	                                                   // part, when its floor has no whole side to climb (new02's north side: 3.3 m of wall, an arm of floor past the rest)
 
 	// THE OWNER'S COUNTS (11-20: "tunable, I want to be able to define how many entry points per module/modules"; his picks: climb-ins and get-outs, set in the plot dialog,
 	// for every AI module of that run; "we have too many climb points": hand6g's own count, one a module and two at a corner, is the most, and the default fewer). Per AI
-	// module. -1: the default. Vasquez's dialog refuses a number outside least..most, by name
+	// module. -1: the default. The dialog refuses a number outside least..most, by name
 	struct AutoPlotVolumeCounts
 	{
 		int32_t climbIns = -1;   // at most this many climb-ins an AI module; -1: kAutoPlotDefaultClimbIns
 		int32_t getOuts = -1;    // at most this many get-outs an AI module; -1: kAutoPlotDefaultGetOuts
-		bool airduct = false;    // AIRDUCT (MODULEFLAG_AIRDUCT) on every module of each AI module the planner shapes: the owner's force-crawl (Bishop 11-20, Drake's read-back
+		bool airduct = false;    // AIRDUCT (MODULEFLAG_AIRDUCT) on every module of each AI module the planner shapes: the owner's force-crawl (11-20, the read-back
 		                         // of 435ff6c7: hand6g, the gold standard, has it on all its shaped modules; "the flag worked and they are trying to climb"). OFF by default, set only
 		                         // when the dialog's box is ticked (the owner 11-20 19:06 through Bishop, after playing his gold path with it off ("It was perfect"): "Let's not auto set it anymore")
 		int32_t highAlong = -1;  // THE OWNER'S SIZES below: the climb-side HIGH aim this far along the corridor from the climb's middle; -1: kAutoPlotVolumeHighAlong
@@ -97,7 +97,7 @@ namespace host
 
 	// THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot"; earlier
 	// "exposed in the autolink editor with their default values and explaining what increasing or decreasing means"): the climb-side HIGH aim's three numbers above (along, up,
-	// under), set in the plot dialog for every AI module of that run. The ranges are Vasquez's safe ranges (AvP-docs/tools/vasquez/gridgaps/out/dialog-knobs-2026-11-21.md,
+	// under), set in the plot dialog for every AI module of that run. The ranges are the safe ranges (AvP-docs/tools/vasquez/gridgaps/out/dialog-knobs-2026-11-21.md,
 	// part A), from the scored runs:
 	// - along: under 2500 every value tried broke the climb (stuck at 400, wedged in the crease at 600 and 1500; whole batch 2, 29 AI modules: 600 gave 1,636 stalled frames,
 	//   2500 gave 26). Its most only keeps the number a sane size: past a piece's length the aim already stops kAutoPlotVolumeHighEndClear short of the piece's far end;

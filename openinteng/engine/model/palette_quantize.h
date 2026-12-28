@@ -1,4 +1,4 @@
-// palette_quantize.h: A PICTURE'S COLOURS AS A RIM'S PALETTE, at most 256 of them (RIM import, step 4 of Vasquez's plan, AvP-docs/director/plan-rim-import.md;
+// palette_quantize.h: A PICTURE'S COLOURS AS A RIM'S PALETTE, at most 256 of them (RIM import, step 4 of the plan, AvP-docs/director/plan-rim-import.md;
 // the owner, 2026-11-23: drag and drop a picture and get a .rim, as avptools' small tool once did). Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code (MIT): see License.txt, "AVP_OpenInteng's own code". Not Smacker's quantizer, which is LGPL. Pure: no Windows, no files.
 //

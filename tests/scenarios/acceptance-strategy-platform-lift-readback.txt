@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a PLATFORM LIFT (54) EDITED AS A FORM on the path, the saved copy read back through the game's
+# ACCEPTANCE (red first; 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a PLATFORM LIFT (54) EDITED AS A FORM on the path, the saved copy read back through the game's
 # own loader. Until 11-24 this scenario clicked the page's two lines; the form holds the same two bits of its flags as drop-downs of the page's own words (strategy_forms_modules.cpp
 # PlatformRows), each written as it is picked. Colony's liftplt holds flags 0 (Starts enabled; continues working). Picked: Starts disabled (bit 1), Becomes disabled after one use (bit 2): flags 3.
 # RED on exe-cache/7432743d.exe (the forms' builder with no module kind switched on): the Platform Lift opens its page, no form.

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-18, P4 item 1: Waypoint mode BY MOUSE, the owner's addition, Hicks's plan section 6, alien list only): in mode 1 a click on a FLOOR (a face within
+# ACCEPTANCE (red first; 2026-11-18, P4 item 1: Waypoint mode BY MOUSE, the owner's addition, the plan section 6, alien list only): in mode 1 a click on a FLOOR (a face within
 # 45 degrees of up) of the AI module that meets no box makes a new waypoint there: a box 2 m across each way and 2 m up from the floor, its aim point in its middle, the current one, WRITTEN at
 # once through WaypointMode::Write (the game's loader checks it; refused, the lists go back). A floor of another AI module is refused, with why. Read back from a saved copy through the game's
 # loader (verify_waypoint mouse: exactly that module's WAYPOINT chunk, its alien list 0 -> 2, each a 2000 x 2000 x 2000 box).

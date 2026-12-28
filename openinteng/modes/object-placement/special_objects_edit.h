@@ -79,7 +79,7 @@ namespace host
 		float turn[4] = { 0, 0, 0, 1 };      // x y z w
 		bool hasSound = false;               // a particle generator's INDSOUND child
 		std::string particleSoundWav;        // that INDSOUND's wav name (chunk_sound.cpp Indexed_Sound_Chunk: the index, then the name), empty when none (the particle window shows it, particle_edit.h)
-		// The rest of that INDSOUND, read whole (OP-135, Drake 11-17): inteng keeps it as a sound record (FUN_004ebb80) and its save makes the INDSOUND again from the record
+		// The rest of that INDSOUND, read whole (OP-135, 11-17): inteng keeps it as a sound record (FUN_004ebb80) and its save makes the INDSOUND again from the record
 		// (FUN_004e6dd0 0x4e70b9-0x4e70dd, FUN_004ec1b0). particleSoundRead is false when the INDSOUND could not be read whole: then it is written back as it was, never remade.
 		bool particleSoundRead = false;
 		int32_t particleSoundIndex = 0;
@@ -164,7 +164,7 @@ namespace host
 	// or more than 4096 records or sounds (reassess/object-placement.md PH-4..PH-7).
 	SpecialResult PlacedHierarchy_WriteSequences(OpenLevelFile *file, size_t number, std::vector<PlacedHierarchySequence> const &sequences);
 
-	// D14 (Bishop 11-17; Drake's V-6 flies a placed hierarchy, V-23 / OP-10 place views round it): placed hierarchy `number`'s PLACHIDT written again from data's name, hierarchy index, place
+	// D14 (11-17; the V-6 flies a placed hierarchy, V-23 / OP-10 place views round it): placed hierarchy `number`'s PLACHIDT written again from data's name, hierarchy index, place
 	// (file units), turn (x y z w) and ID, as the game's writer lays it out (avpx hierplace.cpp Placed_Hierarchy_Data_Chunk::fill_data_block: the name, its 0, to a whole 4 bytes; the
 	// index; the place; the turn; the ID; the extra numbers). Its extra numbers are kept as the file has them, and the PLACHIER's other children (sequences, sounds) in their order.
 	// BadValue for a name SpecialName_Good refuses, a place farther than the game's 2^24 (chunk.hpp CheckPlace), or a turn that is not real numbers; NotFound past the list's end.

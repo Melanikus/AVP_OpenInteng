@@ -102,8 +102,8 @@ namespace host
 		}
 
 		// What the plan breaks: each lane along it that is not continuous ("L i j": from exit i's door box toward exit j, as the planner's BrokenOf measures it; "A i j": the
-		// alien arriving through exit i's doorway toward exit j, on every link shift, as Drake's gate measures it), each climbing box's walk toward each exit that does not hold
-		// ("W c j"); and how many problems Frost's checker finds. Not the doorway floor boxes' climbs: the planner's BrokenOf counts those only when asked (Bishop 11-20: a floor
+		// alien arriving through exit i's doorway toward exit j, on every link shift, as the gate measures it), each climbing box's walk toward each exit that does not hold
+		// ("W c j"); and how many problems the checker finds. Not the doorway floor boxes' climbs: the planner's BrokenOf counts those only when asked (11-20: a floor
 		// alien that walks is no stall), and here they refused cuts that made every lane of tolift hold
 		struct Measure
 		{
@@ -115,7 +115,7 @@ namespace host
 
 		size_t const kArrivalLane = (size_t)1 << 20;   // a lane's first number from here on: an arrival lane (no level has that many exits)
 
-		// where a lane starts: exit i's door box, or for an ARRIVAL lane (Drake's gate: the alien carried through exit i's doorway, along the next module from the box that
+		// where a lane starts: exit i's door box, or for an ARRIVAL lane (the gate: the alien carried through exit i's doorway, along the next module from the box that
 		// holds it 600 past the doorway's middle) the box the stock choice starts from there, a hanging alien heading for exit j (Stock_Choose's start; its position as
 		// Lane_Cross places it: 900 under the soffit, square to the doorway). -1 when there is none (no door box; no doorway, soffit or box holding it there)
 		int32_t LaneStart(std::vector<WaypointRec> const &list, AutoPlotPlan const &plan, std::vector<AutoPlotDoor> const &doors, std::vector<std::vector<int32_t> > const &exits,
@@ -170,7 +170,7 @@ namespace host
 				}
 			}
 
-			// every climbing box's walk toward each exit ("W c j"): a lane may start at any of them (Drake's gate starts B's walk at the box holding the alien 600 past the
+			// every climbing box's walk toward each exit ("W c j"): a lane may start at any of them (the gate starts B's walk at the box holding the alien 600 past the
 			// doorway, not always a door box), so none that held may break
 			for (size_t c = 0; c < list.size() && c < plan.climbing.size(); c++)
 			{
@@ -197,7 +197,7 @@ namespace host
 						m.lanes++;
 
 						// (link shift 0's walk, as the planner measures it: walked on every shift these chase ties the gate does not count as lane ends, and the cuts made
-						// stall and back places, Dietrich 11-20)
+						// stall and back places, 11-20)
 						if (!Lane_Through(list, scale, plan.doorBox[i], exits[j].data(), plan.climbing).continuous)
 						{
 							m.lanesBroken.insert(std::make_pair(i, j));
@@ -214,9 +214,9 @@ namespace host
 		}
 
 		// THE EXIT'S END at exit k (rules 1 and 2). RULE 1 only where its doorway has a CLIMB STATION (autoplot_plan.h: the door box's centre over the top of a wall way, so an
-		// alien in the exit box heading for it walks to that wall and climbs; with none, the centre straight overhead stalls it: Drake's gate counted 10 more stall and back
+		// alien in the exit box heading for it walks to that wall and climbs; with none, the centre straight overhead stalls it: The gate counted 10 more stall and back
 		// places in 3 AI modules when the join was made at every exit): its door box joined to its target's box (aliens only, both ways) when they are not. RULE 2 at every
-		// exit whose box steps up to its door box (joined before, or by rule 1; Dietrich 11-20: it only stops steps, it adds no way up, so it makes no new stall): the target's
+		// exit whose box steps up to its door box (joined before, or by rule 1; 11-20: it only stops steps, it adds no way up, so it makes no new stall): the target's
 		// box, a floor box, stopped from stepping on to any other floor box (it may still step up to its door box, and floor boxes may still step into it). Gives the changes
 		size_t EndAtExit(std::vector<WaypointRec> *list, AutoPlotPlan const &plan, size_t k, std::vector<std::vector<int32_t> > const &exits,
 			std::vector<AutoPlotDoor> const &doors, double scale, size_t *joined, size_t *madeOneWay)
@@ -230,7 +230,7 @@ namespace host
 			}
 
 			// A HANGING-BAND EXIT (Dietrich's: the exit point less than a hanging alien's height, kStockAlienTop, under its doorway's top; its own box a band between a hanging
-			// alien's two corner heights): no end made there. At Genshd1's start exit 0 -> top (779 under) rules 1 and 2 made 4 back places in Drake's gate. The doorway's top is
+			// alien's two corner heights): no end made there. At Genshd1's start exit 0 -> top (779 under) rules 1 and 2 made 4 back places in the gate. The doorway's top is
 			// its soffit, else the door box's top
 			double const top = doors[k].soffitFound ? (double)doors[k].soffit[1] : trunc((double)(*list)[(size_t)door].min[1] * scale);
 
@@ -347,7 +347,7 @@ namespace host
 			return true;
 		}
 
-		// the plan's state and the counts, with one more try judged: kept when nothing new breaks, fewer lanes break and Frost's checker finds no more problems
+		// the plan's state and the counts, with one more try judged: kept when nothing new breaks, fewer lanes break and the checker finds no more problems
 		struct Judge
 		{
 			AutoPlotPlan *plan;

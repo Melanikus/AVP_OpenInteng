@@ -1,5 +1,5 @@
 // edge_media.cpp: the editor's stand-ins for the Bink decoder (films, and since AvPx #348 the level music) and pthreads.
-// Written 2026-11-14 for AVP_OpenInteng (R-INT-15). The Smacker decoder's stand-ins went on 2026-11-21 (Drake): the editor links
+// Written 2026-11-14 for AVP_OpenInteng (R-INT-15). The Smacker decoder's stand-ins went on 2026-11-21: the editor links
 // Barry's real decoder now (projects/windows/libsmackerdec_static.vcxproj), for its FMV preview, so the game's Smacker player calls the real one.
 // The libvorbis stand-ins went on 2026-12-02 (Frost, the alpha.11 pin): AvPx #348 took its Ogg Vorbis music player out, and make-edge.js
 // named them as ones the game no longer calls. The level music now plays Bink files through BinkPlayback, so the Bink stand-ins cover it.

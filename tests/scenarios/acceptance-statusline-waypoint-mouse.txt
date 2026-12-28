@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-19, THE OWNER'S CALL through Bishop, alpha.3 "Status line call"): inteng draws no status line on the Waypoint screen (FUN_00584ee0 draws only
+# ACCEPTANCE (red first; 2026-11-19, THE OWNER'S CALL through Bishop, alpha.3 "Status line call"): inteng draws no status line on the Waypoint screen (FUN_00584ee0 draws only
 # its own lines); ours draws it there WHILE the mouse tools have something to say (a named difference, chosen by the owner): Waypoint by mouse's words (waypoint_mouse.cpp: a pick, a
 # link, a refusal with its reason) are drawn; any other words (a menu item's, a key's) are not, as inteng's. The drawn words are the state line's "statusdrawn" (editor_panels.cpp: what
 # the status line draws this frame, "" for none); "status" keeps every word for the harness, drawn or not.

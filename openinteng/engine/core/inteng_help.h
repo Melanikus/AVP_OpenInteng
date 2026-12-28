@@ -1,5 +1,5 @@
 // inteng_help.h: the old editor's help texts, as inteng.exe holds them (inteng_help.cpp says where each comes from). Written 2026-11-15 by
-// Melanikus (Dietrich) for AVP_OpenInteng (A6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (A6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #pragma once
 

@@ -1,4 +1,4 @@
-// bitmap_edit_screen.h: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (its Import menu, after Dietrich's "Import texture..."), the commands: what
+// bitmap_edit_screen.h: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (its Import menu, after the "Import texture..."), the commands: what
 // they ask and say. ccamain's Edit Bitmaps, the part the owner accepted on 2026-11-27 ("Accept her calls"; AvP-docs director/design-vasquez-bitmaps-rename-
 // replace.md). Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

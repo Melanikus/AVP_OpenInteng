@@ -1,6 +1,6 @@
-// autolink_rules.h: EVERY number of inteng's AutoLink, in ONE place, each with the address it is read from (Bishop's ruling 2026-11-16, for Melanikus: "we might want to tune their algorithm soon
-// after seeing the results, otherwise (the position of the shots/etc) should stay loyal to code"). PHASE 1 is 1:1: the cameras (Drake), the meet test (Vasquez), the read-back and the
-// driver (Dietrich) use THESE constants, never their own copies; tuning comes later, only on his word, measured against his inteng-saved oracle. Rows: reassess/module-linking-map-dietrich.md
+// autolink_rules.h: EVERY number of inteng's AutoLink, in ONE place, each with the address it is read from (the ruling 2026-11-16, for Melanikus: "we might want to tune their algorithm soon
+// after seeing the results, otherwise (the position of the shots/etc) should stay loyal to code"). PHASE 1 is 1:1: the cameras, the meet test, the read-back and the
+// driver use THESE constants, never their own copies; tuning comes later, only on his word, measured against his inteng-saved oracle. Rows: reassess/module-linking-map-dietrich.md
 // ML-A-*, reassess/autolink-pictures-drake.md AP-*. Units: inteng's memory units (the file's numbers x 100 x the level scale, row ML-E-7). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 

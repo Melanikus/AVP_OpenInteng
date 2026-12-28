@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-18, THE OWNER'S ADDITION, Bishop's design AvP-docs/engine/inteng/reassess/alien-autoplot-design.md): Waypoint mode 0's AUTO-PLOT AI MODULE plots the
+# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S ADDITION, the design AvP-docs/engine/inteng/reassess/alien-autoplot-design.md): Waypoint mode 0's AUTO-PLOT AI MODULE plots the
 # picked module's AI module with AvPx's own pathfinder (autoplot_grid.h, Drake's: the alien's floor-is-lava ways and the marine's floor route between its exits and a few stand spots), makes
-# them stock alien waypoints (autoplot_plan.h), refuses what the stock game would choke on (waypoint_net_check.h, Frost's checker) and writes the rest at once (WaypointMode::AutoPlotWrite:
+# them stock alien waypoints (autoplot_plan.h), refuses what the stock game would choke on (waypoint_net_check.h, the checker) and writes the rest at once (WaypointMode::AutoPlotWrite:
 # the game's loader checks it). The searches run on a worker: the status words say the progress, then what was made. Read back from a saved copy through the game's loader (Frost's
 # verify_waypoint_nets: the network is there, every exit in a box, every box reaches every other, 99 at most, every link in the list, no problem of any kind).
 # THE PATH: the Genshd1 (the game folder's copy of 11-18, SHA256SUMS beside it), opened as a double click; the start camera's room, genent01 (AI module 232), has no alien waypoint, so
@@ -22,7 +22,7 @@ expect-status Picked: module
 click-bar Alien auto waypoint > Modules
 expect-dialog Alien auto waypoint
 click-button Ok
-# (the end line since the live plot's one write, Drake's 901a1487: "Auto-plot: 1 AI modules written, 0 refused; <n> boxes; lanes ..."; the module's exits are checked on the
+# (the end line since the live plot's one write, the 901a1487: "Auto-plot: 1 AI modules written, 0 refused; <n> boxes; lanes ..."; the module's exits are checked on the
 # saved copy below, verify_waypoint_nets ... exits, where the old line's "exits covered" was)
 wait-status 180000 AI modules written
 expect-status Auto-plot: 1 AI modules written, 0 refused

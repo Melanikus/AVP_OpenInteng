@@ -1,4 +1,4 @@
-# ACCEPTANCE: Hierarchy's VIEW SWITCH, THE PATH (2026-11-16, Bishop's order; reassess/hierarchy.md H-VS-1..5, reassess/hierarchy-play-frost.md HP-1 / HP-3 / HP-20 / HP-21 / HP-22).
+# ACCEPTANCE: Hierarchy's VIEW SWITCH, THE PATH (2026-11-16, the order; reassess/hierarchy.md H-VS-1..5, reassess/hierarchy-play-frost.md HP-1 / HP-3 / HP-20 / HP-21 / HP-22).
 # Melanikus, in the inteng: "I was able to select one, but inteng 'switches' the view to an animation player showing the anim hierarchy you choose."
 # FUN_0048b8a0 (hierplay.cpp) -> FUN_0048b550(hier, 0): every record of the level (DAT_0093d120[0..DAT_0093d108], modules AND placed objects) is listed (0x48b5ea-0x48b606) and handed to the
 # new player FUN_00477450, which sets +0x5c |= 4 (not drawn) and +0x64 |= 0x800000 (never shown by a view-distance pass) on each (0x4776f0-0x477765): the level disappears; only the hierarchy's

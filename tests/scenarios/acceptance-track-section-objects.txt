@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Track Editing shows inteng's TWO OBJECTS of the current section (T-3c of reassess/track-editing-closeout-vasquez.md; Vasquez, 2026-11-17; Bishop's ruling (b)).
+# ACCEPTANCE (red first): Track Editing shows inteng's TWO OBJECTS of the current section (T-3c of reassess/track-editing-closeout-vasquez.md; 2026-11-17; the ruling (b)).
 # inteng's FUN_004f0da0 (run at every section change) puts the OBJECT itself at the current section's END (place +0x28..0x30, matrix +0x58) and the START MARKER, a copy of the object made
 # when the track was loaded (FUN_004b2590 in FUN_004eff90), at its START (+0x1c..0x24, +0x34); O moves the start marker out of sight (0x4dc8d7); Stop Track Edit lets both go. Our grey track,
 # crosses and axes stay as a named addition. The state line's trackobjects says where the game draws the two (the world's units): "end x y z" for the object, "start x y z" for the copy.

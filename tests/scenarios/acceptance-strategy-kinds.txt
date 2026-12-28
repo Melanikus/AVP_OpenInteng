@@ -362,7 +362,7 @@ form-field 3 200
 picture 29
 click-button Ok
 expect-no-dialog
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog Fan1 : Fan
@@ -392,7 +392,7 @@ expect-dialog-text Starts enabled|Becomes disabled after one use
 picture 30
 click-button Ok
 expect-no-dialog
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog Platlift : Platform Lift

@@ -3,7 +3,7 @@
 // volume up and down, drawn a rectangle over the video to show how it'll display down (the '128p' aspect ratio)"; "Don't put it directly on strategy mode").
 // Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHO DOES WHAT. Dietrich's engine (video_mode.h) holds the video and does the work; this is only its screen, in inteng's look (dialogs.cpp: a window BLACK with a
+// WHO DOES WHAT. The engine (video_mode.h) holds the video and does the work; this is only its screen, in inteng's look (dialogs.cpp: a window BLACK with a
 // WHITE 1-pixel frame, a button a WHITE frame filled BLUE, the words WHITE in inteng's own letters):
 // - THE ENTRY: Construction's Mode > Video (menu-status.json's addition after Hierarchy, IntengWork::VideoModeEnter); the screen is the stand-in "Video", whose bar is
 //   only Load > Browse... (IntengWork::VideoBrowse) and the generator's Mode > Exit, which goes back to the hub WITHOUT saving the level (Video touches no level).
@@ -86,11 +86,11 @@ namespace host
 
 	// LEAVING WHILE A FILM IS SAVED (the owner's Blind Melon film, 2026-11-30, through Bishop: "leaving Video mode waits in the % window until the last byte is written
 	// and checked, or cancels cleanly if he says so"). Asked by the Video screen's ways out before they go: Mode > Exit and the window closed (editor_main.cpp; its bar
-	// holds only Load > Browse... and Mode > Exit, so no other screen is picked from it: Drake's SHOULD 2 on 912294c2, the hold on a picked screen taken out). Any other
+	// holds only Load > Browse... and Mode > Exit, so no other screen is picked from it: The SHOULD 2 on 912294c2, the hold on a picked screen taken out). Any other
 	// way out waits for the save itself (VideoMode_Leave). False when no film is being saved: the caller leaves at once. True when one is: the caller doesn't leave now,
 	// and a window asks "Wait" (the Video screen stays, its % going on, and the leave goes once the film is in place and checked) or "Stop the save" (the part taken away,
 	// the film there kept as it was, then the leave), and Escape stays with the save going on and leaves nothing. An ask while that window is open, or while a leave
-	// waits, is held unasked, and its leave takes the place of the one before (a close after Wait closes the editor: Drake's NIT 2)
+	// waits, is held unasked, and its leave takes the place of the one before (a close after Wait closes the editor: The NIT 2)
 	bool VideoModeScreen_HoldTheLeave(std::function<void()> const &leave);
 
 	// Each frame, from the editor's main loop after its messages (editor_main.cpp): a leave that waited goes ahead once the film is in place and checked, or stopped.

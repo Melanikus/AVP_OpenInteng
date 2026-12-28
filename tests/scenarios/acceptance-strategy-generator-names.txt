@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Strategy Data names a GENERATOR as inteng does, on the path on Stat101 (a read-only stock copy, the file opened as a double click; Drake 2026-11-17,
+# ACCEPTANCE (red first): Strategy Data names a GENERATOR as inteng does, on the path on Stat101 (a read-only stock copy, the file opened as a double click; 2026-11-17,
 # strategy-data.md S-66 and S-79). Inteng names every object by its editor wrapper's method +4: the current object's two lines (FUN_00524e90 0x52525a-0x5252bf: the name at row 3,
 # "ID - 0x%x %x" at row 4) and the collector's list (FUN_00526bf0 0x526c88-0x526cf7: "Press return when finished", then a row per member). A generator's wrapper (0x5afa20) names
 # it by its AVPGENER name. RED on 6552dd28: the collector lists generator02 as "?" (the list looked the ID up among the object headers only) and Find Object > generator02 shows no

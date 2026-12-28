@@ -88,7 +88,7 @@ namespace host
 			return word + " " + std::to_string(r.x) + " " + std::to_string(r.y) + " " + std::to_string(r.width) + " " + std::to_string(r.height);
 		}
 
-		// THE PARTS THAT REACH PAST THE WINDOW (Drake 11-22; the owner, of the Save dialog: "Menus are drawing on top of each other"): each visible part of a form,
+		// THE PARTS THAT REACH PAST THE WINDOW (11-22; the owner, of the Save dialog: "Menus are drawing on top of each other"): each visible part of a form,
 		// measured on the rectangle it is drawn in, against the window's own box; a label's words as Dialogs_Draw draws them (from its box's x + 1 and y - 1, a line
 		// under a line, each as wide as the font in use draws its letters). An open combo's list is not a part: a drop-down list opens over the window and past
 		// it, as inteng's do (anything painted over its rows is overlist); but each row in view is one line, so its words must end inside the row ("row <n>: right
@@ -921,7 +921,7 @@ namespace host
 		}
 	}
 
-	// The harness's dialogoverlist (Vasquez 11-18, the owner's screenshot): the words of the window the panel pass paints OVER its open drop-down list, in the pass's own order (PanelPaint_LayerOf:
+	// The harness's dialogoverlist (11-18, the owner's screenshot): the words of the window the panel pass paints OVER its open drop-down list, in the pass's own order (PanelPaint_LayerOf:
 	// a word is over a box when its layer is the box's or a later one; every item of a dialog is in the overlay, editor_panels.cpp). The list's own words are left out. "" when none, or no list is open.
 	static std::string WordsOverTheOpenList()
 	{
@@ -1091,7 +1091,7 @@ namespace host
 						s.combos += (s.combos.empty() ? "" : "|") + Word(w.text.empty() ? std::string("-") : w.text, w.box);
 						s.text += (edits++ ? "|" : "") + w.text;
 
-						// an editable combo also takes letters as a field does (its box left of the arrow): form-field counts it, in the form's order (Vasquez 11-16)
+						// an editable combo also takes letters as a field does (its box left of the arrow): form-field counts it, in the form's order (11-16)
 						if (w.editable)
 						{
 							DialogRect typedPart = w.box;

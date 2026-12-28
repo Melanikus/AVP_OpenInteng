@@ -106,7 +106,7 @@ namespace model
 	// so the six fractions have its words (without the dialog's trailing " :"). Which box is which fraction is by their order, INFERRED:
 	// the game never uses this chunk, so a mislabel can't mislead play, only editing. The mode and the spares have no box there, so they're
 	// labelled "": the panel skips them and their bytes are kept as they are. Four of the six fractions (each "above" and each "add") are made
-	// whole numbers when the game reads them. (Modified 2026-11-15: the six labels, Apone's decision.)
+	// whole numbers when the game reads them. (Modified 2026-11-15: the six labels, the decision.)
 	static Field const LightScaleFields[] =
 	{
 		{ "light_mode", "", S, 0, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, LightScaleSource },

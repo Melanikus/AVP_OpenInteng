@@ -3,7 +3,7 @@
 //
 // WHAT IT IS (the owner's wishlist item 8, 2026-11-23: "placeables ... will show in a AxB column little 3d thumbnails to pick and place"; "The little 3d view
 // picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; his answers: "Grid replaces it", "With textures now"; Bishop 2's spec
-// v1 with Vasquez's changes a-h, AvP-docs director/alpha6-wishlist.md item 8): Object Placement > Create > With shape > Choose opens a grid of every shape file
+// v1 with the changes a-h, AvP-docs director/alpha6-wishlist.md item 8): Object Placement > Create > With shape > Choose opens a grid of every shape file
 // the editor's lookup order finds (shape_search.h: ShapeFolder=, <game>\Tools\shape_rifs, <game>\shape_rifs), in place of inteng's one-at-a-time Shape Chooser
 // (Replace shape keeps that one: inteng's own, 1:1). Each tile is the shape drawn small and textured, its name under it. A click selects a tile and a second
 // click on it places it (Enter does too), the way Quick-create does: the level's own shape BY ITS NUMBER when the level holds that file's shape, else the file
@@ -91,7 +91,7 @@ namespace host
 
 	// NO GEOMETRY, NO TILE; COPIES FOLDED: each tile whose look says no geometry left out of the grid (a broken or too big file keeps its tile, with why); of the
 	// tiles whose fingerprints are the same, the first by name kept (the plain one, when the group holds it: "cratese" sorts before "cratese_fcra") with the
-	// [THE LEVEL'S OWN TILE SURVIVES (Dietrich 2026-11-24, Bishop's default, the owner may change it): when the group holds a tile of the level's own shape
+	// [THE LEVEL'S OWN TILE SURVIVES (2026-11-24, the default, the owner may change it): when the group holds a tile of the level's own shape
 	// (inLevel or levelOnly: placed by its number, nothing brought in), the first such is kept instead, so a fold never trades the level's shape for a file]
 	// others' names in its copies, and the others taken out. A copy that truly looks different has another fingerprint and keeps its own tile. looks shorter
 	// than the tiles leaves the rest as they are. Notes, one line each when any: how many were left out, how many copies were folded, and how many files
@@ -127,7 +127,7 @@ namespace host
 	int32_t const kShapePickerStatusRoom = 36;   // the status line at the window's foot: the box never reaches into it
 	int32_t const kShapePickerWordsRoom = 48;    // the lines of words inside the box's foot: three of 15 pixels, and a little room
 
-	// THE PICKER'S BOX (Dietrich 2026-11-24; the owner: "make the object picker take 80% of width and height with 10% padding on top/left/right/bottom"): the
+	// THE PICKER'S BOX (2026-11-24; the owner: "make the object picker take 80% of width and height with 10% padding on top/left/right/bottom"): the
 	// grid, its scroll bar and its lines of words all inside the box from 10% to 90% of the window's width and of its height (the level shows round it).
 	// Never above the bars (kShapePickerTop) nor into the status line (kShapePickerStatusRoom), on a window small enough for 10% to reach them.
 	struct ShapePickerLayout
@@ -247,13 +247,13 @@ namespace host
 	// other part by ShapePicker_SafeWords. An "in this level" tile's parts are the level's shapes of that file: the level's first is the one drawn and placed.
 	std::string ShapePicker_TileWords(ShapePickerTile const &tile, ShapePickerState const &state);
 
-	// HOSTILE WORDS MADE SAFE TO SHOW (Frost's review of 4f0db774, SHOULD 1): a file's name, a texture's name and a why come from a folder or a file anyone made.
+	// HOSTILE WORDS MADE SAFE TO SHOW (the review of 4f0db774, SHOULD 1): a file's name, a texture's name and a why come from a folder or a file anyone made.
 	// The editor's safe text rule (panel_paint.h PanelPaint_SafeText: the space to the tilde, every other byte a '?', at most 255 letters), and '|' and '~' a
 	// '?' as well: they part the state line's tiles and boxes (pickertiles, pickerboxes)
 	size_t const kShapePickerMostWordLetters = 255;
 	std::string ShapePicker_SafeWords(std::string const &text);
 
-	// A NAME made safe (a file's, a texture's): as ShapePicker_SafeWords, and ';' a '?' too, since a tile's own words are parted by "; " (Frost's nit on ec8a4d0e:
+	// A NAME made safe (a file's, a texture's): as ShapePicker_SafeWords, and ';' a '?' too, since a tile's own words are parted by "; " (the nit on ec8a4d0e:
 	// a file named "x; in this level.rif" would read like the flag)
 	std::string ShapePicker_SafeName(std::string const &name);
 
@@ -262,13 +262,13 @@ namespace host
 	std::vector<std::string> ShapePicker_TileLines(std::string const &words, size_t perLine, size_t mostLines);
 
 	// The state line's picker field while it is open: "open cols <a> rows <b> count <n> drawn <d> failed <f> first <i> selected <name>" ("selected none" with no
-	// tile). The name made safe by ShapePicker_SafeName as pickerboxes' and pickertiles' are (Drake's nit on df479439): a shape folder takes files from anywhere,
+	// tile). The name made safe by ShapePicker_SafeName as pickerboxes' and pickertiles' are (the nit on df479439): a shape folder takes files from anywhere,
 	// and a file's name may hold '~', ';' or a byte past 0x7E.
 	std::string ShapePicker_OpenWords(ShapePickerLayout const &layout, ShapePickerView const &view, std::vector<ShapePickerTile> const &tiles, size_t drawn,
 		size_t failed);
 
-	// ----- THE ORDER BY KIND (Frost 2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
-	// fragment, debirs and unkonw last"; the data and Bishop's ruling: AvP-docs tools/frost/picker-sort/PLAN.md) -----
+	// ----- THE ORDER BY KIND (2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
+	// fragment, debirs and unkonw last"; the data and the ruling: AvP-docs tools/frost/picker-sort/PLAN.md) -----
 	// A tile's group, from its shape's row in the identity table (shape_identity.h: known by the SHA-256 of the very shape placed, never by its name):
 	//   1 pickups: a kind "weapon: ...", "ammo: ...", "health", "armour", "field charge" or "special pickup"
 	//   2 "placed light"   3 "video screen"   4 "furniture"   5 "static" (props)   6 "multi switch"   7 "track" and "track destruct"

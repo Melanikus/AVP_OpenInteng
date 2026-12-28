@@ -68,7 +68,7 @@ namespace host
 	// The same pose with the turn as a file turn (x y z w), for the object's record: inteng's FUN_004f0870 puts this pose into the object when its track is let go
 	bool TrackPlay_PoseAtStartAsFile(TrackData const &track, int32_t place[3], float quat[4]);
 
-	// AVPX'S RIDERS (avpx_riders.h; Drake's MUST 2 on 0aa73796: one rule set): the game's own phase-3 rule (AvPxRules::RideTrackWhy) on this track as the game
+	// AVPX'S RIDERS (avpx_riders.h; the MUST 2 on 0aa73796: one rule set): the game's own phase-3 rule (AvPxRules::RideTrackWhy) on this track as the game
 	// makes it, at the level's scale (Build: setup_track_controller's copy): each section's travel, its time, and its turn (none when the track never turns), as
 	// AvPx's TakeRide gives them (projload.cpp), with no speed multiplier (the game sets none when it makes a track, object_setup.cpp:277). *made false when the
 	// track can't be set up (the game's add_trackobject drops such an object); *why the game's own words, empty when the track may carry.
@@ -100,12 +100,12 @@ namespace host
 	// (FUN_004ec0a0: Sound_Play(index, "nvp", position and ranges, volume, pitch)). The ranges and the place in the game's unit. False when nothing plays (no sound device, no such wav).
 	bool TrackPlay_Listen(std::string const &wav, int32_t inner, int32_t outer, int32_t volume, int32_t pitch, int32_t const place[3]);
 
-	// What the last listen started is stopped, and its sound let go (Frost 2026-11-24, the reload audit's HELD 1, Tao 1): the next listen does it first, and so do leaving the
+	// What the last listen started is stopped, and its sound let go (2026-11-24, the reload audit's HELD 1, Tao 1): the next listen does it first, and so do leaving the
 	// Hierarchy screen and TrackPlay_EndSounds, which runs before any level the view shows goes (LetGoOfTheLevelsSounds): the game frees every loaded sound with its level, so
 	// a sound kept past that would be gone memory. Nothing kept: nothing done.
 	void TrackPlay_ListenStop();
 
-	// The sounds this file keeps, for the state line's tracksounds field (Frost 2026-11-24, the reload audit): the listen's ("listen none", "listen held", or "listen held,
+	// The sounds this file keeps, for the state line's tracksounds field (2026-11-24, the reload audit): the listen's ("listen none", "listen held", or "listen held,
 	// freed by the level": the game freed it with the level and this file still keeps it), the playing track's ("track none", or how many it holds and how many of those
 	// the level freed), and how many kept sounds were let go after the game had freed them ("stale let-gos")
 	std::string TrackPlay_HeldSoundsWords();

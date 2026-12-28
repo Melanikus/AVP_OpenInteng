@@ -328,7 +328,7 @@ namespace host
 			}
 		}
 
-		// MULTI-MODULE SELECTION (Vasquez 11-19, named; waypoint_mode.h): every other AI module of the set is drawn with it in inteng's colours, as a list with no current and no base
+		// MULTI-MODULE SELECTION (11-19, named; waypoint_mode.h): every other AI module of the set is drawn with it in inteng's colours, as a list with no current and no base
 		// waypoint (plain white boxes, minimised as the others are; module links green; links green, yellow when highlighted, the closed half red)
 		for (WaypointMode::ShownNet const &net : mode.ShownNets())
 		{

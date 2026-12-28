@@ -12,7 +12,7 @@
 // out. A record of kind 0 is a title on the bar; kind 1 an item under the last title; kind 2 an item under the last
 // kind 1, which is then no item itself: the bar has no sub-menus yet, so it's shown as "<the kind 1's words>: <its words>". A title with a
 // command and nothing under it becomes a menu of one item with the same words. Words are shown without inteng's &, the mark before the
-// letter it underlined (that letter isn't used yet). All of this is OURS until Vasquez's run 1 reads how inteng drew and chose its menus.
+// letter it underlined (that letter isn't used yet). All of this is OURS until the run 1 reads how inteng drew and chose its menus.
 //
 // THE TAGS. An item the editor does has none. Every other item's words end in one: " [wip]" (not built yet), " [Blender]" (geometry and
 // textures, which the Blender plugin edits, by the project's ruling) or " [no AvP]" (camera tracks, cutscenes and the other game's

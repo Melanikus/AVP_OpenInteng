@@ -1,4 +1,4 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's ninth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; Drake 2026-11-17): a DOOR made switch
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's ninth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; 2026-11-17): a DOOR made switch
 # activated and a SWITCH placed beside it to open it, saved and read back, on the path on Genshd1 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find opslev01 (a Binary Switch), the view put at the door medoor01 (6.5 m ahead of where Strategy Data's Find Object > medoor01 puts the camera), P:
 #    "chainDs" made at the view, a copy of the whole switch. Mode > Exit (saves).

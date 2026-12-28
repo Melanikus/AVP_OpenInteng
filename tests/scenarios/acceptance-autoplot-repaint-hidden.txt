@@ -1,6 +1,6 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; Drake 2026-11-21, the beta's last piece, Bishop's order from Dietrich's find): THE MODULES' COLOURS AFTER A PLOT. Waypoint mode 0
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, the beta's last piece, the order from the find): THE MODULES' COLOURS AFTER A PLOT. Waypoint mode 0
 # paints each module by its AI module's own waypoints (green: it holds some; white: none). Nothing painted the modules again after Alien auto waypoint wrote their networks,
-# so the plotted modules stayed white until each was picked. Now the plot's end paints the AI modules it wrote from the file (Dietrich's WaypointMode::PaintFromFile, the
+# so the plotted modules stayed white until each was picked. Now the plot's end paints the AI modules it wrote from the file (the WaypointMode::PaintFromFile, the
 # one the Delete Waypoints uses; the pick, the current module and the Ctrl set keep theirs).
 # Three rooms of stock Genshd1 (PROC11, MOD-03, MOD-11, as acceptance-plot-preview): two of them hold no stock alien waypoints, so after the plot their modules turn green.
 # Read from the "waypointtints" field: "R of R red, N of N in all, G green". Finished = after the plot the green count is not what it was before it.

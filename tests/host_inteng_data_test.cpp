@@ -3,7 +3,7 @@
 //   - texture_colour_table.h, Select Colour's 256 colours: inteng.exe's 768 bytes at 0x5d77c8;
 //   - menu_font_data.h, inteng's text font: its Tools\font16.fnt, 4428 bytes, which the menus read through MenuFont_Read's checks (height 16);
 // AvP-docs tools/frost/inteng-data/inteng-data.js made them from inteng's files and checks them against those files, one for one ("check"). Written 2026-11-24 by
-// Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdint.h>
 

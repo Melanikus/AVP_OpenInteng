@@ -63,7 +63,7 @@ namespace model
 	std::string SmkHeader_Words(SmkHeader const &header);
 
 	// A length in seconds as SmkHeader_Words says it: one decimal at most, none on a whole number ("6 s", "3.5 s"). The Video mode says its lengths with it too,
-	// so a clip and the film made from it say a length the same way (Frost's acceptance, 2026-11-22: "6.0 s" there, "(6 s)" here)
+	// so a clip and the film made from it say a length the same way (the acceptance, 2026-11-22: "6.0 s" there, "(6 s)" here)
 	std::string SmkHeader_SecondsWords(double seconds);
 
 	// The game's message FMV names (FmvCutscenes.cpp StartTriggerPlotFMV: "FMVs/message%d.smk"): true when `name` (a file name, no folder) is "message<n>.smk" in any capitals with

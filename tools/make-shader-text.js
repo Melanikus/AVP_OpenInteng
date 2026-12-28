@@ -1,4 +1,4 @@
-// make-shader-text.js: THE RENDERER'S SHADERS, BUILT INTO THE EDITOR (the owner's "baked in", 2026-11-19, Bishop's order). Every .vsh, .psh and .fxh of avpx/avpx/shaders/hlsl (the
+// make-shader-text.js: THE RENDERER'S SHADERS, BUILT INTO THE EDITOR (the owner's "baked in", 2026-11-19, the order). Every .vsh, .psh and .fxh of avpx/avpx/shaders/hlsl (the
 // pinned AvPx's own) becomes the editor's text of it: openinteng/renderer/shared/shader_text_data.cpp holds the table, every file by the name the renderer asks for it, and
 // openinteng/renderer/shared/shader_text_data_1.cpp, _2.cpp and on hold each file's text as a byte array. A CRLF is read as LF, so every checkout makes the same files (the compile's
 // code doesn't depend on it). NEVER EDIT them BY HAND: run this from the tree's root after the avpx pin moves.

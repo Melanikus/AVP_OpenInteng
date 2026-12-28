@@ -2,11 +2,11 @@
 //
 // USE: host_level_save_test.exe <Invasion .rif>. The stock level is only copied: every file written is in a folder of the test's own, host_level_save_test_<process id> in the folder
 // it runs in (it stops if that folder is already there), removed at the end; no path from the command line is opened or written to (Snyk Code, Path Traversal, 2026-11-17). (a COPY of the level is the "opened" file).
-// THE CASES, one sitting's saves (LevelSaveSitting; Bishop's ruling B: the first save of a sitting keeps the file as .bak, later ones leave it): (1) gARAGDOR's links cut to 6, saved over
+// THE CASES, one sitting's saves (LevelSaveSitting; the ruling B: the first save of a sitting keeps the file as .bak, later ones leave it): (1) gARAGDOR's links cut to 6, saved over
 // the copy: the copy loads with 6, its .bak is the stock file byte for byte, no temporary file is left; (2) cut to 5 and saved again in the same sitting: the copy has 5 and the .bak is
 // STILL the stock file byte for byte (the level as it was opened); (2b) a NEW sitting's first save of that file: its .bak is the file as that sitting found it (the 5), an older .bak replaced;
 // (3) a READ-ONLY file is refused and left as it was; (4) a file that is not there yet is made, with no .bak, and saved again in the sitting still with none; (5) not a .rif: refused.
-// THE FILE SAVED OVER IS ITSELF CHECKED (Vasquez's find F-a, 2026-11-22; Bishop 2's order, Tao 1), each one REFUSED with the file byte for byte as it was: (6) a file another program
+// THE FILE SAVED OVER IS ITSELF CHECKED (the find F-a, 2026-11-22; Bishop 2's order, Tao 1), each one REFUSED with the file byte for byte as it was: (6) a file another program
 // changed while the level was open; (7) one changed after the level was saved to it; (8) a file with a second name (a hard link), and the view gap's copy with one; (9) a file made a
 // link (a reparse point); (10) a symbolic link to another file, where this computer can make one; (11) the save's last look before the replace (LevelFile_StillThese). RED on d2d2d909 (the
 // base, with only this test changed): (6), (7), (8) and (8)'s view copy were written over, 8 checks failed; (9) was refused there only because ReplaceFileA failed on the made-up link

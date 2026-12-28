@@ -3,7 +3,7 @@
 # state line's fontpx) and every bar, row and dialog grows with them. A 2560 x 1440 window, the. The pictures are the whole window: the hub, its Options drop-down, Object Placement, its Name Object form.
 # (The harness clicks in the window's pixels at the state line's boxes, which are the editor's own: at a scale other than 1 this scenario drives by items and keys only.)
 # RED on bishop-int 25e25a0c: no fontpx field.
-# (Not Object > Find's list here: at 2560 x 1440 it has more cells than one frame draws, at every scale; Drake's finding to 11-18.)
+# (Not Object > Find's list here: at 2560 x 1440 it has more cells than one frame draws, at every scale; the finding to 11-18.)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 #ini FontScale=2
 screen Construction

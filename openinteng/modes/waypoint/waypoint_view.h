@@ -1,7 +1,7 @@
 // waypoint_view.h: the lines Waypoint mode's three views draw: each waypoint's box, the links between waypoints, the current and the base waypoint in their own colours. Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Modes 1 to 3 draw in the 3D view as inteng does (WaypointView_WorldLines below; Vasquez 11-17). WaypointView_Lines is for Edit Extents' three orthographic views (three_view.h) only, with
+// Modes 1 to 3 draw in the 3D view as inteng does (WaypointView_WorldLines below; 11-17). WaypointView_Lines is for Edit Extents' three orthographic views (three_view.h) only, with
 // our colours: inteng's three views (FUN_005846b0) are W-5 of reassess/waypoint-closeout-vasquez.md, to build.
 #pragma once
 
@@ -30,7 +30,7 @@ namespace host
 	// The world's place of a click's cursor as the file's units, for the picking (the inverse of the scale)
 	void WaypointView_FileUnits(int32_t const world[3], double levelScale, int32_t file[3]);
 
-	// THE 3D VIEW OF MODES 1 TO 3, as inteng draws it (Vasquez 2026-11-17, reassess/waypoint-closeout-vasquez.md W-2 / W-3; true colour):
+	// THE 3D VIEW OF MODES 1 TO 3, as inteng draws it (2026-11-17, reassess/waypoint-closeout-vasquez.md W-2 / W-3; true colour):
 	// - each waypoint of the active list is a wire box (FUN_00583130, from its min and max): the current one RED (0x585518), the base MAGENTA 0x7f007f (0x5851c0), the others 0xffffffff
 	//   (white); with minimise on, every box but the current one's is a cube 20,000 of inteng's units each way round its aim point (FUN_00586e90), 200 of the world's (inteng's unit is the world's x 100);
 	// - each link is one line of two halves between the two aim points (FUN_005835a0), made once for the pair; its colours FUN_00586570's (see the .cpp).
@@ -48,7 +48,7 @@ namespace host
 
 	void WaypointView_WorldLines(WaypointMode const &mode, double levelScale, std::vector<TrackLine> *lines);
 
-	// EVERY AI MODULE'S ALIEN NETWORK AT ONCE (Vasquez 2026-11-19, the owner's ask: "as I enter inteng to see ... all alien paths and volumes across all modules"; a named difference: inteng
+	// EVERY AI MODULE'S ALIEN NETWORK AT ONCE (2026-11-19, the owner's ask: "as I enter inteng to see ... all alien paths and volumes across all modules"; a named difference: inteng
 	// shows one AI module's list, in mode 1 only). Each list's boxes and links are APPENDED to *lines in inteng's colours as mode 1 draws them with nothing current (white boxes, green
 	// links, the half a one-way link may not be gone along from red), except that a link only aliens use is drawn in inteng's highlighted yellow, as its Highlight item would draw it:
 	// the aliens' lanes show. A pair of linked boxes is one line of two halves (FUN_005835a0). Gives how many lists, boxes and pairs it drew.

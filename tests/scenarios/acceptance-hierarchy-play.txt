@@ -113,7 +113,7 @@ expect-number-moved hierarchylines Timer_: -20480 -4000
 
 # A DELTA for the scrub below (HP-17): inteng's '.' with Y's "Play commands affect all sequences" on adds the step to a stopped delta's +0x28, its RUNNING word (FUN_0047b9c0 0x47ba56
 # tests +0x28 == 0, then 0x47baa2 MOV EDX,[ECX+0x28] / 0x47baa8 ADD / 0x47baaa MOV [ECX+0x28],EDX): an inteng bug, fixed (below).
-# A delta on the file (as Vasquez's acceptance-hierarchy-deltas): MarineHUD_Standard_Fire flagged "Deltas relative to middle frame", the main another sequence, Add delta > Standard_Fire
+# A delta on the file (as the acceptance-hierarchy-deltas): MarineHUD_Standard_Fire flagged "Deltas relative to middle frame", the main another sequence, Add delta > Standard_Fire
 click-win 500 300 right
 click-popup 2
 expect-dialog Select Sequence

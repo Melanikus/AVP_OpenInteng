@@ -1,7 +1,7 @@
 // See avpx_rain.h: the rain modules as BYTES, with no level open (the open level's read and write are avpx_rain_level.cpp). Written 2026-11-29, on avpx_water.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-01 for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (avpx_rain.h); a version 3 wind AvPx rains
-// straight down is kept unread and its module left as it is (RainRead::newer, Frost's answer of 12-01). The record the game takes for each room (RainModules_Taken)
-// and Wind on every rain room... on the records alone (RainModules_Wind): Frost's NIT 1 on acce9e99, Bishop's order of 12-01.
+// straight down is kept unread and its module left as it is (RainRead::newer, the answer of 12-01). The record the game takes for each room (RainModules_Taken)
+// and Wind on every rain room... on the records alone (RainModules_Wind): The NIT 1 on acce9e99, the order of 12-01.
 
 #include "avpx_rain.h"
 
@@ -266,7 +266,7 @@ namespace host
 					else if (RainRecordRead(record, rains, &m, &words, &heldBack))
 					{
 						// Every record that reads, a second one for a number already read too: AvPx takes, for each number, the first whose name is its
-						// module's (Vasquez's NIT 2 on 95d5c33a: a stale name first, the live one second, rains in the live module), and only the open level
+						// module's (the NIT 2 on 95d5c33a: a stale name first, the live one second, rains in the live module), and only the open level
 						// knows the names, so RainModules_SetPicked keeps that one when it writes, and the others of that number go
 						f->read.modules.push_back(m);
 
@@ -356,7 +356,7 @@ namespace host
 		*changed = 0;
 		*leftAsTheyAre = 0;
 
-		// ONE RECORD A NUMBER, as AvPx takes them (Vasquez's NIT 2 on 95d5c33a): of a number's records, the first whose name is its module's name now, else
+		// ONE RECORD A NUMBER, as AvPx takes them (the NIT 2 on 95d5c33a): of a number's records, the first whose name is its module's name now, else
 		// the first of them. The others of that number go with this write
 		std::vector<RainModule> modules;
 
@@ -514,7 +514,7 @@ namespace host
 		std::set<int32_t> held, left;
 
 		// THE ROOMS WHOSE RECORD THE GAME TAKES IS ONE THE EDITOR HOLDS BACK: left as they are, every record of theirs (the one the editor could write is
-		// one AvPx never reads, so changing it would change nothing in the game and say it did: Frost's NIT 1)
+		// one AvPx never reads, so changing it would change nothing in the game and say it did: The NIT 1)
 		for (RainAsAvPx const &one : RainModules_Taken(read, liveNames))
 		{
 			if (one.heldBack)

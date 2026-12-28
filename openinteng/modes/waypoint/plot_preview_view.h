@@ -1,4 +1,4 @@
-// plot_preview_view.h: THE PLOT'S PREVIEW's view (part B, Drake's piece; the skeleton by Dietrich 11-21): each frame while Alien auto waypoint plots, the main view boxed
+// plot_preview_view.h: THE PLOT'S PREVIEW's view (part B, the piece; the skeleton by Dietrich 11-21): each frame while Alien auto waypoint plots, the main view boxed
 // in the view's bottom right (autoplot_preview.h PlotPreview_Inset), its camera at the owner's 45-degree corner of the newest planned module (PlotPreview_Distance), only
 // that module shown (level_view.h LevelView_HideForPreview), its boxes drawn (waypoint_view.h WaypointView_AllLines); the normal view back when the plot ends.
 // Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -19,7 +19,7 @@ FlyCamera PlotPreviewView_Frame(FlyCamera const &camera, int viewLeft, int viewT
 void PlotPreviewView_Drawn();
 
 // what this frame showed, for the state line (plot_preview_state.h): on, the inset (window px), the module's head, the job, the redraws, the drawing time so far (ms);
-// and the shown module's planned network as drawn (Drake): its boxes, its links, the world lines sent
+// and the shown module's planned network as drawn: its boxes, its links, the world lines sent
 struct PlotPreviewShown
 {
 	bool on = false;

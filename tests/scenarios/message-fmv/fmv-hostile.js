@@ -1,4 +1,4 @@
-// fmv-hostile.js <kind>: writes one hostile "video" to standard output, for make-fmvs.cmd beside it (acceptance-strategy-message-fmv; Dietrich 2026-11-18). It takes no path:
+// fmv-hostile.js <kind>: writes one hostile "video" to standard output, for make-fmvs.cmd beside it (acceptance-strategy-message-fmv; 2026-11-18). It takes no path:
 // the .cmd sends the bytes into the run's own data folder. Kinds:
 //   not-smacker  104 bytes that start "BIKi" (a Bink file's start) with a Smacker message's numbers after it: not a Smacker video
 //   too-short    50 bytes of "SMK2" and noughts: fewer than a Smacker header's 104

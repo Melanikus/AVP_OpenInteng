@@ -1,14 +1,14 @@
 // host_avpx_ride_test.cpp: A TRACK OBJECT THAT CARRIES ITS RIDERS (avpx_riders.h), as BYTES, with no level open and no window: levels made here, byte by byte.
 // The owner's goal (2026-12-02, through Bishop): a dropship or APC arriving with AvPx players aboard, carried by a track object a mapper flags in Open Inteng.
 // It holds:
-//   THE RECORD: Frost's AVPXRIDE version 1 written exactly as the golden writer (ghost-append.js "ride") writes it, read back, and written back with no byte
+//   THE RECORD: The AVPXRIDE version 1 written exactly as the golden writer (ghost-append.js "ride") writes it, read back, and written back with no byte
 //   changed; a level with none reads none.
 //   KEPT AS THEY ARE: every AVPXRIDE record the editor can't read (another version, the wrong size, no NUL in the name's field, a letter after the NUL, a
 //   letter that can't be printed, an empty name, a number below 0 or past 65535) is kept byte for byte, in its place, with words, as a record of another kind is.
 //   THE REFUSALS: a name or number no record can hold, a damaged block, two AVPXDATA; and a stale record before the live one for a number written back as
 //   they were (the game takes the live one).
 //   THE OBJECTS' OWN EDITS: a tick and an untick touch only their own number's records, a 33rd tick refused (32 accepted); a rename rewrites its own record's name in its place (and drops it when the
-//   new name can't be held); a delete takes its own record out and touches no other, AN OBJECT DELETED BEFORE A FLAGGED ONE INCLUDED (Bishop's ask: the game's
+//   new name can't be held); a delete takes its own record out and touches no other, AN OBJECT DELETED BEFORE A FLAGGED ONE INCLUDED (the ask: the game's
 //   library never renumbers objects, so the flag stays on the right one); a copy carries too (a tick on it), replacing a stale record of its number, but not past 32.
 // Written 2026-12-02, with host_avpx_data_test.cpp as its pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
@@ -90,7 +90,7 @@ static Bytes Object()
 	return Chunk("RBOBJECT", p);
 }
 
-// An AVPXRIDE record as Frost's golden writer makes it (ghost-append.js ride): version, the object's number, its name in 64 zeroed bytes. The name's field is
+// An AVPXRIDE record as the golden writer makes it (ghost-append.js ride): version, the object's number, its name in 64 zeroed bytes. The name's field is
 // taken whole from `field` when it is given (a field that isn't a name, for the records the editor keeps as they are)
 static Bytes Ride(int32_t index, char const *name, int32_t version = 1, Bytes const *field = nullptr, size_t extra = 0)
 {

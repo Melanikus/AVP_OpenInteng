@@ -58,7 +58,7 @@ expect-field-has dialogbuttons Play
 # never DRAWS a full path (screen_names.h, the privacy item: it put the user's name in every picture), so the title is cut to the folder's last part; the rows below say which
 expect-dialog Sound Edit - Hud
 # the list shows only while it is open (the state line's dialogcomborows): opened, this file's SOUNDDIR "Hud" lists the fastfiles' wavs one folder down, as the loader holds them
-# (lowercase; no raw folder in this run's game folder: sound_edit.h SoundEdit_WavNamesFromFiles, Bishop's ruling 11-16), its own sounds' marine\ among them; a second press closes it
+# (lowercase; no raw folder in this run's game folder: sound_edit.h SoundEdit_WavNamesFromFiles, the ruling 11-16), its own sounds' marine\ among them; a second press closes it
 click-combo 1
 expect-field-has dialogcomborows marine\ed_nade_ready.wav
 expect-field-has dialogcomborows predator\

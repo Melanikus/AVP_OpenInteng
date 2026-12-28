@@ -4,7 +4,7 @@
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // THE GAME'S AXES (level_view.h FlyCamera): x across, y DOWN, z forward; the turn in 4096ths of a turn about the up axis, 0 looking along +z and 1024 along -x (measured against the editor's
-// matrix, Bishop 11-18 a701208a); the look in 4096ths, held to a quarter turn either way, POSITIVE looking down (seen 11-18: a negative look from above showed Genshd1's lift shaft from below; the three views' extra cameras count
+// matrix, 11-18 a701208a); the look in 4096ths, held to a quarter turn either way, POSITIVE looking down (seen 11-18: a negative look from above showed Genshd1's lift shaft from below; the three views' extra cameras count
 // their look the other way).
 
 #pragma once

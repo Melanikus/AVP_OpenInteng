@@ -86,7 +86,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -178,8 +178,8 @@
 #include "view_toggles_game.h"
 #include "window_events.h"
 #include "open_with.h"
-#include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
-#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
+#include "open_at.h"   // -at / -shot: the editor opened at a place (11-18)
+#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
 #include "gizmo_screen.h"    // GizmoScreen_HoldsTheCopy: a gizmo drag's live copy is not Track Editing's to take away
 #include "placement_lighting.h"   // Object Placement's lighting (OP-3, OP-44)
@@ -851,7 +851,7 @@ static void TrackEditApply(host::TrackAction const &a)
 		trackPromptSound = index;
 		SoundEditWindowOpen(record, folder, soundDirectory, [sound, index, unit, ftol, isNew = a.soundNew](host::SoundEditRecord const &back, bool ok)
 		{
-			// INTENG BUG TB-T1, FIXED (Bishop's ruling 11-17, track-editing-closeout-vasquez.md): inteng makes the new sound (FUN_004f2a60) before the window and keeps it on Cancel too, so
+			// INTENG BUG TB-T1, FIXED (the ruling 11-17, track-editing-closeout-vasquez.md): inteng makes the new sound (FUN_004f2a60) before the window and keeps it on Cancel too, so
 			// Edit + Cancel on a missing sound left a "Not Set" sound in the level (the game finds no wav of that name and plays nothing). Ours: Cancel on a sound this Edit made adds
 			// nothing; OK on it, and OK or Cancel on a sound the track had, are inteng's
 			if (isNew && !ok)
@@ -943,7 +943,7 @@ void TrackEditCommand(int32_t command)
 	TrackEditApply(action);
 }
 
-// SHIFT+T, "Updating track positions" (inteng's FUN_004efd50, object-placement.md OP-83, T-2 of reassess/track-editing-closeout-vasquez.md; Vasquez 11-17): on Object Placement, sound placement and
+// SHIFT+T, "Updating track positions" (inteng's FUN_004efd50, object-placement.md OP-83, T-2 of reassess/track-editing-closeout-vasquez.md; 11-17): on Object Placement, sound placement and
 // Track Editing alike (the key test 0x4dd0cd-0x4dd0e1 comes after FUN_004d9af0's state switch, so every state takes it). inteng's message box first (FUN_00474030 "Updating track positions"
 // 0x5e9324 shown by FUN_0057c800(100, 100): Ok), then every object holding a track has it re-based onto where the object is now and written, in the list's order (track_editor.h
 // TrackEdit_UpdatePositions); a track being edited is written first and Track Editing ends (INTENG BUG TB-T2, FIXED: inteng stays on Track Editing with no track)
@@ -1200,7 +1200,7 @@ void TrackWorldLines()
 		}
 	}
 
-	// INTENG'S TWO OBJECTS OF THE CURRENT SECTION (T-3c of reassess/track-editing-closeout-vasquez.md; Bishop's ruling (b): our lines and crosses below stay, a named addition): FUN_004f0da0 puts
+	// INTENG'S TWO OBJECTS OF THE CURRENT SECTION (T-3c of reassess/track-editing-closeout-vasquez.md; the ruling (b): our lines and crosses below stay, a named addition): FUN_004f0da0 puts
 	// the OBJECT itself at the current section's END (place +0x28..0x30, matrix +0x58) and the START MARKER, a copy of the object made when the track was loaded (FUN_004b2590 in FUN_004eff90), at
 	// its START (+0x1c..0x24, +0x34), at every section change, in every state of the editing; O moves the start marker out of sight (0x4dc8d7). While the end is edited the object is the marker
 	// above; while the track plays, and after its end until Stop track play, the play holds it at the game's track pose (TE-4, TrackPlayPutCopy; it was a cross only, fixed 11-18).

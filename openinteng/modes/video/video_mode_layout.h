@@ -1,4 +1,4 @@
-// video_mode_layout.h: WHERE THE VIDEO SCREEN PUTS THINGS (the owner's Video mode, alpha.5 item 2; Drake's screen, video_mode_screen.h), as plain numbers with no
+// video_mode_layout.h: WHERE THE VIDEO SCREEN PUTS THINGS (the owner's Video mode, alpha.5 item 2; the screen, video_mode_screen.h), as plain numbers with no
 // drawing, so a test can check every place. Inside the level's view, in the editor's own pixels:
 // - at the top, the lines of words (the video's name and size, the fit, the cut, the volume), one under the other;
 // - at the foot, the controls' frame: the buttons in a row, left to right, a new row when the next would not fit, each row centred, the frame round them all;

@@ -4,7 +4,7 @@
 // A FILE'S NAME IS HOSTILE (Tao 3: anyone can drop a file there). Each name is read as Windows gives it (wide) and turned here into the code page the game
 // opens files in (CP_ACP), letter for letter: a name with a letter that code page hasn't got is LEFT OUT. It is never guessed at (no "best fit": a letter is
 // never turned into another one, such as a '\' or a '.'), and never thrown over: the library's own narrow form (path::generic_string) throws on such a
-// name, and nothing caught it, so the editor ended when a water picker opened (Dietrich's MUST 1 on 64e91478). Links are passed over, a folder that can't be
+// name, and nothing caught it, so the editor ended when a water picker opened (the MUST 1 on 64e91478). Links are passed over, a folder that can't be
 // read is skipped, and the walk stops after `most` entries.
 #pragma once
 

@@ -310,7 +310,7 @@ bool EditorBar_MakePopupLevel(size_t screen, int32_t group, EditorBarRoom *room)
 
 				shown.subMenu = true;
 
-				// THE SUB-MENU BESIDE THE POP-UP (Drake 2026-11-24, the owner on alpha.6: "place above/below etc is a sub menu, right now the main menu where you were
+				// THE SUB-MENU BESIDE THE POP-UP (2026-11-24, the owner on alpha.6: "place above/below etc is a sub menu, right now the main menu where you were
 				// disappears and only the 'here, above...etc' show"): inteng's pop-up opens a sub-level to the side and keeps itself (FUN_004b8350), so a group of plain
 				// rows is this row's CASCADE, shown beside the pop-up as the pointer comes on the row, the pop-up staying (ui/menu_bar.h's subItems, as the bar's own
 				// cascades). Before, picking the row put its rows in the pop-up's place. A group with a sub-level of its own inside (a level-1 row: two levels deep,
@@ -404,7 +404,7 @@ bool EditorBar_Make(size_t screen, EditorBarRoom *room)
 		kept += menu.count > 0 || inteng.menus[m].count == 0 ? 1 : 0;
 	}
 
-	// NO MENUS OF OURS ON THE BAR (ruling 10b, Bishop 2026-11-16: "remove everything our window shows that inteng never had"): the "View (ours)" menu and the hub's "Screens (ours)" menu are gone, and with them "Back to
+	// NO MENUS OF OURS ON THE BAR (ruling 10b, 2026-11-16: "remove everything our window shows that inteng never had"): the "View (ours)" menu and the hub's "Screens (ours)" menu are gone, and with them "Back to
 	// Construction". The bar is inteng's own tables and nothing else. The actions of the editor's table (editor_actions.cpp) are still done by their keys (Ctrl+O, Ctrl+E, 7, 8, 9, B, Ctrl+B).
 
 	(void)menuCount;

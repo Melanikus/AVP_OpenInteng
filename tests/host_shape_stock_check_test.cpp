@@ -1,5 +1,5 @@
 // The test for ShapeExtract_StockCheck (openinteng/engine/files/shape_extract_files.h): what a data folder's avp_rifs and avp_huds hold against the identity table's stock
-// files, for Drake's FOUND form (Frost's shapes piece for Dietrich, 2026-11-23). Real files, in folders this test makes in the temp folder and takes away:
+// files, for the FOUND form (the shapes piece for Dietrich, 2026-11-23). Real files, in folders this test makes in the temp folder and takes away:
 //   A: avp_rifs holds a derelict.rif of other bytes (NOT Steam's own), a MyMap.RIF the table has no row for (counted, not stock), a junction named
 //      Genshd1.RIF, a folder named Folder.rif and an empty Empty.rif (each REFUSED in ShapeExtract_ReadMapFile's words, and not missing), a readme.txt and a
 //      folder Custom (neither looked at); avp_huds is there and empty. Every other stock name is MISSING, by the table's name.
@@ -19,7 +19,7 @@
 
 #include <windows.h>
 
-#include "make_junction.h"   // a junction made without a shell (Vasquez)
+#include "make_junction.h"   // a junction made without a shell
 #include "shape_extract_files.h"
 #include "shape_identity.h"
 

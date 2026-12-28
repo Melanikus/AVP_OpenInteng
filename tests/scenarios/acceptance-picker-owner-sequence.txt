@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-24): THE OWNER'S OWN SEQUENCE on the cut 699528d0, from the log (Tools\settings\avp_log.txt 159290-159910: "Create:"
+# ACCEPTANCE (red first; 2026-11-24): THE OWNER'S OWN SEQUENCE on the cut 699528d0, from the log (Tools\settings\avp_log.txt 159290-159910: "Create:"
 # crate01_tembarrl.rif, crates_fcrates.rif, the level back to 2906764 bytes with a new MD5 (a give-up), edlock_edlock.rif, bcrates_fbcrates.rif), the words:
 # "When I select a shape, place then select another, the shape that spawns is the first one". The own four shape files (copied read-only from the
 # <game>\shape_rifs into AvP-builds-excluded\drake-pickfix-owner-files: crate01_tembarrl 966624ee, crates_fcrates a3598899, edlock_edlock 1811a8f9,

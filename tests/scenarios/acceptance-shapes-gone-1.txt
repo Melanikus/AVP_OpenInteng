@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-23, Bishop's card for beta.0, the owner testing "like a fresh player would", who will delete the shape folders): part 1
+# ACCEPTANCE (red first; 2026-11-23, the card for beta.0, the owner testing "like a fresh player would", who will delete the shape folders): part 1
 # of 2. As acceptance-shapes-found-1: the shard's data copy holds no shape_rifs and the ini no [ShapesScanned] list, so the FOUND form opens; Yes searches every
 # map found, writes their shapes into the copy's shape_rifs and the maps' SHA-256s into the ini's list. Then the editor is ended and the copy's shape_rifs
 # taken away (renamed shape_rifs-away by verify_shape_folder, never deleted: the copy is made afresh after the group), as a player deleting the folder, with

@@ -79,7 +79,7 @@ namespace host
 		// The newest copy handed over (null before the first). The window keeps the pointer as long as it draws from it.
 		std::shared_ptr<AutoPlotShown const> Newest();
 
-		// THE RUN, counted by Start (1 for the first): the window starts afresh when it changes (Drake 2026-11-23, the owner's "are we clearing the previous level"):
+		// THE RUN, counted by Start (1 for the first): the window starts afresh when it changes (2026-11-23, the owner's "are we clearing the previous level"):
 		// All stock maps plots one level after another with no frame between that the window could see as "no plot", and the copy numbers count from 1 again
 		// each run, so a window that went by the numbers alone kept the last level's copy and never put the new level's modules on the map
 		uint64_t Run();

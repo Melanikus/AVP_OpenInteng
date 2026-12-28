@@ -1,4 +1,4 @@
-// The test for the auto-plot's start guard (openinteng/modes/waypoint/autoplot_command.cpp, Begin): A RUN GOING IS NEVER STARTED AGAIN (11-22, from Vasquez's review of
+// The test for the auto-plot's start guard (openinteng/modes/waypoint/autoplot_command.cpp, Begin): A RUN GOING IS NEVER STARTED AGAIN (11-22, from the review of
 // alpha.5 item 1, AvP-docs\review\drake-item1-plotstart-review.md). Begin makes the run's state new (its StartingRun, its jobs cleared, its stage set); called while a run
 // goes, it would clear the jobs the worker thread may be reading, a crash. Its callers are the Run (which checks the stage itself) and the replace question's Yes (which
 // relied on the question being modal), so the guard is Begin's own: its FIRST statement, before any of its state is touched, refuses unless the stage is Idle, says so,

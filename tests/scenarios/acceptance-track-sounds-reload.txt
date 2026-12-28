@@ -1,10 +1,10 @@
-# GUARD, NOT A RED (2026-11-24, Bishop's order for beta.0's third cut: the reload audit's HELD 2, Tao 1, memory safety). MEASURED GREEN ON THE CUT (exe-cache/61c26c12.exe, the
+# GUARD, NOT A RED (2026-11-24, the order for beta.0's third cut: the reload audit's HELD 2, Tao 1, memory safety). MEASURED GREEN ON THE CUT (exe-cache/61c26c12.exe, the
 # measure on 78211c17): this path does not reach HELD 2 there, because Track Editing's edits stay in the track's working copy until Stop Track Edit writes them back, AFTER the screen
 # change's reload check (no "view: the level as edited is shown" in the run), and its Delete stops the track first. It guards the order: A PLAYING TRACK'S SOUNDS are let go before its
 # level goes. Track Editing's Play (0x514) plays the object's track with its sounds, the level's own (GetSoundForMainRif). Leaving the screen (Stop Track Edit, 0x51c, goes to Object
 # Placement) with the level changed shows the edited level again first (editor_main.cpp's screen change: ShowTheWorkingBytes), and the game frees every loaded sound with that level;
 # only after that did the track screen's leave stop the track (TrackEditLeftByOtherWay), letting go of sounds the game had already freed. Now every sound the editor keeps is let go
-# before the view's level goes (Vasquez's LetGoOfTheLevelsSounds, which ends the track player's sounds). The state line's tracksounds field: "track N held, M freed by the level", and
+# before the view's level goes (the LetGoOfTheLevelsSounds, which ends the track player's sounds). The state line's tracksounds field: "track N held, M freed by the level", and
 # "stale let-gos" counts the sounds let go after the game had freed them (pointers compared only, never read through).
 # The path: Invasion, the lift at row 75 (its track has its three sounds: wil_viro_lift_03_mid_lp, _start, _end, as acceptance-track-sound-edit), Edit Track, its sound's inner
 # range 20 -> 25 (OK: the level changed), Play, and Stop Track Edit while it plays.

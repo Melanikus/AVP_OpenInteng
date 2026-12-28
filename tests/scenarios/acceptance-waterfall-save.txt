@@ -70,7 +70,7 @@ click-bar Mode > Save
 wait 1500
 state
 expect-status Derelict-edited.rif
-# the waterfall's twelve numbers, CHECKED (Vasquez's NIT on 33fbce2a): its lip along x -33000..-29000 at z -194000 (Create, 6 m ahead of the camera), y 12000
+# the waterfall's twelve numbers, CHECKED (the NIT on 33fbce2a): its lip along x -33000..-29000 at z -194000 (Create, 6 m ahead of the camera), y 12000
 # down to 16505 (the foot dragged 40 pixels), pouring to +z (the square pressed), scroll 3000, alpha 160, spray 0 (the window), repeat 4000, stock 1
 verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}waterfall\check-waterfall.js" 1 1 0 -33000 -29000 -194000 12000 16505 1 3000 160 0 4000 1
 wait 200

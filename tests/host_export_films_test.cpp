@@ -13,7 +13,7 @@
 //  3. the gathering over a data folder of the test's own, with no FMVs folder: every number is text only, nothing to export;
 //  4. with films (real Smacker headers): one under a number with a stock film but other bytes (the mapper's: kept, and a WARNING that names Invasion),
 //     one under a number with no stock film (kept, no warning), each with its size and SHA-256; a plain text named as a film is NOT kept, with a WARNING
-//     (Dietrich's review MUST); a number with no file is text only; nothing counted as stock; a kept film read again for its write, and refused once
+//     (the review MUST); a number with no file is text only; nothing counted as stock; a kept film read again for its write, and refused once
 //     its bytes changed;
 //  5. a screen film in the data folder (FMVs\triggered_plot.smk): a WARNING, and it is NOT exported;
 //  6. a film that can't be read as a plain file (a folder of that name): the gathering stops, naming it;

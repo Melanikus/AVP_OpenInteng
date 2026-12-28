@@ -670,7 +670,7 @@ int main(int argc, char **argv)
 
 		// the IDs first: every edit replaces the level, so the list of chunks is not kept. ONLY THE OBJECTS THAT HOLD A TRACK (an OBJTRAK2, as the game's own chunk sees it, not the code
 		// under test): OneObject checks nothing on any other object, and every track call puts the whole level together (track_edit.cpp Find: BuildLevel), so walking each of a big
-		// level's ~1000 objects cost most of the test's time (Bishop's round 3, 11-17: over its 600 s limit). One object with no track, whose name no tracked object has (the calls find
+		// level's ~1000 objects cost most of the test's time (the round 3, 11-17: over its 600 s limit). One object with no track, whose name no tracked object has (the calls find
 		// an object by its name), is checked to have none.
 		std::vector<std::vector<uint8_t> > ids;
 		std::vector<std::string> trackedNames;

@@ -355,7 +355,7 @@ namespace host
 		return true;
 	}
 
-	// THE E PAGES as forms (Bishop 2026-11-24: their own MVP after the kinds). A target's "Extra data..." opens the page of the TARGET's kind (StrategyView_RequestPageOf);
+	// THE E PAGES as forms (2026-11-24: their own MVP after the kinds). A target's "Extra data..." opens the page of the TARGET's kind (StrategyView_RequestPageOf);
 	// each page edits the switch's request word for that target: data = word >> 1, its bit 0 kept (StrategyView_RequestOpen / RequestWord). The rows below say what each page's
 	// lines say, in inteng's words, and write what its clicks write (strategy_views.cpp StrategyView_RequestLines / RequestClick). Their field is the page's data ("request.data";
 	// the builder reads and writes it, strategy_forms.h); a shown rule or a choicesFrom gets the data as its 4 bytes, little-endian. NotUsed, NotMarine and Nothing have no form:

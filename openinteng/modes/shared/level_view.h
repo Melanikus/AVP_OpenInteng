@@ -29,7 +29,7 @@
 // Where the editor's camera is and which way it looks, in the game's own units: the place in the game's world units, a turn around
 // the up axis and a look up or down, each in 4096ths of a full turn as the game counts angles. Only the low 12 bits of the two angles
 // are used, so any whole number is a real angle.
-// THE AXES, MEASURED (11-18: Bishop's two camera trials against the editor's matrix, a701208a; Drake's orbit camera on Genshd1's lift shaft): x across, y points DOWN, z forward; turn 0
+// THE AXES, MEASURED (11-18: The two camera trials against the editor's matrix, a701208a; the orbit camera on Genshd1's lift shaft): x across, y points DOWN, z forward; turn 0
 // looks along +z and turn 1024 along -x; a POSITIVE look looks down (held to a quarter turn, 1024, either way). Every other note about the camera (the harness's camera verbs,
 // harness-verbs.md, camera_orbit.h) points here.
 struct FlyCamera
@@ -46,7 +46,7 @@ struct FlyCamera
 // no limit a key held long enough would carry a number past the largest an int holds, which C++ leaves undefined: anything may happen.
 // So the place is held to 2^24 of the game's world units (millimetres: about 16.8 km) each way from the level's middle on each axis, far
 // past any level's edge. The turn is kept within one whole turn, 0 to 4095. The look is held to a quarter turn either way: straight up
-// or straight down, and never past them, onto its back. (Added 2026-11-14, from Frost's and Apone's review.)
+// or straight down, and never past them, onto its back. (Added 2026-11-14, from the and the review.)
 int const kFlyCameraMostPlace = 1 << 24;
 int const kFlyCameraMostLook = 1024;
 int const kFlyCameraWholeTurn = 4096;
@@ -97,7 +97,7 @@ const char *LevelView_StartWords();
 // It is always the file the level was OPENED from (LevelView_Open), also after LevelView_ShowFile has loaded the editor's working bytes from another.
 bool LevelView_FilePath(char *path, size_t size);
 
-// THE VIEW GAP (Bishop 2026-11-16: "on every screen entry the game view must load OUR working bytes, never the opened file"): loads the level with this name (a file in the game's
+// THE VIEW GAP (2026-11-16: "on every screen entry the game view must load OUR working bytes, never the opened file"): loads the level with this name (a file in the game's
 // avp_rifs folder, without ".rif": the editor's own copy of its working bytes) in place of the one open, the camera left to the caller. LevelView_FilePath goes on naming the file the level
 // was opened from. When the game's loader refuses it, the opened file is loaded again (so a level is always open) and false is given back with why.
 bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
@@ -108,12 +108,12 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
 // its HUD: they are over the level, in the picture, and in the frame shown, and their places are in pixels. (Added 2026-11-15, L-1.)
 bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*addToFrame)(void *context) = nullptr, void *context = nullptr);
 
-// LIVE PANES IN THE FRAME (Vasquez 2026-11-23, the placement picker's turning shapes: shape_pane_gpu.h, the interface agreed with Frost): draw, when given, is
+// LIVE PANES IN THE FRAME (2026-11-23, the placement picker's turning shapes: shape_pane_gpu.h, the interface agreed with Frost): draw, when given, is
 // called inside LevelView_Draw AFTER the level and its inset are drawn and BEFORE addToFrame's panels, so what it draws is over the level and under the
 // panels (the names, the selection's frame, the scroll bar), in the picture and the frame shown. nullptr takes it away. One at a time: a second replaces the first.
 void LevelView_SetPanes(void (*draw)(void *context), void *context);
 
-// AFTER THE EYES (Drake 2026-11-24, the owner: the gizmo "flickers alot/doesn't follow rest of map" while the camera moves): eyes, when given, is called inside LevelView_Draw
+// AFTER THE EYES (2026-11-24, the owner: the gizmo "flickers alot/doesn't follow rest of map" while the camera moves): eyes, when given, is called inside LevelView_Draw
 // right after the main view's camera is this frame's (AvpShowViews: Global_VDB_Ptr) and BEFORE the frame's world lines are drawn, so lines made from the camera (the
 // gizmo's, sized to the screen) are made from the camera they are drawn with, not the last frame's. nullptr takes it away. One at a time.
 void LevelView_SetAfterEyes(void (*eyes)(void *context), void *context);
@@ -197,7 +197,7 @@ void LevelView_WorldLines(const host::TrackLine *lines, size_t count);
 // The same lines drawn in the 3D view in the level's world places (R_SetEditorWorldLines: depth-tested, about three pixels wide); count 0 takes them away
 void LevelView_WorldLines(const host::TrackLine *lines, size_t count);
 
-// The most world lines LevelView_WorldLines hands the engine (Vasquez's waypoint display 2026-11-19: every AI module's boxes and links at once, ~235k lines on v2d;
+// The most world lines LevelView_WorldLines hands the engine (the waypoint display 2026-11-19: every AI module's boxes and links at once, ~235k lines on v2d;
 // it was 4096). Frost lifts avpx's R_SetEditorWorldLines to the same number (renderer.h); until that lands the engine itself still keeps only its first 4096.
 size_t const kLevelViewWorldLinesMax = 524288;
 
@@ -330,7 +330,7 @@ struct LevelViewPicture
 
 bool LevelView_Pictures(std::vector<LevelViewPicture> *pictures, size_t most);
 
-// PICTURES IMPORTED INTO THE OPEN LEVEL (the RIM import page, texture_import_screen.h; Dietrich 2026-11-23): a picture no polygon uses yet is in no shape's items,
+// PICTURES IMPORTED INTO THE OPEN LEVEL (the RIM import page, texture_import_screen.h; 2026-11-23): a picture no polygon uses yet is in no shape's items,
 // so LevelView_Pictures, which reads them, wouldn't offer it. Each one the page imports is given here, the game's texture number (Tex_CreateFromRIM's) with its
 // index in the level's list, and LevelView_Pictures offers it too. Forgotten when a level is opened (LevelView_Open); kept across an edit that rebuilds the
 // level's bytes (the view's textures are the same). False for a number given already, or past kLevelViewMostImported
@@ -365,12 +365,12 @@ int LevelView_PlacementLighting(bool on, bool objectsLit);
 // colours (the world's places: what a picture of the look can be aimed at). Empty when no level is open.
 std::string LevelView_PlacementLightingWords();
 
-// What the open level took of its 40 blocks of memory once it had opened (avpx mempool.h, LevelMemoryPool_Use; Frost 2026-11-21, the owner's track import), for the
+// What the open level took of its 40 blocks of memory once it had opened (avpx mempool.h, LevelMemoryPool_Use; 2026-11-21, the owner's track import), for the
 // state line: "taken N of 40 left X handed Y outside Z", in MB (left: in the block in use; outside: given outside the 40 blocks, what the 1999 game writes past them).
 // Empty when no level is open.
 std::string LevelView_MemoryWords();
 
-// The same for the user, on the status line when a level opens (Bishop 2026-11-21, the owner's rule of 11-18: tell him on the status line, never by changing the look): one
+// The same for the user, on the status line when a level opens (2026-11-21, the owner's rule of 11-18: tell him on the status line, never by changing the look): one
 // short line, "Level memory: N of 40 blocks taken, F MB free", F being the whole free blocks and what is left in the last (what track-import's --pool-free-mib takes), after
 // otherwise when the status line already says something, with "; " between. A level given memory outside the 40 blocks (past the 40th, or one request over a block) is
 // told so instead, as Rebellion's game would write past its memory there. Gives back otherwise when no level is open.
@@ -400,8 +400,8 @@ char const *LevelView_FlyRefused();   // why the last LevelView_FlyBegin gave fa
 void LevelView_FlyPut(const int32_t world[3], const float quat[4]);
 void LevelView_FlyEnd();
 // THE REAL OBJECT AT A NEW POSE: its display block's place (the game's units) and turn (the file's, x y z w) set as the copy's are (PutCopyAt), for after the level was written
-// with that pose: the level's bytes alone never move a block already made (Vasquez 11-18: FlyEnd shows the real one where the level was loaded). inteng moves the object itself
-// (FUN_004dd280 / the frame code 0x4dc9a6). False when it has no plain block (a hierarchy, or none in play). Drake 2026-11-18 (the mouse gizmo's release).
+// with that pose: the level's bytes alone never move a block already made (11-18: FlyEnd shows the real one where the level was loaded). inteng moves the object itself
+// (FUN_004dd280 / the frame code 0x4dc9a6). False when it has no plain block (a hierarchy, or none in play). 2026-11-18 (the mouse gizmo's release).
 bool LevelView_PutObjectAt(const uint8_t *id, const int32_t world[3], const float quat[4]);
 // Where the object's real display block is now (the game's units); false when it has none (for the harness's state line)
 bool LevelView_ObjectBlockAt(const uint8_t *id, int32_t world[3]);
@@ -459,7 +459,7 @@ bool LevelView_FlyMatrix(int32_t matrix[9]);
 // (0, 0, -distance) (RotateVector, AddVector: FUN_004b3860, FUN_004b3800), so it is that far back along C's forward and faces the way C does. The angles in 4096ths, the places in the world's units.
 void LevelView_OrbitOf(const int32_t blockPlace[3], const int32_t blockMatrix[9], int pitch, int yaw, int32_t distance, int32_t place[3], int32_t matrix[9]);
 
-// THE ENGINE'S OWN DYNAMICS ON CHOSEN BLOCKS (Object Placement's Gravity OP-47 and a flight's collisions OP-117 / OP-118; Bishop's ruling 11-17: the game's code, no physics of ours). inteng ran
+// THE ENGINE'S OWN DYNAMICS ON CHOSEN BLOCKS (Object Placement's Gravity OP-47 and a flight's collisions OP-117 / OP-118; the ruling 11-17: the game's code, no physics of ours). inteng ran
 // its engine on its blocks; here avpx's ObjectDynamics (dynamics.cpp) runs once a frame with every block NOT chosen held static for that call (its IsStatic bit set and put back), so only the
 // chosen ones move, by the game's own gravity, collisions and relocation.
 // Gravity on: every placed inanimate object of type 1 (furniture), 2 (weapon), 3 (ammo), 4 (health), 5 (armour) or 15 (field charge) (inteng's FUN_004e3e30 by the object's +0x44) is chosen:
@@ -549,7 +549,7 @@ void LevelView_SquareMatrix(int32_t matrix[9]);
 int32_t LevelView_ModuleCount();
 bool LevelView_ModuleName(int32_t moduleIndex, std::string *name);
 // Module m's own name, whether or not the game has it in play. LevelView_ModuleName answers only for a module with a display block, and the game gives one only to the modules
-// seen from where the level starts, until the view's first draw shows every module. Vasquez 11-20, the 13-module paint (path_screen.cpp GameModuleOfNumber)
+// seen from where the level starts, until the view's first draw shows every module. 11-20, the 13-module paint (path_screen.cpp GameModuleOfNumber)
 bool LevelView_ModuleOwnName(int32_t moduleIndex, std::string *name);
 int32_t LevelView_ModuleAt(const int32_t place[3]);
 
@@ -599,7 +599,7 @@ void LevelView_HideForPreview(const int32_t *shownModules, size_t count);
 // inset's own lines (LevelView_InsetLines). After the frame the eyes are the main camera's again, so what reads the last frame's eyes (the fly keys'
 // LevelView_CameraAxes, LevelView_EyePlace, picks) reads the main view. Set it each frame before LevelView_Draw: on, with the camera and the box; off (false),
 // none. A box under 16 x 12 is none. Drawn with the live plot's renderer calls (renderer.h R_EditorFlushWorldWithLines, R_EditorClearBox,
-// R_SetEditorFinalLinesSlot, R_SetEditorMainViewport; Frost 11-21); the game's own drawing is unchanged by them.
+// R_SetEditorFinalLinesSlot, R_SetEditorMainViewport; 11-21); the game's own drawing is unchanged by them.
 void LevelView_Inset(bool on, const FlyCamera &camera, int boxLeft, int boxTop, int boxWidth, int boxHeight);
 
 // THE INSET'S OWN LINES (the live plot: the module being planned), kept apart from the main view's (LevelView_WorldLines) and drawn only in the inset; count 0
@@ -677,6 +677,6 @@ bool LevelView_ObjectBox(const uint8_t id[8], int32_t mins[3], int32_t maxs[3]);
 
 // Doors > Close / Open (FUN_004a9f40 / FUN_004aa1b0): every module whose shape has morph frames has the points and vertex normals of its main shape exchanged with those of the other shape of its first frame (the game keeps both as
 // shapes; closed is the exchanged state). Does it only when the state changes. The static level is built again so the next frame draws the new points. Gives back how many module shapes were exchanged. (Added 2026-11-15 by
-// Melanikus (Drake).)
+// Melanikus.)
 size_t LevelView_SetDoorsClosed(bool closed);
 bool LevelView_DoorsAreClosed();

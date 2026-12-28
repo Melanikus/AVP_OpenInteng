@@ -1,7 +1,7 @@
 // asc_text.h: the text of inteng's Write Asc File, line by line, from the numbers of asc_export.h and asc_level.h. Written 2026-11-15 for AVP_OpenInteng (P7). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE FORMATS are inteng's own, read from its strings (AvP-docs\engine\inteng\raw\inteng-strings.txt, lines 2825-2837) and tied to each sprintf call
-// by Vasquez's raw listings (p11-shape-handlers.md sections 32-34, out\raw-listing-14/15/16.txt): the file is the header (0x5ec93c, sprintf at
+// by the raw listings (p11-shape-handlers.md sections 32-34, out\raw-listing-14/15/16.txt): the file is the header (0x5ec93c, sprintf at
 // 0x507068); then for each object (FUN_00506b00) `Named object: "%s"` (0x5ec82c, pushed at 0x506b24: the object's name, +0x64), `Tri-mesh, Vertices: %d
 // Faces: %d` (0x5ec804), `Vertex list:` (0x5ec7f4), a `Vertex %d:  X: %f     Y: %f     Z: %f` line for each point (0x5ec7cc), `Face list:` (0x5ec7bc),
 // a `Face %d:    A:%d B:%d C:%d AB:%d BC:%d CA:%d` line for each polygon (0x5ec78c) and the text its sprintf at 0x506eb7 pushes, a line break (see

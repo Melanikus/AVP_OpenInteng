@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): TM-B 2d, Merge's save of a SHARED shape (FUN_0055aa50 / FUN_0055b4c0; Dietrich, 2026-11-18; reassess/tm-b-merge-map.md). After the save question's Yes, a shape other
+# ACCEPTANCE (red first): TM-B 2d, Merge's save of a SHARED shape (FUN_0055aa50 / FUN_0055b4c0; 2026-11-18; reassess/tm-b-merge-map.md). After the save question's Yes, a shape other
 # objects use too asks "The shape associated with %s / is used by some other objects. / Which of the other objects would you like the / changes applied to?" (600 x 400, Ok and All, a check
 # box per other user, unticked). Ok with any box unticked (here: all): the current object (and the ticked ones) get a COPY of the shape with the change; the others keep it as it was. All: every
 # user takes the change. Ours wrote the shared shape for every user. The path: Invasion, Mode > Texture Map, Mode > Merge, flam014 (row 0; its shape has four other users), M, 0 + 1 parted with

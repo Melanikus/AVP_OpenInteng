@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-27, design-vasquez-oi-envgen.md, the owner's answer Q1: Strategy mode's menu): the level's own settings EDITED on the path, in the old
+# ACCEPTANCE (red first; 2026-11-27, design-vasquez-oi-envgen.md, the owner's answer Q1: Strategy mode's menu): the level's own settings EDITED on the path, in the old
 # editor's (cencon's) two dialogs, from Strategy mode's Level menu, and the saved copy read back through the game's own loader and classes (verify_envgen).
-# Temple holds both chunks (Dietrich's survey): sky 50/50/60, kit 0x57 (pistol, caster, disc, medicomp, stars), 30 spears; marines, max 3, 4 a minute, change 0, hive 60 s.
+# Temple holds both chunks (the survey): sky 50/50/60, kit 0x57 (pistol, caster, disc, medicomp, stars), 30 spears; marines, max 3, 4 a minute, change 0, hive 60 s.
 # The environment: a red of 256 and 32768 spears are refused with their ranges (the form comes back as it was left), then red 7, 12 spears, the pistol off, the grappling hook and
 # the jetpack on; opened again, it shows them. The generators: a hive of 4682 s is refused, then 4681 s, max 9, Aliens. The copy: exactly those, every other field Temple's own.
 # The boxes in order: Red, Green, Blue, Spears; the check boxes: Stars, Pistol, Plasma Caster, Disc, Grappling hook, Medicomp, Jetpack. Generators: Max, Per Minute, Change, Hive.

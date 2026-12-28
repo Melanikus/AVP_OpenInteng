@@ -323,7 +323,7 @@ namespace host
 			char const *refusalReason;
 		};
 
-		// THE FIELDS, in the dialog's order. The sizes' help and reasons are Vasquez's dialog-knobs-2026-11-21.md, part A (AvP-docs/tools/vasquez/gridgaps/out), from the
+		// THE FIELDS, in the dialog's order. The sizes' help and reasons are the dialog-knobs-2026-11-21.md, part A (AvP-docs/tools/vasquez/gridgaps/out), from the
 		// scored runs: whole batch 2 (29 AI modules) for along; candidate 4's pair against every whole plot's for up and under
 		std::vector<PlotField> const &PlotFields()
 		{

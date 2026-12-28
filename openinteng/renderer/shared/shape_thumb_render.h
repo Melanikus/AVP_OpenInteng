@@ -24,7 +24,7 @@ namespace host
 	int32_t const kShapeThumbDrawSide = 192;         // drawn at twice that, then made smooth
 	uint32_t const kShapeThumbMostTextureSide = 4096;   // a picture larger than this either way is drawn without it (RimLoader's own most is 2048 x 2048 pixels)
 	float const kShapeThumbMostFieldOfView = 1.0f;      // the widest lens Draw takes, in radians (about 57 degrees): its near plane, 0.3 of the distance, holds a framed
-	                                                    // shape up to about 89 degrees (Drake's SHOULD 2 on 66a5284e); the picker's own is 0.7
+	                                                    // shape up to about 89 degrees (the SHOULD 2 on 66a5284e); the picker's own is 0.7
 
 	// A picture's pixels as the host read it: 4 bytes a pixel, blue green red alpha, the top row first, rows packed (width x 4 bytes)
 	struct ShapeThumbTexture
@@ -50,7 +50,7 @@ namespace host
 		// *why when the device is lost and can't be had back yet (try again later), a lens wider than kShapeThumbMostFieldOfView, or a step of the drawing fails.
 		// *tryLater (when given) is true only for the first: the card is busy, so the caller tries again in a later frame instead of failing the picture (Drake's
 		// SHOULD 1 on df479439: the caller read it from the words before). Every allocation is made before the scene begins, so nothing inside it can throw
-		// (Drake's SHOULD 1 on 66a5284e).
+		// (the SHOULD 1 on 66a5284e).
 		bool Draw(std::vector<ShapeThumbBatch> const &batches, std::vector<ShapeThumbTexture> const &textures, float const eye[3], float const at[3], float fieldOfView,
 			uint32_t background, std::vector<uint8_t> *bgra, std::string *why, bool *tryLater = nullptr);
 

@@ -1,5 +1,5 @@
 // shapes_disclaimer_ui.cpp: the disclaimer before a map's shapes are copied, its form (shapes_disclaimer_ui.h says what and why). Written 2026-11-29 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shapes_disclaimer_ui.h"
 
 #include <vector>

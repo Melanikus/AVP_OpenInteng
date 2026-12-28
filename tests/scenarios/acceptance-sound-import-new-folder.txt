@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-27, the SOUND IMPORT into a level with NO sound folder; AvP-docs director/design-dietrich-sound-import-export-map.md
+# ACCEPTANCE (red first; 2026-11-27, the SOUND IMPORT into a level with NO sound folder; AvP-docs director/design-dietrich-sound-import-export-map.md
 # section 4, step 5: "None, or a new level: set to Custom\<level>"). Base.RIF holds no SOUNDDIR (its REBENVDT: ENDTHEAD, RIFFNAME, BMPNAMES, BMNAMEXT, BMNAMVER,
 # LIGHTSET). A WAV dropped on Object Placement gives the level its own folder, Custom\Base, as the RIM import gives a texture graphics\Custom\<level>
 # (rim_save.h), and the file goes to sound\Custom\Base\ in the data folder. The saved copy holds SOUNDDIR "Custom\Base", read back by the game's own loader.
@@ -13,7 +13,7 @@ wait 400
 save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sounddir|"
 
-# two at once (Vasquez's review SHOULD 2, 11-27: the new folder's note was said for a drop of one file only): the folder said once, its note, the hint
+# two at once (the review SHOULD 2, 11-27: the new folder's note was said for a drop of one file only): the folder said once, its note, the hint
 drop-file {datadir}/import/zzboom.wav {datadir}/import/zzstereo.wav
 wait 600
 expect-status 2 of 2 sounds loaded into sound\Custom\Base (the level's own sound folder now: save the level to keep it): pick them in a sound's Edit (E)

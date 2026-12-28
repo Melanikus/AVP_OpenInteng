@@ -4,7 +4,7 @@
 // WHY: no stock level has a CAMORIGN chunk, so the offset path can't be seen in any real run. This builds small levels in memory the way the game reads them (REBINFF2 > REBENVDT > RIFFNAME, ENVSDSCL, SPECLOBJ > CAMORIGN
 // with three known doubles) and checks, with the game's own chunk library: the file's name (the RIFFNAME's last part, cleaned), the offset (the first CAMORIGN of the first SPECLOBJ, times the level's scale times 100.0, cut
 // toward zero; 0 with none), the offset ADDED to every place when a camera file is read, and TAKEN OFF again when one is written (FUN_004fd9d0), a file that isn't exactly 528 bytes refused, and a slot's place going
-// out and coming back the same. THE FILE'S UNITS (11-18, Bishop's ruling: an inteng-written .cam must load right): the file holds inteng's view as FUN_004704d0 keeps it, the place in 1/100 mm and the
+// out and coming back the same. THE FILE'S UNITS (11-18, the ruling: an inteng-written .cam must load right): the file holds inteng's view as FUN_004704d0 keeps it, the place in 1/100 mm and the
 // matrix the game's VDB_Mat turned over (FUN_004c19a0); the slots hold millimetres and the game's form. Section 4 reads a file made byte by byte as inteng writes it.
 // Section 5 (2026-12-12): the file is written over only once the new one is whole, so a write that fails partway leaves the old 528 bytes as they were.
 //

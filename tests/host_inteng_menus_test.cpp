@@ -676,7 +676,7 @@ static void TestTheBuiltScreens()
 	Check(named, "Waypoint's first bar: inteng's Mode, Entry points and Help, then the named addition \"Alien auto waypoint\" (Environment 0x7335, Modules 0x7334, All stock maps 0x7338, "
 		"each working), and no Auto-plot title");
 
-	// THE NAMED ADDITION on Texture Map's first bar (the RIM import page's piece 2, Dietrich 2026-11-23; plan-rim-import.md: "A Texture Map entry, Import texture..., for the
+	// THE NAMED ADDITION on Texture Map's first bar (the RIM import page's piece 2, 2026-11-23; plan-rim-import.md: "A Texture Map entry, Import texture..., for the
 	// same form"; menu-status.json extras): inteng's own six titles first and unchanged, then ONE menu of ours, "Import", whose one item "Import texture..." works (no tag,
 	// TextureImport: the Open dialog, then the form)
 	const IntengScreen *const textureMap = Built("Texture Map");
@@ -754,7 +754,7 @@ static void TestTheBuiltScreens()
 	Check(numbers, "no two items of a code-built screen have the same number, across all its pages");
 	Check(inBar, "every page of a code-built screen fits the menu bar's limits");
 
-	// inteng's own command numbers and words: Strategy Data's second bar has Delete Strategy as inteng's command 0xc (it WORKS now, Frost's 97e64b9: no tag, its work is the strategy command)
+	// inteng's own command numbers and words: Strategy Data's second bar has Delete Strategy as inteng's command 0xc (it WORKS now, the 97e64b9: no tag, its work is the strategy command)
 	const IntengScreen *strategy = Built("Strategy Data");
 	bool deleteStrategy = false, exitWorks = false;
 

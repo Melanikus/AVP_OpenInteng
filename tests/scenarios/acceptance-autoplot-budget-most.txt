@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, with acceptance-autoplot-budget-raised): a setting past the most a budget can bind, 99999999, is held to 16000000
+# ACCEPTANCE (red first; 2026-11-23, with acceptance-autoplot-budget-raised): a setting past the most a budget can bind, 99999999, is held to 16000000
 # (kAutoPlotMostPairs x 2 searches x kAutoPlotMostLooks: beyond it no module's searches could ever reach the budget).
 # RED on exe-cache/4eca7ea8.exe: plotbudget is 4000000.
 #ini AutoPlot=1

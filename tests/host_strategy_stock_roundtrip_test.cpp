@@ -810,7 +810,7 @@ static void RoundTrip(char const *path, std::string const &folder, size_t *strat
 			if (IsStrategyMovedLast(last, now, at, &holderName))
 			{
 				// inteng keeps the AVPSTRAT where it stands (its Assign deletes only the strategy inside the holder, FUN_00539d60; its views edit the strategy in place): a move is a failure
-				// since 11-17 (Drake, Bishop's item: the writers keep it in place); named as the move it is
+				// since 11-17 (Drake, the item: the writers keep it in place); named as the move it is
 				moved++;
 				Check(false, HolderWords(label, i, h) + ": its write moved the AVPSTRAT to the end of its " + holderName + " (the stock file has it before another child; inteng keeps it there, FUN_00539d60)");
 			}

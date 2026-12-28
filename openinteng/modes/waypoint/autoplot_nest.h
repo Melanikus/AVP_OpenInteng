@@ -1,4 +1,4 @@
-// autoplot_nest.h: THE NESTED BOXES, the volume planner's last two steps (Bishop's specs (1) and (C') 11-21, Drake's read of MED05, the owner's tetris rule). Pure: no
+// autoplot_nest.h: THE NESTED BOXES, the volume planner's last two steps (the specs (1) and (C') 11-21, the read of MED05, the owner's tetris rule). Pure: no
 // level, no game. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The game takes the LAST box of the list holding an alien's body as its own (SweepWaypoints, bh_waypoint.cpp 425-446: a body is in a box when any of its 8 corners is),
@@ -28,7 +28,7 @@ namespace host
 	// outer entry is replaced by the fewest, largest rectangles (looking down) covering its area outside the inner one: strips across its whole length one way, then
 	// strips between them the other way, whichever of the two ways gives fewer pieces, then the larger biggest piece. They touch the inner entry and each other, with no
 	// overlap and no gap (the loader takes 1 off a box's max: a piece ending where the inner box starts meets it exactly). Each keeps the outer's height and its role.
-	//   - the inner entry takes the outer's top when the outer's is higher (Bishop's (a)): over its area it stands alone now, and it was sized for its own ceiling cells
+	//   - the inner entry takes the outer's top when the outer's is higher (the (a)): over its area it stands alone now, and it was sized for its own ceiling cells
 	//     only (doormp09: the roof over its door0 entry ramps from -1558 up to -1948, the entry's top -1794: there the outer alone held a hanging alien);
 	//   - the piece nearest the outer's doorway (its exit point, exits[d] for the doorway d whose entry it is; else its exit box's middle) stays in the outer's place in
 	//     the list: it keeps its doorway, its exit and every one of its links;

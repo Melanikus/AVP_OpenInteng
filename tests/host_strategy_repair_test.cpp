@@ -650,7 +650,7 @@ static void MultiCase(char const *path, int32_t kind)
 	Check(host::StrategyRepair_Run(&level) == 0, label + "a second pass changes nothing");
 }
 
-// THE ENEMY (69; FUN_00531cd0, row S-K69-R, OI #118, Vasquez 2026-11-27): Find Errors keeps an enemy's Death target (the ID at 28) when a record has it
+// THE ENEMY (69; FUN_00531cd0, row S-K69-R, OI #118, 2026-11-27): Find Errors keeps an enemy's Death target (the ID at 28) when a record has it
 // (FUN_005219f0, S-K62-R's cases), else makes it the null ID and its request word (at 24) 0. The case finds an enemy whose strategy is an Enemy, plants a
 // target no record has (reset) and another enemy's ID (kept, its request too), each through the store, and runs the repair.
 static bool EnemyCase(char const *path)

@@ -1,7 +1,7 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; Vasquez 2026-11-21): THE PLOT'S PREVIEW KEEPS THE VIEW'S ASPECT (acceptance-plot-preview.txt does 4:3). A 16:9 view,
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21): THE PLOT'S PREVIEW KEEPS THE VIEW'S ASPECT (acceptance-plot-preview.txt does 4:3). A 16:9 view,
 # -r1280x720: the inset is 40% of each side at the bottom right, width 512, height 288 (16:9 too), left 1280 - 512 = 768, top 720 - 288 = 432.
 # Three rooms plotted (PROC11, MOD-03, MOD-11): while they plot the inset's four numbers; after them, off with three redraws (one a module).
-# (11-21, Dietrich's reading: PROC11 alone plans, and on the next frame AutoPlotCommand_Frame writes it in one slice and goes idle before the preview's hook sees a
+# (11-21, the reading: PROC11 alone plans, and on the next frame AutoPlotCommand_Frame writes it in one slice and goes idle before the preview's hook sees a
 # running plot, so one small room shows no inset at all: a named difference in the HAND. The two slowest rooms to plan, as acceptance-plot-preview, so the plot outlasts the fly.)
 # RED on exe-cache/7b2f9624.exe (no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed to Frost with the branch).
 #ini AutoPlot=1
@@ -35,7 +35,7 @@ click-button Yes
 wait-field plotpreview redraws_ 1 120000
 expect-field-has plotpreview on left 768 top 432 width 512 height 288
 # THE NEW SHAPE (the owner 11-21: "Full map + inset on top"; Frost): the inset is drawn OVER the whole main view ("main 1"), and the main view stays usable while the plot
-# runs: a number-pad fly key held mid-plot moves the editor's camera (the state line's camera is the main view's: Dietrich's view gives it back every frame), the inset still on.
+# runs: a number-pad fly key held mid-plot moves the editor's camera (the state line's camera is the main view's: The view gives it back every frame), the inset still on.
 # A named difference: while the inset shows, the main view draws no world lines (they are drawn only in the frame's last drawing, the inset's). RED on a6d98a0f: no "main" word.
 expect-number plotpreview main_ 1 1
 remember-field camera

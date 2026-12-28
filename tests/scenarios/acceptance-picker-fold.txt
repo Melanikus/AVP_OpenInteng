@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-24; the owner: "dedupe those", Bishop's approval): A STOCK PICKUP AND ITS CONFLICT VARIANT ARE ONE SURFACE, SO ONE TILE.
+# ACCEPTANCE (red first; 2026-11-24; the owner: "dedupe those", the approval): A STOCK PICKUP AND ITS CONFLICT VARIANT ARE ONE SURFACE, SO ONE TILE.
 # The first start's search names a second copy of a stock name <name>_<level> ("sadar_stat101_m"); MEASURED (AvP-docs/tools/vasquez/probe-resized-pairs, each
 # pair extracted by the editor's own extractor from its stock levels): pulse, smrtam01, sadar and pboost each have a variant with every point EXACTLY the plain
 # one's and its triangle pairs merged into quads (sadar.rif 124 triangles; sadar_stat101_m 8 triangles and 58 quads, 124 in all). The picker grouped them only
@@ -52,7 +52,7 @@ wait-field pickershown waiting 0 20000
 expect-field-has pickertyped sadar~weapon: SADAR
 key Enter
 # (sadar is selected already, by the click above: Enter places it) no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse; as f3a761dc moved eight others)
+# in the view puts it down (the attach to the mouse; as f3a761dc moved eight others)
 expect-field-has pickerattach sadar0 following
 click-win 504 420
 expect-field pickerattach off

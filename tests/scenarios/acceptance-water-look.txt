@@ -1,5 +1,5 @@
 # THE WATER SURFACE'S LOOK, in its own Edit window (the owner, 11-29, after playing the water in AvPx, "Just awesome": "let's get the itnerface to place it up in Open
-# Inteng"; Bishop's order for alpha.10: "In the surface's own form (Edit), pick AvPx's stock water 1..5 or a texture from the level's own list, and the repeat (default 16
+# Inteng"; the order for alpha.10: "In the surface's own form (Edit), pick AvPx's stock water 1..5 or a texture from the level's own list, and the repeat (default 16
 # m, Derelict's scale, which he liked)"). On THE path: the Stranded (a private copy of the Custom\Stranded.rif, 52e925b8), Object Placement, Create > Water Surface
 # (AvPx), then Object > Edit. Create gives what he played: stock water 4 (Derelict's) every 16 m. Edit's window: the picture (since plan step 4, 2026-12-01, picked
 # with Pick picture... from the one grid, written at once, the window coming back) and the repeat in metres (0: stretched once). Each pick is saved and read back from the saved copy itself (check-water.js). A repeat that
@@ -48,7 +48,7 @@ expect-status Water surface 1: stock water 2 (Invasion's pool), every 8 m
 expect-field-same water
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 stock 2 8000
-# the PC writes 4,5: the comma is the decimal point; then Ctrl+Z takes that look edit back, read back from a save (Vasquez's NIT C on 80dd443e)
+# the PC writes 4,5: the comma is the decimal point; then Ctrl+Z takes that look edit back, read back from a save (the NIT C on 80dd443e)
 click-bar Object > Edit
 expect-dialog Water surface 1
 form-field 1 4,5
@@ -62,7 +62,7 @@ state
 expect-status the last edit taken back
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 stock 2 8000
-# a repeat above 0 that rounds to 0 mm (below 0.0005 m) is refused, never taken as "stretched once" (Vasquez's NIT A): the window opens again; Cancel
+# a repeat above 0 that rounds to 0 mm (below 0.0005 m) is refused, never taken as "stretched once" (the NIT A): the window opens again; Cancel
 click-bar Object > Edit
 expect-dialog Water surface 1
 form-field 1 0,0004
@@ -106,7 +106,7 @@ expect-no-dialog
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 texture Envrnmts\kens_co_op\Earthhive.RIM 0
 picture 3
-# a click on a surface's cross makes it the current one (Vasquez's SHOULD 2 on 5c1b5865; the only way to edit a surface Create didn't just make): surface 1 slid
+# a click on a surface's cross makes it the current one (the SHOULD 2 on 5c1b5865; the only way to edit a surface Create didn't just make): surface 1 slid
 # aside with its centre ball, a second one made (current), then surface 1's cross clicked
 drag-gizmo centre ball 200 0
 expect-status moved to

@@ -1,4 +1,4 @@
-// state_line.h: the scenario harness's state line, its fields added by the code that owns them (Bishop's ruling D12, 11-17: after this, nobody edits the big printf in editor_main.cpp). Written
+// state_line.h: the scenario harness's state line, its fields added by the code that owns them (the ruling D12, 11-17: after this, nobody edits the big printf in editor_main.cpp). Written
 // 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each frame the editor forgets the last frame's fields (StateLine_NewFrame, at the top of its loop); the code that owns a field adds it while the frame runs (its own screen's pass, its panels,

@@ -1,7 +1,7 @@
 // level_own_name.h: the rule for THE LEVEL'S OWN NAME, the name of the level the editor opens, apart from the names a level holds. Written 2026-11-29 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY TWO RULES (the owner, 2026-11-28: "Let Open Inteng open ( )"; Bishop's ruling under Tao 1, so the game is not changed):
+// WHY TWO RULES (the owner, 2026-11-28: "Let Open Inteng open ( )"; the ruling under Tao 1, so the game is not changed):
 // - A name FROM a level (a texture, a sound, a film's folder) keeps the game's measured rule, avpx avpx/engine/files/level_file_name.h: only the letters the game's own
 //   2,938 such names use. The game opens every one of them, so widening that rule would widen what a hostile level can name in the game every player runs.
 // - THE LEVEL'S OWN NAME is a custom map's name, and the game has its own rule for that, avpx avpx/game/levels/custom_map_name.h: the names it lists, loads and lets -n

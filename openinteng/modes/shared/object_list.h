@@ -31,7 +31,7 @@
 
 namespace host
 {
-	// The most bytes of an object's name that are read: the game's own limit for an object's name, 63 (Vasquez's name survey)
+	// The most bytes of an object's name that are read: the game's own limit for an object's name, 63 (the name survey)
 	size_t const kObjectNameMost = 63;
 
 	// The most objects the list holds. The largest stock level has a few thousand; more than this is a damaged or hostile file.

@@ -571,7 +571,7 @@ namespace host
 			NameAndPlace(open, master, &currentName, place);
 		}
 
-		// W-6 (Bishop 11-17: copy inteng's drop 1:1): FUN_005867c0 0x58694b-0x586a5e keeps only the module links whose name is a module's of the level (the bytes compared exactly); the others
+		// W-6 (11-17: copy inteng's drop 1:1): FUN_005867c0 0x58694b-0x586a5e keeps only the module links whose name is a module's of the level (the bytes compared exactly); the others
 		// are dropped when the list is read, and the write-back of the mode's Exit (FUN_00583c10 -> FUN_00587210) leaves them out of the file. The 63 stock levels hold no module link.
 		std::set<std::string> names;
 		::List<Object_Chunk *> all;
@@ -671,7 +671,7 @@ namespace host
 			return Said("The waypoint display opens a box from the AI modules page only");
 		}
 
-		// no AI module (-1): refused before inteng's click, whose pick of nothing would make Show Alien Waypoints do Edit Module's work (Frost's host_waypoint_open_at_test)
+		// no AI module (-1): refused before inteng's click, whose pick of nothing would make Show Alien Waypoints do Edit Module's work (the host_waypoint_open_at_test)
 		if (master < 0)
 		{
 			return Said("That box's AI module could not be picked");

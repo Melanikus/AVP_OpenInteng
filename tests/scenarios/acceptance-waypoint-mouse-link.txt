@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-18, P4 item 3a: Waypoint mode BY MOUSE, the owner's addition, Hicks's plan section 6, alien list only): a DRAG from one waypoint's box to another's
+# ACCEPTANCE (red first; 2026-11-18, P4 item 3a: Waypoint mode BY MOUSE, the owner's addition, the plan section 6, alien list only): a DRAG from one waypoint's box to another's
 # links them, as inteng's Add Link (FUN_00586b40: Waypoints_AddLink, the flags ORed in): plain both ways, Shift held at the press aliens only, Ctrl one way from the first; written at once
 # through WaypointMode::Write (the game's loader checks it); then the first is the base and the second the current one, the link between them selected. Read back from a saved copy through
 # the game's loader (verify_waypoint mouse: each link's flags at both ends, One way's mirror One way back).

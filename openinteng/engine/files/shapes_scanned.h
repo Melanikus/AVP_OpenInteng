@@ -20,7 +20,7 @@
 namespace host
 {
 	size_t const kShapesScannedMost = 4096;
-	size_t const kShapesScannedMostName = 64;      // a name kept on the list: at most 64 bytes, after the safe text rule (Vasquez's review)
+	size_t const kShapesScannedMostName = 64;      // a name kept on the list: at most 64 bytes, after the safe text rule (the review)
 	size_t const kShapesScannedMostRefused = 16;   // the section's lines not taken that are named; any more are only counted (refusedMore)
 	extern char const kShapesScannedSection[];   // "ShapesScanned"
 	// THE MAPS WHOSE SHAPES THE PLAYER DECLINED (the owner, 2026-11-28, director/spec-shapes-disclaimer.md: a map not by Rebellion asks before its shapes are copied,

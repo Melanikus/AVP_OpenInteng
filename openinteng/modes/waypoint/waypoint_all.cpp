@@ -141,7 +141,7 @@ namespace host
 				}
 
 				AlienNet net;
-				std::map<int32_t, std::string>::const_iterator name = names.find(one.index);   // never "iterator const": Snyk skips such a file (Vasquez 11-19)
+				std::map<int32_t, std::string>::const_iterator name = names.find(one.index);   // never "iterator const": Snyk skips such a file (11-19)
 
 				net.master = one.index;
 				net.name = name != names.end() ? name->second : std::string();

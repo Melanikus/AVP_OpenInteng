@@ -508,7 +508,7 @@ static std::string ChoiceWords(char const *chunk, char const *field, int32_t val
 }
 
 // THE LEVEL'S OWN SETTINGS (M7): what cencon edited, laid out as the game reads them, in cencon's words. (Added 2026-11-14 by
-// Melanikus (Vasquez).)
+// Melanikus.)
 static void LevelSettingsAreTheGames()
 {
 	printf("The level's settings: environment, generators and scale:\n");
@@ -573,7 +573,7 @@ static void LevelSettingsAreTheGames()
 	Check(hive->offset == 16 && hive->unit == Unit::Seconds && strcmp(hive->label, "Hive State Change Time (seconds)") == 0,
 	      "the hive's state change time is in seconds, at +16");
 
-	// THE RANGES THE FORMS KEEP TO (2026-11-27, Vasquez; design-vasquez-oi-envgen.md, Drake's read at the avpx pin): each refused value gives
+	// THE RANGES THE FORMS KEEP TO (2026-11-27, Vasquez; design-vasquez-oi-envgen.md, the read at the avpx pin): each refused value gives
 	// its own field's reason, and each reason is a different one, so a mapper reads why THIS number can't be that
 	Field const *const most = FindChunkField(*generators, "MaxNPCSOnLevel");
 	Field const *const perMinute = FindChunkField(*generators, "NPCSPerMinute");
@@ -999,7 +999,7 @@ static void SoundFolderIsTheGames()
 // A SETTER GIVEN NO PAYLOAD refuses it before it looks for a place. Finding a place can read the payload (a leading name, a list's count),
 // and storing writes through it, so a null payload would end the program. Each check that would crash if the guard were gone runs under
 // Survives (crash_guard.h), so a lost guard fails that check by name and the others still run. (Added 2026-11-15, at
-// Drake's catch: the chunk readers had the guard, the setters didn't.)
+// The catch: the chunk readers had the guard, the setters didn't.)
 static void SettersRefuseANullPayload()
 {
 	printf("The setters refuse a null payload, and never go through it:\n");

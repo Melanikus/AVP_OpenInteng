@@ -82,7 +82,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -172,8 +172,8 @@
 #include "view_toggles_game.h"
 #include "window_events.h"
 #include "open_with.h"
-#include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
-#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
+#include "open_at.h"   // -at / -shot: the editor opened at a place (11-18)
+#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
 #include "placement_lighting.h"   // Object Placement's lighting (OP-3, OP-44)
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
@@ -313,7 +313,7 @@ static void PlacedHierarchyUnselect()
 	EditorBar_SetPopupPage(0);
 }
 
-// THE LEVEL GOES (CloseTheLevel, before the game's close; Bishop's LEAD A, 2026-11-24). The placed hierarchy's model is the game's level's memory, so it goes first,
+// THE LEVEL GOES (CloseTheLevel, before the game's close; the LEAD A, 2026-11-24). The placed hierarchy's model is the game's level's memory, so it goes first,
 // as an unselect lets it go. If its object is still the current one, the next frame shows it again (PlacedHierarchyFrame).
 void PlacedHierarchy_LevelGoes()
 {
@@ -849,7 +849,7 @@ static bool PlacedHierarchyWriteSounds(std::vector<host::PlacedHierarchySound> c
 // PH-8 / PH-9: a sound of the shown placed hierarchy in edobtype's Sound Edit window (FUN_004ebd60 -> edit_sound, the window the track sounds and the particle generators open). In: the name;
 // the ranges in inteng's units (the file's x DAT_00607bd8, 100 x the level scale: FUN_004ebb80 0x4ebbc6) x 1e-5 m; pitch x 1/128; volume x 100 x 0.007874016 %; Sound Loops live (the
 // record's +0x18: FUN_004ebc80(index, 1) and the load FUN_004ebb80(chunk, 1)). Back, OK or Cancel alike (FUN_004ebd60 writes back whatever edit_sound answers), in the file's units again
-// (FUN_004ec1b0 0x4ec221: ftol(units / DAT_00607bd8)). INTENG BUG, FIXED (Bishop's ruling Q1 11-17, as TB-T1): Add makes the sound before the window and keeps it on Cancel, leaving a
+// (FUN_004ec1b0 0x4ec221: ftol(units / DAT_00607bd8)). INTENG BUG, FIXED (the ruling Q1 11-17, as TB-T1): Add makes the sound before the window and keeps it on Cancel, leaving a
 // "Not Set" sound in the level; ours adds nothing on Cancel.
 static void PlacedHierarchySoundWindow(host::PlacedHierarchySound sound, bool isNew)
 {

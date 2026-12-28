@@ -430,7 +430,7 @@ void host::VideoModeScreen_ScreenChanged(size_t was, size_t now)
 	}
 }
 
-// A DROP NEVER REPLACES AN OPEN WINDOW (Vasquez's review of 5d337654, SHOULD 1, 2026-11-23): while a dialog or a prompt is up, a drop would open the RIM import
+// A DROP NEVER REPLACES AN OPEN WINDOW (the review of 5d337654, SHOULD 1, 2026-11-23): while a dialog or a prompt is up, a drop would open the RIM import
 // page's form (or Video mode's) in its place (Dialogs_Form reopens the one box, and the open one's answer is let go), throwing away what was being typed without a
 // word. So it is refused, in words, and the window stays as it was. True when the drop may be taken
 // NOR OPENS ONE WHILE A MENU IS OPEN (Bishop 2, the owner's "check for Z order of menus", 2026-11-23): our bar is not inteng's modal menu loop, so a drop from
@@ -454,7 +454,7 @@ static bool DropTakenNow()
 }
 
 // Files dropped off the Video screen: all WAVs are the sound import's (loaded on Object Placement, said where they go elsewhere); anything else the texture
-// import's (Dietrich 2026-11-27)
+// import's (2026-11-27)
 static void Dropped(std::vector<std::wstring> const &paths, size_t listed, size_t screen)
 {
 	if (host::SoundImport_AllSounds(paths))
@@ -471,7 +471,7 @@ static void Dropped(std::vector<std::wstring> const &paths, size_t listed, size_
 		return;
 	}
 
-	// sounds and other files together: said to drop them apart (Vasquez's review SHOULD 1)
+	// sounds and other files together: said to drop them apart (the review SHOULD 1)
 	if (host::SoundImport_AnySound(paths))
 	{
 		host::SoundImport_DroppedMixed();
@@ -567,7 +567,7 @@ bool host::VideoModeScreen_HoldTheLeave(std::function<void()> const &leave)
 	}
 
 	// asked already: that window, or its answer, decides; the newest leave takes the place of the one before, so a window closed after Wait closes the editor
-	// (Drake's NIT 2 on 912294c2: it was dropped, with no words)
+	// (the NIT 2 on 912294c2: it was dropped, with no words)
 	if (holdAsked)
 	{
 		askedLeave = leave;
