@@ -173,6 +173,7 @@
 #include "texture_loop_waits.h"   // CAM-9: the waits that keep Home and Insert out
 #include "texture_window.h"   // the texture window's layout and Texture Resize (TM-B T)
 #include "texture_shared.h"
+#include "close_work.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
 #include "texture_multi_copy.h"
 #include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
@@ -1442,27 +1443,38 @@ static bool textureLeaveAsking = false;   // the question is open: the save poin
 void TexturePolyDropFlags();
 bool TexturePolyAnyWaiting();
 
+// THE LEAVE QUESTION'S YES: Return's save, then the splits and the deletions. `after` (may be empty) is called when they are done: the window's close writes this screen's work with it (TM-2)
+static void TextureLeaveYes(std::function<void()> const &after)
+{
+	// 0x55c172: FUN_00572440 (gated: nothing written when only flags wait; its shared-shape questions first), then 0x54c0de-0x54c0ef: the splits, then the deletions
+	TextureReturn([after]()
+	{
+		std::string const saved(statusWords ? statusWords : "");
+
+		TexturePolyApplyRemoved();
+
+		if (saved.compare(0, 5, "Saved") == 0 && (!statusWords || saved != (char const *)statusWords))
+		{
+			textureWords = std::string(statusWords ? statusWords : "") + " | " + saved;   // both answers on the line: what was taken out, and the save
+			statusWords = textureWords.c_str();
+		}
+
+		std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
+
+		if (after)
+		{
+			after();
+		}
+	});
+}
+
 static void TextureLeaveAnswer(bool yes)
 {
 	textureLeaveAsking = false;
 
 	if (yes)
 	{
-		// 0x55c172: FUN_00572440 (gated: nothing written when only flags wait; its shared-shape questions first), then 0x54c0de-0x54c0ef: the splits, then the deletions
-		TextureReturn([]()
-		{
-			std::string const saved(statusWords ? statusWords : "");
-
-			TexturePolyApplyRemoved();
-
-			if (saved.compare(0, 5, "Saved") == 0 && (!statusWords || saved != (char const *)statusWords))
-			{
-				textureWords = std::string(statusWords ? statusWords : "") + " | " + saved;   // both answers on the line: what was taken out, and the save
-				statusWords = textureWords.c_str();
-			}
-
-			std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
-		});
+		TextureLeaveYes(nullptr);
 		return;
 	}
 	else
@@ -1481,6 +1493,39 @@ static void TextureLeaveAnswer(bool yes)
 	}
 
 	std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
+}
+
+// THE CLOSE'S ROW (TM-2, texture_shared.h): the leave's work for the window's close. It holds when the wrap would move a selected polygon or a polygon is marked to be taken out
+bool TextureMap_CloseHolds(std::string *what)
+{
+	if (!onTextureMap)
+	{
+		return false;
+	}
+
+	std::string const words = host::TextureMap_CloseWords(TextureWrapPolygons(texturePolygons, true) > 0, TexturePolyAnyWaiting());
+
+	if (words.empty())
+	{
+		return false;
+	}
+
+	if (what)
+	{
+		*what = words;
+	}
+
+	return true;
+}
+
+// the leave's work in the leave's order: the wrap of the selected polygons (LeaveTextureMap's first piece), then the leave's Yes (the save, the splits, the removals)
+void TextureMap_CloseWrite(std::function<void(bool ok, std::string const &words)> const &then)
+{
+	TextureWrapPolygons(texturePolygons);
+	TextureLeaveYes([then]()
+	{
+		then(true, std::string());
+	});
 }
 
 // LeaveTextureMap's hook, after the wrap and the selection's clearing: asks, or (nothing waiting) lets the save point go
@@ -1939,7 +1984,7 @@ TextureWrapResult TextureWrapPolygon(uint8_t const id[8], bool isModule, int32_t
 }
 
 // FUN_0056dfa0 / FUN_0056e0a0 (texture_shared.h): FUN_00566b90 on many polygons, each shape read once and written once
-size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons)
+size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons, bool onlyCount)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	std::vector<LevelViewPicture> pictures;
@@ -2010,8 +2055,15 @@ size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons)
 
 				if (!withPartner && TextureFakeMergeOn())
 				{
-					TextureFakePairSet(open, lead.id, p, -1);
-					TextureFakePairSet(open, lead.id, partner, -1);
+					if (onlyCount)
+					{
+						moved++;   // the pair would be parted
+					}
+					else
+					{
+						TextureFakePairSet(open, lead.id, p, -1);
+						TextureFakePairSet(open, lead.id, partner, -1);
+					}
 				}
 				else if (!withPartner)
 				{
@@ -2033,6 +2085,12 @@ size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons)
 					}
 				}
 			}
+		}
+
+		if (onlyCount)
+		{
+			moved += changed.size() + toPart.size();   // what the wrap would do, nothing done
+			continue;
 		}
 
 		if (!changed.empty())

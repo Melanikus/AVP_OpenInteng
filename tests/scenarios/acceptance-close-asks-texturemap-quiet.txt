@@ -1,0 +1,15 @@
+# ACCEPTANCE (control of acceptance-close-asks-texturemap; TM-2): Texture Map with nothing marked to be taken out and nothing changed holds nothing: the window's close asks nothing.
+# A polygon is selected, so the row's dry run of the wrap runs on it. Whether this polygon's wrap has work is for the run to show: if the close asks here and its question names the wrap, another
+# polygon is picked, one whose coordinates already lie on its picture.
+# Green on the build before and after: the row must not ask where nothing is held.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+item 0x46
+expect-screen Texture Map
+pick-poly 166 131
+expect-status 1 selected
+state
+expect-field levelchanged 0
+close-editor quiet
