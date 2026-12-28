@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN, PART 1 of 2 (red first; 2026-11-21, THE OWNER'S WORD through Bishop, the last patch of alpha.3: "be able to select and delete Waypoint mapping by
+# ACCEPTANCE, HIDDEN, PART 1 of 2 (red first; 2026-11-21, THE OWNER'S WORD, the last patch of alpha.3: "be able to select and delete Waypoint mapping by
 # module, group of modules or envronment"; the choices "Waypoint mode's bar", "Remove all, confirm says so"; waypoint_delete.h). Mode 0's right-click pop-up, the row of Edit /
 # Add / Remove Module, has Delete Waypoints (the pick's AI module, or the Ctrl set) and Delete All Waypoints (every AI module). Each asks first, with the count, and says the
 # networks made by hand (most likely Rebellion's) go too; No changes nothing; Yes empties the alien lists in one write; nothing is saved until the file is.

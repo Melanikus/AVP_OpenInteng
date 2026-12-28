@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-23, the owner's ruling through Bishop 2: "Yes, unlit like the level"): IN OBJECT PLACEMENT THE PLACED OBJECTS ARE DRAWN
+# ACCEPTANCE (red first; 2026-11-23, the owner's ruling: "Yes, unlit like the level"): IN OBJECT PLACEMENT THE PLACED OBJECTS ARE DRAWN
 # UNLIT, LIKE THE LEVEL. The report (on the cut 8275930d): "In object placement mode all placed objects are taking lights in account (dark, have textures, all works,
 # but dark/lit by real game lights) while environment is not". The look (OP-3, level_view.cpp LevelView_PlacementLighting, from inteng's FUN_004d67f0) drew the
 # modules plain and switched only the objects WITH BAKED COLOURS (ShapeFlag_PreLit: the game's loader sets it for an object with a SHPVTINT chunk); every other

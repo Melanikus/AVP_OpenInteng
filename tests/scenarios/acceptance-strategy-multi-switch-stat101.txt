@@ -1,5 +1,5 @@
 # ACCEPTANCE: Melanikus's case, Stat101 (via 11-16: "generators show a grey useless parameter list"): the big green V in front of generator02 is the virtual object trigtospidgen, a
-# MULTIPLE TARGET SWITCH (66) that turns the generator on. Edit Strategy on it now shows inteng's view (FUN_0052f700, S-K66-1 / -2), not the grey field panel. Its bytes (read with Drake's
+# MULTIPLE TARGET SWITCH (66) that turns the generator on. Edit Strategy on it now shows inteng's view (FUN_0052f700, S-K66-1 / -2), not the grey field panel. Its bytes (read with the
 # rif-read): Rest 0, Mode 1 (Wait), flags 0x80000000, one target, request 1, no links.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools

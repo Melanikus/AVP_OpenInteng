@@ -175,7 +175,7 @@ static bool WholePath(char const *given, bool folder, fs::path *out)
 		return false;
 	}
 
-	// and every folder on the way to it: Windows follows a junction or a link anywhere in a path, so one higher up could lead anywhere too (Dietrich's
+	// and every folder on the way to it: Windows follows a junction or a link anywhere in a path, so one higher up could lead anywhere too (the
 	// review, 11-23)
 	for (fs::path up = fs::path(std::string(full)).parent_path(); !up.empty() && up != up.root_path(); up = up.parent_path())
 	{

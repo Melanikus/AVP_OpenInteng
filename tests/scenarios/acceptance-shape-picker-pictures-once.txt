@@ -2,7 +2,7 @@
 # cache it"; the rule: each picture kept by "its path as judged plus its identity, never by the name alone", at most 64 MB): THE PICKER DECODES EACH PICTURE
 # ONCE A SITTING, on the path. As the first start did, the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs (ShapesInTests=1,
 # read only in a hidden run; acceptance-shapes-found-1 proves the extraction itself); then Colony (Genshd1, the level), Object Placement, Choose: the grid of
-# every shape file found and the level's own, 340 tiles (copies folded into the tile they look the same as, files with no geometry left out: Vasquez's
+# every shape file found and the level's own, 340 tiles (copies folded into the tile they look the same as, files with no geometry left out: the
 # thinning). It is drawn page by page to its end: since the owner's 10% padding (2026-11-24) 7 x 4 a page, so 11 Page Downs and End (10 left a
 # page never shown).
 # The state line's pickerpictures (shape_picker_screen.h ShapePickerPictures_Counts): "decoded D fromkept K kept N bytes B most M letgo L": pictures decoded

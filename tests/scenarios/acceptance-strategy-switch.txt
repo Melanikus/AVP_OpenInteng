@@ -1,4 +1,4 @@
-# ACCEPTANCE: the switch kinds' Edit views, THE PATH (Frost; strategy-data.md section K S-K52-1 .. S-K52-8, reassess/strategy-data-verify-frost.md S-37, MAPPING-ORDERS section 14).
+# ACCEPTANCE: the switch kinds' Edit views, THE PATH (strategy-data.md section K S-K52-1 .. S-K52-8, reassess/strategy-data-verify-frost.md S-37, MAPPING-ORDERS section 14).
 # 52 BINARY SWITCH, FUN_0052d700 (vtable +0x14; dump-full-3:64723, the words at listing-all-3 0x52d7d5-0x52d8aa): (200, 0) "%s : Binary Switch"; the editable foot "E : Edit extra message data for
 # target" (h - 0x3c), "P : Change Properties" (h - 0x28), "T : Change Target (+Ctrl to choose environment)" (h - 0x14); (16, 0x20) Rest State (+0x14 & 1); (16, 0x30) the mode (+0x18; 1 "Mode : Wait");
 # modes 0-2 (16, 0x40) the switch-off line (& 2 Same, & 4 None, else "Reversed (default)"); (16, 0x50) "Target : %s", the name by FUN_00529eb0 (S-KC-12: "<name> - <its kind's word>").

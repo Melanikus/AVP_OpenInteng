@@ -12,7 +12,7 @@ state
 expect-screen Waypoint
 # the stock networks as they were (the checker gates only ours: The survey, 309 of 332 stock modules fail it)
 save-copy
-allow-fail the stock networks fail the checker (Frost's survey) | verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all network exits connected most links clean
+allow-fail the stock networks fail the checker (the survey) | verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all network exits connected most links clean
 click-bar Alien auto waypoint > Environment
 expect-dialog Alien auto waypoint
 click-button Ok

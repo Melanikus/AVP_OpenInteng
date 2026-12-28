@@ -6,7 +6,7 @@
 # THE CHECKS: where it stood, the view is again the view from before it was placed (picture 1); and a click on where its body was doesn't meet it.
 # RED on the editor before the fix: exe-cache/2e529d4a.exe (alpha.7's code) and asan-cache/4de7630f-laa.exe (alpha.6's), step 31: after "Object deleted" the box is 0.463
 # changed against picture 1 (the pulam still drawn). The click and the slide on the spot meet no deleted object even there (Object Placement's click takes the nearest
-# centre of the editor's own lists; the slide met the module): they are the safety checks Bishop asked for, kept so they stay true.
+# centre of the editor's own lists; the slide met the module): they are the safety checks asked for, kept so they stay true.
 #ini DataFolder={datadir}-delete-game
 make-level make_shape_game.exe {datadir}-delete-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
 level {datadir}-delete-game/avp_rifs/Invasion.RIF
