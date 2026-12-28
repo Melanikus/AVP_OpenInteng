@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first): THE START SEARCH'S REOPEN WAITS FOR A SCREEN THAT HOLDS THE LEVEL, THEN RUNS BY ITSELF (the reopen-waits design, D2; shapes_start_screen.h). The first search that wrote
 # shapes opens the level again so they are drawn (editor_main.cpp ShapesReopenTheLevel). Refused by a holder (here Texture Map, a row of the holders' table), it used to give up: the status
-# line said to open the level again by hand, and the shapes stayed undrawn. Now it waits, says on what ("the level is opened again when <what> has let go of it"), and at the first frame
+# line said to open the level again by hand, and the shapes stayed undrawn. Now it waits, says so and on what ("the level is opened again by itself once nothing holds it (now: <what>)"), and at the first frame
 # nothing holds and no key, button or menu is up it runs by itself and says so.
 # The steps: Invasion with ShapesInTests=1 (the FOUND form's Yes on the hub), Mode > Texture Map while the search runs, the search's end (the reopen is refused: the screen stays and the
 # status line says what it waits on), then the screen left (nothing was changed, so its leave asks nothing): the level is opened again by itself, and the status line says so.
@@ -23,7 +23,7 @@ expect-screen Texture Map
 wait-moving 180000 shapes done;
 expect-field-has shapes new shapes in shape_rifs
 expect-screen Texture Map
-expect-status the level is opened again when
+expect-status the level is opened again by itself once nothing holds it (now: Texture Map
 
 # ---- the screen is left: nothing holds the level any more, and the reopen runs by itself
 item 0x5

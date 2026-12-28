@@ -205,7 +205,7 @@ namespace
 			{
 				// held by a screen: not given up, it waits and runs by itself when nothing holds (D2), and the status line says on what
 				run.reopenWaiting = true;
-				notOpenedAgain = "the level is opened again when " + what + " has let go of it";
+				notOpenedAgain = "the level is opened again by itself once nothing holds it (now: " + what + ")";
 			}
 			else
 			{
