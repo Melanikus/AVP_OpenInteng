@@ -16,6 +16,9 @@
 #include <windows.h>
 
 #include "png_meta.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 using namespace host;
 
@@ -115,8 +118,18 @@ static std::string Named(PngMetaResult result, std::string const &why)
 	return std::string(" (") + PngMetaWords(result) + ": " + why + ")";
 }
 
-int main()
+int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_png_meta_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	// ---- a known picture: the 1x1 transparent PNG (67 bytes) found in many references
 	Bytes const png = {
 		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
@@ -263,12 +276,7 @@ int main()
 		"another program's iTXt is not ours: NotFound");
 
 	// ---- the file helpers, on copies in a folder of the test's own
-	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
-	char tempFolder[MAX_PATH] = "";
-
-	GetTempPathA(MAX_PATH, tempFolder);
-
-	std::string const folder = std::string(tempFolder) + "png_meta_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\png_meta_test_" + std::to_string(GetCurrentProcessId());
 	std::string const file = folder + "\\shot.png";
 
 	CreateDirectoryA(folder.c_str(), nullptr);

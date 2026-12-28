@@ -34,6 +34,9 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "acoustic_mode.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 
@@ -159,6 +162,16 @@ static std::string Lines(std::vector<host::AcousticLine> const &lines)
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_acoustic_mode_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	// ---- 1. the names and the reverb's keeping
@@ -270,12 +283,7 @@ int main(int argc, char **argv)
 	Check(Lines(lines).find("16@32:Default Type : Hangar") == 0, "\"Default Type : Hangar\"");
 
 	// ---- 7. the copy, read again by the game's loader
-	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
-	char tempFolder[MAX_PATH] = "";
-
-	GetTempPathA(MAX_PATH, tempFolder);
-
-	std::string const folder = std::string(tempFolder) + "acoustic_mode_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\acoustic_mode_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))
 	{

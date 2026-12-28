@@ -24,6 +24,9 @@
 #include "light_keys.h"
 #include "movable.h"
 #include "movable_matrix.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checks = 0, checksFailed = 0;
 
@@ -274,6 +277,16 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_movable_light_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -282,12 +295,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
-	// the test's own folder is under the temp folder, so a run that is stopped leaves nothing in the tree it ran from
-	char tempFolder[MAX_PATH] = "";
-
-	GetTempPathA(MAX_PATH, tempFolder);
-
-	std::string const folder = std::string(tempFolder) + "movable_light_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\movable_light_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{
