@@ -8,6 +8,7 @@
 #include <windows.h>
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 // THE CAMERA FILE AS INTENG WRITES IT, for the camera file's acceptance (tests/scenarios/acceptance-camera-file-restore.txt): the one .cam in the editor's camera folder is read by its bytes, as inteng's
 // format has them (FUN_00470610: the places of slots 0 to 9, 12 bytes each; their matrices, 36 bytes each; then slot 10's place and matrix: 528 bytes), with no code of the editor's.
@@ -31,6 +32,17 @@ static void Check(bool good, std::string const &what)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_camera_file", argc, argv, 14, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if ((argc != 6 && argc != 15) || strstr(argv[1], "..") != nullptr)

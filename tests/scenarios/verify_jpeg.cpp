@@ -16,6 +16,7 @@
 
 #include <windows.h>
 #include <wincodec.h>
+#include "checker_arguments.h"
 
 namespace
 {
@@ -57,6 +58,17 @@ namespace
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_jpeg", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 4 || strcmp(argv[1], "make") != 0)
 	{
 		return Failed("use: make <a new .jpg file> <side>");

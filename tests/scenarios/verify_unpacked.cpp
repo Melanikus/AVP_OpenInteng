@@ -22,6 +22,7 @@
 
 #include "level_file.h"
 #include "scene_copy_paths.h"
+#include "checker_arguments.h"
 
 // WHAT THE LEVEL CODE CALLS, as every program built from it gives (verify_objects.cpp): the game's file calls are Windows' own; its stop says FAILED and ends the
 // program; its error log and its sound hook have nothing to do here
@@ -62,6 +63,17 @@ static int Refuse(std::string const &why, int code)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_unpacked", argc, argv, 2, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 3)
 	{
 		return Refuse("usage: verify_unpacked <the saved copy> <the plain file to write>", 2);

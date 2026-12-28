@@ -18,6 +18,7 @@
 #include "chunk_shape.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -101,6 +102,17 @@ static bool MergeNumbers(OpenLevelFile &file, char const *name, std::vector<int3
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_merge", argc, argv, 6, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 7)

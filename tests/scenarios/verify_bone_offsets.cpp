@@ -23,6 +23,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "hierarchy_edit.h"
+#include "checker_arguments.h"
 
 // ---- Stand-ins for the parts of the game the chunk code calls (as the unit tests')
 
@@ -219,6 +220,17 @@ static int CheckOffsets(char const *path)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_bone_offsets", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 4 && strcmp(argv[1], "prepare") == 0)
 	{
 		return Prepare(argv[2], argv[3]);

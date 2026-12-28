@@ -23,6 +23,7 @@
 
 #include "huffman.hpp"
 #include "level_kind.h"
+#include "checker_arguments.h"
 
 // The game's memory code (our_mem.cpp, which the decoder uses) calls these: they say what it said
 void avp_MessageBox(const char *message, int)
@@ -82,6 +83,17 @@ static bool WholePath(char const *given, std::string *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_level_kind", argc, argv, 2, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	size_t const mostFile = 16 * 1024 * 1024;
 	size_t const mostUnpacked = 64 * 1024 * 1024;
 

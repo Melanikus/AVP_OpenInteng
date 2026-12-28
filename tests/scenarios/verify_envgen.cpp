@@ -27,6 +27,7 @@
 #include "mishchnk.hpp"
 #include "avp_chunk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -134,6 +135,17 @@ static std::vector<std::string> Names(File_Chunk *level)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_envgen", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3 || (argc - 3) % 2 != 0)
 	{
 		printf("  FAILED  usage: verify_envgen <original> <copy> [<field> <value>] ...\n");

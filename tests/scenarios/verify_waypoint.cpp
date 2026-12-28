@@ -16,6 +16,7 @@
 #include "object_edit.h"
 #include "waypoint_model.h"
 #include "waypoint_mode.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -199,6 +200,17 @@ static bool SetOf(host::ModuleSnapshot const *snapshot, host::WaypointSet *set)
 // USE: verify_waypoint <the opened level .rif> <the copy .rif> [dragged]. Gives back 0 when every check passed; "dragged" also expects waypoint 0's box to have grown on its high x face (and no other face).
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_waypoint", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 3)
