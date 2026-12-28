@@ -95,6 +95,7 @@
 #include "polygon_items.h"
 #include "find_rules.h"
 #include "anim_front.h"
+#include "window_ring.h"
 #include "module_poly_count.h"
 #include "hierarchy_mode.h"
 #include "list_picker.h"
@@ -786,6 +787,8 @@ static void TextureWindowRotateNodes(int quarters);
 static bool TextureWindowTurnTexelsBy(int32_t degrees, bool aboutAreaMiddle);
 static void TextureWindowCorners(int direction, int start);
 static void TextureWindowTurnOrder();
+static void TextureWindowRecord();
+static bool TextureWindowRingStep(bool back);   // the keys , and . in the one-node window (the window's own ring, TM-15)
 static bool TextureWindowPictureSize(int32_t *width, int32_t *height);
 bool textureWindowOn = false;
 // inteng's sub-mode (DAT_00914bf8, the menu object's +0x14, set by FUN_0054caf0): 0 the polygons, 1 the texture window, 2 Merge (FUN_005511f0), 3 multiple nodes (FUN_00552bb0). The key
@@ -2809,6 +2812,11 @@ void TextureMapCommand(int32_t command)
 				break;   // the one-node window's own turn of its nodes (TM-16)
 			}
 
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // X-Flip and Y-Flip (FUN_00558880 / FUN_00558900) record at their start; the turns record inside TextureWindowTurnTexelsBy (TM-15)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)
@@ -2821,6 +2829,11 @@ void TextureMapCommand(int32_t command)
 			if (TextureWindowTurnTexelsBy(180, true))
 			{
 				break;   // one turn of 180 in the one-node window, as inteng does it (TM-16)
+			}
+
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // the polygon screen's turn with the window on in another sub-mode: no ring of ours there, a no-op (TM-15)
 			}
 
 			TextureMapEdit(0x19);
@@ -3053,10 +3066,18 @@ void TextureMapCommand(int32_t command)
 			});
 			break;
 		case 0x36:
-			TextureUndo_Undo();   // FUN_0054d260 0x54d576: FUN_0057e6d0 on the edits ring (key ,)
+			if (!TextureWindowRingStep(true))   // in the one-node window the window's own ring (FUN_0055f960); else the edits ring
+			{
+				TextureUndo_Undo();   // FUN_0054d260 0x54d576: FUN_0057e6d0 on the edits ring (key ,)
+			}
+
 			break;
 		case 0x37:
-			TextureUndo_Redo();   // 0x54d585: FUN_0057e770 on the edits ring (key .)
+			if (!TextureWindowRingStep(false))   // FUN_0055fc60
+			{
+				TextureUndo_Redo();   // 0x54d585: FUN_0057e770 on the edits ring (key .)
+			}
+
 			break;
 		case 0x38:
 			TextureSelectionUndo_Undo();   // 0x54d594: FUN_0057e6d0 on the selection ring (Shift+,)
@@ -3882,6 +3903,7 @@ void TextureMapStepPicture(int step)
 	}
 
 	at = (size_t)(((int64_t)at + step + (int64_t)pictures.size()) % (int64_t)pictures.size());
+	TextureWindowRecord();   // FUN_0055f7c0 before FUN_00555dd0(+1 / -1) (0x552145 / 0x55211c): in the one-node window, the texture changes the window's record (TM-15)
 	textureCurrent = pictures[at].texture;
 	TextureMapSetPicture(textureCurrent);
 	textureWinStart = true;   // FUN_00555dd0(+1 / -1) (0x552127 / 0x552150): the start view
@@ -4142,6 +4164,9 @@ bool TextureWindowLoad()
 	return true;
 }
 
+// The texture window's own take-back ring (TM-15): the notes are below, with its functions.
+static host::WindowRing textureWinRing;
+
 void TextureWindowToggle()
 {
 	if (textureSubMode == 3)
@@ -4170,10 +4195,139 @@ void TextureWindowToggle()
 	TextureUndo_RecordSelection();   // FUN_0054caf0 0x54cec6: one step on entering the window, for every edit made in it
 	textureWindowOn = true;
 	textureSubMode = 1;
+	textureWinRing.Start((size_t)textureWinCount);   // FUN_0055ff60: empty only when the node count (the stride) is not the one the ring has: the window's ring across polygons is inteng's way, kept on purpose
 	textureWinStart = true;   // FUN_00555dd0 at the entry (0x54d11b; its view 0x555f03-0x555f84): the start view, at the scale kept
 	TextureWindowBars(true);
 	textureWords = "Texture Map: the texture window (1-4 pick a node, arrows move it, Shift 10; = - scale; Tab leaves)";
 	statusWords = textureWords.c_str();
+}
+
+// THE TEXTURE WINDOW'S OWN TAKE-BACK RING (TM-15; window_ring.h has inteng's rules, FUN_0055ff60 / FUN_0055f7c0 / FUN_0055f960 / FUN_0055fc60). The one-node window (sub-mode 1) keeps it, apart from the
+// polygon screen's edits ring (a step in the window pushes nothing into that one: TextureWindowApply records nothing there; its one record is at the window's entry). A record is the window as it stood
+// before a change: the current texture, the texture area, the view and the nodes' places. WIRED SO FAR: Reset Source Rect records, and the keys , and . step this ring while the window is up; the other
+// places that record (the nodes, the turns, an arrow, a press, Next Texture) come a family at a time.
+static void TextureWindowLayoutFor(int32_t screenW, int32_t screenH);
+
+static host::WindowState TextureWindowCapture()
+{
+	host::WindowState state;
+
+	state.texture = textureCurrent;
+	state.area[0] = textureArea.left;
+	state.area[1] = textureArea.top;
+	state.area[2] = textureArea.right;
+	state.area[3] = textureArea.bottom;
+	state.view[0] = textureWin.viewL;
+	state.view[1] = textureWin.viewT;
+	state.view[2] = textureWin.viewR;
+	state.view[3] = textureWin.viewB;
+
+	for (int c = 0; c < textureWinCount; c++)
+	{
+		state.nodes.push_back((int32_t)floor(textureWinUv.corners[c].u + 0.5f));
+		state.nodes.push_back((int32_t)floor(textureWinUv.corners[c].v + 0.5f));
+	}
+
+	return state;
+}
+
+// The window as a record holds it: the texture (the selected polygons take its picture, as Next Texture gives it), the area and the view, the nodes, then laid out again and given to the polygons
+// (what inteng's swap is followed by: FUN_00555dd0, FUN_00555ad0, FUN_005567b0 and the changed flags)
+static void TextureWindowRestore(host::WindowState const &state)
+{
+	if (state.texture != textureCurrent)
+	{
+		textureCurrent = state.texture;
+		TextureMapSetPicture(textureCurrent);
+	}
+
+	textureArea.left = state.area[0];
+	textureArea.top = state.area[1];
+	textureArea.right = state.area[2];
+	textureArea.bottom = state.area[3];
+	textureWin.viewL = state.view[0];
+	textureWin.viewT = state.view[1];
+	textureWin.viewR = state.view[2];
+	textureWin.viewB = state.view[3];
+	textureWinStart = false;   // the view is the record's, not a start view
+
+	for (int c = 0; c < textureWinCount && (size_t)c * 2 + 1 < state.nodes.size(); c++)
+	{
+		textureWinUv.corners[c].u = (float)state.nodes[(size_t)c * 2];
+		textureWinUv.corners[c].v = (float)state.nodes[(size_t)c * 2 + 1];
+	}
+
+	TextureWindowLayoutFor(textureWinFrameW, textureWinFrameH);
+	TextureWindowApply();
+}
+
+static bool TextureWindowRingIsOurs()
+{
+	return textureWindowOn && textureSubMode == 1 && textureWinCount > 0;
+}
+
+// One record, before a change made in the window (a no-op outside the one-node window)
+static void TextureWindowRecord()
+{
+	if (TextureWindowRingIsOurs())
+	{
+		textureWinRing.Record(TextureWindowCapture());
+	}
+}
+
+// The keys , and . in the one-node window (inteng's FUN_0055f960 / FUN_0055fc60, in place of the polygon screen's edits ring): true when the window's ring took the key
+static bool TextureWindowRingStep(bool back)
+{
+	if (!TextureWindowRingIsOurs())
+	{
+		return false;
+	}
+
+	host::WindowState state = TextureWindowCapture();
+
+	if (back ? textureWinRing.StepBack(&state) : textureWinRing.StepForward(&state))
+	{
+		TextureWindowRestore(state);
+		textureWords = back ? "Texture Map: the window as it was before its last change" : "Texture Map: the window as it was before that step back";
+	}
+	else
+	{
+		textureWords = back ? "Texture Map: nothing to take back in the window" : "Texture Map: nothing to bring forward in the window";
+	}
+
+	statusWords = textureWords.c_str();
+	return true;
+}
+
+// what a record of the window's ring holds, as words: the texture, the area and the nodes as whole numbers (u,v of each, a ; between). A field of its own: a scene remembers it and compares it
+// after a step, which the counts in texturerings would spoil
+std::string TextureWindow_Words()   // texture_shared.h
+{
+	if (!textureWindowOn)
+	{
+		return "off";
+	}
+
+	std::string nodes;
+
+	for (int c = 0; c < textureWinCount; c++)
+	{
+		nodes += (c ? ";" : "") + std::to_string((long long)floor(textureWinUv.corners[c].u + 0.5f)) + "," + std::to_string((long long)floor(textureWinUv.corners[c].v + 0.5f));
+	}
+
+	return "texture=" + std::to_string((long long)textureCurrent) + " area=" + std::to_string((long long)textureArea.left) + "," + std::to_string((long long)textureArea.top) + "," + std::to_string((long long)textureArea.right) + "," + std::to_string((long long)textureArea.bottom) + " nodes=" + nodes;
+}
+
+std::string TextureRings_Words()   // texture_shared.h
+{
+	if (!textureWindowOn)
+	{
+		return "main=" + std::to_string((long long)TextureUndo_Steps()) + " window=off";
+	}
+
+	return "main=" + std::to_string((long long)TextureUndo_Steps()) + " window=" + std::to_string((unsigned long long)textureWinRing.Held()) + "/" + std::to_string((unsigned long long)textureWinRing.StepsForwardOpen()) +
+		" texture=" + std::to_string((long long)textureCurrent) + " area=" + std::to_string((long long)textureArea.left) + "," + std::to_string((long long)textureArea.top) + "," + std::to_string((long long)textureArea.right) + "," +
+		std::to_string((long long)textureArea.bottom);
 }
 
 // Reset Source Rect (0x9, Shift+R, help "use all of texture"; every sub-mode: 0x54d55d, 0x55227f, 0x552e30; FUN_0055d290): the texture area becomes the current texture's whole picture and the
@@ -4194,6 +4348,7 @@ static void TextureAreaReset()
 		return;
 	}
 
+	TextureWindowRecord();   // the window's own ring (TM-15): the window as it stood, before the area is made the whole picture (FUN_0055f7c0 at 0x552274)
 	textureArea = model::AreaReset(textureAreaW, textureAreaH, textureAddOne);
 	textureRepeatX = 1;
 	textureRepeatY = 1;
@@ -4233,6 +4388,7 @@ static bool TextureWindowTurnTexelsBy(int32_t degrees, bool aboutAreaMiddle)
 		return true;
 	}
 
+	TextureWindowRecord();   // FUN_00556ce0 at its start, once for the whole turn (TM-15)
 	std::vector<host::WindowNode> texels;
 
 	for (int k = 0; k < textureWinCount; k++)
@@ -4294,6 +4450,7 @@ static void TextureWindowTurnOrder()
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x5522b0 (TM-15)
 	model::UvCorner const last = textureWinUv.corners[textureWinCount - 1];
 
 	for (int k = textureWinCount - 1; k > 0; k--)
@@ -4323,6 +4480,7 @@ static void TextureWindowCorners(int direction, int start)
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 before FUN_00556e80, at each of the eight (TM-15)
 	model::TextureWindow const area = TextureAreaNow(width, height);
 	int32_t const cornerU[4] = { area.left, area.right - 1, area.right - 1, area.left };
 	int32_t const cornerV[4] = { area.top, area.top, area.bottom - 1, area.bottom - 1 };
@@ -4407,6 +4565,8 @@ void TextureWindowMoveNode(int node, float du, float dv, bool all)
 		// NAMED, ours is Shift, the key that makes a node's step 10), then the layout; the nodes stay
 		TextureWinPlace const place = TextureWindowPlace(textureWinFrameW, textureWinFrameH);
 
+		TextureWindowRecord();   // FUN_0055f7c0 at 0x555104: one record before the arrow moves the area's view (TM-15)
+
 		if (place.ok)
 		{
 			model::WindowResizeArrows(&textureWin, dv < 0, dv > 0, du < 0, du > 0, fabs(du) >= 10.0f || fabs(dv) >= 10.0f, place.screenW, place.screenH);
@@ -4421,6 +4581,8 @@ void TextureWindowMoveNode(int node, float du, float dv, bool all)
 		TextureMultiArrow((int32_t)du, (int32_t)dv, all);   // the arrow keys (FUN_00555070); Ctrl: every node
 		return;
 	}
+
+	TextureWindowRecord();   // FUN_0055f7c0 before each arrow that moves the node, or every node with Ctrl (0x555168 .. 0x555295): one record for the press (TM-15)
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
@@ -4616,6 +4778,7 @@ bool TextureWindowRightPress(int32_t x, int32_t y, int32_t windowWidth, int32_t 
 		textureRightCY += (double)model::WindowScreenY(textureWin, textureRightV[n]) / textureRightU.size();
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x555984: one record at the right press, for the drag that turns or scales the nodes (TM-15)
 	textureRightAngle = 0;
 	textureRightScale = 1;
 	textureRightLastX = x;
@@ -4730,6 +4893,12 @@ bool TextureWindowPress(int32_t x, int32_t y, int32_t windowWidth, int32_t windo
 		textureWinResizeX = x;
 		textureWinResizeY = y;
 		textureWinDrag = model::WindowResizePress(&textureWin, x, y) != 0;
+
+		if (textureWinDrag)
+		{
+			TextureWindowRecord();   // FUN_0055f7c0 at 0x553c08 / 0x553c2a / 0x553c53: one record at the press that takes the area's edge or the whole (TM-15)
+		}
+
 		return textureWinDrag;
 	}
 
@@ -4765,6 +4934,7 @@ bool TextureWindowPress(int32_t x, int32_t y, int32_t windowWidth, int32_t windo
 		return false;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x553ded: one record at the press that picks a node (TM-15)
 	textureWinNode = best;
 	textureWinDrag = true;
 	return true;
@@ -10513,6 +10683,11 @@ bool TextureMapKeyCommandRun(uint8_t key, bool shift, bool ctrl)
 			if (command != 0x6 && command != 0x7 && TextureWindowTurnTexelsBy(command == 0x19 ? 90 : 270, true))
 			{
 				return true;   // the one-node window's own turn of its nodes (TM-16)
+			}
+
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // X-Flip and Y-Flip (FUN_00558880 / FUN_00558900) record at their start; the turns record inside TextureWindowTurnTexelsBy (TM-15)
 			}
 
 			TextureMapEdit(command);

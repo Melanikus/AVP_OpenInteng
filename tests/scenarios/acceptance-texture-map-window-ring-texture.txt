@@ -1,0 +1,49 @@
+# ACCEPTANCE (red first): THE TEXTURE WINDOW'S OWN RING TAKES BACK NEXT TEXTURE AND PREV TEXTURE (TM-15, the texture family).
+# Inteng records the window (FUN_0055f7c0) before Next Texture (0xa, 0x55211c) and Prev Texture (0xb, 0x552145) change the picture and start the view again (FUN_00555dd0). , takes the
+# change back (the picture, the area, the nodes as they were) and . brings it forward. The state field texturewindow holds what a record holds (the texture, the area, the nodes); the counts
+# are in texturerings (window=<records held>/<steps forward open>).
+# RED on the build before: the keys , and . take the polygon screen's edits ring in the window, so the picture is not back after the first ,.
+start-args -viewmode headlight
+level {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+key Tab
+wait 300
+state
+expect-status the texture window
+expect-field-has texturerings window=0/0
+remember-field texturewindow
+
+# ---- Next Texture: one record, then , takes it back and . brings it forward
+item 0xa
+wait 400
+state
+expect-field-changed texturewindow
+expect-field-has texturerings window=1/0
+key Comma
+wait 400
+state
+expect-field-same texturewindow
+expect-field-has texturerings window=0/1
+key Period
+wait 400
+state
+expect-field-changed texturewindow
+expect-field-has texturerings window=1/0
+
+# ---- Prev Texture on top of it: , takes back the Prev only, leaving the Next
+remember-field texturewindow
+item 0xb
+wait 400
+state
+expect-field-changed texturewindow
+expect-field-has texturerings window=2/0
+key Comma
+wait 400
+state
+expect-field-same texturewindow
+expect-field-has texturerings window=1/1
