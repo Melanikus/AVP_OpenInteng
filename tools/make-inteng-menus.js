@@ -703,7 +703,7 @@ function builtPageMenus(screen, page, s, status, screenOf, tag) {
 		}
 
 		if (record.words === '') {
-			return;   // a blank line: the bar has no separators yet
+			return;   // a blank line of a menu inteng builds in code: not a row here (the blank row of the record tables is kept, by the table maker below)
 		}
 
 		// the words of the parents, from the nearest kind below this one up to the kind 1
@@ -906,7 +906,9 @@ function build(menus, status, built) {
 				}
 
 				if (record.words === '') {
-					return;   // a blank line: the bar has no separators yet (ours until run 1), so it's left out
+					// a blank line is a row of the menu (inteng's AutoLink has one): it shows nothing and does nothing, and keeps its place
+					menu.items.push({ name: '', action: (s + 1) * 0x10000 + r, command, tag: 'none', work: 'none', toScreen: -1, access: -1, level: 0, blank: true });
+					return;
 				}
 
 				addItem(menu, shown(itemWords), r, command, itemWords, record.kind === 2 ? 2 : 0, correction);
@@ -1089,7 +1091,7 @@ function emit(screens) {
 					out.push(`\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, ${item.noteList || 'additions'}): ${item.note}`);
 				}
 
-				out.push(`\t\t\t{ ${cpp(item.name)}, 0x${item.action.toString(16)}, 0x${item.command.toString(16)}, IntengTag::${kTagCpp[item.tag]}, IntengWork::${kWorkCpp[item.work]}, ${item.toScreen}, ${'access' in item ? item.access : -1}${item.level ? `, ${item.level}` : ''} },`);
+				out.push(`\t\t\t{ ${cpp(item.name)}, 0x${item.action.toString(16)}, 0x${item.command.toString(16)}, IntengTag::${kTagCpp[item.tag]}, IntengWork::${kWorkCpp[item.work]}, ${item.toScreen}, ${'access' in item ? item.access : -1}${item.blank ? ', 0, true' : item.level ? `, ${item.level}` : ''} },`);
 			}
 
 			out.push('\t\t};');

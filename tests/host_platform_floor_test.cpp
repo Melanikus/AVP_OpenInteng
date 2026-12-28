@@ -23,6 +23,9 @@
 #include "RimLoader.h"
 #include "platform_floor.h"
 #include "rim_write.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 
@@ -122,8 +125,18 @@ static std::vector<uint8_t> AnyRim(uint32_t width, uint32_t height)
 	return bytes;
 }
 
-int main()
+int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_platform_floor_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	// ---- (1) THE OFFSET
 	Check(host::PlatformFloor_Advance(0, 3000, 100) == 300, "(1) 3000 mm a second for 100 ms moves the offset 300 mm");
 	Check(host::PlatformFloor_Advance(1900, 3000, 100) == 200, "(1) past 2000 it turns: 1900 + 300 is 200");
@@ -161,7 +174,7 @@ int main()
 	Check(!host::PlatformFloor_Corners(0, 0, 128, u, v) && !host::PlatformFloor_Corners(0, 128, 0, u, v) && !host::PlatformFloor_Corners(0, -4, 4, u, v), "(2) a picture with no size: no corners");
 
 	// ---- (3) THE FILE
-	std::string const folder = "platform_floor_test_" + std::to_string(GetCurrentProcessId()) + "\\";
+	std::string const folder = scratchFolder + "\\platform_floor_test_" + std::to_string(GetCurrentProcessId()) + "\\";
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))
 	{

@@ -516,15 +516,16 @@ void AutoLinkLoadFileCommand()
 // Module Linking, Mode > Exit (command 0x64; FUN_004c1a90 0x4c1e1f-0x4c1e3e, menu-reads-1-full.txt:8238-8245): FUN_004c3b90 writes the current module's links
 // when the tree was changed and has a link (menu-reads-2.txt: DAT_00704374[6] and [1], then the VMDARRAY made again: the same as WriteTheLinks), FUN_004c3f40
 // lets go of the screen's state (the tree, the picks), then the construction screen starts (the screen change is the item's: editor_bar.cpp). If the links
-// cannot be written (the loader refuses: inteng has no such case) the tree stays, so a later Set Current or Exit tries again, and the words say so.
-void LinkExit()
+// cannot be written (the loader refuses: inteng has no such case) the tree stays, so a later Set Current or Exit tries again, and the words say so. Gives false then: the screen is
+// NOT left (the callers keep Module Linking and the words of the refusal on the status line: our rule, as the screen's own questions keep the screen).
+bool LinkExit()
 {
 	// FUN_004c3b90 0x4c3bb3: Link with AVP goes off first (module_link_avp.h)
 	host::ModuleLinkAvp_Off();
 
 	if (!WriteTheLinks())
 	{
-		return;
+		return false;
 	}
 
 	// FUN_004c3b90 0x4c3ea3 (the tree written) and FUN_004c3f40 0x4c3f5e (a write pending, DAT_0070438c): the level FILE is written when anything changed since it last was
@@ -534,6 +535,7 @@ void LinkExit()
 	linkTree.reset();
 	LinkPicksLetGo();
 	Answer(saved.empty() ? std::string("Module Linking left") : "Module Linking left: " + saved);
+	return true;
 }
 
 // AutoLink > Delete Links: Module (0xa7, FUN_004c8af0 with the picked modules; menu-reads-1-full.txt:9028-9090 and menu-reads-2.txt) and Environment (0xa8,

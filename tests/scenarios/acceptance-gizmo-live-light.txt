@@ -1,0 +1,39 @@
+# ACCEPTANCE (red first): THE LIGHT'S MARKER FOLLOWS THE GIZMO (Light Sourcing). While the x arrow is held, the selected light's marker is drawn where the drag has it, 
+# let go, it is drawn where the light was written; Ctrl+Z draws it back; a drag given up with Esc leaves it drawn where it was. currenticon is where the screen draws its current thing (movable_live.h):
+# "light x y z facing a b c" for the selected light's marker (the place in the world, the third axis the light faces along, in thousandths). The marker's axes follow a ring too (the live pose carries the turn: host_movable_live_test); no scenario row for a ring, whose handle lies off the light's default view.
+# On the unchanged build the marker is drawn from the level alone: currenticon stays empty and the marker stays put while the drag goes on, then jumps to the gizmo when the arrow is let go.
+screen Light Sourcing (with Doors)
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Light Sourcing (with Doors)
+face-light 7
+wait 400
+state
+expect-field-has gizmopoints move x
+expect-field-has currenticon light
+picture 1
+
+# ---- DURING the x drag: the marker is drawn where the drag has it
+remember-field currenticon
+drag-gizmo move x 60 0 hold
+expect-field-changed currenticon
+picture 3
+release-gizmo
+# ---- released: written, and drawn where it was written
+expect-status the light moved
+expect-field-changed currenticon
+# ---- Ctrl+Z: drawn back where it was
+key Z ctrl
+expect-status the last drag was taken back
+expect-numbers-near currenticon light currenticon light 3 2
+
+# ---- a drag given up with Esc: drawn where it was
+wait 400
+state
+remember-field currenticon
+drag-gizmo move x 60 0 hold
+expect-field-changed currenticon
+esc-gizmo
+expect-status the drag was given up
+expect-numbers-near currenticon light currenticon light 3 2

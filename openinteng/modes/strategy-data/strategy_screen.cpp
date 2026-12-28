@@ -219,6 +219,22 @@ static host::SpecialObject const *StrategySpecialObjectOf(uint8_t const *id)
 	return nullptr;
 }
 
+// THE LEVEL'S SOUNDS AND PARTICLE GENERATORS, for Find Object (S-17). inteng's "Select Object" lists every record whose kind (+8) is not 0 (FUN_005253c0, 0x52548e-0x52549b,
+// dump-full-3:59040): a sound (SOUNDOB2, kind 5) and a particle generator (PARGENER, kind 8) are such records (FUN_00521cb0 makes them), so it lists them too. Each one as
+// Strategy Data reads it: its name (the SOUNDOB2's, the PARGENDA's), its ID and its place.
+void StrategySoundsAndParticles(std::vector<host::SpecialObject> *out)
+{
+	out->clear();
+
+	for (host::SpecialObject const &one : StrategySpecialObjects())
+	{
+		if (one.kind == host::SpecialKind::Sound || one.kind == host::SpecialKind::ParticleGenerator)
+		{
+			out->push_back(one);
+		}
+	}
+}
+
 // the name of the object whose ID a strategy holds ("Associated door :" and the like show it)
 bool StrategyViewNameOf(uint8_t const *id, std::string *name)
 {
@@ -1269,6 +1285,16 @@ void StrategyFlyTo(uint8_t const *id)
 	{
 		at[0] = placedHierarchy.place[0]; at[1] = placedHierarchy.place[1]; at[2] = placedHierarchy.place[2];
 		have = true;
+	}
+
+	// a sound or a particle generator (Find Object lists them, S-17): its own chunk's place, in the file's units as the others'
+	if (!have)
+	{
+		if (host::SpecialObject const *const special = StrategySpecialObjectOf(id))
+		{
+			at[0] = special->place[0]; at[1] = special->place[1]; at[2] = special->place[2];
+			have = true;
+		}
 	}
 
 	if (!have)

@@ -58,7 +58,8 @@ static bool LoadsIntoTheBar(const IntengScreen &screen)
 		{
 			items[m][i].name = menu.items[i].name;
 			items[m][i].keys = 0;
-			items[m][i].action = menu.items[i].action;
+			items[m][i].action = menu.items[i].blank ? 0 : menu.items[i].action;
+			items[m][i].blank = menu.items[i].blank;
 			items[m][i].tag = IntengMenus_TagWords(menu.items[i].tag);
 		}
 
@@ -177,13 +178,14 @@ static void TestTheScreens()
 		Check(entry != nullptr && entry->work == IntengWork::ShapeModeEnter && entry->action == 0x1ff0b, "and the hub has Mode > Shape Mode, ours (0x1ff0b), which enters it");
 	}
 	{
-		// THE WEATHER SCREEN (2026-12-27, weather_screen.h): the last, so every screen before it keeps its number; its bar is Weather (the level's weather form, 0x7370), Create (the water source and the water
+		// THE WEATHER SCREEN (2026-12-27, weather_screen.h): the last, so every screen before it keeps its number; its bar is Weather (the level's weather form, 0x7370, and its look and play form, 0x7371), Create (the water source and the water
 		// drain), Object (Edit and Delete, inteng's own commands 0x18 and 0x16), then Mode > Exit; and the hub's Mode > Weather (AvPx), ours, right after Shape Mode, enters it
 		IntengScreen const &weather = kIntengScreens[kIntengScreenCount - 1];
-		bool const bar = strcmp(weather.name, "Weather (AvPx)") == 0 && weather.count == 4 && strcmp(weather.menus[0].title, "Weather") == 0 && weather.menus[0].count == 1 &&
+		bool const bar = strcmp(weather.name, "Weather (AvPx)") == 0 && weather.count == 4 && strcmp(weather.menus[0].title, "Weather") == 0 && weather.menus[0].count == 2 &&
 			strcmp(weather.menus[1].title, "Create") == 0 && weather.menus[1].count == 2 && strcmp(weather.menus[2].title, "Object") == 0 && weather.menus[2].count == 2 &&
 			strcmp(weather.menus[3].title, "Mode") == 0 && weather.menus[3].count == 1 && weather.menus[3].items[0].work == IntengWork::ExitMode;
 		bool const items = bar && strcmp(weather.menus[0].items[0].name, "The level's weather...") == 0 && weather.menus[0].items[0].command == 0x7370 && weather.menus[0].items[0].work == IntengWork::Weather &&
+			strcmp(weather.menus[0].items[1].name, "The level's look and play...") == 0 && weather.menus[0].items[1].command == 0x7371 && weather.menus[0].items[1].work == IntengWork::Weather &&
 			strcmp(weather.menus[1].items[0].name, "Water Source (AvPx)") == 0 && weather.menus[1].items[0].work == IntengWork::WaterSource &&
 			strcmp(weather.menus[1].items[1].name, "Water Drain (AvPx)") == 0 && weather.menus[1].items[1].work == IntengWork::WaterDrain &&
 			strcmp(weather.menus[2].items[0].name, "Edit") == 0 && weather.menus[2].items[0].command == 0x18 && weather.menus[2].items[0].work == IntengWork::SpecialCommand &&
@@ -192,7 +194,7 @@ static void TestTheScreens()
 		IntengItem const *const shapeEntry = ItemNamed(0, "Shape Mode");
 
 		Check(bar, "the last screen is Weather (AvPx), its bar Weather, Create, Object and Mode > Exit, nothing else");
-		Check(items, "its Weather menu: The level's weather... (0x7370); its Create menu: Water Source (AvPx) and Water Drain (AvPx); its Object menu: Edit (0x18) and Delete (0x16), inteng's own commands");
+		Check(items, "its Weather menu: The level's weather... (0x7370) and The level's look and play... (0x7371); its Create menu: Water Source (AvPx) and Water Drain (AvPx); its Object menu: Edit (0x18) and Delete (0x16), inteng's own commands");
 		Check(entry != nullptr && entry->work == IntengWork::WeatherEnter && entry->action == 0x1ff0c && shapeEntry != nullptr && entry == shapeEntry + 1,
 			"and the hub has Mode > Weather (AvPx), ours (0x1ff0c), right after Shape Mode, which enters it");
 	}
@@ -290,7 +292,23 @@ static void TestTheTablesAreInteng()
 		"Predator pick-up, and underlines its k");
 	Check(kIntengScreens[4].count == 9, "module linking's bar has its 9 titles");
 
-	bool blankGone = ItemNamed(4, "") == nullptr;
+	// inteng's AutoLink holds one blank row, between "Environment (delete old)" and "Delete Links": it is a row of the made table, with no words, and nothing else of inteng's is blank
+	bool blankKept = false;
+	size_t blanks = 0;
+
+	for (size_t s = 0; s < kIntengScreenCount; s++)
+	{
+		for (size_t m = 0; m < kIntengScreens[s].count; m++)
+		{
+			IntengMenu const &menu = kIntengScreens[s].menus[m];
+
+			for (size_t i = 0; i < menu.count; i++)
+			{
+				blanks += menu.items[i].blank ? 1 : 0;
+				blankKept = blankKept || (s == 4 && i >= 1 && i + 1 < menu.count && menu.items[i].blank && Is(menu.items[i - 1].name, "Environment (delete old)") && Is(menu.items[i + 1].name, "Delete Links"));
+			}
+		}
+	}
 	bool links = kIntengScreens[5].count == 8;
 
 	for (size_t m = 0; links && m < 8; m++)
@@ -298,7 +316,7 @@ static void TestTheTablesAreInteng()
 		links = kIntengScreens[5].menus[m].count == 1 && strcmp(kIntengScreens[5].menus[m].items[0].name, kIntengScreens[5].menus[m].title) == 0;
 	}
 
-	Check(blankGone, "module linking's blank line is left out");
+	Check(blankKept && blanks == 1, "module linking's blank line is a row, between Environment (delete old) and Delete Links, and it is the only blank row");
 	Check(links, "the links table's 8 titles, each with a command and nothing under it, are each a menu of one item with its words");
 
 	const IntengItem *flagged[2] = { nullptr, nullptr };
@@ -429,7 +447,8 @@ static void TestEveryItemWorksOrSaysWhy()
 				const IntengItem &item = kIntengScreens[s].menus[m].items[i];
 
 				// a cascade's own item (level 1, BAR-12) does nothing and says nothing: its rows do and say
-				sound = sound && (item.level == 1 ? item.tag == IntengTag::None && item.work == IntengWork::None :
+				// and a blank row (inteng's AutoLink has one) the same: no words, no tag, no work, and it is the only kind of row with no words
+				sound = sound && (item.blank ? item.tag == IntengTag::None && item.work == IntengWork::None && item.name[0] == 0 : item.name[0] != 0) && (item.blank || item.level == 1 ? item.tag == IntengTag::None && item.work == IntengWork::None :
 				                  ((item.tag == IntengTag::None) == (item.work != IntengWork::None)) && (item.tag == IntengTag::None) == (IntengMenus_Why(item.tag) == nullptr));
 				targets = targets && (item.work != IntengWork::ToScreen || (item.toScreen > 0 && (size_t)item.toScreen < kIntengScreenCount));
 

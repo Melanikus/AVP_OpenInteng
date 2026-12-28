@@ -23,6 +23,9 @@
 #include "rim_write.h"
 #include "RimLoader.h"
 #include "FastFile.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 using namespace model;
 
@@ -156,9 +159,19 @@ static uint32_t Big32(std::vector<uint8_t> const &bytes, size_t at)
 	return at + 4 <= bytes.size() ? ((uint32_t)bytes[at] << 24) | ((uint32_t)bytes[at + 1] << 16) | ((uint32_t)bytes[at + 2] << 8) | bytes[at + 3] : 0;
 }
 
-int main()
+int main(int argc, char **argv)
 {
-	std::string const folder = "model_rim_write_test_" + std::to_string(GetCurrentProcessId());
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: model_rim_write_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
+	std::string const folder = scratchFolder + "\\model_rim_write_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), nullptr))
 	{

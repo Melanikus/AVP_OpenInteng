@@ -210,8 +210,14 @@ void RelightTheView();
 void LightStateOfThisLevel();
 static void ForgetPlacedColours();
 
+// THE COPIED LIGHT is forgotten when the screen starts (inteng: its clipboard, DAT_00703e50, is 0 at the start, 0x4aa851) and when the level goes: the number of a light of one level, or the ID of a placed
+// light of it, means nothing in another
+void LightClipboardForget();
+
 void EnterLightSourcing()
 {
+	LightClipboardForget();
+
 	// the screen's start makes every light's record afresh (FUN_004ae5d0): each placed light's [5] is 0 again, its colour keys on its UP colour (TB-L5)
 	ForgetPlacedColours();
 
@@ -232,6 +238,13 @@ void EnterLightSourcing()
 
 	// the same call lights every shape with the level's lights (FUN_004ff010 for each, flags 0x1 and 0x10): the lights are worked out for the view at entry, as every later light change does
 	LightStateOfThisLevel();
+
+	// AT EVERY ENTRY THE DOORS ARE OPEN AND THE VERTEX NORMALS THE FILE'S (LS-6, decided 2026-12-26: as inteng). inteng's start opens the doors (DAT_00703e54 = 0 at 0x4aa60b) and loads
+	// the level again (FUN_004ae5d0 at 0x4aa857), so Doors > Close and the flat normals of a Hierarchy or Sequence pick (FUN_004b1720) last only until the screen is left. Which lights are
+	// on stays between visits of a level: ours, on purpose. The doors are opened as Doors > Open opens them (the view's shapes exchanged back), before the view is lit
+	lightState.SetDoorsClosed(false);
+	LevelView_SetDoorsClosed(false);
+	lightState.SetFlatNormals(false);
 	RelightTheView();
 }
 
@@ -245,8 +258,8 @@ void LeaveLightSourcing()
 	lightEntryTurnedGouraudOn = false;
 }
 
-// Light Sourcing's own state (light_state.h): which lights are on, whether the doors are closed. It is the editor's memory and writes nothing to a level; it starts afresh (every light on, doors open) when another
-// level is the one the editor holds.
+// Light Sourcing's own state (light_state.h): which lights are on, whether the doors are closed, whether the normals are flat. It is the editor's memory and writes nothing to a level. The doors
+// and the normals start afresh at every entry (EnterLightSourcing); every light is on again only when another level is the one the editor holds.
 host::LightState lightState;
 static std::string lightStateOfLevel;
 
@@ -530,6 +543,11 @@ static void SetPlacedColourDown(uint8_t const *id, bool down)
 	{
 		placedColourDownOf.erase(std::string((char const *)id, 8));
 	}
+}
+
+void LightClipboardForget()
+{
+	lightClipboard = LightClipboard();
 }
 
 static void ForgetPlacedColours()

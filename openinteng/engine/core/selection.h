@@ -57,7 +57,10 @@ namespace host
 	// THE SET OF SELECTED OBJECTS (P1, inteng: "Left click: Select object. Shift+LMB: Select multiple objects", "L: Deselect all objects"; its data
 	// is a bit on each selected object's record, 0x40000000, set by select and cleared by deselect: FUN_004d64a0). Selection_Get stays the LAST
 	// object picked, which the panel shows. Selection_Set of an object makes the set that one object; of a module or nothing, empty.
-	size_t const kSelectionSetMost = 256;
+	// The set holds as many objects as the OPEN LEVEL HAS and no more: Selection_SetBound is told that count at each open and each swap (the rows of the level's object list, counted when it is read, never a number
+	// the file declares), and an object past it is refused. Nothing can be ADDED (Toggle, Add) before a level is counted (the bound starts at 0). Selection_Set, a pick of one object, is the one way that holds an object before a count: it makes a set of one, whatever the bound. The bound is kept by Selection_Clear.
+	void Selection_SetBound(size_t objectsInLevel);
+	size_t Selection_Bound();
 
 	// Shift+click: an object not in the set is added, and becomes the one Selection_Get gives; one in the set is taken out, and Selection_Get then
 	// gives the last one still in it, or nothing. Gives back false, changing nothing, for anything but an object with an ID that isn't all 0, or

@@ -839,7 +839,11 @@ static UINT const kHarnessSkyDistance = kMsgOwn + 18;
 //   It is up at once, or it waits its turn behind the open window (dialogs.h: every answer is given once, by the person). For the proofs that a window asked for over
 //   an open question never takes its place. Answered with "window-over: ...". Only in a -picture run.
 static UINT const kHarnessWindowOver = kMsgOwn + 19;
+// - kHarnessBaseGone (kMsgOwn + 20): Module Linking's current module, or Adjacent Modules' base, is made a module the level has not, with a change in its list, so the write-back of the screen is
+//   refused (the scenario's base-gone; in a -picture run only). Answered with "base-gone: <words>". Added 2026-12-27 for the AvP port: no step of the screen makes that refusal
+static UINT const kHarnessBaseGone = kMsgOwn + 20;
 void HarnessPickModule(int32_t index);
+std::string HarnessMakeTheBaseGone();   // construction_modes_screen.cpp
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
 static void HarnessRunItem(int32_t command);
@@ -2157,7 +2161,7 @@ std::string chooserText;                  // its lines, shown over the level
 void ShapeChooserCommand(int32_t what, size_t *screen);
 void CameraPositionSaved(int slot);   // FUN_004704d0 (below, with the camera slots)
 bool ShapeChooserKey(WPARAM key);
-void LinkExit();
+bool LinkExit();
 void DeleteModuleLinks(bool all);
 void AddReverseLinksCommand(bool all);
 void AutoLinkCommand(bool all, bool deleteOld);
@@ -2651,6 +2655,7 @@ void LoadTheObjectListAgain()
 	std::vector<host::LevelObject> found;
 
 	LevelObjects_Read(&found);
+	host::Selection_SetBound(found.size());   // the selection set holds as many objects as the level has: counted from the rows just read, at each swap and each change
 	TheObjectsShown(&found);
 	objectList.Load(found.data(), found.size());
 	showingLevelSettings = false;
@@ -5470,6 +5475,7 @@ static std::string LeaveTheHubSave(bool atStart)
 // refused leaves the person on the hub with their selection and lists as they were
 static void LeaveTheHubLetGo(bool atStart)
 {
+	LightClipboardForget();   // the copied light is the level's: it goes with it
 	SmallModulesForget();
 	ModuleOverlapsOff();
 	host::Selection_Clear();
@@ -6987,6 +6993,12 @@ void OnScreenChanged(size_t was, size_t now)
 
 		return strncmp(name, "Object Placement", 16) == 0 || strncmp(name, "Placement mode", 14) == 0 || strcmp(name, "Track Editing") == 0 || strcmp(name, "Shape Chooser") == 0;
 	};
+
+	// Adjacent Modules STARTED (FUN_00404780 0x40484f-0x4048e7): no base, nothing selected, the list emptied; what the last way out left is let go of
+	if (now < host::kIntengScreenCount && strcmp(host::kIntengScreens[now].name, "Adjacent Modules") == 0 && !(was < host::kIntengScreenCount && strcmp(host::kIntengScreens[was].name, "Adjacent Modules") == 0))
+	{
+		AdjacentModulesEntered();
+	}
 
 	if (placementAny(now) && !placementAny(was))
 	{
@@ -9317,10 +9329,39 @@ static void EnterTheStartScreen()
 	running = host.running;
 }
 
+// THE RUNS THAT HOLD THE PROGRAM (inteng's AutoLink, links delete and plot hold it until they end; ours keeps the view going): ONE rule for the three. While one runs, an item that would change the
+// level, or leave the screen, waits and the status line says so, and an inteng menu item that only looks is done as always (autoplot_waits.h: one list). The plot's words are its own (AutoPlotCommand_ItemWaits).
+// THE EDITOR'S OWN ACTIONS (the view keys, B and Shift+B, Save a copy, Level settings, File > Quit: editor_actions.h, run by their own ids) are no inteng menu items, so they WAIT too, as the plot's rule
+// has them wait today (an id that is no item waits). Only inteng's own Quit item is let through: the window's close stops the run first.
+static bool ARunHoldsTheItem(int32_t id)
+{
+	if (AutoPlotCommand_ItemWaits(id))
+	{
+		return true;
+	}
+
+	char const *const run = AutoLinkRunning() ? "AutoLink" : DeleteLinksRunning() ? "Delete Links" : nullptr;
+
+	if (!run)
+	{
+		return false;
+	}
+
+	host::IntengItem const *const item = host::IntengMenus_Find(id);
+
+	if (item && !host::AutoPlot_ItemWaits(item->work))
+	{
+		return false;   // (an item that only looks, or Quit)
+	}
+
+	Answer(host::Run_WaitWords(item ? item->name : nullptr, run));
+	return true;
+}
+
 void RunAction(int32_t id)
 {
 	if (PlacementAttachRefuses()) return;   // the picker's object follows the mouse: no command runs until it is put down or given up (PlacementAttachRefuses)
-	if (AutoPlotCommand_ItemWaits(id)) return;   // AN EDIT WAITS FOR THE PLOT (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
+	if (ARunHoldsTheItem(id)) return;   // AN EDIT WAITS FOR THE PLOT, AUTOLINK OR A LINKS DELETE (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
 	if (host::AllStockMapsScreen_ItemWaits(id)) return;   // ... and for All stock maps' whole run (all_stock_maps_screen.h), its levels' opening and saving included
 	if (StrategyLoopItemWaits(id)) return;   // ... and while Stability or page 0's collector runs (StrategyLoopHoldsTheBar)
 
@@ -9681,10 +9722,14 @@ void RunAction(int32_t id)
 		statusWords = shapeModeWords.c_str();
 	}
 
-	// the Weather screen's Weather menu (weather_screen.h): the level's weather form
+	// the Weather screen's Weather menu (weather_screen.h): the level's weather form, and its look and play form
 	if (host.weatherCommand == host::kWeatherFormCommand)
 	{
 		host::WeatherScreen_OpenForm();
+	}
+	else if (host.weatherCommand == host::kFloodFormCommand)
+	{
+		host::WeatherScreen_OpenFloodForm();
 	}
 
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
@@ -9889,8 +9934,9 @@ void RunAction(int32_t id)
 		AdjacentEdit(host.adjacentOp);
 
 		// Exit whose write-back is asking its questions (AD-6a): the screen stays on Adjacent Modules, and the status on the question's words, until the last answer runs the Exit again
-		if (host.adjacentOp == kAdjExit && adjacentExitHeld)
+		if (host.adjacentOp == kAdjExit && (adjacentExitHeld || adjacentExitRefused))
 		{
+			adjacentExitRefused = false;
 			host.screen = barScreen;
 			host.statusWords = nullptr;
 		}
@@ -9900,13 +9946,6 @@ void RunAction(int32_t id)
 	if (showAllHeld && OnModuleLinkingScreen())
 	{
 		host.linkOp = kLinkNone;
-	}
-
-	// While AutoLink or Delete Links runs (inteng holds the program; ours keeps the view going, autolink_runner.h, DeleteLinksFrame): no link command, the trees are the run's
-	if (host.linkOp != kLinkNone && (AutoLinkRunning() || DeleteLinksRunning()))
-	{
-		host.linkOp = kLinkNone;
-		Answer("AutoLink is running: right click to cancel");
 	}
 
 	// A link made (any Module Linking action but the view ones) lets go of Show All's paint
@@ -9919,7 +9958,11 @@ void RunAction(int32_t id)
 	// Module Linking (P5)
 	if (host.linkOp == kLinkExit)
 	{
-		LinkExit();
+		if (!LinkExit())
+		{
+			host.screen = barScreen;   // a refused write keeps the screen, with the refusal's words (WriteTheLinks said them)
+			host.statusWords = nullptr;
+		}
 	}
 	else if (host.linkOp == kLinkDeleteLinks)
 	{
@@ -11974,10 +12017,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == 'M' && !shiftHeld)
 					{
-						// the Movement help's "M: Select all modules": every module object joins the selection set (at most the set's 256: named)
+						// the Movement help's "M: Select all modules": every module object of the level joins the selection set, however many there are (inteng's M has no cap: S-19); the set holds as many objects as the level has
 						std::vector<host::LevelObject> rows;
 
 						LevelObjects_Read(&rows);
+						host::Selection_SetBound(rows.size());
 						host::Selection_Clear();
 
 						size_t picked = 0;
@@ -11999,7 +12043,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							}
 						}
 
-						cameraWords = "Selected " + std::to_string((unsigned long long)picked) + " of the level's " + std::to_string((unsigned long long)modules) + " modules" + (picked < modules ? " (the selection holds at most 256)" : "");
+						cameraWords = "Selected " + std::to_string((unsigned long long)picked) + " of the level's " + std::to_string((unsigned long long)modules) + " modules" + (picked < modules ? " (the level holds " + std::to_string((unsigned long long)rows.size()) + " objects)" : "");
 						statusWords = cameraWords.c_str();
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Path") == 0 && (wParam == 'L' || wParam == 'P' || wParam == 'D'))
@@ -13161,6 +13205,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				host::GroundInset_SetGround(wParam != 0);
 				printf("AVP_OpenInteng: insetground: %s\n", host::GroundInset_GroundOn() ? "on" : "off");
 				fflush(stdout);
+			}
+			return 0;
+		case kHarnessBaseGone:
+			if (NobodyWatching())
+			{
+				printf("AVP_OpenInteng: base-gone: %s\n", HarnessMakeTheBaseGone().c_str());
+				fflush(stdout);
+				harnessScenarioAsked = true;
 			}
 			return 0;
 		case kHarnessReopen:
@@ -15802,6 +15854,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		std::vector<host::LevelObject> found;
 
 		bool const listRead = LevelObjects_Read(&found);
+		host::Selection_SetBound(found.size());   // the selection set holds as many objects as the level has: counted from the rows just read, at each open
 		TheObjectsShown(&found);
 		objectList.Load(found.data(), found.size());
 		RotationCentreDefault();   // the file open's hub set-up (FUN_00447d50 -> FUN_00447550 0x447652, CAM-7)
@@ -16026,6 +16079,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	linkPicks.clear();
 	AutoLink_ForgetLevel();
 	DeleteLinks_ForgetLevel();
+	LightClipboardForget();   // the copied light is of the level let go of
 	SmallModulesForget();   // Find Small Modules' list holds modules of the level let go of
 	ModuleOverlapsOff();   // and so do Module Overlaps' colours and its picked module
 	host::Selection_Clear();
