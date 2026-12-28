@@ -370,14 +370,26 @@ int main(int argc, char **argv)
 		host::LightFilePlaceOfWorld(odd, 0.8, place);
 		Check(place[0] == 1251 && place[1] == -1251 && place[2] == 0, "the file place is rounded to the nearest millimetre, not cut: 1001 / 0.8 = 1251.25");
 
-		double const noNumber = std::numeric_limits<double>::quiet_NaN();
-		double const bad[] = { 0.0, -1.0, noNumber };
+		// a none and an endless number are made from their bits, as the editor holds them (it is built with /fp:fast, where a number is never tested against itself)
+		uint64_t const noneBits = 0x7ff8000000000000ull, endlessBits = 0x7ff0000000000000ull;
+		double noNumber, endless;
+
+		memcpy(&noNumber, &noneBits, sizeof(noNumber));
+		memcpy(&endless, &endlessBits, sizeof(endless));
+
+		double const bad[] = { 0.0, -1.0, noNumber, endless };
 
 		for (double const scale : bad)
 		{
 			host::LightFilePlaceOfWorld(camera, scale, place);
 			Check(place[0] == 8000 && place[1] == -4000 && place[2] == 1600, "a scale that is 0, under 0 or no number counts as 1");
 		}
+
+		// a place that is no number is 0 on its axis (the others are kept), and one that is endless likewise
+		double const noPlace[3] = { noNumber, 7.0, endless };
+
+		host::LightFilePlaceOfWorld(noPlace, 1.0, place);
+		Check(place[0] == 0 && place[1] == 7 && place[2] == 0, "a camera place that is no number, or endless, is 0 on that axis and the others are kept");
 
 		double const faraway[3] = { 1.0e15, -1.0e15, 0.0 };
 
