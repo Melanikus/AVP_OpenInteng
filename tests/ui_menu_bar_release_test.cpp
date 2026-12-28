@@ -2,7 +2,7 @@
 // release on an item. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
-// WHY: Melanikus, 2026-11-14 21:35: "clicking polyline first time didn't change anything, i had to siwtch modes and come back". Hicks's
+// WHY: Melanikus, 2026-11-14 21:35: "clicking polyline first time didn't change anything, i had to siwtch modes and come back". The
 // probe found it: a press on View, a drag down and a release on Polyline picked nothing, and the menu stayed open. This tries the
 // gesture on every row of every menu, at each row's top, middle and bottom and at its left and right, and every release that must pick
 // nothing, from the rules menu_bar.h writes down. Each check's words say what it proves. The program gives back a non-zero result if

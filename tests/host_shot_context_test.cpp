@@ -62,7 +62,7 @@ static bool StringsClose(std::string const &json)
 
 static void PathsCase()
 {
-	// THE PRIVACY RULE: a log line holding a user folder comes out without it (Bishop / Melanikus 11-17: "strip any C:\Users\... from the log lines")
+	// THE PRIVACY RULE: a log line holding a user folder comes out without it (Melanikus 11-17: "strip any C:\Users\... from the log lines")
 	std::string const line = "level: couldn't open C:\\Users\\Melanikus\\Documents\\AVP_OpenInteng\\edited\\Invasion.rif (in use)";
 	std::string const scrubbed = host::Shot_ScrubPaths(line);
 
