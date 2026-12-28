@@ -798,6 +798,99 @@ int main(int argc, char **argv)
 		Check(milliseconds < 3000, "and in under 3000 ms: " + std::to_string(milliseconds) + " ms");
 	}
 
+	// ---- (2g2) what the two many-writers do with two objects of one number and two of one name, pinned: the FIRST of a number or of a name is the one written, the second stays as it was
+	{
+		std::string const same = std::string(argv[2]) + "\\same-number-and-name.rif";
+
+		Check(WriteMadeLevel(same, { ModuleWithLinks("A", 1, { 3 }), ModuleWithLinks("B", 1, { 3 }), ModuleWithLinks("Twin", 5, { 3 }), ModuleWithLinks("Twin", 6, { 3 }), ModuleWithLinks("Three", 3, {}) }),
+			"a level made: two modules of the number 1 (A, B), two named Twin (numbers 5 and 6), each with a link to module 3");
+
+		OpenLevelFile level;
+
+		Check(level.Open(same.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes it");
+
+		auto const listsOf = [&level](char const *name) -> int
+		{
+			List<Object_Chunk *> objects;
+			int count = -1;
+
+			level.Level()->list_objects(&objects);
+
+			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			{
+				if (each() && strcmp(each()->object_data.o_name, name) == 0)
+				{
+					Chunk_With_Children *const module = (Chunk_With_Children *)each()->lookup_single_child("MODULEDT");
+					Chunk *const links = module ? module->lookup_single_child("VMDARRAY") : nullptr;
+
+					count = links && !links->r_u_miscellaneous() ? ((VModule_Array_Chunk *)links)->num_array_items : 0;
+					break;
+				}
+			}
+
+			return count;
+		};
+
+		// BY NUMBER: a removal for the number 1 takes the list from A, the first of that number
+		host::ModuleChildEdit remove;
+
+		remove.objectIndex = 1;
+		memset(remove.name, 0, sizeof(remove.name));
+		memcpy(remove.name, "VMDARRAY", 8);
+		remove.remove = true;
+
+		std::vector<bool> taken;
+
+		Check(host::SetModuleChildrenMany(&level, { remove }, &taken) == host::ObjectEditResult::Done && taken.size() == 1 && taken[0], "a removal for the number 1 is written");
+		Check(listsOf("A") == 0 && listsOf("B") == 1, "and it took the list from A, the first of the number: A holds none, B holds its one");
+
+		// BY NAME: an edit by the ID of module 6 (named Twin, as module 5 is) is written to the first object of that name
+		host::ModuleLinksFor edit;
+
+		Check(host::ModuleIdOfIndex(level.Level(), 6, edit.id), "module 6 has an ID");
+
+		host::ModuleLinkItem const two[2] = { { 3, 0, 0, 0 }, { 3, 0, 0, 0 } };
+
+		edit.items.assign(two, two + 2);
+
+		std::vector<bool> written;
+
+		Check(host::SetModuleLinksMany(&level, { edit }, &written) == host::ObjectEditResult::Done && written.size() == 1 && written[0], "a list for module 6 is written");
+		Check(listsOf("Twin") == 2, "and it went to the first object named Twin (its list is the two links now)");
+	}
+
+	// ---- (2h) and (2i) 20,000 modules each with something to take out: every module with one link to no module (every list is taken away: 20,000 removals), and every module with one link
+	// to a module and one to no module (every list is written: 20,000 edits). Each in under 3000 ms.
+	for (int whole = 0; whole < 2; whole++)
+	{
+		std::vector<Bytes> modules;
+
+		for (int number = 1; number <= 20000; number++)
+		{
+			std::vector<int> links = whole == 0 ? std::vector<int>{ 99999 } : std::vector<int>{ number % 20000 + 1, 99999 };
+
+			modules.push_back(ModuleWithLinks(("Room" + std::to_string(number)).c_str(), number, links));
+		}
+
+		std::string const path = std::string(argv[2]) + (whole == 0 ? "\\twenty-thousand-emptied.rif" : "\\twenty-thousand-written.rif");
+
+		Check(WriteMadeLevel(path, modules), whole == 0 ? "a level made: 20,000 modules, each with one link to no module" : "a level made: 20,000 modules, each with one link to a module and one to no module");
+
+		OpenLevelFile level;
+
+		Check(level.Open(path.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes it");
+
+		host::ModuleLinksCleaned cleaned;
+		std::string words;
+		auto const start = std::chrono::steady_clock::now();
+		bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
+		long long const milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+
+		Check(ok && cleaned.modules == 20000 && cleaned.itemsDropped == 20000 && cleaned.emptied == (whole == 0 ? 20000u : 0u), std::string("every module's list was ") + (whole == 0 ? "taken away" : "written") + " and counted: " +
+			std::to_string(cleaned.modules) + " modules, " + std::to_string(cleaned.itemsDropped) + " links, " + std::to_string(cleaned.emptied) + " emptied " + words);
+		Check(milliseconds < 3000, std::string(whole == 0 ? "20,000 lists taken away" : "20,000 lists written") + " in under 3000 ms: " + std::to_string(milliseconds) + " ms");
+	}
+
 	// ---- (3) the stock levels: how many links name no module (a count, not a check)
 	for (int a = 3; a < argc; a++)
 	{

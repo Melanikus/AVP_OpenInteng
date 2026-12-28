@@ -181,6 +181,30 @@ namespace host
 		{
 			std::vector<int32_t> notTaken;   // modules whose list the writer found no module to take away from
 
+			auto const named = [](std::vector<int32_t> const &modules)
+			{
+				return "module " + std::to_string((long long)modules[0]) + (modules.size() > 1 ? " and " + std::to_string((unsigned long long)modules.size() - 1) + " more" : std::string());
+			};
+
+			// what is left as it was, in words (empty when nothing is)
+			auto const leftWords = [&]()
+			{
+				std::string words;
+
+				if (!left.empty())
+				{
+					words = named(left) + ": the links that name no module were not taken out (the list could not be written back: more than " + std::to_string((unsigned long long)kModuleLinksMostItems) +
+						" links, or no ID to write it by); left as it was";
+				}
+
+				if (!notTaken.empty())
+				{
+					words += (words.empty() ? std::string() : "; ") + named(notTaken) + ": the links that name no module were not taken out (no such module was found to take the list of links away from); left as it was";
+				}
+
+				return words;
+			};
+
 			if (!edits.empty())
 			{
 				std::vector<bool> written;
@@ -226,7 +250,10 @@ namespace host
 
 				if (result != ObjectEditResult::Done)
 				{
-					*why = ObjectEditWords(result);
+					// what the first write left is said too: its modules are counted, and the ones it left are named
+					std::string const first = leftWords();
+
+					*why = std::string(ObjectEditWords(result)) + (first.empty() ? std::string() : "; " + first);
 					return false;
 				}
 
@@ -245,21 +272,7 @@ namespace host
 				}
 			}
 
-			auto const named = [](std::vector<int32_t> const &modules)
-			{
-				return "module " + std::to_string((long long)modules[0]) + (modules.size() > 1 ? " and " + std::to_string((unsigned long long)modules.size() - 1) + " more" : std::string());
-			};
-
-			if (!left.empty())
-			{
-				*why = named(left) + ": the links that name no module were not taken out (the list could not be written back: more than " + std::to_string((unsigned long long)kModuleLinksMostItems) +
-					" links, or no ID to write it by); left as it was";
-			}
-
-			if (!notTaken.empty())
-			{
-				*why += (why->empty() ? std::string() : "; ") + named(notTaken) + ": the links that name no module were not taken out (no such module was found to take the list of links away from); left as it was";
-			}
+			*why = leftWords();
 
 			if (!why->empty())
 			{

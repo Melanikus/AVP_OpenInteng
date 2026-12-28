@@ -1124,6 +1124,45 @@ namespace host
 			return result;
 		}
 
+		// One change to the image, in the places of the image as it was: from `at`, `removeBytes` bytes go, and `insert` comes in their place
+		struct Splice
+		{
+			size_t at;
+			size_t removeBytes;
+			Bytes insert;
+		};
+
+		// All the changes in ONE pass over the image, not one move of the rest of the image for each (a level of thousands of modules would move it thousands of times). The changes are
+		// in the places of the image as it was, none over another; the sizes they change are the caller's to write into `image` BEFORE this, in those same places; the size of the whole file
+		// is put here
+		void ApplySplices(Bytes &image, std::vector<Splice> &splices)
+		{
+			std::sort(splices.begin(), splices.end(), [](Splice const &a, Splice const &b) { return a.at < b.at; });
+
+			size_t total = image.size();
+
+			for (Splice const &one : splices)
+			{
+				total = total - one.removeBytes + one.insert.size();
+			}
+
+			Bytes made;
+			size_t from = 0;
+
+			made.reserve(total);
+
+			for (Splice const &one : splices)
+			{
+				made.insert(made.end(), image.begin() + (std::ptrdiff_t)from, image.begin() + (std::ptrdiff_t)one.at);
+				made.insert(made.end(), one.insert.begin(), one.insert.end());
+				from = one.at + one.removeBytes;
+			}
+
+			made.insert(made.end(), image.begin() + (std::ptrdiff_t)from, image.end());
+			PutIntAt(made, 8, (int32_t)made.size());
+			image.swap(made);
+		}
+
 		// Puts a whole VMDARRAY chunk in place of the module's, or in at the end of its MODULEDT when it has none, and makes the sizes around it again
 		void PutLinks(Bytes &image, ObjectInfo const &object, Bytes const &chunk)
 		{
@@ -1216,28 +1255,60 @@ namespace host
 			std::vector<Place> places;
 			std::set<size_t> usedObjects;
 
-			for (size_t e = 0; e < edits.size(); e++)
-			{
-				std::string name;
+			// The name of the object an ID names (the first object with that ID) and the first object of each name, each made once for all the edits: an edit finds its object by a
+			// look-up, not by a walk of the level's objects
+			std::map<uint64_t, std::string> nameOfId;
+			std::map<std::string, size_t> firstNamed;
 
-				if (edits[e].items.empty() || edits[e].items.size() > kModuleLinksMostItems || IdIsAllZero(edits[e].id) || !NameOfObject(file, edits[e].id, &name))
+			{
+				List<Object_Chunk *> listed;
+
+				file->Level()->list_objects(&listed);
+
+				for (LIF<Object_Chunk *> each(&listed); !each.done(); each.next())
 				{
-					continue;
+					Object_Chunk *const object = each();
+
+					if (object)
+					{
+						uint64_t id = 0;
+
+						memcpy(&id, &object->object_data.ID, sizeof(id));
+						nameOfId.insert(std::make_pair(id, std::string(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)))));
+					}
 				}
 
 				for (size_t i = 0; i < objects.size(); i++)
 				{
-					if (objects[i].name == name)
-					{
-						if (objects[i].module && usedObjects.insert(i).second)
-						{
-							Place place = { e, i };
+					firstNamed.insert(std::make_pair(objects[i].name, i));
+				}
+			}
 
-							places.push_back(place);
-						}
+			for (size_t e = 0; e < edits.size(); e++)
+			{
+				uint64_t id = 0;
 
-						break;
-					}
+				if (edits[e].items.empty() || edits[e].items.size() > kModuleLinksMostItems || IdIsAllZero(edits[e].id))
+				{
+					continue;
+				}
+
+				memcpy(&id, edits[e].id, sizeof(id));
+
+				std::map<uint64_t, std::string>::const_iterator const named = nameOfId.find(id);
+
+				if (named == nameOfId.end())
+				{
+					continue;
+				}
+
+				std::map<std::string, size_t>::const_iterator const first = firstNamed.find(named->second);
+
+				if (first != firstNamed.end() && objects[first->second].module && usedObjects.insert(first->second).second)
+				{
+					Place place = { e, first->second };
+
+					places.push_back(place);
 				}
 			}
 
@@ -1247,6 +1318,8 @@ namespace host
 			}
 
 			std::sort(places.begin(), places.end(), [&objects](Place const &a, Place const &b) { return objects[a.object].whole.at > objects[b.object].whole.at; });
+
+			std::vector<Splice> splices;
 
 			for (Place const &place : places)
 			{
@@ -1267,8 +1340,19 @@ namespace host
 					PutIntAt(chunk, at + 12, items[i].spare);
 				}
 
-				PutLinks(image, objects[place.object], chunk);
+				// the sizes around the chunk, in the places of the image as it was; the chunk goes in place of the module's own, or at the end of its MODULEDT when it has none
+				ObjectInfo const &object = objects[place.object];
+				size_t const gone = object.hasLinks ? object.links.size : 0;
+
+				PutIntAt(image, object.moduleData.at + 8, (int32_t)(object.moduleData.size - gone + chunk.size()));
+				PutIntAt(image, object.whole.at + 8, (int32_t)(object.whole.size - gone + chunk.size()));
+
+				Splice one = { object.hasLinks ? object.links.at : object.moduleData.at + object.moduleData.size, gone, chunk };
+
+				splices.push_back(std::move(one));
 			}
+
+			ApplySplices(image, splices);
 
 			ObjectEditResult const result = FromLoader(file->ReplaceLevel(image));
 
@@ -1556,6 +1640,14 @@ namespace host
 			// which object each edit is for (the first object with that number)
 			std::map<size_t, std::vector<size_t> > editsOf;   // object position in `objects` -> its edits, in the order given
 
+			// the first object of each number, made once for all the edits (an edit finds its object by a look-up, not by a walk of the level's objects)
+			std::map<int32_t, size_t> firstOfNumber;
+
+			for (size_t i = 0; i < objects.size(); i++)
+			{
+				firstOfNumber.insert(std::make_pair(objects[i].index, i));
+			}
+
 			for (size_t e = 0; e < edits.size(); e++)
 			{
 				if (!edits[e].remove && (edits[e].chunk.size() < HeadingBytes || edits[e].chunk.size() > (1u << 28)))
@@ -1563,17 +1655,11 @@ namespace host
 					continue;
 				}
 
-				for (size_t i = 0; i < objects.size(); i++)
-				{
-					if (objects[i].index == edits[e].objectIndex)
-					{
-						if (objects[i].module)
-						{
-							editsOf[i].push_back(e);
-						}
+				std::map<int32_t, size_t>::const_iterator const first = firstOfNumber.find(edits[e].objectIndex);
 
-						break;
-					}
+				if (first != firstOfNumber.end() && objects[first->second].module)
+				{
+					editsOf[first->second].push_back(e);
 				}
 			}
 
@@ -1582,9 +1668,10 @@ namespace host
 				return ObjectEditResult::Done;
 			}
 
-			for (std::map<size_t, std::vector<size_t> >::reverse_iterator it = editsOf.rbegin(); it != editsOf.rend(); ++it)
+			std::vector<Splice> splices;
+
+			for (std::map<size_t, std::vector<size_t> >::const_iterator it = editsOf.begin(); it != editsOf.end(); ++it)
 			{
-				// the objects are in file order, but `editsOf` is by position in `objects`, which is the same order: the last object is first
 				ObjectInfo const &object = objects[it->first];
 				std::vector<Bytes> children;
 
@@ -1622,17 +1709,20 @@ namespace host
 					body.insert(body.end(), child.begin(), child.end());
 				}
 
-				// only the chunks that are children are replaced: the bytes between the heading and the end are exactly the children (ReadObject refuses anything else)
-				image.erase(image.begin() + (std::ptrdiff_t)inside, image.begin() + (std::ptrdiff_t)oldEnd);
-				image.insert(image.begin() + (std::ptrdiff_t)inside, body.begin(), body.end());
-
+				// only the chunks that are children are replaced: the bytes between the heading and the end are exactly the children (ReadObject refuses anything else); the sizes are put in
+				// the places of the image as it was, and the changes are made together
 				size_t const newModuleSize = HeadingBytes + body.size();
 				size_t const newWholeSize = object.whole.size - object.moduleData.size + newModuleSize;
 
 				PutIntAt(image, object.moduleData.at + 8, (int32_t)newModuleSize);
 				PutIntAt(image, object.whole.at + 8, (int32_t)newWholeSize);
-				PutIntAt(image, 8, (int32_t)image.size());
+
+				Splice one = { inside, oldEnd - inside, std::move(body) };
+
+				splices.push_back(std::move(one));
 			}
+
+			ApplySplices(image, splices);
 
 			ObjectEditResult const result = FromLoader(file->ReplaceLevel(image));
 
