@@ -684,6 +684,8 @@ void AcousticCommand(int32_t command)
 // module's VMDARRAY is rebuilt from it and the object's module flag (0x200) goes in (0x4c13b0 / 0x4c2611); when it was changed and has NO link, ONLY the flag comes out (0x4c1410 /
 // 0x4c267d): the old VMDARRAY is LEFT, as inteng leaves it (the ruling 2026-11-16, rule 10b: the earlier named deviation that destroyed it is gone), so a module made current again
 // loads its old links. Gives false when that was needed and could not be done (the level is then as it was). The level is swapped for a new one, so what was made of the old one is made again.
+std::string linkWriteRefused;   // the words of WriteTheLinks's last refusal, for the holders' row (ModuleLinking_Holder)
+
 bool WriteTheLinks()
 {
 	if (!linkTree || !linkTree->Changed())
@@ -696,7 +698,8 @@ bool WriteTheLinks()
 
 	if (!open || !host::ModuleIdOfIndex(LevelObjects_Level(), linkTree->RootModule(), id))
 	{
-		Answer(open ? "Module links not written: the current module is no longer a module of the level" : "Module links not written: no level is open");   // (these two said nothing)
+		linkWriteRefused = open ? "Module links not written: the current module is no longer a module of the level" : "Module links not written: no level is open";   // (these two said nothing)
+		Answer(linkWriteRefused);
 		return false;
 	}
 
@@ -707,7 +710,8 @@ bool WriteTheLinks()
 
 		if (flagged != host::BaseObjectResult::Done)
 		{
-			Answer(std::string("Module flag not changed: ") + host::BaseObjectWords(flagged));
+			linkWriteRefused = std::string("Module flag not changed: ") + host::BaseObjectWords(flagged);
+			Answer(linkWriteRefused);
 			return false;
 		}
 
@@ -729,7 +733,8 @@ bool WriteTheLinks()
 
 	if (result != host::ObjectEditResult::Done)
 	{
-		Answer(std::string("Module links not written: ") + host::ObjectEditWords(result));
+		linkWriteRefused = std::string("Module links not written: ") + host::ObjectEditWords(result);
+		Answer(linkWriteRefused);
 		return false;
 	}
 
@@ -744,6 +749,41 @@ bool WriteTheLinks()
 	linkTree->ClearChanged();
 	LoadTheObjectListAgain();
 	return true;
+}
+
+// WHAT MODULE LINKING HOLDS FOR THE WINDOW'S CLOSE AND EVERY REOPEN (level_holders.h): the current module's links, changed and not yet in the level (they go in only at Set Current,
+// Exit and the other ways that call WriteTheLinks). Its write is WriteTheLinks itself, the write Module Linking's Exit makes (LinkExit), so the close's Yes writes the links as Exit
+// does, and a refusal keeps the editor open with the write's own words. A reopen waits on it: the tree's numbers are this level's, and opened again under it the tree was let go
+// of unsaid (LevelReopen_Open)
+host::LevelHolder ModuleLinking_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Module Linking";
+	row.holds = [](std::string *what)
+	{
+		if (!linkTree || !linkTree->Changed())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the links of " + ModuleNameOfIndex(linkTree->RootModule());
+		}
+
+		return true;
+	};
+	row.write = [](host::LevelHolderDone const &then)
+	{
+		linkWriteRefused.clear();
+
+		bool const ok = WriteTheLinks();
+
+		then(ok, ok ? std::string() : (linkWriteRefused.empty() ? std::string("Module links not written") : linkWriteRefused));
+	};
+
+	return row;
 }
 
 // ---- Object Placement's Alt Locations items (inteng's &Alt Locations, P9): the list of one object's other places, and what each item does to it ----
