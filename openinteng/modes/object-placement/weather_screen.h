@@ -24,7 +24,7 @@
 
 namespace host
 {
-	// The Weather screen's number: the screen named "Weather (AvPx)" (inteng_menus.cpp's last stand-in), or kIntengScreenCount when the menus have none
+	// The Weather screen's number: the screen named "Weather (AvPx)" (one of inteng_menus.cpp's stand-in screens), or kIntengScreenCount when the menus have none
 	inline size_t WeatherScreen_Number()
 	{
 		for (size_t s = 0; s < kIntengScreenCount; s++)

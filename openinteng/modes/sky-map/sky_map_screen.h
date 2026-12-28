@@ -31,7 +31,7 @@ namespace host
 	// Sky > Sun, air and day (AvPx)...: the sky window. Ours, after Strategy Data's level commands 0x7340 to 0x7349 (docs/inteng/menu-status.json's extras)
 	int32_t const kSkyMapSunCommand = 0x734a;
 
-	// The Sky Map screen's number: the screen named "Sky Map" (inteng_menus.cpp's last stand-in), or kIntengScreenCount when the menus have none
+	// The Sky Map screen's number: the screen named "Sky Map" (one of inteng_menus.cpp's stand-in screens), or kIntengScreenCount when the menus have none
 	inline size_t SkyMapScreen_Number()
 	{
 		for (size_t s = 0; s < kIntengScreenCount; s++)
