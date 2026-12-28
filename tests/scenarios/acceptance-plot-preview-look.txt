@@ -6,7 +6,7 @@
 #   picture 1, while it plots, once PROC11 is on the main view: the main view with PROC11's boxes and links on it (white boxes, the links in Waypoint mode's colours), and the
 #     inset at the bottom right (614 461 410 307) showing the module being planned, inside a white 1-pixel frame (inteng's dialog frame, DL-2);
 #   picture 2, after the plot: no inset and no frame, the main view with Waypoint mode 0's every network, read from the level the plot wrote.
-# What a picture can't prove (the frame's pixels, the lines' colours) is the owner's to judge: these pictures go to him. Check them for private text (paths, names) first.
+# What a picture can't prove (the frame's pixels, the lines' colours) is the owner's to judge: these pictures go to the one who judges. Check them for private text (paths, names) first.
 #ini AutoPlot=1
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF

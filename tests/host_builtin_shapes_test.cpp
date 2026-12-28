@@ -1,6 +1,6 @@
 // The test for INTENG'S BUILT-IN SHAPES AND SHAPE NAMES IN OUR SOURCE (2026-11-24; the owner's ruling, reversing 11-16 for them: "the hardcoded icons
 // inside inteng are under our right to decompile", "Any 'art' in inteng's disassemble is OURS and protected ... revert the commits, get them as they were",
-// "This ONLY applied to rifs"). He tested alpha.6 as a new player, with no inteng.exe, and every marker was a plain box: the shapes were read from the
+// "This ONLY applied to rifs"). A person tested alpha.6 as a new player, with no inteng.exe, and every marker was a plain box: the shapes were read from the
 // inteng.exe at run time, and without it the editor drew boxes and guessed no placed shape's type from its name. They are back as they were before 11-16:
 // editor_icon_shapes.inc byte for byte as at f85c0e3c, and simple_object_edit.cpp's shapeRows as before 3b96ab8f. No inteng.exe is needed or looked for.
 // This needs no file of Rebellion's and no inteng.exe, so it runs everywhere (on GitHub too):

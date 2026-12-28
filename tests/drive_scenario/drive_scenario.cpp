@@ -1063,7 +1063,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	// allow-fail <reason> | <check line> (Bishop / 2026-11-18): the check runs as usual; a failure is ALLOWED (logged "  ALLOWED  step N: <check> (<reason>)", not counted, so
 	// the file can stay GREEN), a pass is ok with a NOTE that the prefix may go. For a check that can't SEE what it looks for after a couple of camera tries (the owner's rule: allowed to
-	// fail, and he looks at the picture; failed-report.js lists the ALLOWED lines on the page). A step that can't go on still stops the scenario.
+	// fail, and a person looks at the picture; failed-report.js lists the ALLOWED lines on the page). A step that can't go on still stops the scenario.
 	if (verb == "allow-fail")
 	{
 		size_t const bar = line.find(" | ");

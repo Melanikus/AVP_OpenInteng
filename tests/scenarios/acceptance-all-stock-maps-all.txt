@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-22): the owner's All stock maps on ALL 22 Marine and Predator levels, the run he will use and record ("Priority is my waypoint all maps, I
+# ACCEPTANCE (red first; 2026-11-22): the owner's All stock maps on ALL 22 Marine and Predator levels, the run to be used and recorded ("Priority is my waypoint all maps, I
 # want to see it working and I want to use it and I want to finish a few maps to look for bugs"; AvP-docs director/plan-all-stock-maps.md). The shard's private data copy holds
 # every stock level as Steam ships it (run-shards' copy of hicks-try-run\data, equal to Steam's depot manifest, checked 2026-11-22). Each of the 22 in env_info.cpp's order: open
 # and drawn before its plot (a picture each), the progress line "level N of 22", no form or pop-up. At the end: "22 of 22 levels changed", the report on inteng's text screen
@@ -11,7 +11,7 @@
 # twice while Caverns was still plotting, module 69 of 120 (the round on 120b270f). The status line is not waited on: the plot says its own words there.
 # RED on exe-cache/d2d2d909's build: no All stock maps in the menu (it stops at its first wait, 60 s). Its words are the (drake-allmaps 6b2d0e13). The open level is read
 # from the state's level field, in small letters as env_info names it (11-22, and the first real run: "derelict", "genshd1", "hangar").
-# THE OWNER AWAY (11-22: the long run waits until he is): "# idle 120" makes run-shards start it only after 2 minutes with nobody at the
+# THE OWNER AWAY (11-22: the long run waits until nobody is at the machine): "# idle 120" makes run-shards start it only after 2 minutes with nobody at the
 # machine (the harness's idle gate, tests/drive_scenario/idle_gate.h); a touch during the run makes it RED, "touched".
 # timeout 3600
 # idle 120

@@ -1,5 +1,5 @@
 # A SHOW (2026-12-14), the report with two pictures of the ground inset: "why the moon behind the planet shows like the plant was transparent?",
-# and "this has been happening for a while". The level as he saved it (XTRANDED, 01:51, sha256 da5959d2...): home PLANET 2, the giant PLANET 3
+# and "this has been happening for a while". The level as it was saved (XTRANDED, 01:51, sha256 da5959d2...): home PLANET 2, the giant PLANET 3
 # and its MOON 4. The inset aimed at MOON 4, so the moon is in its middle; the clock played on with P and stopped with O (the harness's
 # sky-clock-eighths steps the first body's turn, and STAR 1 has none), so the hour is near, not exact; each check holds over an hour round it.
 # 1. About hour 2 (1.5 to 2.5: P plays about 1.5 to 1.75 system hours a second here): the moon is behind the giant (band_sky: 1 to 3 degrees from its middle from hour 2 to 2.5, the giant 23.5

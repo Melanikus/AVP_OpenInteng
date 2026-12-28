@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first; 11-18, OP-29, object-placement.md; 11-29, THE OWNER'S SPEC: "This works in regular inteng and deletes the other player 'official' start
 # position"): CREATE > PLAYER STARTING POSITION on the path (Invasion, the file opened as a double click) REPLACES THE LEVEL'S START.
 # Why (11-29, the Stranded): a start made in Open Inteng was ADDED beside the level's own; the game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position),
-# so the new one did nothing, and once he deleted the old one, the level was left with only the new start, in the air above base2c (AvPx: "in room (no room)").
+# so the new one did nothing, and once a person deleted the old one, the level was left with only the new start, in the air above base2c (AvPx: "in room (no room)").
 # Now Create writes the view's place and turn into the level's FIRST AVPSTART: no second chunk, the list shows one start, "Player Start 1", and every other start chunk and every
 # generator stay as they are. A level with no start gets one, as before. (the 11-18 reading of inteng, FUN_004d9af0 0x4db273-0x4db31a, FUN_004216d0, FUN_00422110: the start
 # goes LAST on the list and the starts are numbered; the owner's spec decides, and OP-29's row says so.)

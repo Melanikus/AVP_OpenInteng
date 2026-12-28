@@ -1,7 +1,7 @@
 # PROOF (2026-12-14): ESC LETS GO OF THE BODY SKY MAP'S GROUND INSET LOOKS AT, AND THE MOUSE TURNS ITS VIEW. Asked that day: "I want ESC to unselect any
 # target we're viewing and allow me to use the mouse crossair to move the viewport in the directions I want (it's important because of the RIF's
 # alignment to the world so I want to be able to see the sky N/S/E/W using the mouse". ground_proof_view.h, LOOKING FREE.
-# The level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...), the clock held at the system's start (Home), so the sky stands still.
+# The level as it was saved at 05:12:50 (Als-dm, sha256 2b978b06...), the clock held at the system's start (Home), so the sky stands still.
 # 1. STAR 1 selected (a double click on its mark): the inset looks at it (groundinset "aimed STAR 1").
 # 1b. With a right-click pop-up open, Esc closes it and nothing else (the selection and the aim stay).
 # 2. Esc: nothing selected (starselected -1), the inset aimed at nothing and looking where it looked (groundinset "free <bearing> <height> <point>").

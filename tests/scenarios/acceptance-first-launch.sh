@@ -144,7 +144,7 @@ echo "$out" | tail -2 | sed 's/^/    /'
 echo "$out" | grep -q "the editor can't find the game's files. Put it in the game's own Tools folder" && echo "$out" | grep -q "as DataFolder= under \[Editor\]" \
 	&& ok "saying: put it in the game's Tools folder, or name the game's folder as DataFolder=" || bad "not saying how to fix it"
 # THE FIRST-LAUNCH SETUP (2026-11-23; the owner via Bishop 2: "say 'Open inteng is in <...> expected to reside in ..steamapps or ...\Tools or Program
-# files..\Fox\AVP..' and note if it has or has not found maps around it", "ask the user if he wants to set DataFolder="; first_launch_screen.h). Its words go to
+# files..\Fox\AVP..' and note if it has or has not found maps around it", "ask the user if the user wants to set DataFolder="; first_launch_screen.h). Its words go to
 # the error output too ("first launch: ..."); with nobody at the screen its answer is Not now, and the editor closes as before.
 # RED on exe-cache/59d8e78c.exe (the start as it was): the five checks of the setup's words FAILED, only the stop's words were there; "nothing written" holds
 # there too. (Cases 6 to 9 are red on that exe as well: it predates the F-b and F-d.) GREEN on the setup's first build: every check of 1 to 9.

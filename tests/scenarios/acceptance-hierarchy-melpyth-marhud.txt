@@ -15,7 +15,7 @@ picture 1
 # B1: the file opens with inteng's start: camera slot 10 at 0,0,0 looking +z, Lighting off (the trace: FUN_00447550 ->
 # FUN_00470550(10)); the guns lie around the origin, mostly beside and behind that camera, so only a little is in view at first
 expect-not-empty 0.01
-# B1: as a user did, he moves back with Z (inteng's "Move backwards"): inteng moves about 1 m a second (FUN_0053d7f0: speed 6, DAT_005f071c, x the frame time clamped at 0.1 s, Frost), so 1.5 s reaches the guns
+# B1: as a user did, moves back with Z (inteng's "Move backwards"): inteng moves about 1 m a second (FUN_0053d7f0: speed 6, DAT_005f071c, x the frame time clamped at 0.1 s, Frost), so 1.5 s reaches the guns
 hold Z 1500
 picture 4
 # the hub is inteng's white wireframe (FUN_00447550, view-state-table.md R-1): thin lines on black, so 1% (the textured level filled 5%)

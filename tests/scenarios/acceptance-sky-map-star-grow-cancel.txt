@@ -1,6 +1,6 @@
 # A STAR GROWN PAST ITS PLANETS IN ITS SETTINGS: THE QUESTION, AND CANCEL CHANGES NOTHING (2026-12-14). The words that day: "Give a warning message
 # "This star would be larger than the orbits of the planets, expand their orbits to match?" [Yes/Cancel] we don't want to deal with planets inside
-# stars". The level as he saved it (XTRANDED, sha256 da5959d2...): one star, STAR 1, at the middle, with PLANET 2 (home, closest 31,525 thousand km),
+# stars". The level as it was saved (XTRANDED, sha256 da5959d2...): one star, STAR 1, at the middle, with PLANET 2 (home, closest 31,525 thousand km),
 # PLANET 3 (31,591) and its MOON 4; a red giant's face reaches 58,502 thousand km.
 # 1. STAR 1 selected (a double click), Settings, Type A RED GIANT (GACRUX), Ok: the question, Yes and Cancel.
 # 2. Cancel: nothing changed, the status line says so; Settings again shows G, OUR SUN.

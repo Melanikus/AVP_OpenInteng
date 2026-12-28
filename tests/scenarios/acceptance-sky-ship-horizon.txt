@@ -2,7 +2,7 @@
 # bellow/above the "ship's horizon"". From a ship there is no ground and no air: the ground view's ribbon line is only the compass's, and
 # nothing in the sky may change at it. Measured on the four pictures of that day: the open dark sky is the same above and below (within 0.1
 # of 255); near a star at the line it was not: in the red glow round it the green was 25.6 above the line and 13.0 below.
-# On the map as he saved it at 09:43 (Als-dm, a frozen copy, sha256 25aea1c9...): its ship, the Sulaco, round PLANET 2, set as the home
+# On the map as it was saved at 09:43 (Als-dm, a frozen copy, sha256 25aea1c9...): its ship, the Sulaco, round PLANET 2, set as the home
 # through the pop-up; the clock at 1.8 hours, when its black hole (STAR 1, body 0) sits 0.6 degrees under the ribbon line, seen from the
 # ship; the ground view aimed at it. What is above the black hole looks as what is below it, the line's own rows left out: the two halves'
 # mean red, green and blue each within 12 of 255. RED on exe-cache/4cde24d3.exe: 33.0 apart (green 47.5 above, 14.5 below: the

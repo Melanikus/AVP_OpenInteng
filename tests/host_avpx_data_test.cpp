@@ -344,7 +344,7 @@ static void TheWater()
 	Bytes made;
 	std::string why;
 
-	// The layout: 172 bytes, read as he writes them
+	// The layout: 172 bytes, read as the game writes them
 	Check(GoodWater().size() == host::kWaterRecordBytes && host::kWaterRecordBytes == 172, "AVPXWATR version 1 is 172 bytes, as ghost-append.js writes it");
 	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.kept.size() == 2, "a level of one surface and two rain records reads one");
 

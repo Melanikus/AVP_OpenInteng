@@ -2,10 +2,10 @@
 # the still of the map, "Module 96", object "frontwin01"): "For future testing purposes (when we start drawing things) I'm using this front ship viewport
 # to check and tests should too, it'll be pointed to the stars/moons/planets/etc". The system is made as proof-sky-from-scratch.txt makes it: a second
 # star made a PULSAR, a planet, the Sulaco going round it and set as the home; then Mode > Exit, No (nothing saved), and Light Sourcing.
-# THE EYE: the player start he placed "facing that window" (relayed 12:5x; the map saved 13:00, sha256 04ab75f0...): 23698 -7006 108213, room 96. The
+# THE EYE: the player start that was placed "facing that window" (relayed 12:5x; the map saved 13:00, sha256 04ab75f0...): 23698 -7006 108213, room 96. The
 # start's record keeps no facing (its orientation is the identity, which looks at the room's side), so the facing is ours: turn 3072, straight out of
 # the window. Turns go the other way from the sky's bearings: turn T looks at bearing 360 - T * 360 / 4096, so 3072 looks at bearing 90.
-# THE SHIP'S ATTITUDE AND ORBIT ARE OUR TEST PICKS, on this scene's copy only, not the map's ship (he has not asked for a tipped ship). From a ship the
+# THE SHIP'S ATTITUDE AND ORBIT ARE OUR TEST PICKS, on this scene's copy only, not the map's ship (no one has asked for a tipped ship). From a ship the
 # sky's down is the way to the planet it goes round (avpx ship_record.h, FacingFor), and the window looks out of the ship's side, so:
 #   - the ship is rolled about its nose 90 degrees (two drags on its roll ring, with the clock held so each drag turns the same: 46 then 92 or so),
 #     which puts the planet in the window;

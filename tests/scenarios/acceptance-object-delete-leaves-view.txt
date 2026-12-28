@@ -19,7 +19,7 @@ expect-selected 0
 # the view before anything is placed
 picture 1
 
-# ---- placed from the picture grid, as he places
+# ---- placed from the picture grid, as a person places
 item 0x32
 expect-field-has picker open
 wait-field pickershown waiting 0 20000

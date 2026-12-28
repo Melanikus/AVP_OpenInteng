@@ -370,7 +370,7 @@ std::string LevelView_PlacementLightingWords();
 // Empty when no level is open.
 std::string LevelView_MemoryWords();
 
-// The same for the user, on the status line when a level opens (2026-11-21, the owner's rule of 11-18: tell him on the status line, never by changing the look): one
+// The same for the user, on the status line when a level opens (2026-11-21, the owner's rule of 11-18: tell on the status line, never by changing the look): one
 // short line, "Level memory: N of 40 blocks taken, F MB free", F being the whole free blocks and what is left in the last (what track-import's --pool-free-mib takes), after
 // otherwise when the status line already says something, with "; " between. A level given memory outside the 40 blocks (past the 40th, or one request over a block) is
 // told so instead, as Rebellion's game would write past its memory there. Gives back otherwise when no level is open.
