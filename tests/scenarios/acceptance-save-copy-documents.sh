@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-save-copy-documents.sh <editor exe>: Melanikus 2026-11-16 ~11:2x (through): OpenInteng is installed in the game's own Tools folder, as inteng was (<AvP>\Tools\), so the
+# acceptance-save-copy-documents.sh <editor exe>: Melanikus 2026-11-16 ~11:2x: OpenInteng is installed in the game's own Tools folder, as inteng was (<AvP>\Tools\), so the
 # program's folder is inside the game's; Save a copy writes to <Documents>\AVP_OpenInteng\edited\ and never inside the game's folder (save_copy.h). This run puts the editor in a FAKE game
 # folder's Tools folder (the exe, its DLLs and its ini with DataFolder = the fake game folder, whose name has a space as "Aliens versus Predator Classic" has), opens Invasion from that
 # folder's avp_rifs as a double click does, and does Save a copy (the harness's save-copy: File > Save a copy) with a TEST Documents folder (-documents, taken only by a hidden -picture

@@ -8,7 +8,7 @@
 // as "<file>.bak" (level_save.h). This file's place is still the EXPORTS' (Write Asc File, the hierarchy's collections text, the screenshots) and a HIDDEN TEST RUN's stand-in for the
 // opened file (editor_main.cpp SaveTheCopy: a test never writes a file it opened).
 //
-// THE FOLDER FOR COPIES (Melanikus, 2026-11-16 ~11:2x, through): the editor is now installed in the game's own Tools folder, as inteng was
+// THE FOLDER FOR COPIES (Melanikus, 2026-11-16 ~11:2x): the editor is now installed in the game's own Tools folder, as inteng was
 // (<AvP>\Tools\), so the program's folder is inside the game's and nothing may be saved there. Every copy (and every export and screenshot made by
 // the same rules) goes to <the user's Documents folder>\AVP_OpenInteng\, wherever the program is. The Documents folder is the one Windows gives (the
 // shell's folder API), never a typed path; a hidden test run (-picture) uses a test Documents folder of its own instead (editor_main.cpp,

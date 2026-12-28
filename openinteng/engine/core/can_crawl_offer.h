@@ -15,7 +15,7 @@
 
 namespace host
 {
-	// The owner's words (11-21 04:4x, through), with "all NPCs ... on this module" made "aliens, marines and predators ... in this module": the flag is read by those three
+	// The owner's words (11-21 04:4x), with "all NPCs ... on this module" made "aliens, marines and predators ... in this module": the flag is read by those three
 	// only (the queen, praetorians, xenoborgs and facehuggers never look at it); the owner, 04:5x: "Use that"
 	char const *const kCanCrawlOfferText = "This functionality never worked in inteng, alternatively the \"airduct\" flag can be applied, which will cause aliens, marines and predators to "
 		"crawl in this module, would you like to do that instead?";

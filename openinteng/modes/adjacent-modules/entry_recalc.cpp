@@ -378,7 +378,7 @@ namespace host
 
 					// Both modules of the pair are in one group: each stands for itself alone (inteng, FUN_00402ae0 at 0x402c46), and the pair is never asked about: the collapse
 					// clears local_67c (0x402e6d) and the don't-touch question needs it (0x40327d-0x403293), so such a pair goes on as after a No (0x403456). Until 2026-11-17 ours
-					// asked it too (AD-8 of reassess/adjacent-closeout-dietrich.md;).
+					// asked it too (AD-8 of reassess/adjacent-closeout-dietrich.md).
 					bool const collapsed = Contains(mainObjects, found->second);
 
 					if (collapsed)

@@ -17,7 +17,7 @@
 //   (0xf0042) and versions, else it becomes the outside names with each one's flags masked to 0x10ffc3f. The polygons keep their own texture numbers. NAMED: the palette bit 0x40 and the
 //   level's palette lists (the 8-bit tools' PRSETPAL / ENVPALET work) are not copied.
 //
-// EVERY OUTSIDE FILE IS HOSTILE (OP-141). It is read by shape_import.h's ShapeImport_Read (the plain-name rule, the 4 MB cap;), and walked by the same chunk helpers. Every count is
+// EVERY OUTSIDE FILE IS HOSTILE (OP-141). It is read by shape_import.h's ShapeImport_Read (the plain-name rule, the 4 MB cap), and walked by the same chunk helpers. Every count is
 // measured against its chunk. The rescale must be a real number above 0 and at most 1,000,000 (Rescale's own rule, OP-13), and every scaled place within the game's 2^24 (chunk.hpp CheckPlace).
 // The caller hands the new shape to the game's own loader before the level takes it, and keeps the level's copy when it refuses. A refusal changes nothing and says why.
 #pragma once

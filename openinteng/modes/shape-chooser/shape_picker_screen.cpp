@@ -1590,7 +1590,7 @@ void ShapePickerScreen_Paint(int32_t, int32_t)
 
 	// IN THIS ORDER (the game's 2D list draws things in the order they are added):
 	// 1. each tile's BLACK BOX at half opacity, under everything of the tile (the owner, 2026-11-24: "I want a 50% oppacity background in black behind the
-	//    spinning images, bit hard to see";);
+	//    spinning images, bit hard to see");
 	// 2. THE LIVE PANES over the boxes, so the names, the frame and the bar go over them: the picture DrawPanes made of them this frame (in the level's frame,
 	//    into the GPU side's own texture) added to the panels here, over the object card, under the bar (Frost and Vasquez, 2026-11-23: shape_pane_gpu.h
 	//    ShapePaneGpu_Composite);

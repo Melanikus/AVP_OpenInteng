@@ -1,6 +1,6 @@
 // view_surface.h: what the editor's loop asks the drawing surfaces before each frame (F3's seam with the resize and lost-device work).
-// The functions are the to write (view_surface.cpp). Until they land, view_surface_stub.cpp stands in for them. Agreed 2026-11-14 by
-// Melanikus (Dietrich and) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The functions are to be written (view_surface.cpp). Until they land, view_surface_stub.cpp stands in for them. Agreed 2026-11-14 for
+// AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE TWO SURFACES. The level's view is a child window over its box in the editor's window, and it's the window the game draws into
 // (hWndMain): the game owns its whole back buffer, as it expects to. The editor's own window, the parent, has one more swap chain over its

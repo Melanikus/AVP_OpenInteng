@@ -29,7 +29,7 @@ picture 2
 click-win 500 300 right
 expect-popup-rows Select Hierarchy|Select Sequence|Add delta|Remove delta|Flag delta|Add keyframe flag|Remove keyframe flag
 click-popup 1
-# inteng CENTRES every dialog (FUN_0057c800, 0x57c80e: (screen - size) / 2;): the 500 x 400 list dialog sits in the middle
+# inteng CENTRES every dialog (FUN_0057c800, 0x57c80e: (screen - size) / 2): the 500 x 400 list dialog sits in the middle
 expect-pixels-changed panels 254 164 500 400
 expect-prompt 0
 expect-dialog Select Hierarchy
@@ -67,7 +67,7 @@ picture 12
 wait 300
 picture 13
 # inteng draws the player's "Timer :%d" over the view every frame (FUN_004889d0 0x48a688): while it runs, the numbers on the screen change (the text block at the top left)
-# (over a series: two single pictures can catch the Timer with the same look of its digits;)
+# (over a series: two single pictures can catch the Timer with the same look of its digits)
 expect-moving panels 0 48 300 200 8 100 0.0005
 # the gun itself moves: Standard_Reload rests near both ends of its loop, so 12 pictures 100 ms apart, some pair in a row must differ
 expect-moving picture 0 0 2000 2000 12 200 0.01

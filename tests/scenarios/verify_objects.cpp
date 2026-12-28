@@ -9,7 +9,7 @@
 // For "alt <name>=<count>,<group>" the object's alternate locations (its ALTLOCAT, read by alt_locations_edit.cpp's loader from the copy the game's loader took) are that many, in that group
 // (added 2026-11-17, OP-34..38).
 // For "tracksound" the object of that name holds the track sound with that index (TRAKSOUN: 0 the sound, 1 the start sound, 2 the end sound) and it has exactly that wav name
-// and those numbers, as the file holds them (the ranges in the file's units). Added 2026-11-17.
+// and those numbers, as the file holds them (the ranges in the file's units). Added 2026-11-17 (Track Editing T-1: the Sound Edit window's OK reaches the save).
 // For "notracksound <name>|<index>" the object of that name exists and holds no track sound with that index (TB-T1: Cancel on a sound Edit made adds none).
 // For "trackpivot <name>|<section>|<sx>|<sy>|<sz>|<ex>|<ey>|<ez>" the object's track has that section, its pivot from (sx sy sz) to (ex ey ez) (T-2: Shift+T moves a track onto its object).
 // For "at <name>|<x>|<y>|<z>" the object's place is exactly (x y z).

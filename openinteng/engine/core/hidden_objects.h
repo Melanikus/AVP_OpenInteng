@@ -13,7 +13,7 @@
 //
 // OURS: objects are named by their 8-byte ID (selection.h) as everywhere in the editor, so a hide survives the level being rebuilt by an edit. Two objects with the same ID
 // (the ID comes from the name) are hidden together (named deviation: inteng's flag sits on the object itself). The set holds at most kHiddenObjectsMost IDs (a level
-// has far fewer objects); a Hide that would pass it hides what fits. The view asks HiddenObjects_Is(id) for each object it draws or picks (the hook is).
+// has far fewer objects); a Hide that would pass it hides what fits. The view asks HiddenObjects_Is(id) for each object it draws or picks.
 #pragma once
 
 #include <stddef.h>

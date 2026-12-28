@@ -17,7 +17,7 @@
 //  - GLOGENDC: 28 bytes: the enemy generated (0 aliens, 1 marines; the loader refuses anything else), max NPCs, NPCs per minute, the change per
 //    minute, the hive state change time in whole seconds, and two spares. A level with none: aliens, 25, 4, 2, 60. 46 of the 63 hold one.
 //
-// THE RULES (the owner, 2026-11-27, through):
+// THE RULES (the owner, 2026-11-27):
 //  - A typed value outside its field's range is refused, with the range and the reason shown. A value the map ALREADY holds outside it (27
 //    stock levels hold a hive time above 4,681 s) is kept as it is unless it's changed: the form shows it with a warning.
 //  - The write goes through the game's own loader: the level is written as the next save would write it, with this one chunk in place of the

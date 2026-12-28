@@ -353,7 +353,7 @@ bool LevelView_SetItemFlagBits(const LevelViewShapeOf &shape, int32_t item, int3
 // OBJECT PLACEMENT'S LIGHTING (OP-3, OP-44; added 2026-11-17). on: the mode's look. Every item of every shape a module draws gets iflag_nolight, so the modules are drawn unlit (inteng's
 // entry FUN_004d68e0 0x4d84e6-0x4d8526), and the level's other shapes that hold baked colours (ShapeFlag_PreLit; FUN_004d67f0) are lit (objectsLit: the bit cleared) or unlit (set). The
 // other shapes WITHOUT baked colours are unlit too while objectsLit is false, and have their own bit back (lit by the level's lights, as inteng draws them) while it is true: a NAMED
-// DIFFERENCE from inteng, which leaves them alone, by the owner's ruling of 2026-11-23 ("unlit like the level";). Not on: every
+// DIFFERENCE from inteng, which leaves them alone, by the owner's ruling of 2026-11-23 ("unlit like the level"). Not on: every
 // item the look changed has its own bit back (inteng loads the level again when the mode ends). Each call does only what changed since the last, so it can be called every frame; a level opened in
 // between comes in with its own bits and is taken as new. inteng also swaps those items' types (5 <-> 6, 7 <-> 0x18); the game's loader has made every textured item of ours
 // I_ZB_Gouraud3dTexturedPolygon (post_process_shape, projload.cpp:3027-3080), so none holds those types and the bit is the whole of it for our renderer. NAMED: inteng's objects are its shapes from

@@ -2131,7 +2131,7 @@ void AutoPlotCommand_Frame()
 			size_t const at = jobAt;
 			std::shared_ptr<host::AutoPlotShown const> const showing = runPreview ? handOff.Newest() : nullptr;
 
-			// the module planned, and what the picture beside it shows (the same module, or the words say which: the owner 11-21, through)
+			// the module planned, and what the picture beside it shows (the same module, or the words say which: the owner 11-21)
 			Say(host::AutoPlot_ProgressWords(at, jobs.size(), at < jobs.size() ? jobs[at].name : std::string(), wayAt, wayCount) +
 				(showing ? host::AutoPlot_PictureWords(at, showing->job, showing->words) : std::string()));
 			return;

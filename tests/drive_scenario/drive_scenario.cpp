@@ -2837,7 +2837,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// THE RIGHT-CLICK POP-UP (inteng's second table of a screen, FUN_004b7c50's right press -> FUN_004b8350;): while one is open
+	// THE RIGHT-CLICK POP-UP (inteng's second table of a screen, FUN_004b7c50's right press -> FUN_004b8350): while one is open
 	// the state line carries popup "<a|b|...>" (its top-level entries), popuprow1 "<x> <y> <w> <h>" and popupstep "<dx> <dy>".
 	//   expect-popup-rows <a|b|...>   the open pop-up's top-level entries, exactly the rest of the line
 	//   click-popup <n>               a click in the middle of entry n (from 1) where it is drawn
