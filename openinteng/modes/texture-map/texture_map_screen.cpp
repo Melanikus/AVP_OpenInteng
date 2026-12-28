@@ -785,6 +785,9 @@ static void TextureWindowRotateNodes(int quarters);
 static void TextureWindowCorners(int direction, int start);
 static void TextureWindowTurnOrder();
 static void TextureWindowRecord();
+// The texture window's own take-back ring (TM-15): the notes are with its functions, below. It lives as long as Texture Map is entered (inteng allocates it at the mode's entry, 0x54bc8c, and frees it
+// at the exit, 0x54c530): emptied at every entry, and when the level goes
+static host::WindowRing textureWinRing;
 static bool TextureWindowRingStep(bool back);   // the keys , and . in the one-node window (the window's own ring, TM-15)
 static bool TextureWindowPictureSize(int32_t *width, int32_t *height);
 bool textureWindowOn = false;
@@ -1658,6 +1661,7 @@ void TextureModeStateReset()
 	textureAlignStage = 0;
 	textureOutlineOff.clear();   // I's hiding lasts only while a window is open (FUN_0056f9d0 at the windows' leaving; FUN_00572320 at every refresh)
 	TextureUndo_Reset();   // FUN_00544510 0x54bcbe: the edits ring made again at every entry (FUN_0057e630)
+	textureWinRing.Clear();   // 0x54bc8c-0x54bcb8: the window's ring too, new with its steps back, stride and position at 0
 	TextureSelectionUndo_Reset();   // 0x54bcc8: and the selection's
 
 	if (onTextureMap)
@@ -4089,8 +4093,6 @@ bool TextureWindowLoad()
 	return true;
 }
 
-// The texture window's own take-back ring (TM-15): the notes are below, with its functions.
-static host::WindowRing textureWinRing;
 
 void TextureWindowToggle()
 {
@@ -4149,8 +4151,8 @@ static host::WindowState TextureWindowCapture()
 
 	for (int c = 0; c < textureWinCount; c++)
 	{
-		state.nodes.push_back((int32_t)floor(textureWinUv.corners[c].u + 0.5f));
-		state.nodes.push_back((int32_t)floor(textureWinUv.corners[c].v + 0.5f));
+		state.nodes.push_back(textureWinUv.corners[c].u);   // the floats as they are: a record holds their bits (window_ring.h), so a step back is exact
+		state.nodes.push_back(textureWinUv.corners[c].v);
 	}
 
 	return state;
@@ -4178,8 +4180,8 @@ static void TextureWindowRestore(host::WindowState const &state)
 
 	for (int c = 0; c < textureWinCount && (size_t)c * 2 + 1 < state.nodes.size(); c++)
 	{
-		textureWinUv.corners[c].u = (float)state.nodes[(size_t)c * 2];
-		textureWinUv.corners[c].v = (float)state.nodes[(size_t)c * 2 + 1];
+		textureWinUv.corners[c].u = state.nodes[(size_t)c * 2];
+		textureWinUv.corners[c].v = state.nodes[(size_t)c * 2 + 1];
 	}
 
 	TextureWindowLayoutFor(textureWinFrameW, textureWinFrameH);
@@ -4237,11 +4239,19 @@ std::string TextureWindow_Words()   // texture_shared.h
 
 	for (int c = 0; c < textureWinCount; c++)
 	{
-		nodes += (c ? ";" : "") + std::to_string((long long)floor(textureWinUv.corners[c].u + 0.5f)) + "," + std::to_string((long long)floor(textureWinUv.corners[c].v + 0.5f));
+		nodes += (c ? ";" : "") + std::to_string((long long)model::WindowFtol(floor((double)textureWinUv.corners[c].u + 0.5))) + "," + std::to_string((long long)model::WindowFtol(floor((double)textureWinUv.corners[c].v + 0.5)));   // the guarded conversion: a none or a place past the whole numbers holds at the end
 	}
 
 	return "texture=" + std::to_string((long long)textureCurrent) + " area=" + std::to_string((long long)textureArea.left) + "," + std::to_string((long long)textureArea.top) + "," + std::to_string((long long)textureArea.right) + "," + std::to_string((long long)textureArea.bottom) + " nodes=" + nodes;
 }
+
+// A level that goes takes the window's ring with it (its records name that level's texture, area and nodes: a , in the next level's window would write them onto its polygons). The entry empties it too
+static void TextureWindowRingLevelGone()
+{
+	textureWinRing.Clear();
+}
+
+static bool const textureWinRingHookGiven = LevelView_OnClose(&TextureWindowRingLevelGone);
 
 std::string TextureRings_Words()   // texture_shared.h
 {
