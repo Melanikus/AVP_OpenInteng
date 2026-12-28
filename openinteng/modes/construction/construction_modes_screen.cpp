@@ -732,6 +732,7 @@ std::unique_ptr<host::AdjacentList> adjacentList;
 bool adjacentShowAllPaint = false;   // showAllModules / showAllColours hold the Adjacent Modules screen's Show All (blue: has an ADJMDLEP, white: none)
 static std::string adjacentWriteWords;      // what the last write-back did, for the answers
 bool adjacentExitHeld = false;              // Exit's write-back is asking its questions: RunAction keeps the screen until the last answer (AD-6a)
+bool adjacentExitRefused = false;           // Exit's write-back was refused (the answer says why): RunAction keeps the screen
 static std::string adjacentExitWords;       // what that write-back did, for the words of the Exit run again after the answers
 
 // FUN_00404040: the list of the current module goes into the level when it was changed, then (0x404361-0x4044a6) each of its entries is worked out again, asking "Warning adjacent
@@ -933,6 +934,16 @@ void AdjacentMakeCurrentFromList()
 	}
 }
 
+// Adjacent Modules is entered (FUN_00404780 0x40484f-0x4048e7): no base, nothing selected, the list emptied. What the last way out left (a refused Exit kept the base and the changed list)
+// is let go of
+void AdjacentModulesEntered()
+{
+	adjacentList.reset(new host::AdjacentList());
+	adjacentExitHeld = false;
+	adjacentExitRefused = false;
+	host::Selection_Clear();
+}
+
 void AdjacentEdit(int32_t what)
 {
 	if (!adjacentList)
@@ -970,6 +981,7 @@ void AdjacentEdit(int32_t what)
 
 			if (!ok)
 			{
+				adjacentExitRefused = true;   // a refused write keeps the screen, with the refusal's words (WriteTheAdjacentListThen said them): our rule, as the questions keep it
 				return;
 			}
 
