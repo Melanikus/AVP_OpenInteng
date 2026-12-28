@@ -1,6 +1,6 @@
-# ACCEPTANCE (a TEST for the owner, not a release): HIS AREA PLOTTED BY THE VOLUME PLANNER (the owner 11-20: "I did not get the pieces I asked plotted", "we don't want manual
-# plots anymore, we know it works, we need to get our auto-plot waypoint system to work"; Bishop's order: Auto-plot selected on his modules must reproduce Drake's hand6g,
-# f2f95742, his in-game proof). His modules on a private copy of STOCK Genshd1 (19f00eae): gencor01..05, SHED01, SHED05, SHED10, STEPS04, selected by clicks (as the
+# ACCEPTANCE (a TEST for the owner, not a release): THE AREA PLOTTED BY THE VOLUME PLANNER (the owner 11-20: "I did not get the pieces I asked plotted", "we don't want manual
+# plots anymore, we know it works, we need to get our auto-plot waypoint system to work"; Bishop's order: Auto-plot selected on the modules must reproduce Drake's hand6g,
+# f2f95742, the in-game proof). The modules on a private copy of STOCK Genshd1 (19f00eae): gencor01..05, SHED01, SHED05, SHED10, STEPS04, selected by clicks (as the
 # series acceptance), then Auto-plot selected AI modules (stock has no network in them, so no replace question). Pictures: gencor03 straight down, then 45 degrees round
 # and up over gencor03 and SHED01. The saved copy is the gate's input: Drake's gold compare against hand6g (AvP-docs/tools/drake/lanes/gold-compare.sh <copy> <out>
 # <editor-output>: on 544831f0 all five of hand6g's modules pair, 57 boxes, 156 links the same), Frost's checker, climbwalk.
@@ -12,7 +12,7 @@ pictures on
 state
 expect-screen Waypoint
 
-# ---- his modules selected by clicks
+# ---- the modules selected by clicks
 wait 600
 camera-corner gencor01
 click-view 0.50 0.50

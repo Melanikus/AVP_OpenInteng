@@ -486,7 +486,7 @@ int main(int argc, char **argv)
 
 	// 11-17 (Drake): an object COPIED (Object Placement's Create Duplicate of a shape with no outside file, CreateObjectLike). Preparing the level grows the shape's header (the list
 	// of the objects that use it), so the tree held stopped pairing with the bytes the first save wrote and every later save was refused (NothingOpen): Object Placement's Exit
-	// saves, so his Save a copy after it failed. Frost's 657abcb pairs the level with the image it holds when the prepared bytes do not pair: this is the P path's red-first case.
+	// saves, so the Save a copy after it failed. Frost's 657abcb pairs the level with the image it holds when the prepared bytes do not pair: this is the P path's red-first case.
 	{
 		OpenLevelFile edited;
 		uint8_t like[8] = {};

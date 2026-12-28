@@ -1,6 +1,6 @@
 # ACCEPTANCE, A SCREENSHOT TEST (Drake 2026-11-20, alpha.3 lock-in step 4; the owner: "Lock it in", through Bishop): THE AUTO-PLOT ON THE OWNER'S OK'D PATH, READ OFF THE SCREEN.
 # Stock Genshd1 (a private copy); the owner's 13 AI modules (SHED05, gencor04, gencor05, SHED01, gencor03, gencor01, SHED10, gencor02, shedent02, shedent03, genent03, genent02,
-# genent01: his "Yes, that's it", 11-20) Ctrl+clicked in Waypoint mode, then plotted by his own menu, Alien auto waypoint > Modules (the counts dialog left as it opens:
+# genent01: the "Yes, that's it", 11-20) Ctrl+clicked in Waypoint mode, then plotted by the menu, Alien auto waypoint > Modules (the counts dialog left as it opens:
 # 1 climb-in, 1 get-out, Airduct as the box opens: unticked since the owner's 11-20 19:06 "Let's not auto set it anymore"). Then Mode > Show Alien Waypoints draws the 13 networks together, and the camera stands at 45 degrees on every axis (the owner's
 # rule 11-18, camera-corner) on three places of the path: the U's corner SHED01, the junction SHED10, and the long corridor's genent02. Each picture must SHOW the networks:
 # the links' green (inteng's colour for a link, Vasquez's W-2) over a share of the view. The pictures are kept for the owner.
@@ -59,7 +59,7 @@ click-view 0.50 0.50 ctrl
 wait 400
 expect-field waypointselection SHED05|gencor04|gencor05|SHED01|gencor03|gencor01|SHED10|gencor02|shedent02|shedent03|genent03|genent02|genent01
 
-# ---- plotted by his menu
+# ---- plotted by the menu
 click-bar Alien auto waypoint > Modules
 expect-dialog Alien auto waypoint
 click-button Ok

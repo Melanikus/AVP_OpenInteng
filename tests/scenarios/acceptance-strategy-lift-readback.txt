@@ -2,7 +2,7 @@
 # reassess/strategy-closeout-drake.md E-2; reassess/strategy-data-kinds.md S-K51-1..12, S-K57-0). EDITED AS A FORM since 11-25 (Vasquez, strategy_forms.h; Bishop's split with Drake):
 # the page's lines are the form's rows, each with the page's own rule: the positions a list (each picked appends one, then the collector's "agree" question), the Door / Call / Floor
 # Switch picks, the start and the exit the page's own lines pressed, the Radius / Floor / Facing as the page shows them. No stock level holds a Lift (kind-survey of every level), so the
-# Lift is made his way: Assign Strategy > Airlock on Invasion's gARAGDOR (a read-only stock copy; the module has no strategy, so no question). Then: Exit side (flag 8), the positions
+# Lift is made the way: Assign Strategy > Airlock on Invasion's gARAGDOR (a read-only stock copy; the module has no strategy, so no question). Then: Exit side (flag 8), the positions
 # (APCmod, then Door, each picked, "Yes" to make the others agree), the start ("Here": flag 1), the Door pick (APCmod), the Call Switch pick (Base) and the Floor Switch pick (Bend); Ok;
 # File > Save a copy. The modules under the points of Invasion's start view were read from a probe run's pictures (2026-11-17): Base 900 300, Bend 560 320, Door 640 300, APCmod
 # 120 500, gARAGDOR 504 364. The copy must hold LiftFlags 0xb (1 | 2 | 8), two positions, Floor 2 and Facing 3, and the IDs of APCmod, Door, Base and Bend. The four picked modules are

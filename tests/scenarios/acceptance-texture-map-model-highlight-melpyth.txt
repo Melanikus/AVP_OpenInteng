@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first): TM-B, the Texture Map highlight of a picked part of the owner's MelPyth_MarWep.rif (a model file, his data folder): see acceptance-texture-map-model-highlight.txt.
-# The path: MelPyth_MarWep.rif, Mode > Texture Map, the camera on the orbit round his part "ppump palm" (camera-corner takes the rest of the line as the name: his parts' names have spaces;
+# ACCEPTANCE (red first): TM-B, the Texture Map highlight of a picked part of the owner's MelPyth_MarWep.rif (a model file, the data folder): see acceptance-texture-map-model-highlight.txt.
+# The path: MelPyth_MarWep.rif, Mode > Texture Map, the camera on the orbit round the part "ppump palm" (camera-corner takes the rest of the line as the name: the parts' names have spaces;
 # Dietrich 2026-11-18, Bishop), a click in the middle: 1 selected, no shape not drawn (the state line's textureshapesnotdrawn 0), the highlight seen (picture 515: the picked polygon is a thin triangle of
 # the forearm, so the box is the 200 x 100 round the middle of the view, where the click is).
 level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/MelPyth_MarWep.rif

@@ -2,7 +2,7 @@
 # accept a string of multiple modules"; alien_auto_waypoint.h): with AutoPlot=1, Waypoint mode's first bar has ONE menu of ours, "Alien auto waypoint", a drop-down with Environment
 # (every AI module of the level) and Modules (a line dialog, inteng's own TEXT kind, that takes several module names, started with the Ctrl+click set's names or the picked module's), in
 # place of the three Auto-plot items. A typed name the level has no module for is NAMED on the status line and NOTHING is plotted; Ok on the picked module's name plots its AI module, as
-# Auto-plot AI module did. THE PATH: his Genshd1 copy as acceptance-autoplot-command (genent01, AI module 232, has no alien waypoint, so no question is asked).
+# Auto-plot AI module did. THE PATH: the Genshd1 copy as acceptance-autoplot-command (genent01, AI module 232, has no alien waypoint, so no question is asked).
 # RED on exe-cache/b967d602.exe: there is no such menu (the bar has the three Auto-plot items). The COUNTS (Environment's dialog, the out-of-range climb-ins named): red on
 # vam-2 (55ce4579's menu: Environment ran at once, with no dialog). THE AIRDUCT BOX (the owner 11-20 night; UNTICKED as they open since 19:06: "Let's not auto set it anymore"): in both dialogs, unticked as
 # they open, a press ticks it and a second unticks it, and the Modules run goes with it unticked (its "Airduct set on" line is then not in the editor's output). Red on

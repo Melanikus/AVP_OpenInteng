@@ -1,6 +1,6 @@
 # VARIANT of acceptance-autoplot-genshd1, HIDDEN (not committed: the pure-auto WHOLE-LEVEL plot for Hudson's full Genshd1 run, Bishop 11-20 ~20:35): pictures off, the Airduct
 # box as it opens (unticked: Airduct off), straight out of the planner.
-# ACCEPTANCE (Dietrich 2026-11-19, Bishop for the owner, alpha.3: AUTO-PLOT v2, CONTINUOUS CEILING LANES on GENSHD1, his Colony: "an alien finishing a module on the ceiling and the
+# ACCEPTANCE (Dietrich 2026-11-19, Bishop for the owner, alpha.3: AUTO-PLOT v2, CONTINUOUS CEILING LANES on GENSHD1, the Colony: "an alien finishing a module on the ceiling and the
 # next module has a ceiling box connecting to it so it never chooses to drop down"). Genshd1.RIF as Steam ships it (sha256 19f00eae), Waypoint mode 0, Auto-plot all AI modules; stock
 # Genshd1 has alien waypoints, so the question comes, answered Yes. The editor's output keeps the report's lines: one an exit's doorway (lane or why not), one a lane through a doorway
 # (CONTINUOUS or BREAKS, by the stock game's own route choice on the lists as written: autoplot_lane.h). The saved copy read back by the game's own loader: every AI module written has

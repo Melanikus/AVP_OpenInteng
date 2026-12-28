@@ -2,7 +2,7 @@
 // and the editor's Video mode. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the owner's Video mode (11-22) cuts a video's start and end and turns its volume, and a slip there is a film a frame short, its sound out of step with its
-// picture, a sound that clips, or a film of his replaced and lost. Checked: the frame at a time; the cut's frames and exactly their 1470 samples a frame, in 8 and
+// picture, a sound that clips, or a film of the replaced and lost. Checked: the frame at a time; the cut's frames and exactly their 1470 samples a frame, in 8 and
 // 16 bits; refused cuts leave the clip as it was; the level brought to AvP's and to the source's own, the volume's steps up and down, never past 8 bits; the
 // volume in words; the save: a new file written, an existing one kept in the backup folder before it is replaced, a backup never written over.
 //

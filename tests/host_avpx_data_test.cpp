@@ -3,7 +3,7 @@
 //   THE BLOCK: a level with no AvPx data reads none and is written back byte for byte; a block is read record by record and written back byte for byte; it moves
 //   to the end of the level and the file's size is put right; an empty one goes away; every size that can't be real (0, 11, not a multiple of 4, past AVPXDATA's
 //   end) and two AVPXDATA make the editor refuse to change it; a record to be written that isn't whole is refused; a swap fills the places in order.
-//   THE WATER: Frost's AVPXWATR version 1 read and written exactly as his ghost-append.js writes it; every record that is no surface (version 0, a newer one, the
+//   THE WATER: Frost's AVPXWATR version 1 read and written exactly as the ghost-append.js writes it; every record that is no surface (version 0, a newer one, the
 //   wrong size, min not below max, a number past 2^24, a texture repeat of 1 or 63 or past 2^24, a texture field with no name, no NUL, letters after the NUL or
 //   a letter that can't be printed, a stock water past 5 or below 0 or with a name too, a 65th surface, another kind) is kept as it is, in its place, with
 //   words; the stock pictures 1 to 5 read with no name; writing back what was read changes no byte; the writes refuse what AvPx would leave out.

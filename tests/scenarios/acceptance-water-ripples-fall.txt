@@ -1,5 +1,5 @@
 # THE DIP AND THE DRAG WITH A WATERFALL POURING INTO THE POOL (the owner, 2026-12-01, on proof 4: "Click deformwater/drag doesn't seem to work when there is a
-# waterfall deforming water"; then "I had the waterfall selected", and his rule: any click on the water dips it, no selection needed). The private Genshd1
+# waterfall deforming water"; then "I had the waterfall selected", and the rule: any click on the water dips it, no selection needed). The private Genshd1
 # with ONE water surface (acceptance-water-ripples'), the eye 1.5 m above it: Create > Waterfall (AvPx) makes a fall 6 m ahead whose foot (2 m below the
 # eye) is in the pool, so its foot ripples the pool (8 ripples a second, AvPx's FallRipplesNow). Then, with the FALL still selected, a click and a drag on
 # the pool, as acceptance-water-ripples does with no fall: the fall's ripples leave room for the dip (20 or so of the game's 256).

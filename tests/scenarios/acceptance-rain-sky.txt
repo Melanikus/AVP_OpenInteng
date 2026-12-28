@@ -1,5 +1,5 @@
-# RAIN ON EVERY ROOM IN ONE CLICK (the owner, 2026-11-30: "OI: tick every Sky Visible room", then "I want the auto rain to work on all modules!"). On his own
-# Stranded (a private copy of his Custom\Stranded.rif, 52e925b8, no rain in it): Module flags, Add Flag > "Rain (AvPx), every room...": the intensity window
+# RAIN ON EVERY ROOM IN ONE CLICK (the owner, 2026-11-30: "OI: tick every Sky Visible room", then "I want the auto rain to work on all modules!"). On the
+# Stranded (a private copy of the Custom\Stranded.rif, 52e925b8, no rain in it): Module flags, Add Flag > "Rain (AvPx), every room...": the intensity window
 # opens ONCE (2.44, today's light rain), and OK ticks every module of the level, each as its own AVPXRAIN version 2 record (each stays editable one by one); the
 # roof map keeps a covered room's cells dry. All 66 of Stranded's modules (0-10, 15-22, 24, 25, 27-41, 43, 52-75, 84-88), read back from the saved copy
 # (rain/check-rain.js numbers=). Written 2026-11-30; every room since the same day.

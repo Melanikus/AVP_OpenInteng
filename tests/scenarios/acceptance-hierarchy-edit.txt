@@ -22,7 +22,7 @@ expect-dialog Select Sequence
 click-row 1
 expect-no-dialog
 wait 400
-# the view draws the hierarchy, with inteng's text over it ("Detail level %d", FUN_004889d0): his file, opened by a double click, is named OpenedByEditor/<name>
+# the view draws the hierarchy, with inteng's text over it ("Detail level %d", FUN_004889d0): the file, opened by a double click, is named OpenedByEditor/<name>
 expect-hierarchy-text Detail level
 expect-status-not the model's name is not a plain file name
 picture 6

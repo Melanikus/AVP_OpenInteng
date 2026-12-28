@@ -13,7 +13,7 @@
 //          clean       no problem of any kind
 //   except: the exits named after it, each "<master>:<exit>" (e.g. except 364:3 367:3: AI module 364's exit 3 and 367's), print as an EXCEPTION with the reason (no alien route
 //          to this exit: an alien heading there walks the floor way, D4), not as a failure, in exits and in clean; only EXIT OUTSIDE, only the exits named; anything not named
-//          fails as before, and a name that finds no such exit in no box fails (Bishop 11-20, his rule-6(a) ruling: verify_waypoint_nets_except.h). Without except, as before.
+//          fails as before, and a name that finds no such exit in no box fails (Bishop 11-20, the rule-6(a) ruling: verify_waypoint_nets_except.h). Without except, as before.
 // It passes (exit 0) when every check does; the lines say what was found.
 
 #include <stdio.h>

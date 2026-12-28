@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; Dietrich 2026-11-23, the owner: "Gray thingie over my scroll bar!", then "It should be drawing using inteng look and overlayed by our shapes"):
-# THE PLACEMENT PICKER IS DRAWN OVER THE OBJECT'S CARD, AND THE CARD IS IN INTENG'S LOOK (his choice (a), through Bishop 2: white letters straight on the view, no box,
+# THE PLACEMENT PICKER IS DRAWN OVER THE OBJECT'S CARD, AND THE CARD IS IN INTENG'S LOOK (the choice (a), through Bishop 2: white letters straight on the view, no box,
 # as inteng's own info lines in Object Placement). With a current object in Object Placement, its field panel (the card at the top right of the view) was drawn
 # over the picker: the frame drew the picker first, then the panels (the list, the card, the status line), then the bar and dialogs. Now the picker is drawn between the
 # panels and the bar (panel_pass.h overPanels): over the card, under the bar and every dialog. The card stays while the picker is open (the state line's fieldpanel).

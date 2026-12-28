@@ -3,7 +3,7 @@
 # once, no module hidden: each box white, each linked pair one line of two halves, green, YELLOW when only aliens use it (inteng's highlighted colour: the lanes), red on the half a one-way
 # link may not be gone along from (waypoint_view.h WaypointView_AllLines). inteng shows one AI module's list, in mode 1 only. Modes 1 to 3 stay inteng's (and the multi-module set's).
 # The state line's "waypointall" says what mode 0 drew: "networks <n> boxes <n> links <n> lines <n>" ("" elsewhere); "lines" is every world line sent, the entry-point markers' with them.
-# HIS FILE: his Steam Genshd1 is Dietrich's auto-plot v2d (21f1578e); this is a private copy of it (vasquez-wpall-level, never the Steam file), opened as a double click. The editor's own
+# THE FILE: the Steam Genshd1 is Dietrich's auto-plot v2d (21f1578e); this is a private copy of it (vasquez-wpall-level, never the Steam file), opened as a double click. The editor's own
 # parser counts 244 alien networks and 15,954 boxes in it (colony_watch, 11-19). THE CHAIN (genshd1-corridors.md, chain A): opscen03 - Ops01 - opscen02, its lanes meeting at both doorways.
 # RED on the bishop-int before it (07680a68): mode 0 draws no waypoint at all.
 screen Waypoint

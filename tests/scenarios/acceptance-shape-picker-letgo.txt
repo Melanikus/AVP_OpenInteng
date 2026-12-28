@@ -1,17 +1,17 @@
 # ACCEPTANCE (red first; Frost 2026-11-23, found writing the picture cache's acceptance, Vasquez confirmed by reading, THE OWNER HIT IT on the alpha.6 cut: "I
-# cannot see it and it's poluted with a bunch of "no picture" entries", AvP-builds-excluded/owner-pictures/picker-no-picture-tiles-20261123.png, his window 2329
+# cannot see it and it's poluted with a bunch of "no picture" entries", AvP-builds-excluded/owner-pictures/picker-no-picture-tiles-20261123.png, the window 2329
 # x 1148, about 22 x 9 tiles, the upper five rows "no picture"; Bishop 2: it holds the alpha.6 release): A TILE WHOSE DRAWING WAS LET GO IS DRAWN AGAIN WHEN IT
 # COMES BACK INTO VIEW, never left as words. The picker keeps at most kShapePickerMostKept (256) drawings; past it, the least recently shown are let go.
-# The path, at his window's size: the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs, as his first start did
-# (acceptance-shapes-found-1 proves the extraction itself); Colony (Genshd1), the window made his size, Object Placement, Choose: 352 tiles, about 198 a screen.
+# The path, at the window's size: the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs, as the first start did
+# (acceptance-shapes-found-1 proves the extraction itself); Colony (Genshd1), the window made the size, Object Placement, Choose: 352 tiles, about 198 a screen.
 # 340 since the fold (Vasquez, 2026-11-23: copies that look the same fold into one tile, ShapePicker_Thin): on this path 12 of the 352 are copies
 # (cratesa_fgcrates, cluster_marine, flare_marine, missile_marine, ...: the state line's pickerfolded), none without geometry.
 # The grid is drawn to its end (the first screen, then the rest), then taken back to its first screen. SINCE THE OWNER'S 10% PADDING (Dietrich, 2026-11-24)
-# the grid takes 80% of the window: 17 x 7 at his size, 119 a screen (measured on 0699b1c1), so two Page Downs and End walk it whole (one left 85 tiles
+# the grid takes 80% of the window: 17 x 7 at the size, 119 a screen (measured on 0699b1c1), so two Page Downs and End walk it whole (one left 85 tiles
 # never shown: Page Down brings the selection into view at the foot, 17 more tiles, not a screen).
 # The state line's pickershown (shape_picker_screen.h): the tiles on the screen as the paint shows them, "shown S pictured P waiting W words X" (with their
 # drawing, still drawing, or words only).
-# RED on the alpha.6 cut b740a152, with this commit's field: back on the first screen, its let-go tiles show words, for good, as in his picture.
+# RED on the alpha.6 cut b740a152, with this commit's field: back on the first screen, its let-go tiles show words, for good, as in the picture.
 # changes-data
 # timeout 1500
 #ini ShapesInTests=1

@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first; Drake 2026-11-22, Bishop 2's order after the owner's lock-up: "It's when I try to click save during preview, ui locks"; his scope: "Let's fix just the
+# ACCEPTANCE (red first; Drake 2026-11-22, Bishop 2's order after the owner's lock-up: "It's when I try to click save during preview, ui locks"; the scope: "Let's fix just the
 # overlay for now", "And preview stop/start"; "Get the team to help"). The second eye on Dietrich's acceptance-video-preview-over: what it does not read.
 #   1. THE FORM'S OWN PARTS, DRAWN OVER THE FILM: the window's white frame on its four edges, the label's row, the number box, the open list and Ok and Cancel, each read
 #      where the state line says it is, while the film plays behind them. (Over's box reads the form's black: a film with black in it would pass that alone.)
 #   2. OK AND CANCEL BY A CLICK, mid-film: Cancel closes the form ("Not saved") and the film plays on; Ok saves the clip (FMVs\message3.smk, in the run's OWN data
-#      folder: run-shards' copy, never his game's) and the film being made stops the preview. (Over closes the form with Esc only.)
+#      folder: run-shards' copy, never the game's) and the film being made stops the preview. (Over closes the form with Esc only.)
 #   3. IT PLAYS: the frame shown moves on, at the start and after Preview pressed again; Stop mid-film stops it, and it stays stopped. (Over reads "a frame".)
 #   4. THE TOOLBAR WHILE IT PLAYS: the pointer to the top edge draws the bar over the screen, and it goes again; the controls' frame stays as it was. (Over's box
 #      0 0 300 32 is the video's words at the top: the bar is hidden there, so it never read the bar.) 4 is a guard, green on 951ef25f too: the film there sat in the

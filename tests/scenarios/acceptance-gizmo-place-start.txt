@@ -4,7 +4,7 @@
 # it a quarter turn a press (acceptance-gizmo-place-flip), Esc puts it back, the release keeps it. It was built for placed objects only (SnapLiveStart needs a selected placed
 # object), so on a start the press fell through to a plain pick and nothing slid; the arrows and rings worked, as they go through Movable (movable_special.cpp).
 # Now a current player start slides too, drawn live as the gizmo's drag draws it (MovableLive_Show) and kept through Movable (SpecialObject_Write: its place and its turn: a
-# crooked start is his to make, "crooked maps"). Checked on the file: the saved copy's start moved, and turned by the flip (verify_movable).
+# crooked start is the to make, "crooked maps"). Checked on the file: the saved copy's start moved, and turned by the flip (verify_movable).
 # RED on 30ee332d (the player start's replace, REVIEWED OK by Drake): no slide on the start's centre ball.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
 pictures on

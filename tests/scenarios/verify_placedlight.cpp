@@ -62,7 +62,7 @@ void Sound_ForgetAddressesInside(const void *, size_t)
 }
 
 // the object asked for: its number (OBJHEAD1 index_num) or, when the argument is not a plain number, its NAME as verify_list_objects prints it (Dietrich 2026-11-18: the owner-path walk on
-// his Genshd1 names yardlight01; the state line has no object numbers). A name is read as at most 64 bytes up to its first zero (the file is hostile input).
+// the Genshd1 names yardlight01; the state line has no object numbers). A name is read as at most 64 bytes up to its first zero (the file is hostile input).
 static bool IsTheObject(Object_Chunk *object, std::string const &which)
 {
 	char *end = NULL;

@@ -339,7 +339,7 @@ int main()
 
 	printf("THE PULL HOLDS (Tao 1)\n");
 	{
-		// Dietrich's red test (his d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side
+		// Dietrich's red test (the d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side
 		// and only 2 mm ahead is pulled to 600 mm ahead: 16,000,000 x 300 is past what an int32 holds. A level is hostile (Tao 3): every line stays
 		// within +-2^24, on its own side
 		int32_t const place[3] = { 0, 0, 3000 };
@@ -371,7 +371,7 @@ int main()
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry"; added by
 	// Melanikus (Vasquez)): WaterGizmo_SnapHeight, the height a dragged surface takes from what the mouse is over. y grows downwards; the camera stands at y -2000 over
-	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor, a crouched marine's eye (view.cpp: his
+	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor, a crouched marine's eye (view.cpp: the
 	// crouched top less 200; 0.5 m before 12-01, 1.2 m for a few minutes on 12-05): the surface goes to y 0
 	printf("The centre ball over the level:\n");
 	{

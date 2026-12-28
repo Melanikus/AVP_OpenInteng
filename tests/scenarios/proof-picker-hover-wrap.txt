@@ -2,7 +2,7 @@
 # placed as, on one line under the grid; on a 1008 px window a package tile's words ran off the right edge, and the end (what it is placed as, the
 # Type and ExtraData) was cut off. Now words wider than the box break at the last space that fits and go on a second line, whole; never a third line;
 # words that fit stay one line, and with no tile under the pointer the how-to line is as before. pickerhoverlines: how many lines, then each, '|' between.
-# The setup is proof-picker-package-colony's: a copy of his Colony with his shape_rifs and his Tools\shape_rifs (the old tools' package).
+# The setup is proof-picker-package-colony's: a copy of the Colony with the shape_rifs and the Tools\shape_rifs (the old tools' package).
 # RED on b36e1668.exe (71267d11's code): no pickerhoverlines, one line cut at the window's edge (picture 1).
 #ini DataFolder={datadir}-phw-game
 make-level node -e "const fs=require('fs');const [a,b,t]=process.argv.slice(1);fs.cpSync(a,b,{recursive:true,filter:s=>t==='tools'||!/[\\/]Tools([\\/]|$)/.test(s.slice(a.length))});console.log('copied '+a+' to '+b+(t==='tools'?' with':' without')+' Tools')" C:/Users/Melanikus/source/AvP-builds-excluded/picker-his-game {datadir}-phw-game tools

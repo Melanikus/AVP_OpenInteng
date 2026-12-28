@@ -30,8 +30,8 @@ key Esc
 wait 600
 # the fixture, in the shard's private data copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=hangar,derelict,genshd1 replace=derelict:derelict_a bak=genshd1:sulaco_a
-# the disclaimer: ONE form, his short disclaimer and Environment's options (Drake's UI; its words, Cancel and a refused option are his acceptance-all-stock-maps-disclaimer's
-# and his unit test's: a form's dialogtext holds only its edit boxes, never its labels)
+# the disclaimer: ONE form, the short disclaimer and Environment's options (Drake's UI; its words, Cancel and a refused option are the acceptance-all-stock-maps-disclaimer's
+# and the unit test's: a form's dialogtext holds only its edit boxes, never its labels)
 click-bar Alien auto waypoint > All stock maps
 expect-dialog All stock maps
 expect-dialog-checks off,off

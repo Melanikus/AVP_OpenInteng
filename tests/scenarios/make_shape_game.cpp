@@ -538,7 +538,7 @@ int main(int argc, char **argv)
 		{
 			// pack:<file> (added 2026-11-24 by Vasquez, for acceptance-picker-resized's pack check): a file of the OLD TOOLS' PACKAGE, copied whole and unchanged
 			// into <game>\Tools\shape_rifs under its own name (where an inteng veteran's pack lies). Read only, and only from inside AvP-builds-excluded (a read
-			// copy of the owner's, never his own folder); never over a file (PutFile: CREATE_NEW)
+			// copy of the owner's, never the folder); never over a file (PutFile: CREATE_NEW)
 			fs::path const from = fs::path(place.substr(5));
 			std::error_code e;
 			fs::path const real = fs::weakly_canonical(from, e);

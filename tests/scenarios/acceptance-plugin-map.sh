@@ -2,7 +2,7 @@
 # acceptance-plugin-map.sh <editor exe>: A MAP MADE BY OUR BLENDER PLUGIN, CHECKED ON THE MAPPER'S PATH THROUGH OPEN INTENG (Dietrich 2026-11-28, Bishop's order for the
 # owner's goal: "I need to make a map from zero to fully test"; the BlendAvP milestone's checking end). It runs on ANY such map, so every plugin-made map is checked
 # the same way: PLUGIN_MAPS names them (one .rif path a line); without it, the two of 11-21, BlendAvP's "hello" level (one room, game textures, a light, a start):
-# AvP-blender/blendavp-hello/hello.rif (multiplayer, sha256 d41612ca...) and hello_sp.rif (single player, 6bf2aa96...), the very files then copied into his Steam.
+# AvP-blender/blendavp-hello/hello.rif (multiplayer, sha256 d41612ca...) and hello_sp.rif (single player, 6bf2aa96...), the very files then copied into the Steam.
 # FOR EACH MAP, all hidden, in a fake game made from the game as Steam ships it, with the release zip's ini (no DataFolder=: the editor finds the game above Tools):
 #   1. ITS FILE, as hostile input: a regular file of at most 16 MB whose name (before .rif) keeps to the GAME'S custom maps rule, which Export map keeps too
 #      (the owner 11-28: "The game's rule, never rename"; custom_map_name.h, export_map_name.h): 1 to 39 letters, digits, spaces, _ - ( ), no space at either

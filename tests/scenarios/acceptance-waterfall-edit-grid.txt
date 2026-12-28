@@ -1,11 +1,11 @@
 # THE WATERFALL'S EDIT WINDOW PICKS ITS PICTURE FROM THE ONE GRID (plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md: the water and
 # waterfall Edit windows on the same grid, so there's one way to pick a picture; the owner, 2026-12-01: "Every texture picker on open inteng should show every
-# texture we have availible"). On his Derelict, as acceptance-waterfall-save: Create > Waterfall (AvPx), Esc on Create's grid, then Object > Edit:
+# texture we have availible"). On the Derelict, as acceptance-waterfall-save: Create > Waterfall (AvPx), Esc on Create's grid, then Object > Edit:
 # - the window shows the fall's picture in words, with a Pick picture... button, and no drop-down list of pictures;
 # - Pick picture... opens the grid, the scroll typed so far kept; a pick of one of the game's pictures is added to the level's list and written at once (one
 #   step of Ctrl+Z), and the window opens again with it and the rest as typed; OK writes the rest.
 # RED on vasquez-wateroptions f5b35ceb's exe: the window's picture is a drop-down list of the stock waters and the level's own pictures (no button).
-# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus his water surface.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus the water surface.
 # Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
 # seen on that copy. The next run proves this file on the made level.
 make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict

@@ -230,7 +230,7 @@ static bool PlainFileFullPath(std::string const &given, std::string *full)
 
 // LEVEL IS A NAME (Drake 2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
 // verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (Drake's owner's-path walk on 11-18 ran the stock Genshd1
-// where it named his own, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
+// where it named the, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
 // command line opens <path> itself (start-args <path>, as a double click does). Otherwise false, and why says which file the editor opens and what to write instead.
 static bool LevelLineIsTheFileOpened(std::string const &level, std::string const &name, std::string const &ini, std::wstring const &startArguments, std::string *why)
 {
@@ -1063,7 +1063,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	// allow-fail <reason> | <check line> (Bishop / Dietrich 2026-11-18): the check runs as usual; a failure is ALLOWED (logged "  ALLOWED  step N: <check> (<reason>)", not counted, so
 	// the file can stay GREEN), a pass is ok with a NOTE that the prefix may go. For a check that can't SEE what it looks for after a couple of camera tries (the owner's rule: allowed to
-	// fail, and he looks at the picture; failed-report.js lists the ALLOWED lines on his page). A step that can't go on still stops the scenario.
+	// fail, and he looks at the picture; failed-report.js lists the ALLOWED lines on the page). A step that can't go on still stops the scenario.
 	if (verb == "allow-fail")
 	{
 		size_t const bar = line.find(" | ");
@@ -2107,7 +2107,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// CLICK-BAR (Frost 11-16, for the acceptance tests that take HIS path): the pointer goes to the top edge (the bar is drawn only there), the title is clicked where the state line's barboxes says it is, and the item
+	// CLICK-BAR (Frost 11-16, for the acceptance tests that take THE path): the pointer goes to the top edge (the bar is drawn only there), the title is clicked where the state line's barboxes says it is, and the item
 	// where the open drop-down's dropboxes says it is.   click-bar <title>                 opens the menu     click-bar <title> > <item>      opens it and picks the item (exact words of the bar)
 	if (verb == "click-bar" && w.size() >= 2)
 	{
@@ -5476,7 +5476,7 @@ int main(int argc, char **argv)
 		steps.push_back(line);
 	}
 
-	// THE IDLE GATE (idle_gate.h; Bishop 2, 2026-11-22: no run that opens the editor while the owner is at his PC): with IDLE_SECONDS in the environment
+	// THE IDLE GATE (idle_gate.h; Bishop 2, 2026-11-22: no run that opens the editor while the owner is at the PC): with IDLE_SECONDS in the environment
 	// (run-shards.sh sets it), nothing is written and the editor isn't started unless nobody has touched the machine for that long. Without it, as before.
 	int idleSeconds = 0;
 	LASTINPUTINFO idleAtStart = {};
@@ -5802,7 +5802,7 @@ int main(int argc, char **argv)
 	GetWindowTextW(foregroundAfter, afterTitle, 80);
 
 	// The harness only POSTS messages to the editor's own windows: it never calls SetCursorPos, SendInput, SetForegroundWindow or mouse_event, so it cannot move the real cursor or change the foreground. A change
-	// seen here is therefore somebody at the computer (Melanikus at his PC: the foreground is his Chrome), and it is a NOTE, not a failure of the steps (Bishop, 11-15). The other harness's cursor watch
+	// seen here is therefore somebody at the computer (Melanikus at the PC: the foreground is the Chrome), and it is a NOTE, not a failure of the steps (Bishop, 11-15). The other harness's cursor watch
 	// (the editor's own log of cursor moves, drive_editor.cpp) is what says whether the EDITOR moved it.
 	if (cursorStill && foregroundAfter == foregroundBefore)
 	{

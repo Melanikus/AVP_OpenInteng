@@ -1,7 +1,7 @@
 # ACCEPTANCE: Object Placement on a stock level (Drake, 2026-11-16, from reassess/object-placement.md; inteng code in object-placement-reads.md, edobtype-dialogs.md, inteng-help-keys.md). This file says what FINISHED is for this screen.
 # Items I authored (Delete 0x16, With shape: Selected 0x33, Replace shape 0x1d, Rescale 0x1a, Move relative 0x1c) are not here: Hicks's review decides them. UNTRACED marks a read still owed.
 # Level: Invasion, read-only. EXPECTED TODAY (cut 10): RED. Finished = every line ok.
-# the icons are inteng's own shapes, read at run time from his installed inteng.exe (object-placement.md 8b V-25): the run names his Tools folder
+# the icons are inteng's own shapes, read at run time from the installed inteng.exe (object-placement.md 8b V-25): the run names the Tools folder
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 
 screen Construction

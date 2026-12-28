@@ -1,6 +1,6 @@
-# ACCEPTANCE, HIDDEN (pictures off): THE OWNER'S SECOND STRETCH plotted by the volume planner (the owner 11-20, his editor's Selected line: "I want him from underneath the
+# ACCEPTANCE, HIDDEN (pictures off): THE OWNER'S SECOND STRETCH plotted by the volume planner (the owner 11-20, the editor's Selected line: "I want him from underneath the
 # med area, autowalking all the way to the other side via the main corridor, ducking in the vent, path finding across the stair while you guys spawn aliens around him,
-# light the whole place up too"). His 19 modules on a private copy of STOCK Genshd1 (19f00eae): MED01 picked by a click, the other 18 typed into Alien auto waypoint >
+# light the whole place up too"). The 19 modules on a private copy of STOCK Genshd1 (19f00eae): MED01 picked by a click, the other 18 typed into Alien auto waypoint >
 # Modules (the dialog starts with the picked module's name), Ok at the default counts, the Airduct box unticked (no Airduct). The first test of the auto-plot away from the
 # modules it was tuned on: the saved copy is the quick checks' input (Drake's whole-gate2.sh), and Drake's start, lights and generators go on it.
 #ini AutoPlot=1

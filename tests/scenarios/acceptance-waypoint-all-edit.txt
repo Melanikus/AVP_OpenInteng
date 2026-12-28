@@ -2,7 +2,7 @@
 # waypoint display. In Waypoint mode 0 every network is drawn; a click on a box of opscen03 opens its AI module with that box current, inteng's Edit Extents moves one face of it, Finish
 # Extent Edit, Exit (every network again); then the same on a box of Ops01; File > Save a copy. The copy, read back by the game's own loader (verify_waypoint_boxes), holds exactly one
 # moved box in each of the two AI modules (153, 158) and no other change in any of the 244 networks. Every edit is written into the level at once (waypoint_mode.h "named (1)").
-# HIS FILE: a private copy of his Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click.
+# THE FILE: a private copy of the Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click.
 # Edit Extents and Finish Extent Edit are on the lower bar, which click-bar does not reach: sent as their items (0x14, 0x13), as the other waypoint scenarios do.
 # RED on the bishop-int before it (896b59b4): the click is inteng's module pick, so no box opens.
 screen Waypoint

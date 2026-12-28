@@ -3,7 +3,7 @@
 # a letter ONE white pixel (FUN_0057afd0 / FUN_0046ccb0), never scaled or smoothed; every text ends in FUN_0057be40 (H-1d). So a text on black holds black and white and NOTHING between:
 # the game's anti-aliased font (ours before) puts grey pixels at every letter's edge.
 # As a person does it: Invasion in Module Linking, Help (0xd2, FUN_004c0ed0 -> FUN_004724f0): the screen cleared black, the text from (0, 0) in white.
-# inteng's font for any runner (Bishop 11-16): his installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
+# inteng's font for any runner (Bishop 11-16): the installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Module Linking
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

@@ -2,7 +2,7 @@
 # On the AI modules page (Waypoint mode 0) every AI module's alien network is drawn; a plain click on one of its boxes (the box the line from the camera meets first, among every network)
 # opens that box's AI module as inteng's pick + Show Alien Waypoints would (mode 1, its alien list, the others hidden) with that box current, so inteng's editing works on it; Exit goes
 # back to every network. Shift and Ctrl clicks stay the editor's (the selection, the multi-module set).
-# HIS FILE: a private copy of his Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click. Chain A: opscen03 (73 boxes), Ops01 (82), opscen02 (84).
+# THE FILE: a private copy of the Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click. Chain A: opscen03 (73 boxes), Ops01 (82), opscen02 (84).
 # RED on the bishop-int before it (896b59b4): the click is inteng's module pick, and mode 0 stays.
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-wpall-level/Genshd1.RIF

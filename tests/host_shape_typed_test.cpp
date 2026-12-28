@@ -390,7 +390,7 @@ int main(int argc, char **argv)
 	// <game>\Tools\shape_rifs, the placement picker shows the package's file of a name, not Steam's (the lookup order), so a pickup with no row of its own was
 	// unknown, sorted last and had no green border. Each package file that stands for a row with a green border (a closed-list pickup, the special pickup, or
 	// furniture with a usable stock placement) is now its own row, by the SHA-256 of its exact bytes: that row's kind and stock placement, from Tools/shape_rifs.
-	// The 35 files (cabinet.rif stands for the stock row cabinet_elevator.rif, by its geometry), measured 2026-12-09 on the package copy AvP-downloads avptools-shape_rifs-20261122 (byte for byte the files of his Tools folder).
+	// The 35 files (cabinet.rif stands for the stock row cabinet_elevator.rif, by its geometry), measured 2026-12-09 on the package copy AvP-downloads avptools-shape_rifs-20261122 (byte for byte the files of the Tools folder).
 	struct PackageFile
 	{
 		char const *sha256, *fileName, *kind;

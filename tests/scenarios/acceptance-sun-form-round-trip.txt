@@ -5,7 +5,7 @@
 # Temple holds no AvPx data: the sun's pages start at NO SUN. A copy is saved
 # before the sun is chosen, so the one after is checked against the editor's own save, byte for byte outside AvPx's block ({prev}).
 # RED on any editor before the tabs: the window has no STAR tab to press.
-# MOVED 2026-12-08 to Sky Map (his words that day: "we keep strategy mode with the stock avp things we can change, stars, sky color, etc, the
+# MOVED 2026-12-08 to Sky Map (the words that day: "we keep strategy mode with the stock avp things we can change, stars, sky color, etc, the
 # dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set AvPx atmospheres there";
 # sky_map_screen.h): Sky > Sun, air and day (AvPx)... opens the sun's three pages alone, STAR first; the Environment window's own page stayed in
 # Strategy Data (acceptance-strategy-level-settings). RED on c1ea0d71's editor: its hub has no Mode > Sky Map.

@@ -1,4 +1,4 @@
-// Tests VERIFY_WAYPOINT_NETS' "except" OPTION (tests/scenarios/verify_waypoint_nets_except.h; Bishop 2026-11-20, to carry out his rule-6(a) ruling without hiding anything: on Genshd1 two
+// Tests VERIFY_WAYPOINT_NETS' "except" OPTION (tests/scenarios/verify_waypoint_nets_except.h; Bishop 2026-11-20, to carry out the rule-6(a) ruling without hiding anything: on Genshd1 two
 // AI modules, air06 (364) and apcend (367), each have an exit whose area has no alien way to the rest, and the auto-plot writes their networks anyway). Written 2026-11-20 by Melanikus
 // (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

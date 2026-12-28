@@ -1,5 +1,5 @@
 # ACCEPTANCE (Drake 2026-11-19, THE OWNER'S through Bishop: "Get them to finish this drag and place for object mode", item 3, PLACE; Vasquez's P3, acceptance-gizmo-surface-place,
-# taken over while his window is closed). THE PATH: his Genshd1 copy opened as a double click, Object Placement, asasas picked from the 45-degree corner. The gizmo's centre ball,
+# taken over while the window is closed). THE PATH: the Genshd1 copy opened as a double click, Object Placement, asasas picked from the 45-degree corner. The gizmo's centre ball,
 # HELD (drag-gizmo ... hold): the object follows the floor or wall under the pointer and is DRAWN there as it goes (surfacelive: its live copy, "drawn 1", away from where it was);
 # let go, it is kept there and the real object drawn there (gizmodrawn), with no save and no mode change; Esc while held puts it back where it was.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif

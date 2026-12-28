@@ -8,7 +8,7 @@
 # THE STATUS LINE SAYS SO (Drake's NIT on fb9dd458, Bishop's order 2026-12-01): a stop from outside Video mode (here the reopen) left the line saying "Previewing what
 # the game will play: ..." while nothing played; the open only adds its level memory after it. Video mode's frame now sees its preview stopped and says "Preview
 # stopped", the words its own Stop says, keeping what was said after them. RED (bishop-int c11d81eb): after the reopen the status still says "Previewing".
-# The clip is made by the run (verify_videomake: 120 s, a 440 Hz tone); his own Genshd1, as acceptance-video-mode.
+# The clip is made by the run (verify_videomake: 120 s, a 440 Hz tone); the Genshd1, as acceptance-video-mode.
 # RED (the editor before the fix): after the reopen, fmvpreview still says a frame, with "sound ended".
 # timeout 600
 # changes-data

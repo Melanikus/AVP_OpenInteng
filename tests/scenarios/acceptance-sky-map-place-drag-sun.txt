@@ -1,8 +1,8 @@
-# THE GROUND INSET FOLLOWS EVERY DRAG OF THE HOME, AND SHOWS THE SUN (2026-12-14). His report, on the proof in his Tools: "Moving the map's
+# THE GROUND INSET FOLLOWS EVERY DRAG OF THE HOME, AND SHOWS THE SUN (2026-12-14). The report, on the proof in the Tools: "Moving the map's
 # orientation in the planet worked first time and then it stopped updating", and "I have the planet "noon" aligned to sun at equator and it's
-# not updating"; and "Also I want real time updates as I move the gizmos, any gizmo". His level as he saved it (XTRANDED, sha256 da5959d2...):
+# not updating"; and "Also I want real time updates as I move the gizmos, any gizmo". The level as he saved it (XTRANDED, sha256 da5959d2...):
 # home PLANET 2, its sun STAR 1, the giant PLANET 3 and its MOON 4.
-# Measured first on exe-cache/010b1e0c.exe (the build in his Tools then): every place drag changed the record AND the game's sky (the sun's mark
+# Measured first on exe-cache/010b1e0c.exe (the build in the Tools then): every place drag changed the record AND the game's sky (the sun's mark
 # in the inset moved each time), but selecting the home left the inset aimed at the home, which is never on its own sky, so its eye stayed
 # where it last looked and the sun went out of the box: at 1110,172, then 835,-571, then 1627,41 (the box is 1166,215 606 by 454).
 # 1. One click on PLANET 2 aims the inset at it (Sky Map's clicks since 39603d59: one click aims, a double click selects); the map

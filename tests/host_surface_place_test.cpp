@@ -465,7 +465,7 @@ static double DeepestCorner(host::SurfacePlaceInput const &in, host::SurfacePlac
 
 // CLOSEST'S PUSH-OUT (Bishop's order 11-19, the owner's: "with CLOSEST, the push-out off the surface must use the object's extent along the SNAPPED axis (the side that meets the surface),
 // not always its y extent"; "with UP (G) it stays the y extent"): the snapped axis points out of the surface, so the box's face on the other side meets it, and the object is pushed out
-// by that face's distance from its place. The smart gun's own box (smart1 in his Genshd1: -199 -181 -1210 .. 181 225 1476, uneven on every axis, so each face gives its own number):
+// by that face's distance from its place. The smart gun's own box (smart1 in the Genshd1: -199 -181 -1210 .. 181 225 1476, uneven on every axis, so each face gives its own number):
 // upright onto each of a box room's six faces; turned a quarter about x (its +z up) onto a floor, which tells the snapped LOCAL axis from the normal's world axis; and UP on a wall. Each
 // case is checked twice: the place by the numbers, and its box's deepest corner on the surface (turned as the game draws it). The rule before pushed every case out by 225 (its +y side).
 static void TestClosestPushOut()

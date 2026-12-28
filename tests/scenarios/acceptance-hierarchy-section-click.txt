@@ -2,7 +2,7 @@
 # inteng (FUN_004889d0 0x489f5d-0x489f74): FUN_00559720(x, y) gives the object whose POLYGONS are under the pointer (the nearest along the ray, FUN_00559750), then FUN_00479da0 lets the selected
 # section go (+0x48 = 0) and makes the section that object is (FUN_0047f880) the selected one. A click on no section, or on nothing, leaves NONE selected.
 # Ours until this test: the section whose BOUNDING SPHERE the ray crossed, and a click on nothing kept the selection ("the click found nothing to aim along"): red there.
-# His file MelPyth_MarHUD, the Shotgun (x 300..430, y 400..660, z 400..1990: Frost's read for acceptance-hierarchy-melpyth-marhud), its reload frozen at its start; the camera 1 m in front of it.
+# The file MelPyth_MarHUD, the Shotgun (x 300..430, y 400..660, z 400..1990: Frost's read for acceptance-hierarchy-melpyth-marhud), its reload frozen at its start; the camera 1 m in front of it.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on
 state

@@ -1,7 +1,7 @@
 # ACCEPTANCE: Strategy Data's Help SHOWS inteng's text: on the Module flags bar, Help (0x36, FUN_00522950) clears the screen to black and writes
 # the camera and selection keys in white, from the screen's top left, until a click. The exit proof (editor_proofs.cpp, -exitproof step 3) said
 # "inteng's 829 letters are shown" from a pointer (textPanelText set to the text), never from the picture: a pointer can say "shown" over a screen
-# that draws nothing. This checks the PICTURE (panels-<n>.png, the whole screen as drawn; measured 2026-12-12 on his Tools' build 2806a7e6):
+# that draws nothing. This checks the PICTURE (panels-<n>.png, the whole screen as drawn; measured 2026-12-12 on the Tools' build 2806a7e6):
 #   picture 1, Module flags before Help: the level (0.059 of the screen black): the control, a picture the checks below must tell apart;
 #   picture 2, Help: the screen cleared (0.974 black), white letters in the first lines' box (0.064) with nothing grey between black and white
 #     (inteng's own font: 0.0000), and line 1, "2/8, tab, tab, Pitch up/down.", has its words at x 128 (0.31 of that box white) and nothing at

@@ -8,7 +8,7 @@
 #   just181.mp4  181 s: one second past the old bound, taken; its film 2715 frames
 #   ten.mp4      600 s: the new bound itself, taken, read whole and encoded in the 32-bit editor; its film 9000 frames
 # Each film is read back as the game finds it (verify_videomake check: SMK2, 128 x 96, 15 a second, that many frames, and no sound track).
-# THE PATH: his own Genshd1 (as acceptance-video-mode), his FMVs in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
+# THE PATH: the Genshd1 (as acceptance-video-mode), the FMVs in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
 # RED on bishop-int 2158ed5f (exe-cache/2158ed5f.exe), measured 11-29 with the first version's tone: "Not loaded: Import video: it is 181.1 s long; at most 180 s
 # is taken".
 # THE SHARD MADE AFRESH AFTER IT (as acceptance-video-mode): its FMVs maker and the two saves write into the shard's data copy ({datadir}/FMVs).

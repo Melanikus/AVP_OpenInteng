@@ -5,7 +5,7 @@
 # and saves. The state line is checked at each step and the file after each step and at the end (verify_journey: one start at its place, the object, one light more at its place, one polygon's
 # picture changed to the one the chooser put on it). No picture checks (the owner, 11-18 04:5x).
 #
-# THE GAME (lane G, Hudson, while he is away; never by hand), on the last copy: put in a run folder's own data as avp_rifs/Invasion.RIF (never his avp_rifs), then
+# THE GAME (lane G, Hudson, while he is away; never by hand), on the last copy: put in a run folder's own data as avp_rifs/Invasion.RIF (never the avp_rifs), then
 #   AvPx.exe -dev -hudson level=invasion frames=2000 seconds=120 meets=yes meetsagain=10
 # meets=yes logs "meets: start x y z" (PlayerStartLocation) and "meets-only-here: he's at x y z" on the level's FIRST frame (hudson.cpp SayWhatThePlayerMeets, done == 1; the
 # counts come 120 frames in), and meetsagain=10 (avpx drake-meets-again 2aae8cfa, for the game PR) logs "meets-again: he's at x y z", "meets-again: he's in room <name>" and

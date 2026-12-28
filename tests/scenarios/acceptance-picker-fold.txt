@@ -7,7 +7,7 @@
 # triangles cut along either diagonal, with the same places, picture, item type and flags; every triangle used once): the plain name shown, its file drawn
 # and placed (what Quick-create takes), the variant named in the tile's copies (pickerfolded), as a lookalike is.
 # THE SCENARIO'S OWN GAME ({datadir}-fold-game, tests/scenarios/make_shape_game.cpp, each file by the editor's own extractor): Invasion (it holds neither name); in
-# <game>\Tools\shape_rifs the old tools' pack's Pboost.RIF (a read copy of the owner's, owner-pack-copy: HIS CASE, the pack first in the lookup order); in
+# <game>\Tools\shape_rifs the old tools' pack's Pboost.RIF (a read copy of the owner's, owner-pack-copy: THE CASE, the pack first in the lookup order); in
 # <game>\shape_rifs sadar.rif (Lockdown4), sadar_stat101_m.rif (Stat101_M's sadar, named as the search names it), pboost.rif (Area52: behind the pack's, same
 # name), pboost_jockeycoop.rif (jockeycoop's pboost), and sadar_var001.rif (sadar with its first point moved 1 mm: ANOTHER surface, keeps its own tile).
 # RED on the exe before the fold (vasquez-resized e90fc73f's code, 6b262fc8.exe): sadar_stat101_m and pboost_jockeycoop have their own tiles; nothing is folded.

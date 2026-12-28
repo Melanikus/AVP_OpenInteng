@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-21, the owner's report through Bishop: "We can't scroll down to see message 1001..."). His Message window's number list holds the
-# game's 53 numbers and one more of his own, last: 54 rows. Here the last is message450.smk, the highest number the game's loader lets through (AvPx strategy_chunk.cpp
+# ACCEPTANCE (red first; Vasquez 2026-11-21, the owner's report through Bishop: "We can't scroll down to see message 1001..."). The Message window's number list holds the
+# game's 53 numbers and one more of the, last: 54 rows. Here the last is message450.smk, the highest number the game's loader lets through (AvPx strategy_chunk.cpp
 # MostLevelMessages; the editor never lists 1001: smk_header.h kMostMessageNumber, said to Bishop 11-21). The open list drew EVERY row under the box (dialogs.cpp), so its
 # foot ran off the window and the screen, and no person could reach the last rows. INTENG: the other lists of this kind are the DLL dialogs' Win32 drop-down lists, which show as many rows as
 # their resource's dropped height gives and then scroll, with a scroll bar, the mouse wheel and the keys. The Message number list is the owner's addition (inteng's box took a typed
 # number only), so it shows the rows of the DLL's own long list, Sound Edit's wav names (121 dialog units: 13 rows).
-# THE PATH: as acceptance-strategy-message-fmv-play (his own Genshd1, Message 47 on message13), with his list in the run's own {datadir}\FMVs (make-fmvs-long.cmd: his 53 message
+# THE PATH: as acceptance-strategy-message-fmv-play (the Genshd1, Message 47 on message13), with the list in the run's own {datadir}\FMVs (make-fmvs-long.cmd: the 53 message
 # names and message450): open the list, scroll to 450 with the wheel, pick it, Play; then the keys: Home, End, Enter.
 # RED on 956b2e91: the list opens with all 54 rows from y 218, 450's at 284 1172 300 18 on the hidden run's 729-high window: past it, so click-combo-row refuses it, and Play plays 47.
 # THE SHARD MADE AFRESH AFTER IT (Dietrich 2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
@@ -50,7 +50,7 @@ wheel down 14
 expect-field-has dialogcomborows |450 284 434 284 18
 picture 2
 
-# ---- a press on it picks it; Play plays HIS video
+# ---- a press on it picks it; Play plays THE video
 click-combo-row 450
 wait 300
 expect-field-has dialogcombos 450 284 200

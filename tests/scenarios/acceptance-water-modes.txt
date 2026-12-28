@@ -31,7 +31,7 @@ wait 400
 state
 expect-field watertiles tiles 0 sheets 0
 picture 2
-# STRATEGY DATA: drawn (the owner: "Water should also be visible in strategy mode"), and a click on it dips it there too (his any-click rule)
+# STRATEGY DATA: drawn (the owner: "Water should also be visible in strategy mode"), and a click on it dips it there too (the any-click rule)
 click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 camera -37755 -18758 110424 0

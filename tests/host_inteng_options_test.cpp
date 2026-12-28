@@ -120,7 +120,7 @@ int main()
 {
 	printf("IntengOptions.ini's numbers, by inteng's rules (FUN_0057a410 / FUN_0057a560)\n");
 	{
-		// his file, as inteng writes it (the nine keys, CR LF)
+		// the file, as inteng writes it (the nine keys, CR LF)
 		std::string const his = "Prefer Primary Video Card = No\r\nScreen Width = 2560\r\nScreen Height = 1600\r\nBilinear Filtering = Yes\r\nMax Texture Size = 1000000000\r\n"
 		                        "Prefer Palettised Textures = No\r\nForce 2d texturing = No\r\nForce 3d texturing = Yes\r\nWindows Mouse Pointer = No\r\n";
 

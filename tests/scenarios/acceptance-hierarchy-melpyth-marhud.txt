@@ -1,9 +1,9 @@
-# ACCEPTANCE: Hierarchy, Melanikus's own way, on his own file (Bishop, 2026-11-16). This file says what FINISHED is for this path.
-# His words: "HIERARCHY TO SEE HUD AND WEAPONS ANIMS", "DO I SEE THE PIXELS OF A POP UP", "CLICKING THAT SHIT ACTUALLY DOES SOMETHING".
+# ACCEPTANCE: Hierarchy, Melanikus's own way, on the file (Bishop, 2026-11-16). This file says what FINISHED is for this path.
+# The words: "HIERARCHY TO SEE HUD AND WEAPONS ANIMS", "DO I SEE THE PIXELS OF A POP UP", "CLICKING THAT SHIT ACTUALLY DOES SOMETHING".
 # The behaviour is inteng's, traced: AvP-docs/engine/inteng/reassess/hierarchy-trace.md (Select Hierarchy FUN_0048b8a0, open FUN_0048b550,
 # Select Sequence FUN_0048bc10, list dialog FUN_00475bf0). The examples are read from the file itself: reassess/hierarchy-examples.md
 # (MelPyth_MarHUD.RIF: 107 objects, 8 hierarchies M79 ... GSS50; M79's 7 sequences in play order).
-# The file is a read-only copy of his original (AvP-maps/MelPyth-M5/MelPyth/avp_huds/MelPyth_MarHUD.RIF), hostile input like any rif.
+# The file is a read-only copy of the original (AvP-maps/MelPyth-M5/MelPyth/avp_huds/MelPyth_MarHUD.RIF), hostile input like any rif.
 # Nothing here is typed: every choice is a click on what is drawn. Every check looks at the screen or at what the file holds.
 # EXPECTED TODAY (cut 10): RED from B1 on. Finished = every line ok.
 
@@ -12,10 +12,10 @@ level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelP
 pictures on
 state
 picture 1
-# B1: his file opens with inteng's start: camera slot 10 at 0,0,0 looking +z, Lighting off (Frost's trace: FUN_00447550 ->
-# FUN_00470550(10)); his guns lie around the origin, mostly beside and behind that camera, so only a little is in view at first
+# B1: the file opens with inteng's start: camera slot 10 at 0,0,0 looking +z, Lighting off (Frost's trace: FUN_00447550 ->
+# FUN_00470550(10)); the guns lie around the origin, mostly beside and behind that camera, so only a little is in view at first
 expect-not-empty 0.01
-# B1: as a user did, he moves back with Z (inteng's "Move backwards"): inteng moves about 1 m a second (FUN_0053d7f0: speed 6, DAT_005f071c, x the frame time clamped at 0.1 s, Frost), so 1.5 s reaches his guns
+# B1: as a user did, he moves back with Z (inteng's "Move backwards"): inteng moves about 1 m a second (FUN_0053d7f0: speed 6, DAT_005f071c, x the frame time clamped at 0.1 s, Frost), so 1.5 s reaches the guns
 hold Z 1500
 picture 4
 # the hub is inteng's white wireframe (FUN_00447550, view-state-table.md R-1): thin lines on black, so 1% (the textured level filled 5%)
@@ -35,7 +35,7 @@ expect-prompt 0
 expect-dialog Select Hierarchy
 # inteng SORTS the rows (FUN_00475bf0 at 0x47640e, byte order FUN_0053ed50: Dietrich, checked)
 expect-dialog-rows AutoShotgun|GSS50|M79|RailGun|ScopeRifle|Shotgun|Sniper|Taurus
-# B3: a CLICK on the second row opens his Shotgun, and inteng goes straight on to its "Select Sequence" list (FUN_0048b550's last call).
+# B3: a CLICK on the second row opens the Shotgun, and inteng goes straight on to its "Select Sequence" list (FUN_0048b550's last call).
 # (Shotgun, not M79: every MarHUD gun has a "Camera Root" section at 0 0 0, and M79's sequences start behind it, z -581..0, so through
 # C it shows black at their start, in inteng too; the Shotgun sits in front, x 300..430, y 400..660, z 400..1990: Frost's read.)
 click-row 6

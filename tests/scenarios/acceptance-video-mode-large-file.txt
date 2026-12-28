@@ -5,7 +5,7 @@
 # every catch). The clip is made fresh by the run (verify_videomake make: the repository holds no game video; its only video is our own test clip in tests/ffmpeg-hostile): 640 x 360 at 15 a second with its 440 Hz tone, 10 MB,
 # then grown to 250 MiB with an MP4 "free" box (a box every reader passes over: the same pictures and sound, the file as big as the bound lets one be).
 # Checked: it is taken whole, Preview makes and plays its film, Save writes it and says its header (SMK2 128 x 96 at 15 a second, 22050 Hz 8-bit mono).
-# THE PATH: his own Genshd1 (as acceptance-video-mode), his FMVs in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
+# THE PATH: the Genshd1 (as acceptance-video-mode), the FMVs in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
 # NOT RUN RED, on purpose: on bishop-int 2158ed5f a 599 s file is refused at once by the old 180 s bound, the red acceptance-video-mode-ten-minutes and -edges already
 # show, and its first wait would then hold for 15 minutes. This file is the new bound's worst case, proven green.
 # COST: about 260 MB written into the shard's data copy and read back; the shard's data is made afresh after it.

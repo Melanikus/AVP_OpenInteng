@@ -1,5 +1,5 @@
-# THE RAIN PREVIEW SHOWS THE DROPS' LEAN (Bishop's order 12-01, the owner's wind per room: "the preview draws the drops' lean"). On his own StrandedRain (the private
-# copy acceptance-rain-preview.txt uses, of his Custom\StrandedRain.rif, becd1d4b: 27 modules ticked, none with a wind of its own), Strategy Data, Module flags, then
+# THE RAIN PREVIEW SHOWS THE DROPS' LEAN (Bishop's order 12-01, the owner's wind per room: "the preview draws the drops' lean"). On the StrandedRain (the private
+# copy acceptance-rain-preview.txt uses, of the Custom\StrandedRain.rif, becd1d4b: 27 modules ticked, none with a wind of its own), Strategy Data, Module flags, then
 # View Flag > Rain (AvPx): besides the edges of where the rain lands, every 3rd cell that rains (across and along) gets a line along a drop's last 3 m of fall, by
 # AvPx's own Drift at its mean slant (avpx_rain_preview.h). The state line's rainpreview gives how many and the first one's lean: how far a drop moves in x (dx)
 # and z (dz) over those 3000 units. With no wind of its own, AvPx's old drift: toward +x, 0.2685 a unit, so dx 805 or 806 and dz 0. Then the bar's Rain (AvPx) >

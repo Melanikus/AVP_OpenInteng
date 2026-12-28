@@ -70,7 +70,7 @@ int main()
 		Check(box.Buttons().size() == 2 && box.Buttons()[0].box.y == w.y + 0xbe, "Ok at 0xbe");
 	}
 
-	// A LONG COMBO LIST (the owner 11-21, through Bishop: "We can't scroll down to see message 1001..."): the Message window's number list holds the 53 stock messages and his 1001. Opened,
+	// A LONG COMBO LIST (the owner 11-21, through Bishop: "We can't scroll down to see message 1001..."): the Message window's number list holds the 53 stock messages and the 1001. Opened,
 	// every row it draws must lie on the screen, or a person can never press the rows past the screen's foot. The window is the Message window's (strategy_screen.cpp MissionTextWindow:
 	// 500 x 400, the number box at 0x1e, 0x24, 300 x 0x12) on a hidden run's 1008 x 729 screen.
 	{

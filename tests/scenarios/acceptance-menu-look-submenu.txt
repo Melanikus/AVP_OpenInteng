@@ -3,7 +3,7 @@
 # "Remove keyframe flag" open menus of their own. The menu font is Tools\font16.fnt, read at run time (the run's IntengTools setting).
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> mlooksub verify_light
 
-# inteng's menu font for any runner (Bishop 11-16): his installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
+# inteng's menu font for any runner (Bishop 11-16): the installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on

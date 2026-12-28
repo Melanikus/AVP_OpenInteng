@@ -3,7 +3,7 @@
 # The game takes the sky's air from the planet the star system record says the map stands on (SunLight_SetSystem: homeAir), which with a ship home is still that
 # planet (its home body, kept for stock AvP): so the day sky in space was that air's. Here the ship is the home from the start (make_ship_level, home) and PLANET 2, the
 # record's own home, is given the air ICE, the state after the switch he did. The ground view then, by day, from the ship: black sky, no ICE day-sky haze.
-# The level is the one he had open (his Als-dm, kept under editor-scene-maps; not in the repository).
+# The level is the one he had open (the Als-dm, kept under editor-scene-maps; not in the repository).
 # RED on exe-cache/0e381c71.exe: the sky under the horizon line is one flat grey (60656a, the ICE air's day sky): all of the box. Green: space, the nebula and the stars.
 make-level make_ship_level.exe {datadir}/avp_rifs/ShipAir.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif 1 home
 level {datadir}/avp_rifs/ShipAir.rif

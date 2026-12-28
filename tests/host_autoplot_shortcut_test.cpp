@@ -236,7 +236,7 @@ int main()
 		Check(FlagsOf(plan.list, 3, 4) < 0 && e.joined == 0 && e.kept == 0, "a hanging-band exit (700 under its soffit): no end made there, its door box not joined");
 	}
 
-	// RULE 2 WITH NO CLIMB STATION (Dietrich 11-20, his 11 ends: the arriving alien held by its doorway's door box steps DOWN into that same exit's own box and on across the
+	// RULE 2 WITH NO CLIMB STATION (Dietrich 11-20, the 11 ends: the arriving alien held by its doorway's door box steps DOWN into that same exit's own box and on across the
 	// floor): door boxes 2 and 4 each joined to their own exit's box (3, 5), a floor (6) between the two exit boxes, and a ceiling of two boxes (0, 1) one box longer than the
 	// floor way. Each exit box made an end (no step on to the floor): both lanes hold, nothing joined (no station), the floor still steps into each exit box
 	{

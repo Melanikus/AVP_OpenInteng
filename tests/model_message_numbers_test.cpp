@@ -5,7 +5,7 @@
 // WHAT IT CAN'T CHECK HERE: that the table is what the game's own data makes. That data (language.txt, FMVs\ and the 63 stock levels) is
 // Rebellion's, and never on a public machine, so GitHub can't run that check: tools/make-message-numbers.js --check, run from the game's folder, does, by hand,
 // on the owner's PC, on the STOCK files (checked against Steam's own depot manifests; a mapper's own edited levels are not the stock game, and a
-// player who gets his map has the stock levels). This test checks the table's own consistency (the counts the stock data gave, 2026-11-22: 118
+// player who gets the map has the stock levels). This test checks the table's own consistency (the counts the stock data gave, 2026-11-22: 118
 // clean, 45 old-line, 2 stock films no level uses, 144 and 237; nothing past 450) and the rules and words built on it. (The 11-21 lists, 44
 // old-line and 103 / 144 / 237, were read from a folder holding the owner's own edited Derelict, where 103 is dropped and 1 is used.) It runs none of the editor and reads no file. The program gives back a non-zero
 // result if any check failed. Each check's words say what it proves.

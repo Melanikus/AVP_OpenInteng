@@ -1,4 +1,4 @@
-# PROOF (2026-12-14): A SHIP ON SKY MAP WEARS ITS OWN TEXTURES, PIXEL BY PIXEL. Seen that day, relayed: "Also no textures ?" (his still: the Sulaco grey in its select
+# PROOF (2026-12-14): A SHIP ON SKY MAP WEARS ITS OWN TEXTURES, PIXEL BY PIXEL. Seen that day, relayed: "Also no textures ?" (the still: the Sulaco grey in its select
 # box), then "in 4". Each triangle of a ship was drawn in one colour, the mean of its picture over the triangle (sky_ships_view.cpp), so a face showed one flat colour
 # whatever its picture held. Now each ship's picture goes to the renderer (LevelView_SetPicture; avpx R_SetEditorPicture) and its triangles wear it by their
 # texture places, still lit per triangle as the planet balls are and still hiding their far side.

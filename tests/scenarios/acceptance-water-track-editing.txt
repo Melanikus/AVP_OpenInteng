@@ -1,5 +1,5 @@
-# AVPX'S WATER IS DRAWN ON THE TRACK EDITING SCREEN TOO (OI #169). His words in the issue, 2026-12-17, testing alpha.14 (as relayed that day): "Water doesn't show, seems to be its own rendering mode", while he
-# edited tracked objects; his pick: "Track Editing only". The water was drawn on Object Placement's screen and on Strategy Data's only (acceptance-water-modes holds the hub and Waypoint at
+# AVPX'S WATER IS DRAWN ON THE TRACK EDITING SCREEN TOO (OI #169). The words in the issue, 2026-12-17, testing alpha.14 (as relayed that day): "Water doesn't show, seems to be its own rendering mode", while he
+# edited tracked objects; the pick: "Track Editing only". The water was drawn on Object Placement's screen and on Strategy Data's only (acceptance-water-modes holds the hub and Waypoint at
 # none), and Track Editing is another screen of the same editor, entered from Object Placement with the object selected (inteng's Object Placement and Track Editing are one menu object): none was
 # drawn there. The Genshd1 with ONE water surface (the level acceptance-water-modes makes), 2 m above it, looking down at 45 degrees. watertiles is what AvPx's own draws put on the card
 # this frame. CONTROL: Object Placement draws it. RED on alpha.14's exe (863f5ba5, fbdafd1e0): Track Editing draws none ("tiles 0 sheets 0").

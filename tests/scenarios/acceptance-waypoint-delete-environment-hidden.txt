@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (Dietrich 2026-11-21, the owner's "Delete then re-plot gives the same file as a plain re-plot", at the Environment's scale; waypoint_delete.h). His Genshd1
+# ACCEPTANCE, HIDDEN (Dietrich 2026-11-21, the owner's "Delete then re-plot gives the same file as a plain re-plot", at the Environment's scale; waypoint_delete.h). The Genshd1
 # as Steam ships it: Alien auto waypoint > Environment with Overwrite ticked (the plain re-plot: the stock networks replaced, after the question), saved; then Delete All
 # Waypoints, Yes, and Environment again as its dialog opens (nothing has alien waypoints now, so nothing to overwrite and no question), saved.
 # THE TWO COPIES COMPARED WHOLE: nothing but WAYPOINT chunks changed (verify_level_same --drop WAYPOINT: SAME). With the WAYPOINT chunks compared too, one difference is there

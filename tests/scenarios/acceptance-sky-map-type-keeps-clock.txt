@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-12, his answer on the scale report: after a moon's type change "Everything moved", the whole system, not only the
+# ACCEPTANCE (red first; 2026-12-12, the answer on the scale report: after a moon's type change "Everything moved", the whole system, not only the
 # moon). The lead tried here: a record written puts Sky Map's own clock back to the system's start, because the view reads the record again on the
 # level's new generation (star_proof_view.cpp ReadTheRecord: eighths, clockAdded and clockPlaying all set to 0). A star, a planet and a moon (the
 # system written into the level, so the game has it on its sky), then the clock set three ways, and after each the moon's type changed with Ok:

@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-18, OI, Shape Mode: REMOVE THE PIECES; a mapper tried Shape Mode on his own level and asked "How do I remove frag pieces?"). The only way back was "Put the applied pieces back", in the same
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: REMOVE THE PIECES; a mapper tried Shape Mode on the level and asked "How do I remove frag pieces?"). The only way back was "Put the applied pieces back", in the same
 # session with nothing else changed. Shape > Remove the pieces... takes a shape's own pieces out of the level, on the mapper's yes, whatever put them there (the game's own, or an Apply in an earlier session):
 # the question says how many pieces the shape holds, how many one break throws, which objects use the shape, and that the object then breaks with no pieces (the game plays its explosion sound and throws nothing,
 # bh_debris.cpp). The way back is the same as Apply's: Shape > Put the applied pieces back. The game's reader (chunk_load.cpp) gives a shape with no SUBSHAPE and no fragment type no fragment description, so

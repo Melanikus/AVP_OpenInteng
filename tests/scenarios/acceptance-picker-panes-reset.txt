@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop's order: the proofs of Frost's live panes, his safety case AvP-docs/tools/frost/pickertime/
+# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop's order: the proofs of Frost's live panes, the safety case AvP-docs/tools/frost/pickertime/
 # SAFETY-CASE-live-panes.md sections 5 and 8, Drake's hole 2): A LOST DEVICE WHILE THE PANES ARE LIVE. The game keeps one device and Resets it (d3_func.cpp
 # R_BeginScene); the panes' atlas and depth are made again after it, empty, and drawn into every frame, so nothing is lost; the state block is let go BEFORE the
 # Reset (held, the Reset fails INVALIDCALL and the game would loop). The harness's resize-win Resets the device as dragging the window's edge does.

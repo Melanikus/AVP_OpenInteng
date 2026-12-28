@@ -472,7 +472,7 @@ int main()
 	Check(plan.floorBoxes >= 10 && plan.list.size() - plan.floorBoxes == 1, "6 m of corridor: " + std::to_string(plan.floorBoxes) + " floor tiles under 1 ceiling highway box (the floor price, " +
 		std::to_string(host::kAutoPlotFloorPrice) + ")");
 
-	// THE CEILING TILED (Drake's rule from his hand-built Ops01, 11-19): the route with the fewest boxes wins, so the ceiling a few long boxes edge to edge, the floor many.
+	// THE CEILING TILED (Drake's rule from the hand-built Ops01, 11-19): the route with the fewest boxes wins, so the ceiling a few long boxes edge to edge, the floor many.
 	// The ways' ceiling covered only where an alien way went (Genshd1 v2d: Ops01's door box 0 an island 2 m past the ceiling's last box); the grid's ceiling over every floor
 	// cell covers it all
 	printf("THE CEILING TILED FROM THE CEILING OVER THE FLOOR CELLS\n");

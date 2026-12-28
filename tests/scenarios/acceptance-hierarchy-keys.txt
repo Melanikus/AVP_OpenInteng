@@ -3,7 +3,7 @@
 #  - Ctrl+R (FUN_00479590 -> FUN_0047f720 -> FUN_00480eb0): every frame of the ROOT section's current sequence turned half round the vertical (x and z negated, the orientation turned): the gun
 #    swings round, at once (inteng changes its player's frames with the chunks).
 #  - Ctrl+F (FUN_004795d0): every sequence posed at its start and lowered by its lowest point (each stands on the floor); the player is left on the LAST sequence of the list.
-# The path: his file by start-args, the pop-up, the keys; every check reads the screen or the state line's words.
+# The path: the file by start-args, the pop-up, the keys; every check reads the screen or the state line's words.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on
 state

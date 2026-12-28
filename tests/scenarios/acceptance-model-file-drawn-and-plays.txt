@@ -2,7 +2,7 @@
 # objects in the 3D view; a click picks one, Mode > Hierarchy opens on its hierarchy, and P plays the sequence in the view. The model proof
 # (editor_proofs.cpp, -modelproof) said "the file's objects drawn: N" from ModelObjects_Count() (the objects BUILT), and "Model file: WORKS ...
 # its sequence playing" from HierarchyView_Position() and HierarchyView_IsPlaying(), never from the picture. This checks the PICTURE (measured
-# 2026-12-12 on his Tools' build 2806a7e6):
+# 2026-12-12 on the Tools' build 2806a7e6):
 #   picture 1, the camera at the minigun's corner (45 round, 45 up): its objects drawn (0.089 of the picture away from the black background);
 #   picture 2, the control: the camera far off, turned away from them: black (0.998);
 #   picture 3, Hierarchy on the picked minigun's hierarchy, the camera 1.5 m back from the origin and 0.7 m up (the hierarchy is drawn at the

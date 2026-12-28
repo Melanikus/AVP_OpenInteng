@@ -580,7 +580,7 @@ static void ShiftT(char const *path, std::string const &where)
 
 	Check(tracked.size() == byHand, where + ": Shift+T's list is every object holding an OBJTRAK2 (" + std::to_string(byHand) + ")");
 
-	// every track is written twice below and each write puts the level together again: the whole update is run on Invasion (his level, 50+ tracks) and on the first two other levels that hold
+	// every track is written twice below and each write puts the level together again: the whole update is run on Invasion (the level, 50+ tracks) and on the first two other levels that hold
 	// tracks, so the test stays inside its time (the list itself is checked on every level, above)
 	static int shiftTLevels = 0;
 

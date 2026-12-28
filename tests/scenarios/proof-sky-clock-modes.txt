@@ -1,6 +1,6 @@
 # PROOF (2026-12-14): THE SKY'S CLOCK PLAYS IN THE OTHER MODES, FROM "AvPx Sky Map" > "Play the sky...". Asked for that day: "On the other modes I want 'AvPx Sky Map' entry,
 # it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset (to the actual start time saved in the Sky Map, other modes play the
-# sim but don't change/set it's start time, reloading the map would return you to zero)". On his level with the Sulaco (his Als-dm, kept under editor-scene-maps, not in
+# sim but don't change/set it's start time, reloading the map would return you to zero)". On the level with the Sulaco (the Als-dm, kept under editor-scene-maps, not in
 # the repository), in Light Sourcing: the window opens; Play at 3600 sim seconds a second (an hour a second) moves the game's clock (the state's starproof clock);
 # Stop holds it; Reset puts it back at the level's saved start (clock 0), held; nothing is written to the level (no change to save).
 # RED on exe-cache/91295744.exe: Light Sourcing's bar has no AvPx Sky Map.

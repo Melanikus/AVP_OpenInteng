@@ -1,6 +1,6 @@
 # A STAR MADE A PULSAR IN ITS SETTINGS: ON A ONE-STAR SYSTEM, TAKEN AS THE SUN (2026-12-14). The report, on the proof in the Tools build
-# (82bbd294): "selecting star type to pulsar doesn't do anything, when I reopen it is back to whatever I had before"; his steps: Settings on
-# a star, Type PULSAR, Ok, then Settings on the same star again, in the same session. His level as he saved it (XTRANDED, sha256 da5959d2...):
+# (82bbd294): "selecting star type to pulsar doesn't do anything, when I reopen it is back to whatever I had before"; the steps: Settings on
+# a star, Type PULSAR, Ok, then Settings on the same star again, in the same session. The level as he saved it (XTRANDED, sha256 da5959d2...):
 # one star, STAR 1, the system's sun, with PLANET 2 (home), PLANET 3 and its MOON 4. Measured on 82bbd294: the Ok was refused by the game's
 # reader ("it has no star or black hole": the game lights a map from a star or a black hole, never a pulsar alone), said only on the status
 # line; the form on reopen read the record right (G, OUR SUN).

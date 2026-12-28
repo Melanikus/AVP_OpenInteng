@@ -1,8 +1,8 @@
 # PROOF (2026-12-14): THE EDIT FORM SHOWS A PLANET'S TYPE EVEN WHEN ITS DAY OR TILT IS ITS OWN. A planet has a look's colour, but its axis tilt is its own (1.5
 # degrees, the Earth look's is 23.44): the rule of 2026-12-12 says such a planet is no look (an Ok must never put the look's day and tilt over its own), and its
-# Planet type box was left EMPTY. Seen on his Als-dm PLANET 2 in a probe's still. Now the box shows the look it is painted as, and an Ok that doesn't touch it
+# Planet type box was left EMPTY. Seen on the Als-dm PLANET 2 in a probe's still. Now the box shows the look it is painted as, and an Ok that doesn't touch it
 # changes nothing (the type is applied only when the pick differs from what the box showed).
-# His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...).
+# The level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...).
 # 1. PLANET 2 selected, its form: the Planet type box reads ROCKY, AS THE EARTH.
 # 2. Ok with nothing touched: "PLANET 2 not changed" (the look is not put over its own day and tilt), and the saved copy is read by the game.
 # RED on exe-cache/dce92582.exe: the box is empty (dialogcombos "-").

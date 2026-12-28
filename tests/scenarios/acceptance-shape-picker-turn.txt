@@ -4,7 +4,7 @@
 # the selected tile (the first, WPDISC: the Predator's disc, first of the pickups since AvP #430) is drawn live in the level's frame, turning once round every 8 s: the state line says which panes were drawn live and
 # at what turn (pickerturns "<name>~<degrees>"), and three pictures 500 ms apart differ in its box (it moves). pickerpanes says how many drawings the card holds.
 # THE TWO TURNING CHECKS WAIT FOR THE GPU SIDE (Frost's, behind shape_pane_gpu.h): with its stand-in every upload is refused ("not in yet"), the tiles stay still
-# pictures and both fail, allowed and named here; when his lands, the allow-fail goes and they must pass.
+# pictures and both fail, allowed and named here; when the lands, the allow-fail goes and they must pass.
 # RED on vasquez-picker-levelshapes 263d8ad4's build: no pickerturns, no pickerpanes, the tile still.
 #ini DataFolder={datadir}-picker-turn-game
 make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-turn-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs

@@ -33,7 +33,7 @@ wait 3000
 expect-status cancelled by a right press
 expect-number status AutoLink: 1 309
 expect-no-dialog
-# ---- out, a copy saved and read back through the game's loader (the measure against the stock links is printed, not checked: his inteng-saved result is the oracle when it comes)
+# ---- out, a copy saved and read back through the game's loader (the measure against the stock links is printed, not checked: the inteng-saved result is the oracle when it comes)
 item 0x64
 expect-screen Construction
 save-copy

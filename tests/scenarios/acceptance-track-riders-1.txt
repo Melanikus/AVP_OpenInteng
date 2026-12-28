@@ -1,5 +1,5 @@
 # ACCEPTANCE (Vasquez 2026-12-02, Bishop's order on the owner's goal: "a dropship or APC arriving with AvPx players aboard, carried by a track object, while AvP
-# players walk"; his ruling: only track objects a mapper flags in Open Inteng carry riders, AvPx only), PART 1 of 2. TRACK PROPERTIES' FIFTH BOX, "Carries
+# players walk"; the ruling: only track objects a mapper flags in Open Inteng carry riders, AvPx only), PART 1 of 2. TRACK PROPERTIES' FIFTH BOX, "Carries
 # riders (AvPx)" (avpx_ride.h): on a track object (a placed object whose strategy is a Track Object, kind 72 or 80) Track Properties has it under inteng's four;
 # ticked, Ok, and Stop Track Edit writes one AVPXRIDE record (Frost's version 1, AvP-docs review/avpxride-record-frost.md) in the level's AVPXDATA. The object's
 # info lines say "Carries riders (AvPx)" after "Has Track". Mode > Save writes the level (here, a level the harness opened, as a copy: the editor's

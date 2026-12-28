@@ -4,7 +4,7 @@
 # whole box, written into the level at once (WaypointMode::MouseSetBox, as every waypoint edit); Exit (every network again). Then the same on a box of Ops01 with its z arrow; File >
 # Save a copy. The copy, read back by the game's own loader (verify_waypoint_boxes, Vasquez's gate), holds exactly one moved box in each of the two AI modules (153 opscen03, 158 Ops01)
 # and no other change in any of the 244 networks.
-# HIS FILE: a private copy of his Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click.
+# THE FILE: a private copy of the Steam Genshd1, Dietrich's auto-plot v2d (21f1578e: vasquez-wpall-level), opened as a double click.
 # RED on vasquez-wpedit before it (26119a42): the box opens, but no gizmo is shown on it (no boxgizmo field).
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-wpall-level/Genshd1.RIF

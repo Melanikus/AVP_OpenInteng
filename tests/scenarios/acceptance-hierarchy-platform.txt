@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): Hierarchy's PLATFORM FLOOR (hierarchy-closeout-frost.md TB-4; Vasquez 2026-11-17). inteng: FUN_0048d230 makes the floor at the mode's start (0x4887e0), one polygon
-# 2 m wide (x -1 .. 1 m) and 20 m long (z -10 .. 10 m) at y 0, textured with "Platform.rim" or, when that is not found (his Tools folder has none), flat WHITE (0x48d30e); FUN_0048d5c0 (every
+# 2 m wide (x -1 .. 1 m) and 20 m long (z -10 .. 10 m) at y 0, textured with "Platform.rim" or, when that is not found (the Tools folder has none), flat WHITE (0x48d30e); FUN_0048d5c0 (every
 # frame, 0x48a976) shows it while Platform > Toggle on/off has the platform on and hides it when off. RED before: ours showed only the words "Platform speed ...", no floor.
 # The file ShotgunBot (its marine), a copy of the scenario's own (outside inputs); the camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower part of the view, white. With NO Platform.rim beside the editor the status line says so (issue #205), and says it ONCE in the log however often the platform is put on.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/oi-scenario-inputs/ShotgunBot.RIF

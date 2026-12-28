@@ -1,10 +1,10 @@
 # ACCEPTANCE: Hierarchy's VIEW MENU and the bar's own behaviour (Dietrich, 2026-11-16; hierarchy-100 PLAN.md; rows: AvP-docs/engine/inteng/reassess/hierarchy-view-sound-dietrich.md
-# C-45, C-5c, C-38, M-HELP, M-TICK). The path: his file opened by start-args, the bar clicked; every check reads the screen (the bar's drop-down as drawn, the text over the view).
+# C-45, C-5c, C-38, M-HELP, M-TICK). The path: the file opened by start-args, the bar clicked; every check reads the screen (the bar's drop-down as drawn, the text over the view).
 #  - M-TICK: Adaptive Degradation (0x45), Dummy Objects (0x5c) and Save changes to sequence times (0x48) flip their switch and call the menu object's method +0x2c with the command
 #    and the switch's new value (0x4896ef, 0x489714, 0x488aa7; 0x4b90b0 -> FUN_004b7500): the item is "on" exactly while the switch is; all start off. Toggle on/off (0x4c, 0x4897f3) has none.
 #  - M-HELP: Help is a bar TITLE with no items (set 1, kind 0, command 0x38): a press on it returns 0x38 at once (FUN_004b7dd0 0x4b7fe1-0x4b7ff8), no drop-down; Help (FUN_0048ab60)
 #    shows its two pages as full text screens (FUN_004724f0, "Click to continue."), each closed by a click.
-# inteng's own menu font (Tools\font16.fnt, read at run time as hostile input) from his inteng tools folder, as Drake's menu runs have it: an "on" item's words are drawn YELLOW in it (H-5e)
+# inteng's own menu font (Tools\font16.fnt, read at run time as hostile input) from the inteng tools folder, as Drake's menu runs have it: an "on" item's words are drawn YELLOW in it (H-5e)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on

@@ -4,7 +4,7 @@
 # (LevelView_Draw puts it), so it was always one frame's step behind: while A / Z were held it was sized for where the camera had been, and caught up when the camera stopped.
 # gizmolag: the most an arrow came out off its 90 pixels, in tenths, measured after each frame's drawing with the camera it was drawn from, in the last 2 SECONDS (kept by time, not by
 # state line: a held key's frames come before the hold's own state line, and a check asks for a new one; a window by state line read 0 on the base, Drake's first two tries).
-# A hidden run draws at inteng's 25 frames a second (the frame cap), as his; CameraSpeed 150 (24.5 m a second) makes each frame's step about a metre, a step his eye can see.
+# A hidden run draws at inteng's 25 frames a second (the frame cap), as the; CameraSpeed 150 (24.5 m a second) makes each frame's step about a metre, a step the eye can see.
 # Measured (Drake's probe, a scratch build keeping the worst for the whole run): the base 12.1 then 17.5 pixels off; a control made two frames behind 22.0 then 30.1.
 # RED on the base (the gizmo made before the frame's camera): each hold's lag is many pixels.
 #ini CameraSpeed=150
