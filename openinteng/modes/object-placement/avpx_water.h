@@ -1,4 +1,4 @@
-// avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop: "In open inteng I want to be able to place
+// avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29: "In open inteng I want to be able to place
 // water in Object Placement mode (Create) add 'Water Surface (AvPx)'"; "as big as I want"). The names and their meaning are Melanikus's
 // water_surface.h of the same day, which his Create, drawing and handles call; the record is the AVPXWATR version 1. Written 2026-11-29, from Melanikus's water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

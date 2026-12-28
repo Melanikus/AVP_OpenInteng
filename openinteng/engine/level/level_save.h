@@ -1,4 +1,4 @@
-// level_save.h: Save writes the level OVER the file it was opened from, keeping the one before as "<file>.bak" (THE OWNER'S RULING, Melanikus 2026-11-16 through Bishop: "Overwrite, with
+// level_save.h: Save writes the level OVER the file it was opened from, keeping the one before as "<file>.bak" (THE OWNER'S RULING, Melanikus 2026-11-16: "Overwrite, with
 // backup"; it replaces owner-intent 7's save-a-copy). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // SAFELY, in this order: the file to save over is checked (below); the level is written to a temporary file in the target's own folder ("<file>.saving"); that file is read back through the

@@ -1,4 +1,4 @@
-# RAIN (AvPx)'S ROOF PREVIEW (the owner, 2026-11-29, through Bishop: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"). On a
+# RAIN (AvPx)'S ROOF PREVIEW (the owner, 2026-11-29: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"). On a
 # StrandedRain (a private copy of Custom\StrandedRain.rif, becd1d4b: 27 modules ticked), Strategy Data, Module flags, then View Flag > Rain (AvPx): the view
 # shows where each ticked module's rain lands (avpx_rain_preview.h). THE SAME RULE: AvPx's own roof maps of this file are exactly what the editor's preview reads (the
 # state line's rainpreview). AvPx at the editor's pin, 426c092c (AvP #329's merge: lines from the sky, a face down met first is a landing, the overlap rule), on

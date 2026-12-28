@@ -516,7 +516,7 @@ static void Split(char const *name, Box const *boxes, size_t count, size_t inner
 	Check(split == 1 && plan.centresShared == 0, std::string(name) + ": no aim held by another box (" + std::to_string((unsigned long long)plan.centresShared) + " shared)");
 }
 
-// a piece that would be under 0.9 m: the entry left whole and named (Bishop: "name any piece that would fall under 0.9 m and stop there")
+// a piece that would be under 0.9 m: the entry left whole and named ("name any piece that would fall under 0.9 m and stop there")
 static void SplitRefused(char const *name, Box const *boxes, size_t count, size_t outer, int32_t outerWest)
 {
 	host::AutoPlotPlan plan = Plan(boxes, count);

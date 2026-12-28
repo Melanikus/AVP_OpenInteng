@@ -49,7 +49,7 @@ namespace host
 	// The stretches of from..to left free by the blocked ones (each a from, to pair, in any order, overlapping or not), in order
 	std::vector<std::pair<double, double> > AutoPlot_CloserFree(double from, double to, std::vector<std::pair<double, double> > const &blocked);
 
-	// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds on Hudson's runs, 11-21; Bishop: "a closer must not reach into the body of an alien standing at ANY
+	// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds on Hudson's runs, 11-21; "a closer must not reach into the body of an alien standing at ANY
 	// other box's point within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role"). An alien whose body is in two boxes is sent by
 	// the game to its route's start box's point (bh_waypoint.cpp 169-189). Where it ends up there, its body is in that box; if a closer reaches into that body too, it is
 	// held by two again and sent to the same point, so it never moves on. Two places it ends up:

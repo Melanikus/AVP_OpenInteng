@@ -9,7 +9,7 @@
 // so two tiles of one square (a floor over a floor) are never in one group. A side is at most mostSide / squareEdge squares: the caller's (11-20: Ops01's 39 m
 // floor one box along, not five); kAutoPlotMergeMostSquares only keeps that number whole (no level is 2.4 km across). The side never costs work: a group's tiles are
 // each looked at once, and only its one row that is not whole is looked at in vain.
-// FLOOR PRICE (the stock route search takes the fewest boxes): the caller keeps mostSide well under its ceiling lanes' length (Dietrich: 4000 against 12 m), so a floor
+// FLOOR PRICE (the stock route search takes the fewest boxes): the caller keeps mostSide well under its ceiling lanes' length (4000 against 12 m), so a floor
 // alien's route up a station still has fewer boxes than the floor's.
 // HOSTILE INPUT: more than kAutoPlotMergeMostTiles tiles, a square holding more than kAutoPlotMergeMostPerSquare (floors one over another), an edge or a side that is not a finite number above 0 (or a side shorter than an edge), or a rise that is not
 // a finite number of 0 or more (0: the same heights only), and nothing is

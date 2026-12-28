@@ -1012,7 +1012,7 @@ static bool StrategyViewIsADialog(int32_t kind, uint8_t const *id, std::vector<u
 	return false;
 }
 
-// THE OWNER'S ADDITION (11-18, through Bishop: the editor reads the user's FMVs): what the game makes of a Message strategy's number as an FMV, on the status line. Strategy n plays
+// THE OWNER'S ADDITION (11-18: the editor reads the user's FMVs): what the game makes of a Message strategy's number as an FMV, on the status line. Strategy n plays
 // FMVs\message<n>.smk from the data folder (FMV-T-3, FMV-T-5 of reassess/fmv-trace-dietrich.md); fmv_files.h reads the file's header as hostile input and says what it is
 // The words a pick said about its target when the Save would not keep it ("MAIN03 has no strategy, so Save will not keep it as a target"): the Edit Strategy hint says them in its place
 // until the next pick or until the view is opened again (added 2026-12-18 for AVP_OpenInteng: the Save drops such a target and said nothing)

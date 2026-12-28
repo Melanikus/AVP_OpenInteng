@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-21, the owner's report through Bishop: "her video is long so it got stuck for a few seconds, we need a loading video %"). The film is
+# ACCEPTANCE (red first; 2026-11-21, the owner's report: "her video is long so it got stuck for a few seconds, we need a loading video %"). The film is
 # 164.7 s (2,471 frames). Play read its WHOLE sound before anything played (fmv_preview.cpp MakeSound: every frame decoded into one OpenAL buffer), on the editor's own thread, so
 # the window stopped drawing for seconds. The fix streams the sound: a few frames at a time into OpenAL buffers queued one after another, so Play starts at once and the window
 # never waits; then no load is left for a % to show.

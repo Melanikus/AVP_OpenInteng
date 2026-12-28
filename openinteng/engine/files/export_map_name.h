@@ -1,5 +1,5 @@
 // export_map_name.h: the name Export map gives a level's tree, the level's OWN name, kept as the game will list it, or refused saying why (the owner,
-// 2026-11-28, through Bishop: "The game's rule, never rename"). Written 2026-11-28 for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// 2026-11-28: "The game's rule, never rename"). Written 2026-11-28 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no editor state.
 //
 // THE RULE IS THE GAME'S, by its own code: AvPx's custom maps page lists a level in avp_rifs\Custom by its file's name without ".rif", and only when that name

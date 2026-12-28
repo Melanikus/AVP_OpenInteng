@@ -267,7 +267,7 @@ namespace host
 	std::string ShapePicker_OpenWords(ShapePickerLayout const &layout, ShapePickerView const &view, std::vector<ShapePickerTile> const &tiles, size_t drawn,
 		size_t failed);
 
-	// ----- THE ORDER BY KIND (2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
+	// ----- THE ORDER BY KIND (2026-11-24; the owner: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
 	// fragment, debirs and unkonw last"; the data and the ruling: AvP-docs tools/frost/picker-sort/PLAN.md) -----
 	// A tile's group, from its shape's row in the identity table (shape_identity.h: known by the SHA-256 of the very shape placed, never by its name):
 	//   1 pickups: a kind "weapon: ...", "ammo: ...", "health", "armour", "field charge" or "special pickup"

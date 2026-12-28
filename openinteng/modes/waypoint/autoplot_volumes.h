@@ -95,7 +95,7 @@ namespace host
 	int32_t const kAutoPlotLeastClimbIns = 0, kAutoPlotMostClimbIns = 8;   // 0: no climb of its own (climbed from its neighbours' lanes)
 	int32_t const kAutoPlotLeastGetOuts = 0, kAutoPlotMostGetOuts = 8;
 
-	// THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot"; earlier
+	// THE OWNER'S SIZES (11-21: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot"; earlier
 	// "exposed in the autolink editor with their default values and explaining what increasing or decreasing means"): the climb-side HIGH aim's three numbers above (along, up,
 	// under), set in the plot dialog for every AI module of that run. The ranges are the safe ranges (AvP-docs/tools/vasquez/gridgaps/out/dialog-knobs-2026-11-21.md,
 	// part A), from the scored runs:

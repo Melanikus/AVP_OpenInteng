@@ -44,7 +44,7 @@ namespace host
 
 #else
 
-// THE DLL PATH, RETIRED 2026-11-21 (the owner's order through Bishop: the decoder is linked in). No project defines SMACKER_DECODER_FROM_DLL, so none of this
+// THE DLL PATH, RETIRED 2026-11-21 (the owner's order: the decoder is linked in). No project defines SMACKER_DECODER_FROM_DLL, so none of this
 // is compiled; it is deleted, with dll_load and dll_pins, as a change of its own once the owner has ruled on the LGPL question (a user's own build in its
 // place). It is kept until then so that change can be read on its own.
 #include <windows.h>

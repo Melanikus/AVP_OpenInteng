@@ -6931,7 +6931,7 @@ static void TextureCopyObjectClicked(uint8_t const *target)
 
 // THE TEXTURE CHOOSER (Select Texture 0x2a, also the texture window's Texture > Select; FUN_005575a0): inteng's grid of the level's textures over the view; a
 // left click picks one (the same "set this texture" as Next and Prev: every selected polygon takes it and it becomes the current one); Esc cancels.
-// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner, through Bishop: "Every texture picker on open inteng should show every texture we have availible";
+// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner: "Every texture picker on open inteng should show every texture we have availible";
 // "for other texture pickers, starting with map textures followed by the rest"; plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md):
 // the long scrolled picture grid the water pickers use (water_picture_grid.h), this level's own list first, then every environment picture of the game's. A
 // pick of one the level hasn't got is added to its list first (texture_add.h), as Texture Map's import adds one; what a pick does to the polygons is inteng's.

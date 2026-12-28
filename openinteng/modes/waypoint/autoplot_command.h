@@ -22,7 +22,7 @@ namespace host
 
 	int32_t const kWaypointAutoPlotModule = 0x7330;   // ours: the picked module's AI module
 	int32_t const kWaypointAutoPlotAll = 0x7331;      // ours: every AI module
-	int32_t const kWaypointAutoPlotSelected = 0x7332; // ours: the AI modules selected in Waypoint mode 0 (the Ctrl+click set; the owner 11-19, through Bishop: "select multiple
+	int32_t const kWaypointAutoPlotSelected = 0x7332; // ours: the AI modules selected in Waypoint mode 0 (the Ctrl+click set; the owner 11-19: "select multiple
 	                                                  // modules and apply to them"), planned as one set so their lanes join across the doorways between them
 	size_t const kAutoPlotMostSpotsPerAiModule = 6;   // marine stand spots added to the exits as goals
 	size_t const kAutoPlotMostPairs = 40;             // goal pairs searched per AI module (each twice: alien and floor)
@@ -36,7 +36,7 @@ namespace host
 	// kAutoPlotMostPairs x 2 searches x kAutoPlotMostLooks (autoplot_grid.h; held equal there by a static_assert in autoplot_command.cpp): past it no module's
 	// searches can reach the budget, so a bigger number means the same
 	size_t const kAutoPlotMostModuleLooksSet = 16000000;
-	int32_t const kAutoPlotStationReach = 6000;       // a climb station's wall at most this far from where the alien lands (Drake: chain A's side walls 3.5-3.9 m off the lane)
+	int32_t const kAutoPlotStationReach = 6000;       // a climb station's wall at most this far from where the alien lands (chain A's side walls 3.5-3.9 m off the lane)
 	uint32_t const kAutoPlotAirduct = 0x80000000u;    // MODULEFLAG_AIRDUCT, the bit Strategy mode's Add Flag > Airduct (0xe) sets (strategy_mode.h)
 }
 

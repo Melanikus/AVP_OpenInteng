@@ -65,7 +65,7 @@ static std::string Said(host::WaypointRec const &b)
 		std::to_string((long long)b.max[0]) + " " + std::to_string((long long)b.max[1]) + " " + std::to_string((long long)b.max[2]);
 }
 
-// THE BODY AT ANOTHER BOX'S POINT (11-21, the gap closers' rounds; Bishop: "a closer must not reach into the body of an alien standing at ANY other box's point
+// THE BODY AT ANOTHER BOX'S POINT (11-21, the gap closers' rounds; "a closer must not reach into the body of an alien standing at ANY other box's point
 // within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role"). Two places an alien sent to a box's point ends up:
 //   AT THE POINT: its body 450 each way across the floor, and from a body over the point (standing) to a body under it (hanging: on a ceiling an alien's position is
 //     900 under it); opscen01's alien a12 hung 398 frames at entry 4's point, 651 mm deep, with a closer right under it;
@@ -749,7 +749,7 @@ int main()
 		}
 	}
 
-	// ---- THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot";
+	// ---- THE OWNER'S SIZES (11-21: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot";
 	// autoplot_volumes.h): the same tube, planned with the plot dialog's numbers for the climb-side HIGH aim.
 	// - As the dialog opens (2500, 1000, 300), and with nothing typed (-1): the default's plan, to the last number (what the file is written from).
 	// - Along 4000: both climb-side aims 4000 from the climb's middle at x 6000 (2000 and 10000), their height and across kept.

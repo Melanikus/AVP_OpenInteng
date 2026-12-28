@@ -952,7 +952,7 @@ namespace
 		host::ShapePaneGpu_FrameEnd();
 	}
 
-	// THE ORDER BY KIND (2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
+	// THE ORDER BY KIND (2026-11-24; the owner: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
 	// fragment, debirs and unkonw last"; AvP-docs tools/frost/picker-sort/PLAN.md). As the picker opens, before anything is drawn: a folder's tile is known by
 	// its file's bytes as the opening's look read them (tile.fileSha), an "in this level" tile by the file the level's own shape makes (knownOf, worked out just
 	// before); then each tile gets its group (shape_picker.h ShapePicker_KindGroup) and every list kept per tile is put in the same new order

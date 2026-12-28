@@ -1,4 +1,4 @@
-// alien_auto_waypoint.h: THE OWNER'S "ALIEN AUTO WAYPOINT" MENU (Melanikus 2026-11-20, through Bishop: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with
+// alien_auto_waypoint.h: THE OWNER'S "ALIEN AUTO WAYPOINT" MENU (Melanikus 2026-11-20: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with
 // environment or modules and accept a string of multiple modules"). Waypoint mode's first bar has ONE menu of ours, "Alien auto waypoint", in place of the three Auto-plot items:
 //   - "Environment" (0x7335): every AI module of the level;
 //   - "Modules" (0x7334): the names of SEVERAL modules, spaces (or commas) between them, started with the Ctrl+click set's names (else the picked module's).
@@ -49,7 +49,7 @@ namespace host
 	// double quote (a double quote inside is left out), at most kAlienAutoWaypointMostLetters letters (whole names only). A module with no name, or not in `names`, is left out
 	std::string AlienAutoWaypoint_StartWords(std::vector<int32_t> const &modules, std::map<int32_t, std::string> const &names);
 
-	// A COUNT typed in the dialog (the owner 11-20, through Bishop: "climb-ins and get-outs", the plot dialog's tunable counts): the field's words to a whole number from `least`
+	// A COUNT typed in the dialog (the owner 11-20: "climb-ins and get-outs", the plot dialog's tunable counts): the field's words to a whole number from `least`
 	// to `most`. Spaces round it are fine; nothing typed (or only spaces) is `fallback` (the planner's default). False, with *why naming the field by `label` and saying what
 	// was typed (its printable letters, cut), for anything else: letters, a sign, a fraction, a number outside the range, more than 9 digits. *value is set only on true
 	bool AlienAutoWaypoint_ParseCount(std::string const &typed, int32_t least, int32_t most, int32_t fallback, char const *label, int32_t *value, std::string *why);

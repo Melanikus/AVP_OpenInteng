@@ -91,7 +91,7 @@ namespace host
 	// when acceptedOthers (the records the game accepts for other objects) is 32 already: *full, nothing changed.
 	std::vector<RideObject> RideObjects_Set(std::vector<RideObject> const &objects, RideObject const &object, bool carries, size_t acceptedOthers, bool *full);
 
-	// Rename (Object > Rename; Frost: "renaming the object rewrites the record's name"): every record naming that number and the old name names the new one, in
+	// Rename (Object > Rename; "renaming the object rewrites the record's name"): every record naming that number and the old name names the new one, in
 	// its place. A new name no record can hold drops them, *dropped true.
 	std::vector<RideObject> RideObjects_Renamed(std::vector<RideObject> const &objects, int32_t index, std::string const &oldName, std::string const &newName,
 		bool *dropped);

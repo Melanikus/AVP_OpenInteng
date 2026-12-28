@@ -57,7 +57,7 @@ key C
 picture 10
 wait 500
 picture 11
-# the HUD hands and gun fill 4-9% of the view at rest; the reload dips them out of the view (Frost: at timer 40918 only a tip is left), so the share is asked of this resting pose, not of a moment of the loop
+# the HUD hands and gun fill 4-9% of the view at rest; the reload dips them out of the view (at timer 40918 only a tip is left), so the share is asked of this resting pose, not of a moment of the loop
 expect-not-empty 0.03
 expect-pixels-same picture 0 0 2000 2000 0.01
 key P

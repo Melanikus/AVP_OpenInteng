@@ -55,7 +55,7 @@ namespace host
 	// (8-bit mono); 0 for no sound. A saved film read back must hold exactly this (the owner's Blind Melon film, 2026-11-30: the sound is checked, not taken on trust)
 	uint64_t VideoMake_FilmSoundBytes(uint32_t frames, uint64_t pcmBytes);
 
-	// A SAVED FILM PUT IN PLACE once it is written and checked (the owner's Blind Melon film, 2026-11-30, through Bishop: "write to a temporary file, then put it in
+	// A SAVED FILM PUT IN PLACE once it is written and checked (the owner's Blind Melon film, 2026-11-30: "write to a temporary file, then put it in
 	// place ... only once it's complete and verified"): `written` (a file of the editor's own beside `path`) becomes `path`. A film already at path is kept first as
 	// VideoMake_Save keeps one (backupFolder\<its name>.<stamp>, never written over), then `written` is moved over it in one step (MoveFileEx, replace, through to the
 	// disk), so the game finds either the old film or the new one whole, never part of one. False with the reason in *why, `written` taken away and the film there

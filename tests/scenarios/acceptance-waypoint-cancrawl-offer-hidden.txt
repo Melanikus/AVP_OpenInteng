@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, alpha.3, the owner through Bishop: "let's enable it, when you do it it pops up a message ..."): THE CAN CRAWL
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, alpha.3, the owner: "let's enable it, when you do it it pops up a message ..."): THE CAN CRAWL
 # OFFER. Waypoint mode's Add Can Crawl (0x16) and the W key set the waypoint's own bit as inteng does; the game reads that bit only inside an "#if 0" (bh_waypoint.cpp 870-883),
 # so the editor then offers the module's Airduct flag instead (can_crawl_offer.h): a window titled "Can Crawl", the owner's words, Apply Module Flag and No.
 # Here: PROC11 of stock Genshd1 (as acceptance-autoplot-rooms), Edit Module, a waypoint made, Add Can Crawl: the offer; No: the module left as it was (no Airduct, as the game

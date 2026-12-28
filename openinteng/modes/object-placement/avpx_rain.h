@@ -1,4 +1,4 @@
-// avpx_rain.h: THE RAIN (AvPx) a level's modules hold, the owner's addition (2026-11-29, through Bishop: "So rain would be really a module flag, not a global
+// avpx_rain.h: THE RAIN (AvPx) a level's modules hold, the owner's addition (2026-11-29: "So rain would be really a module flag, not a global
 // flag like stars", "In the module's own properties", "Inside each ticked module", "Yes, a fifth module flag"). Strategy Data's Module flags page ticks it, as a
 // fifth flag after Fogged: "Rain (AvPx)" in Add Flag and Remove Flag, and a row under "Flags for <name> :". Written 2026-11-29 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -185,7 +185,7 @@ namespace host
 	std::vector<RainModule> RainModules_Pick(RainRead const &read, std::map<int32_t, std::string> const &liveNames, std::vector<RainModule> const &picked, bool add,
 	                                         RainAsk const &asked, size_t *changed, size_t *leftAsTheyAre);
 
-	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01; Bishop: "the preview shows exactly what the game rains"): of the records AvPx
+	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01; "the preview shows exactly what the game rains"): of the records AvPx
 	// keeps (RainRead::asAvPx), in file order, the first of each number whose name is its module's now (liveNames: object number to name). A room with no such
 	// record rains nothing. In the order the game takes them; a held-back one is as AvPx rains it, straight down
 	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames);

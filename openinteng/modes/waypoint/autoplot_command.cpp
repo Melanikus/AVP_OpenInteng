@@ -297,7 +297,7 @@ namespace
 	// the run's frames and the preview's drawing, for the whole plot's time line
 	size_t plotFrames = 0;
 	double previewDrawMs = 0.0;
-	// THE PLOT'S FRAMES (the owner 11-21, through Bishop: "it's slow and sluggish"): each plot frame's time, from its start to the next one's (the whole frame: the window
+	// THE PLOT'S FRAMES (the owner 11-21: "it's slow and sluggish"): each plot frame's time, from its start to the next one's (the whole frame: the window
 	// drawn and the plot's share), counted to the stage it began in: the grid's, the search's, the writing's, the start's (index (int)stage - 1). Said on the frame after the end
 	// (so the end's own frame counts)
 	size_t const kAutoPlotStages = 4;
@@ -506,7 +506,7 @@ namespace
 		return copy;
 	}
 
-	// What a planned job came to, for the status line beside its picture: its volumes, or why nothing is drawn (the owner 11-21, through Bishop: a module with nothing
+	// What a planned job came to, for the status line beside its picture: its volumes, or why nothing is drawn (the owner 11-21: a module with nothing
 	// to draw still says so, so words never come without a picture unexplained)
 	std::string ShownWords(Job const &job)
 	{
@@ -682,7 +682,7 @@ namespace
 				}
 			}
 
-			// OPEN SKY PER DOORWAY (the owner's choice 11-20, through Bishop: "Stop only at exits modules with open sky", read at each exit): the floor just past the doorway, where
+			// OPEN SKY PER DOORWAY (the owner's choice 11-20: "Stop only at exits modules with open sky", read at each exit): the floor just past the doorway, where
 			// the lane would go on (kAutoPlotSkyPast past its middle, at the exit point's height), under a ceiling of ANY module at any height: then the lane must go on there
 			job.ceilingPast.assign(job.exitsWorld.size(), -1);
 			job.ceilingHere.assign(job.exitsWorld.size(), -1);

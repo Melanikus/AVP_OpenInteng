@@ -1,4 +1,4 @@
-# THE PLACEMENT PICKER'S TILES IN ORDER OF KIND (2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches,
+# THE PLACEMENT PICKER'S TILES IN ORDER OF KIND (2026-11-24; the owner: "1 weapons & pickups, lights, screens, furniture, props, switches,
 # tracks, fans and rest, fragment, debirs and unkonw last"; the groups, the data and the ruling: AvP-docs tools/frost/picker-sort/PLAN.md). As the picker
 # opens, each tile is known by the very shape it places (a folder's file by its bytes' SHA-256, an "in this level" tile by the file the level's own shape makes)
 # and put in its group: 1 pickups, 2 lights, 3 screens, 4 furniture, 5 props, 6 switches, 7 tracks, 8 the rest, 9 fragments & debris, 10 unknown; by name in

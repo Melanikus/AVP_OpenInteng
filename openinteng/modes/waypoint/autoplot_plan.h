@@ -70,7 +70,7 @@ namespace host
 	int32_t const kAutoPlotBandEdge = 20;     // A PURE TARGET IN THE HANGING BAND (the gate 11-20: Object11 exit 1 874 under its doorway's top, BLOCK-10 exit 3 841, start
 	                                          // and tolift 779): an exit point this far inside the band between a hanging alien's two corner heights (the doorway's top and
 	                                          // kAutoPlotCornerHeight under it) keeps its lane, its own box held inside that band, clear of both corners by this much
-	int32_t const kAutoPlotAimPast = 1000;    // the exit point's own box's centre this far past the doorway's middle (Drake: an aim straight under the alien stops it)
+	int32_t const kAutoPlotAimPast = 1000;    // the exit point's own box's centre this far past the doorway's middle (an aim straight under the alien stops it)
 	// THE DOORWAY START (the hand2, 11-19 "fold it into v2"). The stock heading (bh_waypoint.cpp after FindBestRoute): held by one box an alien heads for the
 	// route's second box's centre, by two or more for its start's own centre until it holds that place. At a doorway a floor alien is in the exit box too (Genshd1's exit
 	// points about 310 over the floor), and v2d's exit box was the route's start, its centre past the doorway: the alien headed back out (the lanes up on v2d: Ops01's

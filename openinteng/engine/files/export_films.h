@@ -8,7 +8,7 @@
 //   prints its strings and plays no film. A missing film is normal: the console prints the text only (233 of the 284 numbers stock levels name have none).
 // - VIDEO SCREENS. A picture whose name holds "FMVs" (exact capitals) names FMVs\<from "FMVs" to the name's first '.'>.smk (FmvCutscenes.cpp:363-432
 //   ScanImagesForFMVs). If that .smk EXISTS, AvPx skips the screen and the picture stays still; only when it's missing does the screen play the level's
-//   message films. So NO screen film is exported (Bishop: the safe side, until the owner's retest says what Steam AvP does); the screens are named in
+//   message films. So NO screen film is exported (the safe side, until the owner's retest says what Steam AvP does); the screens are named in
 //   the README, and a screen film found in the data folder is a WARNING.
 //
 // WHICH FILMS ARE THE LEVEL'S OWN. Stock films are loose files (no packs), so "stock" means Rebellion's own BYTES: a film whose number, size and SHA-256

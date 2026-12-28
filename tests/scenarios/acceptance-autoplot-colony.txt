@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S TOP PRIORITY through Bishop: "let me open the rif and play it to see how it goes"): AUTO-PLOT ALL AI MODULES ON COLONY.
+# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S TOP PRIORITY: "let me open the rif and play it to see how it goes"): AUTO-PLOT ALL AI MODULES ON COLONY.
 # colony_c.rif as Steam ships it (sha256 f1919cad, the same as a player's), Waypoint mode 0, Auto-plot all AI modules, no question asked (stock Colony has no alien waypoints).
 # The saved copy read back by the game's own loader: every AI module written has a network the checker finds nothing in (verify_waypoint_nets all), and against the stock file nothing
 # but the waypoint chunks changed (verify_level_same --ignore WAYPOINT). RED before the command is there (no such item).

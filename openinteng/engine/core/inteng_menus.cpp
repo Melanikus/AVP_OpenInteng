@@ -17,9 +17,9 @@ namespace host
 		IntengItem const kItems0_0[] =
 		{
 			{ "Quit", 0x10001, 0xa, IntengTag::None, IntengWork::Quit, -1, 0 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-16, through Bishop: "Let's put a save on the hub"): inteng's hub File has no Save. It sits second, after Quit, where every other screen keeps its Save, and does what Object Placement's Save does (SaveCopy). Its number is ours; it has no inteng command
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-16: "Let's put a save on the hub"): inteng's hub File has no Save. It sits second, after Quit, where every other screen keeps its Save, and does what Object Placement's Save does (SaveCopy). Its number is ours; it has no inteng command
 			{ "Save", 0x1ff01, 0x0, IntengTag::None, IntengWork::SaveCopy, -1, 0 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-27, through Bishop: "we'll add a 'export map' option to inteng that will output the structure to be pasted at the root of AVP"): the open level's tree, written into the editor's folder for exports (export_map.h). It sits under the hub's Save. Its number is ours; it has no inteng command
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-27: "we'll add a 'export map' option to inteng that will output the structure to be pasted at the root of AVP"): the open level's tree, written into the editor's folder for exports (export_map.h). It sits under the hub's Save. Its number is ours; it has no inteng command
 			{ "Export map...", 0x1ff07, 0x0, IntengTag::None, IntengWork::ExportMap, -1, 0 },
 			{ "Write C File", 0x10002, 0xc, IntengTag::None, IntengWork::WriteC, -1, -1 },
 			{ "Write Asc File", 0x10003, 0xe, IntengTag::None, IntengWork::WriteAsc, -1, -1 },
@@ -404,10 +404,10 @@ namespace host
 			{ "AVP Bad Guy", 0x70014, 0x35, IntengTag::None, IntengWork::SpecialCommand, -1, 4 },
 			{ "Player starting position", 0x70015, 0x3a, IntengTag::None, IntengWork::SpecialCommand, -1, -1 },
 			{ "Sound", 0x70016, 0x37, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-27, through Bishop: "On sound, we need a import drag drop/load in the sound mode (under object placement?)"): Windows' own Open dialog for WAVs, each checked and copied into the level's sound folder as a dropped one is (sound_import.h). It sits under inteng's Sound. Its number is ours; it has no inteng command
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-27: "On sound, we need a import drag drop/load in the sound mode (under object placement?)"): Windows' own Open dialog for WAVs, each checked and copied into the level's sound folder as a dropped one is (sound_import.h). It sits under inteng's Sound. Its number is ours; it has no inteng command
 			{ "Load sound...", 0x7ff01, 0x0, IntengTag::None, IntengWork::SoundLoad, -1, 0 },
 			{ "Particle Generator", 0x70017, 0x39, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop: "add 'Water Surface (AvPx)'", "editable with mouse/easy to resize"): a flat water surface made ahead of the view and sized with the mouse (water_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_water.h). Its number is ours; it has no inteng command
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29: "add 'Water Surface (AvPx)'", "editable with mouse/easy to resize"): a flat water surface made ahead of the view and sized with the mouse (water_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_water.h). Its number is ours; it has no inteng command
 			{ "Water Surface (AvPx)", 0x7ff02, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop, after the waterfall study: "a curtain with spray at the foot", "placed and sized with mouse handles like Water Surface"): a waterfall made ahead of the view and sized with the mouse (waterfall_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_waterfall.h). Its number is ours; it has no inteng command
 			{ "Waterfall (AvPx)", 0x7ff03, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
@@ -435,7 +435,7 @@ namespace host
 		};
 		IntengItem const kItems6_5[] =
 		{
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-12-01, through Bishop: "in object placement put 'Water Options' (AVPx)", "With texture only for now", the show and hide "Put it in Water Options too"): a menu of its own after Misc, opening the water's window (water_options.h): the selected one's picture, by seeing them, and the water shown or hidden. Its number is ours
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-12-01: "in object placement put 'Water Options' (AVPx)", "With texture only for now", the show and hide "Put it in Water Options too"): a menu of its own after Misc, opening the water's window (water_options.h): the selected one's picture, by seeing them, and the water shown or hidden. Its number is ours
 			{ "Water Options...", 0x7ff04, 0x0, IntengTag::None, IntengWork::WaterOptions, -1, 0 },
 		};
 		IntengItem const kItems6_6[] =
