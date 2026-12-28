@@ -1,0 +1,24 @@
+# ACCEPTANCE (red first): D, V and L put a light WHERE THE CAMERA IS, whatever the level's scale (LS-4). The camera's place is in the WORLD; a light's place in the file times the level's scale is its world
+# place (the marker, the gizmo and the pick take it so), so the file place written is the camera's over the scale. Ours wrote the camera's world place as the file place: on a level of scale 0.8 the light
+# stood at 0.8 times where the camera was. Vaults has scale 0.8 (measured over the stock levels: Area52, Vaults and Vaults_M 0.8; nostromo and nostromo_coop 0.9; the other 58 are 1).
+# The state line's lightplace says the selected light's place in the file and in the world.
+# RED on a build that writes the world place into the file: the light's file place is 8000 -4000 1600 and its world place 6400 -3200 1280.
+start-args {datadir}/avp_rifs/Vaults.RIF
+pictures off
+state
+expect-screen Construction
+camera 8000 -4000 1600 0
+click-bar Mode > Light Sourcing
+expect-screen Light Sourcing (with Doors)
+
+# D: a new light at the camera
+key D
+wait 400
+expect-field-has lightplace , file 10000 -5000 2000, world 8000 -4000 1600
+
+# L: the selected light follows the camera, every frame: the camera moves, the light is where it is
+key L
+camera 4000 -2000 800 0
+wait 400
+expect-field-has lightplace , file 5000 -2500 1000, world 4000 -2000 800
+key L

@@ -933,7 +933,10 @@ bool RunLightKey(int32_t command)
 				return true;
 			}
 
-			int32_t const place[3] = { (int32_t)theCamera->x, (int32_t)theCamera->y, (int32_t)theCamera->z };
+			int32_t place[3];
+			double const cameraWorld[3] = { (double)theCamera->x, (double)theCamera->y, (double)theCamera->z };
+
+			host::LightFilePlaceOfWorld(cameraWorld, local_scale, place);   // the light's file place: the camera's world place over the level's scale (LS-4)
 			int32_t matrix[9];
 			bool const haveMatrix = LevelView_CameraMatrix(matrix);   // the camera's right, down and forward: the light's turn (FUN_004ab860 copies DAT_008f4f70)
 			host::LightData made84 = command == host::kScreenKeyLightPaste ? copied : host::LightDefaultDrop(haveMatrix ? matrix : nullptr);
@@ -1263,7 +1266,10 @@ void LightKeysEveryFrame()
 
 		if (SelectedLight(&flying))
 		{
-			int32_t const place[3] = { (int32_t)theCamera->x, (int32_t)theCamera->y, (int32_t)theCamera->z };
+			int32_t place[3];
+			double const cameraWorld[3] = { (double)theCamera->x, (double)theCamera->y, (double)theCamera->z };
+
+			host::LightFilePlaceOfWorld(cameraWorld, local_scale, place);   // the light's file place: the camera's world place over the level's scale (LS-4)
 
 			host::LightPlace_Set(LevelObjects_OpenForEdit(), flying, place);
 		}
