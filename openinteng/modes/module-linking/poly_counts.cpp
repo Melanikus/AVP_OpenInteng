@@ -92,7 +92,7 @@ namespace host
 
 		for (size_t i = 0; i < items; i++)
 		{
-			std::map<int32_t, std::vector<size_t>>::const_iterator const found = level.placesOf.find(wanted[i]);
+			const std::map<int32_t, std::vector<size_t>>::const_iterator found = level.placesOf.find(wanted[i]);
 
 			if (found == level.placesOf.end())
 			{

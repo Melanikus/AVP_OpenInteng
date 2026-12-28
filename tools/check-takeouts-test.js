@@ -1,5 +1,5 @@
 // check-takeouts-test.js: the test of tools/check-takeouts.js. Written 2026-12-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// It makes its own little tree in a new temporary folder (a source file and tests/takeouts files) and runs the checker on it as a person would (the command line): nothing outside the
+// It makes its own little tree in a new temporary folder (a source file and tests/takeouts files) and asks the checker (Check(root)) about it: nothing outside the
 // temporary folder is read or written, and no git is used. A change whose text is in its file passes; a change whose text is not there is REFUSED, in words, naming its row and its file;
 // so is a file that is not there, a path that goes out of the tree, a file that is not JSON, and a row with no changes. Gives back 0 when every check held.
 'use strict';
@@ -9,6 +9,7 @@ const path = require('path');
 const childProcess = require('child_process');
 
 const tool = path.join(__dirname, 'check-takeouts.js');
+const CheckTree = require(tool).Check;
 let failed = 0;
 
 function Check(good, what) {
@@ -22,8 +23,13 @@ fs.mkdirSync(path.join(temp, 'tests', 'takeouts'), { recursive: true });
 fs.writeFileSync(path.join(temp, 'src', 'a.cpp'), 'int Add(int a, int b)\n{\n\treturn a + b;\n}\n');
 
 function Run() {
-	const result = childProcess.spawnSync(process.execPath, [tool, temp], { encoding: 'utf8' });
-	return { code: result.status, words: (result.stdout || '') + (result.stderr || '') };
+	const result = CheckTree(temp);
+
+	if (result.missing) {
+		return { code: 2, words: 'is not there' };
+	}
+
+	return { code: result.refused === 0 ? 0 : 1, words: result.said.map((line) => '  REFUSED  ' + line).join('\n') + '\ncheck-takeouts: ' + result.changesRead + ' changes read, ' + result.refused + ' refused' };
 }
 
 function Put(name, spec) {
@@ -72,6 +78,12 @@ Clear();
 Put('one_test', { rows: [{ name: 'empty', changes: [] }, { changes: [good] }, { name: 'no from', changes: [{ file: 'src/a.cpp', to: 'y' }] }] });
 r = Run();
 Check(r.code === 1 && r.words.includes('no changes') && r.words.includes('a row with no name') && r.words.includes('no "from" text'), 'a row with no changes, a row with no name and a change with no text are each refused');
+
+// the program takes no folder from its command line: given the little tree, it still reads the repository it lies in (which holds no one_test), and says nothing of the tree
+Clear();
+Put('one_test', { rows: [{ name: 'would be refused', changes: [{ file: 'src/gone.cpp', from: 'x', to: 'y' }] }] });
+const asProgram = childProcess.spawnSync(process.execPath, [tool, temp], { encoding: 'utf8' });
+Check(!(asProgram.stdout || '').includes('one_test') && !(asProgram.stdout || '').includes('would be refused'), 'a folder given on the command line is not read: the program reads the repository it lies in');
 
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed === 0 ? 'All checks passed' : failed + ' checks failed');

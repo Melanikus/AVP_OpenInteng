@@ -495,7 +495,7 @@ namespace host
 
 	bool ModuleTable::IdOf(int32_t index, uint8_t *id) const
 	{
-		std::map<int32_t, Object_Chunk *>::const_iterator const found = first.find(index);
+		const std::map<int32_t, Object_Chunk *>::const_iterator found = first.find(index);
 
 		if (!id || found == first.end())
 		{
@@ -508,7 +508,7 @@ namespace host
 
 	bool ModuleTable::LinksOf(int32_t index, std::vector<LinkItem> *out) const
 	{
-		std::map<int32_t, Object_Chunk *>::const_iterator const found = first.find(index);
+		const std::map<int32_t, Object_Chunk *>::const_iterator found = first.find(index);
 
 		if (!out)
 		{

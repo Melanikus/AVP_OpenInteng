@@ -512,7 +512,7 @@ namespace host
 			{
 				if (!keyed.byIdentity)
 				{
-					std::map<std::string, size_t>::const_iterator const first = firstNamed.find(keyed.name);
+					const std::map<std::string, size_t>::const_iterator first = firstNamed.find(keyed.name);
 
 					if (first == firstNamed.end())
 					{
@@ -523,7 +523,7 @@ namespace host
 					return true;
 				}
 
-				std::map<std::pair<int32_t, std::string>, std::vector<size_t> >::const_iterator const same = sameNumberAndName.find(std::make_pair(keyed.identity.number, keyed.identity.name));
+				const std::map<std::pair<int32_t, std::string>, std::vector<size_t> >::const_iterator same = sameNumberAndName.find(std::make_pair(keyed.identity.number, keyed.identity.name));
 
 				if (same == sameNumberAndName.end())
 				{
@@ -1407,7 +1407,7 @@ namespace host
 
 					memcpy(&id, edits[e].id, sizeof(id));
 
-					std::map<uint64_t, std::string>::const_iterator const named = nameOfId.find(id);
+					const std::map<uint64_t, std::string>::const_iterator named = nameOfId.find(id);
 
 					if (named == nameOfId.end())
 					{
@@ -1774,7 +1774,7 @@ namespace host
 					continue;
 				}
 
-				std::map<int32_t, size_t>::const_iterator const first = firstOfNumber.find(edits[e].objectIndex);
+				const std::map<int32_t, size_t>::const_iterator first = firstOfNumber.find(edits[e].objectIndex);
 
 				if (first != firstOfNumber.end() && objects[first->second].module)
 				{
