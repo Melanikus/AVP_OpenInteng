@@ -41,6 +41,7 @@ void GizmoScreen_StateLine();                                  // the harness's 
 // state line was last written.
 void GizmoScreen_AfterEyes();
 void GizmoScreen_AfterDraw();
+void GizmoScreen_ReadAgain();                                  // the pose the gizmo shows is read from the level again at the next frame: something other than its own drag wrote the thing (the centre ball's slide of a light, LS-2)
 bool GizmoScreen_HoldsTheCopy();                               // a drag holds the live copy that shows the object moving: no one else takes it away meanwhile
 void GizmoScreen_ViewAt(int32_t x, int32_t y);                 // the 3D view's top left in the editor's own pixels (the split screen's bottom right quarter), before each Frame
 char const *GizmoScreen_LiveCopyWords();                       // the live copy that stands for a moving object: "<x> <y> <z> drawn <0|1>" (the world's units), "" when none

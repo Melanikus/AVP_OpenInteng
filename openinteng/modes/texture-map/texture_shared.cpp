@@ -607,6 +607,11 @@ bool TextureUndo_Redo()
 	return Replay(false);
 }
 
+int32_t TextureUndo_Steps()
+{
+	return editsRing.Steps();
+}
+
 // ----- the modified objects and a shape's texture fields between two levels (Return's shared-shape question, FUN_0055aa50) -----
 namespace
 {

@@ -5,7 +5,7 @@
 # its class, never WIC's any-decoder path (image_import.h).
 # RED on exe-cache/2143de03.exe (PNG and BMP only): the drop says "Not taken: photo.jpg is not a picture the editor takes (.png, .bmp)", and no form opens.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-jpeg-proofs/verify_jpeg.exe make {datadir}/import/photo.jpg 128
+make-level verify_jpeg.exe make {datadir}/import/photo.jpg 128
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 pictures on

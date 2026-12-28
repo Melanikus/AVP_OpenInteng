@@ -17,6 +17,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "shape_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -65,6 +66,17 @@ static void Collect(OpenLevelFile &file, std::map<std::string, model::ShapeModel
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_flag", argc, argv, 5, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 6)
 	{
 		printf("usage: flag_verify <before> <after> <mask hex> <on|off> <count>\n");

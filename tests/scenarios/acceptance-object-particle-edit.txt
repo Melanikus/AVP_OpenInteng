@@ -45,4 +45,4 @@ expect-dialog-checks off
 key Esc
 expect-no-dialog
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "particle|ptV|ptype=1|time=0|pprob=0|speed=115|quantity=500|pflagson=1"
+verify verify_special.exe {copy} "particle|ptV|ptype=1|time=0|pprob=0|speed=115|quantity=500|pflagson=1"

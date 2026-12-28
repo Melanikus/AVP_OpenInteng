@@ -9,7 +9,7 @@
 # changes-data
 make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
 make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message418.smk
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
+make-level verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
@@ -47,7 +47,7 @@ wait-status 600000 Saved FMVs\message418.smk, checked: 2715 frames
 wait 1000
 expect-screen Construction
 expect-no-dialog
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 2715 --no-sound
+verify verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 2715 --no-sound
 
 # ---- another save, another leave: it asks again (its mark was cleared by the answer it got)
 click-bar Mode > Video

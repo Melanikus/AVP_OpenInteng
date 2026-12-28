@@ -48,4 +48,4 @@ save-copy
 # OI #159: the Death Target line is On on the page, but there is no death target, and Strategy Data's Save (the repair pass, as inteng's own) resets a request whose target
 # no record answers to (the null ID) to 0, so the saved copy reads request 0.
 # On Stat101 the same Save also changes minhard (an enemy, its death target and request reset) and todoor (a multi-switch, a dead entry taken out, 64 -> 52 bytes): listed with "also".
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} mar7 MissionType 5 request 0 ExtraMissionData 1 also minhard also todoor
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} mar7 MissionType 5 request 0 ExtraMissionData 1 also minhard also todoor

@@ -233,6 +233,75 @@ static void TestOnItsSide()
 	CheckPose("on its side, onto the wall", in, pose, unit);
 }
 
+// FACING (LS-2: a light on the centre ball): the object's own +z turned out of the surface by the smallest turn, its side that meets the surface the box's least z
+static void TestFacing()
+{
+	puts("Facing (a thing's own +z out of the surface):");
+
+	int32_t const hit[3] = { -5000, 1200, 700 };
+	int32_t const wall[3] = { 65536, 0, 0 };
+	int32_t const floor[3] = { 0, -65536, 0 };
+	host::SurfacePlaceInput in = Input(hit, wall, kUpright, true);
+	host::SurfacePlacePose pose;
+	double way[3];
+
+	in.align = host::SurfaceAlign::Facing;
+	Check(host::SurfacePlace_Pose(in, &pose), "facing, a wall facing +x: a pose is given");
+	Check(pose.axis == 4, "facing: the axis that meets the surface is +z (4): " + std::to_string(pose.axis));
+	Check(Turned(pose.turn, 0.0, 0.0, kLong, way) && Near(way[0], kLong, 2.0) && Near(way[1], 0.0, 2.0) && Near(way[2], 0.0, 2.0),
+		"facing, a wall facing +x: the thing's own +z points out of the wall, along +x");
+	Check(pose.place[0] == -4700 && pose.place[1] == 1200 && pose.place[2] == 700, "facing, a wall: its place is 300 out from the wall (the box's least z is -300): " + Words(pose.place));
+
+	in = Input(hit, floor, kQuarterAboutY, true);
+	in.align = host::SurfaceAlign::Facing;
+	Check(host::SurfacePlace_Pose(in, &pose), "facing, a floor, turned a quarter first: a pose is given");
+	Check(Turned(pose.turn, 0.0, 0.0, kLong, way) && Near(way[0], 0.0, 2.0) && Near(way[1], -kLong, 2.0) && Near(way[2], 0.0, 2.0),
+		"facing, a floor: the thing's own +z points up out of the floor (y is down)");
+	// A LIGHT THAT SHINES THE WRONG WAY ROUND (LS-2): the closest-axis rule refuses an axis more than a quarter turn off the surface's normal (no closest axis is), but a light's way is turned out of the surface
+	// whichever way it shines now. The run that stopped at "refused" had a light shining down (its +z about 0.18 -x, 0.98 y, 0.05 -z: y is down) over a floor: the turn the other way round of the light's own
+	// -0.5562 0.4664 0.5286 -0.4401
+	{
+		float const shiningDown[4] = { 0.5562f, -0.4664f, -0.5286f, -0.4401f };
+		host::SurfaceLiveInput live = {};
+		host::SurfacePlacePose pose;
+		double way[3];
+
+		live.hitWorld[0] = -13400;
+		live.hitWorld[1] = -4000;
+		live.hitWorld[2] = 31000;
+		live.hitNormal[0] = 0;
+		live.hitNormal[1] = -65536;
+		live.hitNormal[2] = 0;
+		live.cameraWorld[0] = -13694;
+		live.cameraWorld[1] = -9557;
+		live.cameraWorld[2] = 33531;
+		live.scale = 1.0;
+
+		for (int i = 0; i < 3; i++)
+		{
+			live.boxMinWorld[i] = -200;
+			live.boxMaxWorld[i] = 200;
+		}
+
+		memcpy(live.turn, shiningDown, sizeof(live.turn));
+		live.canTurn = true;
+		live.align = host::SurfaceAlign::Facing;
+		Check(host::SurfacePlace_Live(live, &pose), "facing, a light that shines down at a floor: a pose is given (the run's numbers)");
+		Check(Turned(pose.turn, 0.0, 0.0, kLong, way) && Near(way[0], 0.0, 2.0) && Near(way[1], -kLong, 2.0) && Near(way[2], 0.0, 2.0), "and its own +z points up out of the floor");
+
+		// exactly the wrong way round: its +z straight down on a floor: any turn that puts it straight up will do, and one is given
+		float const straightDown[4] = { -0.70710678f, 0.0f, 0.0f, 0.70710678f };
+		int32_t const floorHit[3] = { 0, 4000, 0 };
+		int32_t const floorNormal[3] = { 0, -65536, 0 };
+		host::SurfacePlaceInput in = Input(floorHit, floorNormal, straightDown, true);
+
+		in.align = host::SurfaceAlign::Facing;
+		Check(Turned(straightDown, 0.0, 0.0, kLong, way) && Near(way[1], kLong, 2.0), "(the turn used shines straight down)");
+		Check(host::SurfacePlace_Pose(in, &pose) && Turned(pose.turn, 0.0, 0.0, kLong, way) && Near(way[0], 0.0, 2.0) && Near(way[1], -kLong, 2.0) && Near(way[2], 0.0, 2.0),
+			"facing, straight the wrong way round: the half turn is made, and the +z points up out of the floor");
+	}
+}
+
 static void TestWall()
 {
 	puts("A wall facing +x:");
@@ -577,6 +646,7 @@ int main()
 	TestFloor();
 	TestOnItsSide();
 	TestWall();
+	TestFacing();
 	TestCeiling();
 	TestSlope();
 	TestMoveOnly();

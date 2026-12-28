@@ -4,8 +4,8 @@
 # RED on bishop-int 0abb8dc2: no pickerpanedraw or pickerpanetime field.
 #ini PickerPaneQueriesRefused=1
 #ini DataFolder={datadir}-picker-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-game/avp_rifs/Invasion.RIF
 pictures on
 state

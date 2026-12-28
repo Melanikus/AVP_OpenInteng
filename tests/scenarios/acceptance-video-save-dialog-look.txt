@@ -10,7 +10,7 @@
 #      the window, on the label's row, is the clip behind it (its red), not white letters.
 # RED on dietrich-videowords 36b5730d + the measuring fields alone (the layout as it was): the label's words run past the window's right edge.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/clip.mp4 6 --again
+make-level verify_videomake.exe make {datadir}/clip.mp4 6 --again
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 start-args -r1024x768 C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF

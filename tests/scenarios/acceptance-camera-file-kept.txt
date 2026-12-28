@@ -10,4 +10,4 @@ camera 1000 2000 3000 512
 key F1 shift
 expect-status Camera position saved (F1)
 kill-editor
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verify_camera_file/verify_camera_file.exe {exedir}camera 0 100000 200000 300000 46341 0 -46341 0 65536 0 46341 0 46341
+verify verify_camera_file.exe {exedir}camera 0 100000 200000 300000 46341 0 -46341 0 65536 0 46341 0 46341

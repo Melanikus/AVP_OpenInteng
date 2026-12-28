@@ -195,7 +195,7 @@ item 0xa
 expect-screen Construction
 save-copy
 # the copy, read by the game's loader: light 62 (index 61) has the larger spread this run gave it, every other light as it was (verify_lightkeys: 0 lights made)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/lightacc/verify_lightkeys/verify_lightkeys.exe {orig} {copy} 61 0
+verify verify_lightkeys.exe {orig} {copy} 61 0
 
 # ---- L11 SCREENSHOT (0x66: FUN_0057fa60, FUN_00472930): a numbered picture file is written
 # OWED: FUN_0057fa60 (what it prepares) is not read

@@ -35,4 +35,4 @@ expect-status 3 adjacent
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_adjacent/verify_adjacent.exe {orig} {copy} delete 54 55
+verify verify_adjacent.exe {orig} {copy} delete 54 55

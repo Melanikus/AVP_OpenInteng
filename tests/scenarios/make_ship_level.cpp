@@ -16,6 +16,7 @@
 #include "avpx_data.h"
 #include "huffman.hpp"       // the game's own unpacking of a level (a level the editor saved is packed)
 #include "ship_record.h"
+#include "checker_arguments.h"
 
 // The game's memory call, which its unpacker (huffman.cpp, built in beside this) names
 extern "C" void *AllocMem(size_t size)
@@ -82,6 +83,17 @@ static ShipRecord::Ship Wedge()
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("make_ship_level", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	std::vector<char> image, made;
 	host::AvpxBlock block;
 

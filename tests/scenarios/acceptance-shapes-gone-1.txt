@@ -17,6 +17,6 @@ wait-moving 120000 shapes done;
 expect-number shapes done;_ 50 233
 expect-number shapes scanned,_ 300 5000
 kill-editor
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-shaperescan-proofs/verify_shape_folder.exe count {datadir} 300
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-shaperescan-proofs/verify_shape_folder.exe away {datadir}
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-shaperescan-proofs/verify_shape_folder.exe none {datadir}
+verify verify_shape_folder.exe count {datadir} 300
+verify verify_shape_folder.exe away {datadir}
+verify verify_shape_folder.exe none {datadir}

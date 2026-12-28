@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first): THE WINDOW'S CLOSE ASKS FOR WHAT TEXTURE MAP HOLDS UNWRITTEN (level_holders.h; TM-2; the screen's row in TheLevelHolders).
+# Texture Map's Delete polys only FLAGS a polygon: it is taken out of its shape when the screen is left with its question's Yes (the save, then the removals). The window's close
+# used to skip all of that: the flag does not change the level's bytes, so the close asked nothing and closed with the polygon still in the level. Now the close's question names
+# the polygons marked to be taken out, and Yes does what the screen's own Exit does on Yes: the save, then the removals.
+# WHICH SAVE WRITES THE FILE WITH ONE POLYGON LESS: the close's own save (CloseAfterTheWrites in editor_main.cpp), not the screen's Return: Return saves first, then the removals are
+# applied, so the removals reach the file only by the save the close makes after the writes. Not covered by any scene: a Return whose save the level refuses (the close then keeps the
+# editor open with Return's words); it needs a save that fails.
+# Invasion: polygon 131 of Bigtube06 (object row 166), as texture-map-poly-delete picks it.
+# RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+# a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif.bak" 2>nul & exit 0
+item 0x46
+expect-screen Texture Map
+pick-poly 166 131
+expect-status 1 selected
+item 0xc3
+expect-dialog-kind confirm
+click-button Yes
+expect-no-dialog
+expect-status 1 polygons flagged for deletion
+
+# ---- the close asks, and names the polygons marked to be taken out
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the polygons marked to be taken out
+click-button-closes Yes
+verify verify_poly.exe {orig} "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" -1

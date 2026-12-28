@@ -23,4 +23,4 @@ click-button OK
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_envgen/verify_envgen.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF {copy} max 5 hive 32000
+verify verify_envgen.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF {copy} max 5 hive 32000

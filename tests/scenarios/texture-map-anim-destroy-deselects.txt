@@ -26,7 +26,7 @@ wait 1500
 expect-status animation 2 destroyed: its 2 polygons keep the picture shown now and are deselected
 picture 762
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {save1} {copy} 0 0 - - removed 2
+verify verify_anim_frames.exe {save1} {copy} 0 0 - - removed 2
 # the strip is no longer selected: Create with nothing selected makes nothing and says so (a strip still selected would get a new animation). The pictures 760, 761
 # and 762 show it too, but the strip's pixels differ from run to run by more than any share a pixel check could hold (measured 12-17: 0.95 of the box between two
 # runs' picture 760), so the check is this one.

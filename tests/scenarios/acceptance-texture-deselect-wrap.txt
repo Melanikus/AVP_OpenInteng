@@ -26,4 +26,4 @@ wait 200
 state
 expect-status all polygons deselected
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}
+verify verify_level_same.exe {save1} {save2}

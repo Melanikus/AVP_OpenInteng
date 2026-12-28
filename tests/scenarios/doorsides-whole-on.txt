@@ -32,5 +32,5 @@ save-copy
 # faults (the stock survey: 309 of 332 fail it). Named here, stock-checked against the copy saved before the plot ({save1}): strwll01 (149, refused) and shft21 (305, not
 # shaped), each printed as an EXCEPTION; a name on a network the planner wrote fails, and so does a name no longer needed. (air06 364:3 and apcend 367:3 are fixed: out.)
 # (149:* out: strwll01 is written by the planner now, and an exception no longer needed fails, as in acceptance-autoplot-genshd1-hidden)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all stock {save1} except 305:* network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} all stock {save1} except 305:* network exits connected most links clean
 allow-fail verify_level_same cannot skip an ADDED chunk (modules that had no alien list get one); the save-to-save proof is the report's | verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {copy} --ignore WAYPOINT

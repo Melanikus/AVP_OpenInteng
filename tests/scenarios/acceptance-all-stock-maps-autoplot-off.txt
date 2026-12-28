@@ -7,9 +7,9 @@ screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 state
 expect-screen Waypoint
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs
+verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs
 expect-field-not-has bar1 Alien auto waypoint
 expect-field-not-has dropboxes All stock maps
 wait 2000
 expect-no-dialog
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe untouched {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs
+verify verify_all_stock_maps.exe untouched {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs

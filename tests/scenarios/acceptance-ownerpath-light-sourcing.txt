@@ -121,5 +121,5 @@ expect-no-dialog
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_lightkeys/verify_lightkeys.exe {orig} {copy} 122 2 285 -6501 -104191 785 -6501 -103691
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_placedlight/verify_placedlight.exe {orig} {copy} yardlight01
+verify verify_lightkeys.exe {orig} {copy} 122 2 285 -6501 -104191 785 -6501 -103691
+verify verify_placedlight.exe {orig} {copy} yardlight01

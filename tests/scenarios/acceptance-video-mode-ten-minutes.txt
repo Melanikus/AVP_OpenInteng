@@ -17,8 +17,8 @@ make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program F
 # no message417.smk or message418.smk before the run saves them: run-shards runs a red file again in the same copy of the data
 make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message417.smk
 make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message418.smk
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/ten.mp4 600 --again --fps 2 --no-sound
+make-level verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
+make-level verify_videomake.exe make {datadir}/ten.mp4 600 --again --fps 2 --no-sound
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
@@ -46,7 +46,7 @@ click-combo-row 417: free
 click-button Ok
 wait-status 600000 Saved FMVs\message417.smk
 expect-status SMK2 128 x 96, 2715 frames at 15 fps (181 s), no sound
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 2715 --no-sound
+verify verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 2715 --no-sound
 
 # ---- 600 s, the bound itself: read whole and encoded in the 32-bit editor (9000 frames held at once), then saved; the second drop replaces the first
 drop-file {datadir}/ten.mp4
@@ -63,5 +63,5 @@ click-button Ok
 wait-status 900000 Saved FMVs\message418.smk
 expect-status SMK2 128 x 96, 9000 frames at 15 fps
 expect-status , no sound
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 9000 --no-sound
+verify verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 9000 --no-sound
 picture 3

@@ -1,0 +1,72 @@
+# ACCEPTANCE (red first): THE TEXTURE WINDOW'S RING DOES NOT OUTLIVE THE MODE OR THE LEVEL (TM-15).
+# inteng makes the ring when Texture Map is entered (FUN_00544510 0x54bc8c: new, its steps back, stride and position at 0) and frees it when the mode is left (0x54c530), so the ring never holds
+# records from an earlier visit or from another level. Ours kept it: Start emptied it only when the node count changed, so a , in a window opened on a polygon of the same node count, after
+# Texture Map was left, or after the level was opened again, took back a record of the earlier visit and wrote its area and nodes onto the polygons.
+# Part 1: a change in the window (Reset Source Rect: window=1/0), Texture Map left (Exit), entered again, the window on the same polygon: window=0/0 and , says there is nothing to take back.
+# Part 2: the same, with the level opened again between.
+# RED on the build before: the second window opens with window=1/0 (the record of the first visit) and , takes it back.
+start-args -viewmode headlight
+level {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+key Tab
+wait 300
+state
+expect-status the texture window
+expect-field-has texturerings window=0/0
+item 0x9
+wait 300
+state
+expect-field-has texturerings window=1/0
+
+# ---- part 1: Texture Map left and entered again
+key Tab
+wait 300
+item 0x5
+expect-no-dialog
+expect-screen Construction
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+key Tab
+wait 300
+state
+expect-status the texture window
+expect-field-has texturerings window=0/0
+key Comma
+wait 300
+state
+expect-status nothing to take back in the window
+expect-field-has texturerings window=0/0
+
+# ---- part 2: a change, the mode left, the level opened again, Texture Map entered
+item 0x9
+wait 300
+state
+expect-field-has texturerings window=1/0
+key Tab
+wait 300
+item 0x5
+expect-no-dialog
+expect-screen Construction
+reopen-level
+wait 1500
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+key Tab
+wait 300
+state
+expect-status the texture window
+expect-field-has texturerings window=0/0
+key Comma
+wait 300
+state
+expect-status nothing to take back in the window

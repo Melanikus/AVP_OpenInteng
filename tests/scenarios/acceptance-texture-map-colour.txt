@@ -18,7 +18,7 @@ key K ctrl
 wait 400
 expect-status 1 polygon given the colour 00000000
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_colour/verify_colour.exe {prev} {copy} 1 00000000
+verify verify_colour.exe {prev} {copy} 1 00000000
 picture 504
 key K shift
 wait 400
@@ -35,7 +35,7 @@ wait 400
 expect-field-empty colourgrid
 expect-status 1 polygon given the colour 95540000
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_colour/verify_colour.exe {prev} {copy} 1 95540000
+verify verify_colour.exe {prev} {copy} 1 95540000
 picture 506
 key K shift
 wait 400

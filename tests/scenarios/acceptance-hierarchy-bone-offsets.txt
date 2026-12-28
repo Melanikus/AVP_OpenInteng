@@ -30,4 +30,4 @@ wait 800
 state
 expect-screen Construction
 expect-status Saved a copy:
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_bone_offsets/verify_bone_offsets.exe check {exedir}AVP_OpenInteng\edited\ShotgunBot-edited.rif
+verify verify_bone_offsets.exe check {exedir}AVP_OpenInteng\edited\ShotgunBot-edited.rif

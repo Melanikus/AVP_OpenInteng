@@ -25,7 +25,7 @@ wait 800
 expect-status was copied to 1 polygon
 picture 510
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {orig} {copy} 2 1 1 - groups 2
+verify verify_anim_frames.exe {orig} {copy} 2 1 1 - groups 2
 item 0xa3
 expect-status playing
 wait 700

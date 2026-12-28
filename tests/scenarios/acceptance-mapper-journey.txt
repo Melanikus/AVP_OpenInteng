@@ -30,7 +30,7 @@ expect-no-dialog
 wait 300
 expect-status Player starting position deleted
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 0
+verify verify_objects.exe {copy} starts 0
 
 # ---- 2. the mapper's player start, at the view, where the level's own was
 camera -7764 2852 10527 0 0
@@ -59,7 +59,7 @@ click-win 504 420
 expect-field pickerattach off
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-harness-out/verify_chooser/verify_chooser.exe {save1} {copy} Smrtam012 Smrtam01
+verify verify_chooser.exe {save1} {copy} Smrtam012 Smrtam01
 
 # ---- 4. a texture on a polygon: Texture Map, the polygon in the middle of the view, Texture > Select, a picture
 click-bar Mode > Exit
@@ -100,4 +100,4 @@ wait 300
 
 # ---- 6. saved: the map has its start, its object, its texture and its light
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_journey.exe {save1} {copy} -7764|2852|10527 Smrtam012 -7764|2852|12000 2 "Envrnmts/Invasion/07 128.RIM"
+verify verify_journey.exe {save1} {copy} -7764|2852|10527 Smrtam012 -7764|2852|12000 2 "Envrnmts/Invasion/07 128.RIM"

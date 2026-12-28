@@ -41,6 +41,7 @@
 #include "uv_project.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -173,6 +174,17 @@ static bool DifferingPlaces(OpenLevelFile &a, Chunk *ca, OpenLevelFile &b, Chunk
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_texmap", argc, argv, checker_arguments::kAnyNumber, {"--baseline"});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	// THE BASELINE: "--baseline <copy A> <copy B>" after the step's words: two saves of the same level with NO edit between them (made in the same run). inteng's own save runs prepare_for_output on the
 	// whole tree (every object's version_no goes up, the shape headers rebuild their object-name lists, the shape headers inside SHPEXTFL with them), so every save differs from the one before it in those
 	// chunks. With a baseline the check is: a chunk (and, for a chunk with bytes of its own, the places of the bytes) differs between before and after exactly where it differs between A and B.

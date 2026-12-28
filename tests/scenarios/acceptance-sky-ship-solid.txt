@@ -1,7 +1,7 @@
 # A SHIP HIDES ITS OWN FAR SIDE (2026-12-14): Sky Map's flat triangles were drawn against the depth but wrote none, so a ship's faces
 # painted over one another in the order listed, its far side over its near one. The level and its ship are made here.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipSolid.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipSolid.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
 level {datadir}/avp_rifs/ShipSolid.rif
 start-args {datadir}/avp_rifs/ShipSolid.rif
 pictures on

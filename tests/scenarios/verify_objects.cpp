@@ -49,6 +49,7 @@
 #include "shape_chooser.h"
 #include "special_alt_edit.h"
 #include "strategy_lookup.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -667,6 +668,17 @@ static void CheckGameFlags(OpenLevelFile &level, std::string const &asked)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_objects", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4 || (argc - 2) % 2 != 0)
 	{
 		printf("verify_objects: <copy> gone|kept|track|notrack <name> [gone|kept|track|notrack <name>] ... [tracksound <name>|<index>|<wav>|<inner>|<outer>|<volume>|<pitch>|<flags>] [notracksound <name>|<index>] [trackpivot <name>|<section>|<sx>|<sy>|<sz>|<ex>|<ey>|<ez>] [at <name>|<x>|<y>|<z>] [trackendmoved <name>|<section>|<x>|<y>|<z>] [alt <name>=<count>,<group>] [virtualgone|virtualkept <name>] [nostrategy <name>] [modflags <name>|<mask hex>|<word hex>] [gameflags <name>|<mask hex>|<word hex>] [sameshape <a>|<b>] [shapefile <name>|<file>] [shapefiles <file>|<count>]\n");

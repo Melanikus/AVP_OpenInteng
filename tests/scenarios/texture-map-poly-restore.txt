@@ -23,4 +23,4 @@ item 0xc5
 expect-status Show Removed polys
 picture 931
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_poly/verify_poly.exe {orig} {copy} 0
+verify verify_poly.exe {orig} {copy} 0

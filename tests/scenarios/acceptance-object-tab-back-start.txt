@@ -1,9 +1,8 @@
-# ACCEPTANCE (red first; 11-17, the ruling: OnScreenChanged, the one hook every screen change runs): A MODE'S OWN TAB RUNS THE START AND LEAVE HOOKS, on the path (Invasion, the file opened as a double click).
-# Object Placement's Tab enters Strategy Data, and Strategy's Tab goes back (FUN_00524e90 0x524eca). inteng goes back THROUGH THE HUB: its dispatcher FUN_004452b0 runs Object Placement's entry
-# FUN_004d68e0 again (0x445ac1..0x445b1e; its only other caller is the Shape Chooser), which turns Gravity off (DAT_008f4f50 = 0 at 0x4d83fe) and ticks Misc > Toggle Gravity by it (V-24).
-# Ours made both changes with ShowTheScreen, which sets barScreen itself and so never reached the frame's screen change, where the start and leave hooks were: Gravity came back on, ticked.
-# DECIDED V-24: Strategy's way back is a new start of Object Placement (FUN_004d68e0's callers are the hub and the chooser only).
-# RED on bishop-int eb42ac30 (the build ph3): after Tab and Tab back, Toggle Gravity is still ticked.
+# ACCEPTANCE: GRAVITY STAYS ON ACROSS THE TAB BETWEEN OBJECT PLACEMENT AND STRATEGY DATA, both ways (strategy_tab.h; OnScreenChanged, the one hook every screen change runs), on
+# Invasion opened as a double click opens it. Object Placement's Tab enters Strategy Data, and Strategy's Tab goes back (FUN_00524e90 0x524eca). Chosen 2026-12-26, a change from
+# inteng on purpose: inteng's way back runs Object Placement's entry FUN_004d68e0 again through its dispatcher FUN_004452b0 (0x445ac1..0x445b1e), and that entry turns Gravity off
+# (DAT_008f4f50 = 0 at 0x4d83fe; V-24). This editor keeps it: the Misc > Toggle Gravity tick, the toggle and its blocks are as they were left.
+# RED on editor main 6400ddf9ef: after Tab and Tab back Gravity is off and not ticked.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -14,15 +13,17 @@ expect-status Toggle Gravity: on
 click-bar Misc
 expect-drop-ticked Toggle Gravity
 key Esc
-# Tab: Strategy Data (Object Placement left: Gravity's places written, its blocks given back)
+# Tab: Strategy Data (Gravity's places written; Gravity stays on, and no Gravity step runs while Strategy Data shows)
 key Tab
 expect-screen Strategy Data
 wait 300
-# Tab back: Strategy changed nothing, so no save question; Object Placement starts again, Gravity off
+# Tab back: Strategy changed nothing, so no save question; Object Placement as it was left, Gravity on and ticked
 key Tab
 expect-no-dialog
 expect-screen Object Placement
 wait 300
 click-bar Misc
-expect-drop-ticked none
+expect-drop-ticked Toggle Gravity
 key Esc
+state
+expect-field-has gravity toggle 1

@@ -35,7 +35,7 @@ expect-no-dialog
 expect-screen Construction
 expect-status were not saved, and are undone
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}
+verify verify_level_same.exe {save1} {save2}
 item 0x46
 expect-screen Texture Map
 click-view 0.50 0.60
@@ -60,7 +60,7 @@ expect-no-dialog
 expect-screen Construction
 expect-status Saved a copy:
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save3} {save4}
+verify verify_level_same.exe {save3} {save4}
 item 0x46
 expect-screen Texture Map
 click-view 0.50 0.60
@@ -76,4 +76,4 @@ click-button No
 expect-no-dialog
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save4} {save5}
+verify verify_level_same.exe {save4} {save5}

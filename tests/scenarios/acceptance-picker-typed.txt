@@ -18,8 +18,8 @@
 # RED on exe-cache/af9c6f5a.exe (bishop-int, the card's base): no pickertyped field, and every object made is Type 0 (static), as every object was.
 # HAND 2's RED on exe-cache/f107d263.exe (HAND 1): timdesk has no green border, and its object is made static (Type 0, mass 50).
 #ini DataFolder={datadir}-typed-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs variants1
+make-level make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs
+make-level make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs variants1
 level {datadir}-typed-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -111,7 +111,7 @@ expect-status placed as furniture (the game's Type 1, ExtraData 0; stock mass 10
 
 # ---- THE SAVE holds them so (the game's own loader reads the copy)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam0 size 52 Type 3 ExtraData 0 mass 50 also Smrtam012 also pulam_var0010 also timdesk0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} Smrtam012 size 52 Type 3 ExtraData 2 mass 50 also pulam0 also pulam_var0010 also timdesk0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam_var0010 size 52 Type 0 ExtraData 0 also pulam0 also Smrtam012 also timdesk0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} timdesk0 size 52 Type 1 ExtraData 0 mass 1000 integrity 8 flags 1 also pulam0 also Smrtam012 also pulam_var0010
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam0 size 52 Type 3 ExtraData 0 mass 50 also Smrtam012 also pulam_var0010 also timdesk0
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} Smrtam012 size 52 Type 3 ExtraData 2 mass 50 also pulam0 also pulam_var0010 also timdesk0
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam_var0010 size 52 Type 0 ExtraData 0 also pulam0 also Smrtam012 also timdesk0
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} timdesk0 size 52 Type 1 ExtraData 0 mass 1000 integrity 8 flags 1 also pulam0 also Smrtam012 also pulam_var0010
