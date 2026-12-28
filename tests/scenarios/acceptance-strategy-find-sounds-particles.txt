@@ -1,0 +1,47 @@
+# ACCEPTANCE (red first): STRATEGY DATA'S FIND OBJECT LISTS THE LEVEL'S SOUNDS AND PARTICLE GENERATORS, as inteng's "Select Object" does. inteng lists every record whose kind
+# (+8) is not 0 (FUN_005253c0, 0x52548e-0x52549b), and a sound (SOUNDOB2, kind 5) and a particle generator (PARGENER, kind 8) are such records. Invasion holds 32 sounds
+# (sound1, sound2 ... water1, water2) and 4 particle generators (sparks1, sparks2, sparks3, steamingswitch). A row chosen makes that record current, the camera behind it,
+# as for the other kinds of the list.
+# RED on the build before the fix (editor main 51d215f2d8): the list holds no sound and no particle generator, so the rows are not there to choose.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+expect-selected 0
+camera 0 0 0 0 0
+state
+remember-field camera
+
+# ---- the list holds them, beside the kinds it held before (a virtual object or an object with a strategy: Dropship room death volume)
+click-bar Find Object
+expect-dialog-kind list
+expect-dialog Select Object
+expect-field-has dialogrows sparks1
+expect-field-has dialogrows steamingswitch
+expect-field-has dialogrows sound1
+expect-field-has dialogrows water2
+expect-field-has dialogrows Dropship room death volume
+
+# ---- a particle generator chosen: current, and the camera goes to it
+click-choice sparks1
+expect-no-dialog
+wait 300
+state
+expect-selected 1
+expect-field-changed camera
+
+# ---- a sound chosen: current, and the camera goes to it
+camera 0 0 0 0 0
+state
+remember-field camera
+click-bar Find Object
+expect-dialog Select Object
+click-choice sound1
+expect-no-dialog
+wait 300
+state
+expect-selected 1
+expect-field-changed camera

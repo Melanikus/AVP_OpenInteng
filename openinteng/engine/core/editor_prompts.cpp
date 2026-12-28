@@ -1306,8 +1306,8 @@ static bool OpenAsDialog(int32_t kind)
 			found.push_back(One{ one.name, key, true });
 		}
 
-		// the enemies and generators (their wrappers are not level blocks: +8 != 0, so inteng lists them whether or not they have a strategy), and the placed hierarchies below. NOT YET: the sounds and
-		// particle generators inteng lists the same way
+		// the enemies and generators (their wrappers are not level blocks: +8 != 0, so inteng lists them whether or not they have a strategy), then the placed hierarchies, the sounds and the
+		// particle generators below, listed the same way
 		std::vector<host::GeneratorRef> generators;
 
 		host::ListGenerators(LevelObjects_Level(), &generators);
@@ -1331,6 +1331,25 @@ static bool OpenAsDialog(int32_t kind)
 		host::ListPlacedHierarchies(LevelObjects_Level(), &placedHierarchies);
 
 		for (host::PlacedHierarchyRef const &one : placedHierarchies)
+		{
+			std::array<uint8_t, 8> key;
+
+			memcpy(key.data(), one.id, 8);
+
+			One row{ one.name, key, true };
+
+			memcpy(row.place, one.place, sizeof(row.place));
+			found.push_back(row);
+		}
+
+		// the sounds (SOUNDOB2, kind 5) and the particle generators (PARGENER, kind 8), S-17: records whose kind is not 0, so inteng lists them (StrategySoundsAndParticles). NAMED, not
+		// listed: the cut-scene heads (CUTSHEAD, 9) and traps (MUMMTRAP, 10) inteng would list too, of Rebellion's other games: no level of this game holds one, and the game's
+		// library does not read them (strategy_repair.cpp)
+		std::vector<host::SpecialObject> specials;
+
+		StrategySoundsAndParticles(&specials);
+
+		for (host::SpecialObject const &one : specials)
 		{
 			std::array<uint8_t, 8> key;
 
