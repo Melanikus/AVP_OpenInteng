@@ -108,6 +108,12 @@ int main()
 		"a pivot edit that 0x51e could not end is still the pivot edit: the leave answers false before 0x51c is asked");
 	Check(left.find("pivotWritten") != std::string::npos && left.find("LoadTheObjectListAgain();") != std::string::npos, "and what the pivot's write changed in the level is kept for the list's reload, as the track's own write is");
 
+	// the play's flying copy in the view ends (TrackStopPlaying) BEFORE the list is read again and the selection shown, on the path that ends the editing: a reload first would show the selection with the play still flying
+	size_t const lastStopAt = left.rfind("TrackStopPlaying();");
+	size_t const lastReloadAt = left.rfind("LoadTheObjectListAgain();");
+
+	Check(lastStopAt != std::string::npos && lastReloadAt != std::string::npos && lastStopAt < lastReloadAt, "on the path that returns true the play is stopped (TrackStopPlaying) before the list is read again");
+
 	printf("%s: %d failed\n", checksFailed ? "FAILED" : "ok", checksFailed);
 	return checksFailed ? 1 : 0;
 }
