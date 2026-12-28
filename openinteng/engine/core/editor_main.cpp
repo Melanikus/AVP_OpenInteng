@@ -467,7 +467,7 @@ static int dialogKeySwallowChar = 0;   // a key opened one of inteng's windows (
 //    makes you keep moving, pressing space stops you".
 //  - numpad * held (0x53e403): the view levelled, with Shift squared to the world's axes (0x53e41b-0x53e51a / FUN_0053d1e0; M-2, 11-18), after the steps, before Space and the glide;
 // NOT HERE: the joystick's glide (DAT_00d881a0), and Object Placement's world-axis movement (DAT_00914af8, toggled by its key at
-// 0x4dc5bf: the same keys along the level's axes; its Down / numpad + add 0x3e87360 to the y sum where the others add 0x10000, 0x53e1ca: inteng's own oddity, named for Vasquez).
+// 0x4dc5bf: the same keys along the level's axes; its Down / numpad + add 0x3e87360 to the y sum where the others add 0x10000, 0x53e1ca: inteng's own oddity, named so).
 static int const kGlidePerFrame = 100000;   // Shift+A / Shift+Z: the glide's change each frame (0x53e0b9 ADD +0x168, 0x186a0; 0x53e0f6 ADD +0x168, 0xfffe7960: listing read)
 static int32_t cameraGlide = 0;              // the camera block's +0x168: inteng's units a second along the way it faces
 
@@ -5716,7 +5716,7 @@ bool SnapLiveStart()
 	return true;
 }
 
-// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; Bishop: the start
+// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; the start
 // ONLY, the other special objects on a card): false when the current thing is no player start, or a question of Find's or Edit's holds the screen. Its pose is read through
 // Movable (movable_special.cpp: AVPSTART's place, and its matrix as a turn); nothing flies, as nothing does for the gizmo's own drag of a start: its icon is drawn where the
 // slide has it (SnapLiveShow, MovableLive_Show). snapId stays all zero: the pick's "the object itself" is never asked for a start (SurfaceLiveFrame).
@@ -6577,7 +6577,7 @@ static bool HierarchyKey(WPARAM key)
 	}
 	else if (key == 'K' || key == 'L')
 	{
-		// inteng's K / L: the key translator FUN_0048cde0 gives K 0x64 and L 0x65 (the exe's key table 0x48d16c -> 0x48d0e4, Drake); 0x64 is FUN_0047b800, the player's +0x80 += 10 kept to
+		// inteng's K / L: the key translator FUN_0048cde0 gives K 0x64 and L 0x65 (the exe's key table 0x48d16c -> 0x48d0e4); 0x64 is FUN_0047b800, the player's +0x80 += 10 kept to
 		// 0..359, and 0x65 FUN_0047b820, += 350 (10 the other way). So K adds 10 and L takes 10 away (reassess/hierarchy-deltas-vasquez.md; it was the other way round here)
 		HierarchyView_TurnTurret(key == 'K' ? 10 : -10);
 		hierarchyWords = "Hierarchy: turret elevation " + std::to_string(HierarchyView_Elevation()) + " degrees" + (HierarchyView_HasTurret() ? "" : " (this hierarchy has no turret section: nothing turns)");
@@ -8809,7 +8809,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		}
 	}
 
-	// No Alt tap and no F10 for the menu bar: inteng shows its bar with a press at the top of the window or with Control held (FUN_004b7c50, DAT_00d87a5f = Control, FUN_0058c010 case 0x11; Vasquez), and F10 is camera slot 9
+	// No Alt tap and no F10 for the menu bar: inteng shows its bar with a press at the top of the window or with Control held (FUN_004b7c50, DAT_00d87a5f = Control, FUN_0058c010 case 0x11), and F10 is camera slot 9
 
 	// Show Poly Counts' screen takes every press and the page keys (FUN_004c0950: it waits for a mouse button, Page Down or Page Up)
 	if (polyScreenOpen)
@@ -11313,7 +11313,7 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 
 			// '/' or numpad / held (0x53dec0-0x53ded6, the manual's "Rotate Camera Around Environment"): the camera SWINGS ROUND the rotation centre by the turn, about the world's axes with '/',
 			// about its own with numpad / (LevelView_OrbitTurn, CAM-3); else it turns where it is (0x53df78). NOT BUILT HERE: DAT_00914afc's turn about a point the camera carries (CAM-4,
-			// Track Editing's, Vasquez). NAMED: while an entry point flies (Waypoint's F, FUN_0058b550: the marker has the mover) inteng would swing the MARKER round the centre; ours turns the
+			// Track Editing's). NAMED: while an entry point flies (Waypoint's F, FUN_0058b550: the marker has the mover) inteng would swing the MARKER round the centre; ours turns the
 			// camera in place then (the entry fly takes only the camera's place change, which an orbit of the camera would move the marker by wrongly)
 			if (!entryFlying && (KeyHeldNow(kKeySlash) || KeyHeldNow(kKeyPadSlash)))
 			{
