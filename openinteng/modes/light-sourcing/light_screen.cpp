@@ -65,6 +65,7 @@
 #include "save_copy.h"
 #include "level_save.h"
 #include "nobody_watching.h"
+#include "state_line.h"   // StateLine_Add: the scenario harness's state line
 #include "key_reader.h"
 #include "one_editor.h"
 #include "utilities.h"     // SaveFolder_UseThisFolder (SAVE-FOLDER-1)
@@ -1213,6 +1214,33 @@ void LightKeysEveryFrame()
 		}
 
 		return;
+	}
+
+	// the state line's lightplace: where the selected light stands in the FILE and in the WORLD (the file's place times the level's scale, as the marker is drawn), so a scene can say where a light is
+	// (only when nobody is watching: it reads the level's lights each frame)
+	if (NobodyWatching())
+	{
+		std::string placeWords = "none";
+		size_t selectedNow = 0;
+		std::vector<host::LightMarker> markers;
+
+		if (SelectedLight(&selectedNow) && host::LightScene_Markers(LevelObjects_OpenForEdit(), &markers) && selectedNow < markers.size())
+		{
+			double const scale = local_scale > 0.0 ? local_scale : 1.0;
+			placeWords = "light " + std::to_string((unsigned long long)selectedNow);
+
+			for (int axis = 0; axis < 3; axis++)
+			{
+				placeWords += (axis == 0 ? ", file " : " ") + std::to_string((long long)floor(markers[selectedNow].place[axis] + 0.5));
+			}
+
+			for (int axis = 0; axis < 3; axis++)
+			{
+				placeWords += (axis == 0 ? ", world " : " ") + std::to_string((long long)floor(markers[selectedNow].place[axis] * scale + 0.5));
+			}
+		}
+
+		StateLine_Add("lightplace", placeWords);
 	}
 
 	// The view distance (FUN_004aab60 0x4aac17: H adds 500000 and N takes 500000 away, never below 0; FUN_004ab120 every frame: a module whose distance from the camera, less its radius, is not under the distance is not drawn;
