@@ -32,6 +32,7 @@
 #include "level_file.h"
 #include "scene_copy_paths.h"
 #include "ship_record.h"
+#include "checker_arguments.h"
 
 static int checks = 0, checksFailed = 0;
 
@@ -192,6 +193,17 @@ static void CheckOne(std::string const &check, const std::map<std::string, long 
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_ship", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3)
 	{
 		printf("  FAILED  usage: verify_ship <copy> <check> [<check>] ...\n");

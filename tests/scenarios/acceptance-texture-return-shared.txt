@@ -31,8 +31,8 @@ expect-no-dialog
 expect-status Saved a copy:
 expect-status 1 given a copy
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 55 57 differ 0 1
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 55 57 same 2 3 4 5
+verify verify_uv.exe {copy} 55 57 differ 0 1
+verify verify_uv.exe {copy} 55 57 same 2 3 4 5
 item 0x2b
 wait 200
 pick-poly 118 0
@@ -54,8 +54,8 @@ click-button Ok
 expect-no-dialog
 expect-status 1 given a copy
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 118 121 same 0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 118 123 differ 0
+verify verify_uv.exe {copy} 118 121 same 0
+verify verify_uv.exe {copy} 118 123 differ 0
 item 0x2b
 wait 200
 pick-poly 104 0
@@ -74,7 +74,7 @@ click-button All
 expect-no-dialog
 expect-status 1 written for all their users
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 104 105 same 0
+verify verify_uv.exe {copy} 104 105 same 0
 item 0x2b
 wait 200
 pick-poly 120 0
@@ -95,4 +95,4 @@ click-button Skip_All
 expect-no-dialog
 expect-status 1 given a copy
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 120 250 differ 0
+verify verify_uv.exe {copy} 120 250 differ 0

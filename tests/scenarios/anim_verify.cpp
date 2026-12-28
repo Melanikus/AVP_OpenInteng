@@ -22,6 +22,7 @@
 #include "level_file.h"
 #include "shape_edit.h"
 #include "uv_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -114,6 +115,17 @@ static bool Same(Record const &a, Record const &b)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_anim_frames", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 7)
 	{
 		printf("usage: anim_verify <before> <after> <added> <sequences> <frames,comma,separated|-> <anim number|-> [removed <n>]\n");

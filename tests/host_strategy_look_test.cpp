@@ -2,7 +2,7 @@
 // (strategy_look.h). Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each row plays what the editor does, in its order: a bar pick (EntryPicked, then the screen change if there is one, then PickDone), a mode's own Exit (a screen change with no pick)
-// and a way in that shows Strategy Data at once (a screen change with no pick; the plain Tab from Object Placement is a bar pick of the hub's Normal row).
+// and a way in that shows Strategy Data at once (a screen change with no pick: Object Placement's Tab, which goes straight across, strategy_tab.h).
 
 #include <stdio.h>
 

@@ -25,6 +25,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "light_edit.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -120,6 +121,17 @@ static uint32_t const NoPreLight = 0x300;
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_copyover", argc, argv, 7, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 8)
 	{
 		printf("verify_copyover: <opened level> <copy> <set light A> <lamp A> <set light B> <lamp B> <lamp C>\n");

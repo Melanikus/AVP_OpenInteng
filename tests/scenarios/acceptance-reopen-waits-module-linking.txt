@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER MODULE LINKING'S CHANGED LINKS (level_holders.h, editor_questions.cpp ModuleLinking_Holder). The current module's links go
+# into the level only at Set Current, Exit and the other ways that call WriteTheLinks; the reopen let the changed tree go unsaid. The changed links are a row of the holders' table, so
+# every reopen waits on them: refused, the tree as it was; once Exit has written them, the reopen runs.
+# Invasion, as acceptance-module-linking-exit-refused: the module in the view's middle made current (S), the one at 0.2 0.2 linked to it (N).
+# RED on editor main 1fd8501710: the level is opened again with the links changed ("reopen-level refused" fails).
+# changes-data
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-view 0.5 0.5
+key S
+click-view 0.2 0.2
+key N
+expect-number linktree changed 1 1
+reopen-level refused
+state
+expect-screen Module Linking
+expect-number linktree changed 1 1
+
+# ---- Exit writes the links (and the level, as it does); then nothing holds the level, and the reopen runs
+click-bar Mode > Exit
+wait 400
+expect-screen Construction
+reopen-level
+wait 1500
+state
+expect-screen Construction

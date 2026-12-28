@@ -13,7 +13,7 @@
 # changes-data
 make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
 make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message419.smk
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/large599.mp4 599 --again --fps 15 --size 640x360
+make-level verify_videomake.exe make {datadir}/large599.mp4 599 --again --fps 15 --size 640x360
 make-level node -e "const fs = require('fs'); const [from, to] = process.argv.slice(1); const clip = fs.readFileSync(from); if (clip.toString('latin1', 4, 8) !== 'ftyp') process.exit(2); const pad = 250 * 1024 * 1024 - clip.length; const head = Buffer.alloc(8); head.writeUInt32BE(pad, 0); head.write('free', 4, 'latin1'); const fd = fs.openSync(to, 'w'); fs.writeSync(fd, clip); fs.writeSync(fd, head); const zeros = Buffer.alloc(1 << 20); for (let left = pad - 8; left > 0; left -= zeros.length) fs.writeSync(fd, zeros, 0, Math.min(left, zeros.length)); fs.closeSync(fd);" {datadir}/large599.mp4 {datadir}/large599-250MiB.mp4
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif

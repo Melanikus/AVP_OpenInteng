@@ -29,6 +29,7 @@
 #include "level_store.h"
 #include "object_edit.h"
 #include "entry_recalc.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -114,6 +115,17 @@ static bool SameAdjacency(host::ModuleSnapshot const &a, host::ModuleSnapshot co
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_adjacent", argc, argv, 8, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4)

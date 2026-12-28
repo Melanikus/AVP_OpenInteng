@@ -1,0 +1,36 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER ONE OF STRATEGY DATA'S LOOPS (level_holders.h; strategy_loop_hold.h). Stability flags, Module flags, Copy Strategy's
+# collector, a strategy's page, the volume editor and a pick each run over the level's objects; opened again under one, the loop went on over the next open with numbers of the old one.
+# Strategy Data's loops are a row of the holders' table, so every reopen waits on them: refused while Stability flags is open; once Return and No have ended it, the reopen runs.
+# Invasion, Fan1 found by Find Object, as acceptance-gizmo-strategy-loops.
+# RED on editor main 1fd8501710: the level is opened again under Stability ("reopen-level refused" fails).
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+wait 400
+click-bar Mode > Stability flags
+wait 400
+expect-field stability gggggg
+reopen-level refused
+state
+expect-screen Strategy Data
+expect-field stability gggggg
+
+# ---- Return ends Stability and asks; No keeps the shape as it was; then nothing holds the level, and the reopen runs
+key Enter
+wait 300
+expect-dialog Would you like to keep the changes?
+click-button No
+expect-no-dialog
+wait 400
+reopen-level
+wait 1500
+state
+expect-screen Strategy Data

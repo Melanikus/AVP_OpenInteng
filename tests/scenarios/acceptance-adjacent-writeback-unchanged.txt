@@ -29,4 +29,4 @@ state
 expect-screen Construction
 save-copy
 # the saved copy, read by the game's loader: every module's adjacency as the opened level's
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_adjacent/verify_adjacent.exe {orig} {copy} same
+verify verify_adjacent.exe {orig} {copy} same

@@ -16,4 +16,4 @@ expect-no-dialog
 key Enter
 expect-screen Object Placement
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-harness-out/verify_chooser/verify_chooser.exe {orig} {copy} replace Smrtam01
+verify verify_chooser.exe {orig} {copy} replace Smrtam01

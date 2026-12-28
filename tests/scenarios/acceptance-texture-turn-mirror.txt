@@ -16,11 +16,11 @@ save-copy
 key O
 expect-status done on 2 polygons
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_uv_turn/verify_uv_turn.exe {save1} {save2} CANSR01 0 turn 1
+verify verify_uv_turn.exe {save1} {save2} CANSR01 0 turn 1
 key V
 expect-status done on 2 polygons
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_uv_turn/verify_uv_turn.exe {save2} {save3} CANSR01 0 mirror 1
+verify verify_uv_turn.exe {save2} {save3} CANSR01 0 mirror 1
 item 0x11a
 expect-status 1 pairs parted
 pick-poly 55 1 deselect
@@ -29,8 +29,8 @@ save-copy
 key O shift
 expect-status done on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_uv_turn/verify_uv_turn.exe {save4} {save5} CANSR01 0 turn
+verify verify_uv_turn.exe {save4} {save5} CANSR01 0 turn
 key V
 expect-status done on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_uv_turn/verify_uv_turn.exe {save5} {save6} CANSR01 0 mirror
+verify verify_uv_turn.exe {save5} {save6} CANSR01 0 mirror

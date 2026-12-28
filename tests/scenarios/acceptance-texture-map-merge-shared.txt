@@ -39,8 +39,8 @@ state
 expect-status written on a copy of the shape for 1 objects
 expect-status Saved
 # the saved copy, read by the game's loader: flam014's own (new) shape has 0 and 1 parted; flam013 still uses the old shape, its pairing as it was
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_merge/verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam014 0 1 parted
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_merge/verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam013 0 1 same
+verify verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam014 0 1 parted
+verify verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam013 0 1 same
 # All: every user of flam013's shape takes the change
 pick-poly 1 0
 wait 300
@@ -61,5 +61,5 @@ expect-no-dialog
 wait 400
 state
 expect-status merged polygons were written;
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_merge/verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam012 0 1 parted
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_merge/verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam014 0 1 parted
+verify verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam012 0 1 parted
+verify verify_merge.exe {orig} {exedir}AVP_OpenInteng\edited\Invasion-edited.rif flam014 0 1 parted

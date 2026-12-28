@@ -31,6 +31,7 @@
 #include "special_objects_edit.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -194,6 +195,17 @@ static std::vector<host::SpecialObject> Starts(OpenLevelFile *level, bool *read)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_journey", argc, argv, 7, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 7)

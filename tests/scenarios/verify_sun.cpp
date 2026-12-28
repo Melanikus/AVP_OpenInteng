@@ -22,6 +22,7 @@
 #include "avpx_data_rules.h"
 #include "level_file.h"
 #include "sun_settings.h"
+#include "checker_arguments.h"
 
 static int checks = 0, checksFailed = 0;
 
@@ -174,6 +175,17 @@ static bool Number(char const *words, int *value)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_sun", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4 || (argc - 4) % 2 != 0)
 	{
 		printf("  FAILED  usage: verify_sun <original> <copy> <star words> [<key> <value>] ...\n");

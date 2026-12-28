@@ -22,28 +22,28 @@ wait 300
 expect-status picture
 picture 302
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} texture triggered_plot --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} texture triggered_plot --baseline {save1} {save2}
 key X
 wait 300
 picture 303
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} flipx 128 128 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} flipx 128 128 --baseline {save1} {save2}
 key Y
 wait 300
 picture 304
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} flipy 128 128 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} flipy 128 128 --baseline {save1} {save2}
 key T
 click-view 0.50 0.55
 wait 300
 expect-status wrapped
 picture 305
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} wrap 128 128 1 xy --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} wrap 128 128 1 xy --baseline {save1} {save2}
 key T shift
 click-view 0.50 0.55
 wait 300
 expect-status tiled
 picture 306
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} tile 128 128 1 xy --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} tile 128 128 1 xy --baseline {save1} {save2}

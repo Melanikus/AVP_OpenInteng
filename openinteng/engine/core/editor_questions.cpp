@@ -270,6 +270,7 @@
 #include "editor_keys.h"
 #include "editor_window.h"
 #include "editor_command_line.h"
+#include "stability_face.h"   // which face of the stability box a click takes
 // ---- MODULE LINKING (P5): the current module and its links, exactly as inteng's Module Linking does (FUN_004c1a90, menu-reads-1-full.txt:8409-8940) ----
 // inteng keeps the current module's links as a tree in memory (module_links.h) and writes them into the level only when another module is made
 // current (FUN_004c10c0's write, here WriteTheLinks): the module's VMDARRAY is rebuilt from the tree when the tree was changed and has at least one
@@ -683,6 +684,8 @@ void AcousticCommand(int32_t command)
 // module's VMDARRAY is rebuilt from it and the object's module flag (0x200) goes in (0x4c13b0 / 0x4c2611); when it was changed and has NO link, ONLY the flag comes out (0x4c1410 /
 // 0x4c267d): the old VMDARRAY is LEFT, as inteng leaves it (the ruling 2026-11-16, rule 10b: the earlier named deviation that destroyed it is gone), so a module made current again
 // loads its old links. Gives false when that was needed and could not be done (the level is then as it was). The level is swapped for a new one, so what was made of the old one is made again.
+std::string linkWriteRefused;   // the words of WriteTheLinks's last refusal, for the holders' row (ModuleLinking_Holder)
+
 bool WriteTheLinks()
 {
 	if (!linkTree || !linkTree->Changed())
@@ -695,7 +698,8 @@ bool WriteTheLinks()
 
 	if (!open || !host::ModuleIdOfIndex(LevelObjects_Level(), linkTree->RootModule(), id))
 	{
-		Answer(open ? "Module links not written: the current module is no longer a module of the level" : "Module links not written: no level is open");   // (these two said nothing)
+		linkWriteRefused = open ? "Module links not written: the current module is no longer a module of the level" : "Module links not written: no level is open";   // (these two said nothing)
+		Answer(linkWriteRefused);
 		return false;
 	}
 
@@ -706,7 +710,8 @@ bool WriteTheLinks()
 
 		if (flagged != host::BaseObjectResult::Done)
 		{
-			Answer(std::string("Module flag not changed: ") + host::BaseObjectWords(flagged));
+			linkWriteRefused = std::string("Module flag not changed: ") + host::BaseObjectWords(flagged);
+			Answer(linkWriteRefused);
 			return false;
 		}
 
@@ -728,7 +733,8 @@ bool WriteTheLinks()
 
 	if (result != host::ObjectEditResult::Done)
 	{
-		Answer(std::string("Module links not written: ") + host::ObjectEditWords(result));
+		linkWriteRefused = std::string("Module links not written: ") + host::ObjectEditWords(result);
+		Answer(linkWriteRefused);
 		return false;
 	}
 
@@ -743,6 +749,41 @@ bool WriteTheLinks()
 	linkTree->ClearChanged();
 	LoadTheObjectListAgain();
 	return true;
+}
+
+// WHAT MODULE LINKING HOLDS FOR THE WINDOW'S CLOSE AND EVERY REOPEN (level_holders.h): the current module's links, changed and not yet in the level (they go in only at Set Current,
+// Exit and the other ways that call WriteTheLinks). Its write is WriteTheLinks itself, the write Module Linking's Exit makes (LinkExit), so the close's Yes writes the links as Exit
+// does, and a refusal keeps the editor open with the write's own words. A reopen waits on it: the tree's numbers are this level's, and opened again under it the tree was let go
+// of unsaid (LevelReopen_Open)
+host::LevelHolder ModuleLinking_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Module Linking";
+	row.holds = [](std::string *what)
+	{
+		if (!linkTree || !linkTree->Changed())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the links of " + ModuleNameOfIndex(linkTree->RootModule());
+		}
+
+		return true;
+	};
+	row.write = [](host::LevelHolderDone const &then)
+	{
+		linkWriteRefused.clear();
+
+		bool const ok = WriteTheLinks();
+
+		then(ok, ok ? std::string() : (linkWriteRefused.empty() ? std::string("Module links not written") : linkWriteRefused));
+	};
+
+	return row;
 }
 
 // ---- Object Placement's Alt Locations items (inteng's &Alt Locations, P9): the list of one object's other places, and what each item does to it ----
@@ -1782,6 +1823,8 @@ void StabilityToggleLines()
 	stabilityPolygons = !stabilityPolygons;
 }
 
+// A click takes the face that is SEEN (inteng's FUN_00559750, 0x527443-0x5274bb: the nearest polygon under the pointer): the level's own pick says how far the nearest polygon is along the ray, and a box's face
+// behind a nearer one is hidden by it and flips nothing (stability_face.h)
 void StabilityClick(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight)
 {
 	host::PickRay ray;
@@ -1791,48 +1834,39 @@ void StabilityClick(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight)
 		return;
 	}
 
-	double tmin = -1.0e30, tmax = 1.0e30;
-	int enterAxis = -1, exitAxis = -1;
-	bool enterIsMin = true, exitIsMax = true;
+	double from[3], direction[3];
 
 	for (int a = 0; a < 3; a++)
 	{
-		double const d = (double)ray.direction[a], o = (double)ray.from[a], lo = (double)stabilityMin[a], hi = (double)stabilityMax[a];
+		from[a] = (double)ray.from[a];
+		direction[a] = (double)ray.direction[a];
+	}
 
-		if (d == 0.0)
+	// where the nearest polygon of the level is along the ray, in the ray's own parameter (none: under 0)
+	double polygonT = -1.0;
+	host::PickReport const seen = PickGame_AtClick(x, y, viewWidth, viewHeight);
+
+	if (seen.found == host::PickFound::Module || seen.found == host::PickFound::Object || seen.found == host::PickFound::NotInTheFile || seen.found == host::PickFound::IdShared || seen.found == host::PickFound::NumberRefused)
+	{
+		double const along = direction[0] * direction[0] + direction[1] * direction[1] + direction[2] * direction[2];
+
+		if (seen.hasHit && along > 0.0)
 		{
-			if (o < lo || o > hi)
-			{
-				return;
-			}
-
-			continue;
+			polygonT = ((double)seen.hitPoint[0] - from[0]) * direction[0] / along + ((double)seen.hitPoint[1] - from[1]) * direction[1] / along + ((double)seen.hitPoint[2] - from[2]) * direction[2] / along;
 		}
-
-		double const t1 = (lo - o) / d, t2 = (hi - o) / d;
-		double const nearT = t1 < t2 ? t1 : t2, farT = t1 < t2 ? t2 : t1;
-
-		if (nearT > tmin)
+		else if (along > 0.0)
 		{
-			tmin = nearT;
-			enterAxis = a;
-			enterIsMin = d > 0.0;
-		}
-
-		if (farT < tmax)
-		{
-			tmax = farT;
-			exitAxis = a;
-			exitIsMax = d > 0.0;
+			polygonT = (double)seen.distance / sqrt(along);
 		}
 	}
 
-	if (tmin > tmax || tmax < 0.0 || exitAxis < 0)
+	int face = -1;
+	double at = 0.0;
+
+	if (!host::StabilityFace_Clicked(from, direction, stabilityMin, stabilityMax, polygonT, &face, &at))
 	{
 		return;
 	}
-
-	int const face = (tmin >= 0.0 && enterAxis >= 0) ? 2 * enterAxis + (enterIsMin ? 0 : 1) : 2 * exitAxis + (exitIsMax ? 1 : 0);
 
 	stabilityFaces ^= 1u << face;
 }

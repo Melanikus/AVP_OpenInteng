@@ -8,8 +8,8 @@
 # of pulam.rif (HOSTILE: "can't be drawn", its words in its square); timdesk.rif (made from Invasion itself, so an "in this level" tile).
 # RED on exe-cache/6fd8d676.exe (bishop-int, the card's base): nothing behind the shapes, the live tiles' corners are the level's own pixels (about 1.0).
 #ini DataFolder={datadir}-backdrop-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-backdrop-game/avp_rifs/Invasion.RIF
 pictures on
 state

@@ -6,7 +6,7 @@
 # and a later scenario of the same shard that searches the maps (ShapesInTests=1) would make its shapes into shape_rifs. So run-shards mirrors the data afresh after it.
 # changes-data
 #ini ShapeFolder={datadir}-outside-hostile-bitmaps-shapes
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_outside_shape.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}Hangar-bitmaps.made.rif {datadir}-outside-hostile-bitmaps-shapes bitmaps
+make-level verify_outside_shape.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}Hangar-bitmaps.made.rif {datadir}-outside-hostile-bitmaps-shapes bitmaps
 start-args {exedir}Hangar-bitmaps.made.rif
 pictures on
 state
@@ -14,4 +14,4 @@ expect-screen Construction
 expect-status Outside shapes brought up to date from their own files: OpenOutsideTest
 picture 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_outside_shape.exe check C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {copy} bitmaps
+verify verify_outside_shape.exe check C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {copy} bitmaps

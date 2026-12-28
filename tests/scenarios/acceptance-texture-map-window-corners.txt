@@ -20,13 +20,13 @@ wait 300
 state
 expect-status the nodes are on the corners of the texture area 0,0 to 128,128, clockwise
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_texmap/verify_texmap.exe {prev} {copy} corners 128 128 1 0 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} corners 128 128 1 0 --baseline {save1} {save2}
 item 0x25
 wait 300
 state
 expect-status anti-clockwise
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_texmap/verify_texmap.exe {prev} {copy} corners 128 128 -1 2 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} corners 128 128 -1 2 --baseline {save1} {save2}
 # Add 1 to texture area (0x14) is on the polygons' bars (page 0): Tab leaves the window, Add 1, Tab opens it again
 key Tab
 wait 300
@@ -39,4 +39,4 @@ wait 300
 state
 expect-status to 129,129, clockwise
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_texmap/verify_texmap.exe {prev} {copy} corners 129 129 1 1 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} corners 129 129 1 1 --baseline {save1} {save2}

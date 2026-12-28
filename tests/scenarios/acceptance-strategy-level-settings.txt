@@ -65,7 +65,7 @@ expect-no-dialog
 wait 300
 expect-screen Strategy Data
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_envgen/verify_envgen.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF {copy} red 7 spears 12 pistol 0 hook 1 jetpack 1 max 9 hive 4681 enemy 0
+verify verify_envgen.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF {copy} red 7 spears 12 pistol 0 hook 1 jetpack 1 max 9 hive 4681 enemy 0
 # the Level menu open, with its two commands, for the owner's picture (last, so nothing after it depends on the open menu)
 click-bar Level
 wait 300

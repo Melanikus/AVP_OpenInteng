@@ -81,5 +81,5 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslevo5 NumLinks 0 Mode 1 holds immediatesrt also link also immediatesrt also trigtodrandmess also immediate also area
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} link Mode 1 holds immediatesrt also opslevo5 also immediatesrt also trigtodrandmess also immediate also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslevo5 NumLinks 0 Mode 1 holds immediatesrt also link also immediatesrt also trigtodrandmess also immediate also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} link Mode 1 holds immediatesrt also opslevo5 also immediatesrt also trigtodrandmess also immediate also area

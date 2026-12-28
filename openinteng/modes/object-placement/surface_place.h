@@ -32,6 +32,7 @@ namespace host
 	{
 		Closest,   // the closest cardinal axis (surface_turn.h)
 		Up,        // the object's own up, local -y ("up to surface")
+		Facing,    // the object's own +z out of the surface, by the smallest turn: the way a thing faces or shines (a light on Light Sourcing's centre ball, LS-2)
 	};
 
 	struct SurfacePlaceInput

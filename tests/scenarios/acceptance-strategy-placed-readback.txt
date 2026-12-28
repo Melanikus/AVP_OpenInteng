@@ -62,4 +62,4 @@ save-copy
 # OI #159: med09 is a module with no strategy and no morph shape, so no record answers to it as a target, and Strategy Data's Save (the repair pass, as inteng's own: FUN_005315b0) resets
 # the Event Target to the null ID: the saved copy holds no target (the form showed med09 before the Save).
 # On Genshd1 the same Save also changes area (an area switch, dead entries taken out of its list, 168 -> 144 bytes): listed with "also".
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} med02L target_request 0 flags 2 nullid targetID also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} med02L target_request 0 flags 2 nullid targetID also area

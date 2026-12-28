@@ -12,4 +12,4 @@ item 0x9e
 wait 1200
 expect-status Created 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {orig} {copy} 1 1 1 -
+verify verify_anim_frames.exe {orig} {copy} 1 1 1 -

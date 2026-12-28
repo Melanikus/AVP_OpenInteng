@@ -36,8 +36,8 @@ state
 expect-status the click in the middle of the view picks it
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} placed armour010 moved-any turn-kept
+verify verify_movable.exe {orig} {copy} placed armour010 moved-any turn-kept
 # and its box TOUCHES the floor (11-19, the owner's order: with CLOSEST the push-out is the box's extent on the side that meets the surface; its box -555 -250 -313 .. 555 357 309):
 # its -y out, its base's 357 meets the floor, the saved copy's deepest corner on the floor's plane (y 1947, the hit: the probe) within 2. The same side as the rule before took: this one
 # stays green on both (a guard that the base is still used when the base is what meets it)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} touching armour010|-11274|1947|41808|0|-65536|0|2
+verify verify_objects.exe {copy} touching armour010|-11274|1947|41808|0|-65536|0|2

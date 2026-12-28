@@ -2366,7 +2366,7 @@ static std::string ScreenLookGroup(size_t screen)
 // change tells it where the screen went (OnScreenChanged: the bar's picks, a mode's own Exit, Tab), and ScreenLookPass hands the answer to the view every frame.
 static host::StrategyLook strategyLook;
 
-static bool IsTheStrategyDataScreen(size_t screen)
+bool IsTheStrategyDataScreen(size_t screen)
 {
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Strategy Data") == 0;
 }
@@ -2913,7 +2913,7 @@ static bool RotationPickAnswer(host::PickReport const &picked)
 }
 
 // After the mode's Exit has saved or not: the mode's own state is let go, the camera position is said to be saved, the hub is shown
-static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t target = host::kIntengHub)
+void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t target = host::kIntengHub)
 {
 	size_t const was = barScreen;
 
@@ -3166,7 +3166,7 @@ bool OnAPlacementScreen();   // (editor_shared.h too: editor_commands.cpp asks i
 // OBJECT PLACEMENT'S EXIT (0xa) AND SAVE (0xe) run every placed shape's save first (FUN_004d9af0 0x4d9d66 / 0x4d9eba: each object of the placement list, its +0xc = FUN_004e1f90; OP-130a), which also
 // gives an object of Type "Placed light" its default light and takes a light off any other Type (light-closeout-frost.md TB-L2): simple_object_edit.h SimpleObject_SaveAll. A refusal is said and
 // the Exit / Save goes on with the objects saved before it. Gives the refusal's words, for the Exit and the Save to put on the status line (AfterThePlacedSave); "" when there was none.
-static std::string SaveEveryPlacedShape()
+std::string SaveEveryPlacedShape()
 {
 	if (!OnAPlacementScreen())
 	{
@@ -3202,7 +3202,7 @@ static std::string SaveEveryPlacedShape()
 
 // The status line's words after the Exit's or the Save's own save: a refusal of the placed objects' save first (SaveEveryPlacedShape), so it is seen even when the line is cut at
 // the window's edge, then the save's own words (none when the Exit had nothing to save)
-static std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
+std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
 {
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
@@ -3255,6 +3255,8 @@ static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(in
 {
 	return AskSaveChangesWith(host::SaveChanges_Words(when), then);
 }
+
+// (THE TAB BETWEEN OBJECT PLACEMENT AND STRATEGY DATA: in strategy_tab_screen.cpp)
 
 void ExitTheMode()
 {
@@ -3403,7 +3405,7 @@ void ExitTheMode()
 		return;
 	}
 
-	LeaveTheMode(placedRefused.c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+	LeaveTheModeOrGoBack(back, placedRefused.c_str());
 }
 
 // "Would you like to save first?": yes saves a copy and leaves, no leaves, anything else stays
@@ -3417,16 +3419,15 @@ void RunExitSavePrompt(std::string const &typed)
 	}
 
 	bool const back = strategyFromPlacement;   // only Strategy Data asks
-	size_t const target = back ? ScreenOfTable("0x5e51b8") : host::kIntengHub;
 
 	if (lower == "yes" || lower == "y")
 	{
 		StrategySave();   // FUN_00524d00: Yes -> FUN_005282d0 (the Links made again, S-K61-3)
-		LeaveTheMode(savedWords.c_str(), !back, target);
+		LeaveTheModeOrGoBack(back, savedWords.c_str());
 	}
 	else if (lower == "no" || lower == "n")
 	{
-		LeaveTheMode("not saved", !back, target);
+		LeaveTheModeOrGoBack(back, "not saved");
 	}
 	else
 	{
@@ -4238,8 +4239,17 @@ static host::MovableRef snapRef;
 // picks another), and a start's number is its place among the level's starts, so a slide whose start is no longer current is given up, never written onto another start
 static bool SlidStartStillCurrent()
 {
+	// a light (LS-2): still the selected light of the same number (a light is named by its place in the light set: light_edit.h)
+	if (snapRef.kind == host::MovableKind::Light)
+	{
+		host::Selected const picked = host::Selection_Get();
+
+		return picked.kind == host::SelectedKind::Light && picked.lightIndex == snapRef.number;
+	}
+
 	return specialMode.haveCurrent && specialMode.kind == host::SpecialKind::PlayerStart && specialMode.ask == host::SpecialAsk::None && (int32_t)specialMode.number == snapRef.number;
 }
+
 static int32_t surfaceBoxMinWorld[3] = {}, surfaceBoxMaxWorld[3] = {};  // the object's box about its place, in the game's units, read at the start (its box less its place; 11-19)
 static bool surfaceReleaseWaiting = false;   // P3 step 3: the centre ball was let go; the next frame casts at the release's pointer, then keeps (the pick needs a drawn frame)
 static std::string surfaceLast;              // the harness's: what the last cast met (state line surfacelast)
@@ -4355,7 +4365,7 @@ bool trackFly = false;
 // not +0x64 bit 0x1000000) that are within the view distance (the camera's distance to the block less its radius +0x100, under DAT_005fd678). Was: one switch for every object (11-17).
 // NAMED: Gravity on clears it on the shapes of kinds 1-5 and 15 (FUN_004e3e30), which needs the objects' kinds (with OP-47's physics); Track Editing's markers and FUN_004f49f0's hidden shapes set
 // it on blocks that are not level objects (0x4f03c2, 0x4f4be5); the radius here is half the object's drawn box's diagonal (inteng's +0x100, the shape's radius)
-static std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
+std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
 
 // The current object of Object Placement as a key (inteng's DAT_008f4f3c: the special object just made or found, a placed hierarchy, else the selected placed object); empty for none
 static std::string PlacementCurrentKey()
@@ -4465,9 +4475,15 @@ void OnScreenChanged(size_t was, size_t now)
 			strcmp(host::kIntengScreens[screen].name, "Track Editing") == 0 || strcmp(host::kIntengScreens[screen].name, "Shape Chooser") == 0);
 	};
 
+	bool const tabCrossing = StrategyTab_ScreenChanges(was);   // GRAVITY ACROSS THE TAB, and the hand-over let go (strategy_tab_screen.cpp)
+
 	if (placementFamily(was) && !placementFamily(now))
 	{
-		PlacementGravityLeave();
+		if (!tabCrossing)
+		{
+			PlacementGravityLeave();
+		}
+
 		flyGlides.clear();
 
 		// and no current object of ANY kind outlives the screen (OP-F2; inteng's leave lets it go, FUN_004d9820): the selection goes with the Exit and the hub's leave, the
@@ -4498,8 +4514,13 @@ void OnScreenChanged(size_t was, size_t now)
 
 	if (placementAny(now) && !placementAny(was))
 	{
-		placementGravity = false;
-		placementNoCollide.clear();   // and every block collides again (0x4d847d: +0x5c bit 0x2000 cleared; V-7)
+		// (the Tab's way back keeps Gravity and its blocks as they were: above)
+		if (!tabCrossing)
+		{
+			placementGravity = false;
+			placementNoCollide.clear();   // and every block collides again (0x4d847d: +0x5c bit 0x2000 cleared; V-7)
+		}
+
 		PlacementLighting_Start();   // the modules unlit, the objects as Lighting says (OP-3)
 	}
 }
@@ -4657,8 +4678,9 @@ static void PlacementFrame()
 			placementHideOn = false;
 		}
 
-		// the screen left: a live Snap To Vertex ends with the object where it was (Track Editing's snap on its end marker is not this screen's: SnapLiveFrame ends it when the end edit is left)
-		if (!snapForTrack)
+		// the screen left: a live Snap To Vertex ends with the object where it was (Track Editing's snap on its end marker is not this screen's: SnapLiveFrame ends it when the end edit is left;
+		// nor a light's slide on a Light Sourcing screen, LS-2: that screen's own, ended here as soon as that screen is left)
+		if (!snapForTrack && !(snapSpecial && snapRef.kind == host::MovableKind::Light && OnALightScreen()))
 		{
 			SnapLiveEnd(false);
 		}
@@ -5618,7 +5640,8 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 
 		if (keep && !SlidStartStillCurrent())
 		{
-			statusWords = "Placement: given up, the player start is no longer the current object (nothing written)";
+			statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: given up, the light is no longer the selected one (nothing written)" :
+				"Placement: given up, the player start is no longer the current object (nothing written)";
 			return false;
 		}
 
@@ -5642,7 +5665,9 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "Placement: the object stands on the surface (the state line's surfacelast has the place)";
+		GizmoScreen_ReadAgain();   // the gizmo shows what the level holds now: a light is written in place, which keeps the level's identity
+		statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: the light is on the surface, shining out of it (the state line's surfacelast has the place)" :
+			"Placement: the object stands on the surface (the state line's surfacelast has the place)";
 		return true;
 	}
 
@@ -5763,6 +5788,49 @@ static bool SnapLiveStartSpecial()
 	return true;
 }
 
+bool LightMarkerBox(size_t light, int32_t mins[3], int32_t maxs[3]);   // construction_modes_screen.cpp: a light's marker's box, in the game's units
+
+// THE SLIDE ON A LIGHT (LS-2): on a Light Sourcing screen the gizmo's centre ball slides the selected light over walls and floors, as it slides a player start: the light is read,
+// drawn and written through Movable (movable_light.cpp: its place and its matrix, as a turn), and while it slides its way, its matrix's third row, is turned out of the surface
+// under the pointer (SurfaceAlign::Facing). Esc puts it back; the release keeps it. False when no light is the gizmo's: none selected, or one flying (L).
+static bool SnapLiveStartLight()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::Selected const picked = host::Selection_Get();
+
+	if (!open || !open->Level() || lightFlying || picked.kind != host::SelectedKind::Light || picked.lightIndex < 0)
+	{
+		return false;
+	}
+
+	SnapLiveEnd(false);
+
+	host::MovableRef ref;
+	host::MovablePose pose;
+
+	ref.kind = host::MovableKind::Light;
+	ref.number = picked.lightIndex;
+
+	host::MovableResult const read = host::Movable_Get(open, ref, &pose);
+
+	if (read != host::MovableResult::Done)
+	{
+		Answer(std::string("Placement: the light's place and turn couldn't be read: ") + host::Movable_ResultWords(read));
+		return true;   // (as the start's own: started and over at once, nothing slides)
+	}
+
+	memset(snapId, 0, sizeof(snapId));
+	memcpy(snapSavedPlace, pose.place, sizeof(snapSavedPlace));
+	memcpy(snapSavedTurn, pose.turn, sizeof(snapSavedTurn));
+	memcpy(snapNowPlace, snapSavedPlace, sizeof(snapNowPlace));
+	memcpy(snapNowTurn, snapSavedTurn, sizeof(snapNowTurn));
+	snapRef = ref;
+	snapSpecial = true;
+	snapLive = true;
+	SnapLiveShow(snapNowPlace, snapNowTurn);
+	return true;
+}
+
 // V IN TRACK EDITING'S END EDIT (T-3b of reassess/track-editing-closeout-vasquez.md; 11-17): inteng's state 3 sends V (slot 0xd87a96, 0x4dc8f6-0x4dc902) to FUN_004dd280 as Object
 // Placement does, on the FLYING object, which in the end edit is the end marker (F flies it): its place and matrix are saved (DAT_008f4b60.., DAT_008f4bb8..), and every frame it is put back to them
 // and snapped under the pointer (0x4dc995-0x4dca28, FUN_004f7000); a left press keeps the snap, Escape (0x4dca33) puts the saved pose back. With the marker not flying, V does nothing.
@@ -5844,15 +5912,36 @@ static std::string surfaceFlipWords;
 // SnapLiveStartSpecial's own refusals).
 static bool SurfaceLiveStart(int pointerX, int pointerY)
 {
-	// the current start first, as the gizmo takes the current special object before the selection (gizmo_sources.cpp PlacementSource)
-	if (!(SnapLiveStartSpecial() || SnapLiveStart()) || !snapLive)
+	// on a Light Sourcing screen the selected light (LS-2, SnapLiveStartLight: nothing else is the gizmo's there); elsewhere the current start first, as the gizmo takes the current
+	// special object before the selection (gizmo_sources.cpp PlacementSource)
+	if (!(OnALightScreen() ? SnapLiveStartLight() : (SnapLiveStartSpecial() || SnapLiveStart())) || !snapLive)
 	{
 		return false;
 	}
 
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
-	if (snapSpecial)
+	if (snapSpecial && snapRef.kind == host::MovableKind::Light)
+	{
+		// a light's box is its MARKER's (LightMarkerBox, in the game's units), about the light's place
+		int32_t mins[3], maxs[3];
+
+		if (!LightMarkerBox((size_t)snapRef.number, mins, maxs))
+		{
+			SnapLiveEnd(false);
+			Answer("Placement: the light's marker has no box");
+			return true;
+		}
+
+		for (int i = 0; i < 3; i++)
+		{
+			int32_t const placeWorld = (int32_t)floor((double)snapSavedPlace[i] * scale + 0.5);
+
+			surfaceBoxMinWorld[i] = mins[i] - placeWorld;
+			surfaceBoxMaxWorld[i] = maxs[i] - placeWorld;
+		}
+	}
+	else if (snapSpecial)
 	{
 		// a player start's box is its ICON's (editor_icons.h EditorIcon_WorldBox, in the start's own frame as the box below is in the object's): a figure about 2 m tall whose feet
 		// are 150 below the start's place, so a start slid onto a floor stands on it as its icon shows
@@ -5890,7 +5979,8 @@ static bool SurfaceLiveStart(int pointerX, int pointerY)
 	surfaceAlignUp = false;   // every drag starts CLOSEST (the owner, 11-19)
 	surfaceAxis = -1;
 	surfaceFlip = 0;   // and as it stands (the flip: F)
-	statusWords = "Placement: the object follows the wall or floor under the pointer (Esc puts it back); Align: closest axis (G: up to surface)";
+	statusWords = snapRef.kind == host::MovableKind::Light && snapSpecial ? "Placement: the light follows the wall or floor under the pointer, shining out of it (Esc puts it back)" :
+		"Placement: the object follows the wall or floor under the pointer (Esc puts it back); Align: closest axis (G: up to surface)";
 	return true;
 }
 
@@ -5989,6 +6079,12 @@ static bool SurfaceAlignKey()
 		return false;
 	}
 
+	if (snapSpecial && snapRef.kind == host::MovableKind::Light)
+	{
+		statusWords = "Placement: a light shines out of the surface it is on (its way is the surface's normal: G and F turn nothing)";
+		return true;
+	}
+
 	// both rules start from the drag's start pose, never the shown one, and CLOSEST keeps its own no-flicker memory while UP is on: G then G at one spot gives back exactly the pose
 	// shown before (the owner, 11-19: "what if I press G again?")
 	surfaceAlignUp = !surfaceAlignUp;
@@ -6005,6 +6101,12 @@ static bool SurfaceFlipKey()
 	if (!(snapLive && snapForSurface))
 	{
 		return false;
+	}
+
+	if (snapSpecial && snapRef.kind == host::MovableKind::Light)
+	{
+		statusWords = "Placement: a light shines out of the surface it is on (its way is the surface's normal: G and F turn nothing)";
+		return true;
 	}
 
 	bool const switched = surfaceAlignUp;
@@ -6054,9 +6156,12 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	in.scale = local_scale > 0.0 ? local_scale : 1.0;
 	memcpy(in.boxMinWorld, surfaceBoxMinWorld, sizeof(in.boxMinWorld));
 	memcpy(in.boxMaxWorld, surfaceBoxMaxWorld, sizeof(in.boxMaxWorld));
+	bool const light = snapSpecial && snapRef.kind == host::MovableKind::Light;
+
+	// (a light's matrix is the file turn's through Movable_MatrixOfTurn, as every placed thing's: its way, the matrix's third row, is the surface rules' own +z, the third column of the turn: no turn the other way)
 	memcpy(in.turn, snapSavedTurn, sizeof(in.turn));
 
-	if (surfaceFlip != 0)   // THE FLIP (F): the drag's start pose with the flip done first, in the object's own frame, so the axes snapped and the box pushed out stay its own
+	if (!light && surfaceFlip != 0)   // THE FLIP (F): the drag's start pose with the flip done first, in the object's own frame, so the axes snapped and the box pushed out stay its own
 	{
 		float flip[4], flipped[4];
 
@@ -6069,7 +6174,7 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	}
 
 	in.canTurn = true;   // a placed object holds a turn (movable.h's table)
-	in.align = surfaceAlignUp ? host::SurfaceAlign::Up : host::SurfaceAlign::Closest;   // the owner's rule, 11-19 (G toggles it)
+	in.align = light ? host::SurfaceAlign::Facing : (surfaceAlignUp ? host::SurfaceAlign::Up : host::SurfaceAlign::Closest);   // the rule of 11-19 (G toggles it); a light faces out (LS-2)
 	in.previousAxis = surfaceAxis;
 
 	host::SurfacePlacePose pose;
@@ -6079,8 +6184,10 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	if (host::SurfacePlace_Live(in, &pose))
 	{
 		memcpy(snapNowPlace, pose.place, sizeof(snapNowPlace));
+
 		memcpy(snapNowTurn, pose.turn, sizeof(snapNowTurn));
-		if (!surfaceAlignUp)
+
+		if (!light && !surfaceAlignUp)
 		{
 			surfaceAxis = pose.axis;   // CLOSEST's own memory (UP's frames don't touch it)
 		}
@@ -6117,7 +6224,8 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 	if (snapSpecial && !SlidStartStillCurrent())
 	{
 		SnapLiveEnd(false);
-		statusWords = "Placement: given up, the player start is no longer the current object (nothing written)";
+		statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: given up, the light is no longer the selected one (nothing written)" :
+			"Placement: given up, the player start is no longer the current object (nothing written)";
 		return;
 	}
 
@@ -6393,14 +6501,7 @@ static bool PlacementKey(WPARAM key, bool shift)
 
 	if (key == kKeyTab)
 	{
-		// Tab: Enter Strategy Mode (inteng's help): the Construction hub's Strategy Data item
-		ShowTheScreen(host::kIntengHub);
-
-		bool const entered = PressTheBarItem("Strategy Data: Normal");
-
-		// entered from Object Placement (DAT_0091493c): Tab and Exit there go back to Object Placement, not to the hub (FUN_00524e90 0x524eca)
-		strategyFromPlacement = entered;
-		Answer(entered ? "Strategy mode" : "Strategy mode: the item is not on the bar");
+		EnterStrategyFromPlacement();   // Tab: Enter Strategy Mode (inteng's help), straight across
 		return true;
 	}
 
@@ -8504,6 +8605,7 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 
 	rows.push_back(TrackEditing_Holder());
 	rows.push_back(AdjacentModules_Holder());
+	rows.push_back(ModuleLinking_Holder());
 
 	// Sky Map's draft (star_edit.h): stars added that are not yet a system (it needs a planet), so nothing of it can be written. Its line only tells, so that it is never
 	// lost without a word
@@ -8547,6 +8649,21 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 		return true;
 	};
 	rows.push_back(textureMap);
+
+	// Texture Map's work for the close (TM-2): what the screen's own Exit does first, the selected polygons brought onto their picture and (its Yes) the polygons marked to be taken out. After the row
+	// above, so a reopen still says the screen is open (the reopen asks the first row that holds); the close lists this one, for it has a write
+	host::LevelHolder textureWork;
+
+	textureWork.who = "Texture Map's work";
+	textureWork.holds = [](std::string *what)
+	{
+		return TextureMap_CloseHolds(what);
+	};
+	textureWork.write = [](host::LevelHolderDone const &then)
+	{
+		TextureMap_CloseWrite(then);
+	};
+	rows.push_back(textureWork);
 
 	// Sky Map's drag (SK-4): a body being moved holds its place and its orbit's numbers in the view until the button is let go
 	host::LevelHolder skyDrag;
@@ -8607,6 +8724,8 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 		return true;
 	};
 	rows.push_back(acoustic);
+
+	rows.push_back(StrategyData_Holder());   // Strategy Data's loops: the reopen waits until they end (strategy_screen.cpp)
 
 	// Light Sourcing's Save Intensities waiting its two frames (the message is seen first, the work is done two frames later: lightSavePending): it lets go by itself
 	host::LevelHolder lightSave;
@@ -9570,12 +9689,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 && wParam == kKeyTab)
 					{
-						// Object Placement's Tab: "Enter Strategy Mode" (inteng's help): Strategy mode, which Exit and Tab give back Object Placement
-						size_t const strategyScreen = ScreenOfName("Strategy Data");
-
-						strategyFromPlacement = true;
-						ShowTheScreen(strategyScreen);
-						statusWords = "Strategy Data: Tab or Exit goes back to Object Placement";
+						EnterStrategyFromPlacement();   // Ctrl+Tab on Object Placement (PlacementKey takes Tab): the same entry
 					}
 					else if (OnTheTrackScreen() && trackEd.state == host::TrackState::EndEdit && wParam == 'V' && !shiftHeld)
 					{
@@ -13484,6 +13598,8 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	specialMode.haveCurrent = false;
 	placedHierarchyCurrent = -1;
 
+	PlacementGravityAndTab_LevelGoes();   // OBJECT PLACEMENT'S GRAVITY AND THE TAB'S HAND-OVER go with their level too (strategy_tab_screen.cpp)
+
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
 	host::StarAir_ForgetWinds();
@@ -13576,9 +13692,11 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	// (OnScreenChanged); a reopen stays on the screen, so it does it here
 	waypointMode.Enter();
 
-	// Module Linking's tree and picks: left over, every save's WriteTheLinks would write them into the next level (R1)
+	// Module Linking's tree and picks: left over, every save's WriteTheLinks would write them into the next level (R1). A CHANGED tree holds the level, so the reopen waits on it
+	// (ModuleLinking_Holder); an unchanged one goes here. So does Adjacent Modules' unchanged list and its base (AdjacentModules_LevelGoes)
 	linkTree.reset();
 	linkPicks.clear();
+	AdjacentModules_LevelGoes();
 	AutoLink_ForgetLevel();
 	DeleteLinks_ForgetLevel();
 	LightClipboardForget();   // the copied light is of the level let go of
@@ -13603,6 +13721,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 		return false;
 	}
 
+	StrategyCleanNow();   // the level is its file again, so nothing of Strategy Data is unsaved (its clean mark named the open let go of, so its Exit asked to save with nothing changed); before anything else touches the open
 	ShapesSearchTheOpenedLevel();   // a level opened again joins the search for object shapes (shapes_start_screen.h)
 	return true;
 }
@@ -15605,6 +15724,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
 			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
 			StateLine_Add("viewpicks", std::to_string(viewPicksMade));   // the harness's: how many presses the view's pick has answered since the start
+			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
 
@@ -16486,6 +16606,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
+		StateLine_Add("texturewindow", onTextureMap ? TextureWindow_Words() : std::string("off"));   // Texture Map: what a record of the texture window's ring holds (TM-15's scenes remember it and compare it after a step)
+		StateLine_Add("texturerings", onTextureMap ? TextureRings_Words() : std::string("off"));   // Texture Map: the polygon screen's edits ring, the texture window's own ring (held / forward open), the current texture and the area (texture_shared.h)
 		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)
 		StateLine_Add("plotbudget", std::to_string((unsigned long long)AutoPlotCommand_ModuleBudget()));   // THE PLOT'S BUDGET a run uses: the cells an AI module's searches may look at (autoplot_command.h)

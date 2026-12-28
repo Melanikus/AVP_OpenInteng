@@ -28,7 +28,7 @@ wait 300
 expect-status given to 1 polygon
 picture 402
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} nodemove 2 3 2 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} nodemove 2 3 2 --baseline {save1} {save2}
 key Tab
 wait 300
 picture 403

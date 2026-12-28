@@ -48,4 +48,4 @@ item 0x517
 item 0x51c
 expect-screen Object Placement
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} track switch3 trackendmoved switch3|0|-27851|-14055|88656
+verify verify_objects.exe {copy} track switch3 trackendmoved switch3|0|-27851|-14055|88656

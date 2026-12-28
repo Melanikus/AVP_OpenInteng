@@ -30,6 +30,6 @@ state
 expect-screen Construction
 expect-status-not NOT saved
 # ---- the file, read back through the game's loader: shedent03's links are the run's, not the level's as it was opened; every other module's are the opened level's
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_autolink/verify_autolink.exe {orig} {exedir}AVP_OpenInteng\edited\Genshd1-edited.rif shedent03 changed
+verify verify_autolink.exe {orig} {exedir}AVP_OpenInteng\edited\Genshd1-edited.rif shedent03 changed
 # ---- the .bak: the level as it was opened, item for item
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_autolink/verify_autolink.exe {orig} {exedir}AVP_OpenInteng\edited\Genshd1-edited.rif.bak shedent03 same-items
+verify verify_autolink.exe {orig} {exedir}AVP_OpenInteng\edited\Genshd1-edited.rif.bak shedent03 same-items
