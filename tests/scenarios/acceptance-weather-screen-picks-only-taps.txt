@@ -1,0 +1,77 @@
+# ACCEPTANCE (red first): THE WEATHER SCREEN PICKS, MOVES, EDITS AND DELETES NOTHING BUT A WATER SOURCE OR DRAIN (weather_screen.h). Its header says the taps are drawn,
+# picked and moved there and nothing else; but its click fell to the hub's general selection, and the gizmo read the selection first, so a placed object clicked on the
+# Weather screen got the gizmo and was moved and written from it, and a gizmo drag made on Object Placement was taken back there by Ctrl+Z.
+# Invasion's Fan1 (a placed object), three ways:
+#   1. clicked on the Weather screen: nothing is selected, the status line says why, and no gizmo is shown;
+#   2. selected on the hub (the positive control: the hub selects it), then the Weather screen: no gizmo on it (a guard: entering the Weather screen lets go of the selection,
+#      on the build before too, and the gizmo now never reads the selection there);
+#   3. dragged along x on Object Placement (written), then Ctrl+Z on the Weather screen: nothing is taken back, and the saved copy's Fan1 stands where the drag left it.
+# Object > Delete on the Weather screen still asks for a tap. On the build before the fix (main 070299c6e1): Fan1 is selected and has the gizmo in 1 (3 failed), and in 3 the drag is
+# taken back on the Weather screen ("Gizmo: the last drag was taken back", the copy's Fan1 moved 0 mm: 2 failed).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+
+# ---- 1. a click on Fan1 on the Weather screen selects nothing
+click-bar Mode > Weather (AvPx)
+wait 400
+state
+expect-screen Weather (AvPx)
+camera-orbit Fan1
+wait 600
+click-view 0.50 0.50
+wait 400
+state
+expect-selected 0
+expect-status only a water source or drain is picked here
+expect-field-empty gizmopoints
+click-bar Object > Delete
+wait 300
+expect-status pick a water source or drain first
+
+# ---- 2. Fan1 selected on the hub, carried into the Weather screen: no gizmo on it
+click-bar Mode > Exit
+wait 400
+expect-screen Construction
+camera-orbit Fan1
+wait 600
+click-view 0.50 0.50
+wait 400
+state
+expect-selected 1
+click-bar Mode > Weather (AvPx)
+wait 600
+state
+expect-screen Weather (AvPx)
+expect-field-empty gizmopoints
+
+# ---- 3. a drag on Object Placement is not taken back on the Weather screen
+click-bar Mode > Exit
+wait 400
+click-bar Mode > Object Placement
+wait 400
+expect-screen Object Placement
+# Fan1 made current by Object > Find (a click takes the placed object whose centre is nearest it, which need not be the one in the middle)
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+camera-orbit Fan1
+wait 600
+state
+expect-field-has gizmopoints move x
+drag-gizmo move x 60 0
+wait 400
+expect-status Gizmo: the placed object moved
+click-bar Mode > Exit
+wait 400
+click-bar Mode > Weather (AvPx)
+wait 600
+expect-screen Weather (AvPx)
+key Z ctrl
+wait 400
+state
+expect-status-not taken back
+save-copy
+verify verify_movable.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} placed Fan1 moved-any

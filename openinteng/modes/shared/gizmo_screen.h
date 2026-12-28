@@ -26,6 +26,9 @@
 // false: a track's section end, a waypoint box) is read again every frame, not kept until the level changes.
 typedef host::MovableRef (*GizmoRefSource)();
 void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool sourceFirst = false);
+// THE SCREEN'S OWN THING ALONE (the Weather screen: its water sources and drains, weather_screen.h): the selection is never read on this screen, so nothing selected there or
+// carried in from another screen gets the gizmo on it; and a drag made on such a screen is taken back (Ctrl+Z) only on such a screen, and another screen's drag only off them
+void GizmoScreen_UseOnlyRefSource(char const *screen, GizmoRefSource source);
 
 bool GizmoScreen_Press(int32_t x, int32_t y);                  // kMsgLeftDown on the view: true when a handle took the press (nothing else picks); the centre ball's is left alone
 bool GizmoScreen_CentreAt(int32_t x, int32_t y);               // a shown gizmo's centre ball is under the pointer, and no drag is held (Vasquez's surface placement takes that press)

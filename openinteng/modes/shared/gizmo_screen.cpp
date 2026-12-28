@@ -40,6 +40,7 @@ namespace
 		std::string screen;
 		GizmoRefSource source;
 		bool first;   // the source before the selection
+		bool only;    // the source ALONE: the selection is never read on this screen (GizmoScreen_UseOnlyRefSource)
 	};
 
 	std::vector<SourceRow> &Sources()
@@ -74,6 +75,20 @@ namespace
 			if (screen && row.screen == screen)
 			{
 				return row.first;
+			}
+		}
+
+		return false;
+	}
+
+	// whether the screen's own thing is the gizmo's ALONE there: then nothing selected (on this screen or carried in from another) is the gizmo's on it
+	bool SourceOnly(char const *screen)
+	{
+		for (SourceRow const &row : Sources())
+		{
+			if (screen && row.screen == screen)
+			{
+				return row.only;
 			}
 		}
 
@@ -148,6 +163,7 @@ namespace
 	bool undoReady = false;
 	host::MovableRef undoRef;
 	host::MovablePose undoPose;
+	bool undoOnSourceOnly = false;   // the drag was made on a screen whose own thing is the gizmo's alone (SourceOnly): taken back only on such a screen, and the others' only on theirs
 
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // gizmolast: the last drag written
@@ -422,7 +438,8 @@ namespace
 	}
 }
 
-void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool sourceFirst)
+// (the one registration both ways below make: a later one for the same screen replaces it)
+static void UseTheSource(char const *screen, GizmoRefSource source, bool sourceFirst, bool sourceOnly)
 {
 	if (!screen || !source)
 	{
@@ -435,11 +452,22 @@ void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool so
 		{
 			row.source = source;
 			row.first = sourceFirst;
+			row.only = sourceOnly;
 			return;
 		}
 	}
 
-	Sources().push_back(SourceRow{ screen, source, sourceFirst });
+	Sources().push_back(SourceRow{ screen, source, sourceFirst, sourceOnly });
+}
+
+void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool sourceFirst)
+{
+	UseTheSource(screen, source, sourceFirst, false);
+}
+
+void GizmoScreen_UseOnlyRefSource(char const *screen, GizmoRefSource source)
+{
+	UseTheSource(screen, source, true, true);
 }
 
 void GizmoScreen_AfterEyes()
@@ -514,7 +542,8 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	GizmoRefSource const source = SourceOf(screen);
-	host::MovableRef const fromSelection = dragging ? dragRef : host::Movable_FromSelection(host::Selection_Get());
+	// (on a screen whose own thing is the gizmo's alone, the selection is not read: an object selected there, or carried in from another screen, is not the gizmo's on it)
+	host::MovableRef const fromSelection = dragging ? dragRef : (SourceOnly(screen) ? host::MovableRef() : host::Movable_FromSelection(host::Selection_Get()));
 	host::MovableRef const fromScreen = !dragging && source ? source() : host::MovableRef();
 	host::MovableRef selected = fromSelection;
 
@@ -761,6 +790,7 @@ bool GizmoScreen_Release()
 		undoReady = true;
 		undoRef = dragRef;
 		undoPose = start;
+		undoOnSourceOnly = SourceOnly(frameScreen);
 		PutTheRealObject(dragRef, now);   // the real block where the level now has it (Vasquez 11-18: the level's bytes alone never move it)
 		last = std::string(host::Gizmo_HandleName(handle)) + " " + std::to_string((long long)floor(amount + 0.5)) + (snapped ? " snapped" : "");
 		Say(std::string("Gizmo: the ") + host::Movable_KindName(dragRef.kind) + " " + Amount() + " (Ctrl+Z takes it back)");
@@ -799,7 +829,9 @@ bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl)
 		return true;
 	}
 
-	if (key == 'Z' && ctrl && undoReady)
+	// (a drag made on a screen whose own thing is the gizmo's alone is taken back only on such a screen, and another's only off them: Ctrl+Z on the Weather screen never moves an
+	// object dragged on Object Placement)
+	if (key == 'Z' && ctrl && undoReady && undoOnSourceOnly == SourceOnly(frameScreen))
 	{
 		host::MovableResult const result = host::Movable_Set(LevelObjects_OpenForEdit(), undoRef, undoPose);
 

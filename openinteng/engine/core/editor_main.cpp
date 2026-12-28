@@ -18883,6 +18883,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 					statusWords = bodyWords.c_str();   // a copy (status_words.h)
 				}
 			}
+			else if (host::WeatherScreen_Is(barScreen))
+			{
+				// THE WEATHER SCREEN PICKS NOTHING BUT A WATER SOURCE OR DRAIN (weather_screen.h): a tap's cross or outline took its press before the pick; a click anywhere
+				// else selects nothing, so no object of the level is selected, and so none is moved, edited or deleted from this screen
+				statusWords = "Weather (AvPx): only a water source or drain is picked here";
+			}
 			else if (OnStrategyScreen() && !pickWithS)
 			{
 				StrategyListClick(picked, pickShift, pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top);

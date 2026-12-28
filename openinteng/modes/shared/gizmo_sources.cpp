@@ -152,7 +152,7 @@ namespace
 	// Given at start-up (gizmo_screen.h: its table is a function's own static, made at its first call)
 	bool const sourcesGiven = (GizmoScreen_UseRefSource("Object Placement", &PlacementSource),
 		GizmoScreen_UseRefSource("Placement mode 1 (sounds)", &PlacementSource),
-		GizmoScreen_UseRefSource("Weather (AvPx)", &WeatherSource),
+		GizmoScreen_UseOnlyRefSource("Weather (AvPx)", &WeatherSource),   // its taps alone: no object of the level is moved from the Weather screen (weather_screen.h)
 		GizmoScreen_UseRefSource("Light Sourcing (with Doors)", &LightSource),
 		GizmoScreen_UseRefSource("Light Sourcing (with Hierarchy)", &LightSource),
 		GizmoScreen_UseRefSource("Track Editing", &TrackSource, true),   // before the selection: the tracked object stays selected while its track is edited
