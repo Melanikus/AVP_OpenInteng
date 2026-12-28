@@ -2651,6 +2651,7 @@ void LoadTheObjectListAgain()
 	std::vector<host::LevelObject> found;
 
 	LevelObjects_Read(&found);
+	host::Selection_SetBound(found.size());   // the selection set holds as many objects as the level has: counted from the rows just read, at each swap and each change
 	TheObjectsShown(&found);
 	objectList.Load(found.data(), found.size());
 	showingLevelSettings = false;
@@ -11872,10 +11873,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == 'M' && !shiftHeld)
 					{
-						// the Movement help's "M: Select all modules": every module object joins the selection set (at most the set's 256: named)
+						// the Movement help's "M: Select all modules": every module object of the level joins the selection set, however many there are (inteng's M has no cap: S-19); the set holds as many objects as the level has
 						std::vector<host::LevelObject> rows;
 
 						LevelObjects_Read(&rows);
+						host::Selection_SetBound(rows.size());
 						host::Selection_Clear();
 
 						size_t picked = 0;
@@ -11897,7 +11899,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							}
 						}
 
-						cameraWords = "Selected " + std::to_string((unsigned long long)picked) + " of the level's " + std::to_string((unsigned long long)modules) + " modules" + (picked < modules ? " (the selection holds at most 256)" : "");
+						cameraWords = "Selected " + std::to_string((unsigned long long)picked) + " of the level's " + std::to_string((unsigned long long)modules) + " modules" + (picked < modules ? " (the level holds " + std::to_string((unsigned long long)rows.size()) + " objects)" : "");
 						statusWords = cameraWords.c_str();
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Path") == 0 && (wParam == 'L' || wParam == 'P' || wParam == 'D'))
@@ -15700,6 +15702,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		std::vector<host::LevelObject> found;
 
 		bool const listRead = LevelObjects_Read(&found);
+		host::Selection_SetBound(found.size());   // the selection set holds as many objects as the level has: counted from the rows just read, at each open
 		TheObjectsShown(&found);
 		objectList.Load(found.data(), found.size());
 		RotationCentreDefault();   // the file open's hub set-up (FUN_00447d50 -> FUN_00447550 0x447652, CAM-7)
