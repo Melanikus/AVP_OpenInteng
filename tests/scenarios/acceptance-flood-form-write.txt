@@ -1,0 +1,81 @@
+# THE LEVEL'S LOOK AND PLAY FORM (weather_screen.h, avpx_flood.h): Weather > The level's look and play... opens its own form, one row for what builds up (snow or water), then one for each
+# field of the game's own table (flood_settings.h), in its order, each "the game's own" with today's value read from the game, or the level's. The level is the scenario's own copy of the game's
+# Derelict (make-water-level.js plain-derelict), opened by its path as a mapper opens his map; it holds no AvPx data, so every row starts at the game's own. Cancel writes nothing; OK with nothing changed writes nothing. The level's weather made rain first (water builds up only with rain: the game's rule), so the note
+# under the rows stays hidden. Water, the fog OFF and the bump this level's 30, OK: "written: water builds up, 2 of 11 settings the level's own". The copy saved and read back by the game's own loader, walk and
+# hostile reader (verify_flood): material water, wave 30, fog 0, every other field -1, every other byte and record the editor's own save before the form ({prev}, with the rain). The level opened again from that
+# copy, and the form shows what was written. That copy, rain and water, is the level the game's own run of the proof plays. RED on the build before the form: the Weather menu has no "The level's look and play..." row.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-derelict
+level {datadir}/water-made/plain/Derelict.RIF
+start-args {datadir}/water-made/plain/Derelict.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's look and play...
+expect-dialog The level's look and play (AvPx)
+picture 1
+expect-dialog-text SNOW|THE GAME'S OWN (YES)|THE GAME'S OWN (OFF)|THE GAME'S OWN (40)|THE GAME'S OWN (5)|THE GAME'S OWN (40)|THE GAME'S OWN (100)|THE GAME'S OWN (25)|THE GAME'S OWN (AS IT FALLS)|THE GAME'S OWN (8)|THE GAME'S OWN (KEEP)|THE GAME'S OWN (WORLD)
+# Cancel: nothing written
+click-button Cancel
+expect-no-dialog
+expect-field levelchanged 0
+# OK with nothing changed: nothing written
+click-bar Weather > The level's look and play...
+expect-dialog The level's look and play (AvPx)
+click-button OK
+expect-no-dialog
+expect-status nothing changed, so nothing was written
+expect-field levelchanged 0
+# the level's weather: rain, built up at x60, the kind's own density
+click-bar Weather > The level's weather...
+expect-dialog The level's weather (AvPx)
+click-combo 1
+click-combo-row RAIN
+form-field 1 60
+form-field 2 0
+click-button OK
+expect-no-dialog
+wait 400
+expect-status the weather written: rain
+# saved here, so the copy after the form is checked against the editor's own save with the weather in it, byte for byte outside AvPx's block ({prev})
+save-copy
+# water, the fog off, the bump this level's 30
+click-bar Weather > The level's look and play...
+expect-dialog The level's look and play (AvPx)
+click-combo 1
+click-combo-row WATER
+expect-field-not-has dialoglabels the game keeps the build-up as snow
+click-combo 3
+click-combo-row OFF
+click-combo 4
+click-combo-row THIS LEVEL'S
+form-field 1 30
+expect-dialog-text WATER|THE GAME'S OWN (YES)|OFF|THIS LEVEL'S|30|THE GAME'S OWN (5)|THE GAME'S OWN (40)|THE GAME'S OWN (100)|THE GAME'S OWN (25)|THE GAME'S OWN (AS IT FALLS)|THE GAME'S OWN (8)|THE GAME'S OWN (KEEP)|THE GAME'S OWN (WORLD)
+picture 2
+click-button OK
+expect-no-dialog
+wait 400
+expect-status written: water builds up, 2 of 11 settings the level's own
+expect-field levelchanged 1
+# the copy saved here, in the same mode as the first, so the two saves differ by the look and play record alone
+save-copy
+verify verify_flood.exe {prev} {copy} water wave 30 fog 0
+# Mode > Exit (the level was saved just now, so nothing more is), then the level opened again from what was saved: the form shows what was written
+click-bar Mode > Exit
+wait 800
+expect-no-dialog
+expect-screen Construction
+reopen-level
+wait 1500
+state
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's look and play...
+expect-dialog The level's look and play (AvPx)
+picture 3
+expect-dialog-text WATER|THE GAME'S OWN (YES)|OFF|THIS LEVEL'S|30|THE GAME'S OWN (5)|THE GAME'S OWN (40)|THE GAME'S OWN (100)|THE GAME'S OWN (25)|THE GAME'S OWN (AS IT FALLS)|THE GAME'S OWN (8)|THE GAME'S OWN (KEEP)|THE GAME'S OWN (WORLD)
+click-button Cancel
+expect-no-dialog

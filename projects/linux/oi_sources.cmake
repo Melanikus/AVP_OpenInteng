@@ -227,6 +227,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/module-linking/pick_centre.cpp
 	openinteng/modes/module-linking/poly_counts.cpp
 	openinteng/modes/module-linking/reverse_links.cpp
+	openinteng/modes/object-placement/avpx_flood.cpp
+	openinteng/modes/object-placement/avpx_flood_level.cpp
 	openinteng/modes/object-placement/avpx_rain.cpp
 	openinteng/modes/object-placement/avpx_rain_level.cpp
 	openinteng/modes/object-placement/avpx_rain_preview.cpp
@@ -477,7 +479,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (300 of the project's 324)
+# The game's compile units the editor takes that the game's Linux build compiles too (301 of the project's 325)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
@@ -493,6 +495,7 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_rain_roofs.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs_level.cpp
 	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
+	avpx/avpx/game/weather-water/water_map.cpp
 	avpx/avpx/game/weather-water/flood_snow_source.cpp
 	avpx/avpx/renderer/shared/flood_snow_draw.cpp
 	avpx/avpx/renderer/shared/height_fog_draw.cpp
