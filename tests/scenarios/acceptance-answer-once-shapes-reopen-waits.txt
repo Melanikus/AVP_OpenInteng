@@ -19,6 +19,9 @@ expect-dialog Open Inteng
 click-button Yes
 expect-no-dialog
 expect-field-has shapes searching
+# the search goes on in Object Placement, the screen the steps below are about (the form itself opens on the Construction hub only)
+click-bar Mode > Object Placement
+expect-screen Object Placement
 
 # ---- one window up, one waiting behind it, while the search runs
 window-over 1
