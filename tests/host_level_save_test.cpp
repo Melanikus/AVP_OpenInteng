@@ -292,7 +292,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	// the test's own folder, in the folder it runs in, with a name it makes itself
+	// the test's own folder, in the runner's scratch folder, with a name it makes itself
 	std::string const folder = scratchFolder + "\\host_level_save_test_" + std::to_string(GetCurrentProcessId());
 
 	if (GetFileAttributesA(folder.c_str()) != INVALID_FILE_ATTRIBUTES || !CreateDirectoryA(folder.c_str(), nullptr))
