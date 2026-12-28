@@ -10903,7 +10903,8 @@ static char const *LevelRunNow()
 		AutoLinkRunning() ? "AutoLink runs on the level" : DeleteLinksRunning() ? "a links delete runs on the level" : nullptr;
 }
 
-// WHAT EACH SCREEN HOLDS OF THE LEVEL, for the window's close (level_holders.h has the rule): one row for each holder, in the order of writing (a sub-mode before its
+// WHAT EACH SCREEN HOLDS OF THE LEVEL, for the window's close and for every reopen (level_holders.h has the rule; LevelReopen_MayGo asks it): one row for each holder, in the
+// order of writing (a sub-mode before its
 // screen). Each row reads its holder's own state, never which screen is shown, and writes with the holder's own write, never a second way to write it. The close knows
 // no screen by name, only these rows. (Shape Mode's cut pieces, which ask a question of their own, are asked first by the close itself, as before.)
 static std::vector<host::LevelHolder> TheLevelHolders()
@@ -10986,6 +10987,47 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 		return true;
 	};
 	rows.push_back(draft);
+
+	// ROWS THAT HOLD THE LEVEL WITH NO WORK TO WRITE (no write: the close does not list them; the reopen waits on them, LevelReopen_MayGo). Texture Map takes a copy of the level
+	// as it opens, and its Backspace and its leave question's No put that copy back: opened again under it, the copy would go over another open of the level (TM-3)
+	host::LevelHolder textureMap;
+
+	textureMap.who = "Texture Map";
+	textureMap.holds = [](std::string *what)
+	{
+		if (!onTextureMap)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "Texture Map is open (its copy of the level, taken as it opened, is put back by Backspace)";
+		}
+
+		return true;
+	};
+	rows.push_back(textureMap);
+
+	// Sky Map's drag (SK-4): a body being moved holds its place and its orbit's numbers in the view until the button is let go
+	host::LevelHolder skyDrag;
+
+	skyDrag.who = "Sky Map's drag";
+	skyDrag.holds = [](std::string *what)
+	{
+		if (!host::StarProof_HandleDragging())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "a body is being moved on Sky Map";
+		}
+
+		return true;
+	};
+	rows.push_back(skyDrag);
 
 	return rows;
 }
@@ -15869,7 +15911,26 @@ bool LevelReopen_MayGo(std::string *why)
 		*why = no;
 	}
 
-	return !no;
+	if (no)
+	{
+		return false;
+	}
+
+	// AND WHILE ANY SCREEN HOLDS SOMETHING TIED TO THE OPEN LEVEL (level_holders.h, the table the window's close asks too: a flight, Gravity, a track being edited, a changed
+	// list of adjacent modules, Sky Map's draft or a drag, Texture Map): the first of them, in its own words. Opened again under it, the held thing would be the old open's
+	std::string who, what;
+
+	if (host::LevelHolders_First(TheLevelHolders(), &who, &what))
+	{
+		if (why)
+		{
+			*why = what.empty() ? who : what;
+		}
+
+		return false;
+	}
+
+	return true;
 }
 
 bool LevelReopen_Open(char const *levelName, std::string *why)
