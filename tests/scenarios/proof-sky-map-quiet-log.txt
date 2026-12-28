@@ -18,10 +18,14 @@ state
 expect-field starselected 1
 expect-field-has skyhandles orbit axis
 expect-log-lines 3 sun: the star system's pulsar is
-expect-log-lines 1 sun: the star system's clock starts now
+# the clock line is written when a star system STARTS (SunLight_SetSystem zeroes the start, sun_light.cpp: the first frame of the system says it), as the pulsar line is written when it is set: so it comes
+# once for each load of the system, three before the drag here (the level's own load; the view copy made when the frozen layout-3 system is updated to the current layout; and the level as edited shown
+# again, which the log says as "view: the level as edited is shown") and one more for the drag: 3 and 4,
+# the same as the pulsar line (it said 1 and 2, which only one load would give)
+expect-log-lines 3 sun: the star system's clock starts now
 drag-gizmo orbit axis 0 40
 state
 expect-status Sky Map: axis dragged: beam axis tilt
 expect-log-lines 4 sun: the star system's pulsar is
-expect-log-lines 2 sun: the star system's clock starts now
+expect-log-lines 4 sun: the star system's clock starts now
 expect-log-lines 1 sky map: a drag ended:
