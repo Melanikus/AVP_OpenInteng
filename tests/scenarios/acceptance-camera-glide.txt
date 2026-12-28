@@ -3,7 +3,7 @@
 #  - Shift+A held: no step, the glide (the camera block's +0x168) grows by 100000 each frame (0x53e0b9);
 #  - the glide moves the camera along the way it faces each frame, glide x the frame's time (FUN_0053c7d0, 0x53e582): letting go keeps it going;
 #  - Space held: the glide is 0 (0x53e54d); a plain move key (A, Z, an arrow) without Shift sets it to 0 too (0x53e216-0x53e362).
-# The path: the file opened by start-args; the keys held as he holds them; the PICTURE read (it keeps changing while the camera glides, stays the same once it stops).
+# The path: the file opened by start-args; the keys held as a person holds them; the PICTURE read (it keeps changing while the camera glides, stays the same once it stops).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

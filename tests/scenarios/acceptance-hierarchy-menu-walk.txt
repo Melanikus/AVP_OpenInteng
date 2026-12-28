@@ -9,7 +9,7 @@ state
 expect-screen Construction
 click-bar Mode > Hierarchy
 expect-screen Hierarchy
-# a hierarchy and a sequence, as he picks them: the pop-up's Select Hierarchy, the Shotgun, its Standard_Reload (acceptance-hierarchy-melpyth-marhud.txt B2, B3)
+# a hierarchy and a sequence, as a person picks them: the pop-up's Select Hierarchy, the Shotgun, its Standard_Reload (acceptance-hierarchy-melpyth-marhud.txt B2, B3)
 click-win 500 300 right
 click-popup 1
 expect-dialog Select Hierarchy

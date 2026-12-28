@@ -2,7 +2,7 @@
 # still no clouds", then "It's the blackhole, if I switch to 2 stars or star+ pulsar I see clouds again". The clouds take the sky's colour
 # (avpx kshape.cpp, THE CLOUDS TAKE THE SKY'S COLOUR), and a hole's sky is black, since it lights nothing (ruled 2026-12-06, "blackholes light
 # up nothing"): black clouds added over the sky are no clouds. Under a hole they are now seen in the glow of its gas while it is up (avpx
-# sun_light.h, THE CLOUDS UNDER A BLACK HOLE); the map still gets no light. The level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...;
+# sun_light.h, THE CLOUDS UNDER A BLACK HOLE); the map still gets no light. The level as it was saved at 05:12:50 (Als-dm, sha256 2b978b06...;
 # nothing is saved here): STAR 1 alone at the middle, a level that draws the clouds (levelstars 0).
 # The control is the star itself, lit clouds while it is up and clear: in the level the clock starts at hour 0 in a total eclipse (PLANET 3 in
 # front of STAR 1), so the star is seen clear at hour 120.

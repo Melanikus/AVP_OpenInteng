@@ -1,5 +1,5 @@
 // idle_gate.h: the scenario harness's IDLE GATE. Written 2026-11-22 for AVP_OpenInteng, on Bishop 2's order after the owner was at
-// the PC during a run that took the screen lane (the harness's own cursor watch saw him). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// the PC during a run that took the screen lane (the harness's own cursor watch saw a person). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //
 // WHAT IT DOES: a run is started only when nobody has touched the machine (mouse, keyboard, any input Windows counts) for the seconds asked in the

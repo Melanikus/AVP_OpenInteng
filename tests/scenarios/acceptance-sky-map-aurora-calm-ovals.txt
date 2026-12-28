@@ -1,7 +1,7 @@
 # THE AURORA'S CALM OVALS (2026-12-14, a proof; avpx avpx/game/weather-water/aurora_sums.h, avpx/shaders/hlsl/lightSkyAurora.psh). The words, of the pulsar air: "this was
 # not supposed to be "pulsar" specifically it was supposed to be a magnetic shield, I was going to ask you for a shader with an electrical
 # atmosphere effect throwing aurora borealist", and of the pictures made for it: "I liked the auroras". This first piece is the calm ovals
-# round the poles of a world with a field (one that spins and has an air), by night. The level as he saved it at 05:12:50 (Als-dm, sha256
+# round the poles of a world with a field (one that spins and has an air), by night. The level as it was saved at 05:12:50 (Als-dm, sha256
 # 2b978b06...): its home, PLANET 2, spins and has the air N2-AURORA (violet-blue, with a pink lower edge).
 # 1. At latitude 60, longitude 116.5 (its night side, the star 28 degrees under the horizon, the ground view looking north at it): the oval
 #    is low over the northern horizon, so the ground view's strip of sky is violet: at least a twentieth of it within 16 of 30243f (measured

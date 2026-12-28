@@ -301,7 +301,7 @@ static bool TakePictures(Editor *editor, std::wstring const &recordFolder, int n
 		return false;
 	}
 	// In a hidden run the editor's window is never shown, so the screen picture can't be it: that's said, not failed. In a run with the
-	// window shown (only ever with the owner's word, while he's away), it has to be.
+	// window shown (only ever with the owner's word, while nobody is at the machine), it has to be.
 	bool const screenIsTheEditors = said.find("the screen " + std::to_string(n) + " ok") != std::string::npos;
 	printf("  (picture %d: the screen picture %s)\n", n, screenIsTheEditors ? "is the editor's window" : "isn't the editor's window, as in a hidden run");
 

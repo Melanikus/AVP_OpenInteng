@@ -1,6 +1,6 @@
 # ACCEPTANCE (2026-12-18, OI, Shape Mode: CUT PIECES NOT APPLIED ARE NEVER THROWN AWAY UNSAID). The pieces the slicer cuts and the moves made with the piece gizmo live in the screen only, until
 # Shape > Apply the new pieces... writes them into the level; Mode > Exit threw them away and said "nothing was changed". A mapper who cut a shape, saved the level and played it saw nothing break,
-# and the log held no word of any of it. Our rule (the team's, made 2026-12-18 on a mapper's report that "frag mode" did not save; he can overrule it): leaving Shape Mode with cut pieces not applied
+# and the log held no word of any of it. Our rule (the team's, made 2026-12-18 on a mapper's report that "frag mode" did not save; it can be overruled): leaving Shape Mode with cut pieces not applied
 # asks first, in plain words: Apply (what the Apply question says, with its replace notice), Leave out (they are thrown away, and the words say how many), Go back (nothing happens). Nothing is applied
 # without the yes. Each answer, and each slice, apply, put back and play, is one line in the editor's log.
 # On Sulaco_a's missile01 (19 pieces of its own): 1. a look with nothing cut asks nothing; 2. the slicer cuts 6, Exit asks, Go back stays with the pieces; 3. Exit, Leave out: out, the level unchanged, the

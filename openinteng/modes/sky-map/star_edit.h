@@ -47,7 +47,7 @@ namespace host
 		int selected = -1;               // the body to select after it (-1 none)
 		bool inABox = false;             // a refusal he must not miss: said in a message box too, not only on the status line (every refusal of the
 		                                 // settings form's Ok, its sums' and the game's reader's alike: StarEdit_Keep)
-		bool askToPush = false;          // refused until he is asked (added 2026-12-14): a star's face would reach past planets' closest points. The settings form
+		bool askToPush = false;          // refused until nobody is at the machine asked (added 2026-12-14): a star's face would reach past planets' closest points. The settings form
 		                                 // and Add a star ask his question, Yes or Cancel; Yes does the same again with pushPlanets, the planets pushed out
 		std::string pushedWords;         // after a push: each planet pushed, from and to (its closest point, thousands of km), for the status line
 		std::vector<int> renumbered;     // a removal (StarEdit_Remove): each body's number after it, -1 for one taken out; empty: no body is numbered again.
