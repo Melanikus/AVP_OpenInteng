@@ -42,4 +42,4 @@ picture 4
 expect-pixels-changed-since 1 picture 0 0 1008 640 0.01
 expect-field hierarchylines 2@16:View Distance :2|3@16:Num Objects :301|4@16:Difficulty (EMH)|5@16:switch3|6@16:Has Track|7@16:In Object Control01 - radius 927400|8@16:Visible polygons 1045
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_snap/verify_snap.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} switch3
+verify verify_snap.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} switch3

@@ -21,4 +21,4 @@ expect-no-dialog
 picture 1
 # the copy, read back by the game's loader
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101_M.rif {copy} liftor02 target_request 1 holds liftM10
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101_M.rif {copy} liftor02 target_request 1 holds liftM10

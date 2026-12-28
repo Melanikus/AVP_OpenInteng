@@ -11,7 +11,7 @@ expect-status 1 selected
 item 0x6e
 expect-status No Light added to 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/flag_verify/flag_verify.exe {orig} {copy} 2 on 1
+verify verify_flag.exe {orig} {copy} 2 on 1
 item 0x70
 expect-status the polygons with the flag No Light are shown
 picture 920
@@ -20,7 +20,7 @@ expect-status no flag is viewed
 item 0x6f
 expect-status No Light taken from 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/flag_verify/flag_verify.exe {orig} {copy} 2 off 0
+verify verify_flag.exe {orig} {copy} 2 off 0
 item 0x42
 expect-status 1 polygon hidden
 picture 921

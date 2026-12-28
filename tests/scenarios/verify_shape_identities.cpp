@@ -48,6 +48,7 @@
 #include "shape_import.h"
 #include "shape_resized.h"   // ShapeResized_SameSurface: a package file of the same surface as a stock row, its quads cut in triangles
 #include "shape_thumb.h"     // ShapeThumb_Read: each file read as the placement picker reads it, every count checked
+#include "checker_arguments.h"
 
 // the game's memory code (our_mem.cpp, for the decoder) calls these: here they only say what happened
 void avp_MessageBox(const char *message, int)
@@ -925,6 +926,17 @@ static int StockMode(fs::path const &stock)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_shape_identities", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc != 3 && argc != 4)

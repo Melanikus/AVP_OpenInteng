@@ -1,7 +1,7 @@
 # A SHIP'S ORBIT SHAPE (2026-12-14): the selected ship shows the orbit grips a body has (periapsis, apoapsis, node, tilt), each dragged
 # and kept; its Edit form sets the same numbers. The level and its ship are made here.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipOrbit.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipOrbit.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
 level {datadir}/avp_rifs/ShipOrbit.rif
 start-args {datadir}/avp_rifs/ShipOrbit.rif
 pictures on

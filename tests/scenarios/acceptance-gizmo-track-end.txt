@@ -52,4 +52,4 @@ picture 3
 item 0x51c
 wait 400
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} trackendmoved med02I|0|-50650|-7793|57345
+verify verify_objects.exe {copy} trackendmoved med02I|0|-50650|-7793|57345

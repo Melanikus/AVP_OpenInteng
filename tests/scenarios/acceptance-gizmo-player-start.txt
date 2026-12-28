@@ -29,7 +29,7 @@ expect-status along x
 expect-field-changed gizmopose
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} start 0 moved x
+verify verify_movable.exe {orig} {copy} start 0 moved x
 # a drag given up with Esc: the pose as it was
 remember-field gizmopose
 drag-gizmo move y 0 40 esc
@@ -43,4 +43,4 @@ expect-field-has gizmolast snapped
 expect-field-changed gizmopose
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {prev} {copy} start 0 turned
+verify verify_movable.exe {prev} {copy} start 0 turned

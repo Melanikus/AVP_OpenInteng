@@ -31,6 +31,7 @@
 #include "special_objects_edit.h"
 #include "strategy_lookup.h"
 #include "strategy_views.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -164,6 +165,17 @@ static void Strategies(OpenLevelFile &level, std::map<std::string, Held> *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_strategy", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 6 || (argc - 4) % 2 != 0)
 	{
 		printf("verify_strategy: <original> <copy> <object name> <field> <value> [<field> <value> | holds <name>] ...\n");

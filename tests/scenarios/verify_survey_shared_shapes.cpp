@@ -49,6 +49,7 @@
 #include "polygon_items.h"
 #include "shape_edit.h"
 #include "uv_edit.h"
+#include "checker_arguments.h"
 
 // ---- Stand-ins for the parts of the game the chunk code calls (as tests/host_poly_edit_test.cpp has them): files are read by Windows' own
 
@@ -278,6 +279,17 @@ static bool EndsWithRif(std::string const &name)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_survey_shared_shapes", argc, argv, 1, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 2 || !argv[1] || !argv[1][0])
 	{
 		printf("usage: verify_survey_shared_shapes.exe <a folder of level files>\n");

@@ -78,4 +78,4 @@ picture 4
 save-copy
 verify verify_cage.exe {copy} caged 2
 verify verify_parents.exe {copy} 2 WPDISC1@none WPSPEAR1@none
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} kept WPDISC1 kept WPSPEAR1 gone WPPISTOL1
+verify verify_objects.exe {copy} kept WPDISC1 kept WPSPEAR1 gone WPPISTOL1

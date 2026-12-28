@@ -23,4 +23,4 @@ item 0x10e
 expect-status Create poly: 1 polygon(s) made
 picture 951
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_poly/verify_poly.exe {orig} {copy} 1
+verify verify_poly.exe {orig} {copy} 1

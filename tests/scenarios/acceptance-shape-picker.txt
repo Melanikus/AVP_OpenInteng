@@ -16,8 +16,8 @@
 # open ("open cols ...") or "closed".
 # RED on 68b2b059's exe: Choose opens inteng's Shape Chooser (screen Shape Chooser, no picker field: expect-field-has picker open fails).
 #ini DataFolder={datadir}-picker-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -85,5 +85,5 @@ expect-screen Object Placement
 expect-field-has picker closed
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_objects.exe {orig} shapefiles timdesk|1 shapefiles pulam|0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_objects.exe {copy} kept timdesk0 kept pulam0 gone pulam_cut shapefile timdesk0|timdesk shapefile pulam0|pulam shapefiles timdesk|1 shapefiles pulam|1
+verify verify_objects.exe {orig} shapefiles timdesk|1 shapefiles pulam|0
+verify verify_objects.exe {copy} kept timdesk0 kept pulam0 gone pulam_cut shapefile timdesk0|timdesk shapefile pulam0|pulam shapefiles timdesk|1 shapefiles pulam|1

@@ -2,7 +2,7 @@
 # ship the load read until the level was loaded again (the ground view kept a 1 degree ship sized to 15). Now the game reads the ships again
 # when their records change. The level and its ship are made here; the ground view's own probe (skyshipseen) says what the game draws.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipFollows.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipFollows.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
 level {datadir}/avp_rifs/ShipFollows.rif
 start-args {datadir}/avp_rifs/ShipFollows.rif
 state

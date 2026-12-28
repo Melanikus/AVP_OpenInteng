@@ -18,4 +18,4 @@ expect-status 0 refused
 expect-status boxes
 picture 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} all network exits connected most links clean

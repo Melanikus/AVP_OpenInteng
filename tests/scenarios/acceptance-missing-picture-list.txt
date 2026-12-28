@@ -3,7 +3,7 @@
 # the game's loader makes it a white unlit line (I_Polyline), which the game never draws: before, the level was all black, in the hub and in Texture Map. The editor draws such a
 # polygon as a line, as inteng does (its kind 0xe). The loader's table of pictures is null for such a level: the conversion now looks before it reads (chunk_load.cpp).
 # Red on bishop-int (all black, nothing said), green on the hash with the missing pictures' handling.
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_missing_pictures/verify_missing_pictures.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}HangarNoPictureList.rif drop
+make-level verify_missing_pictures.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}HangarNoPictureList.rif drop
 start-args {exedir}HangarNoPictureList.rif
 pictures on
 state
@@ -20,4 +20,4 @@ click-view 0.50 0.60
 key X
 save-copy
 expect-status-not Not saved
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_missing_pictures/verify_missing_pictures.exe same {exedir}HangarNoPictureList.rif {copy}
+verify verify_missing_pictures.exe same {exedir}HangarNoPictureList.rif {copy}

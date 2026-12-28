@@ -65,8 +65,8 @@ expect-no-dialog
 wait-status 180000 AI modules written
 expect-status Auto-plot: 1 AI modules written, 0 refused
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save2} {save3}
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 149 network
+verify verify_level_same.exe {save2} {save3}
+verify verify_waypoint_nets.exe {copy} 149 network
 
 # ---- a Ctrl group the owner plots on the path: gencor04 picked, gencor05 Ctrl-clicked (the clicks of acceptance-autoplot-owner-path-hidden), plotted in one go, then deleted
 # together. (Not MOD-01 / MOD-03, which have stock networks: the harness's middle pick finds nothing in them, from camera-corner's spots or from 0.8 m above their boxes'
@@ -125,6 +125,6 @@ expect-status Delete All Waypoints: no AI module has alien waypoints
 
 # ---- saved: the game's loader takes the copy, and against the copy saved first only WAYPOINT chunks changed (all 9 taken out)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all none
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 149 none
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save4} --drop WAYPOINT
+verify verify_waypoint_nets.exe {copy} all none
+verify verify_waypoint_nets.exe {copy} 149 none
+verify verify_level_same.exe {save1} {save4} --drop WAYPOINT

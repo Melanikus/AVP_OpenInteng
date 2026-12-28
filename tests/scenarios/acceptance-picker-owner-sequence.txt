@@ -5,10 +5,10 @@
 # bcrates_fbcrates 2368db8a, the SHA-256's first 8) on Derelict, the level. Each placed object is made with ITS OWN shape (verify_objects shapefile), and the
 # given-up one is gone. RED on exe-cache/699528d0.exe: edlock_edlock0's shape is crate01_tembarrl's (object_make.cpp MakeIn's import took the file's last shape).
 #ini DataFolder={datadir}-owner-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF Statue.RIF pulam shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/crate01_tembarrl.rif
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/crates_fcrates.rif
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF Lockdown4.rif sadar shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/edlock_edlock.rif
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF jockeycoop.RIF pboost named:pboost_jockeycoop pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/bcrates_fbcrates.rif
+make-level make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF Statue.RIF pulam shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/crate01_tembarrl.rif
+make-level make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/crates_fcrates.rif
+make-level make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF Lockdown4.rif sadar shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/edlock_edlock.rif
+make-level make_shape_game.exe {datadir}-owner-game {datadir} Derelict.RIF jockeycoop.RIF pboost named:pboost_jockeycoop pack:C:/Users/Melanikus/source/AvP-builds-excluded/drake-pickfix-owner-files/bcrates_fbcrates.rif
 level {datadir}-owner-game/avp_rifs/Derelict.RIF
 pictures on
 state
@@ -71,4 +71,4 @@ picture 5
 
 # ---- THE SAVE: each object of its own shape, the given-up one gone
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} kept crate01_tembarrl0 kept edlock_edlock0 kept bcrates_fbcrates0 gone crates_fcrates0 shapefile crate01_tembarrl0|crate01_tembarrl shapefile edlock_edlock0|edlock_edlock shapefile bcrates_fbcrates0|bcrates_fbcrates
+verify verify_objects.exe {copy} kept crate01_tembarrl0 kept edlock_edlock0 kept bcrates_fbcrates0 gone crates_fcrates0 shapefile crate01_tembarrl0|crate01_tembarrl shapefile edlock_edlock0|edlock_edlock shapefile bcrates_fbcrates0|bcrates_fbcrates

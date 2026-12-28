@@ -11,8 +11,8 @@
 # After each, the game plays Derelict's own samples, and no weapon sample.
 # RED on the probe build (78211c17 with this field, without the fix): from the first placement on, wil_pulse_rifle_ready.wav and Ed_Sadar_reload.wav.
 #ini DataFolder={datadir}-reloadsounds-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Statue.RIF pulam variants1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Lockdown4.rif sadar shape_rifs
+make-level make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Statue.RIF pulam variants1
+make-level make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Lockdown4.rif sadar shape_rifs
 level {datadir}-reloadsounds-game/avp_rifs/Derelict.RIF
 pictures on
 state

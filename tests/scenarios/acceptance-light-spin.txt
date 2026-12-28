@@ -36,4 +36,4 @@ expect-field-has lightspin 5:
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_lightturn/verify_lightturn.exe {orig} {copy} 5
+verify verify_lightturn.exe {orig} {copy} 5
