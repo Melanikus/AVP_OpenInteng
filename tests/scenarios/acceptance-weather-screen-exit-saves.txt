@@ -22,4 +22,4 @@ wait 800
 expect-no-dialog
 state
 expect-screen Construction
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1 1 tap 1 source 0 -5 4000 500 100000 "" near 2 0 3867 3875 3 kept 0
+verify verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1 1 tap 1 source 0 -5 4000 500 100000 "" near 2 0 3867 3875 3 kept 0

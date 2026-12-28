@@ -27,7 +27,7 @@ expect-status Gizmo: the water source turned -38 degrees about y (Ctrl+Z takes i
 expect-field-has taps 1|1 source at 0 2521 4000 r 500 ml 100000 turn 0 3246 0 -9458
 # the saved copy holds the moved and turned tap
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {copy} count 1 0 near 1 0 2521 4000 5 turned 1
+verify verify_water_taps.exe {copy} count 1 0 near 1 0 2521 4000 5 turned 1
 # Ctrl+Z takes the turn back, the place stays
 key Z ctrl
 state

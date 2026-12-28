@@ -1220,7 +1220,7 @@ copy-from: inputs:AvP-play-release/avp_huds/Staff_Hud.RIF
 copy-from: game:avp_huds/Staff_Hud.RIF
 used-by: hierarchy-dialog-staff
 
-input: inputs:vasquez-water-fixtures/Invasion-taps-op.rif
+input: inputs:oi-scenario-inputs/Invasion-taps-op.rif
 what: Invasion with one water source and one water drain, saved by the editor build before the Weather screen, whose Object Placement's Create made them
 kind: saved-by-editor
 sha256: eaaf839ba107e4a85b076a7834b10fda56373a585cf9f7c1a0a3a518e0219b9c

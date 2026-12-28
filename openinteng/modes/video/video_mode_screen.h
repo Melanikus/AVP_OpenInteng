@@ -38,7 +38,7 @@ namespace host
 	struct PaintBox;
 	struct PaintText;
 
-	// The Video screen's number: the screen named "Video" (inteng_menus.cpp's last stand-in), or kIntengScreenCount when the menus have none
+	// The Video screen's number: the screen named "Video" (one of inteng_menus.cpp's stand-in screens), or kIntengScreenCount when the menus have none
 	inline size_t VideoModeScreen_Number()
 	{
 		for (size_t s = 0; s < kIntengScreenCount; s++)

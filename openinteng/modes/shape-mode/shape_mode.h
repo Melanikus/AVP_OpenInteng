@@ -59,7 +59,7 @@ namespace host
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
 
-	// The Shape Mode screen's number: the screen named "Shape Mode" (inteng_menus.cpp's last stand-in), or kIntengScreenCount when the menus have none
+	// The Shape Mode screen's number: the screen named "Shape Mode" (one of inteng_menus.cpp's stand-in screens), or kIntengScreenCount when the menus have none
 	inline size_t ShapeModeScreen_Number()
 	{
 		for (size_t s = 0; s < kIntengScreenCount; s++)
