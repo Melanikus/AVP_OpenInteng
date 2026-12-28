@@ -32,8 +32,10 @@ namespace close_wait
 	// tests/harness_close_wait_test.cpp gives it a scripted editor and clock. An end that comes while the state is being asked is seen when the ask returns, at most one slice late; a close
 	// that ends within the first slice (the closes measured above all do) is timed to its end exactly.
 	// ended(ms): waits up to ms for the process to end, true if it has; asks(ms): asks the state for up to ms, true if the question shows; sinceMs(): the time since the close was sent
-	template <class Ended, class Asks, class Since, class PastLimit>
-	CloseEnd WaitForTheClose(Ended ended, Asks asks, Since sinceMs, PastLimit pastLimit)
+	// (Its type parameters are named ...Fn on purpose: one named Ended, as the enumerator CloseEnd::Ended it returns, makes Snyk Code skip this whole file, and a file the scanner
+	// can't read fails the gate.)
+	template <class EndedFn, class AsksFn, class SinceFn, class PastLimitFn>
+	CloseEnd WaitForTheClose(EndedFn ended, AsksFn asks, SinceFn sinceMs, PastLimitFn pastLimit)
 	{
 		bool told = false;
 
