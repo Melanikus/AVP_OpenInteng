@@ -4237,7 +4237,26 @@ static host::MovableRef snapRef;
 // picks another), and a start's number is its place among the level's starts, so a slide whose start is no longer current is given up, never written onto another start
 static bool SlidStartStillCurrent()
 {
+	// a light (LS-2): still the selected light of the same number (a light is named by its place in the light set: light_edit.h)
+	if (snapRef.kind == host::MovableKind::Light)
+	{
+		host::Selected const picked = host::Selection_Get();
+
+		return picked.kind == host::SelectedKind::Light && picked.lightIndex == snapRef.number;
+	}
+
 	return specialMode.haveCurrent && specialMode.kind == host::SpecialKind::PlayerStart && specialMode.ask == host::SpecialAsk::None && (int32_t)specialMode.number == snapRef.number;
+}
+
+// A turn the other way round (a turn of length 1: its x, y and z negated). A light's matrix holds its turn's rotation row by row, and its THIRD ROW is the way it shines
+// (movable_matrix.cpp, movable_light.cpp), while the surface's rules turn a thing's own axes, the rotation's COLUMNS (surface_place.cpp): a light's way is the third column of the
+// turn the other way round, so a light slides as that turn and is written back the other way round again
+static void TurnTheOtherWay(float const turn[4], float out[4])
+{
+	out[0] = -turn[0];
+	out[1] = -turn[1];
+	out[2] = -turn[2];
+	out[3] = turn[3];
 }
 static int32_t surfaceBoxMinWorld[3] = {}, surfaceBoxMaxWorld[3] = {};  // the object's box about its place, in the game's units, read at the start (its box less its place; 11-19)
 static bool surfaceReleaseWaiting = false;   // P3 step 3: the centre ball was let go; the next frame casts at the release's pointer, then keeps (the pick needs a drawn frame)
@@ -4656,8 +4675,9 @@ static void PlacementFrame()
 			placementHideOn = false;
 		}
 
-		// the screen left: a live Snap To Vertex ends with the object where it was (Track Editing's snap on its end marker is not this screen's: SnapLiveFrame ends it when the end edit is left)
-		if (!snapForTrack)
+		// the screen left: a live Snap To Vertex ends with the object where it was (Track Editing's snap on its end marker is not this screen's: SnapLiveFrame ends it when the end edit is left;
+		// nor a light's slide on a Light Sourcing screen, LS-2: that screen's own, ended here as soon as that screen is left)
+		if (!snapForTrack && !(snapSpecial && snapRef.kind == host::MovableKind::Light && OnALightScreen()))
 		{
 			SnapLiveEnd(false);
 		}
@@ -5617,7 +5637,8 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 
 		if (keep && !SlidStartStillCurrent())
 		{
-			statusWords = "Placement: given up, the player start is no longer the current object (nothing written)";
+			statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: given up, the light is no longer the selected one (nothing written)" :
+				"Placement: given up, the player start is no longer the current object (nothing written)";
 			return false;
 		}
 
@@ -5641,7 +5662,8 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "Placement: the object stands on the surface (the state line's surfacelast has the place)";
+		statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: the light is on the surface, shining out of it (the state line's surfacelast has the place)" :
+			"Placement: the object stands on the surface (the state line's surfacelast has the place)";
 		return true;
 	}
 
@@ -5762,6 +5784,49 @@ static bool SnapLiveStartSpecial()
 	return true;
 }
 
+bool LightMarkerBox(size_t light, int32_t mins[3], int32_t maxs[3]);   // construction_modes_screen.cpp: a light's marker's box, in the game's units
+
+// THE SLIDE ON A LIGHT (LS-2): on a Light Sourcing screen the gizmo's centre ball slides the selected light over walls and floors, as it slides a player start: the light is read,
+// drawn and written through Movable (movable_light.cpp: its place and its matrix, as a turn), and while it slides its way, its matrix's third row, is turned out of the surface
+// under the pointer (SurfaceAlign::Facing). Esc puts it back; the release keeps it. False when no light is the gizmo's: none selected, or one flying (L).
+static bool SnapLiveStartLight()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::Selected const picked = host::Selection_Get();
+
+	if (!open || !open->Level() || lightFlying || picked.kind != host::SelectedKind::Light || picked.lightIndex < 0)
+	{
+		return false;
+	}
+
+	SnapLiveEnd(false);
+
+	host::MovableRef ref;
+	host::MovablePose pose;
+
+	ref.kind = host::MovableKind::Light;
+	ref.number = picked.lightIndex;
+
+	host::MovableResult const read = host::Movable_Get(open, ref, &pose);
+
+	if (read != host::MovableResult::Done)
+	{
+		Answer(std::string("Placement: the light's place and turn couldn't be read: ") + host::Movable_ResultWords(read));
+		return true;   // (as the start's own: started and over at once, nothing slides)
+	}
+
+	memset(snapId, 0, sizeof(snapId));
+	memcpy(snapSavedPlace, pose.place, sizeof(snapSavedPlace));
+	memcpy(snapSavedTurn, pose.turn, sizeof(snapSavedTurn));
+	memcpy(snapNowPlace, snapSavedPlace, sizeof(snapNowPlace));
+	memcpy(snapNowTurn, snapSavedTurn, sizeof(snapNowTurn));
+	snapRef = ref;
+	snapSpecial = true;
+	snapLive = true;
+	SnapLiveShow(snapNowPlace, snapNowTurn);
+	return true;
+}
+
 // V IN TRACK EDITING'S END EDIT (T-3b of reassess/track-editing-closeout-vasquez.md; 11-17): inteng's state 3 sends V (slot 0xd87a96, 0x4dc8f6-0x4dc902) to FUN_004dd280 as Object
 // Placement does, on the FLYING object, which in the end edit is the end marker (F flies it): its place and matrix are saved (DAT_008f4b60.., DAT_008f4bb8..), and every frame it is put back to them
 // and snapped under the pointer (0x4dc995-0x4dca28, FUN_004f7000); a left press keeps the snap, Escape (0x4dca33) puts the saved pose back. With the marker not flying, V does nothing.
@@ -5843,15 +5908,36 @@ static std::string surfaceFlipWords;
 // SnapLiveStartSpecial's own refusals).
 static bool SurfaceLiveStart(int pointerX, int pointerY)
 {
-	// the current start first, as the gizmo takes the current special object before the selection (gizmo_sources.cpp PlacementSource)
-	if (!(SnapLiveStartSpecial() || SnapLiveStart()) || !snapLive)
+	// on a Light Sourcing screen the selected light (LS-2, SnapLiveStartLight: nothing else is the gizmo's there); elsewhere the current start first, as the gizmo takes the current
+	// special object before the selection (gizmo_sources.cpp PlacementSource)
+	if (!(OnALightScreen() ? SnapLiveStartLight() : (SnapLiveStartSpecial() || SnapLiveStart())) || !snapLive)
 	{
 		return false;
 	}
 
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
-	if (snapSpecial)
+	if (snapSpecial && snapRef.kind == host::MovableKind::Light)
+	{
+		// a light's box is its MARKER's (LightMarkerBox, in the game's units), about the light's place
+		int32_t mins[3], maxs[3];
+
+		if (!LightMarkerBox((size_t)snapRef.number, mins, maxs))
+		{
+			SnapLiveEnd(false);
+			Answer("Placement: the light's marker has no box");
+			return true;
+		}
+
+		for (int i = 0; i < 3; i++)
+		{
+			int32_t const placeWorld = (int32_t)floor((double)snapSavedPlace[i] * scale + 0.5);
+
+			surfaceBoxMinWorld[i] = mins[i] - placeWorld;
+			surfaceBoxMaxWorld[i] = maxs[i] - placeWorld;
+		}
+	}
+	else if (snapSpecial)
 	{
 		// a player start's box is its ICON's (editor_icons.h EditorIcon_WorldBox, in the start's own frame as the box below is in the object's): a figure about 2 m tall whose feet
 		// are 150 below the start's place, so a start slid onto a floor stands on it as its icon shows
@@ -5889,7 +5975,8 @@ static bool SurfaceLiveStart(int pointerX, int pointerY)
 	surfaceAlignUp = false;   // every drag starts CLOSEST (the owner, 11-19)
 	surfaceAxis = -1;
 	surfaceFlip = 0;   // and as it stands (the flip: F)
-	statusWords = "Placement: the object follows the wall or floor under the pointer (Esc puts it back); Align: closest axis (G: up to surface)";
+	statusWords = snapRef.kind == host::MovableKind::Light && snapSpecial ? "Placement: the light follows the wall or floor under the pointer, shining out of it (Esc puts it back)" :
+		"Placement: the object follows the wall or floor under the pointer (Esc puts it back); Align: closest axis (G: up to surface)";
 	return true;
 }
 
@@ -5988,6 +6075,12 @@ static bool SurfaceAlignKey()
 		return false;
 	}
 
+	if (snapSpecial && snapRef.kind == host::MovableKind::Light)
+	{
+		statusWords = "Placement: a light shines out of the surface it is on (its way is the surface's normal: G and F turn nothing)";
+		return true;
+	}
+
 	// both rules start from the drag's start pose, never the shown one, and CLOSEST keeps its own no-flicker memory while UP is on: G then G at one spot gives back exactly the pose
 	// shown before (the owner, 11-19: "what if I press G again?")
 	surfaceAlignUp = !surfaceAlignUp;
@@ -6004,6 +6097,12 @@ static bool SurfaceFlipKey()
 	if (!(snapLive && snapForSurface))
 	{
 		return false;
+	}
+
+	if (snapSpecial && snapRef.kind == host::MovableKind::Light)
+	{
+		statusWords = "Placement: a light shines out of the surface it is on (its way is the surface's normal: G and F turn nothing)";
+		return true;
 	}
 
 	bool const switched = surfaceAlignUp;
@@ -6053,9 +6152,18 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	in.scale = local_scale > 0.0 ? local_scale : 1.0;
 	memcpy(in.boxMinWorld, surfaceBoxMinWorld, sizeof(in.boxMinWorld));
 	memcpy(in.boxMaxWorld, surfaceBoxMaxWorld, sizeof(in.boxMaxWorld));
-	memcpy(in.turn, snapSavedTurn, sizeof(in.turn));
+	bool const light = snapSpecial && snapRef.kind == host::MovableKind::Light;
 
-	if (surfaceFlip != 0)   // THE FLIP (F): the drag's start pose with the flip done first, in the object's own frame, so the axes snapped and the box pushed out stay its own
+	if (light)
+	{
+		TurnTheOtherWay(snapSavedTurn, in.turn);   // (a light's way is the third column of its turn the other way round: TurnTheOtherWay)
+	}
+	else
+	{
+		memcpy(in.turn, snapSavedTurn, sizeof(in.turn));
+	}
+
+	if (!light && surfaceFlip != 0)   // THE FLIP (F): the drag's start pose with the flip done first, in the object's own frame, so the axes snapped and the box pushed out stay its own
 	{
 		float flip[4], flipped[4];
 
@@ -6068,7 +6176,7 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	}
 
 	in.canTurn = true;   // a placed object holds a turn (movable.h's table)
-	in.align = surfaceAlignUp ? host::SurfaceAlign::Up : host::SurfaceAlign::Closest;   // the owner's rule, 11-19 (G toggles it)
+	in.align = light ? host::SurfaceAlign::Facing : (surfaceAlignUp ? host::SurfaceAlign::Up : host::SurfaceAlign::Closest);   // the rule of 11-19 (G toggles it); a light faces out (LS-2)
 	in.previousAxis = surfaceAxis;
 
 	host::SurfacePlacePose pose;
@@ -6078,8 +6186,17 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	if (host::SurfacePlace_Live(in, &pose))
 	{
 		memcpy(snapNowPlace, pose.place, sizeof(snapNowPlace));
-		memcpy(snapNowTurn, pose.turn, sizeof(snapNowTurn));
-		if (!surfaceAlignUp)
+
+		if (light)
+		{
+			TurnTheOtherWay(pose.turn, snapNowTurn);   // back to the light's own way of holding it: its third row is now the surface's normal
+		}
+		else
+		{
+			memcpy(snapNowTurn, pose.turn, sizeof(snapNowTurn));
+		}
+
+		if (!light && !surfaceAlignUp)
 		{
 			surfaceAxis = pose.axis;   // CLOSEST's own memory (UP's frames don't touch it)
 		}
@@ -6116,7 +6233,8 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 	if (snapSpecial && !SlidStartStillCurrent())
 	{
 		SnapLiveEnd(false);
-		statusWords = "Placement: given up, the player start is no longer the current object (nothing written)";
+		statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: given up, the light is no longer the selected one (nothing written)" :
+			"Placement: given up, the player start is no longer the current object (nothing written)";
 		return;
 	}
 

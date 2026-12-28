@@ -114,6 +114,18 @@ namespace host
 
 			pose.axis = axis;
 		}
+		else if (in.align == SurfaceAlign::Facing)
+		{
+			// FACING (LS-2): the object's own +z (axis 4), the way it faces or shines, turned onto the normal by the smallest rotation, so it points out of the surface
+			int const facing = 4;
+
+			if (!SurfaceTurn_AxisOnto(in.turn, facing, n, pose.turn))
+			{
+				return false;
+			}
+
+			pose.axis = facing;
+		}
 		else
 		{
 		double const x = q[0], y = q[1], z = q[2], w = q[3];

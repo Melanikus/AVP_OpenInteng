@@ -233,6 +233,32 @@ static void TestOnItsSide()
 	CheckPose("on its side, onto the wall", in, pose, unit);
 }
 
+// FACING (LS-2: a light on the centre ball): the object's own +z turned out of the surface by the smallest turn, its side that meets the surface the box's least z
+static void TestFacing()
+{
+	puts("Facing (a thing's own +z out of the surface):");
+
+	int32_t const hit[3] = { -5000, 1200, 700 };
+	int32_t const wall[3] = { 65536, 0, 0 };
+	int32_t const floor[3] = { 0, -65536, 0 };
+	host::SurfacePlaceInput in = Input(hit, wall, kUpright, true);
+	host::SurfacePlacePose pose;
+	double way[3];
+
+	in.align = host::SurfaceAlign::Facing;
+	Check(host::SurfacePlace_Pose(in, &pose), "facing, a wall facing +x: a pose is given");
+	Check(pose.axis == 4, "facing: the axis that meets the surface is +z (4): " + std::to_string(pose.axis));
+	Check(Turned(pose.turn, 0.0, 0.0, kLong, way) && Near(way[0], kLong, 2.0) && Near(way[1], 0.0, 2.0) && Near(way[2], 0.0, 2.0),
+		"facing, a wall facing +x: the thing's own +z points out of the wall, along +x");
+	Check(pose.place[0] == -4700 && pose.place[1] == 1200 && pose.place[2] == 700, "facing, a wall: its place is 300 out from the wall (the box's least z is -300): " + Words(pose.place));
+
+	in = Input(hit, floor, kQuarterAboutY, true);
+	in.align = host::SurfaceAlign::Facing;
+	Check(host::SurfacePlace_Pose(in, &pose), "facing, a floor, turned a quarter first: a pose is given");
+	Check(Turned(pose.turn, 0.0, 0.0, kLong, way) && Near(way[0], 0.0, 2.0) && Near(way[1], -kLong, 2.0) && Near(way[2], 0.0, 2.0),
+		"facing, a floor: the thing's own +z points up out of the floor (y is down)");
+}
+
 static void TestWall()
 {
 	puts("A wall facing +x:");
@@ -577,6 +603,7 @@ int main()
 	TestFloor();
 	TestOnItsSide();
 	TestWall();
+	TestFacing();
 	TestCeiling();
 	TestSlope();
 	TestMoveOnly();

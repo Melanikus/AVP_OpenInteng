@@ -1,0 +1,32 @@
+# ACCEPTANCE (red first): ON LIGHT SOURCING THE GIZMO'S CENTRE BALL SLIDES THE SELECTED LIGHT ONTO THE SURFACE UNDER THE POINTER, its way (its matrix's third row, the way it
+# shines) turned out of the surface (LS-2: as a player start or a placed object slides; a light faces out of what it is on). Invasion's light 7 (face-light 7): the ball pressed
+# and the pointer moved down onto the floor, released: the light stands on the floor, shining up out of it (y is down: 0 -1 0), as the saved copy reads back. Then Esc gives a
+# slide up, the light where it was.
+# RED on the build before the fix (editor main 51d215f2d8): the centre ball does nothing on a light.
+# changes-data
+screen Light Sourcing (with Doors)
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Light Sourcing (with Doors)
+face-light 7
+# the camera round the light, so its gizmo is in the middle of the view
+camera-orbit light 7
+wait 600
+state
+expect-field-has gizmopoints centre ball
+remember-field gizmopose
+
+# ---- the slide: down onto the floor, released
+drag-gizmo centre ball 0 120
+expect-status Placement: the light is on the surface, shining out of it
+expect-field-has surfacelast module, normal 0 -65535
+expect-field-changed gizmopose
+save-copy
+verify verify_movable.exe {orig} {copy} light 6 moved-any faces 0 -1 0
+
+# ---- Esc gives a slide up: the light where the last slide left it
+remember-field gizmopose
+drag-gizmo centre ball 60 0 esc
+expect-status Placement: given up
+expect-field-same gizmopose
