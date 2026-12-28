@@ -634,6 +634,7 @@ extern std::vector<std::string> promptList;
 
 // made in construction_modes_screen.cpp
 void AdjacentEdit(int32_t what);
+void AdjacentModulesEntered();                  // Adjacent Modules is entered (FUN_00404780): no base, nothing selected, the list emptied
 
 // made in editor_main.cpp
 extern bool chooserActive;
@@ -792,6 +793,7 @@ void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepCh
 host::LevelHolder AdjacentModules_Holder();   // the window's close: a changed list of the current module, written as Exit writes it (level_holders.h)
 void AdjacentMakeCurrentFromList();
 extern bool adjacentExitHeld;
+extern bool adjacentExitRefused;   // Exit's write-back was refused: RunAction keeps the screen, with the refusal's words
 
 // made in editor_main.cpp
 std::string ModuleNameOfIndex(int32_t index);

@@ -6980,6 +6980,12 @@ void OnScreenChanged(size_t was, size_t now)
 		return strncmp(name, "Object Placement", 16) == 0 || strncmp(name, "Placement mode", 14) == 0 || strcmp(name, "Track Editing") == 0 || strcmp(name, "Shape Chooser") == 0;
 	};
 
+	// Adjacent Modules STARTED (FUN_00404780 0x40484f-0x4048e7): no base, nothing selected, the list emptied; what the last way out left is let go of
+	if (now < host::kIntengScreenCount && strcmp(host::kIntengScreens[now].name, "Adjacent Modules") == 0 && !(was < host::kIntengScreenCount && strcmp(host::kIntengScreens[was].name, "Adjacent Modules") == 0))
+	{
+		AdjacentModulesEntered();
+	}
+
 	if (placementAny(now) && !placementAny(was))
 	{
 		placementGravity = false;
@@ -9859,8 +9865,9 @@ void RunAction(int32_t id)
 		AdjacentEdit(host.adjacentOp);
 
 		// Exit whose write-back is asking its questions (AD-6a): the screen stays on Adjacent Modules, and the status on the question's words, until the last answer runs the Exit again
-		if (host.adjacentOp == kAdjExit && adjacentExitHeld)
+		if (host.adjacentOp == kAdjExit && (adjacentExitHeld || adjacentExitRefused))
 		{
+			adjacentExitRefused = false;
 			host.screen = barScreen;
 			host.statusWords = nullptr;
 		}
