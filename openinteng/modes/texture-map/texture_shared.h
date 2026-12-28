@@ -6,6 +6,7 @@
 
 #include <stdint.h>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -83,7 +84,14 @@ TextureWrapResult TextureWrapPolygon(uint8_t const id[8], bool isModule, int32_t
 
 // FUN_0056dfa0 for every shape (FUN_0056e0a0, "Clearing list"): TextureWrapPolygon on each of `polygons` (and the partner still with it), each shape read once and
 // written once (a list another polygon shares refuses a shape's whole write, so then each polygon is written alone). Gives back how many polygons were moved.
-size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons);
+size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons, bool onlyCount = false);
+// onlyCount: writes nothing and changes nothing (the pairing is not parted, no fake pair is set); gives back how many polygons the wrap would move or part. The close asks it (TM-2)
+
+// THE CLOSE'S ROW FOR THIS SCREEN (TM-2; TheLevelHolders in editor_main.cpp). The window's close used to skip what the screen's own Exit does first: the selected polygons brought onto their
+// picture, and (its Yes) the polygons marked to be taken out. HOLDS: on the screen with either to do (a dry run of the wrap, or a polygon marked), with the words for the question
+// (close_work.h). WRITE: the Exit's own work in its order (the wrap, then its Yes: the save with its shared-shape questions, the splits and the removals), then `then` exactly once.
+bool TextureMap_CloseHolds(std::string *what);
+void TextureMap_CloseWrite(std::function<void(bool ok, std::string const &words)> const &then);
 
 // Texture Alignment (I, 0x34, FUN_0055eeb0) waiting for a click: Esc stops it (inteng: the right button). True when it was waiting.
 bool TextureAlignCancel();

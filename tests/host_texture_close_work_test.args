@@ -1,0 +1,5 @@
+/std:c++17 /EHsc /MD /J /W3 /sdl /FC /O2 /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
+/DNDEBUG
+/Iopeninteng/modes/texture-map
+tests/host_texture_close_work_test.cpp
+openinteng/modes/texture-map/close_work.cpp

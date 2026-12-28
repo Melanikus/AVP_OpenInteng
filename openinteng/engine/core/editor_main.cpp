@@ -8547,6 +8547,21 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	rows.push_back(textureMap);
 
+	// Texture Map's work for the close (TM-2): what the screen's own Exit does first, the selected polygons brought onto their picture and (its Yes) the polygons marked to be taken out. After the row
+	// above, so a reopen still says the screen is open (the reopen asks the first row that holds); the close lists this one, for it has a write
+	host::LevelHolder textureWork;
+
+	textureWork.who = "Texture Map's work";
+	textureWork.holds = [](std::string *what)
+	{
+		return TextureMap_CloseHolds(what);
+	};
+	textureWork.write = [](host::LevelHolderDone const &then)
+	{
+		TextureMap_CloseWrite(then);
+	};
+	rows.push_back(textureWork);
+
 	// Sky Map's drag (SK-4): a body being moved holds its place and its orbit's numbers in the view until the button is let go
 	host::LevelHolder skyDrag;
 
