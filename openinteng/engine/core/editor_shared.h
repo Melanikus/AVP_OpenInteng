@@ -74,6 +74,9 @@ namespace host
 	struct ShapeChoice;         // shape_chooser.h
 	struct SoundEditRecord;     // sound_edit.h
 	struct SpecialMode;         // special_mode.h
+	struct CameraFileSlot;      // camera_file.h
+	struct FieldRecord;         // field_record.h
+	struct ShownEdit;           // field_adapters.h
 	struct TrackClip;           // track_edit.h
 	struct TrackEditor;         // track_editor.h
 	struct TrackLine;           // track_view.h
@@ -86,6 +89,7 @@ namespace ui
 {
 	class MenuBar;        // menu_bar.h
 	struct Box;           // panel_layout.h
+	enum class PanelAnswer;   // field_panel.h
 	struct PanelLayout;   // panel_layout.h
 }
 
@@ -1323,3 +1327,51 @@ void VolumeClick(host::PickReport const &report, bool shift, int32_t x, int32_t 
 std::string AcousticShown(float value);
 bool AcousticTyped(std::string const &typed, float *value);
 model::AltLocations const *PlacementAltShown(OpenLevelFile *open, uint8_t const *id);
+
+// ---- MADE IN editor_commands.cpp (moved whole out of editor_main.cpp on 2026-12-28, when editor_main.cpp had grown to the size the checks let a source file be): the names
+// editor_main.cpp still uses. The two constants are the click wait's command numbers, read by the click's answer in editor_main.cpp
+[[noreturn]] void CloseWithNothingSaved(char const *edit);
+void FixTearsStart(bool all);
+const int32_t kClickRecentrePoly = 0xd6;
+void RecentrePolygonStart();
+void RecentrePolygonClicked(host::PickReport const &report);
+extern int32_t splitCentre[3];
+extern bool placementText;
+void SplitCentreOnCurrent();
+void SplitScreenCommand();
+void MoveRelativeModuleStart();
+void GravityToggleCommand();
+bool PlacementGravityHolds();
+void PlacementGravityLeave();
+const int32_t kClickSnapVertex = 0x4e2;
+extern bool snapWaiting;
+void SnapToVertexStart();
+void SnapToVertexClicked(host::PickReport const &report);
+void DeleteTheSelectedObject();
+void QuickCreateAtTheView(int32_t command, bool importAsked = false);
+void PredatorPickupOpen();
+void PlacementDuplicate();
+bool ObjectByName(char const *name, size_t length, uint32_t *first, uint32_t *second);
+void ThePanelAnswered(ui::PanelAnswer answer, int32_t previous);
+extern FlyCamera cameraSlots[12];
+FlyCamera CameraOfFileSlot(host::CameraFileSlot const &slot);
+extern bool cameraSlotSet[12];
+extern std::string cameraFileName;
+extern std::string cameraFolder;
+extern int32_t cameraFileOffset[3];
+bool WriteTheCameraFile();
+extern unsigned cameraSavedCount;
+extern unsigned copySavedChanges;
+extern unsigned declinedChanges;
+void HubReadOnlyBox();
+std::string ModuleOverlapsOffLeavesTheHub();
+bool ShotKey(UINT message, WPARAM wParam, LPARAM lParam);
+void FormClick(ui::Box const &box, int32_t x, int32_t y, int32_t lineHeight);
+
+// ---- MADE IN editor_main.cpp, used by editor_commands.cpp
+extern host::FieldRecord shownRecord;
+extern host::ShownEdit shownEdit;
+bool OnAPlacementScreen();
+bool SnapLiveStart();
+std::vector<char> const *PlacementAttachKept();
+bool LinkedObjectWorld(int32_t out[3], int32_t *radius = nullptr, bool *special = nullptr, uint8_t *idOut = nullptr);
