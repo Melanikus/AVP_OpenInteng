@@ -61,6 +61,24 @@ int main()
 
 	Check(true, "no key is given twice on a screen");
 
+	// THE KEYS THE LIGHT SCREENS READ ARE BUILT, and the list says what each does: L (the selected light follows the camera) was told "not built" and is built
+	bool notBuilt = false;
+	bool flyTold = false;
+
+	for (size_t i = 0; i < ScreenKeys_Count(); i++)
+	{
+		ScreenKeyRow const &row = ScreenKeys_Row(i);
+
+		if (row.table && (strcmp(row.table, "0x5e1360") == 0 || strcmp(row.table, "0x5e1750") == 0))
+		{
+			notBuilt = notBuilt || (row.words && strstr(row.words, "not built") != nullptr);
+			flyTold = flyTold || (row.key == 'L' && row.words && strstr(row.words, "follows the camera") != nullptr);
+		}
+	}
+
+	Check(!notBuilt, "no key of the Light Sourcing screens is told that it is not built");
+	Check(flyTold, "L on the Light Sourcing screens says the selected light follows the camera");
+
 	if (checksFailed)
 	{
 		printf("FAILED host_screen_keys_test (%d checks failed)\n", checksFailed);
