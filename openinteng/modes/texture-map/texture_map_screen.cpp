@@ -2514,7 +2514,7 @@ void TextureMapCommand(int32_t command)
 			// case 0xff: a TEXT dialog with one field (FUN_00474170, FUN_00474340 reads it); out of range is a MESSAGE "Angle needs to be from 0 to 180"; then TextureSelectByAngle (FUN_0056e240) runs
 			host::DialogField angle;
 
-			angle.text = "";
+			angle.text = "0";   // inteng's window starts at 0 (FUN_00474170 sets its field through the "%d" setter, format 0x5d1268; TM-8)
 			DialogText("Select polygons based on angle away from vertical.\nPlease enter an angle from 0 to 180", { angle }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.empty())
@@ -2786,9 +2786,9 @@ void TextureMapCommand(int32_t command)
 			host::DialogField u, v;
 
 			u.label = "u shift";
-			u.text = "";
+			u.text = "0";   // both fields start at 0 (FUN_00474350, the "%d" setter; TM-8)
 			v.label = "v shift";
-			v.text = "";
+			v.text = "0";
 			DialogText("Shift uv coordinates by how much?", { u, v }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.size() < 2)
@@ -2815,7 +2815,7 @@ void TextureMapCommand(int32_t command)
 			// case 0x134: a TEXT dialog "How much would you like to scale the uv coordinates by?" (FUN_004747f0 and FUN_00474a10 set its field, FUN_00572200 applies it)
 			host::DialogField factor;
 
-			factor.text = "";
+			factor.text = "1";   // 1.0 through "%f" (format 0x5d3f10) with its trailing zeros and the point cut: "1" (FUN_004747f0; TM-8)
 			DialogText("How much would you like to scale the uv coordinates by?", { factor }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.empty())
