@@ -173,6 +173,7 @@
 #include "texture_loop_waits.h"   // CAM-9: the waits that keep Home and Insert out
 #include "texture_window.h"   // the texture window's layout and Texture Resize (TM-B T)
 #include "texture_shared.h"
+#include "window_turn.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
 #include "texture_multi_copy.h"
 #include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
@@ -781,6 +782,7 @@ double textureGotoDistance = 2500.0;
 void TextureMapEdit(int32_t command);
 void TextureMapStepPicture(int step);
 static void TextureWindowRotateNodes(int quarters);
+static bool TextureWindowTurnTexelsBy(int32_t degrees, bool aboutAreaMiddle);
 static void TextureWindowCorners(int direction, int start);
 static void TextureWindowTurnOrder();
 static bool TextureWindowPictureSize(int32_t *width, int32_t *height);
@@ -2739,6 +2741,11 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
+			if (command != 0x6 && command != 0x7 && TextureWindowTurnTexelsBy(command == 0x19 ? 90 : 270, true))
+			{
+				break;   // the one-node window's own turn of its nodes (TM-16)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)
@@ -2748,6 +2755,11 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x1a:
+			if (TextureWindowTurnTexelsBy(180, true))
+			{
+				break;   // one turn of 180 in the one-node window, as inteng does it (TM-16)
+			}
+
 			TextureMapEdit(0x19);
 			TextureMapEdit(0x19);
 
@@ -4140,40 +4152,50 @@ static void TextureWindowBars(bool on)
 	}
 }
 
-// Rotate Nodes > ... Node Centre: the nodes turned about their own middle by quarter turns, anticlockwise on the screen, then given to the polygons
-static void TextureWindowRotateNodes(int quarters)
+// THE ONE-NODE WINDOW'S TURN OF ITS NODES (FUN_00556ce0: Rotate Nodes 90, 180, 270, about the Node Centre 0x16-0x18 or the Texture Centre 0x19-0x1b), with inteng's rule (window_turn.h): the nodes
+// are screen places, turned by sine and cosine about their own middle or the middle of the area on the screen, an angle above 0 turning clockwise on the screen, held in the area's rectangle,
+// 180 one turn; then given to the polygons. The nodes' places are whole numbers (inteng keeps them whole; a fraction is lost, toward zero). True when it was the one-node window and the turn was done;
+// false (nothing done) for any other screen, which keeps the polygon screen's own turn of the selection. (TM-16: the Texture Centre rows used that turn here, and the Node Centre rows turned
+// the other way.)
+static bool TextureWindowTurnTexelsBy(int32_t degrees, bool aboutAreaMiddle)
 {
-	if (!textureWindowOn || textureWinCount < 3)
+	if (!textureWindowOn || textureSubMode != 1)
+	{
+		return false;
+	}
+
+	if (textureWinCount < 3)
 	{
 		statusWords = "Texture Map: the nodes are turned in the texture window (Tab opens it)";
-		return;
+		return true;
 	}
 
-	double centreU = 0, centreV = 0;
+	std::vector<host::WindowNode> texels;
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
-		centreU += textureWinUv.corners[k].u / textureWinCount;
-		centreV += textureWinUv.corners[k].v / textureWinCount;
+		texels.push_back({ (int32_t)textureWinUv.corners[k].u, (int32_t)textureWinUv.corners[k].v });
 	}
+
+	host::WindowTurnTexels(&texels, degrees, aboutAreaMiddle, textureWin);
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
-		double du = textureWinUv.corners[k].u - centreU, dv = textureWinUv.corners[k].v - centreV;
-
-		for (int q = 0; q < quarters; q++)
-		{
-			double const turned = du;
-
-			du = dv;
-			dv = -turned;
-		}
-
-		textureWinUv.corners[k].u = (float)floor(centreU + du + 0.5);
-		textureWinUv.corners[k].v = (float)floor(centreV + dv + 0.5);
+		textureWinUv.corners[k].u = (float)texels[(size_t)k].x;
+		textureWinUv.corners[k].v = (float)texels[(size_t)k].y;
 	}
 
 	TextureWindowApply();
+	return true;
+}
+
+// Rotate Nodes > ... Node Centre: the nodes turned about their own middle (90, 180, 270: 0x16 to 0x18) by the window's own rule
+static void TextureWindowRotateNodes(int quarters)
+{
+	if (!TextureWindowTurnTexelsBy(quarters * 90, false))
+	{
+		statusWords = "Texture Map: the nodes are turned in the texture window (Tab opens it)";
+	}
 }
 
 // The size of the texture window's picture (the current texture's, as TextureWindowPlace draws it; the first picture stands in for one the game no longer has)
@@ -10425,6 +10447,11 @@ bool TextureMapKeyCommandRun(uint8_t key, bool shift, bool ctrl)
 			textureWinNode = (int)(command - 0xe8) < textureWinCount ? (int)(command - 0xe8) : textureWinNode;
 			return true;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
+			if (command != 0x6 && command != 0x7 && TextureWindowTurnTexelsBy(command == 0x19 ? 90 : 270, true))
+			{
+				return true;   // the one-node window's own turn of its nodes (TM-16)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)
