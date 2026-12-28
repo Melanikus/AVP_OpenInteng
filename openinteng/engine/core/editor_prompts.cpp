@@ -231,6 +231,9 @@ void DeleteMultipleForm()
 			return;
 		}
 
+		// FUN_005380d0 0x53810a-0x53811d: the current object lets go FIRST, before any box is run, so what a box deletes is never left selected: the selection is cleared
+		host::Selection_Clear();
+
 		host::StrategyGroup const *groups = nullptr;
 		size_t const groupCount = host::StrategyMode_Groups(&groups);
 		std::string typed, notBuilt, liveWords;
