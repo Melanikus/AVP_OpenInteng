@@ -415,28 +415,11 @@ namespace host
 		return false;
 	}
 
-	bool ReadModuleLinks(File_Chunk *level, int32_t index, std::vector<LinkItem> *out)
+	namespace
 	{
-		if (!level || !out)
+		// The items of this module object's first VMDARRAY, as the level holds them; false with none
+		bool LinksOfObject(Object_Chunk *object, std::vector<LinkItem> *out)
 		{
-			return false;
-		}
-
-		out->clear();
-
-		List<Object_Chunk *> objects;
-
-		level->list_objects(&objects);
-
-		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
-		{
-			Object_Chunk *const object = each();
-
-			if (!IsModuleObject(object) || (int32_t)object->object_data.index_num != index)
-			{
-				continue;
-			}
-
 			Chunk_With_Children const *const module = AsHolder(object->lookup_single_child("MODULEDT"));
 			Chunk *const found = module ? module->lookup_single_child("VMDARRAY") : nullptr;
 
@@ -460,8 +443,80 @@ namespace host
 
 			return true;
 		}
+	}
+
+	bool ReadModuleLinks(File_Chunk *level, int32_t index, std::vector<LinkItem> *out)
+	{
+		if (!level || !out)
+		{
+			return false;
+		}
+
+		out->clear();
+
+		List<Object_Chunk *> objects;
+
+		level->list_objects(&objects);
+
+		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+		{
+			Object_Chunk *const object = each();
+
+			if (!IsModuleObject(object) || (int32_t)object->object_data.index_num != index)
+			{
+				continue;
+			}
+
+			return LinksOfObject(object, out);
+		}
 
 		return false;
+	}
+
+	ModuleTable::ModuleTable(File_Chunk *level)
+	{
+		if (!level)
+		{
+			return;
+		}
+
+		List<Object_Chunk *> objects;
+
+		level->list_objects(&objects);
+
+		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+		{
+			if (IsModuleObject(each()))
+			{
+				first.insert(std::make_pair((int32_t)each()->object_data.index_num, each()));   // the first of a number stays
+			}
+		}
+	}
+
+	bool ModuleTable::IdOf(int32_t index, uint8_t *id) const
+	{
+		const std::map<int32_t, Object_Chunk *>::const_iterator found = first.find(index);
+
+		if (!id || found == first.end())
+		{
+			return false;
+		}
+
+		memcpy(id, &found->second->object_data.ID, ChunkNameBytes);
+		return true;
+	}
+
+	bool ModuleTable::LinksOf(int32_t index, std::vector<LinkItem> *out) const
+	{
+		const std::map<int32_t, Object_Chunk *>::const_iterator found = first.find(index);
+
+		if (!out)
+		{
+			return false;
+		}
+
+		out->clear();
+		return found != first.end() && LinksOfObject(found->second, out);
 	}
 
 	size_t GameModuleNumbers(File_Chunk *level, std::map<int32_t, int32_t> *out)

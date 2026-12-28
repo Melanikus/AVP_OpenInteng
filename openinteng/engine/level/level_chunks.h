@@ -29,6 +29,7 @@
 #include "module_links.h"
 
 class File_Chunk;   // the game's chunk library (mishchnk.hpp)
+class Object_Chunk; // the game's chunk library (chunk_object.hpp)
 class Chunk;        // the game's chunk library (chunk.hpp)
 
 namespace host
@@ -100,6 +101,20 @@ namespace host
 	// The items of a module's VMDARRAY (the first one, as the game finds it), as the level holds them, into *out (emptied first): in the game's own
 	// struct order. False when the module has no VMDARRAY or the level has no such module.
 	bool ReadModuleLinks(File_Chunk *level, int32_t index, std::vector<LinkItem> *out);
+
+	// The modules of a level by number, made in ONE walk of its objects, for a pass that asks for every module in turn (ModuleIdOfIndex and ReadModuleLinks each walk them all, so a call for
+	// each of N modules is N walks). A number names the FIRST module object that carries it, in the level's order, as in those two. Good only while the level's chunks are as they were.
+	class ModuleTable
+	{
+	public:
+		explicit ModuleTable(File_Chunk *level);
+
+		bool IdOf(int32_t index, uint8_t *id) const;                          // as ModuleIdOfIndex
+		bool LinksOf(int32_t index, std::vector<LinkItem> *out) const;        // as ReadModuleLinks
+
+	private:
+		std::map<int32_t, Object_Chunk *> first;
+	};
 
 	// THE GAME'S NUMBER OF EACH MODULE (MODULE.m_index), by object index, into *out (emptied first): the game numbers modules as it loads the level
 	// (projload.cpp:2038-2193, the loop over File_Chunk::list_shapes): for each shape, in the level's order, the objects tied to it (Shape_Chunk::
