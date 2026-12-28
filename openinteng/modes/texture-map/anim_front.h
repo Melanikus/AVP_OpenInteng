@@ -18,7 +18,9 @@ namespace host
 	// THE NINETEEN ROWS THAT WAIT FOR A PICTURE (TM-10). inteng's command switch runs each of them only when the texture screen has a picture: the count of the level's textures, the 16-bit number at +6
 	// of the screen's state (set at 0x555d99-0x555da4 to the largest texture number less the smallest, plus one, and 0 when the level has none), is not 0 (CMP word ptr [state + 6], 0 then JZ, at 0x54e353
 	// for Select, 0x54e371 for Create and one each for the others, dump-full-4:7421-7537). The nineteen: Select 0x9d, Create 0x9e, Destroy 0x9f, Play 0xa2, Play All 0xa3, Set Anim Number 0xa4, Sequence Next 0xa6,
-	// Previous 0xa7, Add 0xa8, Remove 0xa9, Copy 0xaa, Properties 0xab, Frame Next 0xad, Previous 0xae, Add 0xaf, Remove 0xb0, Add Polys 0xb1, Remove Polys 0xb2 and Get Anim 0xb3
+	// Previous 0xa7, Add 0xa8, Remove 0xa9, Copy 0xaa, Properties 0xab, Frame Next 0xad, Previous 0xae, Add 0xaf, Remove 0xb0, Add Polys 0xb1, Remove Polys 0xb2 and Get Anim 0xb3.
+	// NOT READ: whether a texture whose picture file is missing counts in inteng's +6 (it counts the entries of DAT_008f5860 that are not -1, 0x555d99-0x555da4; what puts an entry there when its file is missing is unread).
+	// Ours decides from the level's own picture list and the sizes it knows, so for a level whose pictures are all missing files the two may differ
 	bool AnimRowNeedsAPicture(int32_t command);
 
 	// A picture of the level's, as the Anim gate sees it: its texture number, and its width and height in texels
