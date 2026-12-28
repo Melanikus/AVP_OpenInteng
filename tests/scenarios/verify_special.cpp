@@ -22,6 +22,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "special_objects_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -140,6 +141,17 @@ static std::string LevelSoundDirectory(OpenLevelFile *file)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_special", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 3)

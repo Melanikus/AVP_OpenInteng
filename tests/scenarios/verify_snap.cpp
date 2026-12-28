@@ -25,6 +25,7 @@
 #include "level_file.h"
 #include "file_pick.h"
 #include "shape_model.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -101,6 +102,17 @@ static void Objects(File_Chunk *level, std::vector<Held> *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_snap", argc, argv, 8, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("  FAILED  usage: verify_snap <original> <copy> <the moved object's name>\n");

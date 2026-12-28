@@ -16,6 +16,7 @@
 #include "level_chunks.h"
 #include "object_edit.h"
 #include "path_mode.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -162,6 +163,17 @@ static bool SamePath(host::PathInfo const &a, host::PathInfo const &b)
 // USE: verify_path <the opened level .rif> <the copy .rif> <the new path's name> [the flags the path should hold]. Gives back 0 when every check passed.
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_path", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4)
