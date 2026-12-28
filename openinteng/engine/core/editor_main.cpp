@@ -11029,6 +11029,26 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	rows.push_back(skyDrag);
 
+	// Shape Mode's held shape: its number and the slice cut from the level's bytes are the old open's (the reopen runs the shape's Apply into whichever shape has that number, SM-F1)
+	host::LevelHolder shapeMode;
+
+	shapeMode.who = "Shape Mode";
+	shapeMode.holds = [](std::string *what)
+	{
+		if (!host::ShapeMode_Has())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "Shape Mode holds a shape (its number and the slice cut from the level's bytes)";
+		}
+
+		return true;
+	};
+	rows.push_back(shapeMode);
+
 	return rows;
 }
 
