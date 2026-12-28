@@ -2,7 +2,7 @@
 // waits until it is drawn, and a "window" that takes the newest copy and says it drew it. Run thousands of times, so a copy read while it is still being written, a
 // module skipped or shown out of order, or a wait that never ends would show here; it is also built with the address sanitizer (tests/host_autoplot_handoff_test.args,
 // the same flags as avpx/tests/takeouts/sanitize.ps1), which stops at the first read or write outside what a thread was given.
-// Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <atomic>

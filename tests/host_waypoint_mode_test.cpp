@@ -1,5 +1,5 @@
 // The test for Waypoint mode's state machine (host::WaypointMode, openinteng/modes/waypoint/waypoint_mode.cpp) on REAL levels: the commands the code-built menus send (waypoint-menu-pairs.md), through to the
-// level's bytes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// level's bytes. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_waypoint_mode_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.
 // CHECKS: a command that needs a pick says so and changes nothing; the AI modules mode's pick and colours as inteng's (green / white on entry, a click on another AI module picks its master and paints it red, Edit Module paints the current 0xffffffff and lets the pick go, Show Waypoints with nothing picked lets the current go, Exit from mode 1 comes back with that AI module picked red: Vasquez 11-17); Edit Module makes the picked module's AI module the current one; Show Ground / Alien Waypoints opens mode 1 on page 1;

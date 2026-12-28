@@ -1,5 +1,5 @@
 // The test for the RIM import page's form (openinteng/modes/texture-map/texture_import_screen.h: TextureImportScreen_Form, TextureImportScreen_Read, TextureImportScreen_IsPicture),
-// pure: no Windows call, no editor. Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// pure: no Windows call, no editor. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //   THE FORM: titled Import texture, its words name the picture, its name box starts with the name given, 128 and Fit ticked and see-through not, Ok and Cancel
 //   answering Ok and Escape, every part inside the window, no two parts over each other; 128 x 128 the one size ticked as it opens (Bishop 2, 2026-11-23:

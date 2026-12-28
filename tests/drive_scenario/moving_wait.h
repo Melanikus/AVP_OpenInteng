@@ -1,4 +1,4 @@
-// moving_wait.h: the scenario harness's WAIT THAT FOLLOWS THE RUN ("wait-moving"). Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng, on
+// moving_wait.h: the scenario harness's WAIT THAT FOLLOWS THE RUN ("wait-moving"). Written 2026-11-23 for AVP_OpenInteng, on
 // Bishop 2's order for the alpha.6 cut. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: a fixed time limit can't tell a slow run from a stuck one. acceptance-all-stock-maps-all waited 300 s for each of its 22 levels, and went RED twice

@@ -1,6 +1,6 @@
 // The test for ShapeEdit_TurnQuarter (openinteng/engine/level/shape_edit.cpp, Construction's R "Rotate object 90 degrees", FUN_004452b0 0x4472aa-0x44750c, TB-C5 of
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): on a REAL level (the first program argument) it turns one shape through the edit store, saves a COPY (never the
-// opened file), loads the copy with the game's own loader, and checks the numbers. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (made from host_shape_recentre_test.cpp).
+// opened file), loads the copy with the game's own loader, and checks the numbers. Written 2026-11-17 for AVP_OpenInteng (made from host_shape_recentre_test.cpp).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_shape_turn_test.exe <a level .rif> <a folder it may write its copy into (made if it isn't there)>. With no arguments it says so and passes, so the test list can hold it.

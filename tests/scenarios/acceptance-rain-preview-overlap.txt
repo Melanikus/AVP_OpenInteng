@@ -4,7 +4,7 @@
 # overlap and stack (LargeSpace, the air over the yard, over the yard's rooms), so AvPx gives each spot to one room: a cell wholly another room's is left to it
 # (avpx_rain_world.h CellOwnedByAnother). AvPx at 426c092c on this file (frost-ghost-game run 2026-12-01, exe AvPx-45c6829a f519ace8, the same rain code:
 # clean-45c6829a-ColonyStormAll): 289 modules, 264419 cells, 264403 open to the rain from the sky, of them 39639 wholly another room's: 224764 rained.
-# Written 2026-12-01 by Melanikus (Frost).
+# Written 2026-12-01.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/frost-rain-level/ColonyStormAll.rif
 pictures on
 state

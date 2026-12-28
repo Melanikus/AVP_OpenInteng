@@ -1,5 +1,5 @@
 // The test of the switches' Links (strategy_views.h StrategyView_SwitchLinks / StrategyView_StoredLinks, strategy_lookup.h ListStrategyRecords): a Linked, Multi or Area switch's Links made again
-// as inteng's FUN_0052dc90 makes them (strategy-data.md S-K61-1, S-K61-3, S-K66-2). Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng.
+// as inteng's FUN_0052dc90 makes them (strategy-data.md S-K61-1, S-K61-3, S-K66-2). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_switch_links_test.exe <level> [<level> ...] (tests/host_switch_links_test.runargs). The levels are only read. inteng's Save makes every switch's Links again before it writes

@@ -7,7 +7,7 @@
 // The cells below are the grid's own for opscen03 (lanes.exe cells on a copy of the stock Genshd1.RIF, sha8 19f00eae, 11-21): 300 mm cells, 20 across (x -63450 .. -57750),
 // one more at x -57450 on the lower floor near its doorway; the floor and the ceiling over each cell as the grid gives them (at a tread's edge the grid gives two cells,
 // the higher tread's and the lower one's, the lower one's "ceiling" being the tread over it).
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <map>

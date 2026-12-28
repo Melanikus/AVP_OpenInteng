@@ -1,4 +1,4 @@
-// host_dialog_box_test: inteng's text boxes' sizes and places (dialog_box.h InDialog::OpenText). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng (the Strategy box batch, Bishop's
+// host_dialog_box_test: inteng's text boxes' sizes and places (dialog_box.h InDialog::OpenText). Written 2026-11-17 for AVP_OpenInteng (the Strategy box batch, Bishop's
 // Q9c: number boxes 400 x 200 as inteng's). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // ONE field with no label is inteng's FUN_00474170 / FUN_004747f0 / FUN_00474bc0: 400 x 200, the field at 0x1e, 100, 300 x 0x12, Ok at 100, 0x96 and Cancel at 200, 0x96 (0x32 x 0x10).

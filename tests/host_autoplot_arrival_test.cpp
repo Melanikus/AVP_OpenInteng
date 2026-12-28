@@ -3,7 +3,7 @@
 // way through turned round, A's head as its neighbour); a two-way doorway, B naming A nowhere (one-way: no arrival, measured worse), B naming A 200 mm off (the same doorway),
 // a doorway with no way through on A's side, a neighbour not in the run, a neighbour of -1 or A itself give none; two modules each into the same B;
 // the goals keep their numbers (the arrival's goal right after the exits', before the stand spots). Then the hostile inputs (short lists, a point of two numbers, a way
-// through that is not one long or not a number). Written 2026-11-20 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// through that is not one long or not a number). Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>

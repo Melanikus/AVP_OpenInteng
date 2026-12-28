@@ -1,5 +1,5 @@
 // The test of the "nothing changed in the level" check (tests/level_same.h, the verifier verify_level_same): two level files compared chunk by
-// chunk, every byte but the version counters every save moves on. Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng.
+// chunk, every byte but the version counters every save moves on. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_level_same_test.exe <a folder it may write its copies into> <a stock level .rif> [<more levels>]. The levels are only read; the

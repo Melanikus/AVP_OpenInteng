@@ -1,5 +1,5 @@
 // The test for openinteng/modes/video/video_make (what is done to a read video before it is encoded: the cut, the level and volume, the save with its backup), for the Video mode
-// and the editor's Video mode. Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// and the editor's Video mode. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the owner's Video mode (11-22) cuts a video's start and end and turns its volume, and a slip there is a film a frame short, its sound out of step with its
 // picture, a sound that clips, or a film of his replaced and lost. Checked: the frame at a time; the cut's frames and exactly their 1470 samples a frame, in 8 and

@@ -6,7 +6,7 @@
 //   (4) under that name in OpenedByEditor, a hard link's second name to another file: refused, and that other file left byte for byte
 //   (5) OpenedByEditor itself a junction to another folder (mklink /J needs no privilege): refused, and nothing written through it
 //   (6) a take that is refused leaves nothing taken: OpenWith_StillAsTaken never compares with an earlier take
-// Folders are made in the temp folder and taken away again. Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// Folders are made in the temp folder and taken away again. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>

@@ -414,7 +414,7 @@ int main()
 	}
 
 	// THE WATERFALL'S CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from
-	// floor it should take the bottom diamond/lenght of the waterfall"; added by Melanikus (Vasquez)): Fall_SnapToFloor. The same floor at y 1000 and camera as
+	// floor it should take the bottom diamond/lenght of the waterfall"; added): Fall_SnapToFloor. The same floor at y 1000 and camera as
 	// above; a fall 4 m high, its lip at -5000 and its foot at -1000 (y down): over the floor its foot goes to 1000 and its lip to -3000, 4 m above it
 	printf("The waterfall's centre ball over the level:\n");
 	{

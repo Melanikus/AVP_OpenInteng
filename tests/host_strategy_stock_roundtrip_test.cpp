@@ -1,7 +1,7 @@
 // The stock round trip of every strategy (strategy-regen-suite-design.md, 1A, with the skeptic's corrections): every strategy holder of every stock level read, its payload checked, written back
 // unchanged with the editor's own writers, the level saved as a copy and read again, and every holder found as it was, in the same order, byte for byte. Then, on a fresh open, Strategy Data's Save
 // before its write: the repair pass and the Links rebuilt (strategy_screen.cpp StrategySave: StrategyRepair_Run, then StrategyLinksMakeAgain), and what those two change listed in
-// {OUT}\repair-changes.tsv, so the regeneration scenarios know which stock strategies that Save changes. Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng.
+// {OUT}\repair-changes.tsv, so the regeneration scenarios know which stock strategies that Save changes. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_strategy_stock_roundtrip_test.exe <folder it may write into> <level> [<level> ...] (tests/host_strategy_stock_roundtrip_test.runargs: {OUT} {LEVELS}). The levels are only read, and

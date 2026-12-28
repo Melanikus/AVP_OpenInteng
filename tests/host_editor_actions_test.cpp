@@ -1,6 +1,6 @@
 // The test for openinteng/engine/core's table of actions: every command the menu bar offers, its key, and the camera's keys.
-// Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
-// code". (Modified 2026-11-14 by Melanikus (Dietrich), F3: the two key layouts. Modified 2026-11-25 by Melanikus (Frost): one layout,
+// Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// code". (Modified 2026-11-14, F3: the two key layouts. Modified 2026-11-25: one layout,
 // inteng's, the Modern WASD layout's code removed; its keys freed.)
 //
 // It runs none of the editor. The editor's own table is checked as the editor checks it at start; then tables with one thing wrong each

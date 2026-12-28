@@ -7,9 +7,9 @@
 //   wrong size, min not below max, a number past 2^24, a texture repeat of 1 or 63 or past 2^24, a texture field with no name, no NUL, letters after the NUL or
 //   a letter that can't be printed, a stock water past 5 or below 0 or with a name too, a 65th surface, another kind) is kept as it is, in its place, with
 //   words; the stock pictures 1 to 5 read with no name; writing back what was read changes no byte; the writes refuse what AvPx would leave out.
-// Written 2026-11-29 by Melanikus (Drake), with Melanikus (Dietrich)'s host_water_surface_test.cpp of the same day as its pattern, for AVP_OpenInteng.
+// Written 2026-11-29, with Melanikus (Dietrich)'s host_water_surface_test.cpp of the same day as its pattern, for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: THE WIND, AVPXRAIN version 3 (TheWind): read at its edges, a wind AvPx rains straight down kept
+// Modified 2026-12-01 for AVP_OpenInteng: THE WIND, AVPXRAIN version 3 (TheWind): read at its edges, a wind AvPx rains straight down kept
 // unread and its module left as it is, written as version 3 only for a room given a wind (a room with none as version 2, byte for byte), the pick asked a
 // wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask). TheRecordTheGameTakes: the record the game takes for
 // each room, and Wind on every rain room... given only to it (Frost's NIT 1 on acce9e99, Bishop's order 12-01).
@@ -890,7 +890,7 @@ static void TheWind()
 // first), and leave the other as it is, with words"). AvPx takes, for each number, the first record in file order that passes every check, its name its
 // module's included (Frost, from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
 // wind AvPx rains straight down is such a record (held back by the editor), a version 4 isn't. Two records for one module are hand-made or hostile (Tao 3).
-// Added 2026-12-01 by Melanikus (Vasquez)
+// Added 2026-12-01
 static void TheRecordTheGameTakes()
 {
 	printf("THE RECORD THE GAME TAKES, and Wind on every rain room... given only to it\n");

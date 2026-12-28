@@ -1,5 +1,5 @@
 // host_camera_orbit_test.cpp: the test of openinteng/engine/core/camera_orbit.cpp, the camera orbiting a test's subject (the owner, 11-18: "like orbiting the subject, not a straight shot"). Written 2026-11-18
-// by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // CHECKS: a one-metre box, worked by hand: the default 45 round and 45 up stands the camera above the box's +x -z corner side, 2.5 half diagonals off, turned 512 and looking 512 down; for
 // every around and up of a grid, the camera is at the distance asked from the centre and the way it faces (its turn and look, the game's axes) points at the centre within a tick; around

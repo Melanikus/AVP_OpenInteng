@@ -3,7 +3,7 @@
 // shot's map from its data folder (only when the file's sha256 is the shot's), with the shot's camera, screen and selected object. The harness only finds the picture (a * in its name: the
 // newest file that matches) and hands it over; the editor reads it, as hostile input (shot_read.h), and refuses in words.
 // "drive_scenario.exe --shot-to-scenario <png>" prints the line and what it stands for: the -at form, the same numbers (shot_read.cpp, the editor's own reader, taken in whole here).
-// Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #pragma once
 

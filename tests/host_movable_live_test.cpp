@@ -1,6 +1,6 @@
 // host_movable_live_test.cpp: movable_live.h, the gizmo's dragged thing drawn where the drag has it (the owner's "the object doesn't move with it"): which thing each drawing question
 // matches (a special object by its kind and number, the five movable kinds mapped to the four special kinds; a placed hierarchy by its ID, or by its number when the ref has none; a
-// virtual object by its ID), nothing after Clear or for a kind of no icon, and the state line's currenticon. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng.
+// virtual object by its ID), nothing after Clear or for a kind of no icon, and the state line's currenticon. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>

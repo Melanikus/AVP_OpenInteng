@@ -1,6 +1,6 @@
 // verify_level_same: "nothing changed in the level": two level files compared chunk by chunk, every byte, but the version counters every save
 // moves on (tests/level_same.h says which and why). The one shared check for a scenario's "change nothing" step, and for the command line.
-// Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_level_same.exe <a.rif> <b.rif> [--ignore <CHUNKID>]... [--drop <CHUNKID>]...
 //   Each file packed (REBCRIF1) or not (REBINFF2). --ignore skips every chunk of that name (1 to 8 letters, digits or _): it must still be at
@@ -111,7 +111,7 @@ static bool LevelSameWholePath(char const *given, std::string *out)
 
 // A chunk's name for --ignore, already checked by IsChunkName (1 to 8 letters, digits or _), made again letter by letter from the table of
 // the letters a name may have: what reaches the comparison is the table's letters, never the command line's own text. (Added 2026-11-18
-// by Melanikus (Drake): Snyk Code followed the argument into level_same.cpp's arithmetic.)
+//: Snyk Code followed the argument into level_same.cpp's arithmetic.)
 static std::string IgnoredChunkName(char const *text)
 {
 	static char const kLetters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_";

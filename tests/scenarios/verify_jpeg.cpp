@@ -1,6 +1,6 @@
 // verify_jpeg: MAKES the JPEG picture acceptance-texture-import-jpeg drops on the editor (Drake 2026-11-24, the owner's "Add JPEG in beta.0"). The repository
 // holds no picture; Node, which makes the PNG of acceptance-texture-import, has no JPEG encoder; so this asks Windows' own (WIC's JPEG encoder) for one.
-// Written 2026-11-24 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_jpeg.exe make <a new .jpg file> <side>
 //   a <side> x <side> JPEG (8 to 2048) of a smooth blue-green ramp, 24-bit, baseline, written as a NEW file: a file already there is never written over

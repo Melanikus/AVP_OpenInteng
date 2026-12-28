@@ -1,5 +1,5 @@
 // The test for the numbers of inteng's Write Asc File (asc_export.h): the offset, the vertex transform, the faces' edge flags and the marker box.
-// Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdint.h>
 #include <stdio.h>

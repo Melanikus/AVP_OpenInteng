@@ -7,7 +7,7 @@
 //   (1) every shape the editor draws is inteng's own: its triangle count, and its first triangle's colour (editor_icons.h);
 //   (2) a placed shape's type is guessed from inteng's own name table (simple_object_edit.h SimpleShapeGuess);
 //   (3) the shapes' file is the one from before 11-16, byte for byte (its SHA-256, read from the source tree: /FC gives this file's whole path).
-// Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 

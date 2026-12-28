@@ -1,5 +1,5 @@
 // The test for the field model's chunk readers (ReadChunkField, ReadChunkFieldAxis, ReadChunkFieldObject) and for FindAnyChunkKind: each
-// reader gives back exactly what its setter put in, and refuses what it must. Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng.
+// reader gives back exactly what its setter put in, and refuses what it must. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds each kind's payload in memory, puts values in with the setters, and reads them

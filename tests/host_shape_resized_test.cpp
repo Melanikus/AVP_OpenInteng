@@ -1,6 +1,6 @@
 // The test for A RESIZED COPY OF A STOCK SHAPE (Vasquez 2026-11-24, Bishop's card for beta.0; the owner: "Yes, same pickup"): openinteng/engine/files/shape_resized.h
 // ShapeResized_Compare says "the same" only for the stock shape at ONE uniform scale greater than 0, every other part of it the same, and says why not for
-// every near miss. Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// every near miss. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: host_shape_resized_test.exe (no files: the shapes are made here). The stock shape is a box of 8 whole-millimetre points, about 300 mm across, of 6
 // four-cornered polygons, 5 with a picture and 1 shaded.
 //   (1) THE SAME: at 0.8, 2.5, 1/3 and 0.77, each point rounded to whole millimetres as a file holds it; a texture name in other capitals. and itself

@@ -1,4 +1,4 @@
-// host_fmv_sound_stream_test: an FMV preview's sound, streamed (fmv_sound_stream.h), through a stand-in decoder with the real one's calls. Written 2026-11-21 by Melanikus (Vasquez) for
+// host_fmv_sound_stream_test: an FMV preview's sound, streamed (fmv_sound_stream.h), through a stand-in decoder with the real one's calls. Written 2026-11-21 for
 // AVP_OpenInteng (the owner's "her video is long so it got stuck for a few seconds, we need a loading video %"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The stand-in plays his film's numbers: 2,471 frames at 15 a second, 22050 Hz 8-bit mono, so 1,470 bytes of sound a frame. Opening decodes no frame, a chunk only the few frames

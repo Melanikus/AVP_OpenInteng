@@ -615,7 +615,7 @@ static void LevelSettingsAreTheGames()
 	Check(scaleField->limit == Limit::Loader, "and that limit is the loader's own, at the pinned commit, not a planned one");
 }
 
-// MODULE FLAGS: inteng's flag screen, laid out as the game reads MODFLAGS. (Added 2026-11-14 by Melanikus (Vasquez).)
+// MODULE FLAGS: inteng's flag screen, laid out as the game reads MODFLAGS. (Added 2026-11-14.)
 static void ModuleFlagsAreInteng()
 {
 	printf("Module flags, as inteng's flag screen shows them:\n");
@@ -677,7 +677,7 @@ static std::vector<uint8_t> NameThen(char const *name, std::vector<int32_t> cons
 }
 
 // THE FRAGMENT TYPES (L1): a type's name, the shapes it breaks into, and the sound it makes, laid out as the game reads them
-// (chunk_fragments.cpp), with cencon's word for the quantity. (Added 2026-11-14 by Melanikus (Vasquez).)
+// (chunk_fragments.cpp), with cencon's word for the quantity. (Added 2026-11-14.)
 static void FragmentsAreTheGames()
 {
 	printf("Fragment types: a name first, then the numbers counted from its end:\n");
@@ -811,7 +811,7 @@ static std::vector<uint8_t> RandomTextures(char const *name, std::vector<int32_t
 }
 
 // THE RANDOM TEXTURES (L1): a set's name, a list of numbers, and two spares, laid out as the game reads them (environment_chunk.cpp:276-298).
-// (Added 2026-11-14 by Melanikus (Vasquez).)
+// (Added 2026-11-14.)
 static void RandomTexturesAreTheGames()
 {
 	printf("Random textures: a name, a list counted from its end, and two numbers after the list:\n");
@@ -902,7 +902,7 @@ static std::vector<uint8_t> GameModeHeader(uint32_t flags, int32_t version, char
 }
 
 // THE GAME MODES (L1): a mode's header, laid out as the game reads it (chunk_palette.cpp:588-627), with the game's words for its flags.
-// (Added 2026-11-14 by Melanikus (Vasquez).)
+// (Added 2026-11-14.)
 static void GameModesAreTheGames()
 {
 	printf("Game modes: a header's numbers, its mode's name, and the list of .rif files:\n");
@@ -970,7 +970,7 @@ static void GameModesAreTheGames()
 	      "the game takes any version and reserved number, and the editor keeps them as they are");
 }
 
-// THE SOUND FOLDER (L1): a name and nothing else (environment_chunk.cpp:241-245). (Added 2026-11-14 by Melanikus (Vasquez).)
+// THE SOUND FOLDER (L1): a name and nothing else (environment_chunk.cpp:241-245). (Added 2026-11-14.)
 static void SoundFolderIsTheGames()
 {
 	printf("The sound folder: a name, and no numbers:\n");
@@ -998,7 +998,7 @@ static void SoundFolderIsTheGames()
 
 // A SETTER GIVEN NO PAYLOAD refuses it before it looks for a place. Finding a place can read the payload (a leading name, a list's count),
 // and storing writes through it, so a null payload would end the program. Each check that would crash if the guard were gone runs under
-// Survives (crash_guard.h), so a lost guard fails that check by name and the others still run. (Added 2026-11-15 by Melanikus (Vasquez), at
+// Survives (crash_guard.h), so a lost guard fails that check by name and the others still run. (Added 2026-11-15, at
 // Drake's catch: the chunk readers had the guard, the setters didn't.)
 static void SettersRefuseANullPayload()
 {
@@ -1047,7 +1047,7 @@ static void SettersRefuseANullPayload()
 }
 
 // THE LIMITS THE PINNED LOADER ENFORCES ITSELF are Loader limits, each cited at the line of its check (AvPx a26621c7: chunk.hpp:488-545,
-// chunk_light.cpp:121-150 and :377, chunk_sound.cpp:55, avp_chunk.cpp:80, :309-320, :817-839 and :455). (Added 2026-11-14 by Melanikus (Vasquez).)
+// chunk_light.cpp:121-150 and :377, chunk_sound.cpp:55, avp_chunk.cpp:80, :309-320, :817-839 and :455). (Added 2026-11-14.)
 static void OlderKindsFollowThePinnedLoader()
 {
 	printf("The limits the pinned loader enforces:\n");

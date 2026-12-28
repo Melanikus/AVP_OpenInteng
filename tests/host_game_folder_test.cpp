@@ -1,11 +1,11 @@
 // The test for the game's folder above the editor's (openinteng/engine/files/game_folder.h): the data folder a first start takes when AVP_OpenInteng.ini names none. A program
 // folder <the game>\Tools\ whose folder above holds avp_rifs gives that folder; every other one gives nothing: no avp_rifs above, an avp_rifs that is a file, the
 // folder above being a whole drive, and the paths that are not a plain one on a drive (a share, Windows' device forms, a relative path), which are refused before
-// anything is read. Folders are made in the temp folder and taken away again. Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// anything is read. Folders are made in the temp folder and taken away again. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 // THE FOLDERS BELOW THE DATA FOLDER (GameFolder_WhyNotPlainBelow; Vasquez's find F-d, Frost's review SHOULD 2, 2026-11-22): a path through plain folders gives
 // nothing to say; a junction on the way (made with mklink /J, which needs no privilege), a folder that isn't there, and a "..", an empty part or one ending in a
-// dot or a space are each named; a path that isn't below the data folder is not its business. Added 2026-11-22 by Melanikus (Vasquez).
+// dot or a space are each named; a path that isn't below the data folder is not its business. Added 2026-11-22.
 
 #include <stdio.h>
 #include <stdlib.h>

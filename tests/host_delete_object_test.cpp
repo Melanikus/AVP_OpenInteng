@@ -1,5 +1,5 @@
 // The test of Delete (Object Placement 0x16): host::DeleteObject takes a placed object out of the open level whether or not other objects name it, as inteng's Delete does (the placed object's method +0x24 at 0x4e0480:
-// it never asks who names the object; Melanikus's ruling 2026-11-15). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// it never asks who names the object; Melanikus's ruling 2026-11-15). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_delete_object_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.
 // CHECKS: a PLACED object whose 8-byte ID is held by other bytes of the level (a name another object holds) is taken out and the answer is Done; the object is gone from the level and the level has one object less;

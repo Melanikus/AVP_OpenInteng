@@ -1,5 +1,5 @@
 // uv_verify.cpp: the Copy From / To Multiple and Copy Object scenarios' check. Usage: uv_verify.exe <level> <object row A> <object row B> <same|differ> <polygon numbers...>: for each polygon number, the texture coordinates and the picture number of that polygon in object A and in object B (rows are the
-// object list's order, as tests\scenarios\shape_pairs prints them) are all equal ("same") or all not equal ("differ"; at least one coordinate or the picture differs for each polygon). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own
+// object list's order, as tests\scenarios\shape_pairs prints them) are all equal ("same") or all not equal ("differ"; at least one coordinate or the picture differs for each polygon). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>

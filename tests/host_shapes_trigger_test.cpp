@@ -1,6 +1,6 @@
 // The test for the search of new maps for object shapes, one map a frame (openinteng/engine/files/shapes_trigger.h): maps on the list skipped, new ones searched and put on
 // it (a failed search too), a map that can't be read named and not listed, two copies of one map searched once, the list's most, the status line's words,
-// hostile file names. The reading and the search are made-up here (a table of maps), so no file is touched. Written 2026-11-23 by Melanikus (Drake) for
+// hostile file names. The reading and the search are made-up here (a table of maps), so no file is touched. Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The program gives back a non-zero result if any check failed.

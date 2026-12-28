@@ -1,7 +1,7 @@
 // verify_waypoint_nets_except.h: verify_waypoint_nets' "except" option, the exits it is told by name to report as EXCEPTIONS instead of failures (Bishop 2026-11-20, his rule-6(a)
 // ruling: on Genshd1 air06 (364) exit 3 and apcend (367) exit 3 lie in no box, because their areas have no alien way to the rest, and the auto-plot writes those networks anyway; the
 // stock game drops the waypoints for a target in no box, bh_waypoint.cpp NPCGetWaypointDirection, D4). Only the exits named, only for EXIT OUTSIDE; anything not named fails as before.
-// Written 2026-11-20 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #pragma once
 

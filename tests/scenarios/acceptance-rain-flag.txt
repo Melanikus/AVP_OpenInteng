@@ -5,7 +5,7 @@
 # metres, the light rain AvPx has always made). The tick is an AVPXRAIN version 2 record in the level's AVPXDATA (avpx_rain.h), never a bit of MODFLAGS; it is saved
 # and read back from the saved copy itself (rain/check-rain.js). A second Add opens the window at the module's own intensity, and changes it; a number outside 0.01
 # to 100 is refused in words and the window opens again; Cancel changes nothing. Remove Flag > Rain (AvPx) takes it away, and the save then holds no rain. The
-# panel's "Flags for <name> :" shows the intensity while it is ticked. Written 2026-11-29 by Melanikus (Drake); the intensity added 2026-11-30.
+# panel's "Flags for <name> :" shows the intensity while it is ticked. Written 2026-11-29; the intensity added 2026-11-30.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
 pictures on
 state

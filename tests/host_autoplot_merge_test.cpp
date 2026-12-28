@@ -1,7 +1,7 @@
 // host_autoplot_merge_test.cpp: THE FLOOR MERGE (openinteng/modes/waypoint/autoplot_merge.h AutoPlot_MergeTiles) on made grids: Dietrich's cases (an 8 x 39 m corridor of 600 mm squares,
 // an L-shaped room, a step of 400 not merged across, two floors in one square never merged, a single tile), and every result checked whole: each tile in exactly one
 // group, each group one full rectangle of distinct squares no longer a side than mostSide, its members within `rise` of its seed. Then the hostile inputs (too many tiles,
-// edges and sides that are not numbers, a height that is not a number) and the work on the planner's most tiles. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng.
+// edges and sides that are not numbers, a height that is not a number) and the work on the planner's most tiles. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>

@@ -1,5 +1,5 @@
 // verify_survey_merge_pairs.cpp: SURVEY_MERGE_PAIRS, a survey and not a check (the "verify_" in the file name is only so that the scenario tools'
-// verifier build, AvP-docs\tools\po\build-verifier.sh, builds it). Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng, after a dev lost
+// verifier build, AvP-docs\tools\po\build-verifier.sh, builds it). Written 2026-11-17 for AVP_OpenInteng, after a dev lost
 // ~40 minutes clicking about for a shape whose triangles Merge can join. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_survey_merge_pairs.exe <a folder of level files>

@@ -6,7 +6,7 @@
 //   x.rif; a folder named x.rif; an empty file; a file of 16 MB and 1 byte; and NUL, which is no file on a disk
 // A symbolic link is the same rule (a reparse point), but Windows makes one only with Developer Mode on or the symbolic-link privilege, so it has a test of
 // its own, host_shape_extract_files_symlink_test, which FAILS where it can't make one (a check that can't run fails, never skips): this one runs anywhere.
-// Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdio.h>

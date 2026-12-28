@@ -1,4 +1,4 @@
-// verify_texmap.cpp: the Texture Map scenario's check of one step, written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_texmap.cpp: the Texture Map scenario's check of one step, written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Usage: verify_texmap.exe <the level before the step> <the level after it (a saved copy)> <step> [numbers]
 //   texture <picture file name> [one]   Set Texture: the polygons whose picture changed (the selection) all hold ONE picture index, and that index is the BMPNAMES entry of the named

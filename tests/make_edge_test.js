@@ -1,5 +1,5 @@
 // The test for tools/make-edge.js's refusals: a Hudson hook whose "off" answer the script can't be sure of must stop it, with that
-// hook's name, and write nothing. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// hook's name, and write nothing. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: make-edge.js reads each Hudson hook's answer out of the game's source by four plain shapes (its step 7), and refuses anything

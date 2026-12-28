@@ -7,7 +7,7 @@
 //   - REFUSED before anything is written, each in its own words: the folder a junction; the folder the old tools' Tools\shape_rifs; shapes.txt a hard link;
 //     a map that isn't one;
 //   - the one call per map (ShapeExtract_LevelToFolder) on a map's file: read, its SHA-256 the file's, the shape written; a missing map read = false.
-// Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdint.h>

@@ -1,5 +1,5 @@
 // crash_guard.h: runs a piece of a test so that a crash (an access violation) is reported as a check that FAILED, with
-// that check's own words, and the test goes on. Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// that check's own words, and the test goes on. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHY. A hostile-input test has to name its reason (CODING-STANDARD.md, rule 3). When the code under test loses a guard (a null

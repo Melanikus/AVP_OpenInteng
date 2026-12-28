@@ -1,5 +1,5 @@
 // host_autoplot_progress_test.cpp: the auto-plot's progress words (autoplot_progress.h): the module it is on, of how many, by name, and the run's ways; the end line's AI
-// modules that kept Rebellion's waypoints and the run's time (the owner 11-21: "When I try to run alien auto link I don't see anything"). Written 2026-11-21 by Melanikus (Drake)
+// modules that kept Rebellion's waypoints and the run's time (the owner 11-21: "When I try to run alien auto link I don't see anything"). Written 2026-11-21
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 

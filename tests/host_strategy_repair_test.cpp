@@ -1,5 +1,5 @@
 // The test of Find Errors on a Mission Objective (kind 70; FUN_005335f0; row S-K70-R of AvP-docs\engine\inteng\reassess\strategy-data-kinds.md, SKD-70-7 of strategy-kinds-dietrich.md): every
-// alteration whose target no object answers to is removed, the LAST entry moved into its place, the count shrunk. Written 2026-11-16 by Melanikus (Dietrich, then Drake) for AVP_OpenInteng.
+// alteration whose target no object answers to is removed, the LAST entry moved into its place, the count shrunk. Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_strategy_repair_test.exe <a stock level .rif> <a folder it may write its copy into> <a stock level with a Track Object (Destructable), Area52>. The levels are only read; the copy is the only file written.

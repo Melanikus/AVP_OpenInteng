@@ -1,5 +1,5 @@
 // arg_number.h: a whole number named on a test tool's command line, bounded before any sum or difference uses it (Snyk Code, PR #79: a number from outside could overflow the
-// arithmetic it reaches). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// arithmetic it reaches). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <errno.h>

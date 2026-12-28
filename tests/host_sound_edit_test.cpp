@@ -1,5 +1,5 @@
 // The test of the Sound Edit window's numbers (sound_edit.h: inteng 0x4ed060, edobtype FUN_10006bd0, 0x10006830, 0x10007060; reassess/object-placement.md OP-133a..c). Written 2026-11-16
-// by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The record from a sound's numbers, what the window shows, MFC's reading of a typed float (what is a number and what is not), its range words, OK and Cancel back into the sound
 // (the round trips), the boxes under the mask, Play's frequency and loudness, and the wav list of a folder made here (files only, folders below depth first, "." folders left out).

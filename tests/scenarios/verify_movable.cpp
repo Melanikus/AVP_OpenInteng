@@ -1,6 +1,6 @@
 // verify_movable.cpp: the check program of the gizmo scenarios for P2's kinds (tests/scenarios/acceptance-gizmo-*.txt): a thing's place and turn in a level saved by Save a copy, read back
 // through the game's own loader, compared with the same thing in the level as it was opened. Each kind is read with its movable.h adapter, whose own readers (the special objects', the
-// lights', the virtual objects', the entry points', the placed hierarchies') the unit tests check against the chunks. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// lights', the virtual objects', the entry points', the placed hierarchies') the unit tests check against the chunks. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_movable <the level as opened> <the saved copy> <kind> <which> <check> [<check> ...]

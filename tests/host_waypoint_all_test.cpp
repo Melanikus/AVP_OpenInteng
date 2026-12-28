@@ -1,6 +1,6 @@
 // host_waypoint_all_test.cpp: waypoint_all.h (THE WAYPOINT DISPLAY's data: every AI module's alien list at once, cached) on PRIVATE copies of stock Genshd1 and of the auto-plot's v2d
 // Genshd1 (AvP-builds-excluded/autoplot-genshd1-v2, sha 21f1578e; never the Steam file). Frost's waypoint_net_level.h reads the same lists the stock loader's way and is the oracle.
-// Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Arguments: the stock Genshd1, the v2d Genshd1 (its checks are skipped, and say so, where it isn't there: CI), a scratch folder of its own (the copies go there).
 #include <stdio.h>

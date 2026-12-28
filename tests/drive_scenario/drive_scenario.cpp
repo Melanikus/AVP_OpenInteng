@@ -833,7 +833,7 @@ static void ClickWindow(Scenario *s, int x, int y, bool right, bool shift, DWORD
 
 // The mouse wheel turned by notches (Windows' WHEEL_DELTA, 120, a notch; positive: toward the person, which scrolls a list DOWN), the pointer in the middle of the editor's window.
 // Windows hands WM_MOUSEWHEEL to the window with the keyboard's focus, and a child window that doesn't take it passes it on to its parent (DefWindowProc): so it goes to the editor's
-// own window here. Added 2026-11-21 by Melanikus (Vasquez), for the combo lists that scroll.
+// own window here. Added 2026-11-21, for the combo lists that scroll.
 static void WheelWindow(Scenario *s, int notches, DWORD settle = 300)
 {
 	RECT client = {};
@@ -3213,7 +3213,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// double-view <fx> <fy> [slow]: a double-click of the left button at that place in the 3D view (fractions of its width and height, as click-view): press, release,
 	// press, release, well inside Windows' double-click time (GetDoubleClickTime). slow: the second click comes 200 ms AFTER that time, so it is two single clicks.
 	// drag-view <fx0> <fy0> <fx1> <fy1>: the left button pressed at the first place in the 3D view and moved to the second in 8 steps, then let go (as drag-win, from
-	// view fractions). Added 2026-12-01 by Melanikus (Vasquez), for the selected water's dip and ripples (water_look.h)
+	// view fractions). Added 2026-12-01, for the selected water's dip and ripples (water_look.h)
 	if ((verb == "double-view" && w.size() >= 3) || (verb == "drag-view" && w.size() >= 5))
 	{
 		AskState(s);   // the view's place now
@@ -3938,7 +3938,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 }
 
 	// alt-release <key>: the key goes down, then Alt; the key is let go WHILE Alt is down (Windows sends that as WM_SYSKEYUP, not WM_KEYUP), then Alt goes up. The way a
-	// key is let go under Alt in real use: the editor kept such a key held in its table (ML-M-76; added 2026-11-17 by Melanikus (Dietrich))
+	// key is let go under Alt in real use: the editor kept such a key held in its table (ML-M-76; added 2026-11-17)
 	if (verb == "alt-release" && w.size() >= 2)
 	{
 		UINT const key = KeyOf(w[1]);

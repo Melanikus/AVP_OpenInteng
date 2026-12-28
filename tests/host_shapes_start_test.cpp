@@ -5,7 +5,7 @@
 //   - THE STOCK SHAPES MISSING from shape_rifs by the table's names, in any capitals; THE FACTS (a map that isn't Steam's own counted); WHETHER TO ASK;
 //   - THE READ AND THE SEARCH: the bytes searched are the bytes read and hashed, even when the file changes in between (no second read);
 //   - the whole of it with Drake's trigger: every map found searched once, its shapes written, its SHA-256 on the list.
-// Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdint.h>

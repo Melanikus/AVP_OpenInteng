@@ -1,4 +1,4 @@
-// drive_editor.cpp: the simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md). Written 2026-11-14 by Melanikus (Hicks)
+// drive_editor.cpp: the simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md). Written 2026-11-14
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the viewer's checklist (AvP-docs\engine\inteng\owner-intent.md) asks whether the menus open where they're clicked, whether the

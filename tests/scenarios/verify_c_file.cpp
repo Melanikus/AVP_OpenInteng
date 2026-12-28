@@ -1,4 +1,4 @@
-// verify_c_file: the check of acceptance-hub-write-c-file (Construction > File > Write C File, 0xc). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// verify_c_file: the check of acceptance-hub-write-c-file (Construction > File > Write C File, 0xc). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_c_file.exe <level> <object name> <the .c file> <the typed name>

@@ -1,5 +1,5 @@
 // chunk_payloads.h: a payload the game's reader accepts, for any kind of chunk the field model has a table for. For the tests of the chunk
-// readers and the chunk record, which each used to keep a copy of this. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// readers and the chunk record, which each used to keep a copy of this. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT THE PAYLOAD IS. Every number is 0, and the payload is as long as the kind's reader needs and no longer (field_model.h, ChunkKind):

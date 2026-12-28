@@ -4,7 +4,7 @@
 //      distance to the box when outside; and how far it lies outside its own module's box.
 //   2. THE STRADDLE: how near each box's centre (where aliens aim) lies to a box it is linked to: 0 when the centre is inside that box. An alien standing at a centre that near reaches into
 //      the other box with half its width; the design wants half an alien width at least.
-// Read as the loader reads it (waypoint_net_level.h). It prints numbers and examples only; its exit is 0 whenever the levels can be read. Written 2026-11-18 by Melanikus (Frost) for
+// Read as the loader reads it (waypoint_net_level.h). It prints numbers and examples only; its exit is 0 whenever the levels can be read. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_autoplot_measure <level file> [<level file> ...]

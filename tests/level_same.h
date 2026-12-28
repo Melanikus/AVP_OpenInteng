@@ -1,6 +1,6 @@
 // level_same.h: "nothing changed in the level": two level files compared chunk by chunk, every byte, except the version counters every save
 // moves on. The check behind the scenario verifier verify_level_same (tests/scenarios/verify_level_same.cpp) and its unit test
-// (tests/host_level_same_test.cpp). Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// (tests/host_level_same_test.cpp). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHY IT IS NEEDED. Two saves of the same untouched level are never the same bytes, by design: every save runs inteng's prepare_for_output

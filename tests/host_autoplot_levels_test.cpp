@@ -1,7 +1,7 @@
 // host_autoplot_levels_test.cpp: THE LEVELS (autoplot_levels.h; Bishop 11-20, the owner's "get our auto-plot waypoint system to work": the AI modules the volume planner
 // leaves as "stairs or levels"). Made-up floors on the planner's 600 mm grid: a split level joined by four treads (Genshd1's opscen02 / opscen03 and MAIN03), a pipe run's
 // top (a fitting, not a level), a platform with no stairs (its riser climbed, aliens only, as stock's MAIN03 links its levels), two storeys over one another with no stair
-// (never linked through the ceiling), and no cells at all. Written 2026-11-20 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// (never linked through the ceiling), and no cells at all. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <math.h>

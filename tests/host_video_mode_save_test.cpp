@@ -1,6 +1,6 @@
 // The test for the Video mode's SAVE SAFEGUARD (openinteng/modes/video/video_mode.cpp, video_make.cpp, openinteng/engine/model/smk_header.cpp). The owner's Blind Melon film, 2026-11-30, his
 // words through Bishop: "Write tests to prevent this", "make a safeguard for it a % screen", "Open inteng allows you go quit video mode without all data being
-// written". Written 2026-11-30 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// written". Written 2026-11-30 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT PROVES, each a check below:
 // 1. A film saved is written beside its place first, read back from the disk whole and checked (every frame; exactly the frames made, and exactly the sound the

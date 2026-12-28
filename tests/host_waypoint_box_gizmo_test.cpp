@@ -2,7 +2,7 @@
 // test (the centre ball, a face, an arrow), the lines (the gizmo's own and the six face diamonds, pulled toward the camera), and the three edits: the whole box moved with its aim
 // point, a face moved (never past the other one, the room the stock game needs kept, the aim point as inteng's Edit Extents has it), the aim point moved (the user's, held inside the
 // box by the checker's own test), with the refusals. A camera at the world's middle looking along +z at a 1024 x 768 view; the expected pixels come from PickRay_Project, the game's
-// own drawing. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// own drawing. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

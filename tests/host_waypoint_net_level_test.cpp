@@ -3,7 +3,7 @@
 // printed, kind by kind, for the auto-plot's measurements (AvP-docs/engine/inteng/reassess/alien-autoplot-design.md, open points): the stock networks were never checked by anything.
 // THE REPORT the waypoint-box gizmo gives after each edit (WaypointNets_ReportWords, WaypointNets_ReportModule): its words for none, one and many problems, and on Invasion the report
 // of module 54's AI module names box 14's centre outside it (acceptance-waypoint-box-gizmo moves it inside).
-// Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_waypoint_net_level_test.args builds it; host_waypoint_net_level_test <level file> [...]. A non-zero result means a check failed (not that a stock level has problems).
 

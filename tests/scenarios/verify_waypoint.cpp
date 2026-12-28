@@ -195,7 +195,7 @@ static bool SetOf(host::ModuleSnapshot const *snapshot, host::WaypointSet *set)
 
 // The check of the Waypoint scenario's copy (tests/scenarios/waypoint-main-job.txt): what a hidden editor run did through the menus and the views (Create Waypoint, Set Base, a click on waypoint 0, Add Link,
 // the right face of waypoint 0's box dragged) read back from the COPY it saved, with the library and not through the editor's own code, against the level it opened. Only an AI module's WAYPOINT chunk may
-// differ. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// differ. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: verify_waypoint <the opened level .rif> <the copy .rif> [dragged]. Gives back 0 when every check passed; "dragged" also expects waypoint 0's box to have grown on its high x face (and no other face).
 int main(int argc, char **argv)
 {

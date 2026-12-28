@@ -15,7 +15,7 @@
 # levels, and Genshd1.RIF, made once in the work folder (about 105 MB: in a run-shards sweep, once a sweep, in the shard's own folder). No DLL is copied (AvP-builds-excluded holds only our builds and the game's files, the owner 11-22):
 # Microsoft's D3DX9 and C++ runtime are Windows' own (SysWOW64), and the OpenAL32.dll the zip puts beside the editor is found on the program's PATH, in $DLLS_FROM
 # (default AvP-builds-excluded\libs-31c9b73c\bin: our own vcpkg build of it, the one the editor is built against; Bishop 2 checked its Rich header against the
-# CI-built one alpha.4 shipped, 11-22). Written 2026-11-22 by Melanikus (Drake).
+# CI-built one alpha.4 shipped, 11-22). Written 2026-11-22.
 #  6. and 7. AN avp_rifs THAT IS A JUNCTION (Vasquez's find F-b, 2026-11-22; Bishop 2's order, Tao 1): a folder "junction game" whose avp_rifs is a junction to the fake game's
 #     own, named by a written DataFolder= (6), and the editor in "junction game\Tools" with the zip's ini (7, the game's folder found above the editor's). Each stops, saying its
 #     avp_rifs is a link, opens nothing, and writes nothing through the junction (the fake game's avp_rifs\OpenedByEditor, the editor's copy folder, is taken away first and

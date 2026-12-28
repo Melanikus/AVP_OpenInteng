@@ -1,5 +1,5 @@
 // The test for openinteng/modes/object-placement/object_place_edit: finding an object by what was typed, moving it, and naming it, through the edit store (OpenLevelFile), on
-// levels it writes itself. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (M-1, object placement). AVP_OpenInteng's own code:
+// levels it writes itself. Written 2026-11-15 for AVP_OpenInteng (M-1, object placement). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS: Find by a part of a name (capitals or not), by a 16-digit ID, and nothing for no match, nothing typed, or too much typed; the

@@ -1,4 +1,4 @@
-// The test for tests/scenarios/imported_shape.h, the lister's (verify_list_objects) "imported" per object. Written 2026-11-19 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The test for tests/scenarios/imported_shape.h, the lister's (verify_list_objects) "imported" per object. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on the stock levels (read only, through the game's own loader):

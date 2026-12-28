@@ -1,5 +1,5 @@
 // The test for openinteng/engine/model's message numbers (message_numbers.h): which numbers a mapper's film can take, and the Save dialog's words about each.
-// Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, Video mode (alpha.5). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-22 for AVP_OpenInteng, Video mode (alpha.5). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT CAN'T CHECK HERE: that the table is what the game's own data makes. That data (language.txt, FMVs\ and the 63 stock levels) is

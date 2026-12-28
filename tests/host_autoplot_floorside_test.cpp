@@ -9,7 +9,7 @@
 // The cells are the planner's own (its cell map, AUTOPLOT_VOLUME_MAP, on a hidden whole Genshd1 plot of bishop-int 0907c886: dietrich-proof/whole-map-0907c886): '#' a
 // cell at the floor's height (y 1948), 'h' a higher one (y 1819, lanes.exe cells on a copy of the stock Genshd1.RIF), '.' none; the ceiling over every cell the tube's top,
 // y -1948 (lanes.exe). The exits, the doorways and the AI module's box are lanes.exe exits on the same copy.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>
 

@@ -1,5 +1,5 @@
 // The test for the registry of chunk families (openinteng/engine/model/chunk_families.cpp) and for the chunk record over the chunks whose tables are in
-// the shape of a ChunkKind (the base table's and the acoustics file's). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// the shape of a ChunkKind (the base table's and the acoustics file's). Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It holds a table of every chunk the editor has a table for, by name and family, and

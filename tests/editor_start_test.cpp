@@ -1,5 +1,5 @@
 // The test for the editor's start (editor_main.cpp): one editor at a time, the camera's limits, no console, and the player's game
-// settings never written. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// settings never written. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It runs none of the game. One editor at a time and the camera's limits are run for real. The rest is read from the files that hold

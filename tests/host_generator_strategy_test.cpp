@@ -1,5 +1,5 @@
 // The test of an enemy's and a generator's strategy (openinteng/modes/strategy-data/generator_strategy.cpp, and the lookup's generators, strategy_lookup.cpp ListGenerators / FindObjectStrategy): Strategy Data's
-// Assign, Delete and list edits on kinds 69 Enemy and 79 Generator (reassess/strategy-data-kinds.md S-KC-6, S-K69-0, S-K79-0). Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng.
+// Assign, Delete and list edits on kinds 69 Enemy and 79 Generator (reassess/strategy-data-kinds.md S-KC-6, S-K69-0, S-K79-0). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_generator_strategy_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.

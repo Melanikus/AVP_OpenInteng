@@ -1,4 +1,4 @@
-// verify_align: the Texture Alignment scenario's check (acceptance-texture-align.txt). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own
+// verify_align: the Texture Alignment scenario's check (acceptance-texture-align.txt). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_align.exe <level> <object name> <polygon a> <polygon b> <same|differ>

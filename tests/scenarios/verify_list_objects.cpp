@@ -1,5 +1,5 @@
 // verify_list_objects: the shared LISTER of a level's objects, read through the game's own loader (packed REBCRIF1 or not), for finding what a scenario should pick and for reading a
-// saved copy back by eye. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng (Bishop's ask: one lister for everyone, from the kens-co-op bunker switch survey).
+// saved copy back by eye. Written 2026-11-18 for AVP_OpenInteng (Bishop's ask: one lister for everyone, from the kens-co-op bunker switch survey).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_list_objects.exe <level .rif>

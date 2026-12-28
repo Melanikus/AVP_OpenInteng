@@ -1,4 +1,4 @@
-// verify_nodes.cpp: the check of the Texture Map's O / V (cycle / reverse nodes, TM-C H5) on a saved copy. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// verify_nodes.cpp: the check of the Texture Map's O / V (cycle / reverse nodes, TM-C H5) on a saved copy. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_nodes.exe <the level before the step> <the level after it> <cycle|reverse>

@@ -9,7 +9,7 @@
 # EXACT, BY NAME (Dietrich 2026-11-27, alpha.8's round RED, settled with Vasquez): the check was by write time alone (find -newer), and CopyFile keeps the source's time,
 # so the open's own copy (avp_rifs\OpenedByEditor\Invasion.rif, made at every open since 11-14) was never seen. Now every .rif and "edited" in the fake game folder is
 # listed by name before and after the run, with any one written after the marker, and the editor's OpenedByEditor folder is taken away first, as a fresh install has none.
-# The harness: $DRIVE, else AvP-builds-excluded\bishop-harness-out\drive_scenario.exe. Written 2026-11-16 by Melanikus (Dietrich).
+# The harness: $DRIVE, else AvP-builds-excluded\bishop-harness-out\drive_scenario.exe. Written 2026-11-16.
 set -u
 exe="${1:?editor exe}"
 X=/c/Users/Melanikus/source/AvP-builds-excluded

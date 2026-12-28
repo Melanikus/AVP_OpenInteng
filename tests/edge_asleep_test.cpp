@@ -1,5 +1,5 @@
 // The test for the editor's edge (R-INT-15): every Hudson hook asleep, Hudson's data, and the Bink film and music stand-ins that answer
-// quietly. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// quietly. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.

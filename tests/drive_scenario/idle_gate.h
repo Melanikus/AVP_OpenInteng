@@ -1,4 +1,4 @@
-// idle_gate.h: the scenario harness's IDLE GATE. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, on Bishop 2's order after the owner was at
+// idle_gate.h: the scenario harness's IDLE GATE. Written 2026-11-22 for AVP_OpenInteng, on Bishop 2's order after the owner was at
 // his PC during a run that took the screen lane (the harness's own cursor watch saw him). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //

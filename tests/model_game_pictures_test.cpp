@@ -1,5 +1,5 @@
 // The test for every picture a texture picker offers, and its order (openinteng/engine/model/game_pictures.h; the owner, 2026-12-01: "Every texture picker on open inteng
-// should show every texture we have availible"). Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// should show every texture we have availible"). Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //   (1) offered: an environment's picture as the fast files name it; Mission Pack's; a custom import, loose, in its own capitals; `\` or `/`
 //   (2) not offered: HUD, character, common and common-objects pictures; a relief map (_depth, _normal); not a .rim; not below graphics\; a folder alone;

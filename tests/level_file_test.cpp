@@ -1,5 +1,5 @@
 // The test of the editor's save path: opening a level to edit, and saving it back (openinteng/engine/files/level_file.cpp, the phase 2 plan's F7).
-// Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on level files it makes itself. No file the game comes with is used.
 // - A save with nothing changed writes the level as inteng writes it (the whole tree prepared, then packed), and makes a .bak of the file as it was. The .bak is made once: a later save never
@@ -1689,7 +1689,7 @@ static std::vector<unsigned char> MessagePayload(int message)
 }
 
 // A level put back after an edit that's given up (the picker's object attached to the mouse, then a right click or Esc): the same bytes, and changed only
-// when the bytes put back aren't the level of the file it stands for (as opened or as last saved). (Added 2026-11-24 by Melanikus (Drake), Bishop's order
+// when the bytes put back aren't the level of the file it stands for (as opened or as last saved). (Added 2026-11-24, Bishop's order
 // for the attach: "Same bytes AND the same changed state".)
 static void TestPutBackLevel()
 {

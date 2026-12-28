@@ -2,7 +2,7 @@
 // SetModuleObjectFlag, openinteng/modes/object-placement/object_base.cpp, with ModuleData_DeleteLinks, SetModuleLinks and LinkTree), written by someone who did not write them.
 // It runs on a REAL level (the first program argument): the level is opened with the game's loader, the edits are made through the editor's own host
 // functions in the order the editor makes them, the level is saved as a COPY (never the opened file) and loaded again with the game's loader, and the
-// answers are read with the game's own chunk library, not with the code under test. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng.
+// answers are read with the game's own chunk library, not with the code under test. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_delete_links_test.exe <a level .rif> <a folder it may write its copies into (made if it isn't there)>. With no arguments it says so and passes.

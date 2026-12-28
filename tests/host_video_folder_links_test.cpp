@@ -2,7 +2,7 @@
 // a mounted volume, OneDrive's placeholders; never a symbolic link nor a kind not known), a real junction to a local folder still taken, the read through it done, and the
 // paths the walk refuses (a folder that isn't there, a "folder" that is a file, a path that isn't a whole one on a drive). The symbolic link itself, which Windows makes only
 // with Developer Mode or its privilege, is host_video_symlink_folder_test's. Folders are made in the temp folder and taken away again.
-// Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 #include <stdlib.h>

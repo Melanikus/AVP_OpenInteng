@@ -1,5 +1,5 @@
 // The test for the track import's pool budget (tools/track-import/track_pool_budget.h): whether an import's tracks fit the level's free memory, packed as the game packs
-// them. Written 2026-11-21 by Melanikus (Frost) for AVP_OpenInteng, Bishop's plan for the owner's track import, step 4 ("track-import --pool-free-mib N replaces the
+// them. Written 2026-11-21 for AVP_OpenInteng, Bishop's plan for the owner's track import, step 4 ("track-import --pool-free-mib N replaces the
 // fixed 4 MiB"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY packing and not a sum: the game gives each track's sections as ONE allocation from its level memory (object_setup.cpp:280, PoolAllocateMem), 40 blocks of 1 MiB

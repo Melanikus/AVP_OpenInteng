@@ -9,7 +9,7 @@
 // stage compares the address of a file it kept.
 // HOW: Begin is in autoplot_command.cpp's own unnamed namespace, and that file needs the game's level, the grid and the worker, which no unit test links. So, as
 // editor_start_test checks the editor's start, this reads the source: Begin's body, its first statement, and the order of what follows. It proves the guard is there
-// and first; the scenarios prove a run still starts from Idle (acceptance-autoplot-start-message). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng.
+// and first; the scenarios prove a run still starts from Idle (acceptance-autoplot-start-message). Written 2026-11-22 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>

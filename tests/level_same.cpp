@@ -1,5 +1,5 @@
 // level_same.cpp: two level files compared chunk by chunk, every byte but the version counters every save moves on. What it does and why are
-// at the top of level_same.h. Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// at the top of level_same.h. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "level_same.h"

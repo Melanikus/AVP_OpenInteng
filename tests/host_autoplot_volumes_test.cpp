@@ -2,7 +2,7 @@
 // another to get out/attack", "So like 5 volumes, maybe 7/8 for corners"). A straight corridor gives 7 volumes (floor, climb-in, get-out, 2 entries, 2 exits) with the spec's
 // links and stops, and the stock route choice (autoplot_lane.h Stock_Choose, Rebellion's search) takes the floor up the climb-in, a hanging alien along the ceiling to the
 // far doorway, and down by the get-out to a target on the floor. An L gives 2 floor rectangles. With no wall to climb the shape is refused (the caller's old planner).
-// Written 2026-11-20 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

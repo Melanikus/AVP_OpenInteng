@@ -1,5 +1,5 @@
 // verify_bone_offsets.cpp: the check program of the bones' point offsets (TB-3: inteng's FUN_0041eae0 after Attach shape to bones and after Shift + V; reassess/hierarchy-closeout-frost.md). Written
-// 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_bone_offsets.exe prepare <a model file> <the copy to write>
 //        No file of his (nor any stock one) holds the reference sequence (10000, 0) that Attach needs, which the art tools make: the copy's first hierarchy has its first one-frame sequence given

@@ -1,4 +1,4 @@
-// check-export.js, run IN the tree (its working folder): the check of an EXPORT MAP tree (acceptance-export-map.txt). Written 2026-11-27 by Melanikus (Dietrich)
+// check-export.js, run IN the tree (its working folder): the check of an EXPORT MAP tree (acceptance-export-map.txt). Written 2026-11-27
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT): the tree is its working folder (the scenario's line: cmd /c cd /d "<the tree>" && node <this>), the

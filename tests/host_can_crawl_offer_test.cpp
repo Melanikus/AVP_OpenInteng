@@ -1,5 +1,5 @@
 // host_can_crawl_offer_test.cpp: the Can Crawl offer's window (can_crawl_offer.h; the owner 11-21): its title, the owner's words in lines that give them back whole, and the two
-// buttons with what each answers. Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// buttons with what each answers. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>

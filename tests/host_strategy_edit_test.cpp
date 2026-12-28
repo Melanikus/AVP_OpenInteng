@@ -1,5 +1,5 @@
 // The test for openinteng/modes/strategy-data/strategy_edit: an edit of one field of an object's strategy, found by its ID in a level made in memory, and the
-// strategy's bytes read back from the store. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// strategy's bytes read back from the store. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // It reads no file. It builds levels with the game's own chunk library, as host_strategy_lookup_test.cpp does (a level with its environment, and

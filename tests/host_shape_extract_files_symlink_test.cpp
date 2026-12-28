@@ -1,7 +1,7 @@
 // The test for ShapeExtract_ReadMapFile (openinteng/engine/files/shape_extract_files.h) on a SYMBOLIC LINK: a link named x.rif to a plain map file is refused, as every
 // reparse point is (host_shape_extract_files_test tries the rest). Windows makes a symbolic link only with Developer Mode on or the symbolic-link
 // privilege: where it can't, this test FAILS, saying so, and never skips (a check that can't run fails; Tao 1). GitHub's runners can make one.
-// Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdio.h>

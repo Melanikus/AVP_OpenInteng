@@ -6,7 +6,7 @@
 // doormp09 (AI 267), its door0 entry inside its door1 entry: 224 stalled frames "in 4" (070143:a6, 073445:a12).
 // The boxes are the plan's own, as bishop-int 7c8d2f4c wrote them (its whole Genshd1 plot with the closers on, dietrich-proof/floor-base7c-closers-whole-on): extents,
 // aims, roles and links ("3a": to box 3, aliens only; "8ao": one way; the one-way-back mark is not in the plot's words).
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 

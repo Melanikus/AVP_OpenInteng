@@ -1,7 +1,7 @@
 // host_autoplot_closers_test.cpp: THE GAP CLOSERS' packing (openinteng/modes/waypoint/autoplot_closers.h; the owner 11-21: "fitter boxes as large as possible within the space we have and
 // 'tetris together'", "no smaller than .9 right, need to hold the alien"): the fewest pieces of at most 2.4 m along a free stretch, split evenly, never under 0.9 m; the
 // free stretches left between the boxes already standing; the sizes clamped (they may come from the dialog); and the switch, on only for an exact 1.
-// Written 2026-11-21 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 

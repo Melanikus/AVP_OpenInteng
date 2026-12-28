@@ -1,6 +1,6 @@
 // The test of Recentre Shape on a polygon (shape_edit.h, ShapeEdit_RecentreOnPolygon; Texture Map 0xd6) on the game's own levels given on the command line: for objects with shapes that no other object uses, the
 // polygon's centre must be at the origin afterwards (within 1 per axis: the centre is cut toward 0), and every point of the shape must be where it was in the WORLD (within 3: the place is moved by the
-// turned offset); the level must still build. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// turned offset); the level must still build. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_shape_recentre_polygon_test.args builds it; host_snap_vertex_test <level file> [...]. A non-zero result means a check failed.
 

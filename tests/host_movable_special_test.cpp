@@ -2,7 +2,7 @@
 // generator, sound, AVP generator, bad guy; one is made with SpecialObject_Create when the level has none) the place and turn read, a new pose written through
 // SpecialObject_Write and read back, every other field kept, the other objects left where they were, a saved copy taken by the game's own loader with the new pose, and a
 // number no object of the kind has refused. The player start's matrix is checked against the game's own QuatToMat (avpx/avpx/engine/maths/maths.cpp:2374) of the turn with x y z negated, as
-// the game reads every other kind's turn (object_setup.cpp:899-902, 3992-3995). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// the game reads every other kind's turn (object_setup.cpp:899-902, 3992-3995). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE HEADING (added 2026-12-17 for issue #171): an AVP generator's and a bad guy's turn is their AVPGENER heading; every heading's matrix and the heading read back from

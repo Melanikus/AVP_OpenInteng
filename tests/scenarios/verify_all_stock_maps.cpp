@@ -1,5 +1,5 @@
 // verify_all_stock_maps.cpp: the check program of acceptance-all-stock-maps*.txt, the owner's "All stock maps" (Waypoint mode > Alien auto waypoint, AvP-docs director/
-// plan-all-stock-maps.md): it sets up the run's PRIVATE data copy, and afterwards checks what is on disk there. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng.
+// plan-all-stock-maps.md): it sets up the run's PRIVATE data copy, and afterwards checks what is on disk there. Written 2026-11-22 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE LEVELS (avpx e5c5aeb2 avpx/game/levels/env_info.cpp, MarineEpisodes, PredatorEpisodes, AlienEpisodes and RifNamesForEnvironments): the run changes the 22 levels of the
@@ -114,7 +114,7 @@ static std::string LowerText(std::string s)
 
 // A level's name from the command line, as the TABLE above spells it, or "" if the name isn't one of the 32. The name is only used to find the
 // level's PLACE in the two tables (the Marine and Predator levels first, then the Alien ones); what comes back is the table's own text at that place,
-// so a path is never made from the command line's text. (Added 2026-11-23 by Melanikus (Frost): Snyk Code followed the options' names into the paths
+// so a path is never made from the command line's text. (Added 2026-11-23: Snyk Code followed the options' names into the paths
 // made from them, as it did in verify_level_same, whose IgnoredChunkName does the same.)
 static std::string TableName(std::string const &name)
 {
@@ -150,7 +150,7 @@ static std::string TableName(std::string const &name)
 
 // A path from the command line, made whole (GetFullPathNameA) and checked before anything reads, writes or deletes under it: it must exist, be a
 // folder or a plain file as asked, and not be a link or a junction (either can lead anywhere). One that climbs out of a folder ("..") or is longer
-// than a path can be is refused. What is used is the whole path, not the argument. (Added 2026-11-23 by Melanikus (Frost): Snyk Code, a command
+// than a path can be is refused. What is used is the whole path, not the argument. (Added 2026-11-23: Snyk Code, a command
 // line's path used unchecked; the same check as verify_level_same's LevelSameWholePath.)
 static bool WholePath(char const *given, bool folder, fs::path *out)
 {

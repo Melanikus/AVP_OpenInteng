@@ -1,4 +1,4 @@
-// The test for the three-view sums (three_view.h). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P10). AVP_OpenInteng's own code: see
+// The test for the three-view sums (three_view.h). Written 2026-11-15 for AVP_OpenInteng (P10). AVP_OpenInteng's own code: see
 // License.txt. No window, none of the game.
 
 #include <stdint.h>

@@ -3,7 +3,7 @@
 // so even before the fix no other computer is asked). Before the fix the local one was read (the open went through the folder link) and the remote one asked the network.
 // Windows makes a symbolic link only with Developer Mode on or the symbolic-link privilege: where it can't, this test FAILS, saying so, and never skips (a check that can't
 // run is a failed check: Tao 1). Folders are made in the temp folder and taken away again.
-// Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 

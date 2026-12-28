@@ -10,7 +10,7 @@
 //   THE OBJECTS' OWN EDITS: a tick and an untick touch only their own number's records, a 33rd tick refused (32 accepted); a rename rewrites its own record's name in its place (and drops it when the
 //   new name can't be held); a delete takes its own record out and touches no other, AN OBJECT DELETED BEFORE A FLAGGED ONE INCLUDED (Bishop's ask: the game's
 //   library never renumbers objects, so the flag stays on the right one); a copy carries too (a tick on it), replacing a stale record of its number, but not past 32.
-// Written 2026-12-02 by Melanikus (Vasquez), with host_avpx_data_test.cpp as its pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// Written 2026-12-02, with host_avpx_data_test.cpp as its pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>

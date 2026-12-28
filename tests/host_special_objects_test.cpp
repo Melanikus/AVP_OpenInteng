@@ -1,6 +1,6 @@
 // The test of Object Placement's special objects (openinteng/modes/object-placement/special_objects_edit.cpp) on the game's own levels given on the command line: every AVPGENER, AVPSTART, SOUNDOB2 and PARGENER is read
 // and written over itself (the fields must read back the same), then one object of each kind is made, written, read back and deleted, the level is saved and taken by the game's own loader.
-// Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_special_objects_test.args builds it; host_special_objects_test <level file> [...]. A non-zero result means a check failed.
 
@@ -381,7 +381,7 @@ static void TestFile(std::string const & path, std::string const & folder)
 }
 
 // A placed hierarchy's sequences (PLHISEQU) are written as inteng's save writes them (reassess/object-placement.md PH-4..PH-7, PH-16; FUN_004e96d0 with FUN_004eb9b0): every one replaced, in the
-// order given, the PLACHIER's other children kept, and refused outside what the game's reader takes (index 0..4095). Added 2026-11-16 by Melanikus (Vasquez).
+// order given, the PLACHIER's other children kept, and refused outside what the game's reader takes (index 0..4095). Added 2026-11-16.
 static void TestPlacedHierarchySequences(std::string const & path, std::string const & folder)
 {
 	OpenLevelFile file;

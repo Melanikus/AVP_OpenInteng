@@ -1,5 +1,5 @@
 // verify_pastedlight: the check of a scenario that pasted a PLACED light in Light Sourcing (C on a placed light, V at the camera: inteng's FUN_004abb00), read back through the game's own loader.
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-create-frost.md.
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-create-frost.md.
 //
 // USE: verify_pastedlight.exe <the level the editor opened> <the copy it saved> <the copied light's object> <the new object's name> <x> <y> <z>
 // CHECKS: both levels are read by the game's loader; the copy has an object of the new name, with:

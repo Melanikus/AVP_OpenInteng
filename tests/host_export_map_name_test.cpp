@@ -1,5 +1,5 @@
 // The test of the name Export map gives a level's tree (openinteng/engine/files/export_map_name.h): the level's own name, kept as the game's custom maps list it, or refused
-// saying why (the owner, 2026-11-28: "The game's rule, never rename"). Written 2026-11-28 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// saying why (the owner, 2026-11-28: "The game's rule, never rename"). Written 2026-11-28 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code". No files, no editor.
 //   (1) KEPT letter for letter: a stock level, an Open-with copy's name, a whole path with ".RIF", spaces, - _ ( ), 39 letters
 //   (2) REFUSED, each with its own reason: 40 letters, a space at either end, a '.', a '+', a '&', CON, com1, LPT9, nothing left

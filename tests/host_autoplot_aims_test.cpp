@@ -6,7 +6,7 @@
 // The cells are the planner's own (its cell map on a hidden whole Genshd1 plot of 0907c886, dietrich-proof/whole-map-0907c886): '#' a cell at the floor (y 1948), 'h' a
 // raised object's top (any height over 100 above the floor reads the same: a fitting), '.' none; the ceiling y -1363 over z 89850 .. 93450 (a lower band) and -1948 north
 // of it (lanes.exe cells on a stock copy). The exits, the doorways' middles and the AI module's box are lanes.exe exits on the same copy.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>

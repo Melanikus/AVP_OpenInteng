@@ -5,7 +5,7 @@
 # AVPXRAIN version 2 record exactly as it always was; a wind is a version 3 record (avpx_rain.h). Each save is read back from the saved copy itself
 # (rain/check-rain.js w=). A second Add opens at the room's own wind; a lean of 31 is refused in words and the window opens again as typed; Esc changes nothing. The
 # bar's Rain (AvPx) > Wind on every rain room... gives every room that rains one wind, each keeping how hard it rains, and both fields emptied there takes the wind
-# away again (version 2). The panel's "Flags for <name> :" shows the wind on a row of its own. Written 2026-12-01 by Melanikus (Vasquez).
+# away again (version 2). The panel's "Flags for <name> :" shows the wind on a row of its own. Written 2026-12-01.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
 pictures on
 state

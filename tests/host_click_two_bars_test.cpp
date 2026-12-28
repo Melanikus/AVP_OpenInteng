@@ -1,5 +1,5 @@
 // The test that a click lands on what is drawn under it with TWO menu bars: the code-built screens of inteng (Texture Map, Strategy Data, and every other screen with a second row) show two rows of
-// menus, the first on top. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// menus, the first on top. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It is host_click_test.cpp's test for both bars. For each such screen it makes the two bars from inteng's own tables (EditorBar_Make, EditorBar_MakeSecond), lays them out as the editor does
 // (EditorBar_Sizes, EditorBar_Place: the same functions the editor calls), and takes the places the bars give each title, works out which of the window's pixels show it once the panels'

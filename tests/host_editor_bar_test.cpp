@@ -1,6 +1,6 @@
 // The test for openinteng/engine/core's editor bar (editor_bar.h): every screen's bar is made and loads into the menu bar, inteng's items show their
 // words alone (no tag after a name, as inteng draws them), the editor's own menu and the hub's Screens menu are where they should be, every pick does what it says, the widest bar is
-// measured, and titles past the toolbar's edge are named. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6). AVP_OpenInteng's
+// measured, and titles past the toolbar's edge are named. Written 2026-11-15 for AVP_OpenInteng (A6). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.

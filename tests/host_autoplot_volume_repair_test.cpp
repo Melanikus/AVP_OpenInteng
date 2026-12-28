@@ -6,7 +6,7 @@
 // THE ROLES: a box line says only "floor", "climb", "climb door<n>" (an entry) or "floor exit<n>", so the roles below are those words. The run WITH the repair
 // (d523d3b3) names med04's box 6 a HIGH, so on the real plan V2 leaves it (the HIGH case below is that real case); as a plain climb it shows how V2 moves one.
 // V1 must take out a box with no links and no exit point, renumbering the links and the plan's lists. A LOW or HIGH centre is never moved; a centre with no place is left.
-// Written 2026-11-20 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

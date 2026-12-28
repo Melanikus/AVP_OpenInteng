@@ -3,7 +3,7 @@
 // off after a plot with its count kept), the field on the state line, and every number found by the harness's own rule (expect-number: the first place the label's
 // words appear in the field, then the whole number after them), so no label is found inside another.
 // What the preview showed comes from a stand-in here (the real one draws, plot_preview_view.cpp), so the test needs no view or device.
-// Written 2026-11-21 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 

@@ -1,6 +1,6 @@
 // The test of inteng's SAVE on real levels (Bishop's audit 2026-11-15): a save does what inteng's write_file does (File_Chunk::write_file, mishchnk.cpp:391): prepare_for_output() on the
 // WHOLE tree (every object header's version number goes up by one, the environment's and the sprites' too, the shape headers get their numbers), then the library writes the whole tree.
-// A save with NOTHING changed on a stock level is therefore not the file's bytes: it is what inteng would write. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// A save with NOTHING changed on a stock level is therefore not the file's bytes: it is what inteng would write. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_save_prepared_test.exe <a level .rif> <a folder it may write its copies into> [<a second level> <an object in it> <another object in it>]. With no arguments it says so

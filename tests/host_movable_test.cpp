@@ -1,5 +1,5 @@
 // host_movable_test.cpp: movable.h's interface on its own (the kind table, the selection's ref, the checks every pose goes through, the call to the right adapter), with
-// stand-in adapters that count their calls: no level is opened here (host_movable_placed_object_test does that). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// stand-in adapters that count their calls: no level is opened here (host_movable_placed_object_test does that). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>

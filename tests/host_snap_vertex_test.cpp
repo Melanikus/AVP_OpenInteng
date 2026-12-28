@@ -1,6 +1,6 @@
 // The test of Snap To Vertex's data side (move_rel_poly_edit.h, SnapToVertex_Target / SnapToVertex_MoveObject) on the game's own levels given on the command line: for pairs of objects with shapes,
 // the vertex of the first nearest a point is found, the second is moved by it, and one of the second's own world vertices must then lie exactly on that vertex; the level must still be taken by the game's
-// own loader. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// own loader. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_snap_vertex_test.args builds it; host_snap_vertex_test <level file> [...]. A non-zero result means a check failed.
 
