@@ -25,6 +25,7 @@
 #include "chunk_light.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -114,6 +115,17 @@ static int32_t Word(std::vector<unsigned char> const &bytes, size_t at)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_pastedlight", argc, argv, 7, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 8)
 	{
 		printf("verify_pastedlight: <opened level> <copy> <copied light's object> <new object's name> <x> <y> <z>\n");

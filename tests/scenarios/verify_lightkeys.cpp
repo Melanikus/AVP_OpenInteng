@@ -21,6 +21,7 @@
 #include "light_edit.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -85,6 +86,17 @@ static host::LightData Light(OpenLevelFile *open, size_t index)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_lightkeys", argc, argv, 10, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 5)

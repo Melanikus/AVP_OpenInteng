@@ -21,6 +21,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "light_edit.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -115,6 +116,17 @@ static std::string Hex(int32_t v)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_placedcolour", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 5)
 	{
 		printf("verify_placedcolour: <opened level> <copy> <the lamp T was pressed on> <the other lamp>\n");

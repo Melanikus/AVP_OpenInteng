@@ -20,6 +20,7 @@
 #include "level_file.h"
 #include "light_edit.h"
 #include "light_scene.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -87,6 +88,17 @@ static std::vector<host::LightData> LightBytes(OpenLevelFile &level)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_light", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("verify_light: give the level, its copy and the number of the light switched off (0 for none)\n");
