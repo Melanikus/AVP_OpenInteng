@@ -31,4 +31,4 @@ click-button OK
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_envgen/verify_envgen.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Base.RIF {copy} blue 90 perminute 6
+verify verify_envgen.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Base.RIF {copy} blue 90 perminute 6

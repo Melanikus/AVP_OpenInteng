@@ -48,4 +48,4 @@ key PageDown
 expect-screen Object Placement
 state
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} at switch3|-29263|-14055|87053 track switch3 trackpivot switch3|0|-29263|-14055|87053|-29263|-14055|87053 at Platlift|-13797|-8556|55040 track Platlift at fan4|23677|-18400|64401
+verify verify_objects.exe {copy} at switch3|-29263|-14055|87053 track switch3 trackpivot switch3|0|-29263|-14055|87053|-29263|-14055|87053 at Platlift|-13797|-8556|55040 track Platlift at fan4|23677|-18400|64401

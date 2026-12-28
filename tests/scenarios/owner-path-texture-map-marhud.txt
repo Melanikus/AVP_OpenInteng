@@ -29,12 +29,12 @@ wait 300
 expect-status given to 1 polygon
 picture 402
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} nodemove 2 3 2 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} nodemove 2 3 2 --baseline {save1} {save2}
 key Tab
 wait 300
 key K ctrl
 wait 400
 expect-status 1 polygon given the colour 00000000
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_colour/verify_colour.exe {prev} {copy} 1 00000000
+verify verify_colour.exe {prev} {copy} 1 00000000
 picture 403

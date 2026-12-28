@@ -117,5 +117,5 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainF speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also chainFs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainFs targets 1 target.0 chainF target_request.0 1 also chainF also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainF speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also chainFs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainFs targets 1 target.0 chainF target_request.0 1 also chainF also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

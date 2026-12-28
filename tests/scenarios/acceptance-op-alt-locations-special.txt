@@ -64,11 +64,11 @@ expect-no-dialog
 wait 300
 expect-field-has hierarchylines Location 0/2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} specialalt altG=2,3
+verify verify_objects.exe {copy} specialalt altG=2,3
 
 # ---- OP-35: Delete Current: the next location put on the object, the current one taken out; a list left with one is emptied (FUN_004df6b0), so the ALTLOCAT is taken out (V-28)
 click-bar Alt Locations > Delete Current
 wait 300
 expect-status Location deleted: 0 locations
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} specialalt altG=0,0
+verify verify_objects.exe {copy} specialalt altG=0,0

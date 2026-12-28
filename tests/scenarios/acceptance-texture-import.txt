@@ -51,4 +51,4 @@ picture 2
 # that entry's index, nothing else of the shapes changed. (The saved file is packed as the stock levels are, so its bytes don't show the name: a byte search for
 # it, this file's first form, found nothing though the list holds it, 2026-11-23 on 74dab373, d672ac79 and 28d80dd1.)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} texture wall01 one --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} texture wall01 one --baseline {save1} {save2}

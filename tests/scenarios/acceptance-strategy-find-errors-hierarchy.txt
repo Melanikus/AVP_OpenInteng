@@ -5,7 +5,7 @@
 # His path: the made file opened as a double click, the bar, Find Object, Edit Strategy (the main page: "Flag 0 : 2 targets"), Escape, the bar's Find Errors (the repairs, then "No Errors Found",
 # 0x5f04a0), the view again ("Flag 0 : 1 targets"), File > Save a copy. The repair: the dead target goes and dropship ken holds its 60 stock bytes again.
 # RED without the repair: dropship ken keeps its 76 bytes (verify_strategy on the made level itself fails "size 60").
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {exedir}Invasion-hierarchy.made.rif "dropship ken" insert 52 16 word 32 2 noidat 52 0x13572468 0x2468ace3 word 60 1 word 64 3
+make-level make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {exedir}Invasion-hierarchy.made.rif "dropship ken" insert 52 16 word 32 2 noidat 52 0x13572468 0x2468ace3 word 60 1 word 64 3
 # THE FORMS (Frost 2026-11-24, the owner's forms for alpha.7): Edit Strategy opens the Track / Hierarchy form now (strategy_forms_paths.cpp EffectsRow): the page's
 # "Point 3 : 2 targets" is the form's "Point 3" line and a target line under it per target (each with its "On" box), then that point's "add a target"
 start-args {exedir}Invasion-hierarchy.made.rif
@@ -56,5 +56,5 @@ save-copy
 # Find Errors repairs one of Invasion's own records too, as inteng does: light08 (62) names an ID no record has, so its target becomes the null ID (Vasquez's
 # acceptance-strategy-find-errors-keeps-invasion names the same one), and the 66 / 68 list repair (FUN_00530820, Vasquez 10776bb) takes the dead targets out of four of its switches as inteng
 # does: lighttimeswitch4, swi59, switch5, "area switch to turn the lights on." (every target they lose is an ID no record has: repair_survey, the keeps-invasion acceptance names them too)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Invasion-hierarchy.made.rif {copy} "dropship ken" size 60 num_point_effects 1 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Invasion-hierarchy.made.rif {copy} light08 nullid targetID also "dropship ken" also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {exedir}Invasion-hierarchy.made.rif {copy} "dropship ken" size 60 num_point_effects 1 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {exedir}Invasion-hierarchy.made.rif {copy} light08 nullid targetID also "dropship ken" also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

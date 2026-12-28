@@ -28,7 +28,7 @@ expect-status along x
 expect-field-changed gizmopose
 picture 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} sound 0 moved x
+verify verify_movable.exe {orig} {copy} sound 0 moved x
 remember-field gizmopose
 drag-gizmo move y 0 40 esc
 expect-status the drag was given up
@@ -51,7 +51,7 @@ expect-status Gizmo: the AVP generator moved
 expect-field-changed gizmopose
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} generator 0 moved x
+verify verify_movable.exe {orig} {copy} generator 0 moved x
 remember-field gizmopose
 drag-gizmo move y 0 40 esc
 expect-status the drag was given up
@@ -76,7 +76,7 @@ expect-status Gizmo: the bad guy moved
 expect-field-changed gizmopose
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} badguy 0 moved x
+verify verify_movable.exe {orig} {copy} badguy 0 moved x
 remember-field gizmopose
 drag-gizmo move y 0 40 esc
 expect-status the drag was given up

@@ -69,4 +69,4 @@ click-button Cancel
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_special.exe {copy} "particle|SPARKS comm A|psound=1|psoundwav=ed_spark01.wav|psoundflags=1|psoundvolume=102|psoundpitch=0|psoundinner=1250|psoundouter=18750" "particle|SMOKE comm A|psound=0" "particle|ptS|psound=0"
+verify verify_special.exe {copy} "particle|SPARKS comm A|psound=1|psoundwav=ed_spark01.wav|psoundflags=1|psoundvolume=102|psoundpitch=0|psoundinner=1250|psoundouter=18750" "particle|SMOKE comm A|psound=0" "particle|ptS|psound=0"

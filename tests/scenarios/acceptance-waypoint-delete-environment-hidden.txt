@@ -45,5 +45,5 @@ wait-status 1800000 AI modules written
 save-copy
 
 # ---- the two copies: only WAYPOINT chunks differ; then the WAYPOINT differences, measured
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2} --drop WAYPOINT
+verify verify_level_same.exe {save1} {save2} --drop WAYPOINT
 allow-fail the plain re-plot keeps stock's network where the plot refuses, a delete leaves none there: the HAND names the differences | verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}

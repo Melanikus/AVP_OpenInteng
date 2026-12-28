@@ -7,8 +7,8 @@
 # level, drawn from the level's own shape). 25 files and shapes before; 23 tiles after.
 # RED on the cut b740a152's exe: 25 tiles, pulam_empty shown with "the file holds no shape", pulam_lookalike shown as a tile of its own.
 #ini DataFolder={datadir}-picker-thin-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-thin-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut empty lookalike
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-thin-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-thin-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut empty lookalike
+make-level make_shape_game.exe {datadir}-picker-thin-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-thin-game/avp_rifs/Invasion.RIF
 pictures on
 state

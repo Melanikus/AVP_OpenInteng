@@ -24,4 +24,4 @@ picture 1
 click-bar Mode > Exit
 wait 1500
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_pastedlight/verify_pastedlight.exe {orig} {copy} light Light0 5000 -300 9000
+verify verify_pastedlight.exe {orig} {copy} light Light0 5000 -300 9000

@@ -5,7 +5,7 @@
 # a copy saved before and one after differ only in the AvPx records and in the save counters every write of a level moves by one
 # (check-only-avpx-changed.js). The level and its ship are made here.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipLineUp.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipLineUp.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
 level {datadir}/avp_rifs/ShipLineUp.rif
 start-args {datadir}/avp_rifs/ShipLineUp.rif
 pictures on

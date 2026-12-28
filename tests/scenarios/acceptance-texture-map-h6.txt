@@ -30,7 +30,7 @@ expect-no-dialog
 wait 300
 expect-status the coordinates stay as they are
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}
+verify verify_level_same.exe {save1} {save2}
 item 0x134
 expect-dialog-kind text
 key Back

@@ -12,7 +12,7 @@
 # RED (the editor before the fix): after the reopen, fmvpreview still says a frame, with "sound ended".
 # timeout 600
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/clip120.mp4 120 --again
+make-level verify_videomake.exe make {datadir}/clip120.mp4 120 --again
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif

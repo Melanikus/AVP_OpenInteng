@@ -41,8 +41,8 @@ key Esc
 save-copy
 # the look is the game's memory only: the copy saved with the modules unlit holds the polygons' flags and types as the hub's copy, and the copy with Lighting on as the one without
 # (two saves are never the same bytes: each runs prepare_for_output, so their polygons are what is compared)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_polyflags.exe {save1} {save2}
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_polyflags.exe {save2} {save3}
+verify verify_polyflags.exe {save1} {save2}
+verify verify_polyflags.exe {save2} {save3}
 # Lighting off: the objects as at the start again
 click-bar Misc > Lighting
 expect-status Lighting: off

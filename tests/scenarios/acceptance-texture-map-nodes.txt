@@ -16,14 +16,14 @@ save-copy
 key O
 expect-status Cycle nodes done on
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_nodes.exe {save1} {save2} cycle
+verify verify_nodes.exe {save1} {save2} cycle
 key V
 expect-status Reverse nodes done on
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_nodes.exe {save2} {save3} reverse
+verify verify_nodes.exe {save2} {save3} reverse
 key Comma
 expect-status undone
 key Comma
 expect-status undone
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save4}
+verify verify_level_same.exe {save1} {save4}

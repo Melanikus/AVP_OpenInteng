@@ -14,16 +14,16 @@
 # <ms> ms"; pickertyped and pickerhover as acceptance-picker-typed. The saved copy is read back by the game's own loader (verify_strategy): Type 4 (health).
 # RED on exe-cache/6fd8d676.exe (Dietrich's typed placement HAND 1, the card's base): no pickerresized field, and Invasion's own five are not typed.
 #ini DataFolder={datadir}-resized-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs variants1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif armour01 shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif pulse shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif smart shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Jockey.RIF flam01 shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs variants1
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif armour01 shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif pulse shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif smart shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Jockey.RIF flam01 shape_rifs
 # THE OLD TOOLS' PACKAGE (Bishop's (a), the owner's dupes, 2026-11-24): an inteng veteran's <game>\Tools\shape_rifs, first in the lookup order, holds Rebellion's own
 # Pboost.RIF and SADAR.rif (read copies of the owner's, AvP-builds-excluded/owner-pack-copy, SHA-256 61e6ee8e and 882ceac1: no row, other bytes), and the
 # game's shape_rifs Steam's pboost.rif (Area52) and sadar.rif (Lockdown4), each a row. Invasion holds neither name, so the pack's file is the tile and is placed.
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/Pboost.RIF
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Lockdown4.rif sadar shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/SADAR.rif
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/Pboost.RIF
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Lockdown4.rif sadar shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/SADAR.rif
 level {datadir}-resized-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -121,6 +121,6 @@ expect-status placed as field charge (the game's Type 15, ExtraData 0)
 
 # ---- THE SAVE holds them so (the game's own loader reads the copy)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox019 size 52 Type 4 ExtraData 0 mass 50 also medbox01_var0010 also Pboost0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox01_var0010 size 52 Type 0 ExtraData 0 also medbox019 also Pboost0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} Pboost0 size 52 Type 15 ExtraData 0 mass 50 also medbox019 also medbox01_var0010
+verify verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox019 size 52 Type 4 ExtraData 0 mass 50 also medbox01_var0010 also Pboost0
+verify verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox01_var0010 size 52 Type 0 ExtraData 0 also medbox019 also Pboost0
+verify verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} Pboost0 size 52 Type 15 ExtraData 0 mass 50 also medbox019 also medbox01_var0010

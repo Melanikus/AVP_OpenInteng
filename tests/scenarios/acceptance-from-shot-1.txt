@@ -17,4 +17,4 @@ expect-field camera -27851 -14055 85500 512 0
 key F12 shift
 wait 600
 expect-status Screenshot saved: AVP_OpenInteng\shots\Invasion-
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Object_Placement in selected switch3 pos -27851 -14055 85500 number turn 512
+verify verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Object_Placement in selected switch3 pos -27851 -14055 85500 number turn 512

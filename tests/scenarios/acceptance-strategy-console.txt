@@ -3,7 +3,7 @@
 # MADE fresh by the run, by a test tool (make_strategy_level: a copy of Genshd1 whose placed objects med02L and med02K hold Consoles numbered 1 and 2; never by hand). His path: the made file opened
 # as a double click, the bar, Find Object, the right button's Edit Strategy: the "Console Number" window (400 x 200: the number box, Ok, Cancel). 2 is refused, "This number is used by another
 # console", and nothing changes (FUN_0052f1d0); 7 is stored. The copy must hold ConsoleNum 7 on med02L and every other strategy of the made level byte for byte. RED without the edit: 1.
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {exedir}Genshd1-console.made.rif med02L kind 63 ConsoleNum 1 then med02K kind 63 ConsoleNum 2
+make-level make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {exedir}Genshd1-console.made.rif med02L kind 63 ConsoleNum 1 then med02K kind 63 ConsoleNum 2
 start-args {exedir}Genshd1-console.made.rif
 pictures on
 state
@@ -56,4 +56,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Genshd1-console.made.rif {copy} med02L ConsoleNum 7 also area
+verify verify_strategy.exe {exedir}Genshd1-console.made.rif {copy} med02L ConsoleNum 7 also area

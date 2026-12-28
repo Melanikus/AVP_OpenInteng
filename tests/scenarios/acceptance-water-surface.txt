@@ -70,7 +70,7 @@ picture 3
 # saved: AVPXDATA last, holding the one surface, every other chunk as it was
 save-copy
 # every chunk but AVPXDATA as it was (the two saves, a save's version counters left out: tests/level_same.h), and AVPXDATA, last, holding the one surface
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2} --drop AVPXDATA
+verify verify_level_same.exe {save1} {save2} --drop AVPXDATA
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1
 # Delete takes the current surface away
 click-bar Object > Delete

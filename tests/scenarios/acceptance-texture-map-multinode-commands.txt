@@ -27,7 +27,7 @@ wait 300
 state
 expect-status node 1 at 127 127
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} flipx 128 128 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} flipx 128 128 --baseline {save1} {save2}
 item 0x102
 wait 200
 state

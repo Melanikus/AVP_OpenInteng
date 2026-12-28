@@ -125,6 +125,6 @@ wait 400
 
 save-copy
 # the copy through the game's loader: each object's fields; every strategy but these three as it was
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessage077 message_string 120 flags 1 also Vdeathduct also Vmessagedest194
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vdeathduct flags 2 damage 40 also Vmessage077 also Vmessagedest194
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 90 also Vmessage077 also Vdeathduct
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessage077 message_string 120 flags 1 also Vdeathduct also Vmessagedest194
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vdeathduct flags 2 damage 40 also Vmessage077 also Vmessagedest194
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 90 also Vmessage077 also Vdeathduct

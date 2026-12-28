@@ -36,7 +36,7 @@ wait 300
 expect-status drawn so now
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shapes.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} scaled smart1 bigger
+verify verify_shapes.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} scaled smart1 bigger
 
 # ---- '-' held longer: smaller than the original
 hold Minus 300
@@ -44,4 +44,4 @@ wait 300
 expect-status drawn so now
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shapes.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} scaled smart1 smaller
+verify verify_shapes.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} scaled smart1 smaller

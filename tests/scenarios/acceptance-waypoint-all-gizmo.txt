@@ -59,4 +59,4 @@ expect-number waypointall networks 244 244
 
 # ---- saved and read back: one box moved in each, nothing else
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_boxes.exe {copy} C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-wpall-level/Genshd1.RIF 153 158
+verify verify_waypoint_boxes.exe {copy} C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-wpall-level/Genshd1.RIF 153 158

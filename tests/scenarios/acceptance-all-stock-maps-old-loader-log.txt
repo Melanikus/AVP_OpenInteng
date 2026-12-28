@@ -23,7 +23,7 @@ screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 state
 expect-screen Waypoint
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=breakout_p
+verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=breakout_p
 click-bar Alien auto waypoint > All stock maps
 expect-dialog All stock maps
 expect-dialog-checks off,off
@@ -37,4 +37,4 @@ expect-status All stock maps: 1 of 22 levels changed, 21 skipped
 # ---- the old log as it was, byte for byte; the loader's new log in the editor's own logs\all-stock-maps\ (made in the last 20 minutes, the level's, not the old one)
 verify node -e "const fs=require('fs');process.exit(Buffer.compare(fs.readFileSync(process.argv[1]),fs.readFileSync(process.argv[2]))===0?0:1)" {datadir}/avp_rifs/Breakout_P_errorlog.txt {datadir}/old-loader-log.txt
 verify node -e "const fs=require('fs'),p=require('path');const d=process.argv[1];const now=Date.now();const got=fs.existsSync(d)&&fs.readdirSync(d).some((f)=>{const s=fs.statSync(p.join(d,f));const t=fs.readFileSync(p.join(d,f),'latin1');return /^breakout_p_errorlog-\d{8}-\d{6}\.txt$/i.test(f)&&now-s.mtimeMs<1200000&&/Level: breakout_p/i.test(t)&&!t.includes('AN OLD LOG')});process.exit(got?0:1)" {exedir}logs/all-stock-maps
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe after {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt
+verify verify_all_stock_maps.exe after {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt

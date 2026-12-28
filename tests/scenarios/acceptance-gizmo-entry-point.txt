@@ -25,7 +25,7 @@ expect-status Gizmo: the entry point moved
 expect-field-changed gizmopose
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} entry 54:0 moved-any
+verify verify_movable.exe {orig} {copy} entry 54:0 moved-any
 # still picked after the write: a drag given up with Esc leaves it as it was
 expect-field-has gizmopoints move y
 remember-field gizmopose

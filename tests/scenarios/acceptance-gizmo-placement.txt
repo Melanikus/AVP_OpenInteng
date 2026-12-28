@@ -33,7 +33,7 @@ expect-field-changed gizmopose
 expect-field-changed gizmodrawn
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} near liftplt|-72356|2325|109112|20
+verify verify_objects.exe {copy} near liftplt|-72356|2325|109112|20
 # a drag given up with Esc: the pose as it was
 remember-field gizmopose
 remember-field gizmodrawn
@@ -53,7 +53,7 @@ expect-status the last drag was taken back
 expect-field-same gizmopose
 # one step: the move before it stays (only the turn was taken back)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} near liftplt|-72356|2325|109112|20
+verify verify_objects.exe {copy} near liftplt|-72356|2325|109112|20
 # G: the object's own axes
 key G
 expect-field gizmospace local

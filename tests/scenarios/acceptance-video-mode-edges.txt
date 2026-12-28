@@ -22,11 +22,11 @@
 make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
 # no message417.smk before the run saves it: run-shards runs a red file again in the same copy of the data, where the first pass may have saved it already
 make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message417.smk
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/a43.mp4 6 --again --size 320x240
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/tall.mp4 6 --again --size 180x320
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/quiet.mp4 6 --again --no-sound
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/long.mp4 601 --again --fps 2 --no-sound
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/slow.mp4 120 --again --no-sound
+make-level verify_videomake.exe make {datadir}/a43.mp4 6 --again --size 320x240
+make-level verify_videomake.exe make {datadir}/tall.mp4 6 --again --size 180x320
+make-level verify_videomake.exe make {datadir}/quiet.mp4 6 --again --no-sound
+make-level verify_videomake.exe make {datadir}/long.mp4 601 --again --fps 2 --no-sound
+make-level verify_videomake.exe make {datadir}/slow.mp4 120 --again --no-sound
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
@@ -134,7 +134,7 @@ click-combo-row 417: free
 click-button Ok
 wait-status 60000 Saved FMVs\message417.smk
 expect-status SMK2 128 x 96, 90 frames at 15 fps (6 s), no sound
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 90 --no-sound
+verify verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 90 --no-sound
 
 click-bar Mode > Exit
 wait 400

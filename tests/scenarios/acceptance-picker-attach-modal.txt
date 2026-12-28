@@ -5,7 +5,7 @@
 # command (a menu item or a key's) runs nothing and says the same; the object still follows; and Esc then gives it up with the level as it was (not changed).
 # RED on exe-cache/f0e34329.exe (drake-attach 4bd46a3c's code): the bar's press opens the Mode menu, and the item runs (the picker opens again).
 #ini DataFolder={datadir}-attach-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-attach-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
+make-level make_shape_game.exe {datadir}-attach-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
 level {datadir}-attach-game/avp_rifs/Invasion.RIF
 pictures on
 state

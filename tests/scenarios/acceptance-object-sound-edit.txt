@@ -51,4 +51,4 @@ expect-no-dialog
 expect-hierarchy-text sndE i_r 7.500000 o_r 10.000000
 # the saved copy: the wav and the pitch as stored (2 shown = 256 in the file)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sound|sndE|wav=drip.wav|pitch=256"
+verify verify_special.exe {copy} "sound|sndE|wav=drip.wav|pitch=256"

@@ -19,7 +19,7 @@
 make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
 # no message417.smk before the run saves it (as acceptance-video-mode-edges): run-shards runs a red file again in the same copy of the data, where the first pass saved it
 make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message417.smk
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/clip.mp4 6 --again
+make-level verify_videomake.exe make {datadir}/clip.mp4 6 --again
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
@@ -111,7 +111,7 @@ click-combo-row 417: free
 click-button Ok
 wait-status 60000 Saved FMVs\message417.smk
 expect-status SMK2 128 x 96, 45 frames at 15 fps (3 s), 22050 Hz 8-bit mono
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 45
+verify verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 45
 
 # ---- never over a film without a Yes: No keeps the one there
 click-video End+
@@ -127,7 +127,7 @@ expect-dialog FMVs\message417.smk is there already: replace it with this video?
 click-button No
 wait 300
 expect-status Not saved: FMVs\message417.smk kept as it was
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 45
+verify verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 45
 
 # ---- a number a stock level plays, its film there (his message47.smk): the question itself says a stock level plays it (Vasquez's review (b)); No keeps his film
 click-video Save

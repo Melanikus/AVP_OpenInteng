@@ -16,4 +16,4 @@ click-bar Mode > Exit
 wait 2500
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_typelight/verify_typelight.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Furyall.RIF {copy} leadlite1 scale
+verify verify_typelight.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Furyall.RIF {copy} leadlite1 scale

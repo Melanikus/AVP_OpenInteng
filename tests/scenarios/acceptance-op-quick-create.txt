@@ -239,4 +239,4 @@ click-win 500 300
 wait 300
 expect-status Picked: object B1843FFD9433FD00
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} kept pulse9 kept smart0 kept flame2 kept pistol3 kept skeeter1 kept smrtam012 kept flam015 kept Simple0 kept Mine0 kept armour015 kept medbox019
+verify verify_objects.exe {copy} kept pulse9 kept smart0 kept flame2 kept pistol3 kept skeeter1 kept smrtam012 kept flam015 kept Simple0 kept Mine0 kept armour015 kept medbox019

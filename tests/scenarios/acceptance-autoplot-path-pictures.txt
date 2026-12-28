@@ -100,16 +100,16 @@ expect-colour picture 0 0 1000 700 00ff00 0.0005 40
 
 # ---- the saved copy: each network clean by Frost's checker
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 212 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 237 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 235 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 213 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 236 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 228 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 217 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 229 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 230 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 231 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 234 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 233 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 232 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 212 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 237 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 235 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 213 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 236 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 228 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 217 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 229 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 230 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 231 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 234 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 233 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 232 network exits connected most links clean

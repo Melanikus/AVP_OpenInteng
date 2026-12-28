@@ -11,7 +11,7 @@ click-bar Mode > Object Placement
 expect-screen Object Placement
 wait 400
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sounddir|"
+verify verify_special.exe {copy} "sounddir|"
 
 # two at once (Vasquez's review SHOULD 2, 11-27: the new folder's note was said for a drop of one file only): the folder said once, its note, the hint
 drop-file {datadir}/import/zzboom.wav {datadir}/import/zzstereo.wav
@@ -21,4 +21,4 @@ verify node -e "const fs=require('fs');const a=fs.readFileSync(process.argv[1]),
 picture 1
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sounddir|Custom\Base"
+verify verify_special.exe {copy} "sounddir|Custom\Base"

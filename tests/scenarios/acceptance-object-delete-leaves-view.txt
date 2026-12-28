@@ -8,7 +8,7 @@
 # changed against picture 1 (the pulam still drawn). The click and the slide on the spot meet no deleted object even there (Object Placement's click takes the nearest
 # centre of the editor's own lists; the slide met the module): they are the safety checks Bishop asked for, kept so they stay true.
 #ini DataFolder={datadir}-delete-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-delete-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
+make-level make_shape_game.exe {datadir}-delete-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
 level {datadir}-delete-game/avp_rifs/Invasion.RIF
 pictures on
 state

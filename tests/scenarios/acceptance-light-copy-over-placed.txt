@@ -33,4 +33,4 @@ picture 2
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_copyover/verify_copyover.exe {orig} {copy} 5 light20 7 lighth light21
+verify verify_copyover.exe {orig} {copy} 5 light20 7 lighth light21

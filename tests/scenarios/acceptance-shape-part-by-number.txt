@@ -40,4 +40,4 @@ click-win 504 420
 expect-field pickerattach off
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_objects.exe {copy} kept dupGame kept Game0 sameshape gamebox|dupGame sameshape gamebox|Game0
+verify verify_objects.exe {copy} kept dupGame kept Game0 sameshape gamebox|dupGame sameshape gamebox|Game0

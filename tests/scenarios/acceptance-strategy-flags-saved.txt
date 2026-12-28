@@ -24,11 +24,11 @@ click-popup 2
 key F
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|40000000
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|40000000
 key F shift
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|0
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|0
 
 # S-29 SKY VISIBLE
 click-win 504 364 right
@@ -37,11 +37,11 @@ click-popup 3
 key F
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|20000000
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|20000000
 key F shift
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|0
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|0
 
 # S-30 FOGGED
 click-win 504 364 right
@@ -50,11 +50,11 @@ click-popup 4
 key F
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|10000000
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|10000000
 key F shift
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|0
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|0
 
 # the menu's own Add Flag > Stair, > Sky Visible, > Fogged (0x11, 0x14, 0x17): all three on the room, Airduct not
 click-win 504 364 right
@@ -71,4 +71,4 @@ click-popup 1
 click-popup 4
 expect-status Module flags: 1 of 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gARAGDOR|f0000000|70000000
+verify verify_objects.exe {copy} modflags gARAGDOR|f0000000|70000000

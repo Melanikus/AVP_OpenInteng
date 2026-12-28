@@ -29,4 +29,4 @@ picture 1
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_placedcolour/verify_placedcolour.exe {orig} {copy} lighth light21
+verify verify_placedcolour.exe {orig} {copy} lighth light21

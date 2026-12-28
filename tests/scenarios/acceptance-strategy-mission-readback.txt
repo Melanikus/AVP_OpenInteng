@@ -56,4 +56,4 @@ save-copy
 # 148 bytes); multidoors (a multi-switch, with dead entries taken out of its list, 88 -> 76 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Breakout.RIF {copy} end mission_description_string 5 mission_complete_string 9 mission_number 7 flags 0 mission_completion_effect 0 also scientist also firetrouble also waittoalarm also multifanoff also multidoors also firstpred
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Breakout.RIF {copy} end mission_description_string 5 mission_complete_string 9 mission_number 7 flags 0 mission_completion_effect 0 also scientist also firetrouble also waittoalarm also multifanoff also multidoors also firstpred

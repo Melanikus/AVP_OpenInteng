@@ -50,4 +50,4 @@ expect-field pickerattach off
 # OP-26c: the chosen shape's new object is in the game's view at once (red before: "no")
 expect-field inplay yes
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-harness-out/verify_chooser/verify_chooser.exe {orig} {copy} Medbox018 Medbox01
+verify verify_chooser.exe {orig} {copy} Medbox018 Medbox01

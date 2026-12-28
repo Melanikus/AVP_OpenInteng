@@ -42,4 +42,4 @@ picture 2
 expect-no-dialog
 expect-screen Track Editing
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} track smrtam010 track switch6
+verify verify_objects.exe {copy} track smrtam010 track switch6

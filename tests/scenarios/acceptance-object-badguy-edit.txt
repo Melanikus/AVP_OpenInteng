@@ -50,4 +50,4 @@ click-button Cancel
 expect-no-dialog
 # the copy through the game's loader: type 7, Sadar (60), Original (1), Starts Inactive on, and the hidden game mode / difficulty flags exactly as made (0x3800 on, the NOT bits 0x700000 off)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "badguy|bgV|type=7|subtype=60|texture=1|flagson=80003800|flagsoff=700000"
+verify verify_special.exe {copy} "badguy|bgV|type=7|subtype=60|texture=1|flagson=80003800|flagsoff=700000"

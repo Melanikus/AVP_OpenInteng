@@ -51,4 +51,4 @@ expect-status Delete Waypoint: pick a waypoint first
 
 # ---- written: one alien waypoint left, read back through the game's loader
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify-wp/verify_waypoint.exe {orig} {copy} mouse 1
+verify verify_waypoint.exe {orig} {copy} mouse 1

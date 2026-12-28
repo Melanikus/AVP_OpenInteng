@@ -81,4 +81,4 @@ picture 2
 
 # ---- the saved copy names it (the level holds the name only)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sound|sndZ|wav=zzboom.wav"
+verify verify_special.exe {copy} "sound|sndZ|wav=zzboom.wav"

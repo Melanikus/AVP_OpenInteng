@@ -19,4 +19,4 @@ wait-moving 60000 allstockmaps ; level 1 of 22;
 wait-status 900000 (the report is open)
 expect-status All stock maps: 0 of 22 levels changed, 22 skipped (the report is open)
 expect-no-dialog
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe again {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt
+verify verify_all_stock_maps.exe again {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt

@@ -11,8 +11,8 @@
 # and Smrtam012 as their types (verify_strategy), and no third object.
 # RED on exe-cache/6e8f9150.exe (bishop-int): the second click opens the Name Object box, and no pickerattach field.
 #ini DataFolder={datadir}-attach-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-attach-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-attach-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs
+make-level make_shape_game.exe {datadir}-attach-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
+make-level make_shape_game.exe {datadir}-attach-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs
 level {datadir}-attach-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -106,10 +106,10 @@ picture 3
 save-copy
 
 # ---- THE SAVES: the give-ups changed no byte; the two placed objects as their types, and no third
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-attach-game/avp_rifs/Invasion.RIF {copy} pulam0 size 52 Type 3 ExtraData 0 also Smrtam012
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-attach-game/avp_rifs/Invasion.RIF {copy} Smrtam012 size 52 Type 3 ExtraData 2 also pulam0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} gone pulam1
+verify verify_level_same.exe {save1} {save2}
+verify verify_strategy.exe {datadir}-attach-game/avp_rifs/Invasion.RIF {copy} pulam0 size 52 Type 3 ExtraData 0 also Smrtam012
+verify verify_strategy.exe {datadir}-attach-game/avp_rifs/Invasion.RIF {copy} Smrtam012 size 52 Type 3 ExtraData 2 also pulam0
+verify verify_objects.exe {copy} gone pulam1
 
 # ---- F: THE F-FLIPPED POSE KEPT BY THE LEFT CLICK (Frost's F flip in Drake's attach, Bishop's order): F turns the following object to the next of the
 # surface's 24 poses (surfaceflip "1 upright, 90 closest"), and the left click keeps that turn: the object's pose read back from the level (gizmopose: "x y z" then
@@ -149,4 +149,4 @@ click-win 520 620
 expect-field pickerattach off
 expect-status Object pboost0 placed
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} kept pulam0 kept pulam1 kept pboost0 shapefile pulam0|pulam shapefile pulam1|pulam shapefile pboost0|pboost
+verify verify_objects.exe {copy} kept pulam0 kept pulam1 kept pboost0 shapefile pulam0|pulam shapefile pulam1|pulam shapefile pboost0|pboost

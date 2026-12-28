@@ -35,7 +35,7 @@ state
 expect-status the click in the middle of the view picks it
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} placed smart1 moved-any turn-kept
+verify verify_movable.exe {orig} {copy} placed smart1 moved-any turn-kept
 # and its box TOUCHES the floor (Bishop 11-19, the owner's order: with CLOSEST the push-out is the box's extent on the side that meets the surface; its box -199 -181 -1210 .. 181 225 1476):
 # its +x out, its -x side's 199 meets the floor, the saved copy's deepest corner on the floor's plane (y -3118, the hit: the probe) within 2. Red before: always its +y side's 225, 26 off it
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} touching smart1|26833|-3118|13925|0|-65536|0|2
+verify verify_objects.exe {copy} touching smart1|26833|-3118|13925|0|-65536|0|2

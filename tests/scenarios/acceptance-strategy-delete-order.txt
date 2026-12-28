@@ -20,4 +20,4 @@ click-button Ok
 expect-no-dialog
 expect-status Obsolete Switches
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} virtualgone message09 virtualgone message08 virtualgone linktomessage09 virtualgone newlink virtualkept accessmedlab virtualkept opendoors
+verify verify_objects.exe {copy} virtualgone message09 virtualgone message08 virtualgone linktomessage09 virtualgone newlink virtualkept accessmedlab virtualkept opendoors

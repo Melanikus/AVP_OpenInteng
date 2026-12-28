@@ -7,8 +7,8 @@
 # pictures and both fail, allowed and named here; when his lands, the allow-fail goes and they must pass.
 # RED on vasquez-picker-levelshapes 263d8ad4's build: no pickerturns, no pickerpanes, the tile still.
 #ini DataFolder={datadir}-picker-turn-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-turn-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-turn-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-turn-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs
+make-level make_shape_game.exe {datadir}-picker-turn-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-turn-game/avp_rifs/Invasion.RIF
 pictures on
 state

@@ -19,7 +19,7 @@ click-bar Alien auto waypoint
 expect-field-has dropboxes |All stock maps~
 key Esc
 wait 600
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=derelict,genshd1,sulaco,hangar bakdir=derelict baklink=genshd1 truncate=sulaco
+verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=derelict,genshd1,sulaco,hangar bakdir=derelict baklink=genshd1 truncate=sulaco
 click-bar Alien auto waypoint > All stock maps
 expect-dialog All stock maps
 expect-dialog-checks off,off
@@ -35,4 +35,4 @@ pictures on
 expect-status All stock maps: 1 of 22 levels changed, 18 skipped, 2 refused, 1 failed (the report is open)
 expect-no-dialog
 picture 1
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe after {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt
+verify verify_all_stock_maps.exe after {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt

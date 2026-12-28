@@ -53,7 +53,7 @@ expect-status-not its centre is outside it
 expect-field-changed waypointbox
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 54 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 54 network exits connected most links clean
 
 # ---- Ctrl+Z: the edit taken back, the report names box 14's centre again
 key Z ctrl

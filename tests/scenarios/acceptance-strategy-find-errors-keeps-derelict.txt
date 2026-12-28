@@ -22,5 +22,5 @@ expect-no-dialog
 picture 1
 # the copy, read back by the game's loader
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} glass target_request 2 also "V destroying mirror01 light at START"
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} "V destroying mirror01 light at START" NumTargets 1 also glass
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} glass target_request 2 also "V destroying mirror01 light at START"
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} "V destroying mirror01 light at START" NumTargets 1 also glass

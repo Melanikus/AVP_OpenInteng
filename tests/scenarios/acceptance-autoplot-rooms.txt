@@ -38,10 +38,10 @@ wait 600
 wait 600
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 352 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 172 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 352 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 172 network exits connected most links clean
 # (gameflags: the bits as the game's loader takes them; an unticked plot writes no MODFLAGS, and the loader ORs one in only when it is there, projload.cpp 2232-2234)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} gameflags PROC11|80000000|0 gameflags med16|80000000|0
+verify verify_objects.exe {copy} gameflags PROC11|80000000|0 gameflags med16|80000000|0
 
 # ---- the box ticked: the same two plotted again (their networks replaced), both Airduct
 # (the status must have moved on from the first plot's "written", or the wait below would pass at once)
@@ -65,6 +65,6 @@ wait 600
 wait 600
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 352 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 172 network exits connected most links clean
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags PROC11|80000000|80000000 modflags med16|80000000|80000000
+verify verify_waypoint_nets.exe {copy} 352 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 172 network exits connected most links clean
+verify verify_objects.exe {copy} modflags PROC11|80000000|80000000 modflags med16|80000000|80000000

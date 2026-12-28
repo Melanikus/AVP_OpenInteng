@@ -35,4 +35,4 @@ click-bar Mode > Save
 wait 600
 expect-status Saved a copy:
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} near smart1|-20290|12600|73600|200
+verify verify_objects.exe {copy} near smart1|-20290|12600|73600|200

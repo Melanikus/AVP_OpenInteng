@@ -4,7 +4,7 @@
 # that holds only stock shapes asks nothing. The maps are made fresh by make_shape_maps from the data copy's Statue.RIF: the repository holds no map.
 # changes-data
 #ini ShapesInTests=1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shapes-maker/make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
+make-level make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
 start-args {datadir}-shapemaps/Statue-onenew.rif
 state
 wait-moving 20000 shapes (the form is open)

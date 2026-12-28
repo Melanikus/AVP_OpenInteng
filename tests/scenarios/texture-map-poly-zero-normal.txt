@@ -13,4 +13,4 @@ click-button Yes
 expect-status polys flagged for deletion
 picture 940
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_poly/verify_poly.exe {orig} {copy} any
+verify verify_poly.exe {orig} {copy} any

@@ -12,8 +12,8 @@
 # Also the frame no longer takes the rows back to the selection every frame (it undid the wheel's moves: found building this).
 # RED on exe-cache/8275930d.exe (the alpha.6 cut): no scroll bar, no pickerscroll field, so the first press finds no box.
 #ini DataFolder={datadir}-picker-scroll-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-scroll-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut variants80
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-scroll-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-scroll-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut variants80
+make-level make_shape_game.exe {datadir}-picker-scroll-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-scroll-game/avp_rifs/Invasion.RIF
 pictures on
 state

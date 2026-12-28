@@ -27,4 +27,4 @@ expect-status Branch Link made
 item 0x64
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_links/verify_links.exe {orig} {copy} 2
+verify verify_links.exe {orig} {copy} 2

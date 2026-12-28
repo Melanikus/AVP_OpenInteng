@@ -20,11 +20,11 @@ save-copy
 key Comma
 expect-status undone on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save3}
+verify verify_level_same.exe {save1} {save3}
 key Period
 expect-status done again on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save2} {save4}
+verify verify_level_same.exe {save2} {save4}
 key Comma
 expect-status undone on 1 polygon
 key Comma
@@ -35,5 +35,5 @@ expect-status Not Visible added to 1 polygon
 key Comma
 expect-status undone on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save5}
+verify verify_level_same.exe {save1} {save5}
 expect-screen Texture Map

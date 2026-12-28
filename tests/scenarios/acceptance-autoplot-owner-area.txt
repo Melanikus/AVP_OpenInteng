@@ -72,4 +72,4 @@ save-copy
 # AIRDUCT, the box ticked, on every module the planner shaped (Bishop 11-20, Drake's read-back of 435ff6c7: hand6g has it on all its shaped modules, the owner's force-crawl), read back
 # through the game's own loader (red on 6948a055's copy: none of the nine had a MODFLAGS). STEPS04, a staircase, is not shaped since 4cd2bc76 (a door slab is flat) until
 # Frost's levels call takes it, so it is not in the list
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags gencor01|80000000|80000000 modflags gencor02|80000000|80000000 modflags gencor03|80000000|80000000 modflags gencor04|80000000|80000000 modflags gencor05|80000000|80000000 modflags SHED01|80000000|80000000 modflags SHED05|80000000|80000000 modflags SHED10|80000000|80000000
+verify verify_objects.exe {copy} modflags gencor01|80000000|80000000 modflags gencor02|80000000|80000000 modflags gencor03|80000000|80000000 modflags gencor04|80000000|80000000 modflags gencor05|80000000|80000000 modflags SHED01|80000000|80000000 modflags SHED05|80000000|80000000 modflags SHED10|80000000|80000000

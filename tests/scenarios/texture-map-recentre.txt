@@ -13,4 +13,4 @@ click-win 400 300
 expect-status Recentred
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_shapes/verify_shapes.exe {orig} {copy} recentre
+verify verify_shapes.exe {orig} {copy} recentre

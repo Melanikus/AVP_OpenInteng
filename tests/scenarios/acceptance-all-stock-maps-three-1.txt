@@ -29,7 +29,7 @@ expect-field-has dropboxes |All stock maps~
 key Esc
 wait 600
 # the fixture, in the shard's private data copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=hangar,derelict,genshd1 replace=derelict:derelict_a bak=genshd1:sulaco_a
+verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=hangar,derelict,genshd1 replace=derelict:derelict_a bak=genshd1:sulaco_a
 # the disclaimer: ONE form, his short disclaimer and Environment's options (Drake's UI; its words, Cancel and a refused option are his acceptance-all-stock-maps-disclaimer's
 # and his unit test's: a form's dialogtext holds only its edit boxes, never its labels)
 click-bar Alien auto waypoint > All stock maps
@@ -62,4 +62,4 @@ expect-status All stock maps: 3 of 22 levels changed, 19 skipped (the report is 
 expect-no-dialog
 expect-field level Statue
 picture 5
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe after {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt
+verify verify_all_stock_maps.exe after {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs log {exedir}settings\avp_log.txt

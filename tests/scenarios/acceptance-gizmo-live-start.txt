@@ -54,4 +54,4 @@ expect-status the player start turned
 expect-field-changed currenticon
 picture 6
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} start 0 turned
+verify verify_movable.exe {orig} {copy} start 0 turned

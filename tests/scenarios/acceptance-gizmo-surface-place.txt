@@ -29,7 +29,7 @@ expect-field-changed gizmopose
 expect-field gizmodrawn -37709 1797 79316
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} up asasas|0|-1000|0|30 near asasas|-37709|1797|79316|30
+verify verify_objects.exe {copy} up asasas|0|-1000|0|30 near asasas|-37709|1797|79316|30
 # given up with Esc: where it was
 remember-field gizmopose
 drag-gizmo centre ball 60 0 esc
@@ -47,4 +47,4 @@ expect-field-has surfacelast module, normal 0 0 -65536
 expect-field-has gizmodrawn -37978 1707 816
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} up asasas|0|0|-1000|30 near asasas|-37978|1707|81683|30
+verify verify_objects.exe {copy} up asasas|0|0|-1000|30 near asasas|-37978|1707|81683|30

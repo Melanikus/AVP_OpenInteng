@@ -46,4 +46,4 @@ picture 3
 
 # ---- written: a saved copy read back through the game's loader (0 to 1: One way + Aliens only = 5; 1 to 0 its mirror, One way back + Aliens only = 6)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify-wp/verify_waypoint.exe {orig} {copy} mouse 2 0-1:5
+verify verify_waypoint.exe {orig} {copy} mouse 2 0-1:5

@@ -87,4 +87,4 @@ expect-no-dialog
 item 0x51c
 expect-screen Object Placement
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_objects/verify_objects.exe {copy} tracksound Platlift|0|wil_viro_lift_03_mid_lp.wav|25000|35000|127|128|0 tracksound Platlift|1|wil_viro_lift_03_start.wav|20000|30000|127|0|0 tracksound Platlift|2|wil_viro_lift_03_end.wav|20000|30000|127|0|0 tracksound switch6|0|TURNSWITCH.wav|5000|10000|127|0|0 notracksound switch6|1 tracksound switch6|2|TURNSWITCH.wav|5000|10000|127|0|0
+verify verify_objects.exe {copy} tracksound Platlift|0|wil_viro_lift_03_mid_lp.wav|25000|35000|127|128|0 tracksound Platlift|1|wil_viro_lift_03_start.wav|20000|30000|127|0|0 tracksound Platlift|2|wil_viro_lift_03_end.wav|20000|30000|127|0|0 tracksound switch6|0|TURNSWITCH.wav|5000|10000|127|0|0 notracksound switch6|1 tracksound switch6|2|TURNSWITCH.wav|5000|10000|127|0|0
