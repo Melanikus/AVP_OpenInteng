@@ -18304,10 +18304,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				}
 				else if (levelHiddenForHierarchy)
 				{
-					LevelView_HideModules(nullptr, 0, false);
+					HiddenModules_ShowAgain();
 					LevelView_HideObjects(nullptr, 0, false);
 					LevelView_HideBlocks(nullptr, 0);
-					hiddenModulesStale = true;   // Module Linking's hidden set comes back on the next frame
 				}
 
 				levelHiddenForHierarchy = want;
@@ -19171,6 +19170,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("surfaceflip", !(snapLive && snapForSurface) ? std::string() : std::to_string(surfaceFlip) + " " + host::SurfaceFlip_Words(surfaceFlip) + (surfaceAlignUp ? " up" : " closest"));   // F: the flip's index, its words and the align (CLOSEST once F is pressed)
 			StateLine_Add("surfacelive", !(snapLive && snapForSurface) ? std::string() : (surfaceCopy.empty() ? std::string("on") : surfaceCopy));   // P3: while the object follows the surface (SurfaceLiveStart), its live copy: "x y z drawn 0|1" (as gizmolive)
 			StateLine_Add("pickerattach", attachedNew && snapLive ? attachedName + " following" : std::string("off"));   // the picker's new object following the mouse (PlacementAttachStart)
+			{
+				bool viewHidesEveryModule = false;
+				size_t const viewHidesModules = LevelView_HiddenModuleCount(&viewHidesEveryModule);
+
+				StateLine_Add("viewhiddenmodules", viewHidesEveryModule ? std::string("all") : std::to_string((unsigned long long)viewHidesModules));   // the modules the level view hides now (hidden_objects.h is the truth; the view is handed it): "all" while a pass hides every module
+			}
 			StateLine_Add("splitscreen", placementSplit ? "1" : "0");   // the split screen (S)
 			StateLine_Add("placementtext", placementText ? "1" : "0");   // the frame's text (T)
 			StateLine_Add("levelchanged", LevelChangedSinceSave() ? "1" : "0");   // the level changed since its last save: the very mark Exit's save reads (LevelChangedSinceSave)

@@ -1016,6 +1016,7 @@ bool StrategyIconBox(uint8_t const id[8], int32_t mins[3], int32_t maxs[3]);   /
 void StrategyListClick(host::PickReport const &report, bool shift, int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
 void StrategySelectByTexture(host::PickReport const &report);
 extern bool hiddenModulesStale;
+void HiddenModules_ShowAgain();   // the end of a pass that hid every module: the view's list is emptied and the hidden set is handed to it again (strategy_data_screen.cpp)
 void ShotFinish(bool drawn, FlyCamera const &camera, bool levelDrawn, int windowWidth, int windowHeight);
 
 // OBJECT PLACEMENT'S CLICK (reassess/object-placement.md OP-120; FUN_004d9af0 0x4da83b-0x4da957 calls FUN_004d6520 on a left press in state 0 when not snapping): every object of the PLACEMENT LIST that has a
