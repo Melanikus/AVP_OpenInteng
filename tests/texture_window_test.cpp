@@ -1,6 +1,8 @@
 // texture_window_test.cpp: the Texture Map's texture window as inteng lays it out, and Texture Resize (openinteng/engine/model/texture_window.h; reassess/tm-b-window-layout.md). Written 2026-11-18
 // by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+#include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <string>
 #include <vector>
@@ -120,6 +122,34 @@ int main()
 	Check(dots.size() == 9 && dots[1].x == -23 && dots[8].x == -44, "leftward: the places go the line's way");
 	model::WindowDots(7, 7, 7, 7, 0, &dots);
 	Check(dots.empty(), "no length: no dot");
+
+	// WindowFtol and the four places (a hostile level's numbers): a none (not a number) has no whole number, __ftol gives it the indefinite integer (the lowest), a number past the whole
+	// numbers holds at the end, and a place's sum with the window's corner holds there too (no wrap, no undefined add)
+	{
+		double none = 0.0;
+		uint64_t const noneBits = 0x7ff8000000000000ull;
+		double const infinite = 1e308 * 10.0;
+
+		memcpy(&none, &noneBits, sizeof(none));
+		Check(model::WindowFtol(none) == INT32_MIN, "WindowFtol of a none is the lowest whole number (__ftol's indefinite integer)");
+		Check(model::WindowFtol(infinite) == INT32_MAX && model::WindowFtol(-infinite) == INT32_MIN, "WindowFtol of an infinite number holds at the end");
+		Check(model::WindowFtol(3.0e9) == INT32_MAX && model::WindowFtol(-3.0e9) == INT32_MIN, "WindowFtol of a number past the whole numbers holds at the end");
+		Check(model::WindowFtol(2.9) == 2 && model::WindowFtol(-2.9) == -2, "WindowFtol cuts toward zero");
+
+		model::TextureWindowState far;
+
+		far.winL = 40;
+		far.winT = 40;
+		far.viewL = 5;
+		far.viewT = 5;
+		far.scaleF = 1.0;
+		Check(model::WindowScreenX(far, 4.0e9) == INT32_MAX && model::WindowScreenY(far, 4.0e9) == INT32_MAX, "a place far past the whole numbers, with the window's corner added, holds at the highest (no wrap)");
+		Check(model::WindowScreenX(far, -4.0e9) == INT32_MIN + 40 && model::WindowScreenY(far, -4.0e9) == INT32_MIN + 40, "and far below is the lowest whole number plus the window's corner (it is in range: no hold needed)");
+		far.scaleF = 0.001;
+		Check(model::WindowTexelX(far, INT32_MAX) == INT32_MAX && model::WindowTexelY(far, INT32_MAX) == INT32_MAX, "a texel far past the whole numbers, with the view's corner added, holds at the highest");
+		far.scaleF = none;
+		Check(model::WindowScreenX(far, 100) == INT32_MIN + 40, "a none for the scale: the place is the lowest whole number plus the window's corner");
+	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
 

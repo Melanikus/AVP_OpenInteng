@@ -3,11 +3,23 @@
 #include "texture_window.h"
 
 #include <math.h>
+#include <string.h>
 
 namespace model
 {
 	int32_t WindowFtol(double value)
 	{
+		// A none (not a number) passes both range tests below, and under /fp:fast their comparisons promise nothing about it, so it is told by its bits: all the exponent bits set and a part after
+		// them. __ftol gives it the indefinite integer, the lowest whole number, and so does this
+		uint64_t bits = 0;
+
+		memcpy(&bits, &value, sizeof(bits));
+
+		if ((bits & 0x7ff0000000000000ull) == 0x7ff0000000000000ull && (bits & 0x000fffffffffffffull) != 0)
+		{
+			return -2147483647 - 1;
+		}
+
 		if (value >= 2147483647.0)
 		{
 			return 2147483647;
@@ -178,10 +190,22 @@ namespace model
 		return p;   // FUN_0055d230: -2 / -3 -> -4, -4 -> -8
 	}
 
-	int32_t WindowScreenX(TextureWindowState const &state, double u) { return WindowFtol((u - state.viewL) * state.scaleF) + state.winL; }
-	int32_t WindowScreenY(TextureWindowState const &state, double v) { return WindowFtol((v - state.viewT) * state.scaleF) + state.winT; }
-	int32_t WindowTexelX(TextureWindowState const &state, int32_t x) { return WindowFtol((x - state.winL) / state.scaleF) + state.viewL; }
-	int32_t WindowTexelY(TextureWindowState const &state, int32_t y) { return WindowFtol((y - state.winT) / state.scaleF) + state.viewT; }
+	// The four places add a corner to a whole number that can already be at the end of the whole numbers (a level's coordinates are not held tighter): the sum is made wide and held at the ends,
+	// never wrapped and never an undefined add
+	namespace
+	{
+		int32_t HoldSum(int32_t whole, int32_t corner)
+		{
+			int64_t const sum = (int64_t)whole + (int64_t)corner;
+
+			return sum > 2147483647ll ? 2147483647 : (sum < -2147483648ll ? -2147483647 - 1 : (int32_t)sum);
+		}
+	}
+
+	int32_t WindowScreenX(TextureWindowState const &state, double u) { return HoldSum(WindowFtol((u - state.viewL) * state.scaleF), state.winL); }
+	int32_t WindowScreenY(TextureWindowState const &state, double v) { return HoldSum(WindowFtol((v - state.viewT) * state.scaleF), state.winT); }
+	int32_t WindowTexelX(TextureWindowState const &state, int32_t x) { return HoldSum(WindowFtol(((double)x - state.winL) / state.scaleF), state.viewL); }
+	int32_t WindowTexelY(TextureWindowState const &state, int32_t y) { return HoldSum(WindowFtol(((double)y - state.winT) / state.scaleF), state.viewT); }
 
 	int WindowResizePress(TextureWindowState *state, int32_t x, int32_t y)
 	{
