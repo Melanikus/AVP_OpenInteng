@@ -1,6 +1,6 @@
 # ACCEPTANCE (11-18, red first): THE TEXT SCALE at 1, the owner's addition (Melanikus 11-16: "16px" too small at 2560 x 1440; 11-18). FontScale= in AVP_OpenInteng.ini (text_scale.h):
 # the panels are laid out in the editor's own pixels (the window's divided by the scale) and drawn times the scale, so inteng's 16-pixel letters are 16 window pixels tall (the
-# state line's fontpx) and every bar, row and dialog grows with them. A 2560 x 1440 window, the. The pictures are the whole window: the hub, its Options drop-down, Object Placement, its Name Object form.
+# state line's fontpx) and every bar, row and dialog grows with them. A 2560 x 1440 window, a size a person uses. The pictures are the whole window: the hub, its Options drop-down, Object Placement, its Name Object form.
 # (The harness clicks in the window's pixels at the state line's boxes, which are the editor's own: at a scale other than 1 this scenario drives by items and keys only.)
 # (Not Object > Find's list here: at 2560 x 1440 it has more cells than one frame draws, at every scale; the finding to 11-18.)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools

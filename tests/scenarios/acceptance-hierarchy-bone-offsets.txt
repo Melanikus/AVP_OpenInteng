@@ -1,7 +1,7 @@
 # ACCEPTANCE: TB-3, the bones' point offsets (2026-11-17; reassess/hierarchy-closeout-frost.md TB-3, FUN_0041eae0). After Attach shape to bones (0x41f804) and after Shift + V (0x47ad94)
 # inteng writes each SHPBONDT point record's +4..+0xc: the point's place in its bone's own frame in the reference pose (the point turned by the object's quaternion, the object's place added, the
 # bone's reference place taken away, then turned by the bone's reference matrix transposed; every product cut toward zero). Ours wrote 0, 0, 0 there, so a file Attach wrote differed from inteng's.
-# The file: ShotgunBot (MelPyth), whose one-frame sequence (7, 0) of "Marine with Shotgun" is given the reference numbers (10000, 0) that Attach needs (no file of the, nor any stock one, holds
+# The file: ShotgunBot (MelPyth), whose one-frame sequence (7, 0) of "Marine with Shotgun" is given the reference numbers (10000, 0) that Attach needs (no file of a person's, nor any stock one, holds
 # them: the art tools make them), by verify_bone_offsets prepare, into dietrich-proofs\tb3\ShotgunBot.RIF. The path: open it, Mode > Hierarchy, Hierarchy > Attach shape to bones, the object,
 # the hierarchy, then the sequence Attach goes on to ask for (FUN_0048b550(h, 1) -> Select Sequence, 0x48eb59: any one; MarineStand_Standard), Exit (the file saved: the Hierarchy mode's save point). The saved file, read back through the game's loader: two points of one bone are as far apart in their offsets as in the
 # world (a turn and a move keep distances), so the offsets are the points' places in their bones' frames, not 0, 0, 0.

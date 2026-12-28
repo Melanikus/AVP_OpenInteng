@@ -1,6 +1,6 @@
 // waterfall_gizmo.h: THE WATERFALLS ON OBJECT PLACEMENT (the owner's addition, 2026-11-29, through Bishop: Create > "Waterfall (AvPx)", "placed and sized with mouse
 // handles like Water Surface"; avpx_waterfall.h holds what a waterfall is and where the level keeps it, waterfall_sheet_gizmo.h the sums). Written 2026-11-29 by
-// Melanikus for AVP_OpenInteng, after his own water_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng, after water_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // - CREATE > Waterfall (AvPx): a sheet 4 m wide and 4 m high is made 6 m ahead of the view, its lip across the view (along x or z, whichever is nearer) 2 m above
 //   the eye and its foot 2 m below it, pouring toward the camera, with AvPx's stock picture 1 (the fall's stream) and its spray on; written into the level (the

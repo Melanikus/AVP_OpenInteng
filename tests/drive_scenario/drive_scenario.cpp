@@ -230,7 +230,7 @@ static bool PlainFileFullPath(std::string const &given, std::string *full)
 
 // LEVEL IS A NAME (2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
 // verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (the owner's-path walk on 11-18 ran the stock Genshd1
-// where it named the, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
+// where it named the mapper's own copy, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
 // command line opens <path> itself (start-args <path>, as a double click does). Otherwise false, and why says which file the editor opens and what to write instead.
 static bool LevelLineIsTheFileOpened(std::string const &level, std::string const &name, std::string const &ini, std::wstring const &startArguments, std::string *why)
 {

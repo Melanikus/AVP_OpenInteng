@@ -1,5 +1,5 @@
-# THE RAIN'S LOOK IN OPEN INTENG, for the owner before alpha.10 (2026-11-30: "How is the look of placing waterfall? and rain?"). Pictures only, on the
-# own StrandedRain (a private copy of the Custom\StrandedRain.rif, becd1d4b: 27 modules ticked): Module flags, a module clicked in the bunker, right-click > Add
+# THE RAIN'S LOOK IN OPEN INTENG, for the owner before alpha.10 (2026-11-30: "How is the look of placing waterfall? and rain?"). Pictures only, on a
+# StrandedRain (a private copy of Custom\StrandedRain.rif, becd1d4b: 27 modules ticked): Module flags, a module clicked in the bunker, right-click > Add
 # Flag > Rain (AvPx) (the pop-up, then the status); View Flag > Rain (AvPx) from 45 degrees round and up (the orange ticked modules and the blue outlines of where
 # their rain lands); the same over base, where the outlines sit on its roof. Written 2026-11-30.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif

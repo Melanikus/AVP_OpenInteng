@@ -1665,7 +1665,7 @@ int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onl
 
 // OP-137a (inteng: the SHPEXTFL's post_input_processing FUN_005149e0 -> FUN_00512fc0(0) runs WHILE THE RIF IS READ, vtable 0x5aeb9c +0x24, so nothing is ever drawn with the file's old
 // outside shapes): the refresh of a whole level FILE, for the open path to call on the editor's OWN copy (avp_rifs\OpenedByEditor\...) before the game loads it for the view (agreed with
-// 11-16: the open path is his). The file is opened by the game's hardened loader (OpenLevelFile::Open: hostile input), every outside shape is brought up to date (OutsideShapesUpdate,
+// 11-16: the open path is the person's own). The file is opened by the game's hardened loader (OpenLevelFile::Open: hostile input), every outside shape is brought up to date (OutsideShapesUpdate,
 // not forced), and only when one changed is the file written again, over THAT path (SaveAs: the game's loader checks the new bytes first). Never called with his own file. Silent as in
 // inteng (OP-139): each refusal goes to the log only. *why (when given) says what happened. Added 2026-11-16.
 // (its answer, OutsideRefresh, is in editor_shared.h: editor_main.cpp reads it too)

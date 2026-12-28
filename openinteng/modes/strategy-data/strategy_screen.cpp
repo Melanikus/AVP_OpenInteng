@@ -4678,7 +4678,7 @@ void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::RainModule shown;   // today's light rain, no wind of its own
 
-	// EVERY ROOM starts at the first raining room's rain and wind (12-01: on his StrandedWeather, 66 rooms with wind, a window at 2.44 and no wind
+	// EVERY ROOM starts at the first raining room's rain and wind (12-01: on a StrandedWeather copy, 66 rooms with wind, a window at 2.44 and no wind
 	// took the wind off every room with one OK), else at the light rain and no wind; PICKED modules at the first one's own if it rains
 	host::RainRead levelRain;
 

@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; 2026-11-21, the owner's report through Bishop: "We can't scroll down to see message 1001..."). The Message window's number list holds the
-# game's 53 numbers and one more of the, last: 54 rows. Here the last is message450.smk, the highest number the game's loader lets through (AvPx strategy_chunk.cpp
+# game's 53 numbers and one more of a person's own, last: 54 rows. Here the last is message450.smk, the highest number the game's loader lets through (AvPx strategy_chunk.cpp
 # MostLevelMessages; the editor never lists 1001: smk_header.h kMostMessageNumber, said to 11-21). The open list drew EVERY row under the box (dialogs.cpp), so its
 # foot ran off the window and the screen, and no person could reach the last rows. INTENG: the other lists of this kind are the DLL dialogs' Win32 drop-down lists, which show as many rows as
 # their resource's dropped height gives and then scroll, with a scroll bar, the mouse wheel and the keys. The Message number list is the owner's addition (inteng's box took a typed

@@ -156,7 +156,7 @@ namespace host
 	};
 
 	// The floor a marine stands on in the AI module, as the grid has it: every cell's floor point (the world's mm, y down) and the cells' edge (mm). And THE CEILING over it
-	// (THE LANES, the rule from his hand-built Ops01, 11-19: the route with the fewest boxes wins, so a lane holds where the ceiling is a few long boxes edge to edge and
+	// (THE LANES, the rule from a hand-built Ops01, 11-19: the route with the fewest boxes wins, so a lane holds where the ceiling is a few long boxes edge to edge and
 	// the floor under it many): the grid's ceiling cell straight over each floor cell where there is one (AutoPlotGrid_CeilingOver, the world's mm, y down). With these the
 	// ceiling is tiled too, in squares from kAutoPlotCeilingTile across, and the ways give only the walls
 	struct AutoPlotFloor

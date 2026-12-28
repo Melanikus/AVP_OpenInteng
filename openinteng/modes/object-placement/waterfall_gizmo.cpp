@@ -1,4 +1,4 @@
-// waterfall_gizmo.cpp: see waterfall_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after his own water_gizmo.cpp of the same day. AVP_OpenInteng's
+// waterfall_gizmo.cpp: see waterfall_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after water_gizmo.cpp of the same day. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code". The includes are water_gizmo.cpp's (editor_shared.h needs them).
 
 #include <windows.h>

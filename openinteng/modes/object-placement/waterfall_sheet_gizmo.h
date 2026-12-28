@@ -1,5 +1,5 @@
 // waterfall_sheet_gizmo.h: THE WATERFALL'S GIZMO, its sums with no window (the owner, 2026-11-29, through Bishop: "placed and sized with mouse handles like Water
-// Surface: the lip (start, end, height), the side it pours to, the bottom"). Written 2026-11-29 for AVP_OpenInteng, after his own
+// Surface: the lip (start, end, height), the side it pours to, the bottom"). Written 2026-11-29 for AVP_OpenInteng, after
 // water_surface_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A waterfall (avpx_waterfall.h) is a flat SHEET hanging straight down: its lip a line along x or z at the height top y, its foot the same line at bottom y. The

@@ -1,4 +1,4 @@
-// See waterfall_sheet_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after his own water_surface_gizmo.cpp of the same day (its marker, pull
+// See waterfall_sheet_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after water_surface_gizmo.cpp of the same day (its marker, pull
 // and outline sums). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "waterfall_sheet_gizmo.h"

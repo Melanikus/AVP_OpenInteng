@@ -99,7 +99,7 @@ namespace host
 	int const kAutoPlotMostCeilingLook = 64000;
 	bool AutoPlotGrid_CeilingOver(int32_t const at[3], int32_t most, AutoPlotPoint *found, std::string *why);
 
-	// THE ROOF OVER A PLACE (the ask 11-20: his open-sky verdicts must be the gate's; CeilingOver counts only the cells an alien clings to, and a door's polygons get
+	// THE ROOF OVER A PLACE (the ask 11-20: the open-sky verdicts must be the gate's; CeilingOver counts only the cells an alien clings to, and a door's polygons get
 	// none but their floor, nor does a roof with no room to cling): the nearest POLYGON of any module, doors too, that the line straight up from `at` (the world's mm, y
 	// down) crosses at least 300 mm above it and at most `most` above it (held to kAutoPlotMostCeilingLook), FACING DOWN (the ruling 11-20, on the game's collision:
 	// a polygon is touched only from its front, dynamics.cpp:4486-4487, so an up-facing floor's top seen from below holds no hanging alien); a still object's polygons are not

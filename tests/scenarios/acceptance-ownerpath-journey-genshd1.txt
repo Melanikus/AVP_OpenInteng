@@ -1,5 +1,5 @@
 # ACCEPTANCE (11-18, THE OWNER'S PATH before the beta, Bishop): THE MAPPER'S JOURNEY (acceptance-mapper-journey's steps) on THE Genshd1.rif, the copy in the game
-# folder that our editor saved on 2026-11-17 (sha256 c3a0fcac154bd31b..., copied read-only to drake-ownerpath/the-originals; this scenario's own copy is the one it names below, so no
+# folder that our editor saved on 2026-11-17 (sha256 c3a0fcac154bd31b..., copied read-only to drake-ownerpath/his-originals; this scenario's own copy is the one it names below, so no
 # other editor opens the same file), opened as a double click. The level is made one nobody can start in (its one player start deleted), then given what a map needs, each by the
 # bars and the view: a player start where the level's own was (-120361 17351 5888, scale 1: read through the game's loader by verify_objects), an object of a shape THE level has
 # (Medbox01, from the chooser's list of the level, not Invasion's Smrtam01), a texture on the polygon in the middle of the view, a light at the view, and the saves. The state line

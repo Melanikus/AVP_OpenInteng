@@ -7,7 +7,7 @@
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as check-water.js): the recipe is one of the six names below, and each has its own fixed file names,
 // read and written inside the folder it is run in.
 //   plain-derelict   avp_rifs/Derelict.RIF as it is, into water-made/plain/Derelict.RIF: the scenario's own copy, opened by its whole path from outside
-//                    avp_rifs as a player opens the map, so a Save written over the opened file lands on it, never on the data folder's level
+//                    avp_rifs as a player opens their own map, so a Save written over the opened file lands on it, never on the data folder's level
 //   plain-genshd1    avp_rifs/Genshd1.RIF the same way, into water-made/plain/Genshd1.RIF
 //   pool-derelict    Derelict unpacked, with one water surface added at its end (x -7750 to 70672, z -142670 to 3708, at y 1014, the stock picture 4
 //                    repeated every 16 m), into water-made/pool/Derelict.RIF

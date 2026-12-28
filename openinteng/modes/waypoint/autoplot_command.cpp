@@ -653,7 +653,7 @@ namespace
 					found = host::AutoPlotGrid_RoofOver(job.exitsWorld[e].data(), host::kAutoPlotCeilingLook, &soffit, &why);
 				}
 
-				// THE DOORWAY'S TOP IS THE LOWER CEILING (the gate 11-20, his soffit since lanes10): the roof's polygon straight over the exit point, and over the point back
+				// THE DOORWAY'S TOP IS THE LOWER CEILING (the gate 11-20, the soffit since lanes10): the roof's polygon straight over the exit point, and over the point back
 				// inside this AI module, where either is more than kAutoPlotSoffitLower under the one found (y is down: greater); an alien crosses at the doorway's top. medoor02:
 				// its door boxes went to a 5.8 m ceiling cell further back, past the 3.9 m lintel that no cell an alien clings to is on
 				for (int side = 0; found && side < 2; side++)
