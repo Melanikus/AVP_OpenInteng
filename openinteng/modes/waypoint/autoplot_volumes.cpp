@@ -1084,7 +1084,7 @@ namespace host
 				double const out = (d.middle[a] - edge) * s;   // how far out past this side
 				double const outAcross = std::max(f.lo[b] - d.middle[b], d.middle[b] - f.hi[b]);   // how far out past the side's ends (> 0: off its span)
 
-				// (its own floor's doorway off the side's span, out past the floor's CORNER: on the side it lies farthest out past; Drake on 544831f0, EXT-01's doorway 5.7 m
+				// (its own floor's doorway off the side's span, out past the floor's CORNER: on the side it lies farthest out past; on 544831f0, EXT-01's doorway 5.7 m
 				// past its west side and 1.6 m past its north side, where the LOW climbed west toward it)
 				door = door || (along && fabs(d.middle[a] - edge) <= kAutoPlotVolumeSide + e) || (laneRect[(size_t)x] == (int)i && out > 0.0 && (along || out >= outAcross));
 			}
@@ -1332,7 +1332,7 @@ namespace host
 		std::vector<int> climbOf(rects.size(), -1);
 
 		// CLIMB-IN: on each climb side, 2.4 m at the side's middle, from 100 into the room over the side's whole reach and 200 past it, the floor to the ceiling. Its centre
-		// 300 under the ceiling and 100 beyond the side's face at that height (a tube's upper face is 300 out there, so 400 out: Drake's; a wall at its reach). Climbing,
+		// 300 under the ceiling and 100 beyond the side's face at that height (a tube's upper face is 300 out there, so 400 out; a wall at its reach). Climbing,
 		// the heading flattened onto each face (NPCSetVelocity, bh_ais.c:704-724) runs up the side to the ceiling's edge
 		for (size_t i = 0; i < rects.size(); i++)
 		{

@@ -743,7 +743,7 @@ namespace host
 
 		std::vector<AutoPlotLevelBox> boxes = lv.boxes;
 
-		// EACH EXIT BY THE VOLUME PLANNER'S EXIT RULE (autoplot_volumes.cpp, Dietrich's: the doorway passage, 600 inside to 1200 past its middle, 600 each side, 200 under
+		// EACH EXIT BY THE VOLUME PLANNER'S EXIT RULE (autoplot_volumes.cpp: the doorway passage, 600 inside to 1200 past its middle, 600 each side, 200 under
 		// the floor to more than 1000 under the soffit; its centre 1000 past the middle at mid-door height, then the exit point): the levels' stand-in replaced
 		for (AutoPlotLevelBox &b : boxes)
 		{
@@ -1009,7 +1009,7 @@ namespace host
 		}
 
 		std::vector<int> part(plan.list.size(), -1);
-		// A LINK OUTSIDE THE LIST (the order, 11-23, with the plot's budget): the flood marks part[] by each link's own number. Every link here is made
+		// A LINK OUTSIDE THE LIST (the order of 11-23, with the plot's budget): the flood marks part[] by each link's own number. Every link here is made
 		// by LinkBoth from two places checked to be in the list (the lv.links loop above), and the list only grows before the links are made, so none is
 		// outside it today: DEFENSIVE. A later change that broke that refuses the module, named with the numbers, instead of writing past part[]'s end
 		int32_t outsideLink = -1;

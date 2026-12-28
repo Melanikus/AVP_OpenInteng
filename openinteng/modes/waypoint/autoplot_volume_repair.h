@@ -9,10 +9,10 @@
 //
 // THE RULES, in this order, each named in the plan's notes (a note that starts "repair:", which the refusal line shows):
 //   V1 A BOX WITH NO LINKS THAT HOLDS NO EXIT POINT IS TAKEN OUT. No alien can enter it or leave it, so it is a scrap (the checker would refuse the module: "cannot
-//      reach"). The planner should not make one (Dietrich removes them at the source); this is the safety net. The links after it are renumbered, and the plan's lists that
+//      reach"). The planner should not make one (they are removed at the source); this is the safety net. The links after it are renumbered, and the plan's lists that
 //      run beside the boxes (climbing, volumeRoles) or name boxes (doorBox, exitBox, doorFloors, floorBoxes) follow.
 //   V2 A CENTRE IN ANOTHER BOX IS MOVED FLAT (x and z only: its height is the planner's choice, a climb's top or a doorway's middle) inside its own box, to the
-//      nearest place no other box holds: along the box's long side first, then across it, then both. A LOW centre (a sloped side's climb: it sits on its face, Drake's
+//      nearest place no other box holds: along the box's long side first, then across it, then both. A LOW centre (a sloped side's climb: it sits on its face, the case
 //      hand6g) is never moved, only named; a HIGH's is V3's. A centre with no such place is left where it is and named; the checker then refuses the module, as before.
 //   V3 A HIGH'S CENTRE IN ANOTHER BOX (an entry, nearly always: 11-20, "the entry stops reaching over the HIGH"; seam agreed). The planner puts a
 //      HIGH's centre 1 past the floor's edge and kAutoPlotInto over the ceiling, so an alien on the upper face is pulled up onto the ceiling (hand6g). When an entry

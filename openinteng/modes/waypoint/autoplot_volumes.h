@@ -7,7 +7,7 @@
 //   FLOOR      one a floor rectangle (the floor cells in the fewest big rectangles), 200 under the floor to 1500 over it; its centre the middle, 750 over the floor
 //   CLIMB-IN   one a floor rectangle that has a ceiling and a wall (the climb ways' wall steps): 2.4 m along that wall at the rectangle's middle, 200 into the wall to 450 off it,
 //              the floor to the ceiling; its centre high on the wall, 100 OFF it (600 under the ceiling, or 100 under the entries it leads onto): on a wall an alien moves
-//              only in the wall's plane (NPCSetVelocity, bh_ais.c:704-724), so the heading there is straight up it; and a centre the alien's own box can HOLD (Vasquez's
+//              only in the wall's plane (NPCSetVelocity, bh_ais.c:704-724), so the heading there is straight up it; and a centre the alien's own box can HOLD (the
 //              climbwalk 11-20: held by 2 boxes the game heads for the start box's centre until it holds it, bh_waypt.c:169-176; one inside the wall it never does)
 //   GET-OUT    the attack drop, at the biggest ceiled rectangle's middle: 700 under the ceiling (a hanging alien's lower corners) down to 1500 over the floor; its centre its bottom
 //              middle: from the ceiling straight down, so in the player's module the game throws it off onto him (Bh_near.c:984-1000). None when the room is under 2.6 m
@@ -49,7 +49,7 @@ namespace host
 	int32_t const kAutoPlotVolumeSloped = 600;         // a side reaching more than this past the floor is SLOPED (a tube's 45-degree faces): its climb in LOW and HIGH
 	int32_t const kAutoPlotVolumeLowOver = 400;        // LOW reaches this far over the vertex's height, HIGH down to it: they overlap by this (the hand-over; the hand6g
 	                                                   // had 500: 400 keeps the climb-side HIGH's aim, 495 over it, out of LOW)
-	int32_t const kAutoPlotVolumeHighUp = 1000;        // VASQUEZ'S RULE 2 (11-20, the game's own frames at gencor01's climb with Rebellion's NPC_IsObstructed): a climb-side
+	int32_t const kAutoPlotVolumeHighUp = 1000;        // RULE 2 (11-20, the game's own frames at gencor01's climb with Rebellion's NPC_IsObstructed): a climb-side
 	int32_t const kAutoPlotVolumeHighUnder = 300;      // HIGH's aim this far up the upper face from the crease and this far under the face, this far along the tube
 	int32_t const kAutoPlotVolumeHighAlong = 2500;     // from the climb's middle (a corridor's halves; a piece over the whole climb is straight over it). The climber
 	                                                   // lands with its up axis 60-80 degrees behind the face: an aim far up it is turned into it (11 frames, Avoidance).

@@ -12,7 +12,7 @@
 // A STEP STOPPED: box V may no longer step to box W (W lists V with One way, V's link to W One way the other direction: inteng's own one-way link, Add Link's "only W to V";
 // the stock search never takes it, bh_waypoint.cpp:767). W may still step to V. Stopped both ways, the two are no longer joined (Delete Link).
 // THE RULES:
-//   (rules 1 and 2 not at a HANGING-BAND exit, Dietrich's: its point less than a hanging alien's 900 under its doorway's top; at Genshd1's start exit 0 -> top, 779
+//   (rules 1 and 2 not at a HANGING-BAND exit: its point less than a hanging alien's 900 under its doorway's top; at Genshd1's start exit 0 -> top, 779
 //   under, they made 4 back places)
 //   1. each lane exit's door box joined to its exit's target box (the last box that holds the exit point, a floor box), aliens only, both ways, when they are not: the
 //      planner's own join at its other exits. Only at an exit whose doorway has a CLIMB STATION: an alien in the exit box then heads for the door box's centre over a

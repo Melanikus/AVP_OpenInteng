@@ -26,9 +26,9 @@ namespace host
 	                                                  // modules and apply to them"), planned as one set so their lanes join across the doorways between them
 	size_t const kAutoPlotMostSpotsPerAiModule = 6;   // marine stand spots added to the exits as goals
 	size_t const kAutoPlotMostPairs = 40;             // goal pairs searched per AI module (each twice: alien and floor)
-	// THE PLOT'S BUDGET (the order, 11-23: the caps multiply, so a hostile map's plot ended only after a very long time): the cells one AI module's way
+	// THE PLOT'S BUDGET (an order of 11-23: the caps multiply, so a hostile map's plot ended only after a very long time): the cells one AI module's way
 	// searches may look at IN ALL. A module past it stops searching there and is refused, named with its numbers, and nothing of it is written. Set from the
-	// data: the hidden run over the 63 stock levels (5a5982e4, dietrich-proofs/plotwork-5a5982e4) counted 10,770 AI modules, the most 2,212,533 cells
+	// data: the hidden run over the 63 stock levels (5a5982e4) counted 10,770 AI modules, the most 2,212,533 cells
 	// (nostromo footy37), the 99th percentile 761,381, the median 17,893; so 4,000,000 is 1.8 times stock's most. Before it, the caps alone let a module
 	// look at kAutoPlotMostPairs x 2 x kAutoPlotMostLooks = 16,000,000 cells.
 	size_t const kAutoPlotMostModuleLooks = 4000000;
@@ -49,7 +49,7 @@ void AutoPlotCommand_Frame();
 
 // THE BUDGET's setting, [Editor] AutoPlotMostModuleLooks= in the user's own AVP_OpenInteng.ini (a map can't set it), read at start-up (editor_main.cpp): any number
 // from 1 to kAutoPlotMostModuleLooksSet is the budget, LOWER (a test's way to make a module hit it on a stock level) or HIGHER (a mapper whose own big map needs it:
-// the owner, 11-23, "Don't decrease map precision because it would take longer"; Bishop 2: the refusal says how); a bigger one is held to
+// the owner, 11-23, "Don't decrease map precision because it would take longer"; the refusal says how); a bigger one is held to
 // kAutoPlotMostModuleLooksSet; 0 or none keeps kAutoPlotMostModuleLooks. A run takes it as it starts; the harness's state field plotbudget says it
 void AutoPlotCommand_SetModuleBudget(size_t looks);
 size_t AutoPlotCommand_ModuleBudget();

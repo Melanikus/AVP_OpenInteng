@@ -4,7 +4,7 @@
 //
 // THE WORLD: the game's millimetres, y DOWN; a waypoint's numbers are the file's, the world's being the file's times the level's scale (waypoint_view.cpp World: toward zero), and the
 // 3D view draws each box from its min and max (a minimised one, not the current, as a cube 200 each way round its aim point, kWaypointMinimisedHalf).
-// THE CLICK (the readings Bishop agreed 11-18): the box the line from the camera meets first (its way in nearest; not one the camera is inside; not behind the wall the game's line of
+// THE CLICK (the readings agreed 11-18): the box the line from the camera meets first (its way in nearest; not one the camera is inside; not behind the wall the game's line of
 // sight met) becomes the current waypoint; a FLOOR (a face whose normal is within 45 degrees of straight up) of the AI module gets a new box; anything else lets the current go.
 #pragma once
 

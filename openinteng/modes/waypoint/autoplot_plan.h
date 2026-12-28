@@ -52,7 +52,7 @@ namespace host
 	// CE_ALIEN), and its collision box never turns (dynamics.cpp:5568-5613), so on a ceiling it hangs with its position 900 under it: corners AT the ceiling and 900 below.
 	// So at a doorway with a ceiling (the grid's ceiling over the exit point, at most kAutoPlotSoffitLook above): a DOOR BOX on the doorway's top (the soffit), from
 	// kAutoPlotLaneBack inside this AI module to kAutoPlotLaneOver past the doorway's middle (more than the corners' 450: the next module's door box holds the alien the moment
-	// its module changes;), down kAutoPlotLaneDrop under the soffit, its centre inside it, linked aliens only; the exit point's own box under it with its top at least
+	// its module changes), down kAutoPlotLaneDrop under the soffit, its centre inside it, linked aliens only; the exit point's own box under it with its top at least
 	// kAutoPlotHangClear under the soffit, so a crawling alien is never in the box of its target; and every floor box under a ceiling box cut to kAutoPlotHangClear under it
 	int32_t const kAutoPlotExitPast = 100;       // an exit point lies about this far past its doorway's middle (the measures: about 100 inside the next module)
 	int32_t const kAutoPlotSkyPast = 1500;       // OPEN SKY PER DOORWAY: the floor this far past a doorway's middle is where the lane would go on (past a soffit's depth)
