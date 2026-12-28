@@ -11069,6 +11069,26 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	rows.push_back(acoustic);
 
+	// Light Sourcing's Save Intensities waiting its two frames (the message is seen first, the work is done two frames later: lightSavePending): it lets go by itself
+	host::LevelHolder lightSave;
+
+	lightSave.who = "Light Sourcing's Save Intensities";
+	lightSave.holds = [](std::string *what)
+	{
+		if (lightSavePending <= 0)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "Save Intensities is running";
+		}
+
+		return true;
+	};
+	rows.push_back(lightSave);
+
 	return rows;
 }
 
