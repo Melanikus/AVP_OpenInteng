@@ -14,4 +14,4 @@ expect-status Water source 1 made ahead of the view
 close-editor
 expect-dialog Save changes?
 click-button-closes Yes
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-water-verifiers/verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1 0 tap 1 source 0 -5 4000 500 100000 ""
+verify verify_water_taps.exe {exedir}AVP_OpenInteng\edited\Invasion-edited.rif count 1 0 tap 1 source 0 -5 4000 500 100000 ""
