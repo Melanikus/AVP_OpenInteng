@@ -1,8 +1,8 @@
 # ACCEPTANCE (red first): Light Sourcing's copied light is FORGOTTEN when the screen starts (LS-7; inteng clears its clipboard at the screen's start: DAT_00703e50 = 0 at 0x4aa851) and when the level goes.
 # Ours kept the number of the copied light (or a placed light's ID) across the screen's visits and across a reopen, so V on a later visit pasted a light copied on an earlier one.
-# By his path: open the file, bar to Light Sourcing, select a light, C, Mode > Exit, bar to Light Sourcing again, V.
+# The path: open the file, bar to Light Sourcing, select a light, C, Mode > Exit, bar to Light Sourcing again, V.
 # RED on a build that keeps the copy: the second visit's V does not say "copy a light first".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction
@@ -15,6 +15,18 @@ expect-status Light 62 copied
 click-bar Mode > Exit
 expect-screen Construction
 click-bar Mode > Light Sourcing
+expect-screen Light Sourcing (with Doors)
+key V
+wait 300
+expect-status Paste: copy a light first (C)
+
+# THE LEVEL GOES: a light copied on this visit is forgotten when the level is opened again (reopen-level keeps the screen), as it is at the screen's start
+face-light 62
+key C
+wait 300
+expect-status Light 62 copied
+reopen-level
+wait 600
 expect-screen Light Sourcing (with Doors)
 key V
 wait 300
