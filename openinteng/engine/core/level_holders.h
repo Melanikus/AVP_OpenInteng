@@ -1,4 +1,4 @@
-// level_holders.h: WHAT EACH SCREEN HOLDS OF THE OPEN LEVEL, asked before the level goes (the window's close; later the editor's own reopen). Written 2026-12-27
+// level_holders.h: WHAT EACH SCREEN HOLDS OF THE OPEN LEVEL, asked before the level goes (the window's close, and every reopen: level_reopen.h LevelReopen_MayGo). Written 2026-12-27
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no editor state, no game header, no window;
 // tests/host_level_holders_test.cpp runs every row of it.
 //

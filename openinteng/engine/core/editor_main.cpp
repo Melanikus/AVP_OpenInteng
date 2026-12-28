@@ -10943,7 +10943,8 @@ static char const *LevelRunNow()
 		AutoLinkRunning() ? "AutoLink runs on the level" : DeleteLinksRunning() ? "a links delete runs on the level" : nullptr;
 }
 
-// WHAT EACH SCREEN HOLDS OF THE LEVEL, for the window's close (level_holders.h has the rule): one row for each holder, in the order of writing (a sub-mode before its
+// WHAT EACH SCREEN HOLDS OF THE LEVEL, for the window's close and for every reopen (level_holders.h has the rule; LevelReopen_MayGo asks it): one row for each holder, in the
+// order of writing (a sub-mode before its
 // screen). Each row reads its holder's own state, never which screen is shown, and writes with the holder's own write, never a second way to write it. The close knows
 // no screen by name, only these rows. (Shape Mode's cut pieces, which ask a question of their own, are asked first by the close itself, as before.)
 static std::vector<host::LevelHolder> TheLevelHolders()
@@ -11026,6 +11027,107 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 		return true;
 	};
 	rows.push_back(draft);
+
+	// ROWS THAT HOLD THE LEVEL WITH NO WORK TO WRITE (no write: the close does not list them; the reopen waits on them, LevelReopen_MayGo). Texture Map takes a copy of the level
+	// as it opens, and its Backspace and its leave question's No put that copy back: opened again under it, the copy would go over another open of the level (TM-3)
+	host::LevelHolder textureMap;
+
+	textureMap.who = "Texture Map";
+	textureMap.holds = [](std::string *what)
+	{
+		if (!onTextureMap)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "Texture Map is open (its copy of the level, taken as it opened, is put back by Backspace)";
+		}
+
+		return true;
+	};
+	rows.push_back(textureMap);
+
+	// Sky Map's drag (SK-4): a body being moved holds its place and its orbit's numbers in the view until the button is let go
+	host::LevelHolder skyDrag;
+
+	skyDrag.who = "Sky Map's drag";
+	skyDrag.holds = [](std::string *what)
+	{
+		if (!host::StarProof_HandleDragging())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "a body is being moved on Sky Map";
+		}
+
+		return true;
+	};
+	rows.push_back(skyDrag);
+
+	// Shape Mode's held shape: its number and the slice cut from the level's bytes are the old open's (the reopen runs the shape's Apply into whichever shape has that number, SM-F1)
+	host::LevelHolder shapeMode;
+
+	shapeMode.who = "Shape Mode";
+	shapeMode.holds = [](std::string *what)
+	{
+		if (!host::ShapeMode_Has())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "Shape Mode holds a shape (its number and the slice cut from the level's bytes)";
+		}
+
+		return true;
+	};
+	rows.push_back(shapeMode);
+
+	// Acoustic Mode's picked modules (by their objects' IDs): not let go by a reopen, so they would name objects of the level that went; leaving the mode lets every pick go
+	host::LevelHolder acoustic;
+
+	acoustic.who = "Acoustic Mode";
+	acoustic.holds = [](std::string *what)
+	{
+		if (acousticPicks.empty())
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "modules are picked in Acoustic Mode";
+		}
+
+		return true;
+	};
+	rows.push_back(acoustic);
+
+	// Light Sourcing's Save Intensities waiting its two frames (the message is seen first, the work is done two frames later: lightSavePending): it lets go by itself
+	host::LevelHolder lightSave;
+
+	lightSave.who = "Light Sourcing's Save Intensities";
+	lightSave.holds = [](std::string *what)
+	{
+		if (lightSavePending <= 0)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "Save Intensities is running";
+		}
+
+		return true;
+	};
+	rows.push_back(lightSave);
 
 	return rows;
 }
@@ -15910,16 +16012,36 @@ static void ShapesSearchTheOpenedLevel()
 
 bool LevelReopen_MayGo(std::string *why)
 {
-	// a window WAITING its turn would be put up on the next level, and an open BOX (a message, a question, a form) answered after the level has gone: either one was
-	// asked for on this level, and its answer holds this level's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered (Dialogs_DismissList)
-	char const *const no = host::Dialogs_Waiting() > 0 ? "a window waits its turn" : host::Dialogs_OpenBox() != 0 ? "a window is open" : nullptr;
+	// a window WAITING its turn would be put up on the next level, and an open window (a message, a question, a form, or a LIST) answered after the level has gone: either one was
+	// asked for on this level, and its answer holds this level's numbers; and a typed question (promptFor) the same. The open list is asked too (design D3): the reopen no longer lets it
+	// go unanswered; once its window is answered, the reopen runs
+	char const *const no = host::Dialogs_Waiting() > 0 ? "a window waits its turn" : host::Dialogs_IsOpen() ? "a window is open" : promptFor != kPromptNone ? "a question is open" : nullptr;
 
 	if (no && why)
 	{
 		*why = no;
 	}
 
-	return !no;
+	if (no)
+	{
+		return false;
+	}
+
+	// AND WHILE ANY SCREEN HOLDS SOMETHING TIED TO THE OPEN LEVEL (level_holders.h, the table the window's close asks too: a flight, Gravity, a track being edited, a changed
+	// list of adjacent modules, Sky Map's draft or a drag, Texture Map): the first of them, in its own words. Opened again under it, the held thing would be the old open's
+	std::string who, what;
+
+	if (host::LevelHolders_First(TheLevelHolders(), &who, &what))
+	{
+		if (why)
+		{
+			*why = what.empty() ? who : what;
+		}
+
+		return false;
+	}
+
+	return true;
 }
 
 bool LevelReopen_Open(char const *levelName, std::string *why)
@@ -15959,7 +16081,6 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	ModuleOverlapsOff();   // and so do Module Overlaps' colours and its picked module
 	host::Selection_Clear();
 	levelSourcePath.clear();
-	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
 
 	// opened by its name from the data folder, as main() opens one named with Level=: the outside shapes refreshed in memory, lighting off as
 	// inteng starts every file
@@ -15983,6 +16104,26 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 
 // THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no typed prompt is up, no key or mouse button is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
 // The shapes questions open only then (shapes_start_screen.h), and anything else that waits for the hub asks the same
+// Whether a key or a mouse button is held (the one test the hub's quiet and the reopen that waits both ask)
+static bool AKeyOrButtonIsHeld()
+{
+	// a button held: the messages say so, and in a shown run the mouse itself (key_reader.h)
+	if (host::KeyReader_Held(1, mouseDown, NobodyWatching()) || host::KeyReader_Held(2, mouseDown, NobodyWatching()))
+	{
+		return true;
+	}
+
+	for (int key = 0; key < 256; key++)
+	{
+		if (keyDown[key])
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 bool TheHubIsQuiet()
 {
 	if (barScreen != host::kIntengHub || MenuLoopUp() || promptFor != kPromptNone || host::AllStockMaps_Busy() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
@@ -15990,21 +16131,7 @@ bool TheHubIsQuiet()
 		return false;
 	}
 
-	// a button held: the messages say so, and in a shown run the mouse itself (key_reader.h)
-	if (host::KeyReader_Held(1, mouseDown, NobodyWatching()) || host::KeyReader_Held(2, mouseDown, NobodyWatching()))
-	{
-		return false;
-	}
-
-	for (int key = 0; key < 256; key++)
-	{
-		if (keyDown[key])
-		{
-			return false;
-		}
-	}
-
-	return true;
+	return !AKeyOrButtonIsHeld();
 }
 
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
@@ -17306,6 +17433,24 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		shapes.say = [](std::string const &words) { statusWords.Say(words.c_str(), StatusSayer::Other); };
 		shapes.reopen = ShapesReopenTheLevel;
 		shapes.hubIsQuiet = TheHubIsQuiet;
+		// the reopen that waits (design D2): held by the table of holders, or by a run on the level; and input busy: a key or a button held, or a menu open
+		shapes.reopenHeld = [](std::string *what)
+		{
+			std::string why;
+
+			if (LevelReopen_MayGo(&why))
+			{
+				return false;
+			}
+
+			if (what)
+			{
+				*what = why;
+			}
+
+			return true;
+		};
+		shapes.inputBusy = []() { return AKeyOrButtonIsHeld() || MenuLoopUp(); };
 		host::ShapesStartScreen_Begin(shapes);
 		ShapesSearchTheOpenedLevel();
 	}

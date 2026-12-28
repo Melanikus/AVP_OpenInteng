@@ -1,0 +1,28 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER TEXTURE MAP (TM-3; level_holders.h, level_reopen.h LevelReopen_MayGo). Texture Map takes a copy of the level as it opens,
+# and its Backspace and its leave question's No put that copy back: opened again under the screen, the copy would go over another open of the level. Every reopen (the harness's
+# here, the editor's own after a shapes search, All stock maps) now asks the holders' table first, and Texture Map is a row of it: refused, the level left as it was. Out of the
+# screen (no change made, so its leave asks nothing), the reopen runs.
+# The level is the scenario's own copy of the game's Derelict (make-water-level.js plain-derelict), opened by its path.
+# RED on the build before: the level is opened again under Texture Map ("reopen-level refused" fails).
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-derelict
+level {datadir}/water-made/plain/Derelict.RIF
+start-args {datadir}/water-made/plain/Derelict.RIF
+pictures off
+state
+expect-screen Construction
+item 0x46
+wait 400
+state
+expect-screen Texture Map
+reopen-level refused
+state
+expect-screen Texture Map
+# out of the screen: nothing was changed, so its leave asks nothing; then the reopen runs
+item 0x5
+wait 400
+expect-no-dialog
+expect-screen Construction
+reopen-level
+wait 1500
+state
+expect-screen Construction

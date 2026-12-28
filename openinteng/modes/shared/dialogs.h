@@ -55,9 +55,6 @@ namespace host
 	// and nothing changes, for 0 and for any number that is not a list of that asker's still open or waiting
 	bool Dialogs_LetGoList(uint32_t number);
 
-	// THE LEVEL GOES (LevelReopen_Open only): the open list, whoever asked for it, is taken away without its answer, since what it lists is the level that goes
-	void Dialogs_DismissList();
-
 	// The number of the open box (a message, a question, a text window or a form); 0: none. For the harness, which presses the open form's parts as a person would
 	uint32_t Dialogs_OpenBox();
 

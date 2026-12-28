@@ -43,6 +43,11 @@ namespace host
 		// whether the Construction hub is the screen and quiet now (the editor's: no menu loop, no key held, nothing running on the level): the two forms open only then
 		// and wait on any other screen. None given: always yes (a host with no screens)
 		std::function<bool()> hubIsQuiet;
+		// THE REOPEN WAITS, THEN RUNS BY ITSELF (the reopen-waits design, D2). Whether something holds the level now (the editor's table of holders, level_holders.h, and what runs on it), with its
+		// plain words; and whether a key or a mouse button is held or a menu is open. The first search's reopen, refused by a holder, does not give up: it waits, the status line says on what, and
+		// at the first frame nothing holds and no key or button is held it runs and says so. None given: nothing holds and no input is held (a host with no screens)
+		std::function<bool(std::string *what)> reopenHeld;
+		std::function<bool()> inputBusy;
 	};
 
 	// At the start, once its level is open

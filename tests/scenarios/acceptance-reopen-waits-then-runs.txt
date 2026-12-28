@@ -1,0 +1,32 @@
+# ACCEPTANCE (red first): THE START SEARCH'S REOPEN WAITS FOR A SCREEN THAT HOLDS THE LEVEL, THEN RUNS BY ITSELF (the reopen-waits design, D2; shapes_start_screen.h). The first search that wrote
+# shapes opens the level again so they are drawn (editor_main.cpp ShapesReopenTheLevel). Refused by a holder (here Texture Map, a row of the holders' table), it used to give up: the status
+# line said to open the level again by hand, and the shapes stayed undrawn. Now it waits, says so and on what ("the level is opened again by itself once nothing holds it (now: <what>)"), and at the first frame
+# nothing holds and no key, button or menu is up it runs by itself and says so.
+# The steps: Invasion with ShapesInTests=1 (the FOUND form's Yes on the hub), Mode > Texture Map while the search runs, the search's end (the reopen is refused: the screen stays and the
+# status line says what it waits on), then the screen left (nothing was changed, so its leave asks nothing): the level is opened again by itself, and the status line says so.
+# RED on the build before: the search's end says to open the level again by hand, and after the screen is left the level is not opened again.
+#ini ShapesInTests=1
+# changes-data
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+wait-moving 20000 shapes (the form is open)
+expect-dialog Open Inteng
+click-button Yes
+expect-no-dialog
+expect-field-has shapes searching
+item 0x46
+expect-screen Texture Map
+
+# ---- the search ends while Texture Map holds the level: the reopen waits, and says on what
+wait-moving 180000 shapes done;
+expect-field-has shapes new shapes in shape_rifs
+expect-screen Texture Map
+expect-status the level is opened again by itself once nothing holds it (now: Texture Map
+
+# ---- the screen is left: nothing holds the level any more, and the reopen runs by itself
+item 0x5
+wait-status 20000 the level was opened again to show its new shapes
+state
+expect-screen Construction
