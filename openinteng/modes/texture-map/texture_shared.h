@@ -48,6 +48,7 @@ int32_t TextureUndo_Steps();
 
 // The state line's "texturerings" words (texture_map_screen.cpp): the edits ring's steps, the texture window's own ring (steps back open / steps forward open), the current texture and the texture area
 std::string TextureRings_Words();
+std::string TextureNodes_Words();   // the window's nodes as whole numbers ("u,v;u,v;..."), or "off": its own state field, so a scene can remember it and compare it after a step
 
 // The edits ring emptied and made again (FUN_0057e630, at the mode's entry 0x54bcbe)
 void TextureUndo_Reset();

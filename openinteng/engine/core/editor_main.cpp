@@ -18838,6 +18838,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
+		StateLine_Add("texturenodes", onTextureMap ? TextureNodes_Words() : std::string("off"));   // Texture Map: the texture window's nodes (TM-15's scenes remember them and compare them after a step of the window's ring)
 		StateLine_Add("texturerings", onTextureMap ? TextureRings_Words() : std::string("off"));   // Texture Map: the polygon screen's edits ring, the texture window's own ring (held / forward open), the current texture and the area (texture_shared.h)
 		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)

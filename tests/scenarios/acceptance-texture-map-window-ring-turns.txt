@@ -1,0 +1,54 @@
+# ACCEPTANCE (red first): THE TEXTURE WINDOW'S OWN RING TAKES BACK THE FLIPS, THE TEXTURE CENTRE TURNS AND AN ARROW (TM-15, the nodes' family).
+# Inteng records the window before X-Flip (0x6: FUN_00558880), before the 180 Texture Centre turn (0x1a: ONE record for the whole turn, FUN_00556ce0) and before each arrow that moves the
+# node (FUN_00555070). Each one change, one , back, the nodes as they were. The nodes are read from texturenodes, the counts from texturerings.
+# RED on the build before: the keys , and . take the polygon screen's edits ring in the window.
+start-args -viewmode headlight
+level {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+key Tab
+wait 300
+state
+expect-status the texture window
+expect-field-has texturerings window=0/0
+remember-field texturenodes
+
+# ---- X-Flip: one record, one , back
+item 0x6
+wait 300
+state
+expect-field-changed texturenodes
+expect-field-has texturerings window=1/0
+key Comma
+wait 300
+state
+expect-field-same texturenodes
+expect-field-has texturerings window=0/1
+
+# ---- 180 Texture Centre: ONE record for the whole turn
+item 0x1a
+wait 300
+state
+expect-field-changed texturenodes
+expect-field-has texturerings window=1/0
+key Comma
+wait 300
+state
+expect-field-same texturenodes
+expect-field-has texturerings window=0/1
+
+# ---- an arrow moves the node: one record, one , back
+key Right
+wait 300
+state
+expect-field-changed texturenodes
+expect-field-has texturerings window=1/0
+key Comma
+wait 300
+state
+expect-field-same texturenodes
+expect-field-has texturerings window=0/1

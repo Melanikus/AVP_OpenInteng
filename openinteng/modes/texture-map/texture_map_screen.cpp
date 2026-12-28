@@ -784,6 +784,7 @@ void TextureMapStepPicture(int step);
 static void TextureWindowRotateNodes(int quarters);
 static void TextureWindowCorners(int direction, int start);
 static void TextureWindowTurnOrder();
+static void TextureWindowRecord();
 static bool TextureWindowRingStep(bool back);   // the keys , and . in the one-node window (the window's own ring, TM-15)
 static bool TextureWindowPictureSize(int32_t *width, int32_t *height);
 bool textureWindowOn = false;
@@ -2741,6 +2742,11 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // FUN_00558880 / FUN_00558900 and FUN_00556ce0 each record at their start (TM-15)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)
@@ -2750,6 +2756,11 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x1a:
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // one record for the whole 180 (inteng turns it in one step)
+			}
+
 			TextureMapEdit(0x19);
 			TextureMapEdit(0x19);
 
@@ -4212,6 +4223,24 @@ static bool TextureWindowRingStep(bool back)
 	return true;
 }
 
+// the window's nodes as whole numbers, u,v of each, a ; between (a field of its own: a scene remembers it and compares it after a step, which the counts in texturerings would spoil)
+std::string TextureNodes_Words()   // texture_shared.h
+{
+	if (!textureWindowOn)
+	{
+		return "off";
+	}
+
+	std::string nodes;
+
+	for (int c = 0; c < textureWinCount; c++)
+	{
+		nodes += (c ? ";" : "") + std::to_string((long long)floor(textureWinUv.corners[c].u + 0.5f)) + "," + std::to_string((long long)floor(textureWinUv.corners[c].v + 0.5f));
+	}
+
+	return nodes;
+}
+
 std::string TextureRings_Words()   // texture_shared.h
 {
 	if (!textureWindowOn)
@@ -4273,6 +4302,8 @@ static void TextureWindowRotateNodes(int quarters)
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_00556ce0 at its start (TM-15)
+
 	double centreU = 0, centreV = 0;
 
 	for (int k = 0; k < textureWinCount; k++)
@@ -4333,6 +4364,7 @@ static void TextureWindowTurnOrder()
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x5522b0 (TM-15)
 	model::UvCorner const last = textureWinUv.corners[textureWinCount - 1];
 
 	for (int k = textureWinCount - 1; k > 0; k--)
@@ -4362,6 +4394,7 @@ static void TextureWindowCorners(int direction, int start)
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 before FUN_00556e80, at each of the eight (TM-15)
 	model::TextureWindow const area = TextureAreaNow(width, height);
 	int32_t const cornerU[4] = { area.left, area.right - 1, area.right - 1, area.left };
 	int32_t const cornerV[4] = { area.top, area.top, area.bottom - 1, area.bottom - 1 };
@@ -4446,6 +4479,8 @@ void TextureWindowMoveNode(int node, float du, float dv, bool all)
 		// NAMED, ours is Shift, the key that makes a node's step 10), then the layout; the nodes stay
 		TextureWinPlace const place = TextureWindowPlace(textureWinFrameW, textureWinFrameH);
 
+		TextureWindowRecord();   // FUN_0055f7c0 at 0x555104: one record before the arrow moves the area's view (TM-15)
+
 		if (place.ok)
 		{
 			model::WindowResizeArrows(&textureWin, dv < 0, dv > 0, du < 0, du > 0, fabs(du) >= 10.0f || fabs(dv) >= 10.0f, place.screenW, place.screenH);
@@ -4460,6 +4495,8 @@ void TextureWindowMoveNode(int node, float du, float dv, bool all)
 		TextureMultiArrow((int32_t)du, (int32_t)dv, all);   // the arrow keys (FUN_00555070); Ctrl: every node
 		return;
 	}
+
+	TextureWindowRecord();   // FUN_0055f7c0 before each arrow that moves the node, or every node with Ctrl (0x555168 .. 0x555295): one record for the press (TM-15)
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
@@ -4655,6 +4692,7 @@ bool TextureWindowRightPress(int32_t x, int32_t y, int32_t windowWidth, int32_t 
 		textureRightCY += (double)model::WindowScreenY(textureWin, textureRightV[n]) / textureRightU.size();
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x555984: one record at the right press, for the drag that turns or scales the nodes (TM-15)
 	textureRightAngle = 0;
 	textureRightScale = 1;
 	textureRightLastX = x;
@@ -4769,6 +4807,12 @@ bool TextureWindowPress(int32_t x, int32_t y, int32_t windowWidth, int32_t windo
 		textureWinResizeX = x;
 		textureWinResizeY = y;
 		textureWinDrag = model::WindowResizePress(&textureWin, x, y) != 0;
+
+		if (textureWinDrag)
+		{
+			TextureWindowRecord();   // FUN_0055f7c0 at 0x553c08 / 0x553c2a / 0x553c53: one record at the press that takes the area's edge or the whole (TM-15)
+		}
+
 		return textureWinDrag;
 	}
 
@@ -4804,6 +4848,7 @@ bool TextureWindowPress(int32_t x, int32_t y, int32_t windowWidth, int32_t windo
 		return false;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x553ded: one record at the press that picks a node (TM-15)
 	textureWinNode = best;
 	textureWinDrag = true;
 	return true;
@@ -10549,6 +10594,11 @@ bool TextureMapKeyCommandRun(uint8_t key, bool shift, bool ctrl)
 			textureWinNode = (int)(command - 0xe8) < textureWinCount ? (int)(command - 0xe8) : textureWinNode;
 			return true;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // FUN_00558880 / FUN_00558900 and FUN_00556ce0 each record at their start (TM-15)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)
