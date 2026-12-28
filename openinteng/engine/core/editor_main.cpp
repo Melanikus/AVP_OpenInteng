@@ -5471,6 +5471,7 @@ static std::string LeaveTheHubSave(bool atStart)
 // refused leaves the person on the hub with their selection and lists as they were
 static void LeaveTheHubLetGo(bool atStart)
 {
+	LightClipboardForget();   // the copied light is the level's: it goes with it
 	SmallModulesForget();
 	ModuleOverlapsOff();
 	host::Selection_Clear();
@@ -15907,6 +15908,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	linkPicks.clear();
 	AutoLink_ForgetLevel();
 	DeleteLinks_ForgetLevel();
+	LightClipboardForget();   // the copied light is of the level let go of
 	SmallModulesForget();   // Find Small Modules' list holds modules of the level let go of
 	ModuleOverlapsOff();   // and so do Module Overlaps' colours and its picked module
 	host::Selection_Clear();
