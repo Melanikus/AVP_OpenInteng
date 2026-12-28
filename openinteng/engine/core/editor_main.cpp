@@ -16030,7 +16030,6 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	ModuleOverlapsOff();   // and so do Module Overlaps' colours and its picked module
 	host::Selection_Clear();
 	levelSourcePath.clear();
-	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
 
 	// opened by its name from the data folder, as main() opens one named with Level=: the outside shapes refreshed in memory, lighting off as
 	// inteng starts every file

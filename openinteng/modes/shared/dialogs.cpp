@@ -404,14 +404,6 @@ namespace host
 		return turns.LetGo(DialogHolder::List, number);   // its answer is not owed; open, the next waiting list goes up
 	}
 
-	void Dialogs_DismissList()
-	{
-		if (list.IsOpen())
-		{
-			Dialogs_LetGoList(turns.Open(DialogHolder::List));
-		}
-	}
-
 	uint32_t Dialogs_OpenBox()
 	{
 		return box.IsOpen() ? turns.Open(DialogHolder::Box) : 0;
