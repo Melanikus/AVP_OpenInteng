@@ -798,6 +798,8 @@ void UpdateModuleTints(bool onAdjacent);
 // made in construction_modes_screen.cpp
 void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepChanged = false);
 host::LevelHolder AdjacentModules_Holder();   // the window's close: a changed list of the current module, written as Exit writes it (level_holders.h)
+void AdjacentModules_LevelGoes();             // a reopen lets go of an unchanged list and its base (a changed one holds the reopen: the row above)
+host::LevelHolder ModuleLinking_Holder();     // the window's close and every reopen: the current module's changed links, written as Exit writes them (editor_questions.cpp)
 void AdjacentMakeCurrentFromList();
 extern bool adjacentExitHeld;
 extern bool adjacentExitRefused;   // Exit's write-back was refused: RunAction keeps the screen, with the refusal's words

@@ -179,6 +179,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "strategy_look.h"   // Strategy Data's look: white lines only when No Textures entered it
+#include "strategy_loop_hold.h"   // which of Strategy Data's loops holds the level, for the holders' table
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -8503,6 +8504,7 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 
 	rows.push_back(TrackEditing_Holder());
 	rows.push_back(AdjacentModules_Holder());
+	rows.push_back(ModuleLinking_Holder());
 
 	// Sky Map's draft (star_edit.h): stars added that are not yet a system (it needs a planet), so nothing of it can be written. Its line only tells, so that it is never
 	// lost without a word
@@ -8606,6 +8608,33 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 		return true;
 	};
 	rows.push_back(acoustic);
+
+	// Strategy Data's loops (strategy_loop_hold.h): Stability flags, Module flags, Copy Strategy's collector, a strategy's page, the volume editor, a pick waiting. Each is a loop over this
+	// level's objects, so the reopen waits until it ends. No write: a loop holds the level without work of its own to write here
+	host::LevelHolder strategyLoops;
+
+	strategyLoops.who = "Strategy Data";
+	strategyLoops.holds = [](std::string *what)
+	{
+		host::StrategyLoopFlags flags;
+
+		flags.pickWaiting = !strategyPickField.empty();
+		flags.volume = volume.on;
+		flags.page = strategyEditFan;
+		flags.stability = stabilityActive;
+		flags.collector = copyCollecting;
+		flags.flagPage = strategyFlagPage;
+
+		char const *const words = host::StrategyLoop_Holds(flags);
+
+		if (words && what)
+		{
+			*what = words;
+		}
+
+		return words != nullptr;
+	};
+	rows.push_back(strategyLoops);
 
 	// Light Sourcing's Save Intensities waiting its two frames (the message is seen first, the work is done two frames later: lightSavePending): it lets go by itself
 	host::LevelHolder lightSave;
@@ -13569,9 +13598,11 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	// (OnScreenChanged); a reopen stays on the screen, so it does it here
 	waypointMode.Enter();
 
-	// Module Linking's tree and picks: left over, every save's WriteTheLinks would write them into the next level (R1)
+	// Module Linking's tree and picks: left over, every save's WriteTheLinks would write them into the next level (R1). A CHANGED tree holds the level, so the reopen waits on it
+	// (ModuleLinking_Holder); an unchanged one goes here. So does Adjacent Modules' unchanged list and its base (AdjacentModules_LevelGoes)
 	linkTree.reset();
 	linkPicks.clear();
+	AdjacentModules_LevelGoes();
 	AutoLink_ForgetLevel();
 	DeleteLinks_ForgetLevel();
 	LightClipboardForget();   // the copied light is of the level let go of
