@@ -6,8 +6,9 @@
 // WHERE IT IS SHOWN: the Weather screen's form, Weather > The level's look and play (AvPx)... (weather_screen.h), which uses these parts and this write.
 //
 // ONE LIST, THE GAME'S: the fields, their keys, words and ranges, the record's writer and its hostile reader are the game's own flood_settings.h (FloodSettings: its table
-// kFields), never typed in here a second time. Every row of the form is made by walking that table. What "the game's own" is today is read from the game's own constants and
-// switches (card_material.h, avpx_snow_balls.h, snow_cover.h, height_fog.h) and only shown, never written: a field left as the game's own is -1 in the record.
+// kFields), never typed in here a second time. Every row of the form is made by walking that table. What "the game's own" is today is read from the game: the water's own
+// constant table (card_material.h) and the six switches as the game starts them (flood_apply.h: while the shown level's record is put on them, the values from before it), and
+// only shown, never written: a field left as the game's own is -1 in the record.
 //
 // WHERE IT LIVES: one AVPXFLOD record in AvPx's own block, AVPXDATA (avpx_data.h). An AvPx from before the record leaves a kind it doesn't know out, and Steam's AvP keeps
 // AVPXDATA as bytes it never looks inside, so both still play the level as before.
@@ -91,7 +92,8 @@ namespace host
 
 	typedef std::function<int32_t(const std::string &)> FloodWordsWidth;   // how wide some words are drawn, in pixels (the window's font)
 
-	// What a field left as the game's own plays with today, in words: read from the game's own constant or switch as the game starts it, never written (the record holds -1)
+	// What a field left as the game's own plays with today, in words: read from the game's own constant, or its switch as the game starts it (not as the shown level's record set
+	// it), never written (the record holds -1)
 	std::string Flood_GameOwnWords(int field);
 
 	// A yes / no field's value (FloodSettings::kYes or kNo) in the game's own words for it (its table row's "sets": "1 on, 0 off" gives ON and OFF); "1" or "0" when they can't be read there

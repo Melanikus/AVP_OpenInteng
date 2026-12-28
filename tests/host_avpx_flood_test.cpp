@@ -8,6 +8,8 @@
 //   THE FORM: one row for the material, then the game's table row for row (its keys in its order); the parts hold every choice and give the same choices back; a number's
 //   box shows only with "this level's"; the game's own is shown with today's value, read from the game; a yes / no field's words are the game's own; a box typed outside
 //   its field's values is refused, the row named; Flood_Same.
+//   THE GAME'S OWN WHILE A LEVEL'S RECORD IS PUT ON: the game's loader, which the editor builds, puts the shown level's record on the game's switches (FloodApply::Apply);
+//   "the game's own" still reads the switches as the game started them, and the switches come back at PutBack.
 // Written 2026-12-28 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>
@@ -17,6 +19,7 @@
 
 #include "avpx_data.h"
 #include "avpx_flood.h"
+#include "flood_apply.h"   // the game's own apply of a level's record, as its loader runs it
 
 typedef std::vector<char> Bytes;
 
@@ -370,10 +373,46 @@ static void TheForm()
 	Check(!host::FloodForm_Read(few, 0, water, &read, &wrong), "parts missing: refused (\"" + wrong + "\")");
 }
 
+// A record put on the switches as the game's load of a level puts it (projload.cpp TakeFlood): "the game's own" is still the game's start, never the level's
+static void TheGameStartUnderARecord()
+{
+	FloodSettings::Settings level;
+
+	level.material = kAvPxCardMaterialWater;
+	level.field[FloodSettings::kRainFeeds] = FloodSettings::kNo;
+	level.field[FloodSettings::kFog] = FloodSettings::kYes;
+	level.field[FloodSettings::kBalls] = 0;
+	level.field[FloodSettings::kWallFoot] = FloodSettings::kNo;
+	level.field[FloodSettings::kWallPattern] = FloodSettings::kNo;
+
+	int const set = FloodApply::Apply(level);
+
+	// the positive control: the switches did change
+	Check(set == 6 && HeightFog_On() && AvPxWaterTaps::NoRain() && !AvPxSnowBallsDrawn() && !AvPxSnowWallFoot_Keep() && !AvPxSnowWallPattern_World(),
+	      "a level's record put on: the game's switches hold the level's values (fog on, no rain feeding, no balls, the snow ending at a wall, the old pattern; " + std::to_string(set) + " set)");
+	Check(host::Flood_GameOwnWords(FloodSettings::kRainFeeds) == "YES" && host::Flood_GameOwnWords(FloodSettings::kFog) == "OFF" && host::Flood_GameOwnWords(FloodSettings::kBalls) == "8" &&
+	          host::Flood_GameOwnWords(FloodSettings::kWallFoot) == "KEEP" && host::Flood_GameOwnWords(FloodSettings::kWallPattern) == "WORLD",
+	      "and the form's game's own still says the game's start: rain feeds YES, fog OFF, balls 8, wall foot KEEP, wall pattern WORLD");
+
+	std::vector<host::DialogWidget> parts;
+	int32_t right = 0;
+	size_t const first = host::FloodForm_Add(&parts, level, 12, Width, &right);
+	std::vector<std::string> const fog = parts[Part(first, (size_t)FloodSettings::kFog + 1, 1)].items;
+
+	Check(fog.size() == 3 && fog[0] == "THE GAME'S OWN (OFF)" && fog[1] == "ON" && fog[2] == "OFF" && parts[Part(first, (size_t)FloodSettings::kFog + 1, 1)].text == "ON",
+	      "the fog's list on that level: THE GAME'S OWN (OFF), ON, OFF, with ON picked (the level's)");
+
+	FloodApply::PutBack();
+
+	Check(!HeightFog_On() && !AvPxWaterTaps::NoRain() && AvPxSnowBallsDrawn() && AvPxSnowWallFoot_Keep() && AvPxSnowWallPattern_World() && host::Flood_GameOwnWords(FloodSettings::kFog) == "OFF",
+	      "the level let go (PutBack): the switches are the game's again, and the words the same");
+}
+
 int main()
 {
 	TheBytes();
 	TheForm();
+	TheGameStartUnderARecord();
 
 	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
 	return checksFailed == 0 ? 0 : 1;

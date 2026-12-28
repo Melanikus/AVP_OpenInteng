@@ -8,11 +8,8 @@
 #include <string.h>
 
 #include "avpx_data.h"
-#include "avpx_snow_balls.h"   // the snow's edge as the game starts it: AvPxSnowBallsPerMetre, AvPxSnowBallsDrawn (avpx/game/weather-water, as every header below)
-#include "card_material.h"     // the water's own numbers: AvPxCardMaterial_Numbers
-#include "height_fog.h"        // the height fog as the game starts it: HeightFog_On
-#include "snow_cover.h"        // the snow at a wall's foot and the wall pattern as the game starts them: AvPxSnowWallFoot_Keep, AvPxSnowWallPattern_World
-#include "water_taps.h"        // whether rain feeds the flood as the game starts it: AvPxWaterTaps::NoRain
+#include "card_material.h"     // the water's own numbers: AvPxCardMaterial_Numbers (avpx/game/weather-water, as the header below)
+#include "flood_apply.h"       // the six switches the game starts with, and what it keeps of them while a level's record is put on (FloodApply::HeldState)
 
 namespace host
 {
@@ -125,25 +122,35 @@ namespace host
 			return material == kAvPxCardMaterialWater ? "WATER" : "SNOW";
 		}
 
-		// TODAY'S NUMBER of a field left as the game's own, read from the game's own constant or switch as the game starts it (the editor never sets one of them); false for the
-		// rain look, which has none (the rain is drawn as it falls), and for a field this editor doesn't know yet
+		// TODAY'S NUMBER of a field left as the game's own: the five card numbers from the water's own constant table, the six switches as the game STARTS them. The switches are
+		// not read live: the editor builds the game's loader, and its load of the level the editor shows puts that level's own record on them (projload.cpp TakeFlood,
+		// FloodApply::Apply) until the level is let go (PutBack). While a record is put on, the game keeps what the switches held before it (FloodApply::HeldState), so that is read;
+		// with none put on, the switches are the game's own (nothing else in the editor sets them). False for the rain look, which has none (the rain is drawn as it falls),
+		// and for a field this editor doesn't know yet
 		bool GameOwnNumber(int field, int *number)
 		{
 			AvPxCardMaterialNumbers const water = AvPxCardMaterial_Numbers(kAvPxCardMaterialWater);
 			auto const whole = [](double value) { return (int)(value + 0.5); };
+			FloodApply::Held const &was = FloodApply::HeldState();
+			bool const noRain = was.held ? was.noRain : AvPxWaterTaps::NoRain();
+			bool const fog = was.held ? was.fog : HeightFog_On();
+			bool const ballsDrawn = was.held ? was.ballsDrawn : AvPxSnowBallsDrawn();
+			int const ballsPerMetre = was.held ? was.ballsPerMetre : AvPxSnowBallsPerMetre();
+			bool const wallFoot = was.held ? was.wallFoot : AvPxSnowWallFoot_Keep();
+			bool const wallPattern = was.held ? was.wallPattern : AvPxSnowWallPattern_World();
 
 			switch (field)
 			{
-				case FloodSettings::kRainFeeds: *number = AvPxWaterTaps::NoRain() ? FloodSettings::kNo : FloodSettings::kYes; return true;
-				case FloodSettings::kFog: *number = HeightFog_On() ? FloodSettings::kYes : FloodSettings::kNo; return true;
+				case FloodSettings::kRainFeeds: *number = noRain ? FloodSettings::kNo : FloodSettings::kYes; return true;
+				case FloodSettings::kFog: *number = fog ? FloodSettings::kYes : FloodSettings::kNo; return true;
 				case FloodSettings::kWave: *number = whole(water.waveMm); return true;
 				case FloodSettings::kClear: *number = whole(water.shallowPercent); return true;
 				case FloodSettings::kShake: *number = whole(water.shakePixels); return true;
 				case FloodSettings::kMirror: *number = whole(water.mirrorPercent); return true;
 				case FloodSettings::kRoughness: *number = FloodSettings::Thousandths(water.roughness); return true;
-				case FloodSettings::kBalls: *number = AvPxSnowBallsDrawn() ? AvPxSnowBallsPerMetre() : 0; return true;
-				case FloodSettings::kWallFoot: *number = AvPxSnowWallFoot_Keep() ? FloodSettings::kYes : FloodSettings::kNo; return true;
-				case FloodSettings::kWallPattern: *number = AvPxSnowWallPattern_World() ? FloodSettings::kYes : FloodSettings::kNo; return true;
+				case FloodSettings::kBalls: *number = ballsDrawn ? ballsPerMetre : 0; return true;
+				case FloodSettings::kWallFoot: *number = wallFoot ? FloodSettings::kYes : FloodSettings::kNo; return true;
+				case FloodSettings::kWallPattern: *number = wallPattern ? FloodSettings::kYes : FloodSettings::kNo; return true;
 			}
 
 			return false;
