@@ -3,7 +3,7 @@
 # (sound1, sound2 ... water1, water2) and 4 particle generators (sparks1, sparks2, sparks3, steamingswitch). A row chosen makes that record current, the camera behind it,
 # as for the other kinds of the list.
 # RED on the build before the fix (editor main 51d215f2d8): the list holds no sound and no particle generator, so the rows are not there to choose.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction

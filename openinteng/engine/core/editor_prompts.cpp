@@ -1343,8 +1343,10 @@ static bool OpenAsDialog(int32_t kind)
 		}
 
 		// the sounds (SOUNDOB2, kind 5) and the particle generators (PARGENER, kind 8), S-17: records whose kind is not 0, so inteng lists them (StrategySoundsAndParticles). NAMED, not
-		// listed: the cut-scene heads (CUTSHEAD, 9) and traps (MUMMTRAP, 10) inteng would list too, of Rebellion's other games: no level of this game holds one, and the game's
-		// library does not read them (strategy_repair.cpp)
+		// listed: the cut-scene heads (CUTSHEAD, 9), the traps (MUMMTRAP, 10) and the other sounds (MUMSOUND, 6: made in place of SOUNDOB2 only when FUN_0057aa00(4) is true, another
+		// game's mode, 0x522006-0x522012), records of Rebellion's other games that inteng would list too. Counted on 2026-12-28: 0 of each in 512 level files (the stock levels, the
+		// custom maps, the editor's scene maps), against 16,504 sounds and 3,186 particle generators; and the game's library reads none of them (strategy_repair.cpp). So there is no real
+		// file to list them from. The day a real level holds one, it is read and listed here as the sounds are
 		std::vector<host::SpecialObject> specials;
 
 		StrategySoundsAndParticles(&specials);
