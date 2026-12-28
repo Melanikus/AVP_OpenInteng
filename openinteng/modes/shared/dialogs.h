@@ -1,5 +1,5 @@
 // dialogs.h: THE ONE PLACE inteng's dialogs are made from: the message box, the Yes / No confirm, the text dialog, the list dialog and the form toolkit (dialog_box.h, list_picker.h hold the traced layouts; this holds the open dialog, its answer, its drawing and
-// its state line). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// its state line). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE (any mode):
 //   host::Dialogs_Message("All modules have adjacent modules");                                       // FUN_00474030: the words and Ok
@@ -77,7 +77,7 @@ namespace host
 	bool Dialogs_Key(bool isChar, uint32_t key);
 
 	// The mouse wheel (delta as kMsgWheel gives it, 120 a notch): an open combo list scrolls by it (dialog_box.h). True when a dialog is open (it takes the wheel). Added 2026-11-21
-	// by Melanikus (Vasquez).
+	//.
 	bool Dialogs_Wheel(int32_t delta);
 
 	// What to paint: gray behind the window, then boxes and lines (the editor's panel pass takes both lists)

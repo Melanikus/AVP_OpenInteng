@@ -1,5 +1,5 @@
 <#
-sca-gate-test.ps1: the test of tools/sca-gate.ps1, the release's gate on AvPx's library scan of the pin. Written 2026-11-22 by Melanikus (Vasquez)
+sca-gate-test.ps1: the test of tools/sca-gate.ps1, the release's gate on AvPx's library scan of the pin. Written 2026-11-22
 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 It asks GitHub nothing. Here "gh" is a PowerShell function of this test's own, which PowerShell finds before the real program, so the gate's

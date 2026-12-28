@@ -1,7 +1,7 @@
 // autoplot_progress.h: THE AUTO-PLOT'S PROGRESS WORDS on the status line (the owner 11-21: "When I try to run alien auto link I don't see anything", "It takes forever?",
 // "Finished it": a whole-level plot ran about 112 s with nothing shown). While the worker plots, the module it is on, of how many, by name, and the run's ways; at the end, the
 // run's summary (autoplot_command.cpp's, unchanged at its start, which the scenarios read) with the AI modules that kept Rebellion's own waypoints and the run's time.
-// Pure: words only. Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Pure: words only. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

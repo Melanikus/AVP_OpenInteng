@@ -1,5 +1,5 @@
 // shape_merge_edit.h: Merge Objects (inteng command 0x58), the part the shape model can't do: the level's bytes. P11, slice 8. Written
-// 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. It merges the SECOND object's shape into the FIRST object's (model::MergeShapes does the numbers, copied from inteng's
 // FUN_00449cf0 / FUN_00448cf0), makes the first shape's chunks again with the new counts, moves the first object's place by the merged shape's

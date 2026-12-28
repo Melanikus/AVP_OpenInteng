@@ -1,5 +1,5 @@
 // shape_rescale_edit.h: Rescale (Object Placement, Object, Rescale; command 0x1a) on the open level: a placed object's shape is made the size typed.
-// Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (out\menu-reads-35.txt:1395-1580 FUN_004e1a80, the prompt; FUN_004e1340, the work; Vasquez p11-shape-handlers.md sections 49 and 50; Apone's
 // runs 8-13, apone-reads-3.md):

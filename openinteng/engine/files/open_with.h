@@ -1,10 +1,10 @@
 // open_with.h: opening a level file given to the editor, as "AVP_OpenInteng.exe <file.rif>", which is what Windows' "Open with" does.
-// Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng opens THE DOUBLE-CLICKED FILE ITSELF (WinMain: FUN_0042b8c0(path)): no copy, no new name, no refusal of a name another level has. The game's loader opens a level by a name under its folder (avp_rifs/<name>.rif), so
 // the file is read from where it is and put, as a copy of its bytes, in a folder of the editor's own inside its data folder's avp_rifs, "OpenedByEditor", where only the editor puts files: the level is then named
 // OpenedByEditor/<name> to the game (the rule for a level's name allows a folder part). A file with the same name as a stock level (Derelict.rif) is opened as ITSELF, never refused, and what is in the editor's own
-// avp_rifs under that name is never touched. Whatever was in OpenedByEditor under that name from an earlier open is replaced: it is only ever the editor's own copy. (Modified 2026-11-16 by Melanikus (Dietrich), Bishop:
+// avp_rifs under that name is never touched. Whatever was in OpenedByEditor under that name from an earlier open is replaced: it is only ever the editor's own copy. (Modified 2026-11-16, Bishop:
 // "Melanikus can't open map .rifs"; it used to refuse a different level of the same name.) The path is hostile input (CODING-STANDARD.md, rule 1; the phase 2 plan, section 5), so these are the rules:
 // - It has to be a regular file: not a folder, not a link or any other reparse point, not a device.
 // - Its name has to end in .rif, in capitals or not, and it can be at most 16 MB.

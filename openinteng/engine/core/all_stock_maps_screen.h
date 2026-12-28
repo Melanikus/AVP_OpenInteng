@@ -1,5 +1,5 @@
 // all_stock_maps_screen.h: WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" > "ALL STOCK MAPS" in the editor (the owner's wishlist item 5, 2026-11-22: "I want to see it
-// working and I want to use it"; he records it for instructions). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// working and I want to use it"; he records it for instructions). Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // THE FORM (all_stock_maps_ui.h): the short disclaimer and Environment's full options in one form of inteng's own look. Ok reads the options as Environment

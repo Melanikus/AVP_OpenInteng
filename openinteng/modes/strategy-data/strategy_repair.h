@@ -1,4 +1,4 @@
-// strategy_repair.h: Strategy Data's REPAIR PASS (FUN_00536ad0: every record's strategy method +0x1c) and DELETE MULTIPLE's "Obsolete Switches" (FUN_00537030), both read from inteng.exe. Written 2026-11-16 by Melanikus (Dietrich) for
+// strategy_repair.h: Strategy Data's REPAIR PASS (FUN_00536ad0: every record's strategy method +0x1c) and DELETE MULTIPLE's "Obsolete Switches" (FUN_00537030), both read from inteng.exe. Written 2026-11-16 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RECORDS. inteng keeps an array of records (DAT_00914954, FUN_00521cb0), one for each object of the level, each virtual object, enemy, generator, sound, placed hierarchy and particle generator

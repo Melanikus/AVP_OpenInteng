@@ -1,5 +1,4 @@
-// asc_text.h: the text of inteng's Write Asc File, line by line, from the numbers of asc_export.h and asc_level.h. Written 2026-11-15 by Melanikus
-// (Drake) for AVP_OpenInteng (P7). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// asc_text.h: the text of inteng's Write Asc File, line by line, from the numbers of asc_export.h and asc_level.h. Written 2026-11-15 for AVP_OpenInteng (P7). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE FORMATS are inteng's own, read from its strings (AvP-docs\engine\inteng\raw\inteng-strings.txt, lines 2825-2837) and tied to each sprintf call
 // by Vasquez's raw listings (p11-shape-handlers.md sections 32-34, out\raw-listing-14/15/16.txt): the file is the header (0x5ec93c, sprintf at

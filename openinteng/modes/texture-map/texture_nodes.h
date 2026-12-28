@@ -1,6 +1,6 @@
 // texture_nodes.h: the Texture Map's O / Shift+O (0xbf / 0xc0, CYCLE NODES, inteng FUN_00571310) and V / Shift+V (0xc1 / 0xc2, REVERSE NODES, FUN_00571910) on the selected polygons
 // (TM-C H5). The key table already gives the commands (texture_keys.cpp); the polygon screen's TextureMapCommand hands them here in one line. The maths: openinteng/engine/model/uv_nodes.h.
-// Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS INTENG: the selection's undo step first (FUN_00573570 at 0x57132e / 0x57192e); each selected textured polygon alone turns its nodes, a merged pair turns as one quad once (from its lower
 // number: the higher half selected alone does nothing, 0x5714ee); with Shift every frame of their texture animation too (a pair's frames together when both animate in one group).

@@ -1,4 +1,4 @@
-// See three_view.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P10). AVP_OpenInteng's own code: see License.txt,
+// See three_view.h. Written 2026-11-15 for AVP_OpenInteng (P10). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "three_view.h"

@@ -1,8 +1,7 @@
 // autoplot_repair.h: THE REPAIR of a planned alien list before it is written (Bishop 11-20: "every refused module is a hole in the owner's whole level"; the auto-plot's
 // refusals are Drake's, the lane rules Dietrich's). The auto-plot writes a list only when Frost's checker (waypoint_net_check.h Waypoints_Check) finds nothing; on Genshd1's
 // whole level 41 AI modules were refused, for three kinds of problem the planner leaves. This pass takes the checker's own problems and fixes them by rule, until the checker
-// finds none of them or nothing more can be done. Pure: a list in the file's units and the module's exit points in, the list changed in place. Written 2026-11-20 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// finds none of them or nothing more can be done. Pure: a list in the file's units and the module's exit points in, the list changed in place. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES (each one's case on Genshd1, 69c0f1a0's whole run):
 //   1. A PART THAT NO EXIT REACHES IS TAKEN OUT (12 of the 14 "cannot reach" networks: floor patches 6 to 55 m off, a raised platform or a roof no doorway leads to).

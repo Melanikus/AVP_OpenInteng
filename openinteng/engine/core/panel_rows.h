@@ -2,7 +2,7 @@
 // chances", Tao 1). The flag page's rows (editor_panels.cpp: the flag viewed, "Flags for <name> :", a row for each flag, the rain and its wind) go into the
 // panel's fixed array of lines (kPanelPassMostExtras); the page asked for room for 10 once, and its 10th row, the wind's, filled that room exactly, so the next
 // row anyone adds would have been written past the array. Now each row asks for its own room: a row with none is left out and counted, so the page can say so.
-// Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

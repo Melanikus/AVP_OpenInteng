@@ -1,5 +1,5 @@
 // reverse_links.h: Module Linking's AutoLink > Add Reverse Links (Module 0x12c, Environment 0x12d) on the open level, EXACTLY as inteng's FUN_004c86b0 and
-// FUN_004c60a0 do it (AvP-docs\engine\inteng\drake-autolink-facts.md section 1; menu-reads-2.txt, menu-reads-4.txt). Written 2026-11-15 by Melanikus (Drake)
+// FUN_004c60a0 do it (AvP-docs\engine\inteng\drake-autolink-facts.md section 1; menu-reads-2.txt, menu-reads-4.txt). Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES. For every module (all of them, or the picked ones) it makes the module the current one and walks ITS tree: for each node met (a linked

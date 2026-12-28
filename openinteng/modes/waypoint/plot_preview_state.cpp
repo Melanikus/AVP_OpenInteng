@@ -1,5 +1,5 @@
 // plot_preview_state.cpp: THE PLOT'S PREVIEW's state line (plot_preview_state.h; Vasquez's piece).
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng; filled 2026-11-21 by Melanikus (Vasquez). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-21 for AVP_OpenInteng; filled 2026-11-21. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include "plot_preview_state.h"
 

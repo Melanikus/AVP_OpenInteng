@@ -1,5 +1,5 @@
 // avpx_data.h: AVPX'S OWN BLOCK IN A LEVEL, AVPXDATA: the records only AvPx reads (a water surface, later the rain and the duck), kept and changed by kind.
-// Written 2026-11-29 by Melanikus (Drake), from Melanikus (Dietrich)'s water_surface.cpp reader of the same day, for AVP_OpenInteng. AVP_OpenInteng's own
+// Written 2026-11-29, from Melanikus (Dietrich)'s water_surface.cpp reader of the same day, for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE IT LIVES (Frost's design, AvP-docs director/design-frost-ghost-chunk.md; the owner approved it, 2026-11-29): ONE chunk named AVPXDATA at the TOP of

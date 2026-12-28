@@ -1,5 +1,5 @@
 // hierarchy_mode.h: the Hierarchy mode's commands as the editor runs them: what each asks, what it checks, what it does to the open level. P11, Hierarchy slice 6.
-// Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. inteng's Hierarchy mode (state 0xc; FUN_004889d0 is its command switch) keeps a small state (the current hierarchy, sequence and shape set collection, the
 // last platform speed and angle, the platform switch) and runs a command at a time: some ask a question first (a chooser, a typed name or number, a yes). This module holds

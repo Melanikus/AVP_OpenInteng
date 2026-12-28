@@ -1,4 +1,4 @@
-// image_fit.cpp: a picture made a texture's size, a square or any rectangle (image_fit.h says the ways and the resample). Written 2026-11-23 by Melanikus (Vasquez)
+// image_fit.cpp: a picture made a texture's size, a square or any rectangle (image_fit.h says the ways and the resample). Written 2026-11-23
 // for AVP_OpenInteng; the rectangle 2026-11-27.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "image_fit.h"

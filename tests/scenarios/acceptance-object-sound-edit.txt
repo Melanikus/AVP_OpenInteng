@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Object Placement's SOUND EDIT window 1:1 (A-10; reassess/object-placement.md OP-133a..c), by Melanikus's path: a sound made by Create > Sound, E, the window's fields typed.
+# ACCEPTANCE (red first): Object Placement's SOUND EDIT window 1:1 (A-10; reassess/object-placement.md OP-133a..c), as a person does it: a sound made by Create > Sound, E, the window's fields typed.
 # inteng 0x4ed060 -> edobtype's edit_sound (resource 132): the wav name an EDITABLE combo (the sound folder's wavs; this run's game folder has none, so it is typed), the four numbers as MFC
 # shows floats ("%.6g": 5, 10, 0, and the volume rounded: 100), a field that is no number refused with MFC's "Please enter a number." and the window kept with what was typed; OK writes
 # inner = ftol(7.5 x 100000) and volume = ftol((50 + 50/127) x 0.01 x 127) = 63 (shown again as 50), Playing at Start off sets the flag bit 0. The sound's text line (OP-102,

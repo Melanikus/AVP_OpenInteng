@@ -1,7 +1,7 @@
 // See avpx_rain.h: the rain of the OPEN level, read and written through the game's own loader (OpenLevelFile), apart from avpx_rain.cpp's bytes so its unit
-// test needs no level and no chunk library; and the picked modules as records name them. Written 2026-11-29 by Melanikus (Drake), on avpx_water_level.cpp's
+// test needs no level and no chunk library; and the picked modules as records name them. Written 2026-11-29, on avpx_water_level.cpp's
 // pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: each room's wind (AVPXRAIN version 3): SetPicked ticks as asked (RainAsk: the intensity and the
+// Modified 2026-12-01 for AVP_OpenInteng: each room's wind (AVPXRAIN version 3): SetPicked ticks as asked (RainAsk: the intensity and the
 // wind), SetWind sets every rain room's wind at once, Ticked gives back the whole record; the read both writes start from shared (RainLevelForAWrite).
 
 #include "avpx_rain.h"

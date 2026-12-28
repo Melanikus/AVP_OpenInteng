@@ -1,6 +1,6 @@
 // move_rel_poly_edit.h: Move rel. to poly (Object Placement and Track Editing, command 0x51) done on the open level: the moving object's place and turn are set
 // from one polygon of another object's shape, through the edit store. The sums are move_rel_poly.h's (inteng's FUN_005633e0); this adds what puts them on the level's
-// own numbers. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// own numbers. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // UNITS (p11-shape-handlers.md 32, run 21): inteng's own place unit is 1e-5 m, which is the file's place times 100 times the level's scale (the game's local_scale,
 // ENVSDSCL; 1 when the level has none). Inteng holds a shape's points in the same unit as its places (the sums add the two), so here every point, place and click

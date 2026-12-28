@@ -1,4 +1,4 @@
-// alien_auto_waypoint.cpp: the "Alien auto waypoint" menu's typed words (alien_auto_waypoint.h). Written 2026-11-20 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// alien_auto_waypoint.cpp: the "Alien auto waypoint" menu's typed words (alien_auto_waypoint.h). Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 #include "alien_auto_waypoint.h"
 

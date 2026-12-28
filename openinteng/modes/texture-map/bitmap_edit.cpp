@@ -1,4 +1,4 @@
-// bitmap_edit.cpp: see bitmap_edit.h. Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// bitmap_edit.cpp: see bitmap_edit.h. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 // Modified 2026-12-14 for the AvP port: a refused Rename or Replace takes back the folders and the file it made (rim_save.h's RimSave_TakeBack).
 #include "bitmap_edit.h"

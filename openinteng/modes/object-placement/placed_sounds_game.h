@@ -1,5 +1,5 @@
 // placed_sounds_game.h: Object Placement's SOUNDS played by the GAME's own sound code (avpx avp/psnd.cpp, avp/win95/openal_audio.cpp, the level's sounds loaded by GetSoundForMainRif, which reads
-// a raw sound folder or the fastfiles): the placed sounds as inteng plays them in its view, and the Sound Edit window's Play. Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng.
+// a raw sound folder or the fastfiles): the placed sounds as inteng plays them in its view, and the Sound Edit window's Play. Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (reassess/object-placement.md OP-133b/c, OP-92a/b; dump-full-3 FUN_004ecd40, FUN_004ed7e0, dump-orphans-3 FUN_004ed060, FUN_004ed770; the formats read in inteng.exe:

@@ -1,6 +1,5 @@
-// See editor_actions.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Dietrich), F3: the two key layouts. Modified 2026-11-25 by Melanikus
-// (Frost): one layout again, inteng's: the Modern WASD layout's code is gone, editor_actions.h.)
+// See editor_actions.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code". (Modified 2026-11-14, F3: the two key layouts. Modified 2026-11-25: one layout again, inteng's: the Modern WASD layout's code is gone, editor_actions.h.)
 
 #include "editor_actions.h"
 #include "view_toggles.h"
@@ -37,7 +36,7 @@ static void Quit(EditorHostState *host)
 }
 
 // The View menu's items (Frost's, view_toggles.h, built to view-state-table.md): each uses its item, and the status line says what's on
-// or off now. (Modified 2026-11-14 by Melanikus (Frost): inteng's own draw modes and Gouraud switch.)
+// or off now. (Modified 2026-11-14: inteng's own draw modes and Gouraud switch.)
 static void ViewPolygon(EditorHostState *host)
 {
 	host->statusWords = ViewToggles_UseNow(host::ViewToggle::Polygon);

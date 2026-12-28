@@ -1,4 +1,4 @@
-// screen_picture.h: what Windows actually shows for the editor's window, saved as a picture. Written 2026-11-14 by Melanikus (Dietrich) for
+// screen_picture.h: what Windows actually shows for the editor's window, saved as a picture. Written 2026-11-14 for
 // AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: a -picture run saves first-picture.png from the level's own back buffer, before it's shown. Melanikus's first build with the panels

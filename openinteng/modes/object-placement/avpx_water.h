@@ -1,7 +1,6 @@
 // avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop: "In open inteng I want to be able to place
 // water in Object Placement mode (Create) add 'Water Surface (AvPx)'"; "as big as I want"). The names and their meaning are Melanikus (Dietrich)'s
-// water_surface.h of the same day, which his Create, drawing and handles call; the record is Frost's AVPXWATR version 1. Written 2026-11-29 by Melanikus
-// (Drake), from Melanikus (Dietrich)'s water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// water_surface.h of the same day, which his Create, drawing and handles call; the record is Frost's AVPXWATR version 1. Written 2026-11-29, from Melanikus (Dietrich)'s water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THEY LIVE: one AVPXWATR record for each surface, in AvPx's own block, AVPXDATA (avpx_data.h). Only AvPx reads it; Steam's AvP never looks inside.
 //   AVPXWATR version 1 (Frost, AvP-docs director/design-frost-ghost-chunk.md; written byte for byte as AvP-docs tools/frost/ghost/ghost-append.js writes it):

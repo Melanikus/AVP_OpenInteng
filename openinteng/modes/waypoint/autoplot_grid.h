@@ -1,6 +1,6 @@
 // autoplot_grid.h: the editor's OWN alien pathfinder of the open level, for Waypoint mode's Auto-plot alien ways (Bishop's design,
 // AvP-docs/engine/inteng/reassess/alien-autoplot-design.md: AvPx's "floor is lava" pathfinder, written as STOCK waypoints; the owner's addition, to honour the
-// artists who set the paths by hand). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// artists who set the paths by hand). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE GRID: AvPx's own (avpx/avpx/game/alien-paths: npc_grid.h on alien_ways_map.h), built from the level the editor shows. The game builds its own copy at every level's start only
 // while FloorIsLavaAsked is set; the editor sets it to 0 once at start-up (32-bit memory: a grid is 28 MB on Derelict, 47 MB on Genshd1), and builds THIS one only when
@@ -87,14 +87,13 @@ namespace host
 	// game module's): EVERY cell a marine stands on whose floor point (the cell's middle on its sheet, the world's mm, y down) is inside the box lo..hi (each end in), of ANY
 	// module or still object; each with surface Floor and its game module (MODULE::m_index, -1 for none), in no set order. The look goes by the grid's columns of such cells
 	// (made once a grid), so a box costs its own area, never the level's. True with none (cells empty); false (with why) when the grid isn't ready, or more than
-	// kAutoPlotMostFloorCells are in the box (cells empty). A box with an end past the other on any axis holds none. One caller at a time, as Way. Added 2026-11-20 by Melanikus
-	// (Drake).
+	// kAutoPlotMostFloorCells are in the box (cells empty). A box with an end past the other on any axis holds none. One caller at a time, as Way. Added 2026-11-20.
 	bool AutoPlotGrid_FloorsIn(int32_t const lo[3], int32_t const hi[3], std::vector<AutoPlotPoint> *cells, std::string *why);
 
 	// THE CEILING OVER A PLACE (the world's mm), for the auto-plot's ceiling LANES (Bishop 11-19, the owner's "continuous lanes"): the nearest cell an alien fits on that is a
 	// ceiling's, straight over `at` (its middle within a cell across), at most `most` mm (held to kAutoPlotMostCeilingLook) above it: a doorway's top over its exit point (Genshd1's
 	// exit points are at floor level, under 3.9 m and 5.8 m ceilings). found: that cell's middle (on the ceiling), surface Ceiling, facing down (out of it, y is down), its module.
-	// False (with why) when the grid isn't ready or no ceiling is that near. One caller at a time, as Way. Added 2026-11-19 by Melanikus (Dietrich).
+	// False (with why) when the grid isn't ready or no ceiling is that near. One caller at a time, as Way. Added 2026-11-19.
 	// 64 m (Drake 11-20, Dietrich's ask for the owner's "Stop only at exits modules with open sky": a tall ceiling is still a ceiling; Genshd1's go to 15.6 m). The ask costs
 	// the same at any height: one look in the grid's COLUMNS of ceiling cells (made once a grid), no walk up in half-cell steps (each a pass over every sheet)
 	int const kAutoPlotMostCeilingLook = 64000;
@@ -107,7 +106,7 @@ namespace host
 	// roofs. The very test of the lane gate's ceilingOverAny (AvP-docs/tools/drake/lanes/lanes.cpp: a module polygon over the place, "s < y - 300"), from the polygons the
 	// grid was built from (a copy of the level's floors, roofs and slopes, kept with the grid: walls, which no line straight up crosses, are not kept). found: the
 	// crossing (at's x and z, the polygon's height there), surface Ceiling, facing down, the polygon's game module. False (with why) when the grid isn't ready or no
-	// such polygon is that near. One caller at a time, as Way. Added 2026-11-20 by Melanikus (Drake).
+	// such polygon is that near. One caller at a time, as Way. Added 2026-11-20.
 	// onlyModules (when given; Dietrich 11-20, a door module's OWN roof: the cling cells found a neighbour's ceiling over its floor first): the nearest polygon of one of
 	// those game modules only, the rest passed over
 	bool AutoPlotGrid_RoofOver(int32_t const at[3], int32_t most, AutoPlotPoint *found, std::string *why, std::vector<int32_t> const *onlyModules = nullptr);
@@ -116,7 +115,7 @@ namespace host
 	// module over `at` (as RoofOver), and true only when the hanging position, 900 under it at at's x and z, lies inside the box of one of `modules` (game modules): an
 	// alien runs on the network of the module its position is in (pvisible.cpp:431-445 finds it from the position each frame; bh_ais.cpp:1226 takes that module's AI
 	// module's waypoints). A roof whose hanging place is in another module's space (water under top's ceiling) is no roof of these: false, never a higher one. found: as
-	// RoofOver's (module: the roof polygon's own module). Added 2026-11-20 by Melanikus (Drake).
+	// RoofOver's (module: the roof polygon's own module). Added 2026-11-20.
 	bool AutoPlotGrid_RoofHungIn(int32_t const at[3], int32_t most, std::vector<int32_t> const &modules, AutoPlotPoint *found, std::string *why);
 
 	// A game module's box, as kept at Start: the extent of its polygons in the listing (the world's mm, y down). False when the module has none, or no grid was started
@@ -131,7 +130,7 @@ namespace host
 	// wall is passed over for the next). way: the station's alien way: the landing cell, the floor cell at the wall, the wall's foot, the wall's top, the ceiling cell it
 	// reaches (each point's surface the one it goes on from there, its facing out of that surface, 65536 long, its game module). top: that ceiling cell's middle. False
 	// (with why) when the grid isn't ready, no cell is near the exit point, no wall is within most, or no wall reaches a ceiling. One caller at a time, as Way.
-	// Added 2026-11-19 by Melanikus (Drake).
+	// Added 2026-11-19.
 	bool AutoPlotGrid_ClimbStation(int32_t const exitPoint[3], int32_t const through[3], int32_t most, std::vector<AutoPlotPoint> *way, int32_t top[3], std::string *why);
 
 	// The grid's size once it is ready: its cells and the bytes it keeps (false, both 0, before)

@@ -1,5 +1,4 @@
-// The paths' forms (strategy_forms.h): 72 / 80 Track Object, 76 Placed Hierarchy, 69 Enemy, 79 Generator, and the E extra-data pages. Written 2026-11-24 by Melanikus
-// (Vasquez, the empty start; Frost, the rows) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The paths' forms (strategy_forms.h): 72 / 80 Track Object, 76 Placed Hierarchy, 69 Enemy, 79 Generator, and the E extra-data pages. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each row writes what inteng's own page and windows write (strategy_views.cpp EnemyLines / GeneratorLines, strategy_screen.cpp MissionTypeWindow and SelectPathWindow): the same
 // fields, the same values, the same words. Only the look is ours (the owner, 2026-11-24: "our pretty drop downs").

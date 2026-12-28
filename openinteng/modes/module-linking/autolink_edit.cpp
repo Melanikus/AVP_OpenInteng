@@ -1,4 +1,4 @@
-// See autolink_edit.h (and autolink_mlf.h for AutoLink_FromMlf). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See autolink_edit.h (and autolink_mlf.h for AutoLink_FromMlf). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "autolink_edit.h"

@@ -1,5 +1,5 @@
 // hierarchy_screen.cpp: THE HIERARCHY SCREEN: its text lines and keys, entering it, its clicks, the model it shows and that model's sequences, and its forms. Moved
-// here whole from editor_main.cpp on 2026-11-18 by Melanikus (Frost), so that each file stays within what Snyk Code reads (editor_shared.h says why); nothing in it
+// here whole from editor_main.cpp on 2026-11-18, so that each file stays within what Snyk Code reads (editor_shared.h says why); nothing in it
 // changed. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"

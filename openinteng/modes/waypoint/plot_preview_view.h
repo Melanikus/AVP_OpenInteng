@@ -1,7 +1,7 @@
 // plot_preview_view.h: THE PLOT'S PREVIEW's view (part B, Drake's piece; the skeleton by Dietrich 11-21): each frame while Alien auto waypoint plots, the main view boxed
 // in the view's bottom right (autoplot_preview.h PlotPreview_Inset), its camera at the owner's 45-degree corner of the newest planned module (PlotPreview_Distance), only
 // that module shown (level_view.h LevelView_HideForPreview), its boxes drawn (waypoint_view.h WaypointView_AllLines); the normal view back when the plot ends.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

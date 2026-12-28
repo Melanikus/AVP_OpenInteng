@@ -1,5 +1,5 @@
 // move_rel_poly.h: the sums of Move rel. to poly (Object Placement and Track Editing, command 0x51), exactly as inteng's FUN_005633e0 does them. Plain numbers,
-// no window, no game: a test can drive it. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// no window, no game: a test can drive it. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT COPIES (AvP-docs\engine\inteng, p11-shape-handlers.md 15, 18, 19 and 42-43; out\menu-reads-11.txt:87-). FUN_005633e0(target object, polygon, distance, moving

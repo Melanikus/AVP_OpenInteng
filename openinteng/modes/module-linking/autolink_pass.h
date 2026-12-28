@@ -1,5 +1,5 @@
 // autolink_pass.h: AutoLink's visibility pass for one module, in inteng's METHOD with OUR renderer (owner-intent item 15: a NAMED DEVIATION): the sample views of FUN_004c7ab0 drawn
-// as flat module-ID pictures by a small software rasteriser, read back with FUN_004c6fb0's 3 x 3 test. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's
+// as flat module-ID pictures by a small software rasteriser, read back with FUN_004c6fb0's 3 x 3 test. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-autolink-facts.md sections 2, 6, 7.
 //
 // WHAT inteng DOES (the decompile): for the current module A, every other module B that MEETS A (autolink_portal.h) gives a PORTAL; the sample views stand in the middle of the portal's

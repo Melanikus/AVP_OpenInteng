@@ -1,7 +1,6 @@
 // place_at_view.h: P3 of plans/sub-modes.md, the ONE function that works out where a new thing goes: the camera's place, or a place a distance
 // from it along one axis (the 7 variants of Point Create and Virtual Object: On Camera, In Front, Behind, Above, Under, Left, Right). Every Create
-// item differs only in WHAT it makes; WHERE is this. Plain numbers, no window, no game: a test can drive it. Written 2026-11-15 by Melanikus
-// (Dietrich) for AVP_OpenInteng (P3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// item differs only in WHAT it makes; WHERE is this. Plain numbers, no window, no game: a test can drive it. Written 2026-11-15 for AVP_OpenInteng (P3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // What is NOT here yet, and why: how far each of inteng's items goes (a distance per item) and whether its Above and Under follow the camera's own up
 // or the level's: the handlers of Point Create (0x46-0x4c) and Virtual Object Create are not read ("not found yet" in plans/wip-items.md). So the

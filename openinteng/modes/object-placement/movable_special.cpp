@@ -1,7 +1,7 @@
 // movable_special.cpp: movable.h's adapter for Object Placement's SPECIAL OBJECTS (special_objects_edit.h): the player start and the particle generator with their turn, the AVP
 // generator and the bad guy with their heading (since 2026-12-17, issue #171), the sound with the place only. Each is read with SpecialObjects_Read and written whole
 // again with SpecialObject_Write, so every other field and child is
-// kept, and the write goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// kept, and the write goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH ONE: the ref's kind and its number among the objects of that kind (SpecialObject::number, the file's order).

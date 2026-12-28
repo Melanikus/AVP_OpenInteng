@@ -1,4 +1,4 @@
-// poly_edit.h: Texture Map's POLY EDIT group, first piece: Select As > Vertex (command 0xfd) and Create poly (0x10e). Written 2026-11-15 by Melanikus (Hicks) for
+// poly_edit.h: Texture Map's POLY EDIT group, first piece: Select As > Vertex (command 0xfd) and Create poly (0x10e). Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES (AvP-docs\engine\inteng\vertex-mode-facts.md, read from the Ghidra dump: FUN_00565310, FUN_00564dc0, FUN_00564fc0, case 0x10e of FUN_0054d260, FUN_00565460):

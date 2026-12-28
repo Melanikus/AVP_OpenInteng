@@ -1,5 +1,5 @@
 // editor_shared.h: what the editor's own files share, the names one of them makes and another uses (editor_main.cpp, texture_map_screen.cpp, strategy_screen.cpp, editor_proofs.cpp).
-// Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: editor_main.cpp grew past the size Snyk Code reads (about 1,500 KB), and a file it can't read it skips without a word. So whole
 // parts of it moved into files of their own, as they were: these declarations are the only new thing. A function or a variable here is

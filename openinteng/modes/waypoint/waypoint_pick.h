@@ -1,5 +1,5 @@
 // waypoint_pick.h: WAYPOINT MODE BY MOUSE (the owner's addition 11-18; Hicks's plan .claude/plans/streamed-twirling-spindle.md section 6, Bishop's order P4; the ALIEN list only: the game
-// loads only it, projload.cpp:2614-2651): the pure sums of its clicks, a test can drive. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// loads only it, projload.cpp:2614-2651): the pure sums of its clicks, a test can drive. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE WORLD: the game's millimetres, y DOWN; a waypoint's numbers are the file's, the world's being the file's times the level's scale (waypoint_view.cpp World: toward zero), and the

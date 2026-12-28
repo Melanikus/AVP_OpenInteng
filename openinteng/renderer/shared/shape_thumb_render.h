@@ -1,5 +1,5 @@
 // shape_thumb_render.h: the placement picker's pictures drawn by Direct3D 9: a shape made ready by shape_thumb.h, its pictures' pixels as the host read them,
-// drawn small, textured and lit, into 96 x 96 pixels read back into memory. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// drawn small, textured and lit, into 96 x 96 pixels read back into memory. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS AUTOLINK'S PICTURES ARE (autolink_render.h, Drake): a Direct3D 9 device of its OWN on a hidden window of its own, so it shares nothing with the editor's

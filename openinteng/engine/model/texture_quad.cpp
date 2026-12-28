@@ -1,4 +1,4 @@
-// texture_quad.cpp: the Texture Map's shared maths on a merged pair (see texture_quad.h). Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng.
+// texture_quad.cpp: the Texture Map's shared maths on a merged pair (see texture_quad.h). Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_quad.h"
 

@@ -1,7 +1,7 @@
 // autolink_runner.h: AutoLink > Module / Environment run on a WORKER THREAD while the view goes on (the owner's ruling, Melanikus 19:1x: "Make sure ours is multithreaded by the way, so
 // doesn't lock the view while pictures draw"; NAMED: inteng held the whole program). The worker owns the renderer (Drake's AutoLinkRenderer: a Direct3D 9 device of its own) and the records'
 // shown flags, and works each module out with AutoLink_ModuleWork (autolink_run.h); the FRAME is the one writer of the link trees (AvP-docs\director\autolink-interfaces-2026-11-16.md
-// sections 4, 5, 5b). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// sections 4, 5, 5b). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004c8930, row ML-A-1, read on listing-all-2 0x4c8930-0x4c8ae0): the setup (FUN_004c6380: the records, every one drawn); for each record in NUMBER order that has a file
 // object (the modules) and, given a list, is in it: a right press stops the loop (0x4c899c, checked at the TOP of each record); FUN_004c10c0(i, deleteOld, 0) makes it current (the old current

@@ -1,7 +1,7 @@
 // shape_pane_pack.h: THE LIVE PANES' STORE, ITS PURE PART: a shape's triangles, as the picker made them ready (shape_thumb.h ShapeThumb_Triangles), packed into
 // the corners and indices the card draws (shape_pane_store.h ShapePaneCorner), each triangle with its face's normal, every number checked first; and the card's
 // memory counted against kShapePaneStoreMostBytes. No card here: the store's D3D part (Frost, shape_pane_store.cpp) calls these, then makes the buffers and the
-// pictures. Bishop's split at Frost's seam, 2026-11-23; the interface as Frost proposed it. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng.
+// pictures. Bishop's split at Frost's seam, 2026-11-23; the interface as Frost proposed it. Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // EVERY NUMBER IS HOSTILE (Tao 3): the triangles come from a stranger's shape file. Pack refuses, in words, and leaves nothing half packed: no triangle at all, a

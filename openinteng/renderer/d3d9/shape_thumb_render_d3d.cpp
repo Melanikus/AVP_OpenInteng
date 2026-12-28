@@ -1,4 +1,4 @@
-// See shape_thumb_render.h. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See shape_thumb_render.h. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // THE DIRECT3D 9 SIDE of the picker's pictures (the one Windows builds). The camera's two matrices and the halving are in shape_thumb_matrices.cpp, which has no
 // Direct3D in it; the OpenGL side is shape_thumb_render_gl.cpp.
 // The device, the hidden window and the read-back are autolink_render.cpp's (Drake), as that file does them.

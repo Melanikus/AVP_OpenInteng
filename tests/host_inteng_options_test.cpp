@@ -1,7 +1,7 @@
 // The test for the screen size inteng starts at (inteng_options.h; reassess/startup-screen-frost.md SS-1..SS-13): IntengOptions.ini read by inteng's rules (FUN_0057a410 / FUN_0057a560)
 // with its reader's faults fixed (SS-4, SS-5, SS-5b, SS-6), and the window bounded to the monitor (SS-8, SS-9). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt. No window. Of the game, only save_folder.h (the data folder's rule, which IntengTools' folder is held to).
-// Modified 2026-12-12 by Melanikus: where IntengOptions.ini is read from (inteng_options_file.h), with a few files of its own in a folder of its own under
+// Modified 2026-12-12: where IntengOptions.ini is read from (inteng_options_file.h), with a few files of its own in a folder of its own under
 // %TEMP%, deleted at the end. Nothing on the network and no device is ever opened: every open goes through the test's stand-in (CountingOpen).
 
 #include <stdio.h>

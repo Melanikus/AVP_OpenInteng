@@ -1,4 +1,4 @@
-// hierarchy_view.cpp: see hierarchy_view.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// hierarchy_view.cpp: see hierarchy_view.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every call is the game's own, in the order the game's own code makes a placed hierarchy: projload.cpp LoadedPlacedHierarchy::load_rif (the file), bh_placed_hierarchy.cpp PlacedHierarchyBehaveInit
 // (GetNamedHierarchyFromLibrary, Create_HModel, InitHModelSequence) and MakePlacedHierarchyNear (the display block), PlacedHierarchyBehaveFun (ProveHModel each frame).

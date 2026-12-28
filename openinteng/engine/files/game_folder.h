@@ -11,7 +11,7 @@
 //   trusted no more than a written one.
 // - A DataFolder= line with something written after the "=" always wins, even one that can't be used: that one stops the editor with the reason, and is never
 //   swapped for the folder found here.
-// Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <string>

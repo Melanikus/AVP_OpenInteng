@@ -1,6 +1,6 @@
 // shape_identity.h: WHAT A SHAPE IS, known by its SHA-256 (Option C, the owner's design, 2026-11-23: "we extract those with a deterministic algorithm from
 // stock file and... check their SHA and say 'This is a medpack' or 'a pulse rifle' based on extracted chunk signature"; "we don't want to say 'Oh doh, your
-// medpack is this chair'"). Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// medpack is this chair'"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT IS KNOWN: shape_extract.h makes each outside shape a stock level holds into its file, deterministically: the same stock bytes give the same file,
 // so the same SHA-256, on every Steam install. The table (shape_identity_data.cpp) lists, for every such file made from Steam's own levels, its SHA-256, its

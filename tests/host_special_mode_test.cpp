@@ -1,6 +1,5 @@
 // The test of Object Placement's special-object commands (openinteng/modes/object-placement/special_mode.cpp) on the game's own levels given on the command line: Create of each kind, Edit answered with
-// nothing changes only what the dialogs themselves change, typed answers land in the right fields with the dialogs' units and limits, Delete and Find. Written 2026-11-15 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// nothing changes only what the dialogs themselves change, typed answers land in the right fields with the dialogs' units and limits, Delete and Find. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_special_mode_test.args builds it; host_special_mode_test <level file> [...]. A non-zero result means a check failed.
 

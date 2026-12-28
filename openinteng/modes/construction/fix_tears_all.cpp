@@ -1,4 +1,4 @@
-// See fix_tears_all.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See fix_tears_all.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "fix_tears_all.h"
 #include "avpx_cage.h"        // Cage_IsName: the storage cube is no shape of the map

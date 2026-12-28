@@ -1,5 +1,5 @@
 // field_edit.h: a value changed in the field panel, checked by the field model and put into the bytes of the chunk it belongs to. Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (the edit path, S3b). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// 2026-11-15 for AVP_OpenInteng (the edit path, S3b). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code".
 //
 // HOW AN EDIT WORKS. The editor never changes the game's class for a chunk (it has none that takes bytes). It holds the chunk's BYTES, in a

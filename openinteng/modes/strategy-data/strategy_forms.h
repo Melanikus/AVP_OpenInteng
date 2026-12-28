@@ -1,6 +1,6 @@
 // strategy_forms.h: EDIT STRATEGY AS A FORM of our own drop-downs, number boxes and buttons (the owner, 2026-11-24: "no more text that can be clicked, our pretty drop downs like we
 // have across the rest of inteng that saves the new picked trigger target when selected or a 'pick' button to click in the world"). A NAMED DIFFERENCE from inteng, whose Edit
-// Strategy pages are lines of text that a click or a key changes. Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// Strategy pages are lines of text that a click or a key changes. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // HOW IT WORKS: a kind that HAS A FORM (StrategyForm_Has) opens it where inteng's page opened; every other kind keeps its page, so the editor can be released after any merge (the

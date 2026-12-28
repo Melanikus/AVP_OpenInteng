@@ -1,5 +1,5 @@
 // waypoint_view.h: the lines Waypoint mode's three views draw: each waypoint's box, the links between waypoints, the current and the base waypoint in their own colours. Written 2026-11-15
-// by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Modes 1 to 3 draw in the 3D view as inteng does (WaypointView_WorldLines below; Vasquez 11-17). WaypointView_Lines is for Edit Extents' three orthographic views (three_view.h) only, with
 // our colours: inteng's three views (FUN_005846b0) are W-5 of reassess/waypoint-closeout-vasquez.md, to build.

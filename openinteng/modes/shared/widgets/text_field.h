@@ -1,5 +1,4 @@
-// The short text field's model: a name or a short text a mapper edits, such as an object's name. Written 2026-11-14 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The short text field's model: a name or a short text a mapper edits, such as an object's name. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // TEXT FROM A LEVEL IS HOSTILE (the coding standard's rule 1). A level can come from anyone, and its names are bytes, not checked words.
 // So this field:

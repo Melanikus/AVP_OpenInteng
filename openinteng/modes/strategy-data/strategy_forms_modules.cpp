@@ -1,5 +1,4 @@
-// The modules' forms (strategy_forms.h): 51 Lift, 50 Door, 57 Airlock, 59 Switch Door, 54 Platform Lift, 75 Fan, 64 Lighting Effects. Written 2026-11-24 by Melanikus
-// (Vasquez, the empty start; Drake writes the rows) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The modules' forms (strategy_forms.h): 51 Lift, 50 Door, 57 Airlock, 59 Switch Door, 54 Platform Lift, 75 Fan, 64 Lighting Effects. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each kind's rows say what its page said (strategy_views.cpp), in inteng's own words, with the same fields, limits and writers: a kind answers true here only once its form is
 // complete and tested (its acceptance), and any other kind keeps inteng's page. Switched on so far: 75 Fan, 54 Platform Lift, 50 Door (Drake 2026-11-24), 59 Switch Door

@@ -1,5 +1,5 @@
 // texture_import_form.cpp: THE RIM IMPORT PAGE'S FORM, pure (texture_import_screen.h: its parts, their reading back, the picture endings; no Windows call, no
-// editor state, so host_texture_import_form_test links only it). Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// editor state, so host_texture_import_form_test links only it). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 #include "texture_import_screen.h"
 

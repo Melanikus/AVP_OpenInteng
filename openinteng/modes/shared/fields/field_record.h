@@ -1,4 +1,4 @@
-// field_record.h: the record the field panel host shows, with everything it points to. Written 2026-11-14 by Melanikus (Dietrich) for
+// field_record.h: the record the field panel host shows, with everything it points to. Written 2026-11-14 for
 // AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every inspect row's adapter fills one of these (field_adapters.h is where they plug in), and the editor keeps it alive while the field

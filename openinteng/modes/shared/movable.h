@@ -1,5 +1,5 @@
 // movable.h: ONE way to read and write the place and turn of anything the mouse can move (the owner's mouse gizmo, surface placement and Waypoint by mouse:
-// Hicks's plan .claude/plans/streamed-twirling-spindle.md, section 1). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// Hicks's plan .claude/plans/streamed-twirling-spindle.md, section 1). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // The gizmo, placement and the waypoint tools never touch a kind's chunks: they ask Movable_Get for a pose and give one back to Movable_Set, which writes it through

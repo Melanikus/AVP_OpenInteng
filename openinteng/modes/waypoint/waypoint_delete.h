@@ -5,7 +5,7 @@
 // is kept. An AI module left with neither list loses its WAYPOINT chunk, as Rebellion's own files have none for the modules with no network (measured on the 63 stock
 // levels: tests/host_waypoint_delete_level_test.cpp; the write is WaypointMode::DeleteAlienLists).
 // Nothing is lost until the file is saved. Pure here: which AI modules, how many waypoints, the words. The command is waypoint_delete_editor.cpp.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

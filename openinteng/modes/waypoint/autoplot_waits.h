@@ -4,7 +4,7 @@
 // for the plot's end, and it can be chosen again then. The items that only look are done as always: the view's draw modes and toggles, the keys' help, a
 // picture, the text size and the options kept in the settings file. Quit is done too: the plot is stopped and waited for first (AutoPlotCommand_Stop).
 // Pure: the rule by the item's kind (inteng_menus.h IntengWork), and the status line's words.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <string>

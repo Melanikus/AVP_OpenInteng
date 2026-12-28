@@ -1,5 +1,4 @@
-// rim_write.cpp: a paletted picture written as a RIM in the stock form (rim_write.h says the form, its limits and why). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// rim_write.cpp: a paletted picture written as a RIM in the stock form (rim_write.h says the form, its limits and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "rim_write.h"
 
 namespace model

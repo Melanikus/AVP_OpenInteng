@@ -1,6 +1,6 @@
 // See avpx_riders.h: the track objects that carry their riders in the OPEN level: what the game accepts (its own three rules, AvPxRules, in its TakeRide's
 // order), and the records read and written through the game's own loader (OpenLevelFile), apart from avpx_riders.cpp's bytes so its unit test needs no level,
-// no chunk library and no game. Written 2026-12-02 by Melanikus (Vasquez), on avpx_rain_level.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code:
+// no chunk library and no game. Written 2026-12-02, on avpx_rain_level.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_riders.h"

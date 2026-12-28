@@ -1,4 +1,4 @@
-// inteng_text.h: where inteng's text routine puts the letters of a text: its new lines, tabs and wrapping (view-state-table.md H-1f). Written 2026-11-16 by Melanikus (Frost) for
+// inteng_text.h: where inteng's text routine puts the letters of a text: its new lines, tabs and wrapping (view-state-table.md H-1f). Written 2026-11-16 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES (FUN_0057be40, dump-full-4:41545, 0x57bea5-0x57c1aa; every text of inteng ends there, H-1d): from (x, y), a WORD at a time (the letters up to a new line, a tab, a space

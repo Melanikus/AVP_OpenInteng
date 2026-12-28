@@ -1,6 +1,6 @@
 // smk_encoder.h: a user's video (video_import.h's clip) made into an AvP message video through the Smacker encoder, libsmackerenc (Frost's, LGPL, AvPx's
 // dependencies/libsmackerenc: Barry Duncan's libsmackerdec turned round), and written out, for the editor's Video mode (the owner's additions, 11-18).
-// Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The encoder has three plain C calls (its SmackerEncoder.h). The editor links the encoder's own sources in (avpx dependencies/libsmackerenc, LGPL 2.1, its
 // own static library: SMK_ENCODER_BUILT_IN), and SmkEncoder_BuiltIn hands their three calls over; nothing is loaded. A unit test built without SMK_ENCODER_BUILT_IN

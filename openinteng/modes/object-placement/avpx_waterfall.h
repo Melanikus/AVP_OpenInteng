@@ -1,6 +1,6 @@
 // avpx_waterfall.h: THE WATERFALLS (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop, after the waterfall study
 // AvP-docs/review/waterfalls-dietrich.md: "a curtain with spray at the foot", "world-aligned: the lip along x or z, pouring to one side", "ripples where it lands on
-// water", "its own sound", "nothing to play"). Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Drake's avpx_water.h of the same day.
+// water", "its own sound", "nothing to play"). Written 2026-11-29 for AVP_OpenInteng, after Drake's avpx_water.h of the same day.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THEY LIVE: one AVPXFALL record for each waterfall, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water (AVPXWATR) and the rain. Only AvPx reads it;

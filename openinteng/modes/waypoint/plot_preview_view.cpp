@@ -1,5 +1,5 @@
 // plot_preview_view.cpp: THE PLOT'S PREVIEW's view (plot_preview_view.h; Drake's piece on Dietrich's skeleton).
-// Written 2026-11-21 by Melanikus (Dietrich, the skeleton; Drake, the view) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT GOES, a frame at a time while Alien auto waypoint plots (IN STEP WITH THE PLOT, autoplot_handoff.h; the owner 11-21: "Show every module in order"):
 // 1. The worker hands over a copy of the AI module it is on: as its search begins, then its ways as they are found, then its last copy with its volumes, and it

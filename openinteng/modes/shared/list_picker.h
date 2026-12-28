@@ -1,5 +1,5 @@
 // list_picker.h: inteng's LIST CHOOSER dialog (Genfunc.cpp, FUN_00475bf0; FUN_0048c610 is the Hierarchy mode's way in): a window with a title, the choices as a GRID OF BUTTONS laid out in columns, Prev / Next buttons
-// when there are more choices than fit one page, and a text field under them. A choice is made by CLICKING its button. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// when there are more choices than fit one page, and a text field under them. A choice is made by CLICKING its button. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES (read from FUN_00475bf0, dump-all-2.txt:8668-9000, 2026-11-15; Select Hierarchy FUN_0048b8a0 0x48bb2b and Select Sequence FUN_0048bc10 0x48bff3 call it as FUN_0048c610(title, names, numbers)):

@@ -1,6 +1,5 @@
-// See avpx_rain.h: the rain modules as BYTES, with no level open (the open level's read and write are avpx_rain_level.cpp). Written 2026-11-29 by Melanikus
-// (Drake), on avpx_water.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (avpx_rain.h); a version 3 wind AvPx rains
+// See avpx_rain.h: the rain modules as BYTES, with no level open (the open level's read and write are avpx_rain_level.cpp). Written 2026-11-29, on avpx_water.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-01 for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (avpx_rain.h); a version 3 wind AvPx rains
 // straight down is kept unread and its module left as it is (RainRead::newer, Frost's answer of 12-01). The record the game takes for each room (RainModules_Taken)
 // and Wind on every rain room... on the records alone (RainModules_Wind): Frost's NIT 1 on acce9e99, Bishop's order of 12-01.
 

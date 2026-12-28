@@ -1,4 +1,4 @@
-// See autolink_portal.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autolink_portal.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Every step below carries the address of the decompile it copies (dump-all-2.txt, FUN_004c4750 at 004c4750). The names follow the decompile's arrays: S4 = local_98[4..6]
 // (A's "upper" slot, starts as A's maximum), S10 = local_98[10..12] (A's "lower" slot, starts as A's minimum), S13 = local_98[13..15] (B's upper, starts as B's maximum), S7 =
 // local_98[7..9] (B's lower, starts as B's minimum).

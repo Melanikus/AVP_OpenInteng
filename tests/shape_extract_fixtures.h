@@ -1,6 +1,5 @@
 // shape_extract_fixtures.h: the maps the Option C tests build (host_shape_extract_test, host_shape_extract_write_test): a shape file laid out as the old
-// tools' package lays one out, a level holding shapes, and an object placing one. Moved here from host_shape_extract_test.cpp on 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng, so both tests build the very same bytes. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// tools' package lays one out, a level holding shapes, and an object placing one. Moved here from host_shape_extract_test.cpp on 2026-11-23 for AVP_OpenInteng, so both tests build the very same bytes. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>

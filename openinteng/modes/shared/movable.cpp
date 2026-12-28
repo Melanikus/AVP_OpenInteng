@@ -1,4 +1,4 @@
-// movable.cpp: see movable.h. The kind table, the checks every pose goes through, and the call to the kind's adapter. Written 2026-11-18 by Melanikus (Drake) for
+// movable.cpp: see movable.h. The kind table, the checks every pose goes through, and the call to the kind's adapter. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "movable.h"

@@ -1,5 +1,5 @@
 // shape_replace_edit.h: Replace shape (Object Placement, Object, Replace shape; command 0x1d) on the open level: a placed object is given another of
-// the level's shapes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
+// the level's shapes. Written 2026-11-15 for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004e2e10, out\menu-reads-18.txt:4568-4629; p11-shape-handlers.md sections 25, 26): the object's shape number and index

@@ -1,5 +1,5 @@
 // shape_extract_files.h: Option C on the disk: a map read as hostile input, and its shapes written into the game's shape_rifs folder. Written
-// 2026-11-23 by Melanikus (Frost, the plan; Dietrich, the read) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The owner's rule (2026-11-23, AvP-docs director/plan-first-launch-shapes.md "The owner's new rule"): every map not yet searched is scanned, the maps
 // of avp_rifs and avp_huds at start and every level opened, one map a frame. The first-launch screen keeps the list of maps searched (their SHA-256);

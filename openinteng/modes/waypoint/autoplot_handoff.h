@@ -1,7 +1,7 @@
 // autoplot_handoff.h: THE PLOT AND THE WINDOW IN STEP. Alien auto waypoint plots on a worker thread; the window (the main thread) shows each AI module in the plot's
 // preview as it goes. The owner 11-21, through Bishop: "Show every module in order", and "I mean between UI and action (Auto Waypoint)": the worker plans module i,
 // hands its finished copy over, and WAITS until the window has drawn it, then starts module i+1. Nothing is skipped, and the picture never falls behind the plot.
-// Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHO OWNS WHAT (the reason this is safe between two threads):
 // - The worker MAKES a copy (AutoPlotShown) and fills it in. While it fills it in, nobody else can see it.

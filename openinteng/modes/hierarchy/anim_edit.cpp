@@ -1,4 +1,4 @@
-// anim_edit.cpp: see anim_edit.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// anim_edit.cpp: see anim_edit.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "anim_edit.h"
 
 #include <string.h>

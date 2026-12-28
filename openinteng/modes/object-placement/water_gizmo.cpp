@@ -1,4 +1,4 @@
-// water_gizmo.cpp: see water_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Frost's waypoint_gizmo.cpp. AVP_OpenInteng's own code: see
+// water_gizmo.cpp: see water_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after Frost's waypoint_gizmo.cpp. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". The includes are waypoint_gizmo.cpp's (editor_shared.h needs them).
 
 #include <windows.h>

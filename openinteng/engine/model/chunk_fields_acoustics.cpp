@@ -1,5 +1,5 @@
 // The tables for a level's acoustics: how the game echoes sound in each room. (The light set's own settings join them in the second
-// commit.) Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// commit.) Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every layout was read from the game's own reader at the pinned AvPx commit (a26621c7); paths are under its 3dc folder. The words (the
 // kinds of room, the labels) are the old editor's, from a study of its program. A new chunk's starting values are the ones the game's
@@ -106,7 +106,7 @@ namespace model
 	// so the six fractions have its words (without the dialog's trailing " :"). Which box is which fraction is by their order, INFERRED:
 	// the game never uses this chunk, so a mislabel can't mislead play, only editing. The mode and the spares have no box there, so they're
 	// labelled "": the panel skips them and their bytes are kept as they are. Four of the six fractions (each "above" and each "add") are made
-	// whole numbers when the game reads them. (Modified 2026-11-15 by Melanikus (Frost): the six labels, Apone's decision.)
+	// whole numbers when the game reads them. (Modified 2026-11-15: the six labels, Apone's decision.)
 	static Field const LightScaleFields[] =
 	{
 		{ "light_mode", "", S, 0, Storage::Int32, Unit::Plain, 0, Limit::None, 0, 0, "", false, 0, LightScaleSource },

@@ -1,4 +1,4 @@
-// light_maths.h: inteng's lighting calculation (Light Sourcing) as functions: what one light gives one vertex, and the values a vertex's colour is saved as. Written 2026-11-15 by Melanikus (Drake) for
+// light_maths.h: inteng's lighting calculation (Light Sourcing) as functions: what one light gives one vertex, and the values a vertex's colour is saved as. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
 //
 // WHAT inteng DOES (the decompile, "C:\Inteng\3dc\Prelight.c"): every light has a place, a direction (the third row of its 3 x 3 matrix, 16.16 whole numbers), a brightness (65536 = 1.0), a spread, a range

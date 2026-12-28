@@ -1,5 +1,5 @@
 // video_make.h: WHAT IS DONE TO A READ VIDEO before it is encoded, for the editor's Video mode (the owner's, 11-22: "cut start and ending, turn
-// volume up and down"), in its own library (videomake_static.vcxproj). Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng, its level code
+// volume up and down"), in its own library (videomake_static.vcxproj). Written 2026-11-22 for AVP_OpenInteng, its level code
 // Vasquez's (11-18). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The clip comes from video_import.h (frames of 128 x 96 at 15 a second, its sound at 22050 Hz, 1470 samples a frame, in 8 bits and in 16); it goes to smk_encoder.h.

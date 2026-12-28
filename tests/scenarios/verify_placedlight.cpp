@@ -1,5 +1,4 @@
-// verify_placedlight: the check of the placed light scenario (tests/scenarios/light-placed.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_placedlight: the check of the placed light scenario (tests/scenarios/light-placed.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_placedlight.exe <the level the editor opened> <the copy it saved> <the object (its number, or its name as verify_list_objects prints it) that has the placed light>
 // CHECKS: both levels are read by the game's loader; the object's PLOBJLIT in the copy has a larger brightness (the + key held), the same UP colour, a DOWN colour whose red is larger (T, then the colour attribute Red and the

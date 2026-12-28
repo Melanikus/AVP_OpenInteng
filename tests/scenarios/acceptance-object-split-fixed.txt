@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Object Placement's SPLIT SCREEN views stay where they were put, by Melanikus's path (the bar, a click on the object, the keys, the camera moved).
+# ACCEPTANCE (red first): Object Placement's SPLIT SCREEN views stay where they were put, as a person does it (the bar, a click on the object, the keys, the camera moved).
 # inteng (object-placement.md OP-45, OP-46, OP-40, OP-82; section 8a V-3, 8b): Toggle Split Screen (FUN_004d5980) puts the three extra views 500000 back along z, x and y from the CURRENT OBJECT's
 # place (else the view's) ONCE; only D (FUN_004d58e0 with the current object's place, else the VIEW's) and making ANOTHER object current (FUN_004d64a0 -> FUN_004d58e0) move them. Moving the
 # camera does not, and Backspace (FUN_004d64a0(0)) does not. The three views are the top left, top right and bottom left quarters; the main view is the bottom right. Invasion, read-only.

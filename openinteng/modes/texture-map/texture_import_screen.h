@@ -1,5 +1,5 @@
 // texture_import_screen.h: THE RIM IMPORT PAGE (the owner, 2026-11-23, in alpha.6: "like it can hold drag and drop and create safe .smk videos we want it to drag and
-// drop and create .rims"; AvP-docs director/plan-rim-import.md, the UI, Video mode's twin). Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng, on
+// drop and create .rims"; AvP-docs director/plan-rim-import.md, the UI, Video mode's twin). Written 2026-11-23 for AVP_OpenInteng, on
 // Vasquez's engine (texture_import.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A PICTURE DROPPED on the editor's window anywhere but the Video screen (where a film goes: video_mode_screen.h), or picked by Texture Map's "Import texture...",

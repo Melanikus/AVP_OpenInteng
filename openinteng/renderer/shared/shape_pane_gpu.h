@@ -3,7 +3,7 @@
 // sub milisecond draw on each of the panes and I want them real-time renderered rotating in 3d"; R-INT-16: the renderer and avpx may be refactored for it,
 // shapes first). THE INTERFACE Frost and Vasquez agreed, 2026-11-23: Frost writes the GPU side behind it, Vasquez the screen side that calls it
 // (shape_picker_screen.cpp: the boxes, the turning, the paced uploads, the names, the frame and the bar).
-// Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng, as the STAND-IN the screen side builds against until Frost's own lands: every upload is
+// Written 2026-11-23 for AVP_OpenInteng, as the STAND-IN the screen side builds against until Frost's own lands: every upload is
 // refused in words ("not in yet"), so the picker keeps its still pictures (nothing is drawn live). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

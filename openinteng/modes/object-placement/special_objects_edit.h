@@ -1,5 +1,5 @@
 // special_objects_edit.h: Object Placement's five special objects as chunks of the level: AVP generator (0x34), AVP Bad Guy (0x35), Player starting position (0x3a), Sound (0x37) and
-// Particle Generator (0x39), read, made, edited and taken away. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// Particle Generator (0x39), read, made, edited and taken away. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHERE THEY LIVE: the level's REBENVDT > SPECLOBJ chunk (made when missing), one chunk each, in the order they were made:

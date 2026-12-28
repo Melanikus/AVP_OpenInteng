@@ -2,7 +2,7 @@
 // module's ceiling). Drake's whole-level gate on Dietrich's 5627d9c1 (lanes8): 43 lanes cross their doorway and then break ALONG the next AI module, "box N on the way is a
 // floor box": the stock route search takes the fewest boxes (every box weighs 5, bh_waypoint.cpp:687-874), and a way down to the floor and across it had fewer than the
 // ceiling's. A pass over the FINISHED plan, after Drake's repair (autoplot_repair.h), that changes links only (no box added, moved or taken out). Pure: no level, no game.
-// Written 2026-11-20 by Melanikus (Vasquez) for AVP_OpenInteng, the group Dietrich gave (he owns autoplot_plan.cpp and autoplot_lane.cpp). AVP_OpenInteng's own code: see
+// Written 2026-11-20 for AVP_OpenInteng, the group Dietrich gave (he owns autoplot_plan.cpp and autoplot_lane.cpp). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT BREAKS (24 of the 28 such lanes outside the modules whose roof the planner and the polygons disagree on, Dietrich's list):

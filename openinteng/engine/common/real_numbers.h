@@ -1,4 +1,4 @@
-// Telling a real number from "not a number" (NaN) and from endless (infinity), by its bits. Written 2026-11-14 by Melanikus for
+// Telling a real number from "not a number" (NaN) and from endless (infinity), by its bits. Written 2026-11-14 for
 // AVP_OpenInteng.
 //
 // The editor is built with the game's own settings, which include the compiler's fast rules for fractions (/fp:fast). Under those, the

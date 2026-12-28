@@ -1,4 +1,4 @@
-// export_films.h: EXPORT MAP'S FILMS, the level's own message films for the tree export_map.h writes. Written 2026-11-27 by Melanikus (Vasquez) for
+// export_films.h: EXPORT MAP'S FILMS, the level's own message films for the tree export_map.h writes. Written 2026-11-27 for
 // AVP_OpenInteng (AvP-docs director/design-vasquez-export-films.md, OK'd by Dietrich, Export map's owner, and Bishop). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //

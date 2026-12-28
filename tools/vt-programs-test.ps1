@@ -1,6 +1,6 @@
 <#
 vt-programs-test.ps1: the test of tools/vt-programs.ps1, which picks the release package's files that VirusTotal is sent on their own (the programs,
-by their first two bytes "MZ"; every other file is covered by the zip's scan). Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng.
+by their first two bytes "MZ"; every other file is covered by the zip's scan). Written 2026-11-22 for AVP_OpenInteng.
 Since 2026-12-20 a program is also a Linux one: a file whose first four bytes are 0x7F "ELF" (the zip's scan became the package's scan).
 AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 

@@ -1,10 +1,10 @@
-// video_mode.cpp: the owner's Video mode's engine (video_mode.h says what and why). Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own
+// video_mode.cpp: the owner's Video mode's engine (video_mode.h says what and why). Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // ONE WORKER, ONE JOB AT A TIME. A job (a load, a read again for another fit, or a film made for Preview or Save) runs on its own thread with copies of what it needs, and
 // says how far it is in an atomic; the editor's thread takes its end in VideoMode_Frame and only then touches what it made. The editor's thread never waits on a job but
 // when the mode is left: a load or a preview is told to stop first (the read's progress answers false, VideoImportResult::Stopped); a SAVE is waited for whole and put
-// in place (modified 2026-11-30 by Melanikus (Vasquez), the owner's Blind Melon film: the save's safeguard, video_mode.h). The encoder is called by one job at a time.
+// in place (modified 2026-11-30, the owner's Blind Melon film: the save's safeguard, video_mode.h). The encoder is called by one job at a time.
 #include "video_mode.h"
 
 #include <stdio.h>

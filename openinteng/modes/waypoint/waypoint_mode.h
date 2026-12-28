@@ -1,5 +1,5 @@
 // waypoint_mode.h: inteng's WAYPOINT MODE (command 0xcd; FUN_00586450 dispatches it by DAT_0091becc to FUN_00583d00 / FUN_00584ee0 / FUN_00585750 / FUN_00584d80) as a state machine on
-// the open level, with no window: the editor gives it the commands the code-built menus send (waypoint-menu-pairs.md) and shows what it says. Written 2026-11-15 by Melanikus (Drake) for
+// the open level, with no window: the editor gives it the commands the code-built menus send (waypoint-menu-pairs.md) and shows what it says. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\drake-waypoint-facts.md.
 //
 // THE MODES (page numbers are inteng's menu method +0x18 argument):

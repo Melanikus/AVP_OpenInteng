@@ -1,5 +1,4 @@
-// image_import.cpp: a user's picture read as hostile input and decoded by Windows' own WIC (image_import.h says the rules and why). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// image_import.cpp: a user's picture read as hostile input and decoded by Windows' own WIC (image_import.h says the rules and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "image_import.h"
 
 #include <math.h>   // sqrt: the scale that brings a picture to its use's most pixels

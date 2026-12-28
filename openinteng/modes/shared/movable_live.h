@@ -1,6 +1,6 @@
 // movable_live.h: what a gizmo drag is moving, and its pose NOW, so the drawing code draws the thing itself there while the drag goes on; and where the screen's current thing
 // was drawn on the last frame, for the harness (the owner, 11-19, on his Tools build: "I see the gizmo, works perfectly, but the object doesn't move with it, you can only see it
-// after you save/leave object mode"). Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// after you save/leave object mode"). Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE KINDS (Frost's P2 kinds, movable.h): the special objects (player start, particle generator, sound, generator, bad guy), the placed hierarchies and the virtual objects are drawn
 // as the editor's icons (editor_main.cpp SpecialIconTriangles), and a current placed hierarchy whose model is shown as its model (hierarchy_view.h). A placed object is Drake's: its

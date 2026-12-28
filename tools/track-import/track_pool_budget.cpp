@@ -1,5 +1,5 @@
 // track_pool_budget.cpp: whether a track import's tracks fit the level's free memory, packed as the game packs them (track_pool_budget.h says the game's rule and where
-// the number comes from). Written 2026-11-21 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// the number comes from). Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "track_pool_budget.h"
 

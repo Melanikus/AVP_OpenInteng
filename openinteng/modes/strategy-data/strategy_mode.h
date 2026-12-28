@@ -1,5 +1,5 @@
 // strategy_mode.h: inteng's Strategy mode (screen 9, FUN_00522980 / FUN_00524e90) commands that change the level's data, one function each, keyed by the
-// command number of the menu record that runs them (engine\inteng\strategy-menu-pairs.md). Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng.
+// command number of the menu record that runs them (engine\inteng\strategy-menu-pairs.md). Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The way every edit here is done is object_edit.h's and object_type_edit.h's: the level is written out as the next save would write it, the object's

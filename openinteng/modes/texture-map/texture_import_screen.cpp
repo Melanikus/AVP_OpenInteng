@@ -1,4 +1,4 @@
-// texture_import_screen.cpp: THE RIM IMPORT PAGE (texture_import_screen.h says what and why). Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng.
+// texture_import_screen.cpp: THE RIM IMPORT PAGE (texture_import_screen.h says what and why). Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_import_screen.h"
 

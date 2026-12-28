@@ -1,5 +1,4 @@
-// menu_font.h: inteng's own menu font (its Tools\font16.fnt, in the editor itself: menu_font_data.h), read through these checks and drawn by the editor's menus. Written 2026-11-16 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// menu_font.h: inteng's own menu font (its Tools\font16.fnt, in the editor itself: menu_font_data.h), read through these checks and drawn by the editor's menus. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES. Its menu object (FUN_004b7950 0x4b79de / 0x4b7a0d) loads two fonts with FUN_0046cb50: font8.fnt and font16.fnt, from its Tools folder; FUN_0046ce70 draws a
 // string with one, every set bit of a letter one pixel in the colour asked (view-state-table.md H-5b, H-5c). The file: a 0x4c-byte header; the word at +0x1c is the letters'

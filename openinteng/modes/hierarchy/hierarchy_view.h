@@ -1,4 +1,4 @@
-// hierarchy_view.h: the Hierarchy mode's view, a model drawn and played with the GAME'S OWN code. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng.
+// hierarchy_view.h: the Hierarchy mode's view, a model drawn and played with the GAME'S OWN code. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng's playback maths is the engine's (Vasquez, p11 section 66: FUN_004809e0 = the game's Slerp / New_Analyse_Keyframe_Data), and the editor project already compiles the game's hmodel.cpp
@@ -28,15 +28,15 @@ bool HierarchyView_Names(const char *modelName, std::vector<std::string> *names)
 bool HierarchyView_Show(const char *modelName, const char *hierarchyName, int sequence, int sub, int32_t seconds, const int32_t place[3], int32_t heading, std::string *why);
 
 // The same for a PLACED HIERARCHY of the level (Object Placement's kind 5, reassess/object-placement.md PH-1): turned by its own quaternion (x y z w, as PLACHIDT keeps it) the game's way,
-// at `place` in the game's units. Added 2026-11-16 by Melanikus (Vasquez).
+// at `place` in the game's units. Added 2026-11-16.
 bool HierarchyView_ShowPlaced(const char *modelName, const char *hierarchyName, int sequence, int sub, int32_t seconds, const int32_t place[3], const float quaternion[4], std::string *why);
 
-// Where the shown model's display block is (the world's units, its ObWorld); false when none is shown. Added 2026-11-19 by Melanikus (Frost) for the harness (movable_live.h).
+// Where the shown model's display block is (the world's units, its ObWorld); false when none is shown. Added 2026-11-19 for the harness (movable_live.h).
 bool HierarchyView_ShownPlace(int32_t place[3]);
 
 // The shown model moved to `place` (the world's units) and turned by a placed hierarchy's quaternion (x y z w, as HierarchyView_ShowPlaced takes it), its sequence and its position
 // left as they are: the gizmo's drag draws a placed hierarchy's model where the drag has it, and where it was written after (movable_live.h). false when none is shown or no turn
-// is given. Added 2026-11-19 by Melanikus (Frost).
+// is given. Added 2026-11-19.
 bool HierarchyView_MovePlaced(const int32_t place[3], const float quaternion[4]);
 
 // The shown sequence's length in 16.16 seconds, set as it is (a placed hierarchy's record time, PH-2), the position kept

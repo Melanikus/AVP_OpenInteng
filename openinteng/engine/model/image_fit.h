@@ -1,5 +1,4 @@
-// image_fit.h: a picture of any size made a square texture's size, or any rectangle's (the RIM import's step 3: AvP-docs director/plan-rim-import.md). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files.
+// image_fit.h: a picture of any size made a square texture's size, or any rectangle's (the RIM import's step 3: AvP-docs director/plan-rim-import.md). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // THE SIDES a texture is made: 128, 256 or 512, the stock level textures' own squares (Stage 1; the width a multiple of 16, as rim_write.h needs).
 // THE THREE WAYS, as Video mode names them:

@@ -1,5 +1,5 @@
 // stock_proof_main.cpp: the F4 stock proof (the phase 2 plan, F4: every stock level opens and draws, and damaged files are refused
-// cleanly). Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// cleanly). Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //
 // WHY A START OF ITS OWN: it runs the editor's own code (level_view, the edge) in place of the editor's start, so nothing of the proof
@@ -13,7 +13,7 @@
 //   1. every level, avp_rifs\*.rif: LevelView_Open, then the editor's own hold of the level's file (LevelObjects_Hold, the call the editor
 //      makes: the level's bytes, and the chunks the game's loader made from exactly those), then 30 frames drawn. Each must open, be held,
 //      and give an object list with rows, before the frames and after them. Invasion's list must be what its file says: 539 objects, and
-//      row 103 (rows count from 0, as the harness's do) DoorHole, with the ID 7334ED09EF81A000. (Added 2026-11-15 by Melanikus (Dietrich),
+//      row 103 (rows count from 0, as the harness's do) DoorHole, with the ID 7334ED09EF81A000. (Added 2026-11-15,
 //      after checkpoint 1's hidden run found the editor's object list empty: the game lets go of its own copy of a level's file as soon
 //      as the level is loaded, so the list now reads the editor's own hold of it, level_objects.h.)
 //   2. every model, avp_huds\*.rif: the game's own model loader (avp_load_rif_non_env), then let go. Each must load.
@@ -106,7 +106,7 @@ static const char *OpenWords(LevelOpenResult result)
 static int listsHeld = 0;   // the levels the editor held, with rows in their lists both before the frames and after them
 
 // The object list of the level the editor holds (LevelObjects_Read, which the editor's list is loaded from): it has rows, and Invasion's are
-// what its file says. "when" says which time. Gives back whether the list has rows. (Added 2026-11-15 by Melanikus (Dietrich).)
+// what its file says. "when" says which time. Gives back whether the list has rows. (Added 2026-11-15.)
 static bool CheckTheList(const std::string &name, const char *when)
 {
 	std::vector<host::LevelObject> rows;

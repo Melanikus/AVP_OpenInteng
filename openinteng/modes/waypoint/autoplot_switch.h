@@ -3,7 +3,7 @@
 // (dist\AVP_OpenInteng.ini) says it since 11-21 (the owner: "Ship AutoPlot=1 in the ini"); an ini without the line still hides them (the switch's default, off), and the
 // autoplot acceptances set it with their "#ini AutoPlot=1" line, so the code they test stays as it is and keeps running.
 // The menus are generated (make-inteng-menus.js from menu-status.json), so the items stay in the generated tables and the bar leaves them out as it is built (editor_bar.cpp).
-// Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>
@@ -32,8 +32,7 @@ namespace host
 	}
 
 	// The rule, a plain sum: an item of inteng's tables (its command number, IntengItem::command) is left out while the switch is off when it is one of the three (the third,
-	// Auto-plot selected AI modules, added 2026-11-19 by Melanikus (Dietrich)), or the owner's "Alien auto waypoint" > Modules and > Environment (added 2026-11-20 by Melanikus
-	// (Vasquez)), and > All stock maps (added 2026-11-22 by Melanikus (Drake), after Frost's acceptance-all-stock-maps-autoplot-off found the menu kept on the bar by it alone)
+	// Auto-plot selected AI modules, added 2026-11-19), or the owner's "Alien auto waypoint" > Modules and > Environment (added 2026-11-20), and > All stock maps (added 2026-11-22, after Frost's acceptance-all-stock-maps-autoplot-off found the menu kept on the bar by it alone)
 	inline bool AutoPlot_CommandHidden(int32_t command, bool shown)
 	{
 		return !shown && (command == kWaypointAutoPlotModule || command == kWaypointAutoPlotAll || command == kWaypointAutoPlotSelected || command == kWaypointAlienAutoModules ||

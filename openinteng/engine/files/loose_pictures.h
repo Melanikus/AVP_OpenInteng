@@ -1,6 +1,5 @@
 // loose_pictures.h: THE LOOSE PICTURE FILES BELOW A FOLDER (the game folder's graphics\: pictures lying beside the game's packed ones), by their paths, for
-// the pickers that offer every picture of the game's (water_picture_grid.h; model/game_pictures.h keeps the ones to offer). Written 2026-12-01 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// the pickers that offer every picture of the game's (water_picture_grid.h; model/game_pictures.h keeps the ones to offer). Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A FILE'S NAME IS HOSTILE (Tao 3: anyone can drop a file there). Each name is read as Windows gives it (wide) and turned here into the code page the game
 // opens files in (CP_ACP), letter for letter: a name with a letter that code page hasn't got is LEFT OUT. It is never guessed at (no "best fit": a letter is

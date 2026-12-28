@@ -1,4 +1,4 @@
-// The one way the editor's stand-ins that stop end (R-INT-15). Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng.
+// The one way the editor's stand-ins that stop end (R-INT-15). Written 2026-11-14 for AVP_OpenInteng.
 //
 // The editor compiles most of the game, but never its network code, its film decoders' frames or its music's decoding: it never plays
 // online, a film or music. If anything in the game ever reaches one of those while the editor runs, that's a wrong assumption about the

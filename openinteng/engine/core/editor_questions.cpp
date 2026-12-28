@@ -750,7 +750,7 @@ bool WriteTheLinks()
 // shown location FUN_004dfb90, Assign Group Number FUN_004dfa60); the list is read from and written to the object's ALTLOCAT through the edit store
 // (alt_locations_edit.h), and the object's place and turn are the current location's after Delete, Next and Prev, as FUN_004dfae0 does. The editor's
 // current number for an object lives here, as inteng's lived in its object. NAMED GAPS: inteng's Add new only works for the object kinds 0, 1, 2, 3 and 7
-// (FUN_004df820 :8141): here any object does; the object's turn is the file's four floats, not inteng's matrix. (Added 2026-11-15 by Melanikus (Frost).)
+// (FUN_004df820 :8141): here any object does; the object's turn is the file's four floats, not inteng's matrix. (Added 2026-11-15.)
 static std::map<std::string, model::AltLocations> altLists;
 static std::string altWords;
 
@@ -1302,7 +1302,7 @@ void AltChangeShown(int64_t typed)
 }
 
 // ---- Construction's Object, Find Small Modules (inteng's case 0x2bd of FUN_004452b0 and FUN_0044be50, small_modules.h) ----
-// The prompt for the limit, the search, the chooser, and the view's move to the one chosen. (Added 2026-11-15 by Melanikus (Frost).)
+// The prompt for the limit, the search, the chooser, and the view's move to the one chosen. (Added 2026-11-15.)
 // OUR BUG, FIXED (TB-C4, construction-closeout-frost.md; ours until 2026-11-17 selected every small module found): FUN_0044be50 keeps the small modules in ITS OWN LIST, DAT_00631250 /
 // DAT_00631254 (the found list; DAT_0063122c = &DAT_00631250, 0x444735), and never touches the selection (DAT_00631230 / DAT_00631234); the one chosen in the chooser is selected ALONE
 // (FUN_00444750(module, 0) at 0x44c31f: with 0 the selection is let go of first) and the list's iterator DAT_00631228 stands on it (0x44c32c-0x44c349; the first one without a choice,
@@ -1494,7 +1494,7 @@ void TurnTheSelectedQuarter()
 	LoadTheObjectListAgain();
 }
 
-// Construction's Object, Set Base Module (inteng's case 0x140, object_base.h): the selected object becomes the level's base object. (Added 2026-11-15 by Melanikus (Frost).)
+// Construction's Object, Set Base Module (inteng's case 0x140, object_base.h): the selected object becomes the level's base object. (Added 2026-11-15.)
 static std::string baseWords;
 
 void SetTheBaseModule()
@@ -1533,7 +1533,7 @@ void SetTheBaseModule()
 // Construction's Object, Change Object Type: Module (0x12d) and Placed (0x12e): inteng's handlers run once for EVERY SELECTED OBJECT (object_type_edit.h).
 // Placed asks "<name> has module linking data. Do you want to delete it?" for each object that has a MODULEDT, in the selection's order; yes destroys
 // the data, anything else leaves THAT object as it was. Here the questions come first, then one change for all the objects (all or nothing).
-// Esc answers "no" to the question it is on (inteng's dialog gave an answer that wasn't yes the same way). (Added 2026-11-15 by Melanikus (Frost).)
+// Esc answers "no" to the question it is on (inteng's dialog gave an answer that wasn't yes the same way). (Added 2026-11-15.)
 std::vector<host::ObjectTypeCall> typeCalls;     // the selected objects, with the answers so far
 static std::vector<bool> typeHasLinks;                  // which of them hold a MODULEDT
 size_t typeAsking = 0;                           // the object the open question is about (an index in typeCalls)
@@ -1715,7 +1715,7 @@ void StopTheTypeQuestions()
 
 // Strategy mode (inteng's screen 9, FUN_00524e90): an item's command number comes here (strategy_mode.h; the numbers are strategy-menu-pairs.md's). Delete
 // Strategy (0xc, FUN_00528790) asks inteng's question and, only on yes, destroys the current object's strategy chunk. Nothing else is built yet: any other number says
-// so. (Added 2026-11-15 by Melanikus (Frost).)
+// so. (Added 2026-11-15.)
 std::string strategyWords;
 uint8_t strategyDeleteId[8];
 
@@ -2805,7 +2805,7 @@ void PromptKey(UINT message, WPARAM key)
 // kPanelPassMostExtras each.
 // Object Placement's special objects in the view: each is drawn as inteng's own built-in shape (FUN_004e4ae0's display block with the class's shape slot; SpecialIconTriangles, editor_icons.h, the
 // shapes inteng's own, in our source: editor_icon_shapes.inc; object-placement.md section 8b V-25), and the owner's addition, its short name beside it while the shape is seen (the label pass below; the panel pass
-// holds 64 boxes and lines in all, the nearest ones in front of the camera first). (Added 2026-11-15 by Melanikus (Vasquez); the comment corrected 2026-11-16: the 2D boxes are long gone.)
+// holds 64 boxes and lines in all, the nearest ones in front of the camera first). (Added 2026-11-15; the comment corrected 2026-11-16: the 2D boxes are long gone.)
 std::vector<host::SpecialObject> specialMarkers;
 LevelAsItWas specialMarkersLevel;   // the level as it stood when they were read (level_file.h): which open, which swap of it and its count of edits
 

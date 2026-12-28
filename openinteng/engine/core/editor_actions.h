@@ -1,7 +1,6 @@
 // editor_actions.h: the editor's one table of actions: every command the menu bar offers, its words, its key, and what it does; and the
-// camera's keys. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Dietrich), F3: two key layouts. Modified 2026-11-25 by Melanikus
-// (Frost): ONE layout again, inteng's keypad + mouse. The owner: "WASD mode is off", "Integ is perfect with keypad+mouse"; the Modern
+// camera's keys. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code". (Modified 2026-11-14, F3: two key layouts. Modified 2026-11-25: ONE layout again, inteng's keypad + mouse. The owner: "WASD mode is off", "Integ is perfect with keypad+mouse"; the Modern
 // WASD layout was switched off on 11-16 and its code is gone now: no layout setting, no second column of keys.)
 //
 // The menu bar (openinteng/modes/shared/widgets/menu_bar.h) is made from this table, so a command and its menu item can never say different things. The
@@ -40,18 +39,17 @@ struct EditorHostState
 	bool running;              // false: the editor closes, as when its window is closed
 	const char *statusWords;   // what the status line says now, or null to leave it as it was: the editor's own words only
 	size_t screen;             // the old editor's screen in use, as a place in kIntengScreens (inteng_menus.h): its bar is the one shown.
-	                           // When a pick changes it, the loop makes that screen's bar (editor_bar.h). (Added 2026-11-15 by Melanikus
-	                           // (Dietrich), A6.)
+	                           // When a pick changes it, the loop makes that screen's bar (editor_bar.h). (Added 2026-11-15, A6.)
 	bool toggleObjectList;     // true: the object list opens, or closes if it is open (the panels are drawn over the level only while open).
-	                           // (Added 2026-11-15 by Melanikus (Dietrich), L-1.)
+	                           // (Added 2026-11-15, L-1.)
 	bool deleteSelectedObject; // true: the selected object is taken out of the level (Object Placement's Delete; object_edit.h). The loop does
-	                           // it, as it holds the open level and the selection. (Added 2026-11-15 by Melanikus (Drake), S5.)
+	                           // it, as it holds the open level and the selection. (Added 2026-11-15, S5.)
 	bool saveCopy;             // true: the level is saved as a COPY in the editor's own folder (save_copy.h): never over the file that was
-	                           // opened. (Added 2026-11-15 by Melanikus (Drake), S3d.)
+	                           // opened. (Added 2026-11-15, S3d.)
 	bool levelSettings;        // true: the field panel shows the level's own settings (L), editable, instead of what's selected. (Added
-	                           // 2026-11-15 by Melanikus (Drake), L.)
+	                           // 2026-11-15, L.)
 	bool createLikeSelected;   // true: a copy of the selected object is made at the view's place (Object Placement's Create, With shape:
-	                           // Selected). (Added 2026-11-15 by Melanikus (Drake), S5.)
+	                           // Selected). (Added 2026-11-15, S5.)
 	bool deleteModuleData;     // true: Delete Module's Data on the selected object (module_data_edit.h)
 	bool mergeObjects;         // true: Merge Objects over the selected objects (shape_merge_edit.h)
 	bool findNotDone;         // true: the modules without adjacent modules are listed (Adjacent Modules, Find Not Done)
@@ -63,16 +61,16 @@ struct EditorHostState
 	int32_t waypointCommand;   // an item of Waypoint mode's code-built menus was chosen: its inteng command number (waypoint_mode.h), or 0
 	bool waypointAsked;        // true: waypointCommand is to be done
 	bool paintWhite;           // true: every polygon is painted white (Mode > No Textures: Strategy Data entered with flag 0x80, inteng's FUN_00522ab0); the bar sets it for that pick only, RunAction hands it to StrategyLook_EntryPicked
-	bool copyTrack;            // true: Copy Track (track_edit.h). (Added 2026-11-15 by Melanikus (Dietrich), P10.)
+	bool copyTrack;            // true: Copy Track (track_edit.h). (Added 2026-11-15, P10.)
 	bool exitMode;             // true: the mode's Exit (inteng: the mode's write-back, the level saved, "Camera position saved", then the hub; Strategy asks "Would you like to save first?")
 	bool pasteTrackAbsolute;   // true: Paste Track Absolute (track_edit.h)
 	bool pasteTrackRelative;   // true: Paste Track Relative (track_edit.h: the pasted track is first turned and moved onto the object)
-	bool moveRelToPoly;        // true: Move rel. to poly: the next click picks a polygon of another object (move_rel_poly_edit.h). (Added 2026-11-15 by Melanikus (Dietrich).)
-	int32_t moveCentre;        // 1: Move centre to top, 2: to bottom, over every selected object's shape (shape_edit.h ShapeEdit_Recentre). (Added 2026-11-15 by Melanikus (Dietrich).)
-	bool moduleOverlaps;       // true: Module Overlaps switched (module_overlaps.h). (Added 2026-11-15 by Melanikus (Hicks).)
-	bool recalculateNormals;   // true: Recalculate Normals and Extents over the level (shape_recalc_edit.h). (Added 2026-11-15 by Melanikus (Dietrich).)
+	bool moveRelToPoly;        // true: Move rel. to poly: the next click picks a polygon of another object (move_rel_poly_edit.h). (Added 2026-11-15.)
+	int32_t moveCentre;        // 1: Move centre to top, 2: to bottom, over every selected object's shape (shape_edit.h ShapeEdit_Recentre). (Added 2026-11-15.)
+	bool moduleOverlaps;       // true: Module Overlaps switched (module_overlaps.h). (Added 2026-11-15.)
+	bool recalculateNormals;   // true: Recalculate Normals and Extents over the level (shape_recalc_edit.h). (Added 2026-11-15.)
 	bool takeScreenshot;       // true: the window is saved as a picture in the editor's own folder (Screenshot, screenshot_name.h). (Added 2026-11-15
-	                           // by Melanikus (Dietrich), P6.)
+	                           //, P6.)
 	int32_t linkOp;            // a Module Linking action for the loop to do: one of the kLink numbers below, or 0
 	int32_t viewMode;          // a screen's View Mode item: 1 Polygon, 2 Polyline, 3 Filled Polyline (the editor's draw modes, view_toggles.h), or 0
 	int32_t chooserOp;         // the Shape Chooser: one of the kChooser numbers below, or 0
@@ -119,7 +117,7 @@ struct EditorHostState
 	int32_t prompt;            // a prompt to open for a typed answer: one of the kPrompt numbers below, or 0 for none (M-1)
 	int32_t clickWants;        // a "command, then click" (click_mode.h): what the next click in the view has to find, as a host::ClickWants number,
 	                           // or 0 to start none. Then clickCommand is the number handed back with the answer and clickWords the command's name
-	                           // for the status line. (Added 2026-11-15 by Melanikus (Dietrich), P4.)
+	                           // for the status line. (Added 2026-11-15, P4.)
 	int32_t clickCommand;
 	const char *clickWords;
 };
@@ -259,8 +257,7 @@ struct EditorAction
 int32_t const kActionOpenLevel = 1;
 int32_t const kActionQuit = 2;
 int32_t const kActionSaveCopy = 3;               // Save a copy: <name>-edited.rif in the editor's own folder (save_copy.h), never over the opened file
-// The View menu, inteng's own draw modes and Gouraud switch (view_toggles.h; view-state-table.md). (Modified 2026-11-14 by Melanikus
-// (Frost): reshaped to inteng's. 102 (Fully lit, now the Gouraud switch off), 111 and 112 (the green wireframes, now Polyline with the
+// The View menu, inteng's own draw modes and Gouraud switch (view_toggles.h; view-state-table.md). (Modified 2026-11-14: reshaped to inteng's. 102 (Fully lit, now the Gouraud switch off), 111 and 112 (the green wireframes, now Polyline with the
 // switch on or off) are RETIRED: never used again. So are 151 and 152, the two key layouts' (Frost 2026-11-25: one layout, inteng's).)
 int32_t const kActionViewPolyline = 101;         // inteng's 8: every polygon a white line. Off while ViewToggles_OutlinesCanBeShown says false
 int32_t const kActionViewBackFaces = 103;        // off while ViewToggles_BackFacesCanBeShown says false (view_toggles_game.h)

@@ -1,5 +1,5 @@
 // bitmap_add.cpp: a new picture named in a level's BMPNAMES list, and a picture's name changed in it, in the level's bytes (bitmap_add.h says what changes, the
-// entry and what is refused). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng; the rename added 2026-11-27 (the list's walk moved, unchanged, into
+// entry and what is refused). Written 2026-11-23 for AVP_OpenInteng; the rename added 2026-11-27 (the list's walk moved, unchanged, into
 // WalkTheList, so the two walk it the same way). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "bitmap_add.h"
 

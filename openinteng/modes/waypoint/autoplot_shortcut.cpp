@@ -1,4 +1,4 @@
-// autoplot_shortcut.cpp: THE FLOOR SHORTCUTS of THE LANES, a pass over the finished plan (autoplot_shortcut.h). Written 2026-11-20 by Melanikus (Vasquez) for AVP_OpenInteng.
+// autoplot_shortcut.cpp: THE FLOOR SHORTCUTS of THE LANES, a pass over the finished plan (autoplot_shortcut.h). Written 2026-11-20 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_shortcut.h"
 

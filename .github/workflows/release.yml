@@ -1,5 +1,5 @@
 # Makes a release of the editor, only when the owner asks for it ("Run workflow", on main, with a version number such as 1.0.0, or an
-# alpha or beta of one such as 1.0.0-alpha.0, which makes a pre-release). Written 2026-11-17 by Melanikus for AVP_OpenInteng, after AvPx's
+# alpha or beta of one such as 1.0.0-alpha.0, which makes a pre-release). Written 2026-11-17 for AVP_OpenInteng, after AvPx's
 # own release.yml, whose steps and reasons it keeps.
 #
 # It never publishes anything. It ends with a draft release that only people with write access can see, and the owner reads that and
@@ -243,7 +243,7 @@ jobs:
           if (-not (Test-Path -LiteralPath 'projects\windows\Win32\Release\AVP_OpenInteng.exe')) { throw 'MSBuild gave back 0 but made no AVP_OpenInteng.exe' }
 
       # The editor a player gets takes code only from the libraries it's allowed, and never from the network's (R-INT-15; tools/check-edge-link.js
-      # says how), checked on this very build, as build.yml checks its own (added 2026-11-27 by Melanikus (Frost), from Vasquez's review: the release
+      # says how), checked on this very build, as build.yml checks its own (added 2026-11-27, from Vasquez's review: the release
       # build is the one players get). It reads the linker's map this build made (GenerateMapFile, in the project), with the runner's own Node.js.
       # rebuild-check.yml has no copy of this step: its steps are release.yml's at the commit it rebuilds (.github/rebuild-check.txt), and that
       # commit's release.yml had none. When it's next pointed at a commit with this step, its copy is made again from that commit, as it says.

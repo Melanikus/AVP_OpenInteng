@@ -1,5 +1,5 @@
 // autolink_portal.h: where two modules MEET, EXACTLY as inteng's FUN_004c4750 works it out (AutoLink's first step for a pair of modules; AvP-docs\engine\inteng\drake-autolink-facts.md
-// sections 2 and 6; dump-all-2.txt L61121, 4651 bytes). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// sections 2 and 6; dump-all-2.txt L61121, 4651 bytes). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES (every step is the decompile's, with its address in portal.cpp):

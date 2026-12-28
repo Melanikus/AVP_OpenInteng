@@ -1,4 +1,4 @@
-// module_overlaps.h: Construction's Miscellaneous > Module Overlaps (command 0x56): the modules whose boxes overlap, drawn in the colour of how much. Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng.
+// module_overlaps.h: Construction's Miscellaneous > Module Overlaps (command 0x56): the modules whose boxes overlap, drawn in the colour of how much. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004476d0 / FUN_00445110 / FUN_00445070 / FUN_00444c80, dump-all-1.txt:53520; AvP-docs\engine\inteng\apone-reads-4.md): on entering the mode every module is drawn in the plain colour (24-bit 0xFFFFFF), then

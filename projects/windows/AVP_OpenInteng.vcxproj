@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AVP_OpenInteng's project. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng.
+<!-- AVP_OpenInteng's project. Written 2026-11-14 for AVP_OpenInteng.
 
      WHAT IT BUILDS TODAY (the phase 2 plan, F2; R-INT-15, option A): the editor's own start, still empty (src\probe\probe_main.cpp),
      with the game's own files from the avpx submodule: 284 of the 319 the game compiles. docs\avpx-files.md lists the 35 it leaves out

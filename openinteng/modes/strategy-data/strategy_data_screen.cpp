@@ -1,4 +1,4 @@
-// strategy_data_screen.cpp: STRATEGY DATA'S SELECTION and the screens' picks and tints: the icon and list clicks, select by texture, the hidden modules, the placement pick, poly counts, hide objects, the module links' edits, the overlaps, the tints, Write Asc File. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// strategy_data_screen.cpp: STRATEGY DATA'S SELECTION and the screens' picks and tints: the icon and list clicks, select by texture, the hidden modules, the placement pick, poly counts, hide objects, the module links' edits, the overlaps, the tints, Write Asc File. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -1355,9 +1355,9 @@ void LinkEdit(int32_t what)
 // Module Linking's colours, inteng's (P5): FUN_004c17a0 (menu-reads-2.txt:5779-5891) draws every module white and then the tree by FUN_004c0720
 // (menu-reads-4.txt:1891-1970; link_tree Tints): the current module blue, a link yellow, a link with an open branch green and with a closed branch red.
 // The picked modules are drawn 0x7F007F there (the selection set's own colour is the view's). The view takes the game's module numbers, worked out
-// from the level only when it changes. Called each frame. (Added 2026-11-15 by Melanikus (Drake).)
+// from the level only when it changes. Called each frame. (Added 2026-11-15.)
 // MODULE OVERLAPS (Construction, Miscellaneous 0x56; module_overlaps.h): a switch. On, the boxes of the level's modules are compared (inteng: FUN_00444c80) and the overlapping modules are tinted red (a big overlap), purple,
-// orange or yellow (they only touch); off, the normal view is back. The tints are worked out when it is switched on and when the level changes (a later edit of a shape or place moves a box). (Added 2026-11-15 by Melanikus (Hicks).)
+// orange or yellow (they only touch); off, the normal view is back. The tints are worked out when it is switched on and when the level changes (a later edit of a shape or place moves a box). (Added 2026-11-15.)
 bool moduleOverlapsOn = false;
 static std::vector<int32_t> overlapObjects;     // the object index of each overlapping module
 static std::vector<uint32_t> overlapColours;    // its colour, ARGB
@@ -2281,7 +2281,7 @@ void UpdateModuleTints(bool onAdjacent)
 
 // Write Asc File (P7, FUN_00506f90): the level's shapes as a .asc. inteng asks "Type filename (without .asc extension)" and writes <name>.asc beside
 // itself; here the file goes to <Documents>\AVP_OpenInteng\edited\<name>.asc and NEVER inside the game's folder (save_copy.h's rules). The numbers are
-// asc_level.h's, the text asc_text.h's. (Added 2026-11-15 by Melanikus (Drake), P7.)
+// asc_level.h's, the text asc_text.h's. (Added 2026-11-15, P7.)
 void WriteTheAsc(std::string const &typed, bool doorsClosed)
 {
 	char opened[MAX_PATH] = "";
@@ -2368,7 +2368,7 @@ void WriteTheAsc(std::string const &typed, bool doorsClosed)
 // RAIN (AvPx)'S ROOF PREVIEW (avpx_rain_preview.h; the owner, 11-29: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"): on the
 // Module flags page, while View Flag > Rain (AvPx) is on, the 3D view's owner lines are where each ticked module's rain lands. Made again only when the level changes
 // (its loaded level or its Generation), and sent under a change number so an unchanged list isn't read again (world_overlay.h). The state line's rainpreview: its words,
-// or "off". Added 2026-11-29 by Melanikus (Drake)
+// or "off". Added 2026-11-29
 bool RainPreviewWanted()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

@@ -1,4 +1,4 @@
-// key_reader.h: whether a key is held now, for the editor's own key reads (Shift, Ctrl, Alt, Delete, + and -). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// key_reader.h: whether a key is held now, for the editor's own key reads (Shift, Ctrl, Alt, Delete, + and -). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A key is held when the editor's own table of keys says so (the key messages the window gets fill it, the posted ones of a scenario too), or, ONLY when no scenario drives the

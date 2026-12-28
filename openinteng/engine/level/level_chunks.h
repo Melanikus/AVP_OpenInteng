@@ -1,5 +1,5 @@
 // level_chunks.h: finding a level's own settings chunks (the module flags, the environment's chunks) in the level that's open. Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (G, module flags, and L, level settings). AVP_OpenInteng's own code: see License.txt,
+// 2026-11-15 for AVP_OpenInteng (G, module flags, and L, level settings). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". The twin of strategy_lookup.h, for the chunks that aren't inside an object's strategy.
 //
 // WHAT IT DOES. A level is a tree of chunks. The settings the editor shows for G and L live in a few places in it:

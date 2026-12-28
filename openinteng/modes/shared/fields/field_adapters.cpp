@@ -1,4 +1,4 @@
-// See field_adapters.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see
+// See field_adapters.h. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 
 #include "field_adapters.h"

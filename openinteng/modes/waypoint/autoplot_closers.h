@@ -1,4 +1,4 @@
-// autoplot_closers.h: THE GAP CLOSERS, boxes that close the wall band the volume planner leaves open (autoplot_volumes.h). Written 2026-11-21 by Melanikus (Vasquez) for
+// autoplot_closers.h: THE GAP CLOSERS, boxes that close the wall band the volume planner leaves open (autoplot_volumes.h). Written 2026-11-21 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (the owner 11-21: "Gaps first", "fitter boxes as large as possible within the space we have and 'tetris together' to not leave gaps in the module", "no smaller than .9

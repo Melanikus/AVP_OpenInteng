@@ -1,6 +1,6 @@
 // shapes_scanned.h: THE MAPS ALREADY SEARCHED FOR OBJECT SHAPES, a list kept in AVP_OpenInteng.ini (the owner, 2026-11-23: "Open Inteng will save a list of
 // map shas that it already searched assets from in his ini, whenever any new map not in its ini is found it'll scan it too"; the spec: AvP-docs/director/
-// plan-first-launch-shapes.md, "The owner's new rule"). Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// plan-first-launch-shapes.md, "The owner's new rule"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". Pure: no Windows, no files; the start reads and writes the ini (first_launch_screen.cpp).
 //
 // THE LIST is a section of its own, [ShapesScanned], one map a line: "<its SHA-256, 64 small hex letters>=<the file it was found as>" (the name is for people

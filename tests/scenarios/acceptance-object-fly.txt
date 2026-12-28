@@ -1,4 +1,4 @@
-# ACCEPTANCE: Object Placement's FLY (F, X, B, L, R), by Melanikus's path: the bar is clicked, an object is clicked, F is pressed and the movement keys are held.
+# ACCEPTANCE: Object Placement's FLY (F, X, B, L, R), as a person does it: the bar is clicked, an object is clicked, F is pressed and the movement keys are held.
 # inteng (FUN_004def60 start, FUN_004dc38b-0x4dc5f1 the keys X / B / R, FUN_0053e123 the engine's key movement of the flying object, FUN_004df3c0 its words "Flying object", "Move Rel to Axes",
 # "Inc Bounding Box", "Colliding"): the movement keys move the FLYING OBJECT, the camera stays where it is unless R links it to the object. Invasion, read-only, in front of switch3.
 screen Construction

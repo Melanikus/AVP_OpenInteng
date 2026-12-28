@@ -1,5 +1,5 @@
 // entry_points.h: where the entry point between two adjacent modules goes, EXACTLY as inteng's FUN_00402ae0 (Adjmmode.cpp) works it out. Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (Adjacent Modules: Add, Set Current, Recalculate Entry Points). AVP_OpenInteng's own code: see
+// 2026-11-15 for AVP_OpenInteng (Adjacent Modules: Add, Set Current, Recalculate Entry Points). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // SOURCES (re-tools\projects\vasquez-inteng\out): FUN_00402ae0 menu-reads-4.txt:3522-4106; FUN_004026e0, FUN_00402770, FUN_004038a0, FUN_004028f0 in

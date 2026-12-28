@@ -1,5 +1,5 @@
 // fmv_preview.h: the FMV PREVIEW (the owner's addition 11-18, the video picker of alpha.2): an FMV of the data folder played in the editor, over the window that asked for it, through
-// Barry's decoder (smacker_dll.h: the pinned libsmackerdec.dll). Picture only (no sound yet). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// Barry's decoder (smacker_dll.h: the pinned libsmackerdec.dll). Picture only (no sound yet). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // HOSTILE INPUT: the file's header passes our own checks first (fmv_files.h, model::SmkHeader_Read), and the decoder must then agree on its size and frames; a picture wider or taller

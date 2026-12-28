@@ -1,5 +1,5 @@
 // selection.h: what's selected in the editor, one thing for the whole editor, and the words the status line shows for a pick. Plain
-// data a test can drive. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng (click-picking). AVP_OpenInteng's own code: see
+// data a test can drive. Written 2026-11-14 for AVP_OpenInteng (click-picking). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // Clicking on the level's view (pick_game.h), the object list and the field panel all use this one selection, so they always agree on

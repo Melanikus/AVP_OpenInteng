@@ -1,4 +1,4 @@
-// autolink_show.h: what the screen shows while AutoLink runs (reassess/autolink-display-frost.md AD-1..AD-8). Written 2026-11-16 by Melanikus (Frost) for AVP_OpenInteng.
+// autolink_show.h: what the screen shows while AutoLink runs (reassess/autolink-display-frost.md AD-1..AD-8). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG SHOWS (dump-full-2:64559 FUN_004c8930, 64643 FUN_004c8af0, 64693 FUN_004c8be0): "Right click to cancel" once at (200, 220) ((200, 200) in the run from a module file),

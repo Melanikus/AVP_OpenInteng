@@ -1,5 +1,4 @@
-// shapes_start.cpp: the player's maps found and searched for object shapes, on the disk (shapes_start.h says what and why). Written 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// shapes_start.cpp: the player's maps found and searched for object shapes, on the disk (shapes_start.h says what and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shapes_start.h"
 
 #include <ctype.h>

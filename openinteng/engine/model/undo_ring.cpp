@@ -1,4 +1,4 @@
-// undo_ring.cpp: inteng's undo ring (see undo_ring.h). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// undo_ring.cpp: inteng's undo ring (see undo_ring.h). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include "undo_ring.h"
 

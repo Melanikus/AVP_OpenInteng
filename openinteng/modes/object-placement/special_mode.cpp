@@ -1,4 +1,4 @@
-// See special_mode.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See special_mode.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "special_mode.h"
 
 #include <ctype.h>
@@ -819,7 +819,7 @@ namespace host
 		{
 			// Object Placement's own Find (OP-10, FUN_004d9af0 0x4da22b-0x4da528: FUN_00475bf0 "Select Object") lists EVERY object of the placement list, the placed objects first and then these, so it
 			// is the editor's (editor_main.cpp PlacementFind), not this module's: on the main screen Find is passed on. This module's Find is the sounds screen's, the sounds alone. (Changed 2026-11-16
-			// by Melanikus (Vasquez): b584272 made it list the special objects on the main screen too, which PlacementFind replaced; host_special_mode_test asks for the pass.)
+			//: b584272 made it list the special objects on the main screen too, which PlacementFind replaced; host_special_mode_test asks for the pass.)
 			if (!mode->soundsOnly)
 			{
 				none.passOn = true;

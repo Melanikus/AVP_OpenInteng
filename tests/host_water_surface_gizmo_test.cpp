@@ -1,8 +1,7 @@
 // host_water_surface_gizmo_test.cpp: the water surface's handle sums (water_surface_gizmo.h), with no level and no window (the owner, 11-29, through Bishop: "Unit
 // tests only for the handle maths and the reader on bad bytes"; the reader on bad bytes is Drake's tests/host_avpx_data_test.cpp, avpx_water.h's): the names, the
 // points, the hit test, the mouse's line on the surface's plane, the edits (held, snapped, refused) and the lines. A camera at the world's middle looking along +z
-// at a 1024 x 768 view (as host_waypoint_box_gizmo_test's); the expected pixels come from PickRay_Project, the game's own drawing. Written 2026-11-29 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// at a 1024 x 768 view (as host_waypoint_box_gizmo_test's); the expected pixels come from PickRay_Project, the game's own drawing. Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

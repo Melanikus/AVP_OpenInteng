@@ -1,4 +1,4 @@
-// camera_file.cpp: see camera_file.h. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// camera_file.cpp: see camera_file.h. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "chunk.hpp"
 #include "mishchnk.hpp"

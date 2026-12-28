@@ -1,4 +1,4 @@
-// autolink_mlf.h: AutoLink's "Load from file" (0xa3): the module views a ".mlf" file next to the level names, as a HOSTILE INPUT. Written 2026-11-15 by Melanikus (Drake) for
+// autolink_mlf.h: AutoLink's "Load from file" (0xa3): the module views a ".mlf" file next to the level names, as a HOSTILE INPUT. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The facts: AvP-docs\engine\inteng\drake-autolink-facts.md section 3 (FUN_004c8be0, menu-reads-2.txt / dump-all-2.txt L64171).
 //

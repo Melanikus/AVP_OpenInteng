@@ -1,5 +1,5 @@
 // autoplot_nest.h: THE NESTED BOXES, the volume planner's last two steps (Bishop's specs (1) and (C') 11-21, Drake's read of MED05, the owner's tetris rule). Pure: no
-// level, no game. Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// level, no game. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The game takes the LAST box of the list holding an alien's body as its own (SweepWaypoints, bh_waypoint.cpp 425-446: a body is in a box when any of its 8 corners is),
 // and an alien that has reached its route's start box's centre goes on to the next box only when that start is its own (177-182). So when a box A lies inside a box B

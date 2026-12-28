@@ -1,5 +1,5 @@
 // shape_maths.h: the numbers inteng works out about a shape: its radius, its extents, the point Recentre aims at, and moving a whole shape.
-// P11, slice 3. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// P11, slice 3. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. Pure functions over model::ShapeModel (shape_model.h). Each says in its comment which inteng function it copies and where that

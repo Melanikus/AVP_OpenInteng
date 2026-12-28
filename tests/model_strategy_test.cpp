@@ -1,4 +1,4 @@
-// The test for openinteng/engine/model's strategy tables and rules. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code:
+// The test for openinteng/engine/model's strategy tables and rules. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds strategy payloads in memory, some of them hostile, and checks what the model

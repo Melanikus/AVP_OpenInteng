@@ -1,5 +1,5 @@
 // wav_check.h: is a WAV file one the game plays? The sound import's check (Load sound... and a WAV dropped on Object Placement), made BEFORE anything is
-// written. Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 4).
+// written. Written 2026-11-27 for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 4).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files. The caller reads the file.
 //
 // THE FILE IS HOSTILE: a mapper's WAV can come from anywhere, and once a map ships it, every player's game reads it. So the import refuses exactly what the game

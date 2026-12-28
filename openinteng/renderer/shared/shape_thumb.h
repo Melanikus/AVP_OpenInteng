@@ -1,6 +1,6 @@
 // shape_thumb.h: A SHAPE FILE MADE READY TO DRAW SMALL, for the placement picker's tiles (shape_picker.h), pure: the file's bytes in (as ShapeImport_Read read
 // them, on one handle), its first shape's points and polygons out, each polygon with the picture it is painted with and its corners' places in that picture,
-// then the triangles to draw, lit, and the camera that frames them. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// then the triangles to draw, lit, and the camera that frames them. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // EVERY FILE IS HOSTILE (Tao 3): a stranger's shape in <game>\shape_rifs, or anything a folder holds. Every chunk is walked inside its parent (shape_import.h's

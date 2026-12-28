@@ -1,4 +1,4 @@
-// editor_panels.cpp: THE PANELS OF THE FRAME: PlanThePanels, what each screen draws over the view (its text lines, boxes and titles). Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// editor_panels.cpp: THE PANELS OF THE FRAME: PlanThePanels, what each screen draws over the view (its text lines, boxes and titles). Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -1788,7 +1788,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	// ADJACENT MODULES' TEXT (FUN_00404a20 every frame, FUN_0057b1b0 at x 10, white; AD-3 of reassess/adjacent-closeout-dietrich.md; inteng's y 0 under our bar band, as Module
 	// Linking's above): the picked module's name at (10, 0x32) ("%s" 0x5c39c4 of its record +0x154, +100) while a module is picked, and "View Distance :%d" (0x5c39b0, the
 	// distance / 500000) at (10, 0x22) while Toggle View Distance is on (0x4055f0-0x405638). Not while Show All's paint is held: inteng's hold returns before the text is drawn
-	// (DAT_00606784, the top of FUN_00404a20). (Added 2026-11-17 by Melanikus (Dietrich).)
+	// (DAT_00606784, the top of FUN_00404a20). (Added 2026-11-17.)
 	// BAR-8: not while inteng's menu loop is up either: FUN_00404a20 calls the command (0x404ae2) before its text
 	if (!adjacentShowAllPaint && OnAdjacentModulesScreen() && LevelObjects_Level() && !MenuLoopUp())
 	{

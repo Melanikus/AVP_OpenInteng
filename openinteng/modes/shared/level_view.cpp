@@ -1,5 +1,5 @@
 // level_view.cpp: opening a level and drawing it, the game's own way (level_view.h says why each part is as it is). Written 2026-11-14
-// by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every call below is the game's own, in the game's own order, from avpx/avpx/game/main/winmain.cpp at the pin (c8a5fc16). Each step
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
@@ -265,7 +265,7 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 	// InitPlayer takes from the level's own start (player.cpp:340). The player's display block, Player->ObWorld, only follows the body once
 	// the game's own frame moves the player, which the editor never runs, so it may be anywhere: on 2026-11-14 it was still at 0,0,0, so
 	// Genshd1's view was black and Invasion's drew only because its origin is inside a room. A missing piece is never read: the camera
-	// then starts at the level's own start, and the run's report says which piece. (Modified 2026-11-14 by Melanikus (Dietrich), F3: the
+	// then starts at the level's own start, and the run's report says which piece. (Modified 2026-11-14, F3: the
 	// camera used to start at the display block.)
 	bool const hasPlayer = Player != 0;
 	bool const hasStrategy = hasPlayer && Player->ObStrategyBlock != 0;

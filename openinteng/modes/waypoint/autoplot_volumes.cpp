@@ -1,4 +1,4 @@
-// See autoplot_volumes.h. Written 2026-11-20 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autoplot_volumes.h. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_volumes.h"
 #include "autoplot_closers.h"  // the gap closers on the walls' band (Vasquez 11-21)
 #include "autoplot_entry_reach.h"  // an entry's reach toward its doorway's top never holds another box's aim (Dietrich 11-21)

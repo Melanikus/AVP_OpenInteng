@@ -1,4 +1,4 @@
-// track_pool_budget.h: whether a track import's tracks fit the level's free memory, packed as the game packs them. Written 2026-11-21 by Melanikus (Frost) for
+// track_pool_budget.h: whether a track import's tracks fit the level's free memory, packed as the game packs them. Written 2026-11-21 for
 // AVP_OpenInteng, Bishop's plan for the owner's track import, step 4 ("track-import --pool-free-mib N replaces the fixed 4 MiB"). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //

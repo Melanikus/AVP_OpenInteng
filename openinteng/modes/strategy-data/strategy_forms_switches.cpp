@@ -1,4 +1,4 @@
-// The switches' forms (strategy_forms.h): 61 Linked Switch, 66 Multiple Target Switch, 68 Area Switch. Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The switches' forms (strategy_forms.h): 61 Linked Switch, 66 Multiple Target Switch, 68 Area Switch. Written 2026-11-24 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The rows hold what the switch's page and its P form ("Switch Properties", strategy_screen.cpp SwitchPropertiesWindow) edit today, with the same fields and the same rules:

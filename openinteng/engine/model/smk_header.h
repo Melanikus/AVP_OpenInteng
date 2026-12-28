@@ -1,5 +1,5 @@
 // smk_header.h: a Smacker video's header read as HOSTILE input, before any decoder sees a byte, and what the editor says about a message FMV. Pure: bytes in, numbers and words out.
-// Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (the owner's FMV finder, through Bishop; facts: AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md). AVP_OpenInteng's
+// Written 2026-11-18 for AVP_OpenInteng (the owner's FMV finder, through Bishop; facts: AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE HEADER (the first 104 bytes of a Smacker file, every number little-endian; the same reading as AvP-docs/tools/po/smk-info.js): +0 "SMK2" or "SMK4", +4 width, +8 height,

@@ -1,6 +1,6 @@
 // all_stock_maps.h: Waypoint > Alien auto waypoint > All stock maps, its engine. Every Marine and Predator campaign level is checked, backed up,
 // opened, given the alien auto waypoints on every AI module, checked again, saved, and closed, ONE AT A TIME: nothing of the next level starts
-// before this one is saved and closed. Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng (the owner: "Priority is my waypoint all
+// before this one is saved and closed. Written 2026-11-22 for AVP_OpenInteng (the owner: "Priority is my waypoint all
 // maps, I want to see it working and I want to use it"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE PLAN it follows is Vasquez's (AvP-docs director/plan-all-stock-maps.md, from her code map of bishop-int d2d2d909): the 22 levels from

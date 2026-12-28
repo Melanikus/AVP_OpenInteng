@@ -1,4 +1,4 @@
-// Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+// Opening a level to edit, and saving it back: the phase 2 plan's F7. Written 2026-11-14 for AVP_OpenInteng.
 //
 // TWO THINGS, kept apart:
 // - THE LEVEL THE EDITOR HOLDS, and builds again for its own edits (BuildLevel): a chunk nobody changed is the very bytes it was read
@@ -80,7 +80,7 @@ enum class LevelSaveResult
 };
 
 // A file the editor made itself and then couldn't delete again, and which file it is on its disk, so that a file put there since under
-// the same name is never taken for it. (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+// the same name is never taken for it. (Added 2026-11-14, F7 L10.)
 struct LeftFile
 {
 	std::string name;
@@ -230,7 +230,7 @@ public:
 	// bytes, all while the level the editor holds is untouched: only when every step has gone through is the new level swapped in. Then every
 	// Chunk * handed out before is gone (the old level is deleted), the edits made so far are in the new bytes, the next save writes the new
 	// level, and its identity's swap is one more. Gives back Opened when it's done; otherwise nothing has changed, and the result says what refused
-	// it (LoaderRefused: the game wouldn't take that level). (Added 2026-11-15 by Melanikus (Drake), S5.)
+	// it (LoaderRefused: the game wouldn't take that level). (Added 2026-11-15, S5.)
 	LevelOpenResult ReplaceLevel(std::vector<char> const & image);
 
 	// Puts back the level as it was before an edit that's been given up (image: BuildLevel's bytes from before it; the picker's object attached
@@ -238,7 +238,7 @@ public:
 	// level put back that is, byte for byte, the level of the file it stands for (as it was opened, or as it was last saved) is not a change,
 	// so HasChanges() is false again and nothing asks to save it. That is asked of the bytes themselves (their SHA-256 against the one kept at
 	// the open and at each save), never taken from the caller, so a save in between (the file holds the edit then) or an edit the bytes still
-	// carry leaves the level marked changed. (Added 2026-11-24 by Melanikus (Drake), Bishop's order for the attach: "Same bytes AND the same
+	// carry leaves the level marked changed. (Added 2026-11-24, Bishop's order for the attach: "Same bytes AND the same
 	// changed state".)
 	LevelOpenResult PutBackLevel(std::vector<char> const & image);
 
@@ -271,7 +271,7 @@ public:
 
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; the identity alone misses a same-size edit.
-	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)
+	// (Added 2026-11-17: Drake's find, a Rescale was not shown after a screen change.)
 	unsigned Changes() const { return changes; }
 	// How many level images BuildLevel has made this run, in any file object. Each is a copy of the whole level, and the editor's freeze after
 	// a change was mostly these, so a scene counts them per change (state line levelimages; added 2026-12-14 for the AvP port)
@@ -334,7 +334,7 @@ public:
 
 	// The files this OpenLevelFile's opens and saves made and then couldn't delete again: a ".saving", a ".bak" a failed save had begun,
 	// or a private copy for the game's loader. Each is the editor's own, so the editor can say so, and they're safe to delete by hand.
-	// (Added 2026-11-14 by Melanikus (Drake), F7 L10.)
+	// (Added 2026-11-14, F7 L10.)
 	std::vector<LeftFile> const & LeftBehind() const { return leftBehind; }
 
 	OpenLevelFile(OpenLevelFile const &) = delete;
@@ -405,7 +405,7 @@ private:
 };
 
 // The save's last look at the file it is about to replace, right before the replace (openinteng/engine/level/level_save.cpp): true only when path is there, a plain file on a disk with
-// one name only, read without following a link of that name, holding exactly these bytes (the ones MayWriteOver gave). (Added 2026-11-22 by Melanikus (Vasquez), F-a.)
+// one name only, read without following a link of that name, holding exactly these bytes (the ones MayWriteOver gave). (Added 2026-11-22, F-a.)
 bool LevelFile_StillThese(const char * path, std::vector<char> const & bytes);
 
 #endif

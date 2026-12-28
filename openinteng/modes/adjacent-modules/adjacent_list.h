@@ -1,6 +1,6 @@
 // adjacent_list.h: the list the Adjacent Modules screen keeps of the CURRENT module's adjacent modules, and what Link > Add, Link > Delete and Base >
 // Set Current do to it, EXACTLY as inteng does (the list is memory until the write-back, adjacent_write.h). Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (Adjacent Modules, Add / Delete / Set Current). AVP_OpenInteng's own code: see License.txt,
+// 2026-11-15 for AVP_OpenInteng (Adjacent Modules, Add / Delete / Set Current). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHERE EACH RULE COMES FROM (re-tools\projects\vasquez-inteng\out):

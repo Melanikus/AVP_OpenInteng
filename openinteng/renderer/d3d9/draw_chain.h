@@ -1,5 +1,5 @@
 // draw_chain.h: AvPx's R_DrawScreenToChain (R-DRAW-CHAIN-1), the call that draws a screen of the game's text into the panels' swap chain.
-// Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // UNTIL THE PIN MOVES. The editor's avpx pin (c8a5fc16) is older than R-DRAW-CHAIN-1 (AvPx's branch r-draw-chain-1, 44e4a0e8), so its
 // renderer.h doesn't declare R_DrawScreenToChain yet. So it's declared here, word for word as AvPx's renderer.h declares it, and

@@ -1,5 +1,5 @@
 // shape_extract.h: Option C, "the shapes from the player's own levels" (the owner, 2026-11-22: "C seems to be our only safe choice, do it"; "Scan maps for
-// shapes which we already place/move/load/save into their own rifs"). Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own
+// shapes which we already place/move/load/save into their own rifs"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: Quick-create (shape_import.h) makes a level's outside shape from <name>.rif in a shape folder, and Steam ships no shape folder (Bishop 2 read all 4

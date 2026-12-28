@@ -1,4 +1,4 @@
-// autoplot_nest.cpp: THE NESTED BOXES, the split and the order (autoplot_nest.h). Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own
+// autoplot_nest.cpp: THE NESTED BOXES, the split and the order (autoplot_nest.h). Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_nest.h"
 

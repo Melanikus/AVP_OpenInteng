@@ -1,4 +1,4 @@
-// shapes_trigger.cpp: the search of new maps for object shapes, one map a frame (shapes_trigger.h says what and why). Written 2026-11-23 by Melanikus (Drake)
+// shapes_trigger.cpp: the search of new maps for object shapes, one map a frame (shapes_trigger.h says what and why). Written 2026-11-23
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shapes_trigger.h"
 

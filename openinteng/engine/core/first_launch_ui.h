@@ -1,5 +1,5 @@
 // first_launch_ui.h: THE FIRST-LAUNCH SETUP FORM, its words and its parts, and the one ini line it writes. Pure: no Windows, no files, no editor state.
-// Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (the owner, through Bishop 2, 2026-11-22 and 11-23): the community can't work on maps without the object shapes the old avptools gave (its
 // shape_rifs), and doesn't know how the folders should be set up. So when Open Inteng starts, ONE form in inteng's own look ALWAYS says three things:

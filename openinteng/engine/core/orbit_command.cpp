@@ -1,4 +1,4 @@
-// orbit_command.cpp: the harness's camera-orbit and camera-corner in the editor (orbit_command.h says what and why). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// orbit_command.cpp: the harness's camera-orbit and camera-corner in the editor (orbit_command.h says what and why). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "orbit_command.h"

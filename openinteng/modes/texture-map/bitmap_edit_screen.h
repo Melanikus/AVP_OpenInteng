@@ -1,6 +1,6 @@
 // bitmap_edit_screen.h: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (its Import menu, after Dietrich's "Import texture..."), the commands: what
 // they ask and say. ccamain's Edit Bitmaps, the part the owner accepted on 2026-11-27 ("Accept her calls"; AvP-docs director/design-vasquez-bitmaps-rename-
-// replace.md). Written 2026-11-29 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// replace.md). Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Both act on Texture Map's CURRENT texture (the one Next / Prev Texture and the chooser pick), found in the level's list of pictures (REBENVDT > BMPNAMES) by
 // the picture number the level's polygons give it, which is the entry's index (model/bitmap_add.h BitmapList_EntryAt). A texture only a model's own list numbers

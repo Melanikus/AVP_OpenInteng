@@ -1,4 +1,4 @@
-// construction_modes_screen.cpp: CONSTRUCTION'S MODES: Delete Module's Data and Merge Objects, the Shape Chooser, Adjacent Modules (Link, Base, Find Not Done, Recalculate Entry Points), the Entry Point Markers and their Fly. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// construction_modes_screen.cpp: CONSTRUCTION'S MODES: Delete Module's Data and Merge Objects, the Shape Chooser, Adjacent Modules (Link, Base, Find Not Done, Recalculate Entry Points), the Entry Point Markers and their Fly. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -185,7 +185,7 @@
 #include "editor_shared.h"
 #include "editor_keys.h"   // the editor's own key and message names
 
-// ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts by Vasquez, wired by Melanikus (Drake) 2026-11-15) ----
+// ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts by Vasquez, wired 2026-11-15) ----
 // Both work on inteng's list of selected objects (DAT_00631230; here the selection set, in pick order).
 //
 // Delete Module's Data (FUN_004452b0 case 0x50, menu-reads-1-full.txt:6125-6140): when something is selected, every VMDARRAY inside the MODULEDT of
@@ -361,7 +361,7 @@ static void MergeTheSelectedObjectsNow()
 // Replace shape (0x1d) opens it for the selected placed object: one shape at a time ("Shape '%s'", "Polys %d, Verts %d"), Previous / Next through the list, S for a list pick,
 // Return (Exit with shape: the object is given the shape, FUN_004e2e10) and Escape (Exit without shape). The screen's menu (table 0x5e78c8) has the same two exits. OUR LOOK:
 // text lines over the level, no 3D preview of the shape (inteng's FUN_0053c4f0 draws it turning), no Show items (All Shapes / Sprites / Dynamic Objects: not read). (Added
-// 2026-11-15 by Melanikus (Drake).)
+// 2026-11-15.)
 std::vector<host::ShapeChoice> chooserList;
 size_t chooserAt = 0;
 static uint8_t chooserObject[host::kSelectionIdBytes];
@@ -734,7 +734,7 @@ static void CreateThePickersObject()
 // ---- ADJACENT MODULES: Link > Add, Link > Delete, Base > Set Current, Mode > Exit, Base > Show All, Find Not Done (inteng's FUN_00404a20 0x32 / 0x34 / 100 / 10 / 0x66 / 0x68, FUN_004025d0) ----
 // The rules are host::AdjacentList's (adjacent_list.h); the write-back (FUN_00404040) is adjacent_write.h's. The module picked is the first of the picked modules (the selection set, as Module Linking's
 // are). The list is put into the current module's ADJMDLEP when another module is made current, at Find Not Done and at Exit (the three places inteng calls FUN_00404040), only when it was changed;
-// then its entries are worked out with the "modules don't touch" questions and the level file is written (0x404511; AD-6a, WriteTheAdjacentListThen). (Added 2026-11-15 by Melanikus (Drake).)
+// then its entries are worked out with the "modules don't touch" questions and the level file is written (0x404511; AD-6a, WriteTheAdjacentListThen). (Added 2026-11-15.)
 std::unique_ptr<host::AdjacentList> adjacentList;
 bool adjacentShowAllPaint = false;   // showAllModules / showAllColours hold the Adjacent Modules screen's Show All (blue: has an ADJMDLEP, white: none)
 static std::string adjacentWriteWords;      // what the last write-back did, for the answers
@@ -746,7 +746,7 @@ static std::string adjacentExitWords;       // what that write-back did, for the
 // modules don't touch" for a pair that doesn't touch (StartEntryRecalc kept to the module; a Yes takes that entry out), then the level file is written (FUN_004719e0 at 0x404511, on the
 // empty list's way too). then(true) when there is nothing more to do: at once when nothing was to be written or nothing asked, after the last answer otherwise; then(false) when the list
 // could not be written (the answer says why and the list stays, so a later Set Current / Exit tries again). INTENG BUG, FIXED (NAMED, adjacent_write.h): only the entry answered Yes
-// goes, not every later one. (The questions and the save added 2026-11-17 by Melanikus (Dietrich), AD-6a of reassess/adjacent-closeout-dietrich.md; until then nothing was asked and
+// goes, not every later one. (The questions and the save added 2026-11-17, AD-6a of reassess/adjacent-closeout-dietrich.md; until then nothing was asked and
 // the data was kept in the editor's bytes until Save a copy.)
 void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepChanged)
 {
@@ -1623,7 +1623,7 @@ void EntryMarkerLines(std::vector<host::TrackLine> *lines)
 // light's direction, +-24650 / 24371 across; five flat polygons of colours 0x0080ff, 0x00c800, 0x008000, 0x000080 for the four sides and 0x808000 for the base). Hide All / Unhide All and the I key hide and show them (the invisible flag); the selected light's is flat red.
 // The polygons are filled (the avpx hook R_SetEditorWorldTriangles: the four sides as one triangle each, the base as two); the shape's numbers are inteng's own.
 // The memory units are 100 to a world unit (the place is file x 100 x scale in inteng), so the world numbers are the shape's divided by 100.
-// (Restored 2026-11-24 by Melanikus (Vasquez), the owner's ruling "Any 'art' in inteng's disassemble is OURS ... get them as they were": the numbers below are the
+// (Restored 2026-11-24, the owner's ruling "Any 'art' in inteng's disassemble is OURS ... get them as they were": the numbers below are the
 // ones copied before 11-16's 10007079 read them from his inteng.exe at run time, word for word; the code around them moved here from editor_main.cpp since, and
 // each face becomes one triangle of LightMarkerTriangle for the marker code below. No inteng.exe is needed or looked for.)
 struct LightMarkerTriangle
@@ -2229,7 +2229,7 @@ void DoWaypointCommand(int32_t command, EditorHostState &host)
 	// Entry points > Recalculate all (0x26, FUN_00583d00 0x583fe9-0x583ff8): FUN_00588770 first (a marker being moved is written back, FUN_0058b5e0 at 0x588779, the hover is let go and the
 	// markers are gone while it asks), FUN_00403d50 with its "modules don't touch" questions (StartEntryRecalc, as Adjacent's Recalculate Entry Points: a Yes takes that entry out), then the
 	// picked AI module's markers made again (FUN_00588260); no box and no save. The written-back marker swaps the level, so it comes before the run is worked out. The mode's own 0x26
-	// (waypoint_mode.cpp, the same work with no question) is what its unit test drives. (Added 2026-11-17 by Melanikus (Dietrich), AD-6 of reassess/adjacent-closeout-dietrich.md.)
+	// (waypoint_mode.cpp, the same work with no question) is what its unit test drives. (Added 2026-11-17, AD-6 of reassess/adjacent-closeout-dietrich.md.)
 	if (command == 0x26 && waypointMode.Mode() == 0)
 	{
 		StopFlyingTheEntryPoint("Recalculate all");

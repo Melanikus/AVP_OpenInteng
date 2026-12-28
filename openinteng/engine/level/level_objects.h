@@ -9,7 +9,7 @@
 // InitNPCs (projload.cpp:2852), and InitNPCs lets go of the level's file chunk ("at this point we no longer need the main level rif
 // file", npcsetup.cpp:657-664, which calls unload_rif, chunk_load.cpp:720-731: delete h->fc; h->fc = 0). So once LevelView_Open is
 // done, the game's env_rif (system.cpp:99) has no file chunk, and the first version of this module, which read it, found no objects in
-// any real level: checkpoint 1's hidden run on 2026-11-14 said "object list: 0 rows". (Changed 2026-11-15 by Melanikus (Dietrich).)
+// any real level: checkpoint 1's hidden run on 2026-11-14 said "object list: 0 rows". (Changed 2026-11-15.)
 //
 // It reads the chunks the way the game's own loader does (projload.cpp:1468): walked in their own order. For each object it gives a
 // pointer to its name's bytes and a copy of its 8-byte ID, which is what the game copies into a strategy's name (object_setup.cpp:
@@ -49,7 +49,7 @@ LevelOpenResult LevelObjects_Hold(OpenLevelFile *open);
 
 // The open given to LevelObjects_Hold, to change: the edits that take an object out or add one (object_edit.h) work on it, and swap the
 // level it holds, so everything the editor kept from the old one (the object list's rows, the field panel's record) is made again from the
-// new one afterwards. Null when none was held, and after LevelObjects_Use. (Added 2026-11-15 by Melanikus (Drake), S5.)
+// new one afterwards. Null when none was held, and after LevelObjects_Use. (Added 2026-11-15, S5.)
 OpenLevelFile *LevelObjects_OpenForEdit();
 
 // The open level's objects, into objects (emptied first), at most one more than the list holds, so the list can say it was cut. Gives

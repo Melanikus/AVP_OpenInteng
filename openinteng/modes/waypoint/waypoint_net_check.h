@@ -1,5 +1,5 @@
 // waypoint_net_check.h: THE CHECKER of an AI module's alien waypoints (the owner's alien auto-plot, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md, section 6). The stock game checks
-// nothing when it loads waypoints, and some mistakes crash it or make its aliens stand still, so the editor checks a network before it is written. Written 2026-11-18 by Melanikus (Frost)
+// nothing when it loads waypoints, and some mistakes crash it or make its aliens stand still, so the editor checks a network before it is written. Written 2026-11-18
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A pure function: one AI module's alien list (waypoint_model.h: what its master's WAYPOINT holds, in the file's units) and the module's exit points, in, the problems out. No level, no

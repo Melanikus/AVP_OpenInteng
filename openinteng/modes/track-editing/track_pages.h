@@ -1,4 +1,4 @@
-// track_pages.h: which page of the code-built bars Track Editing shows, by the track's state. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// track_pages.h: which page of the code-built bars Track Editing shows, by the track's state. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\track-menu-pairs.md (Frost, every store cited from FUN_004d68e0 and its callers).
 //
 // inteng's placement frame (FUN_004d9af0) keeps a state in DAT_008f4f2c and shows the pages of its menu object by method +0x18: page 0 and 1 are Object Placement's, then, for Track Editing:

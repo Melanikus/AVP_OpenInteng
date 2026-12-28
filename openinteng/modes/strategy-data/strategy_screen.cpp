@@ -1,4 +1,4 @@
-// strategy_screen.cpp: STRATEGY: the edit views of each kind of strategy (Edit Strategy 0x7), their windows and targets, and the Strategy screen's commands. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// strategy_screen.cpp: STRATEGY: the edit views of each kind of strategy (Edit Strategy 0x7), their windows and targets, and the Strategy screen's commands. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 

@@ -1,4 +1,4 @@
-// world_overlay.h: the 3D view's world lines from more than one owner at once (Hicks's plan section 3; P1, for the mouse gizmo). Written 2026-11-18 by Melanikus (Drake) for
+// world_overlay.h: the 3D view's world lines from more than one owner at once (Hicks's plan section 3; P1, for the mouse gizmo). Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The engine holds ONE list of world lines (level_view.h LevelView_WorldLines: each call replaces the whole list, count 0 takes it away). The screens that draw lines (the

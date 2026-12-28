@@ -1,7 +1,7 @@
 // autoplot_volumes.h: THE VOLUME SHAPE (the owner 11-20: "one entry module on top on each side, one in the middle to climb the wall/get in and another to get out/attack",
 // "So like 5 volumes, maybe 7/8 for corners", room-sized like stock's: Genshd1's 9 stock networks have 13 boxes each, floor boxes 7.9 x 4.8 m, floor to ceiling; our many small
 // boxes made his aliens flicker, "not committing because there are a hundred small volumes"). The spec: AvP-docs/engine/inteng/reassess/alien-volumes-spec-dietrich.md. Pure: no
-// level, no game. Written 2026-11-20 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// level, no game. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE VOLUMES, in the list's order (the game's target box is the LAST that holds the point: SweepWaypoints, bh_waypoint.cpp:415-448):
 //   FLOOR      one a floor rectangle (the floor cells in the fewest big rectangles), 200 under the floor to 1500 over it; its centre the middle, 750 over the floor

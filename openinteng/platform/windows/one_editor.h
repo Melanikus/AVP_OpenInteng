@@ -1,4 +1,4 @@
-// one_editor.h: one editor at a time in each program folder. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's
+// one_editor.h: one editor at a time in each program folder. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: two editors started from the same folder would share what the game's own code keeps for one program: the log and the game's other
