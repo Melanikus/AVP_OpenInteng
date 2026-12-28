@@ -23,4 +23,4 @@ click-view 0.15 0.3
 expect-status Picked: module
 item 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_path/verify_path.exe {orig} {copy} ScenPath
+verify verify_path.exe {orig} {copy} ScenPath

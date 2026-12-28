@@ -15,7 +15,7 @@
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 state
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-allmaps-verifier/verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=derelict,genshd1
+verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=derelict,genshd1
 click-bar Alien auto waypoint > All stock maps
 expect-dialog All stock maps
 click-button Ok

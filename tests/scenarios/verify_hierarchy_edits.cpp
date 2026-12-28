@@ -24,6 +24,7 @@
 #include "level_file.h"
 #include "level_image.h"
 #include "hierarchy_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -235,6 +236,17 @@ static void Diff(Bytes const &a, Span const &sa, Bytes const &b, Span const &sb,
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_hierarchy_edits", argc, argv, 12, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 1)
 	{
 		printf("usage: verify_hierarchy_edits <baseline copy> <edited copy> <hierarchy> <sequence> <sub> <wav name> <sequence ms> <delta place> <delta ms> <detail level> <detail distance> [<original model>]: no files were named, so nothing was checked here\n");

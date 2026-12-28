@@ -98,7 +98,7 @@ wait 300
 expect-field-has hierarchylines Location 0/2
 picture 5
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} alt switch3=2,3
+verify verify_objects.exe {copy} alt switch3=2,3
 
 # ---- OP-35: Delete Current: the next location on the object, then one left: no locations
 click-bar Alt Locations > Delete Current

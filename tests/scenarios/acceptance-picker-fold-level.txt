@@ -8,7 +8,7 @@
 # THE STATE LINE: pickerfolded "<kept>~<copy>|...", pickertiles "<name>: <where>; ...".
 # RED on exe-cache/febb7815.exe (bishop-int with the fold): pickerfolded empty, 16 tiles; GREEN on 3a8fecaf: "pulse~pulse_als-dm", 15 tiles.
 #ini DataFolder={datadir}-fold-level-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-fold-level-game {datadir} Lockdown4.rif als-dm.rif pulse named:pulse_als-dm
+make-level make_shape_game.exe {datadir}-fold-level-game {datadir} Lockdown4.rif als-dm.rif pulse named:pulse_als-dm
 level {datadir}-fold-level-game/avp_rifs/Lockdown4.rif
 pictures on
 state

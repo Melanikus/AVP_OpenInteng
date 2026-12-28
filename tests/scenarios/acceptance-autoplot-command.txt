@@ -31,4 +31,4 @@ picture 1
 
 # ---- written: a saved copy read back through the game's loader, the network as the stock game would use it
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify-nets/verify_waypoint_nets.exe {copy} 232 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 232 network exits connected most links clean

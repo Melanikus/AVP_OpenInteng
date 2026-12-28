@@ -79,4 +79,4 @@ save-copy
 # multi-switch, with dead entries taken out of its list, 64 -> 52 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 4 target.0 generator02 target.1 crane target.2 mar7 target.3 area042 target_request.1 3 target_request.2 515 target_request.3 3 also area042 also minhard also todoor
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 4 target.0 generator02 target.1 crane target.2 mar7 target.3 area042 target_request.1 3 target_request.2 515 target_request.3 3 also area042 also minhard also todoor

@@ -1,0 +1,35 @@
+# ACCEPTANCE (red first): THE WINDOW'S CLOSE ASKS FOR WHAT A SCREEN HOLDS UNWRITTEN: here Module Linking's changed links (level_holders.h, editor_questions.cpp ModuleLinking_Holder).
+# Module Linking writes the current module's links into the level only at Set Current, Exit and the other ways that call WriteTheLinks. The close asked only when the level's bytes
+# had changed, so closing the window with changed links lost them with no question. Now the close's question names them, and Yes writes them as Exit does, saves and closes.
+# Invasion, as acceptance-module-linking-exit-refused: the module in the view's middle made current (S), the one at 0.2 0.2 linked to it (N).
+# RED on editor main 1fd8501710: the close asks nothing and the editor closes (the steps after the first close find no editor).
+# changes-data
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-view 0.5 0.5
+key S
+click-view 0.2 0.2
+key N
+expect-number linktree changed 1 1
+expect-field levelchanged 0
+
+# ---- the close asks, and names the links; Cancel keeps the editor open with the links as they were
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the links of
+click-button Cancel
+expect-no-dialog
+state
+expect-screen Module Linking
+expect-number linktree changed 1 1
+
+# ---- the close again, Yes: the links written as Exit writes them, the level saved, the editor closed
+close-editor
+expect-dialog Save changes?
+expect-field-has dialoglabels the links of
+click-button-closes Yes

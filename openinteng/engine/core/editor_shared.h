@@ -20,6 +20,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -271,6 +272,7 @@ extern std::string strategyPickRequest;
 
 // made in strategy_screen.cpp
 void StrategyPickEnd();
+host::LevelHolder StrategyData_Holder();   // the reopen and the window's close: Strategy Data's loops hold the level until they end (level_holders.h)
 void LiftPositionsEnd();
 void MissionTargetsEnd();
 void MissionToggleUnderPointer(int32_t bit);
@@ -798,6 +800,8 @@ void UpdateModuleTints(bool onAdjacent);
 // made in construction_modes_screen.cpp
 void WriteTheAdjacentListThen(std::function<void(bool)> const &then, bool keepChanged = false);
 host::LevelHolder AdjacentModules_Holder();   // the window's close: a changed list of the current module, written as Exit writes it (level_holders.h)
+void AdjacentModules_LevelGoes();             // a reopen lets go of an unchanged list and its base (a changed one holds the reopen: the row above)
+host::LevelHolder ModuleLinking_Holder();     // the window's close and every reopen: the current module's changed links, written as Exit writes them (editor_questions.cpp)
 void AdjacentMakeCurrentFromList();
 extern bool adjacentExitHeld;
 extern bool adjacentExitRefused;   // Exit's write-back was refused: RunAction keeps the screen, with the refusal's words
@@ -1375,3 +1379,17 @@ bool OnAPlacementScreen();
 bool SnapLiveStart();
 std::vector<char> const *PlacementAttachKept();
 bool LinkedObjectWorld(int32_t out[3], int32_t *radius = nullptr, bool *special = nullptr, uint8_t *idOut = nullptr);
+
+// ---- MADE IN strategy_tab_screen.cpp (the Tab between Object Placement and Strategy Data, the editor's side): the names editor_main.cpp uses
+void EnterStrategyFromPlacement();
+void LeaveTheModeOrGoBack(bool back, char const *words);
+bool StrategyTab_ScreenChanges(size_t was);
+void PlacementGravityAndTab_LevelGoes();
+std::string CurrentThingWords();
+
+// ---- MADE IN editor_main.cpp, used by strategy_tab_screen.cpp (LeaveTheMode's default arguments are its definition's)
+void LeaveTheMode(char const *saved, bool cameraSaved, size_t target);
+std::string SaveEveryPlacedShape();
+std::string AfterThePlacedSave(std::string const &refused, std::string const &saved);
+bool IsTheStrategyDataScreen(size_t screen);
+extern std::set<std::string> placementNoCollide;   // Object Placement's blocks marked "not colliding" (PlacementCurrentKey's keys)

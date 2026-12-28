@@ -52,6 +52,7 @@
 #include "make_junction.h"   // a junction made without a shell
 #include "shape_extract.h"
 #include "shape_import.h"
+#include "checker_arguments.h"
 
 // the game's memory code (our_mem.cpp, for the decoder) calls these: here they only say what happened
 void avp_MessageBox(const char *message, int)
@@ -238,6 +239,17 @@ static std::string Lower(std::string text)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("make_shape_game", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 7)
 	{
 		return Refuse("usage: make_shape_game <game folder> <data folder> <level> <shape's level> <shape> <place> [<place> ...]");

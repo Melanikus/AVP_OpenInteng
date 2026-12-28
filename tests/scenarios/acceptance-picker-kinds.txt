@@ -10,8 +10,8 @@
 # the game's own loader, each made of its tile's file (verify_objects shapefile).
 # RED on exe-cache/c2f3bc10.exe (bishop-int, the card's base): no pickerorder field; the tiles in order of name alone.
 #ini DataFolder={datadir}-kinds-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-kinds-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-kinds-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs variants1
+make-level make_shape_game.exe {datadir}-kinds-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs
+make-level make_shape_game.exe {datadir}-kinds-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs variants1
 level {datadir}-kinds-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -74,4 +74,4 @@ expect-status Object timdesk0 placed
 expect-status placed as furniture (the game's Type 1, ExtraData 0; stock mass 1000, integrity 8, 2 of 2 placements)
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_objects.exe {copy} kept Smrtam012 kept pulam0 kept timdesk0 shapefile Smrtam012|Smrtam01 shapefile pulam0|pulam shapefile timdesk0|timdesk
+verify verify_objects.exe {copy} kept Smrtam012 kept pulam0 kept timdesk0 shapefile Smrtam012|Smrtam01 shapefile pulam0|pulam shapefile timdesk0|timdesk

@@ -73,7 +73,7 @@ wait 400
 state
 expect-status the nodes were given to 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} uv 0 127 127 127 122 67 0 60 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} uv 0 127 127 127 122 67 0 60 --baseline {save1} {save2}
 picture 494
 key Tab
 wait 300

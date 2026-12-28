@@ -37,6 +37,10 @@ namespace host
 	// length or not real numbers, or an axis more than 90 degrees from n (no step 1 gives one).
 	bool SurfaceTurn_AxisOnto(float const turn0[4], int axis, double const normal[3], float out[4]);
 
+	// THE SAME, FOR A THING THAT FACES OR SHINES (a light on Light Sourcing's centre ball, LS-2): the axis is turned onto the normal by the smallest turn WHATEVER WAY IT POINTS NOW, even more than a quarter turn
+	// off it (the closest-axis rule above has no closest axis there and says false). Exactly the other way round, a half turn about a line at a right angle to the axis is made. False for a turn or a normal of no length
+	bool SurfaceTurn_FaceOnto(float const turn0[4], int axis, double const normal[3], float out[4]);
+
 	// The direction R0 turns a local axis (0 to 5) to, in the world (unit length); false for an axis out of range or a turn of no length
 	bool SurfaceAxis_World(float const turn[4], int axis, double out[3]);
 

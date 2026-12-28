@@ -34,14 +34,14 @@ click-button Yes
 expect-no-dialog
 expect-status the changes since the last save were undone
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save3}
+verify verify_level_same.exe {save1} {save3}
 key Back
 expect-dialog-kind confirm
 click-button Yes
 expect-no-dialog
 expect-status nothing has changed since the last save
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save4}
+verify verify_level_same.exe {save1} {save4}
 item 0x133
 expect-dialog-kind text
 type 7
@@ -69,4 +69,4 @@ click-button Yes
 expect-no-dialog
 expect-status the changes since the last save were undone
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save5} {save6}
+verify verify_level_same.exe {save5} {save6}

@@ -13,4 +13,4 @@ item 0x5
 expect-no-dialog
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_pairs_checked/verify_pairs_checked.exe {copy}
+verify verify_pairs_checked.exe {copy}

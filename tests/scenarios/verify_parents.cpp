@@ -38,6 +38,7 @@
 #include "level_file.h"
 #include "mishchnk.hpp"
 #include "strategy_chunk.hpp"
+#include "checker_arguments.h"
 
 static int checks = 0, checksFailed = 0;
 
@@ -311,6 +312,17 @@ static std::string Spaced(std::string words)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_parents", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	int const wanted = argc >= 3 ? CountFrom(argv[2]) : -1;
 
 	if (argc < 3 || wanted < 0)

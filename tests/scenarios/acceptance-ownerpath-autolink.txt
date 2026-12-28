@@ -34,4 +34,4 @@ expect-number linktree links 1 1000
 item 0x64
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_autolink/verify_autolink.exe {orig} {copy} shedent03 same-branches
+verify verify_autolink.exe {orig} {copy} shedent03 same-branches

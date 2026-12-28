@@ -4,7 +4,7 @@
 # RED on f469df90: the object is made, but the status doesn't say where its shape came from.
 #ini DataFolder={datadir}-shapefind-first
 #ini ShapeFolder={datadir}-shapefind-first/own-shapes
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-shapefind-first {datadir} Invasion.RIF Statue.RIF pulam own shape_rifs
+make-level make_shape_game.exe {datadir}-shapefind-first {datadir} Invasion.RIF Statue.RIF pulam own shape_rifs
 level {datadir}-shapefind-first/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -35,4 +35,4 @@ expect-status its shape pulam.rif came from ShapeFolder=
 expect-status-not the game's shape_rifs
 picture 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} kept pulam0
+verify verify_objects.exe {copy} kept pulam0

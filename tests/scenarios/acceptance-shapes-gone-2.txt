@@ -16,4 +16,4 @@ expect-number shapes scanned,_ 300 5000
 expect-field-has status every map searched again: shape_rifs held no shape
 expect-no-dialog
 kill-editor
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-shaperescan-proofs/verify_shape_folder.exe count {datadir} 300
+verify verify_shape_folder.exe count {datadir} 300

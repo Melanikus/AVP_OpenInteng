@@ -22,6 +22,7 @@
 #include "avpx_data_rules.h"
 #include "huffman.hpp"      // the game's own packing of a level: HuffmanDecompressChecked, the unpacker its loader uses
 #include "given_paths.h"   // GivenFile: the level's path from the command line made whole and checked before it is opened
+#include "checker_arguments.h"
 
 // The game's memory call, which its packer (huffman.cpp, built in beside this) names; this program packs nothing, but the packer is in the same file as the
 // unpacker, so it is given the game's own plain kind of it (as verify_star_system.cpp gives it)
@@ -168,6 +169,17 @@ static int Links(std::vector<char> const &b)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_cage", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3 || (strcmp(argv[2], "caged") == 0 && argc != 4) || (strcmp(argv[2], "uncaged") == 0 && argc != 3) ||
 		(strcmp(argv[2], "caged") != 0 && strcmp(argv[2], "uncaged") != 0))
 	{

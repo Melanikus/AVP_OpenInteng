@@ -47,4 +47,4 @@ picture 4
 save-copy
 verify verify_cage.exe {copy} caged 2
 verify verify_parents.exe {copy} 2 WPPISTOL1@none WPSPEAR1@none
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} kept WPPISTOL1 kept WPSPEAR1 gone pistol gone "Pistol A" gone "Pistol B" gone "Pistol C" gone "Pistol MECH" gone "staff gun root" gone "staff gun rear" gone "staff barrel" gone "staff sight"
+verify verify_objects.exe {copy} kept WPPISTOL1 kept WPSPEAR1 gone pistol gone "Pistol A" gone "Pistol B" gone "Pistol C" gone "Pistol MECH" gone "staff gun root" gone "staff gun rear" gone "staff barrel" gone "staff sight"

@@ -37,7 +37,7 @@ click-button No
 expect-no-dialog
 save-copy
 # (gameflags: the bits as the game's loader takes them; stock PROC11 has no MODFLAGS, the loader ORs one in only when it is there, projload.cpp 2232-2234)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} gameflags PROC11|80000000|0
+verify verify_objects.exe {copy} gameflags PROC11|80000000|0
 
 # ---- W turns it off (no offer), and on again (the offer): Apply Module Flag
 key W
@@ -49,4 +49,4 @@ expect-dialog Can Crawl
 click-button Apply_Module_Flag
 expect-no-dialog
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} modflags PROC11|80000000|80000000
+verify verify_objects.exe {copy} modflags PROC11|80000000|80000000

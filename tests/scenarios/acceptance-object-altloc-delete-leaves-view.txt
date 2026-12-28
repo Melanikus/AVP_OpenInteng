@@ -3,7 +3,7 @@
 # gizmo (picture 3), Add new (the new place, the shown one), Delete Current: the object goes back to its first place, so where it was put down the view is again picture 2's, and where it
 # was moved to, picture 1's (before it was placed).
 #ini DataFolder={datadir}-altloc-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-altloc-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
+make-level make_shape_game.exe {datadir}-altloc-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs
 level {datadir}-altloc-game/avp_rifs/Invasion.RIF
 pictures on
 state

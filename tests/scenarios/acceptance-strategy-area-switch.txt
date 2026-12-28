@@ -86,4 +86,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch RestState 1 Mode 0 Time 491520 Security 2 flags 0x80000004 targets 2 target.0 "dropship ken" target.1 "dropship ken" target_request.0 0 target_request.1 1 NumLinks 0 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch RestState 1 Mode 0 Time 491520 Security 2 flags 0x80000004 targets 2 target.0 "dropship ken" target.1 "dropship ken" target_request.0 0 target_request.1 1 NumLinks 0 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

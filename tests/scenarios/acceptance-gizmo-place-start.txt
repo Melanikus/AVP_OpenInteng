@@ -46,8 +46,8 @@ expect-status Placement: the object stands on the surface
 expect-field-empty surfacelive
 save-copy
 # moved, and turned the flip's quarter turn about up (its place anything: "turned" alone asks for the place kept, which a slide never does)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {save1} {copy} start 0 moved-any turn-apart 85 95
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1
+verify verify_movable.exe {save1} {copy} start 0 moved-any turn-apart 85 95
+verify verify_objects.exe {copy} starts 1
 
 # ---- 4. Esc while held puts it back: nothing changes
 remember-field gizmopose

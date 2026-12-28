@@ -20,4 +20,4 @@ key Enter
 expect-status the new object will be called Split0
 picture 960
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_poly/verify_poly.exe {orig} {copy} split2 Split0
+verify verify_poly.exe {orig} {copy} split2 Split0

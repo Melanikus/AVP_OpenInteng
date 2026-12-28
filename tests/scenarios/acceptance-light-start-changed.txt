@@ -22,4 +22,4 @@ picture 1
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/hicks-builds/verify-out/verify_lightstart/verify_lightstart.exe {orig} {copy} 5
+verify verify_lightstart.exe {orig} {copy} 5

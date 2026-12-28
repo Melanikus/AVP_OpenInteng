@@ -35,4 +35,4 @@ state
 expect-status the click in the middle of the view picks it
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} placed yardlight01 moved-any turn-kept
+verify verify_movable.exe {orig} {copy} placed yardlight01 moved-any turn-kept

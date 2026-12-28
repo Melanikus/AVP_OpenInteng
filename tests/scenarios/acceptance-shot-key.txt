@@ -22,7 +22,7 @@ key-up PrintScreen
 wait 600
 expect-field-same dropboxes
 expect-status Screenshot saved: AVP_OpenInteng\shots\Invasion-
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Construction same-box {record}picture-1.png 0 0 1008 700
+verify verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Construction same-box {record}picture-1.png 0 0 1008 700
 remember-field status
 wait 1200
 key F12 shift
@@ -30,7 +30,7 @@ wait 600
 expect-field-same dropboxes
 expect-field-changed status
 expect-status Screenshot saved: AVP_OpenInteng\shots\Invasion-
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is screen Construction same-box {record}picture-1.png 0 0 1008 700
+verify verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is screen Construction same-box {record}picture-1.png 0 0 1008 700
 key Shift
 wait 300
 expect-field-same dropboxes
@@ -48,14 +48,14 @@ wait 400
 key-up PrintScreen
 wait 600
 expect-status Screenshot saved: AVP_OpenInteng\shots\Invasion-
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Module_Linking in selected gARAGDOR no C: no Users no Melanikus no AvP-builds-excluded no avp_rifs no OpenedByEditor
+verify verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Module_Linking in selected gARAGDOR no C: no Users no Melanikus no AvP-builds-excluded no avp_rifs no OpenedByEditor
 key S
 expect-status Current module: gARAGDOR
 wait 1200
 key-up PrintScreen
 wait 600
 expect-status Screenshot saved: AVP_OpenInteng\shots\Invasion-
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Module_Linking is base gARAGDOR
+verify verify_shot.exe {exedir}AVP_OpenInteng\shots\Invasion-*.png is map Invasion.RIF is screen Module_Linking is base gARAGDOR
 
 # ---- 3. A dialog open (Delete Links' question): Print Screen leaves it as it was, and No still answers it
 click-bar AutoLink > Delete Links: Environment

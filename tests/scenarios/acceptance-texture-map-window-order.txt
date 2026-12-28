@@ -18,6 +18,6 @@ wait 300
 state
 expect-status the nodes' order turned one place
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} order --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} order --baseline {save1} {save2}
 key Tab
 wait 300

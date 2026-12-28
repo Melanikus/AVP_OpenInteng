@@ -37,4 +37,4 @@ picture 1
 click-button Cancel
 expect-no-dialog
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "badguy|bgB|type=7|subtype=60|texture=1|flagson=3801" "badguy|bgA|type=7|subtype=60|texture=1"
+verify verify_special.exe {copy} "badguy|bgB|type=7|subtype=60|texture=1|flagson=3801" "badguy|bgA|type=7|subtype=60|texture=1"

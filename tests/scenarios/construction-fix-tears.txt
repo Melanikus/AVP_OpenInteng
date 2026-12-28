@@ -15,4 +15,4 @@ expect-no-dialog
 expect-status Fixing tears for all objects
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_shapes/verify_shapes.exe {orig} {copy} tears 5
+verify verify_shapes.exe {orig} {copy} tears 5

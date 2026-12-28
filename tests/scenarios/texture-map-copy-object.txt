@@ -18,7 +18,7 @@ click-button Ok
 expect-no-dialog
 expect-status were shifted
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 148 147 differ 0 5
+verify verify_uv.exe {copy} 148 147 differ 0 5
 key L
 item 0xb5
 expect-status Select object to copy from
@@ -32,4 +32,4 @@ type n
 key Enter
 expect-status is done
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/uv_verify/uv_verify.exe {copy} 148 147 same 0 5
+verify verify_uv.exe {copy} 148 147 same 0 5

@@ -1,0 +1,44 @@
+# ACCEPTANCE (red first): A LEVEL OPENED AGAIN WHILE STRATEGY DATA SHOWS TAKES GRAVITY AND THE TAB'S HAND-OVER WITH IT (CloseTheLevel). The Tab keeps Gravity on across
+# Strategy Data (strategy_tab.h), and a reopen stays on the screen shown, so no screen change lets Gravity go: with nothing left to write, the reopen went through and the next
+# level came up with Gravity's switch still on, its blocks given to no engine, and the hand-over naming the old level's object. Invasion: Gravity on, Fan1 current, Tab, the
+# level opened again: Gravity off; Tab back: Object Placement with Gravity off and unticked, and nothing current.
+# RED on 7aa2bc844 (the Tab's first commit): after the reopen the gravity field still says toggle 1.
+screen Object Placement
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+wait 400
+click-bar Misc > Toggle Gravity
+expect-status Toggle Gravity: on
+key Tab
+wait 400
+state
+expect-screen Strategy Data
+expect-field-has gravity toggle 1
+expect-field currentthing object Fan1
+
+# ---- the level opened again from its file, on Strategy Data
+reopen-level
+wait 800
+state
+expect-screen Strategy Data
+expect-field-has gravity toggle 0
+expect-field-empty currentthing
+
+# ---- Tab back: Object Placement with Gravity off, unticked, and nothing current (the hand-over went with the old level). The level opened again is its file, clean for
+# Strategy Data (LevelReopen_Open: StrategyCleanNow), so the way back asks nothing
+key Tab
+wait 400
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field-has gravity toggle 0
+expect-field-empty currentthing
+click-bar Misc
+expect-drop-ticked none
+key Esc

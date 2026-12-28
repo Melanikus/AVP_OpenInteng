@@ -24,6 +24,7 @@
 #include "environment_chunk.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -112,6 +113,17 @@ static int32_t Word(std::vector<unsigned char> const &bytes, size_t at)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_typelight", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 5)
 	{
 		printf("verify_typelight: <opened level> <copy> <object> <range>\n");

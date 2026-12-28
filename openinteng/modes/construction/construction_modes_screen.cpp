@@ -978,6 +978,16 @@ void AdjacentMakeCurrentFromList()
 	}
 }
 
+// THE LEVEL OPENED AGAIN (LevelReopen_Open): the list and its base are let go of, as an entry of the screen lets them go (below). A kept module number is no identity once its
+// level has gone, and the base stood on the next open as the module of that number. A CHANGED list never reaches here: it holds the level, so the reopen waits on it
+// (AdjacentModules_Holder); an unchanged one holds nothing to write and goes
+void AdjacentModules_LevelGoes()
+{
+	adjacentList.reset(new host::AdjacentList());
+	adjacentExitHeld = false;
+	adjacentExitRefused = false;
+}
+
 // Adjacent Modules is entered (FUN_00404780 0x40484f-0x4048e7): no base, nothing selected, the list emptied. What the last way out left (a refused Exit kept the base and the changed list)
 // is let go of
 void AdjacentModulesEntered()

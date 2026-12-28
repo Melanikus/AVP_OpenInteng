@@ -29,7 +29,9 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "movable.h"
+#include "movable_matrix.h"   // Movable_MatrixOfTurn: the way a thing faces (the faces check)
 #include "virtual_object.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -200,6 +202,17 @@ namespace host
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_movable", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 6)
@@ -295,6 +308,24 @@ int main(int argc, char **argv)
 		else if (check == "turn-kept")
 		{
 			Check(turnApart < 0.5, "its turn kept: " + std::to_string(turnApart) + " degrees apart (its place " + std::to_string((int)farthest) + " mm on its farthest axis)");
+		}
+		else if (check == "faces" && a + 3 < argc)
+		{
+			// the way the thing faces in the copy (its matrix's third row, movable_matrix.h: a light's way, a start's front) within 2 degrees of the way named (x y z, any length)
+			double want[3] = { atof(argv[a + 1]), atof(argv[a + 2]), atof(argv[a + 3]) };
+			int32_t matrix[9];
+
+			a += 3;
+			host::Movable_MatrixOfTurn(now.turn, matrix);
+
+			double const way[3] = { matrix[6] / 65536.0, matrix[7] / 65536.0, matrix[8] / 65536.0 };
+			double const wayLength = sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2]);
+			double const wantLength = sqrt(want[0] * want[0] + want[1] * want[1] + want[2] * want[2]);
+			double const cosine = wayLength > 0.0 && wantLength > 0.0 ? (way[0] * want[0] + way[1] * want[1] + way[2] * want[2]) / (wayLength * wantLength) : -2.0;
+			double const degrees = cosine >= -1.0 ? acos(cosine > 1.0 ? 1.0 : cosine) * 180.0 / 3.14159265358979 : 180.0;
+
+			Check(cosine >= -1.0 && degrees <= 2.0, "faces " + std::string(argv[a - 2]) + " " + argv[a - 1] + " " + argv[a] + ": its way (the matrix's third row) is " + std::to_string(way[0]) + " " +
+				std::to_string(way[1]) + " " + std::to_string(way[2]) + ", " + std::to_string(degrees) + " degrees from it");
 		}
 		else if (check == "turn-apart" && a + 2 < argc)
 		{
