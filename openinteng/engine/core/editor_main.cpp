@@ -16054,6 +16054,26 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 
 // THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no typed prompt is up, no key or mouse button is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
 // The shapes questions open only then (shapes_start_screen.h), and anything else that waits for the hub asks the same
+// Whether a key or a mouse button is held (the one test the hub's quiet and the reopen that waits both ask)
+static bool AKeyOrButtonIsHeld()
+{
+	// a button held: the messages say so, and in a shown run the mouse itself (key_reader.h)
+	if (host::KeyReader_Held(1, mouseDown, NobodyWatching()) || host::KeyReader_Held(2, mouseDown, NobodyWatching()))
+	{
+		return true;
+	}
+
+	for (int key = 0; key < 256; key++)
+	{
+		if (keyDown[key])
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 bool TheHubIsQuiet()
 {
 	if (barScreen != host::kIntengHub || MenuLoopUp() || promptFor != kPromptNone || host::AllStockMaps_Busy() || AutoPlotCommand_Busy() || AutoLinkRunning() || DeleteLinksRunning())
@@ -16061,21 +16081,7 @@ bool TheHubIsQuiet()
 		return false;
 	}
 
-	// a button held: the messages say so, and in a shown run the mouse itself (key_reader.h)
-	if (host::KeyReader_Held(1, mouseDown, NobodyWatching()) || host::KeyReader_Held(2, mouseDown, NobodyWatching()))
-	{
-		return false;
-	}
-
-	for (int key = 0; key < 256; key++)
-	{
-		if (keyDown[key])
-		{
-			return false;
-		}
-	}
-
-	return true;
+	return !AKeyOrButtonIsHeld();
 }
 
 // SHAPES PART 3 (shapes_start_screen.h, Drake's condition): after the first search wrote shapes, the open level is opened again so they are drawn, as All
@@ -17377,6 +17383,24 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		shapes.say = [](std::string const &words) { statusWords.Say(words.c_str(), StatusSayer::Other); };
 		shapes.reopen = ShapesReopenTheLevel;
 		shapes.hubIsQuiet = TheHubIsQuiet;
+		// the reopen that waits (design D2): held by the table of holders, or by a run on the level; and input busy: a key or a button held, or a menu open
+		shapes.reopenHeld = [](std::string *what)
+		{
+			std::string why;
+
+			if (LevelReopen_MayGo(&why))
+			{
+				return false;
+			}
+
+			if (what)
+			{
+				*what = why;
+			}
+
+			return true;
+		};
+		shapes.inputBusy = []() { return AKeyOrButtonIsHeld() || MenuLoopUp(); };
 		host::ShapesStartScreen_Begin(shapes);
 		ShapesSearchTheOpenedLevel();
 	}
