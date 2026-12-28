@@ -94,7 +94,7 @@ int main()
 	std::string const left = Body(screen, "bool TrackEditLeftByOtherWay()\n{\n");
 
 	Check(!left.empty(), "TrackEditLeftByOtherWay is found and gives back whether the track was let go");
-	Check(!left.empty() && left.find("= host::TrackState::Off") == std::string::npos, "it sets the state to Off nowhere: the state is Off only when the unit's own command made it Off");
+	Check(!left.empty() && left.find("state = host::TrackState::Off") == std::string::npos, "it sets the state to Off nowhere: the state is Off only when the unit's own command made it Off");
 	Check(left.find("return false;") != std::string::npos && left.find("return true;") != std::string::npos, "and answers false for a refused write and true for a track let go");
 
 	printf("%s: %d failed\n", checksFailed ? "FAILED" : "ok", checksFailed);

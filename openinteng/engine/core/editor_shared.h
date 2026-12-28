@@ -1153,7 +1153,7 @@ void TrackEditCommand(int32_t command);
 host::LevelHolder TrackEditing_Holder();   // the window's close: a track being edited, written as Stop Track Edit writes it (level_holders.h)
 void UpdateTrackPositions();
 bool TrackEditEnter(bool followTheObject = true);
-void TrackEditLeftByOtherWay();
+bool TrackEditLeftByOtherWay();   // the track edited is written before a screen change; false: the write was refused, the editing goes on and the change is given up (track_edit_screen.cpp)
 void RunTrackPrompt(int32_t kind, std::string const &typed);
 host::TrackEditResult TrackClipNow(OpenLevelFile *open, uint8_t const *id, host::TrackClip *clip);
 void TrackWorldLines();
