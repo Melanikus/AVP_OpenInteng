@@ -1,11 +1,11 @@
 // shape_picker_pictures.cpp: a placement picker tile's PICTURE read and decoded (shape_picker_screen.h ShapePickerScreen_ReadPicture). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// AS THE LEVEL'S OWN PICTURES ARE READ (Bishop 2's ruling, 2026-11-23, option A): the name already held to the level open's own rule (shape_thumb.h: avpx
+// AS THE LEVEL'S OWN PICTURES ARE READ (the ruling, 2026-11-23, option A): the name already held to the level open's own rule (shape_thumb.h: avpx
 // level_file_name.h, a refused or empty path never comes here, and is refused here again), then the game's RimLoader through its FileStream (a loose file under the
 // data folder's graphics, else the member of that name in the game's fastfile archives, where every stock picture is), decoded into memory with RimLoader's own
 // checks (its sizes, parts, colour table and body): the pixels go to the picker's own renderer only, never into the game's texture manager, so nothing the level
 // owns is shared or freed. NAMED: inteng's Prefer .BMP over .RIM is not followed here (a RIM only).
-// THE PICKER'S OWN ALLOWANCE: every picture is counted on ONE RimLoaderToolAllowance a visit, from the picker's opening to its closing (Bishop 2's ruling on Drake's
+// THE PICKER'S OWN ALLOWANCE: every picture is counted on ONE RimLoaderToolAllowance a visit, from the picker's opening to its closing (the ruling on Drake's
 // review of #293: one a picture would bound nothing in all), so it neither spends the open level's nor starts the level's over; once it is used up, the tiles
 // still to be drawn are shaded, each saying so. A tile's pictures together are at most kShapePickerMostTileBytes, and are held only while it is drawn.
 //

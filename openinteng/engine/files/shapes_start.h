@@ -1,5 +1,5 @@
 // shapes_start.h: SHAPES PART 3, the player's maps found and searched for object shapes, on the disk. Written 2026-11-23 for
-// AVP_OpenInteng, on Bishop 2's order (alpha.6, with the picker), to the spec (AvP-docs/director/plan-first-launch-shapes.md, "The owner's new
+// AVP_OpenInteng, on the order (alpha.6, with the picker), to the spec (AvP-docs/director/plan-first-launch-shapes.md, "The owner's new
 // rule"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (the owner, 11-23): "Open Inteng will save a list of map shas that it already searched assets from in his ini, whenever any new map not in its ini is

@@ -5,7 +5,7 @@
 // USAGE: verify_shapes <the original level> <the saved copy> tears|recentre | scaled <object name> bigger|smaller
 //   tears:    the copy loads, and at least one object has a point that is somewhere else in the world (the weld moved it), none by more than the tolerance given as the fourth argument (default 5) on any axis
 //   recentre: the copy loads, at least one shape's own points differ from the original's (the shape moved) and every object's points are where they were in the world (within 3: the place is rounded)
-//   scaled:   (Object Placement's '=' and '-' keys, OP-14; added 2026-11-17 by Drake) the named object's own points are the original's times ONE ratio (the frames the key was held decide it), each
+//   scaled:   (Object Placement's '=' and '-' keys, OP-14; added 2026-11-17) the named object's own points are the original's times ONE ratio (the frames the key was held decide it), each
 //             within what the truncations allow (each step cuts toward zero), the ratio above 1 (bigger) or below 1 (smaller); every other object's own points are as they were
 
 #include <math.h>

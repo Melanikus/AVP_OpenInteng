@@ -1,5 +1,5 @@
 // The test of Object Placement's Edit of an ordinary object (simple_object_edit.h): the object's fields as inteng loads them, the window's answers (the limits, the type change, hostile text), and the
-// bytes written into the header and the strategy. Written 2026-11-16 by Vasquez (Sonnet 5.5) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// bytes written into the header and the strategy. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_simple_object_edit_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.
 

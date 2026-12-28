@@ -1,5 +1,5 @@
 // message_numbers.h: which message numbers a mapper's film can take, and the words the Save dialog says about each. Written 2026-11-22 by
-// Melanikus for AVP_OpenInteng, Video mode (alpha.5; the interface, Bishop 2's rules). AVP_OpenInteng's own code: see License.txt,
+// Melanikus for AVP_OpenInteng, Video mode (alpha.5; the interface, the rules). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // A Message strategy's number N is both a film, FMVs\message<N>.smk, and a text line (the game's string N - 1 + TEXTSTRING_LEVELMSG_001), and the

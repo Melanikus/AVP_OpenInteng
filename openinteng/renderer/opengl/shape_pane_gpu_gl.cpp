@@ -1,4 +1,4 @@
-// shape_pane_gpu_gl.cpp: shape_pane_gpu.h on OpenGL (Linux). Written 2026-12-19 by Vasquez for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render
+// shape_pane_gpu_gl.cpp: shape_pane_gpu.h on OpenGL (Linux). Written 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render
 // seam). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE LIVE PANES ARE NOT ON OPENGL YET, AND SAY SO. On Windows the live, turning panes are drawn by Direct3D 9 into a picture of their own that the panels' pass lays over the

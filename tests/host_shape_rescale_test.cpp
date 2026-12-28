@@ -537,7 +537,7 @@ static void ModuleFlag(std::string const &levelPath, std::string const &copyFold
 
 // THE '=' AND '-' KEYS (OP-14, FUN_004d9af0 0x4dc2c3-0x4dc308: the current placed shape's +0x14 with 10/7, then with 0.7; host::ShapeRescale_ByFactor): the points, extents and radius
 // times each factor in turn (each integer cut toward zero), the first SHPEXTFN's rescale double times both, saved as a copy and read back by the game's loader; a factor that is not
-// a number above 0, a shared shape and a shape with no SHPEXTFN are refused and change nothing. Added 2026-11-17 by Drake (red: ShapeRescale_ByFactor did not exist).
+// a number above 0, a shared shape and a shape with no SHPEXTFN are refused and change nothing. Added 2026-11-17.
 static void KeyScale(std::string const &levelPath, std::string const &copyFolder)
 {
 	printf("THE '=' AND '-' KEYS\n");

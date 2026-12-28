@@ -400,7 +400,7 @@ int main()
 		Check(ShapeExtract_File(level, wrong, &f, &n, nullptr) == ShapeExtractResult::BadShape, "a shape asked for at a place that isn't a whole REBSHAPE is refused");
 	}
 
-	// A PART OF A FILE (Bishop 2's ruling A, 11-23, the owner's rule "call them by whatever game name we found them with"): a copy whose SHPEXTFL names an
+	// A PART OF A FILE (the ruling A, 11-23, the owner's rule "call them by whatever game name we found them with"): a copy whose SHPEXTFL names an
 	// object (EXTOBJNM) is that object of the file, which the game itself calls "<object>@<RIFFNAME>" (chunk_shape.cpp:1914); made plain, <object>_<file>.rif,
 	// so no part ever takes the whole file's name (a fragment file's part named missfrg.rif, where Rebellion's missfrg.rif is 19 shapes). A copy with no
 	// EXTOBJNM keeps the file's name, and the same bytes under either are one shape.

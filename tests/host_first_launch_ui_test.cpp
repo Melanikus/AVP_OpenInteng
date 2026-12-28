@@ -254,7 +254,7 @@ static std::string JoinedAfterBackslashes(std::string const &text)
 	return out;
 }
 
-// THE PATHS ARE SHOWN WHOLE (Bishop 2's TOP PRIORITY for alpha.6, 2026-11-23; the owner's answer 1 for this screen, plan-first-launch-shapes.md: "Full paths here",
+// THE PATHS ARE SHOWN WHOLE (the TOP PRIORITY for alpha.6, 2026-11-23; the owner's answer 1 for this screen, plan-first-launch-shapes.md: "Full paths here",
 // whole paths on this screen only). The picture on the cut 8275930d showed "Open Inteng is in: run" and a folder broken as "sh" / "ape_rifs": the words were
 // wrapped first, and the dialog then cut every full path on each line to its last part. Here the form is opened the way the editor opens it (InDialog::OpenForm, which
 // makes what the dialog shows), with folders long enough to wrap and a space inside a folder's name ("John Smith"). Every path must be on the screen whole, any line

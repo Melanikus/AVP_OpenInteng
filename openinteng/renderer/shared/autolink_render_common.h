@@ -1,5 +1,5 @@
 // autolink_render_common.h: what AutoLink's picture renderers share, on the processor, whichever card draws (autolink_render_d3d.cpp, autolink_render_gl.cpp). Written
-// 2026-12-19 by Vasquez for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam); the code is autolink_render.cpp's, moved here unchanged.
+// 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam); the code is autolink_render.cpp's, moved here unchanged.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The scene's polygons as triangles with each record's ID for a colour (AutoLinkHeld::Build: what AutoLinkRenderer::Load did), and the picture's camera and lens

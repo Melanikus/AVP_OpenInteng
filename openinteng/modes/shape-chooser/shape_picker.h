@@ -2,7 +2,7 @@
 // words for the state line. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS (the owner's wishlist item 8, 2026-11-23: "placeables ... will show in a AxB column little 3d thumbnails to pick and place"; "The little 3d view
-// picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; his answers: "Grid replaces it", "With textures now"; Bishop 2's spec
+// picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; his answers: "Grid replaces it", "With textures now"; the spec
 // v1 with the changes a-h, AvP-docs director/alpha6-wishlist.md item 8): Object Placement > Create > With shape > Choose opens a grid of every shape file
 // the editor's lookup order finds (shape_search.h: ShapeFolder=, <game>\Tools\shape_rifs, <game>\shape_rifs), in place of inteng's one-at-a-time Shape Chooser
 // (Replace shape keeps that one: inteng's own, 1:1). Each tile is the shape drawn small and textured, its name under it. A click selects a tile and a second
@@ -98,7 +98,7 @@ namespace host
 	// weren't looked at in time (pastTime)
 	void ShapePicker_Thin(ShapePickerList *list, std::vector<ShapePickerLook> const &looks, size_t pastTime, ShapePickerThinned *out);
 
-	// THE LEVEL'S OWN SHAPES (Bishop 2's decision, 2026-11-23, on the owner's "items from shape_rifs + level" and his first words for the picker, "shows that OR the
+	// THE LEVEL'S OWN SHAPES (the decision, 2026-11-23, on the owner's "items from shape_rifs + level" and his first words for the picker, "shows that OR the
 	// shape_rifs"): inteng's Choose listed every outside shape of the level, and the grid did not, so a shape the level alone holds (no folder has its file) could no
 	// longer be made by Choose, nor one PART of a fragment file. Every shape of the level is added as a tile "in this level", drawn and placed BY ITS NUMBER (the
 	// Quick-create way): a file the level holds once, by the file's name, unless a folder's tile already has that name (that tile is the same shape, and is placed

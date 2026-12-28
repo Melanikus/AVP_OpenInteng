@@ -1,5 +1,5 @@
 // shape_search.h: THE LOOKUP ORDER, where the editor finds a shape's file <name>.rif that the level doesn't hold yet (Quick-create's import: shape_import.h).
-// Written 2026-11-23 for AVP_OpenInteng, the piece of Option C (Bishop 2's order). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-23 for AVP_OpenInteng, the piece of Option C (the order). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE ORDER, the first folder holding <name>.rif wins:

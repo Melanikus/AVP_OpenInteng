@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-23, Bishop 2's order for the alpha.6 cut; the owner: "Are we clearing the previous level when loading the new one?"): THE PLOT'S
+# ACCEPTANCE (red first; 2026-11-23, the order for the alpha.6 cut; the owner: "Are we clearing the previous level when loading the new one?"): THE PLOT'S
 # PREVIEW STARTS AFRESH FOR EACH LEVEL. All stock maps on derelict and then genshd1 (the shard's data copy holds only those two): while genshd1's grid is built the
 # preview shows nothing of derelict's (its state "off"), and genshd1's modules land on the main view as they are planned (landed 3 within 45 s of its first module).
 # RED on exe-cache/980697e2.exe (bishop-int): while genshd1's grid was built the preview still showed derelict's last copy ("on ... head 384 job 161"), and genshd1's

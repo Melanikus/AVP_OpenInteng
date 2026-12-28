@@ -1311,7 +1311,7 @@ namespace host
 			}
 		}
 
-		// ---- 66 Multiple Target Switch: FUN_0052f700 (dump-full-3:66247; vtable +0x14; strategy-data.md S-K66-1, S-K66-2; re-read 11-16 by Frost on the listing 0x52f840-0x52fb84). The Links
+		// ---- 66 Multiple Target Switch: FUN_0052f700 (dump-full-3:66247; vtable +0x14; strategy-data.md S-K66-1, S-K66-2; re-read 11-16 on the listing 0x52f840-0x52fb84). The Links
 		// are made again once as the view opens (FUN_0052dc90 0x52f725: the editor gives them as world->links). Each pass, by FUN_0057bd90(x, y, 1, ...): the header; the editable foot from
 		// the bottom (D at h - 100, E h - 0x50, P h - 0x3c, T h - 0x28, S h - 0x14); Rest State (+0x14 as a whole word, 0x52f840); the mode line at 0x30 (none for mode 3: the rows after move
 		// up one, 0x52f848 ESI = 3); the switch-off line for modes 0-2 from +0x38 (& 2 Same, & 4 None, else Reversed, 0x52f921-0x52f94a); "Targets :" (0x5ef0dc); the targets 15 to a page

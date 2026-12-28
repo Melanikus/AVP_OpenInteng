@@ -52,7 +52,7 @@ namespace host
 	};
 
 	// THE READ AND THE DECODE (above). Done with the picture in *out; else why not in *why, and *out left empty.
-	// mostPixels (0: none): THE WORK BOUNDED FROM THE PICTURE'S OWN SIZE, before a pixel is decoded (the review of e20ccef6, MUST 1, Bishop 2's ruling:
+	// mostPixels (0: none): THE WORK BOUNDED FROM THE PICTURE'S OWN SIZE, before a pixel is decoded (the review of e20ccef6, MUST 1, the ruling:
 	// a 4096 x 4096 picture, a few KB as a PNG, made the fit allocate one 512 MB plane in a 32-bit editor). A picture of more pixels is scaled down by WIC's
 	// own scaler (Fant: every source pixel counted), its sides in the same proportion, to at most mostPixels, as it is decoded; the caller asks for what its
 	// use needs (the texture import: twice the texture's side, squared).

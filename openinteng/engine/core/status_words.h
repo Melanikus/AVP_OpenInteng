@@ -16,7 +16,7 @@
 // the next menu item, key or screen's words hide the line again, as inteng's.
 //   statusWords.Say(text, s)   as statusWords = text, said by s
 //   statusWords.Sayer()        who set the words last (Other when nothing is said)
-// A LEAD FOR ONE SAYER (2026-11-23, Dietrich, Bishop 2's order for the alpha.6 cut; the owner records All stock maps' run): while a run of many levels plots each
+// A LEAD FOR ONE SAYER (2026-11-23, Dietrich, the order for the alpha.6 cut; the owner records All stock maps' run): while a run of many levels plots each
 // one, the plot says its own progress every frame of its search, AFTER the run's line was drawn, so the held words were the plot's alone (no level) and the
 // screen said "plotting" (all_stock_maps_ui.h). With a lead set for a sayer, every Say by it that doesn't start with the lead is held as lead + its words, and
 // those words, without the lead, are kept for the run to show in its own line:

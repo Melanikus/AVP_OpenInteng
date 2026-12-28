@@ -181,7 +181,7 @@
 // bit or asks for a number in a text dialog (FUN_00474340 reads a whole number; an answer outside what the view takes leaves the number as it was), the Escape key (slot 0xd87a45) or the right button ends it. A new strategy opens its view at once
 // (FUN_00528830's last call).
 // The level's sounds and particle generators (special_objects_edit.h), read again when the level changes: objects a strategy names (a switch's target, a light's buzz) that have no
-// object chunk; inteng makes each a wrapper of its own (FUN_00521cb0: SOUNDOB2 -> FUN_0053ac30, type 5; PARGENER -> FUN_0053afa0, type 8). (Added 2026-11-17 by Frost, S-KC-12.)
+// object chunk; inteng makes each a wrapper of its own (FUN_00521cb0: SOUNDOB2 -> FUN_0053ac30, type 5; PARGENER -> FUN_0053afa0, type 8). (Added 2026-11-17, S-KC-12.)
 static std::vector<host::SpecialObject> const &StrategySpecialObjects()
 {
 	static std::vector<host::SpecialObject> held;

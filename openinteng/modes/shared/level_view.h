@@ -350,7 +350,7 @@ bool LevelView_SetItemUv(const LevelViewShapeOf &shape, int32_t item, const int3
 // The game's item takes (on) or loses (not on) these bits of its flags (iflag_notvis 1, iflag_nolight 2, iflag_transparent 0x10, iflag_no_bfc 0x20, iflag_mirror 0x1000, ...) at once, so the view shows the flag now; the file's polygon is not touched here. (Added 2026-11-15, Texture Map flags.)
 bool LevelView_SetItemFlagBits(const LevelViewShapeOf &shape, int32_t item, int32_t mask, bool on);
 
-// OBJECT PLACEMENT'S LIGHTING (OP-3, OP-44; added 2026-11-17 by Drake). on: the mode's look. Every item of every shape a module draws gets iflag_nolight, so the modules are drawn unlit (inteng's
+// OBJECT PLACEMENT'S LIGHTING (OP-3, OP-44; added 2026-11-17). on: the mode's look. Every item of every shape a module draws gets iflag_nolight, so the modules are drawn unlit (inteng's
 // entry FUN_004d68e0 0x4d84e6-0x4d8526), and the level's other shapes that hold baked colours (ShapeFlag_PreLit; FUN_004d67f0) are lit (objectsLit: the bit cleared) or unlit (set). The
 // other shapes WITHOUT baked colours are unlit too while objectsLit is false, and have their own bit back (lit by the level's lights, as inteng draws them) while it is true: a NAMED
 // DIFFERENCE from inteng, which leaves them alone, by the owner's ruling of 2026-11-23 ("unlit like the level"; Dietrich). Not on: every
@@ -419,7 +419,7 @@ void LevelView_BadGuyLiveEnd(bool putBack);
 // The flying copy's display block, for a pick that leaves it out (PickGame_AtClickLeavingOut); null when nothing flies
 void const *LevelView_FlyCopyBlock();
 // The REAL display block of the object whose copy flies (not drawn while it flies, but still on the frame's on-screen list), for a pick that leaves both out; null when nothing
-// flies. (Added 2026-11-18 by Vasquez, P3 placement mode.)
+// flies. (Added 2026-11-18, P3 placement mode.)
 void const *LevelView_FlyOriginalBlock();
 bool LevelView_FlyActive();
 
@@ -561,7 +561,7 @@ bool LevelView_ModuleWorld(int32_t moduleIndex, int32_t world[3]);   // where th
 // The 8-byte IDs of the objects the game has in play that have a strategy block (what the file's objects are found by), for a proof run
 void LevelView_ActiveObjectIds(std::vector<std::vector<uint8_t>> *ids);
 
-// The modules the last frame drew (#78; added 2026-11-17 by Drake): the game's own list of what was on screen (OnScreenBlockList, which AVPGetInViewVolumeList fills as the frame is
+// The modules the last frame drew (#78; added 2026-11-17): the game's own list of what was on screen (OnScreenBlockList, which AVPGetInViewVolumeList fills as the frame is
 // made), each module's index once, in that list's order. A module's own block only (its m_dptr), not the objects inside it.
 void LevelView_DrawnModules(std::vector<int32_t> *moduleIndex);
 

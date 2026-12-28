@@ -27,7 +27,7 @@ expect-no-dialog
 click-win 500 300 right
 click-popup 3
 wait 400
-# (2026-11-24, Dietrich: a Message edits in a form, the owner's; Escape closes it and the view)
+# (2026-11-24: a Message edits in a form, the owner's; Escape closes it and the view)
 expect-dialog Vmessage077 : Message
 key Esc
 expect-no-dialog

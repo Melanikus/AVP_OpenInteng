@@ -64,7 +64,7 @@ namespace host
 
 	// Gives the object whose ID is id a new name, the level made again with its header (OBJHEAD1) written at the size the game's library writes it for that name (72 bytes and
 	// the name with its ending zero, to a whole 4), as a structural edit through ReplaceLevel, as create and delete are: every Chunk * handed out before is gone, and
-	// Generation() is one more. The name is not judged here (ObjectEdit_Rename does). Gives its new ID in newId (8 bytes), if newId isn't null. (Added 2026-11-17 by Drake:
+	// Generation() is one more. The name is not judged here (ObjectEdit_Rename does). Gives its new ID in newId (8 bytes), if newId isn't null. (Added 2026-11-17:
 	// the rename wrote the name into the old header's room, so the header's bytes and the library's chunk were of different sizes and the level stopped pairing after a
 	// save, strategy-data.md S-35a.)
 	// (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()): a rename is one swap more.)

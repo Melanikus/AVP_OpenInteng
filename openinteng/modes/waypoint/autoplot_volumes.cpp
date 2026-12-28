@@ -1893,7 +1893,7 @@ namespace host
 			funnelEntry = entryOf[(size_t)l];
 		}
 
-		// A GUARD, NOT A TESTED PATH (2026-11-23, the review of 30697887, Bishop 2's call): a T's funnel entry still with no aim point here would have had
+		// A GUARD, NOT A TESTED PATH (2026-11-23, the review of 30697887, the call): a T's funnel entry still with no aim point here would have had
 		// its aim come out at (0, 0, 0), outside its own box, below. It takes its own box's middle, 100 under its ceiling face, and its doorway says so. NO KNOWN INPUT
 		// REACHES THIS: it needs no ceiling place nearest the funnel's doorway AND no bar entry to aim across from, and the second needs the bar with no climb side,
 		// which no T keeps (tried 11-23: a ceiling over nothing past the bar counts only in a room; a floor starting at the bar's line made the level "corridor, floor

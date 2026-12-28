@@ -26,7 +26,7 @@ click-popup 4
 expect-dialog Select Strategy
 click-button Mission_Objective
 wait 400
-# (2026-11-24, Dietrich: a Mission Objective edits in a form, the owner's, and it opens at once after the assign, where the view did. The page's own rule this scenario
+# (2026-11-24: a Mission Objective edits in a form, the owner's, and it opens at once after the assign, where the view did. The page's own rule this scenario
 # was written for, that a click below the alterations block is on nothing (SKD-70-4), went with the page from the screen; host_strategy_views_test keeps it for the page's code)
 expect-dialog MO1 : Mission Objective
 expect-dialog-text 0|0|0|Shown at start|Possible at start|Nothing

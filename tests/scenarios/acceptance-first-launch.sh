@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-first-launch.sh <editor exe>: THE FIRST START WORKS OUT OF THE BOX (2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX": a fresh
+# acceptance-first-launch.sh <editor exe>: THE FIRST START WORKS OUT OF THE BOX (2026-11-22, alpha.5; the order "FIRST LAUNCH MUST WORK OUT OF THE BOX": a fresh
 # install stopped at once with "AVP_OpenInteng.ini beside the program needs [Editor] with DataFolder=", as the release zip's ini names no data folder).
 # The editor goes in a FAKE game folder's Tools folder ("fake game\Tools", with a space as "Aliens versus Predator Classic" has), with the release zip's AVP_OpenInteng.ini
 # beside it byte for byte (dist/AVP_OpenInteng.ini of this script's tree: no DataFolder=, no Level=), and is started hidden (-picture), five ways:
@@ -16,7 +16,7 @@
 # Microsoft's D3DX9 and C++ runtime are Windows' own (SysWOW64), and the OpenAL32.dll the zip puts beside the editor is found on the program's PATH, in $DLLS_FROM
 # (default AvP-builds-excluded\libs-31c9b73c\bin: our own vcpkg build of it, the one the editor is built against; Bishop 2 checked its Rich header against the
 # CI-built one alpha.4 shipped, 11-22). Written 2026-11-22.
-#  6. and 7. AN avp_rifs THAT IS A JUNCTION (the find F-b, 2026-11-22; Bishop 2's order, Tao 1): a folder "junction game" whose avp_rifs is a junction to the fake game's
+#  6. and 7. AN avp_rifs THAT IS A JUNCTION (the find F-b, 2026-11-22; the order, Tao 1): a folder "junction game" whose avp_rifs is a junction to the fake game's
 #     own, named by a written DataFolder= (6), and the editor in "junction game\Tools" with the zip's ini (7, the game's folder found above the editor's). Each stops, saying its
 #     avp_rifs is a link, opens nothing, and writes nothing through the junction (the fake game's avp_rifs\OpenedByEditor, the editor's copy folder, is taken away first and
 #     must not come back). RED on d2d2d909 (exe-cache/d2d2d909.exe), 4 FAILED: both took the junction as the game's avp_rifs, said nothing of it, and copied the level into

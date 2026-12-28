@@ -1146,7 +1146,7 @@ bool ShapePickerScreen_Open()
 
 	list = host::ShapePicker_List(folders, levelFiles);
 
-	// THE LEVEL'S OWN SHAPES as tiles too (shape_picker.h ShapePicker_AddLevelShapes; Bishop 2's decision on the owner's "items from shape_rifs + level"): a
+	// THE LEVEL'S OWN SHAPES as tiles too (shape_picker.h ShapePicker_AddLevelShapes; the decision on the owner's "items from shape_rifs + level"): a
 	// shape the level alone holds, and each part of a fragment file, drawn and placed by number. ADDED BEFORE THE LOOK (2026-11-24, the card:
 	// "fold the LEVEL's own tiles too"), each with its shape's number, so the look reads the level's shape and the thinning folds it like any other tile
 	std::vector<host::ShapePickerLevelShape> levelShapes;
@@ -1463,7 +1463,7 @@ void ShapePickerScreen_Frame(int32_t ownWidth, int32_t ownHeight)
 		shownCount = list.tiles.size();
 	}
 
-	// a newly selected tile turns from its start (the selected one first: Bishop 2's order)
+	// a newly selected tile turns from its start (the selected one first: the order)
 	if (view.selected != lastSelected)
 	{
 		lastSelected = view.selected;

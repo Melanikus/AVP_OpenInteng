@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-23, Bishop 2's order for the alpha.6 cut: "the status line fix ... exactly what the owner's recording will show"). All stock maps'
+# ACCEPTANCE (red first; 2026-11-23, the order for the alpha.6 cut: "the status line fix ... exactly what the owner's recording will show"). All stock maps'
 # line while a level's plot SEARCHES (most of each level's time; Battle alone is over 5 minutes). Measured on 120b270f's round ('all', 2026-11-23 03:2x): the screen
 # drew "All stock maps: level 1 of 22, derelict.RIF: plotting" (statusdrawn), and the held words were the plot's own, "Auto-plot: preparing AI module 4 of 162", with no
 # level (status): the plot says its progress later in the frame than the run's line is drawn (editor_panels.cpp:503 the run's, :631 the drawn line, :1832 the plot's).

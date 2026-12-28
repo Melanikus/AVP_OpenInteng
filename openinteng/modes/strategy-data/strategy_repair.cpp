@@ -232,7 +232,7 @@ namespace host
 		}
 
 		// FUN_005219f0: a target ID that a record answers to (the first with the ID, FUN_00529570): any record whose type is not 0 (virtual, enemy, generator, sound, placed hierarchy, particle
-		// generator), a placed object with a strategy, or one with none whose own shape has SHPMORPH (OUR BUG, FIXED 11-17, Vasquez: the last case was read as the SELECTED object's; the
+		// generator), a placed object with a strategy, or one with none whose own shape has SHPMORPH (OUR BUG, FIXED 11-17: the last case was read as the SELECTED object's; the
 		// listing passes the record's object in ECX)
 		bool Exists(std::map<std::string, size_t> const &index, std::vector<Record> const &records, uint8_t const *id)
 		{

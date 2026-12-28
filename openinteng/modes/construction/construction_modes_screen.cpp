@@ -1966,7 +1966,7 @@ size_t LightMarkerUnderPointer(host::PickCamera const &camera, int32_t x, int32_
 
 // The box of light n's marker (n from 0, the set's order, as LightMarkerUnderPointer numbers them) as it is drawn now, in the camera's units: every corner of its triangles at its turn
 // (LightMarkerAxes / LightMarkerFace, the same as the drawing and the click), so its middle is the marker's body (the light's place is the pyramid's point). For the harness's
-// camera-orbit / camera-corner "light <n>" (orbit_command.cpp; 2026-11-18, Bishop: an ordinary light has no name). False when the level has no such light.
+// camera-orbit / camera-corner "light <n>" (orbit_command.cpp; 2026-11-18: an ordinary light has no name). False when the level has no such light.
 bool LightMarkerBox(size_t light, int32_t mins[3], int32_t maxs[3])
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

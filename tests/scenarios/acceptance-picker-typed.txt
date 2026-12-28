@@ -9,7 +9,7 @@
 # (shape_extract.h ShapeExtract_FileSums): Smrtam01 (ammo: smartgun), pistol (weapon: marine pistol), timdesk (furniture: since HAND 2 made with its own stock
 # placement, the table's commonest set of its stock objects' fields: mass 1000, integrity 8, flags 1, as both of its 2 stock placements).
 # MEASURED on 51dcdd42: 9 of Invasion's 21 own shapes make a file, all 9 of them rows of the table. The other 12 make none: RESCALED copies, which have no row by
-# Bishop 2's ruling (shape_identity_data.cpp), so they are unknown and made static. One of them is Invasion's own medbox01. The folder's medbox01 tile is "in this
+# the ruling (shape_identity_data.cpp), so they are unknown and made static. One of them is Invasion's own medbox01. The folder's medbox01 tile is "in this
 # level", so it is drawn and placed from Invasion's copy, which is not the table's file. Since 2026-11-24 (Vasquez; the owner: "Yes, same pickup") that copy is known
 # as a RESIZED COPY of the folder's Steam medbox01.rif (shape_resized.h, scale 1.427), so it is typed health with its green border (acceptance-picker-resized).
 # THE STATE LINE: pickertyped "<tile>~<kind>|..." (the tiles on the screen with a green border); pickerhover "<tile>~<words>" or "none"; pickerlevelkinds

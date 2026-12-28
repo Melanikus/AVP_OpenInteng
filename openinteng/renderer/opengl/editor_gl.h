@@ -1,6 +1,6 @@
 // editor_gl.h: what the editor's OpenGL drawing files share (shape_thumb_render_gl.cpp, autolink_render_gl.cpp): the OpenGL functions they call, found by name through the
 // game's window; every setting they change asked first and put back, with the game's record of what is bound wiped; a program made from two shaders; a picture of their own
-// to draw into. Written 2026-12-19 by Vasquez for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam). AVP_OpenInteng's own code: see
+// to draw into. Written 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE GAME'S CONTEXT, NOT A CONTEXT OF OUR OWN: one OpenGL 3.3 core context, current on the game's thread only (platform_gl.h). The game's renderer keeps a record of what it has

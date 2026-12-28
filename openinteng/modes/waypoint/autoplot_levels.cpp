@@ -1009,7 +1009,7 @@ namespace host
 		}
 
 		std::vector<int> part(plan.list.size(), -1);
-		// A LINK OUTSIDE THE LIST (Bishop 2's order, 11-23, with the plot's budget): the flood marks part[] by each link's own number. Every link here is made
+		// A LINK OUTSIDE THE LIST (the order, 11-23, with the plot's budget): the flood marks part[] by each link's own number. Every link here is made
 		// by LinkBoth from two places checked to be in the list (the lv.links loop above), and the list only grows before the links are made, so none is
 		// outside it today: DEFENSIVE. A later change that broke that refuses the module, named with the numbers, instead of writing past part[]'s end
 		int32_t outsideLink = -1;

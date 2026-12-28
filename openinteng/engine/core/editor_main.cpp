@@ -848,7 +848,7 @@ void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
 static void HarnessRunItem(int32_t command);
 int harnessPictureAsked = 0;
-// THE PICTURE HELD (2026-11-23, Bishop 2's card for alpha.6): when a picture was first held for a frame that couldn't save it (0: none held), and how long
+// THE PICTURE HELD (2026-11-23, the card for alpha.6): when a picture was first held for a frame that couldn't save it (0: none held), and how long
 // it may be held; well inside the 20 s the harness waits for it (drive_editor.cpp TakePictures)
 static ULONGLONG harnessPictureHeldSince = 0;
 ULONGLONG const kHarnessPictureMostHeldMs = 8000;
@@ -2677,7 +2677,7 @@ SoundDefaults soundDefaults;
 // Object > Find (0x19) on Object Placement (OP-10; FUN_004d9af0 0x4da22b-0x4da528): inteng's list dialog FUN_00475bf0 titled "Select Object" (0x5cf744) holds the name of EVERY object of the placement list, in the
 // list's order (OP-2: the placed objects in the level's order, then the SPECLOBJ children in the file's order); Escape: nothing. A pick: the VIEW jumps to the object's place (the camera block's place, its turn
 // kept) and the object is made current (FUN_004d64a0, OP-40). The placed hierarchies are listed too (since 35cc2522; inteng's list holds them, FUN_004d68e0 0x4d8e96 / 0x4d8eec); NAMED: ours lists them after
-// every special object, inteng's between the sounds and the particle generators (the dialog sorts its rows, so only two of one name could show it). (Note made current 11-17 by Drake, OP-10.)
+// every special object, inteng's between the sounds and the particle generators (the dialog sorts its rows, so only two of one name could show it). (Note made current 11-17, OP-10.)
 static std::string placementFindWords;
 
 void PlacementFind()
@@ -4414,7 +4414,7 @@ static bool GiveUpTheClickWaits()
 
 // EVERY SCREEN CHANGE, whoever makes it: a bar pick (the frame's screen change, RunAction) or a mode's own Exit or Tab (LeaveTheMode -> ShowTheScreen, which sets barScreen itself and so
 // never reached the frame's screen change: the view gap Dietrich found, the lighting look Drake found, 11-17). Called once per change, with barScreen already the new one. A mode's own
-// start and leave hooks go here, one line each. (Added 2026-11-17 by Drake: The ruling, a shared API, editor_shared.h.)
+// start and leave hooks go here, one line each. (Added 2026-11-17: The ruling, a shared API, editor_shared.h.)
 void OnScreenChanged(size_t was, size_t now)
 {
 	if (was == now)
@@ -4534,7 +4534,7 @@ size_t PlacementObjectCount()
 // object's +0x14 with 10/7 and '-' (0xd87afd) with 0.7, EVERY FRAME the key is held (the slots are set on key-down and cleared on key-up, never by this code; both held: '=' first). A placed shape
 // whose shape has an outside file (SHPEXTFL) is scaled (FUN_004e1340): the file's bytes by ShapeRescale_ByFactor (the points, extents, radius and the SHPEXTFN's rescale), the drawn shape
 // at once by LevelView_ScaleObjectShape. Every other kind's +0x14 does nothing, and so does a shape with no outside file. NAMED (shape_rescale_edit.h): a shape other objects use too is
-// refused here. The status line says how much the shape has been scaled since the key went down; inteng says nothing. Added 2026-11-17 by Drake.
+// refused here. The status line says how much the shape has been scaled since the key went down; inteng says nothing. Added 2026-11-17.
 static double scaleKeysTotal = 1.0;   // the product of the factors since the keys were last both up
 static bool scaleKeysDrawn = true;     // every step since then scaled the view's own shape too
 static std::string scaleKeysWords;
@@ -14374,7 +14374,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	{
 		return Stop("the program's own folder has too long a name");
 	}
-	// THE DATA FOLDER (2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX"): the ini's DataFolder= when it has that line with
+	// THE DATA FOLDER (2026-11-22, alpha.5; the order "FIRST LAUNCH MUST WORK OUT OF THE BOX"): the ini's DataFolder= when it has that line with
 	// something after the "="; with none, the game's folder above the program's own, when the editor sits in the game's Tools folder (game_folder.h): the release
 	// zip's file names none. Either one is held to the same checks below. A written line always wins, even one too long to read: that stops the editor here, in
 	// words, and is never swapped for the game's folder.
@@ -14662,7 +14662,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 	DWORD const rifsKind = GetFileAttributesA(rifs);
 	// ... and its avp_rifs is held to the data folder's own rule: a plain folder, never a link or any other reparse point (a junction is a folder too, so the folder check below let one
-	// through), as every level the editor reads, saves and copies goes through it (the find F-b, 2026-11-22; Bishop 2's order, Tao 1). GetFileAttributesA asks of the name itself.
+	// through), as every level the editor reads, saves and copies goes through it (the find F-b, 2026-11-22; the order, Tao 1). GetFileAttributesA asks of the name itself.
 	if (rifsKind != INVALID_FILE_ATTRIBUTES && (rifsKind & FILE_ATTRIBUTE_REPARSE_POINT))
 	{
 		return Stop((std::string(dataFolderFrom) + " can't be used: its avp_rifs folder is a link, or another reparse point, not a plain folder, and every level is read and saved "
@@ -16802,7 +16802,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			firstPanelsSaved = panelsSavedNow;
 		}
 
-		// THE PICTURE HELD (2026-11-23, Bishop 2's card): a frame that couldn't save the harness's picture (drawn false) keeps the ask for the next frame, so the
+		// THE PICTURE HELD (2026-11-23, the card): a frame that couldn't save the harness's picture (drawn false) keeps the ask for the next frame, so the
 		// picture is taken on the first frame that can save it and nothing is said meanwhile. MEASURED: acceptance-all-stock-maps-refusals' picture 104, asked just after
 		// the Ok while All stock maps closes one level and opens the next, lands now and then on the frame between them, when NO LEVEL IS OPEN (the level view's log:
 		// "picture not saved: no level is open this frame"; no save step failed in any run): "NOT SAVED" in 2 of 8 runs on 980697e2, 8 of 8 on c76c9cca (the race's

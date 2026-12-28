@@ -688,7 +688,7 @@ static void TestTheBuiltScreens()
 		imported = strcmp(textureMap->menus[m].title, inteng[m]) == 0;
 	}
 
-	// (and since 2026-11-29, Vasquez: its Rename texture... and Replace texture..., ccamain's Edit Bitmaps as the owner accepted it, bitmap_edit_screen.h, each working)
+	// (and since 2026-11-29: its Rename texture... and Replace texture..., ccamain's Edit Bitmaps as the owner accepted it, bitmap_edit_screen.h, each working)
 	imported = imported && strcmp(textureMap->menus[6].title, "Import") == 0 && textureMap->menus[6].count == 3 &&
 		strcmp(textureMap->menus[6].items[0].name, "Import texture...") == 0 && textureMap->menus[6].items[0].work == IntengWork::TextureImport &&
 		textureMap->menus[6].items[0].tag == IntengTag::None &&

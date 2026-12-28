@@ -1,5 +1,5 @@
 // simple_object_edit.h: Object Placement's Edit (E, Object > Edit) of an ORDINARY placed object: inteng's "Edit object properties" window (edobtype.dll's edit_simple_object, dialog 129 in the
-// AvP mode, DAT_00915104 == 0). Written 2026-11-16 by Vasquez (Sonnet 5.5) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// AvP mode, DAT_00915104 == 0). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (every line read; FUN_ addresses are inteng.exe's, the DLL's are edobtype.dll's):
 // - The Edit key / item (command 0x18, FUN_004d9af0 0x4dc212) calls the selected object's method +0x38, FUN_004e3400. With the game kind 0 (AvP: FUN_0057aa00(4) is false) it fills a struct
@@ -26,7 +26,7 @@
 //   window's flags, and 0x4000 ON. The strategy ONLY when the load marked the object (+0x5c, FUN_004e0ed0 0x4e0aaf-0x4e0bc0: no strategy, a legacy 53, a simple object 62 / 1003, the other
 //   game's 2000-2002; checked at 0x4e2521 / 0x4e2808): none or a 53 is REPLACED (made again) by a simple object (62) of the window's type, extra data, mass & 0xffff, integrity | 0x80000000,
 //   flags 1 and no target; a simple object (62 or 1003) is changed in place: type, extra data, mass (low 16 bits), integrity (high bit always on) and the explosion bits (0x30) of the flags
-//   word. ANY OTHER strategy (a door, a switch, a lift ...) is left as it is: Edit then changes the file's header flags only. (Re-read 11-17 by Drake: this said every other kind was
+//   word. ANY OTHER strategy (a door, a switch, a lift ...) is left as it is: Edit then changes the file's header flags only. (Re-read 11-17: this said every other kind was
 //   replaced, and ours replaced a door's strategy by a simple object: OUR BUG, FIXED.)
 //   Then THE PLACED LIGHT BY THE TYPE (0x4e2cd5-0x4e2dd8, whatever the strategy is; 11-17, reassess/light-closeout-frost.md TB-L2): Type 16 ("Placed light") and no PLOBJLIT gives the
 //   object inteng's default placed light (brightness 1.0, spread 0, range 1,000,000 / (100 x the scale), white up, black down, Omni, Runtime + No PreLight, Start on); any other Type takes a
