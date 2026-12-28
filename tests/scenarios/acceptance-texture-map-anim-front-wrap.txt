@@ -1,0 +1,32 @@
+# ACCEPTANCE (red first): TM-9, the Anim rows' front step. Before Play, Sequence Next / Previous / Add / Copy and Frame Next / Previous / Add, inteng brings every SELECTED
+# polygon back onto its picture by whole pictures (FUN_005702e0 -> FUN_00566b90; dump-full-4:7441-7511), and only then takes what the polygon shows into the frame. Ours took the
+# frame first, so a frame held coordinates whole pictures off. The steps: Invasion, Mode > Texture Map, a click on one polygon, Anim > Create, Selection > Shift UV Coords 8192 and 8192 (the
+# polygon is now thousands of pixels off its picture), Anim > Frame: Add. The saved copy's new animation has two frames and every number of both is from 0 to 1999 (a picture is no
+# more than a few hundred wide): on a picture, not 8192 off it. The checker is tests/scenarios/anim_verify.cpp, whose "uvbelow" argument asks that.
+# Run: run-shards.sh <tree> <exe> <out> '^acceptance-texture-map-anim-front-wrap$' (the checker is built from the tree: verify_anim_frames is anim_verify.cpp under the name run-shards builds)
+start-args -viewmode headlight
+level {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+# the click-view below lands on one polygon from the camera the editor used to start at (Invasion's start place), as texture-map-anim.txt has it
+camera -7764 2852 10527 0
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x9e
+wait 600
+expect-status Created 1 polygon
+item 0x133
+expect-dialog-kind text
+type 8192
+key Tab
+type 8192
+click-button Ok
+expect-no-dialog
+expect-status were shifted
+item 0xaf
+wait 600
+expect-status frame 2 of 2
+save-copy
+verify verify_anim_frames.exe {orig} {copy} 1 1 2 - uvbelow 2000

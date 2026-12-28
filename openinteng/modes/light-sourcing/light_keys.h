@@ -15,6 +15,7 @@
 //   0x4ae480: & 0xfffffcff, for every STDLIGHT and every placed light's PLOBJLIT); Exit first un-hides every light (FUN_004ab4d0).
 #pragma once
 
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -22,6 +23,7 @@
 #include <vector>
 
 #include "light_edit.h"
+#include "real_numbers.h"   // IsRealNumber, by the bits: the editor is built with /fp:fast, where a number is never tested against itself
 
 namespace host
 {
@@ -75,6 +77,22 @@ namespace host
 	// (FUN_004aa440 0x4aa709 makes it, FUN_004ab860 copies it), the local flags 5 (on, changed); the orientation is the camera's (orientation9: nine numbers, 16.16, the camera's right, down and forward; null keeps the
 	// identity). The place and the number are the ones DropLight gives.
 	LightData LightDefaultDrop(int32_t const *orientation9);
+
+	// WHERE THE CAMERA IS, as the file holds a light's place (D, V and L): the camera's place is in the WORLD, in millimetres, and a light's place in the file times the level's scale is its world place (the marker,
+	// the gizmo and the pick take the file place times the scale), so the file place is the world's over the scale, rounded to the nearest millimetre. A scale that is 0, under 0, no number or endless counts as 1; a place that is no number or endless is 0 on its axis; a place
+	// is held to a billion millimetres either way, so the whole number never wraps round
+	inline void LightFilePlaceOfWorld(double const world[3], double scale, int32_t out[3])
+	{
+		double const used = (IsRealNumber(scale) && scale > 0.0 && scale < 1.0e9) ? scale : 1.0;
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			// a place that is no number, or endless, is 0 on its axis (judged by its bits, before any sum)
+			double const file = IsRealNumber(world[axis]) ? floor(world[axis] / used + 0.5) : 0.0;
+
+			out[axis] = (int32_t)((file > 1.0e9) ? 1.0e9 : ((file < -1.0e9) ? -1.0e9 : file));
+		}
+	}
 
 	// L (fly light): the light is put at the place given (the camera's), the changed flag put in; refused past 2^24 from the middle
 	LightEditResult LightPlace_Set(OpenLevelFile *file, size_t light, int32_t const place[3]);
