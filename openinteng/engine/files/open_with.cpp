@@ -1,5 +1,5 @@
 // open_with.cpp: opening a level file given to the editor on its command line. The rules, and why, are in open_with.h.
-// Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "open_with.h"
 
@@ -159,7 +159,7 @@ bool OpenWith_TakeLevel(const wchar_t *path, const char *dataFolder, char *level
 	// The editor's own folder for opened files is made when it isn't there; the copy replaces the editor's own earlier one (a file given from inside that folder is its own copy: nothing to do)
 	CreateDirectoryA(folder.c_str(), NULL);
 
-	// THE EDITOR'S OWN FOLDER IS A PLAIN ONE (Vasquez's find F-d, Frost's review SHOULD 2, 2026-11-22; Tao 1): never a link or any other reparse point,
+	// THE EDITOR'S OWN FOLDER IS A PLAIN ONE (the find F-d, the review SHOULD 2, 2026-11-22; Tao 1): never a link or any other reparse point,
 	// as the data folder and its avp_rifs are (editor_main.cpp). The copy is written into it, and a junction there would send it somewhere else.
 	char checkedFolder[MAX_PATH];
 	if (char const *const notUsable = SaveFolder_WhyNotUsable(folder.c_str(), checkedFolder, sizeof(checkedFolder)))

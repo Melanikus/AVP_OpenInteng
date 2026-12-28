@@ -1,5 +1,5 @@
 // The test of Object Placement's save of a placed shape and the PLACED LIGHT it makes by the Type (simple_object_edit.h, object_edit.h PutPlacedLight; inteng's FUN_004e1f90 0x4e2cd5-0x4e2dd8,
-// AvP-docs\engine\inteng\reassess\light-closeout-frost.md TB-L2 and object-placement.md OP-130a). Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// AvP-docs\engine\inteng\reassess\light-closeout-frost.md TB-L2 and object-placement.md OP-130a). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USE: host_placed_light_type_test.exe <a level with the simple object med02L and no light on it (Genshd1)> <a level with placed lights (Invasion)> <a folder it may write its copy into>.

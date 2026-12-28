@@ -1,4 +1,4 @@
-// The test for Move rel. to poly's sums (move_rel_poly.h). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// The test for Move rel. to poly's sums (move_rel_poly.h). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt. No window, none of the game. The expected numbers are worked by hand from inteng's FUN_005633e0 as read (p11-shape-handlers.md 18, 19, 42, 43).
 
 #include <math.h>

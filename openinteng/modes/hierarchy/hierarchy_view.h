@@ -1,4 +1,4 @@
-// hierarchy_view.h: the Hierarchy mode's view, a model drawn and played with the GAME'S OWN code. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng.
+// hierarchy_view.h: the Hierarchy mode's view, a model drawn and played with the GAME'S OWN code. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng's playback maths is the engine's (Vasquez, p11 section 66: FUN_004809e0 = the game's Slerp / New_Analyse_Keyframe_Data), and the editor project already compiles the game's hmodel.cpp
@@ -28,15 +28,15 @@ bool HierarchyView_Names(const char *modelName, std::vector<std::string> *names)
 bool HierarchyView_Show(const char *modelName, const char *hierarchyName, int sequence, int sub, int32_t seconds, const int32_t place[3], int32_t heading, std::string *why);
 
 // The same for a PLACED HIERARCHY of the level (Object Placement's kind 5, reassess/object-placement.md PH-1): turned by its own quaternion (x y z w, as PLACHIDT keeps it) the game's way,
-// at `place` in the game's units. Added 2026-11-16 by Melanikus (Vasquez).
+// at `place` in the game's units. Added 2026-11-16.
 bool HierarchyView_ShowPlaced(const char *modelName, const char *hierarchyName, int sequence, int sub, int32_t seconds, const int32_t place[3], const float quaternion[4], std::string *why);
 
-// Where the shown model's display block is (the world's units, its ObWorld); false when none is shown. Added 2026-11-19 by Melanikus (Frost) for the harness (movable_live.h).
+// Where the shown model's display block is (the world's units, its ObWorld); false when none is shown. Added 2026-11-19 for the harness (movable_live.h).
 bool HierarchyView_ShownPlace(int32_t place[3]);
 
 // The shown model moved to `place` (the world's units) and turned by a placed hierarchy's quaternion (x y z w, as HierarchyView_ShowPlaced takes it), its sequence and its position
 // left as they are: the gizmo's drag draws a placed hierarchy's model where the drag has it, and where it was written after (movable_live.h). false when none is shown or no turn
-// is given. Added 2026-11-19 by Melanikus (Frost).
+// is given. Added 2026-11-19.
 bool HierarchyView_MovePlaced(const int32_t place[3], const float quaternion[4]);
 
 // The shown sequence's length in 16.16 seconds, set as it is (a placed hierarchy's record time, PH-2), the position kept
@@ -66,12 +66,12 @@ bool HierarchyView_CurrentSequence(int *sequence, int *sub);
 // Takes the model away (its display block, its controller); safe when none is shown
 void HierarchyView_Close();
 
-// THE GAME'S LEVEL GOES (Bishop's LEAD A, 2026-11-24; called by CloseTheLevel BEFORE the game's close): the shown model (HierarchyView_Close) and a model file's own objects
+// THE GAME'S LEVEL GOES (the LEAD A, 2026-11-24; called by CloseTheLevel BEFORE the game's close): the shown model (HierarchyView_Close) and a model file's own objects
 // (ModelObjects_Close) are blocks in the game's list of display blocks, and the model's controller points into the game's library of hierarchies. The game's close empties
 // both (Destroy_CurrentEnvironment, EndNPCs). Kept across it, the view went on moving them every frame, and a reopen with a model shown crashed the editor.
 void HierarchyView_LevelGoes();
 
-// THE MODEL FILES THE EDITOR COPIED INTO THE GAME (Bishop's LEAD A, 2026-11-24): the view's models and the hierarchy player's are read with the game's loader
+// THE MODEL FILES THE EDITOR COPIED INTO THE GAME (the LEAD A, 2026-11-24): the view's models and the hierarchy player's are read with the game's loader
 // (avp_load_rif_non_env + copy_rif_data), which puts their shapes in the game's shape list, made of the level's memory pool. Every level close (a reopen, and the
 // view reloaded after each edit) frees that pool, so a copy kept after it left the list pointing at freed memory, and the editor read it every frame
 // (LevelView_PlacementLightingWords: a crash after a model was looked at). Each copy's handle is kept here, and LevelView_Close gives them all back right after

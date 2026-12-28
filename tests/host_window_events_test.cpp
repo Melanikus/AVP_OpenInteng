@@ -1,4 +1,4 @@
-// The test for openinteng/platform/windows's window messages turned into the UI kit's events. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng
+// The test for openinteng/platform/windows's window messages turned into the UI kit's events. Written 2026-11-14 for AVP_OpenInteng
 // (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It opens no window: it hands the translator the messages a window would get. Each check's words say what it proves. The program gives
@@ -121,7 +121,7 @@ static void TestCtrl()
 	Check(!From(WM_KEYDOWN, '@', false, true, &event) && !From(WM_KEYDOWN, '[', false, true, &event), "the keys just outside A to Z aren't letters with Ctrl");
 }
 
-// AltGr comes from Windows as Ctrl and Alt held together (Apone's review W1)
+// AltGr comes from Windows as Ctrl and Alt held together (the review W1)
 static void TestAltGr()
 {
 	puts("AltGr:");

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Light Sourcing's O with PLACED lights (Frost, 2026-11-17; light-closeout-frost.md TB-L1). inteng's O (FUN_004acf30 0x4ad34e-0x4ad3f5) works on the selected light, a light of the
+# ACCEPTANCE (red first): Light Sourcing's O with PLACED lights (2026-11-17; light-closeout-frost.md TB-L1). inteng's O (FUN_004acf30 0x4ad34e-0x4ad3f5) works on the selected light, a light of the
 # set or a placed object's, with the copied light of either kind: the copied light's numbers (brightness, spread, range, colour, engine flags) over the selected one's, both placed the 15 numbers of its
 # PLOBJLIT, the local flags with 4 (changed) in. Three Os on Invasion, then Exit (the write-back) and a copy read back by the game's loader (verify_copyover):
 #   1. C on the placed light light20 (object number 115), O on light 5 of the set;

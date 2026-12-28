@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Light Sourcing's T is the SELECTED placed light's own (Frost, 2026-11-17; light-closeout-frost.md TB-L5). inteng's record of each light has its own [5] (FUN_004acf30 0x4ad4bf
+# ACCEPTANCE (red first): Light Sourcing's T is the SELECTED placed light's own (2026-11-17; light-closeout-frost.md TB-L5). inteng's record of each light has its own [5] (FUN_004acf30 0x4ad4bf
 # flips the selected one's; the screen's start makes it 0, the up colour), and the colour keys work on the colour it chose. On Invasion: T on the placed light lighth (number 423), the attribute Red (eight
 # presses of > from Brightness), + on it: its DOWN colour's red goes up; then the placed light light21 (number 410), + again: ITS UP colour's red goes up (its own T was not pressed). Exit, a copy read
 # back by the game's loader (verify_placedcolour).

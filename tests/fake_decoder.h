@@ -1,6 +1,6 @@
 // fake_decoder.h: A DECODER THAT ISN'T MICROSOFT'S, for the tests of whose code reads a video (media_parsers.h). Its code is the test program's own (not signed), it
 // says it decodes H.264 to NV12, and it counts how often it was given its input type and how often it was fed a sample (it decodes nothing: a sample fed to it is
-// a sample the check should have stopped). Registered for this process only (MFTRegisterLocal), never in the registry. Written 2026-11-22 by Melanikus (Vasquez)
+// a sample the check should have stopped). Registered for this process only (MFTRegisterLocal), never in the registry. Written 2026-11-22
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 

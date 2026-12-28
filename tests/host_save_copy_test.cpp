@@ -1,5 +1,5 @@
 // The test for where a saved copy goes (save_copy.h): the folder for copies is <Documents>\AVP_OpenInteng\ wherever the program is (Melanikus 2026-11-16: the
-// editor now lives in the game's Tools folder), and nothing is ever placed inside the game's folder. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// editor now lives in the game's Tools folder), and nothing is ever placed inside the game's folder. Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt. No window, none of the game, no file touched (the places are only worked out).
 
 #include <stdio.h>

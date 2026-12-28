@@ -1,4 +1,4 @@
-// See object_base.h. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See object_base.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "object_base.h"

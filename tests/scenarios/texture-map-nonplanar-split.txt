@@ -11,7 +11,7 @@ pick-poly 148 0
 pick-poly 148 5
 expect-status 2 selected
 item 0xc7
-# inteng's confirm box (FUN_005746b0; TM-C H6, Drake 11-18: ours asked a typed y, which this never answered)
+# inteng's confirm box (FUN_005746b0; TM-C H6, 11-18: ours asked a typed y, which this never answered)
 expect-dialog-kind confirm
 expect-dialog Are you sure that you want to make these polys into
 click-button Yes

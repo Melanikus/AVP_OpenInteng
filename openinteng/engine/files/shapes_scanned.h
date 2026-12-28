@@ -1,6 +1,6 @@
 // shapes_scanned.h: THE MAPS ALREADY SEARCHED FOR OBJECT SHAPES, a list kept in AVP_OpenInteng.ini (the owner, 2026-11-23: "Open Inteng will save a list of
 // map shas that it already searched assets from in his ini, whenever any new map not in its ini is found it'll scan it too"; the spec: AvP-docs/director/
-// plan-first-launch-shapes.md, "The owner's new rule"). Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// plan-first-launch-shapes.md, "The owner's new rule"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". Pure: no Windows, no files; the start reads and writes the ini (first_launch_screen.cpp).
 //
 // THE LIST is a section of its own, [ShapesScanned], one map a line: "<its SHA-256, 64 small hex letters>=<the file it was found as>" (the name is for people
@@ -20,7 +20,7 @@
 namespace host
 {
 	size_t const kShapesScannedMost = 4096;
-	size_t const kShapesScannedMostName = 64;      // a name kept on the list: at most 64 bytes, after the safe text rule (Vasquez's review)
+	size_t const kShapesScannedMostName = 64;      // a name kept on the list: at most 64 bytes, after the safe text rule (the review)
 	size_t const kShapesScannedMostRefused = 16;   // the section's lines not taken that are named; any more are only counted (refusedMore)
 	extern char const kShapesScannedSection[];   // "ShapesScanned"
 	// THE MAPS WHOSE SHAPES THE PLAYER DECLINED (the owner, 2026-11-28, director/spec-shapes-disclaimer.md: a map not by Rebellion asks before its shapes are copied,

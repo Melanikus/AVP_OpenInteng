@@ -1,4 +1,4 @@
-// See surface_turn.h. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See surface_turn.h. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "surface_turn.h"
 

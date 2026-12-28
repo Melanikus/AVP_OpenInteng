@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): TM-B, the multiple node mode's entry first gives the selected UNTEXTURED polygons the current texture with the window's corner nodes (FUN_00573f20 0x573f44 ->
-# FUN_00570040 -> FUN_005589e0; Dietrich, 2026-11-18), so they join the nodes. Ours: they joined no node, and with only untextured polygons selected the entry failed. His path: Invasion,
+# FUN_00570040 -> FUN_005589e0; 2026-11-18), so they join the nodes. Ours: they joined no node, and with only untextured polygons selected the entry failed. The path: Invasion,
 # Mode > Texture Map, Misc > Find: Untextured polys (the camera goes in front of the first; G to the 7th, polygon 107), a click on it, M, Tab: the mode says one untextured polygon was given the current
 # texture first, with its nodes; Tab. State line only.
 start-args -viewmode headlight

@@ -1,5 +1,5 @@
 // Keeping the editor's Direct3D device drawing: when it's lost, when its windows change size, and while it's minimised. Written 2026-11-14
-// by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY. A Direct3D 9 device can be "lost": another program takes the screen, the machine locks or sleeps, the display changes. While it's
 // lost nothing can be drawn. When it can be got back, it has to be "reset", and before a reset everything it keeps in its default pool has

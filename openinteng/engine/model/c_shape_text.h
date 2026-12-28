@@ -1,5 +1,5 @@
 // c_shape_text.h: the text of inteng's Construction > Write C File (0xc): FUN_00503da0 writes one shape as a C source file, FUN_00503730 makes its flag words.
-// Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every line, its order and its numbers are AvP-docs\engine\inteng\write-c-file-facts.md's COMPLETED MAP (the format strings read in the listing, in code
 // order, listing-all-3.txt 56508-60215). This is text only: the caller (host/write_c_file.h) reads the shape from the editor's working bytes and writes the file.

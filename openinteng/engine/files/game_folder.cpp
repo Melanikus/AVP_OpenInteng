@@ -1,5 +1,5 @@
 // game_folder.cpp: the game's folder above the editor's (game_folder.h says why, and the rules it keeps).
-// Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "game_folder.h"
 
@@ -68,7 +68,7 @@ namespace host
 		return true;
 	}
 
-	// game_folder.h. (Added 2026-11-22 by Melanikus (Vasquez), F-d.)
+	// game_folder.h. (Added 2026-11-22, F-d.)
 	char const *GameFolder_WhyNotPlainBelow(std::string const &gameFolder, std::string const &path, std::string *which)
 	{
 		if (which)

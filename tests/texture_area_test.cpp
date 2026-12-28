@@ -1,5 +1,5 @@
 // texture_area_test.cpp: the Texture Map's texture area (openinteng/engine/model/texture_area.h), inteng's texture screen state +8 .. +0x14 as each of its writers makes it
-// (reassess/tm-b-texture-area.md). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// (reassess/tm-b-texture-area.md). Written 2026-11-18 for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>

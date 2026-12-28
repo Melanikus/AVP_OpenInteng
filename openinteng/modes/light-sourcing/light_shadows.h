@@ -1,5 +1,5 @@
 // light_shadows.h: inteng's shadow test for the lighting calculation (Light Sourcing): is the straight line from a vertex (moved a little along its normal) to a light's place free of every polygon of the
-// level's shapes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
+// level's shapes. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md.
 //
 // WHAT inteng DOES (FUN_004fdd40, FUN_004fda00, FUN_004b4c00, "C:\Inteng\3dc\Prelight.c"): for a light with shadows on (the light's local flag 0x2, and not the engine flag 0x10) each vertex is moved by its normal shifted
 // right 8 (FUN_004b3800), and the vertex counts as lit only if the move is nearer than the light's range and the segment from it to the light's place crosses no polygon of any shape that the light reaches. A polygon

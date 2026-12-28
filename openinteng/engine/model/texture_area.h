@@ -1,5 +1,5 @@
 // texture_area.h: the Texture Map's texture area, inteng's texture screen state +8 .. +0x14 (left, top, right, bottom) and +0x48 / +0x4c (its size), as each of inteng's
-// writers makes it (reassess/tm-b-texture-area.md). Pure maths on model::TextureWindow (uv_model.h); the host keeps the area. Written 2026-11-18 by Melanikus (Dietrich) for
+// writers makes it (reassess/tm-b-texture-area.md). Pure maths on model::TextureWindow (uv_model.h); the host keeps the area. Written 2026-11-18 for
 // AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 

@@ -1,5 +1,4 @@
-// acoustic_mode.cpp: Object Placement's Acoustic Mode, the data side (acoustic_mode.h says what inteng does). Written 2026-11-17 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// acoustic_mode.cpp: Object Placement's Acoustic Mode, the data side (acoustic_mode.h says what inteng does). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "acoustic_mode.h"
 

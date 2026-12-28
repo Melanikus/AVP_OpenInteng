@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The AvPx pin check. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+# The AvPx pin check. Written 2026-11-14 for AVP_OpenInteng.
 #
 # What it proves: the editor compiles AvPx's own loader, chunk library and renderer from avpx/, a git submodule. So whatever commit
 # avpx/ is pinned to IS the editor's level reader. This check makes sure that commit is one AvPx itself accepted:

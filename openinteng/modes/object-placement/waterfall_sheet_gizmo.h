@@ -1,9 +1,9 @@
 // waterfall_sheet_gizmo.h: THE WATERFALL'S GIZMO, its sums with no window (the owner, 2026-11-29, through Bishop: "placed and sized with mouse handles like Water
-// Surface: the lip (start, end, height), the side it pours to, the bottom"). Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after his own
+// Surface: the lip (start, end, height), the side it pours to, the bottom"). Written 2026-11-29 for AVP_OpenInteng, after
 // water_surface_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A waterfall (avpx_waterfall.h) is a flat SHEET hanging straight down: its lip a line along x or z at the height top y, its foot the same line at bottom y. The
-// current one gets Drake's gizmo (gizmo.h: three arrows and the centre ball, no rings: a waterfall is never turned, only its lip swapped between x and z in its
+// current one gets the gizmo (gizmo.h: three arrows and the centre ball, no rings: a waterfall is never turned, only its lip swapped between x and z in its
 // window) at the sheet's middle, and FIVE HANDLES of its own:
 //   - the ARROWS move the whole waterfall along x, y (up and down, both heights at once) or z; the CENTRE BALL slides it across the flat plane at its own height;
 //   - the two LIP ENDS (diamonds in the lip's axis colour) move one end along the lip;
@@ -75,7 +75,7 @@ namespace host
 	int Fall_AtAxis(Waterfall const &fall);
 
 	// The handle under the pointer (the view's pixels): the nearest lip end, top or bottom within kFallEndPixels first, then the pours square within
-	// kFallPoursPixels, then the centre ball, then an arrow (Gizmo_Hit's). frame is Drake's (Gizmo_Frame at the sheet's middle, the world's axes).
+	// kFallPoursPixels, then the centre ball, then an arrow (Gizmo_Hit's). frame is the (Gizmo_Frame at the sheet's middle, the world's axes).
 	FallHandle Fall_Hit(PickCamera const &camera, GizmoFrame const &frame, Waterfall const &fall, double x, double y);
 
 	// The lines: the gizmo's arrows and centre ball (no rings), then the lip ends, top, bottom and the pours square, pulled toward the camera as Gizmo_Lines pulls
@@ -119,7 +119,7 @@ namespace host
 	int32_t Fall_Step(double worldMm);
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from floor it should
-	// take the bottom diamond/lenght of the waterfall"; added by Melanikus (Vasquez)): the heights a dragged fall takes from what the mouse is over. A MODULE's
+	// take the bottom diamond/lenght of the waterfall"; added): the heights a dragged fall takes from what the mouse is over. A MODULE's
 	// FLOOR, by the water's own rule (water_surface_gizmo.h WaterGizmo_IsFloor: level geometry, its normal turned toward the camera within 45 degrees of up), puts
 	// the fall's FOOT (its bottom diamond) at the height of the point under the mouse on it, and its lip the fall's own height above it: the fall keeps its length.
 	// Both are held inside the level's box in y (levelTop..levelBottom, when haveBox: the reader leaves out a fall outside the level), its height kept, and

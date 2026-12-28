@@ -1,5 +1,5 @@
 // check-binaries.js: checks on the programs a release ships, so that the bytes scanned and shipped are provably only our source and one pinned Microsoft compiler.
-// Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng (Bishop's order after alpha.3, whose mp4-to-smk.exe and libsmackerenc.dll were flagged by one scanner each and
+// Written 2026-11-22 for AVP_OpenInteng (the order after alpha.3, whose mp4-to-smk.exe and libsmackerenc.dll were flagged by one scanner each and
 // could not be shown to be rebuildable: "the same commit built here and on CI gives byte-identical binaries, or the release refuses"; Tao 1, Tao 2 rebuildable).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It only reads the files: nothing is run, and every offset is checked first (Tao 3).
 // Every folder and file it is given must lie inside the folder it is run from (it refuses any other), and each <file> of "same" is a plain file name.

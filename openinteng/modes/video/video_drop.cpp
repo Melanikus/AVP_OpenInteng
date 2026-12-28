@@ -1,4 +1,4 @@
-// video_drop.cpp: a video file handed to the editor, checked before anything opens it (video_drop.h says what and why). Written 2026-11-22 by Melanikus (Dietrich)
+// video_drop.cpp: a video file handed to the editor, checked before anything opens it (video_drop.h says what and why). Written 2026-11-22
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "video_drop.h"
 

@@ -1,4 +1,4 @@
-// The switches' forms (strategy_forms.h): 61 Linked Switch, 66 Multiple Target Switch, 68 Area Switch. Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The switches' forms (strategy_forms.h): 61 Linked Switch, 66 Multiple Target Switch, 68 Area Switch. Written 2026-11-24 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The rows hold what the switch's page and its P form ("Switch Properties", strategy_screen.cpp SwitchPropertiesWindow) edit today, with the same fields and the same rules:
@@ -7,7 +7,7 @@
 //   Switch off message: bits 1 and 2 of the flags, for the modes 0 to 2 (the page shows it only for them): Reversed (default) 0, Same as switch on 2, None 4.
 //   Target: the object the switch sends to; a new target makes the request 0 (FUN_0052db10, the page's T); Extra data... is the page's E.
 //   Links: the switches that target this one, read only (the page's "Links:").
-// 66 / 68: see MultiSwitchRows. 51 Lift and 57 Airlock (a 51 with LiftFlags bit 2; taken from Drake's group 2026-11-25, Bishop's split): see LiftRows.
+// 66 / 68: see MultiSwitchRows. 51 Lift and 57 Airlock (a 51 with LiftFlags bit 2; taken from the group 2026-11-25, the split): see LiftRows.
 
 #include "strategy_forms.h"
 

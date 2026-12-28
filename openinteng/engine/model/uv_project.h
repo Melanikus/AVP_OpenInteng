@@ -1,5 +1,5 @@
 // uv_project.h: the Texture Map commands WRAP (0x2e) and TILE (0x2f): new texture coordinates for the corners of the selected polygons, by projecting their world
-// points onto the plane of a chosen polygon. P11. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// points onto the plane of a chosen polygon. P11. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT COPIES. inteng's FUN_00570590 (p11-shape-handlers.md sections 51, 55 and 58; its decompile is at out\dump-all-4.txt, "== FUN_00570590"; the helper

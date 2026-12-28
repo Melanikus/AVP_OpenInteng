@@ -1,4 +1,4 @@
-// png_meta.cpp: the screenshot's context in its PNG (png_meta.h says what is written and how it is read). Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng.
+// png_meta.cpp: the screenshot's context in its PNG (png_meta.h says what is written and how it is read). Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "png_meta.h"
 

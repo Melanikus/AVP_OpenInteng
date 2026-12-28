@@ -1,7 +1,7 @@
-// waypoint_box_gizmo.h: THE WAYPOINT-BOX GIZMO's sums, with no window (Bishop's P4 item 4, 11-18, for the release after alpha.2; the owner's addition: inteng sizes a box only in Edit
-// Extents' three views, FUN_00585750). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// waypoint_box_gizmo.h: THE WAYPOINT-BOX GIZMO's sums, with no window (the P4 item 4, 11-18, for the release after alpha.2; the owner's addition: inteng sizes a box only in Edit
+// Extents' three views, FUN_00585750). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// On Waypoint mode 1 (the alien list), the current waypoint's box gets Drake's gizmo (gizmo.h: its arrows and its centre ball, no rings: a box holds no turn) and six FACE HANDLES, one
+// On Waypoint mode 1 (the alien list), the current waypoint's box gets the gizmo (gizmo.h: its arrows and its centre ball, no rings: a box holds no turn) and six FACE HANDLES, one
 // at the middle of each face, a diamond square to the line of sight in its axis's colour (the gizmo's own lines; nothing else is drawn):
 //   - the ARROWS move the whole box, its aim point with it (the aim point keeps its place in the box: one that was outside stays so, and the checker reports it);
 //   - a FACE HANDLE moves that face along its axis: the box's lowest or highest on that axis. The face never passes the other one, and the axis always keeps the room the stock game
@@ -59,7 +59,7 @@ namespace host
 	void WaypointBoxGizmo_FacePoint(WaypointRec const &box, double scale, int face, double out[3]);
 
 	// The handle under the pointer (the view's pixels): the centre ball first (Gizmo_Hit's), then the face whose middle is nearest within kWaypointFacePixels, then an arrow (Gizmo_Hit's).
-	// frame is Drake's (Gizmo_Frame at the box's middle or at its aim point, the world's axes).
+	// frame is the (Gizmo_Frame at the box's middle or at its aim point, the world's axes).
 	WaypointBoxHandle WaypointBoxGizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, WaypointRec const &box, double scale, double x, double y);
 
 	// The lines: the gizmo's arrows and centre ball (Gizmo_Lines, no rings), then the six face diamonds (each pulled toward the camera along its own line of sight to kGizmoNear ahead,

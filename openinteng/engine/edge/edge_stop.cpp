@@ -1,4 +1,4 @@
-// The editor's stop for a stand-in that was reached (see edge_stop.h). Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng.
+// The editor's stop for a stand-in that was reached (see edge_stop.h). Written 2026-11-14 for AVP_OpenInteng.
 
 #include <windows.h>
 #include <stdio.h>

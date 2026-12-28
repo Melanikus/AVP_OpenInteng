@@ -1,5 +1,5 @@
 // chunk_record.h: turns one chunk of a level (a light, a sound, a generator, anything the field model has a table for) into the field panel
-// host's record, read-only. Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng (the two-dev sprint: the chunk twin of
+// host's record, read-only. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint: the chunk twin of
 // strategy_record.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. The same as BuildStrategyRecord (strategy_record.h) does for a strategy, for any chunk the field model describes

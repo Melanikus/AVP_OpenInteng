@@ -1,5 +1,5 @@
 // The test of a game folder whose name has a letter outside ASCII (c with a cedilla, U+00E7), for the paths the editor holds as text. Written 2026-12-12
-// by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // (Not host_code_page_test: that one guards the editor's wide-to-ANSI calls on a PC whose code page is UTF-8. This one is about the ANSI paths read back.)
 //
 // WHY: every path the editor holds as text is in the ANSI code page. The program's folder comes from GetModuleFileNameA, DataFolder= from

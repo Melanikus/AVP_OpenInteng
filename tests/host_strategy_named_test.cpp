@@ -1,5 +1,5 @@
 // The test of the strategy edits on an object other objects NAME (Strategy mode's Copy 0x6, Assign 0x8, Delete 0xc: inteng's FUN_00528340, FUN_00528830, FUN_00528790 never ask who names the
-// object; Bishop's ruling 2026-11-16, reassess/strategy-data-kinds.md S-KC-15). Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// object; the ruling 2026-11-16, reassess/strategy-data-kinds.md S-KC-15). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY THERE IS NO REFUSAL: the names stay in the level and the game follows them by name each time a level starts (AssignAllSBNames, avpx bh_types.cpp): a name that finds nothing is logged and left null,
 // and every use of what a name finds is null-safe and checks its kind (RequestState / GetState switch on the kind, a switch door's partner and a lift's controller are checked, a link switch checks

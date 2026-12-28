@@ -1,5 +1,5 @@
 // level_image.h: the walking of a level's bytes that the edits which rebuild an object's chunks share: the level as the next save writes it (BuildLevel), its
-// top chunks, an RBOBJECT found by the name its OBJHEAD1 holds, and the children of a chunk by name. Written 2026-11-15 by Melanikus (Frost) for
+// top chunks, an RBOBJECT found by the name its OBJHEAD1 holds, and the children of a chunk by name. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // object_type_edit.h and strategy_mode.h use it. (module_data_edit.cpp, object_edit.cpp and the other edits that came before keep their own copies of

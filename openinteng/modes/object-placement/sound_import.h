@@ -1,6 +1,6 @@
 // sound_import.h: THE SOUND IMPORT, the owner's "import drag drop/load in the sound mode (under object placement?)" (2026-11-27). A WAV dropped on the editor's
 // window while on Object Placement, or picked in Create > Load sound..., is checked and copied, byte for byte, into the level's own sound folder in the data
-// folder. Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 4, approved by
+// folder. Written 2026-11-27 for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 4, approved by
 // the owner via Bishop). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE IT GOES. The game opens a level's sound as "SOUND\" + the level's sound folder (REBENVDT > SOUNDDIR) + "\" + its name (Rebellion's PSNDPROJ.C:855,
@@ -46,7 +46,7 @@ namespace host
 	void SoundImport_DroppedElsewhere(std::vector<std::wstring> const &paths);
 
 	// True when at least one path ends in ".wav" (any capitals). WAVs dropped TOGETHER with other files (a picture): nothing is taken, and the status line says
-	// to drop them apart (Vasquez's review SHOULD 1, 11-27: the texture import's words told a WAV that a video goes in Video mode)
+	// to drop them apart (the review SHOULD 1, 11-27: the texture import's words told a WAV that a video goes in Video mode)
 	bool SoundImport_AnySound(std::vector<std::wstring> const &paths);
 	void SoundImport_DroppedMixed();
 

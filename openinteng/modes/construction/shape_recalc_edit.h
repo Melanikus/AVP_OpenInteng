@@ -1,5 +1,5 @@
 // shape_recalc_edit.h: Construction > Miscellaneous > Recalculate Normals and Extents (command 0x25b), done over the open level through the edit store.
-// Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT COPIES. inteng's FUN_004452b0 case 0x25b calls FUN_0044baa0, which goes over EVERY object of the level that has a shape and, for each shape,
 // works out all its polygon normals and point normals again and the extents (AvP-docs\engine\inteng\p11-shape-handlers.md sections 1, 8 and 10; the maths is

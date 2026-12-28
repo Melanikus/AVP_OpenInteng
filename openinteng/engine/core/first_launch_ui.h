@@ -1,5 +1,5 @@
 // first_launch_ui.h: THE FIRST-LAUNCH SETUP FORM, its words and its parts, and the one ini line it writes. Pure: no Windows, no files, no editor state.
-// Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (the owner, through Bishop 2, 2026-11-22 and 11-23): the community can't work on maps without the object shapes the old avptools gave (its
 // shape_rifs), and doesn't know how the folders should be set up. So when Open Inteng starts, ONE form in inteng's own look ALWAYS says three things:
@@ -7,7 +7,7 @@
 //   2. where it belongs: the game's Tools folder, Steam's ...\steamapps\common\Aliens versus Predator Classic\Tools or the original Fox install's
 //      (inteng's manual: c:\program files\fox\aliens versus predator; "Program Files (x86)" on 64-bit Windows);
 //   3. whether it found the game's levels around it ("found 63 levels and 23 HUD files", or "found no levels", with where it looked).
-// With levels found and object shapes to make (Frost's scan, shape_extract.h), it asks: make them now? (Yes / Not now). With none found, it says how to
+// With levels found and object shapes to make (the scan, shape_extract.h), it asks: make them now? (Yes / Not now). With none found, it says how to
 // fix it and offers to name the game's folder (Browse... / Not now); the screen (first_launch_screen.cpp) checks the folder chosen before anything is written.
 // The plan and the owner's draft words: AvP-docs/director/plan-first-launch-shapes.md.
 //
@@ -34,7 +34,7 @@ namespace host
 
 	size_t const kFirstLaunchMostNames = 8;   // a list's names shown; any more are counted ("and 12 more")
 
-	// What the start knows when the form opens (the screen fills it from the folders and Frost's scan)
+	// What the start knows when the form opens (the screen fills it from the folders and the scan)
 	struct FirstLaunchFacts
 	{
 		std::string programFolder;            // where Open Inteng is: its own folder
@@ -48,7 +48,7 @@ namespace host
 		std::vector<std::string> missing;     // stock files that aren't there
 		size_t shapesToWrite = 0;             // WHAT THERE IS TO SEARCH (shapes_start.h ShapesStart_Facts): the stock shapes missing from shape_rifs, plus one for
 		                                      // each map found that isn't Steam's own (its shapes known only once searched). Nonzero: the question is asked
-		                                      // (Drake's review, SHOULD 2: it isn't the count of shapes Yes would write)
+		                                      // (the review, SHOULD 2: it isn't the count of shapes Yes would write)
 	};
 
 	extern char const kFirstLaunchTitle[];    // "Open Inteng"

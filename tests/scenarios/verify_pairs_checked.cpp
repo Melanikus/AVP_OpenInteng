@@ -1,4 +1,4 @@
-// verify_pairs_checked.cpp: the check of acceptance-texture-entry-pair-checks. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng, from verify_pairs_checked.cpp.
+// verify_pairs_checked.cpp: the check of acceptance-texture-entry-pair-checks. Written 2026-11-18 for AVP_OpenInteng, from verify_pairs_checked.cpp.
 // Texture Map's start checks every slot's merged pairs (FUN_00544510 0x5449cc -> FUN_0055d500): a level saved after it holds no pair those checks would part and no polygon
 // they would change. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

@@ -1,5 +1,5 @@
-// make_strategy_level: MAKES a level for an acceptance whose strategy no stock level holds (reassess/strategy-closeout-drake.md E-5; Bishop 11-16: "a copy of a stock level with the strategy
-// bytes written by a TEST TOOL, never by hand"). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// make_strategy_level: MAKES a level for an acceptance whose strategy no stock level holds (reassess/strategy-closeout-drake.md E-5; 11-16: "a copy of a stock level with the strategy
+// bytes written by a TEST TOOL, never by hand"). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: make_strategy_level.exe <a stock level> <the level to make, ending ".made.rif"> <an object's name> <step> ... [then <another object's name> <step> ...] ...
 // The stock level is only read. Each object's strategy is changed by its steps, in order, starting from the strategy it holds:

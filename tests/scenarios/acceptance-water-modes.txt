@@ -1,4 +1,4 @@
-# AVPX'S WATER IS DRAWN IN OBJECT PLACEMENT AND STRATEGY DATA ONLY (the owner, 2026-12-01, trying Frost's proof 3 c396b100: "cute... but water only draws
+# AVPX'S WATER IS DRAWN IN OBJECT PLACEMENT AND STRATEGY DATA ONLY (the owner, 2026-12-01, trying the proof 3 c396b100: "cute... but water only draws
 # in object mode right? =)", "It's drawing on the hub/all modes"; then "Water should also be visible in strategy mode"). So AvPx's water surfaces and
 # waterfalls are drawn on Object Placement's screen and on Strategy Data's, and there only while Water Options' Show box is ticked: never on the hub
 # (Construction), never in Waypoint or any other mode. The private Genshd1 with ONE water surface (acceptance-water-reread's), 2 m above it, looking down
@@ -31,7 +31,7 @@ wait 400
 state
 expect-field watertiles tiles 0 sheets 0
 picture 2
-# STRATEGY DATA: drawn (the owner: "Water should also be visible in strategy mode"), and a click on it dips it there too (his any-click rule)
+# STRATEGY DATA: drawn (the owner: "Water should also be visible in strategy mode"), and a click on it dips it there too (the any-click rule)
 click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 camera -37755 -18758 110424 0

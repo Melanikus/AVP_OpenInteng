@@ -1,5 +1,5 @@
 // rim_save.h: an imported texture saved as a new RIM file of the mapper's own, beside the game (the RIM import's step 6: AvP-docs director/plan-rim-import.md).
-// Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE IT GOES. The game opens a level's picture as "graphics/" + the name its BMPNAMES list holds (avpx/avpx/game/levels/projload.cpp, load_rif_bitmap): a loose
 // file first, then its fastfiles. So an imported texture is saved as <data folder>\graphics\Custom\<level>\<texture>.RIM, and the list names it

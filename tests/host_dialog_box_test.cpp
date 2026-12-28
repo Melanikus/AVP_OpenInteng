@@ -1,4 +1,4 @@
-// host_dialog_box_test: inteng's text boxes' sizes and places (dialog_box.h InDialog::OpenText). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng (the Strategy box batch, Bishop's
+// host_dialog_box_test: inteng's text boxes' sizes and places (dialog_box.h InDialog::OpenText). Written 2026-11-17 for AVP_OpenInteng (the Strategy box batch, Bishop's
 // Q9c: number boxes 400 x 200 as inteng's). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // ONE field with no label is inteng's FUN_00474170 / FUN_004747f0 / FUN_00474bc0: 400 x 200, the field at 0x1e, 100, 300 x 0x12, Ok at 100, 0x96 and Cancel at 200, 0x96 (0x32 x 0x10).
@@ -70,7 +70,7 @@ int main()
 		Check(box.Buttons().size() == 2 && box.Buttons()[0].box.y == w.y + 0xbe, "Ok at 0xbe");
 	}
 
-	// A LONG COMBO LIST (the owner 11-21, through Bishop: "We can't scroll down to see message 1001..."): the Message window's number list holds the 53 stock messages and his 1001. Opened,
+	// A LONG COMBO LIST (the owner 11-21, through Bishop: "We can't scroll down to see message 1001..."): the Message window's number list holds the 53 stock messages and the 1001. Opened,
 	// every row it draws must lie on the screen, or a person can never press the rows past the screen's foot. The window is the Message window's (strategy_screen.cpp MissionTextWindow:
 	// 500 x 400, the number box at 0x1e, 0x24, 300 x 0x12) on a hidden run's 1008 x 729 screen.
 	{

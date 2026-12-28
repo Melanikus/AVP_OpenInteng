@@ -1,6 +1,6 @@
 // The test for ShapeEdit_Recentre (openinteng/engine/level/shape_edit.cpp, Recentre Shape, "Move centre to top"): on a REAL level (the first program argument),
 // it recentres one shape through the edit store, saves a COPY (never the opened file), loads the copy with the game's own loader, and checks the
-// numbers. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng (P11, Vasquez's slice 7, which had no test). AVP_OpenInteng's own code:
+// numbers. Written 2026-11-15 for AVP_OpenInteng (P11, the slice 7, which had no test). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_shape_recentre_test.exe <a level .rif> <a folder it may write its copy into (made if it isn't there)>. With no arguments it says

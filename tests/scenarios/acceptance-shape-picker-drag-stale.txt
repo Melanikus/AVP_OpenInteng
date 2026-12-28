@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, FROST'S REVIEW of b4521891, SHOULD 1): THE SCROLL THUMB IS NEVER LEFT HELD. The thumb was held by a flag only: let go
+# ACCEPTANCE (red first; 2026-11-23, FROST'S REVIEW of b4521891, SHOULD 1): THE SCROLL THUMB IS NEVER LEFT HELD. The thumb was held by a flag only: let go
 # OUTSIDE the window, no WM_LBUTTONUP reaches the editor and the flag stayed up, so the next press on a tile, the pointer moving with the button down, scrolled the rows.
 # Now every press lets a held thumb go first, and a move with the left button up lets it go too.
 #   A: the thumb pressed and held (press-in), then the pointer moved with no button: the thumb is let go (pickerdrag free)

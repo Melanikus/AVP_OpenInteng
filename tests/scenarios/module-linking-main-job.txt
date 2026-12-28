@@ -1,7 +1,7 @@
 # MODULE LINKING's main job, in the running editor (hidden run, Invasion): pick the module the camera is in by a click, make it the current module (Base > Set Current), move the camera (the camera verb) and
 # pick a module by a click, Link > Normal; pick another, Link > Branch; Mode > Exit (the links are written into the level); Save a copy; read the copy back with the library (verify_links).
 # The camera is put with the camera verb, not moved by holding A: a held key's distance is timing (71ef9fa9), and since 15a7a33d the editor starts at inteng's slot 10, the origin, as inteng does
-# (startup-trace.md section 6), so the walk from the level's start no longer happened. The places are the ones a grid of clicks found (Vasquez 11-17): APCmod (module 38) at the level's start, module 21
+# (startup-trace.md section 6), so the walk from the level's start no longer happened. The places are the ones a grid of clicks found (11-17): APCmod (module 38) at the level's start, module 21
 # (not in APCmod's tree) for Normal, module 76 for Branch, the same three the scenario linked on 11-15 by walking.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/module-linking-main-job.txt
 screen Module Linking

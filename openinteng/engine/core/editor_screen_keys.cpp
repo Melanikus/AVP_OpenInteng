@@ -1,4 +1,4 @@
-// editor_screen_keys.cpp: THE SCREEN KEYS: the keys inteng's screens read themselves (screen_keys.h). Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// editor_screen_keys.cpp: THE SCREEN KEYS: the keys inteng's screens read themselves (screen_keys.h). Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -84,7 +84,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -338,7 +338,7 @@ bool RunScreenKey(uint8_t key, bool shift)
 // Exit + New Adjacencies (0x66) and Exit + All Adjacencies (0x65): FUN_004c5a30(1) and (0). The rules and what is named are in adjacency_generate.h; the level's links have been
 // written already (WriteTheLinks), and the screen is left after all of this (`then`, the screen's Exit row: ML-3). FUN_004c5a30 ends with FUN_00403d50 (0x4c603a), which asks "Warning adjacent modules don't touch ..." for each pair that doesn't touch, a Yes taking
 // that entry out (StartEntryRecalc, as Adjacent's Recalculate Entry Points), and then writes the level file (FUN_004719e0 at 0x4c6047): ours saves there (SaveAtIntengsPoint) once
-// the last question is answered. (The questions and the save added 2026-11-17 by Melanikus (Dietrich), AD-6 of reassess/adjacent-closeout-dietrich.md; until then the entry points
+// the last question is answered. (The questions and the save added 2026-11-17, AD-6 of reassess/adjacent-closeout-dietrich.md; until then the entry points
 // were worked out with no question and the data was kept in the editor's bytes until Save a copy.)
 void GenerateAdjacency(bool newOnly, std::function<void()> const &then)
 {
@@ -408,7 +408,7 @@ void GenerateAdjacency(bool newOnly, std::function<void()> const &then)
 // AutoLink > Load from file (0xa3, FUN_004c8be0, dump-full-2 64700, read 22:40): the level's .mlf next to it (autolink_mlf.h: the file is HOSTILE INPUT, parsed whole before anything is
 // changed). Each record: the module of its name (the first in record order decides; one that moved since the file was made is skipped, "%s has moved since module file created"),
 // made current with its links kept, ONE picture from the record's view (the place x 100, the matrix transposed: MlfView), with the doors' second pictures and the cut, on the worker thread
-// (autolink_runner.h StartFromFile) and Frost's display ("Right click to cancel" at (200, 200), 0x4c8d9c); a right press read at the top of each record ends it (0x4c8cd5). At the end
+// (autolink_runner.h StartFromFile) and the display ("Right click to cancel" at (200, 200), 0x4c8d9c); a right press read at the top of each record ends it (0x4c8cd5). At the end
 // the last module done stays current (no FUN_004c10c0(kept)). NAMED: inteng moves the editor's camera to each record's view (0x4c8dc3-0x4c8e02); ours leaves the view where it is.
 // INTENG BUG, FIXED (MAPPING-ORDERS section 15): inteng's counter prints a number set to 0 once (0x4c8cc2) and never changed, so it reads "000" for every record; ours shows the record's
 // number, as AutoLink's and Delete Links' counters do. Until 2026-11-16 this was the old synchronous pass (AutoLink_FromMlf: no door steps, Normal's walk, no display, no cancel).
@@ -547,8 +547,8 @@ bool LinkExit()
 // THE LOOP (FUN_004c8af0, dump-full-2 64648, read 22:25): "Right click to cancel" at (200, 0xdc) (0x4c8b05); the RECORDS in number order (the modules in the file's order), each that has a
 // file object and, with a list, is in it (0x4c8b37-0x4c8b6f); a right press read at the TOP of each (0x4c8b2a) ends the loop; the counter "%03d" of the record number once FUN_004c10c0 said
 // yes (0x4c8b9e); at the end the object list is drawn again (0x4c8bbf). It does NOT make the module that was current current again: the last one done stays current. Ours takes one module a
-// frame (DeleteLinksFrame) on AutoLink's display (Frost's autolink_show_draw.h), so the counter shows and the right press is read; until 2026-11-16 the loop ran in one go, in object-number
-// (or pick) order, with no words and no cancel. The records are AutoLinkScene's list (the modules with a shape, in the file's order: Vasquez's AM-24), modules with no MODULEDT included.
+// frame (DeleteLinksFrame) on AutoLink's display (the autolink_show_draw.h), so the counter shows and the right press is read; until 2026-11-16 the loop ran in one go, in object-number
+// (or pick) order, with no words and no cancel. The records are AutoLinkScene's list (the modules with a shape, in the file's order: The AM-24), modules with no MODULEDT included.
 struct DeleteLinksRun
 {
 	bool on = false;
@@ -572,7 +572,7 @@ bool DeleteLinksRunning()
 	return deleteLinksRun.on;
 }
 
-// THE VIEW GAP (Bishop 2026-11-16 for Melanikus: "on every screen entry the game view must load OUR working bytes, never the opened file"). inteng's entries LOAD THE LEVEL AGAIN from the RIF it
+// THE VIEW GAP (2026-11-16 for Melanikus: "on every screen entry the game view must load OUR working bytes, never the opened file"). inteng's entries LOAD THE LEVEL AGAIN from the RIF it
 // holds in memory: its loader FUN_0046e700 (each object's MAPBLOCK read, autolink-meet-vasquez.md AM-23) at the hub's entry FUN_00447550 (flags 0x82, mode-entry-exit-frost.md HUB-E1 / TM-H1)
 // and at the modes' (Strategy Data's 0x93), so what a mode changed is in the next screen's picture. NAMED: ours loads only when the bytes changed since the view's last load (the same picture,
 // without the wait). Ours draws through the game's own renderer, which was loaded from the opened file once (LevelView_Open): an edit changes the editor's bytes, and
@@ -588,7 +588,7 @@ bool DeleteLinksRunning()
 // game, a second copy is written for the view alone, avp_rifs\OpenedByEditor\View\<name>.rif, with every placed object in every game (LevelSave_ViewEveryObjectCopy), and the view
 // loads that one. Nothing opens or saves it: LevelView_FilePath still names the opened file. At the open the game loaded the opened file itself, so when the level holds such an
 // object the open asks for one load at once (viewWantsEveryObject, editor_main.cpp's OpenTheLevel) whatever Changes() says.
-unsigned viewChanges = ~0u;      // the level's Changes() the game's view was loaded at: the opening's, then each ShowTheWorkingBytes' (Generation() missed a same-size edit: Drake, 11-17)
+unsigned viewChanges = ~0u;      // the level's Changes() the game's view was loaded at: the opening's, then each ShowTheWorkingBytes' (Generation() missed a same-size edit: 11-17)
 // (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()))
 bool viewWantsEveryObject = false;   // the open found a placed object the game left out of the view: load the view's own copy at the next ShowTheWorkingBytes, changed or not
 
@@ -726,7 +726,7 @@ void ShowTheWorkingBytes()
 
 	CreateDirectoryA(folder.c_str(), NULL);
 
-	// GRAVITY lives through the reload (Bishop's LEAD B, 2026-11-24; acceptance-op-gravity-reload). The reload's close switches the game's Gravity off, and the view is
+	// GRAVITY lives through the reload (the LEAD B, 2026-11-24; acceptance-op-gravity-reload). The reload's close switches the game's Gravity off, and the view is
 	// made again from the level as edited, so the places the engine moved the objects to go into the level first, as Toggle Gravity off writes them. After it, the
 	// new view's objects are given to Gravity again. Before: the objects jumped back to their places and stopped, while the toggle still read on.
 	bool const gravityOn = PlacementGravityOn();
@@ -793,7 +793,7 @@ void ShowTheWorkingBytes()
 
 		// nothing edited and no copy of its own made: the view keeps the level it has (no working bytes were written to load instead), and the words say why. NONE NEEDS ONE
 		// (everyObjectWords empty: no placed object's flags keep it out of the view's game) means every placed object is in the view already; before, the words said the
-		// opposite, "NOT every placed object is shown: none needs a copy of its own" (Drake's NIT 1 on 025a79b6). Else the copy that was needed couldn't be made, and they say why
+		// opposite, "NOT every placed object is shown: none needs a copy of its own" (the NIT 1 on 025a79b6). Else the copy that was needed couldn't be made, and they say why
 		if (!edited && !ownCopy)
 		{
 			viewWantsEveryObject = false;
@@ -882,7 +882,7 @@ void DeleteModuleLinks(bool all)
 		}
 	}
 
-	// the records: the level's modules with a shape, in the file's order (AutoLinkScene's list, the order Vasquez's AutoLink_Records traced: AM-24)
+	// the records: the level's modules with a shape, in the file's order (AutoLinkScene's list, the order the AutoLink_Records traced: AM-24)
 	host::AutoLinkScene scene;
 
 	host::AutoLinkScene_Build(open, local_scale > 0.0 ? local_scale : 1.0, &scene);

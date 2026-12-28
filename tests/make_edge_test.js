@@ -1,5 +1,5 @@
 // The test for tools/make-edge.js's refusals: a Hudson hook whose "off" answer the script can't be sure of must stop it, with that
-// hook's name, and write nothing. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// hook's name, and write nothing. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: make-edge.js reads each Hudson hook's answer out of the game's source by four plain shapes (its step 7), and refuses anything
@@ -8,7 +8,7 @@
 // deletes: the network files the script expects (empty but for one network function, which every log must name), one Hudson file
 // with the hook under test, and a linker log that names both.
 //
-// The second off-flag (Frost 2026-11-21, for AvPx's SAY marks: "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)"): shape (a) also reads a
+// The second off-flag (2026-11-21, for AvPx's SAY marks: "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)"): shape (a) also reads a
 // switch other than HudsonRunIsOn, but only one of Hudson's files starts false and nothing outside Hudson's files names. The cases below
 // show both halves: such a switch is read, and one that starts true, that another file names, or that is asked about any other way, is
 // refused.

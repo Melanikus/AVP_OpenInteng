@@ -1,5 +1,5 @@
 // record_edit.h: makes a record the field panel shows EDITABLE, and turns a field the mapper kept in the panel into an edit of the bytes it came
-// from. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (the edit path, S3c). AVP_OpenInteng's own code: see License.txt,
+// from. Written 2026-11-15 for AVP_OpenInteng (the edit path, S3c). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. A record built by strategy_record.h or chunk_record.h is read-only, and remembers, for each descriptor, which field of the

@@ -1,4 +1,4 @@
-# A proof (2026-12-09): AvP #430, A TOOL-MADE NO-PARENT MAP OPENED AND SAVED BY THE EDITOR. The map is the one in his Steam as
+# A proof (2026-12-09): AvP #430, A TOOL-MADE NO-PARENT MAP OPENED AND SAVED BY THE EDITOR. The map is the one in the Steam as
 # Custom/PredatorDisc.rif (sha256 f57fa9bb...: stock Fall with pulse0 made the data tape WPDISC1, a parent-none link added by parent-append.js and the
 # tape parked in a cage by cage-map.js; editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif). Opened, nothing changes (levelchanged 0); the
 # file reads caged with its one link with no parent. Saved by the editor: still caged, the same link (the editor's own cube in place of the tool's).

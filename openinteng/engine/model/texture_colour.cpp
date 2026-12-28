@@ -1,4 +1,4 @@
-// texture_colour.cpp: see texture_colour.h. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_colour.cpp: see texture_colour.h. Written 2026-11-18 for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_colour.h"
 
 namespace model

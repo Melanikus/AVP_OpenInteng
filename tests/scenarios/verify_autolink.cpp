@@ -1,5 +1,5 @@
 // verify_autolink: the check of an AutoLink scenario's saved copy against the level it opened, read back through the game's own loader (rows ML-A-1..7 of
-// AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". (verify_links is the hand-made links' check: this one is AutoLink's.)
 //
 // USE: verify_autolink.exe <the level the editor opened> <the copy it saved> <a module's name> <same-set | same-branches | same-items | changed>

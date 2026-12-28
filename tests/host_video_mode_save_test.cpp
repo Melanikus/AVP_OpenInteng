@@ -1,6 +1,6 @@
-// The test for the Video mode's SAVE SAFEGUARD (openinteng/modes/video/video_mode.cpp, video_make.cpp, openinteng/engine/model/smk_header.cpp). The owner's Blind Melon film, 2026-11-30, his
+// The test for the Video mode's SAVE SAFEGUARD (openinteng/modes/video/video_mode.cpp, video_make.cpp, openinteng/engine/model/smk_header.cpp). The owner's Blind Melon film, 2026-11-30, the
 // words through Bishop: "Write tests to prevent this", "make a safeguard for it a % screen", "Open inteng allows you go quit video mode without all data being
-// written". Written 2026-11-30 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// written". Written 2026-11-30 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT PROVES, each a check below:
 // 1. A film saved is written beside its place first, read back from the disk whole and checked (every frame; exactly the frames made, and exactly the sound the
@@ -465,7 +465,7 @@ int main()
 		Check(Said() == "Not saved: stopped; FMVs\\message419.smk kept as it was", "said so: \"" + Said() + "\"");
 	}
 
-	// ---- 3b. STOPPED AFTER ITS LAST STOP CHECK (Drake's NIT 1 on 912294c2): "Stop the save" (or Cancel) pressed once the job has checked the film and ended, before
+	// ---- 3b. STOPPED AFTER ITS LAST STOP CHECK (the NIT 1 on 912294c2): "Stop the save" (or Cancel) pressed once the job has checked the film and ended, before
 	// the editor's thread has taken its end in. The film there must stay as it was, as the window says; it was put in place, saying Saved
 	puts("3b. A save stopped after it was checked, before it was put in place (message419):");
 	{

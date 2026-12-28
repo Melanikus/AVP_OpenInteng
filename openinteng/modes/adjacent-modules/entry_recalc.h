@@ -1,5 +1,5 @@
 // entry_recalc.h: inteng's Recalculate Entry Points (Adjacent Modules, Misc, command 0x47) on the open level: every entry of every module's ADJMDLEP is
-// worked out again with entry_points.h (FUN_00402ae0). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// worked out again with entry_points.h (FUN_00402ae0). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // SOURCE: FUN_00403d50 (re-tools\projects\vasquez-inteng\out\menu-reads-2.txt:60-194). As read: for each object of the level (RBOBJECT) that has a

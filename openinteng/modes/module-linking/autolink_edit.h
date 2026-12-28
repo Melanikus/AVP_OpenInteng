@@ -1,5 +1,5 @@
 // autolink_edit.h: Module Linking's AutoLink > Module (0xa1), Environment (0xa2), Module (delete old) (0xa5) and Environment (delete old) (0xa6) on the open level: inteng's FUN_004c8930 over
-// the visibility pass of autolink_pass.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// the visibility pass of autolink_pass.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The facts: AvP-docs\engine\inteng\drake-autolink-facts.md. NAMED DEVIATION (owner-intent item 15): the pass is drawn by OUR rasteriser, so the links are what that pass sees, not what inteng's
 // display saw; checked against the stock levels (the oracle in tests\host_autolink_pass_test.cpp).
 //
@@ -53,6 +53,6 @@ namespace host
 
 	// The write at a run's end (the modules' trees by object number; FUN_004c10c0's write when each was left): every tree with a link in ONE new image and ONE loader read, then the
 	// module flag of each that went in. NAMED: a module left with no link is not written, also with "delete old" (a missing link can make a module vanish in game). Also used by
-	// autolink_runner.h (Dietrich's threaded driver, 2026-11-16).
+	// autolink_runner.h (the threaded driver, 2026-11-16).
 	AutoLinkResult AutoLink_WriteTrees(OpenLevelFile *open, std::map<int32_t, std::unique_ptr<LinkTree> > const &trees, size_t *written, size_t *skipped, std::string *why);
 }

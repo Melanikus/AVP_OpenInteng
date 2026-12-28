@@ -1,5 +1,5 @@
 // The test for the editor's start (editor_main.cpp): one editor at a time, the camera's limits, no console, and the player's game
-// settings never written. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// settings never written. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It runs none of the game. One editor at a time and the camera's limits are run for real. The rest is read from the files that hold
@@ -297,7 +297,7 @@ static void TestOwnSaveFolder()
 	Check(body.find("\"%ssettings\\\\\", ownFolder)") != std::string::npos,
 		"the folder is the program's own, \"settings\" beside it (editor_main.cpp)");
 
-	// The data folder has to be a full path before the editor moves into it (Vasquez's find)
+	// The data folder has to be a full path before the editor moves into it (the find)
 	char const *const dataCheck = "if (char const *const notUsable = SaveFolder_WhyNotUsable(dataFolder, checkedDataFolder, sizeof(checkedDataFolder)))";
 	Check(ComesBefore(body, dataCheck, "SetCurrentDirectoryA(dataFolder)") && ComesBefore(body, dataCheck, "OpenWith_TakeLevel(") &&
 		body.find(std::string(dataCheck) + "\n\t{\n\t\treturn Stop(") != std::string::npos,

@@ -1,6 +1,6 @@
 // The test for the disclaimer before a map's shapes are copied, its form (openinteng/engine/files/shapes_disclaimer_ui.h; the owner, 2026-11-28, director/
 // spec-shapes-disclaimer.md): the title, the map's name and the owner's sentence whole, the two buttons and what they answer, every part inside the window, its
-// width held between 400 and 760, and a hostile name kept to the safe text rule. Written 2026-11-29 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's
+// width held between 400 and 760, and a hostile name kept to the safe text rule. Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Pure: every letter 8 pixels wide, a line 16 high. The program gives back a non-zero result if any check failed.

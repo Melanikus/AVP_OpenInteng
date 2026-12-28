@@ -1,7 +1,7 @@
 // host_autoplot_shortcut_test.cpp: THE FLOOR SHORTCUTS (openinteng/modes/waypoint/autoplot_shortcut.h AutoPlot_CutShortcuts, AutoPlot_ShortcutWords) on made plans, every lane walked by
 // the planner's own Lane_Through: a step down a wall that wins over the ceiling (cut, the floor box still steps up); a door box with no link to its exit's box and the way
 // through another exit's box (joined, and that exit box made an end); a cut that would break another lane (undone, the list as it was); Lane_Through's real words read
-// back; and the hostile inputs (no plan, no boxes, a scale that is not a number, door boxes outside the list). Written 2026-11-20 by Melanikus (Vasquez) for AVP_OpenInteng.
+// back; and the hostile inputs (no plan, no boxes, a scale that is not a number, door boxes outside the list). Written 2026-11-20 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
@@ -219,7 +219,7 @@ int main()
 		Check(FlagsOf(plan.list, 3, 4) < 0 && FlagsOf(plan.list, 6, 4) == 0 && c.joined == 0 && c.kept == 0,
 			"no climb station: exit 1's door box not joined, the exit boxes as they were, nothing kept (" + std::to_string(c.tried) + " tried)");
 
-		// and with stations, but rules 1 and 2 not asked for (the command's call, Dietrich 11-20: rule 3 alone): the same, nothing joined or made an end
+		// and with stations, but rules 1 and 2 not asked for (the command's call, 11-20: rule 3 alone): the same, nothing joined or made an end
 		host::AutoPlotShortcutCounts const d = host::AutoPlot_CutShortcuts(&plan, exits, FileExits(exits), Stations(exits), 1.0);
 
 		Check(FlagsOf(plan.list, 3, 4) < 0 && FlagsOf(plan.list, 6, 4) == 0 && d.joined == 0 && d.kept == 0, "rules 1 and 2 not asked for: nothing joined, nothing made an end");
@@ -236,7 +236,7 @@ int main()
 		Check(FlagsOf(plan.list, 3, 4) < 0 && e.joined == 0 && e.kept == 0, "a hanging-band exit (700 under its soffit): no end made there, its door box not joined");
 	}
 
-	// RULE 2 WITH NO CLIMB STATION (Dietrich 11-20, his 11 ends: the arriving alien held by its doorway's door box steps DOWN into that same exit's own box and on across the
+	// RULE 2 WITH NO CLIMB STATION (11-20, the 11 ends: the arriving alien held by its doorway's door box steps DOWN into that same exit's own box and on across the
 	// floor): door boxes 2 and 4 each joined to their own exit's box (3, 5), a floor (6) between the two exit boxes, and a ceiling of two boxes (0, 1) one box longer than the
 	// floor way. Each exit box made an end (no step on to the floor): both lanes hold, nothing joined (no station), the floor still steps into each exit box
 	{
@@ -245,7 +245,7 @@ int main()
 		int32_t const a = host::kLinkAlien;
 
 		// (and a wall (8) down to the floor from a ceiling stub (7) off box 1: the floor's own way in, longer than the ceiling's, so with the exit boxes made ends the floor
-		// is still reached: else Frost's checker finds a box nothing steps into, and the try is rightly undone)
+		// is still reached: else the checker finds a box nothing steps into, and the try is rightly undone)
 		l = { Ceil(0, 3000), Ceil(3000, 6000), Ceil(-1000, 0), Floor(-1000, 0), Ceil(6000, 7000), Floor(6000, 7000), Floor(0, 6000), Ceil(3000, 4000, 1000, 2000),
 			Box(3000, kCeilTop, 1000, 3100, kFloorBottom, 1100) };
 		plan.climbing = { true, true, true, false, true, false, false, true, true };
@@ -360,10 +360,10 @@ int main()
 			"a link shift with no number, or more after it: not read");
 	}
 
-	// A TIE (Dietrich's Object16, 11-20): from exit 0's door box D0 (0) to exit 1's box T (3) the ceiling way D0 C2 D1 T and two floor ways, D0 F1 F3 T and D0 F2 F3 T,
+	// A TIE (the Object16, 11-20): from exit 0's door box D0 (0) to exit 1's box T (3) the ceiling way D0 C2 D1 T and two floor ways, D0 F1 F3 T and D0 F2 F3 T,
 	// each of 3 steps (F1 and F2 climb straight into D0, aliens only). The game gives each alien its own link shift, so some take a floor way: Lane_ThroughAll, which
 	// walks every shift's route, breaks. The pass walks the ARRIVAL lanes so (the alien carried through a doorway, from the box that holds it 600 back along the way through
-	// and 900 under the soffit, as Drake's gate): the one through exit 0's doorway, held by D0 alone, toward exit 1 is this tie. The door lanes stay on shift 0's walk,
+	// and 900 under the soffit, as the gate): the one through exit 0's doorway, held by D0 alone, toward exit 1 is this tie. The door lanes stay on shift 0's walk,
 	// where the tie reads continuous. The pass stops D0 -> F1 and D0 -> F2 in one chain, then every branch holds
 	{
 		host::AutoPlotPlan plan;

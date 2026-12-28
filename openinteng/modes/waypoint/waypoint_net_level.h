@@ -1,5 +1,5 @@
 // waypoint_net_level.h: the alien waypoint checker (waypoint_net_check.h) on a whole level: every AI module's alien list and its exit points, taken from the level as the stock game's loader
-// takes them, and each checked. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng (the owner's alien auto-plot, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md).
+// takes them, and each checked. Written 2026-11-18 for AVP_OpenInteng (the owner's alien auto-plot, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS THE LOADER TAKES THEM (avpx/avpx/game/levels/projload.cpp):
@@ -40,7 +40,7 @@ namespace host
 	// or a WAYPOINT chunk cannot be (the game's own reader refuses it too).
 	bool WaypointNets_CheckLevel(OpenLevelFile *open, std::vector<WaypointNetModule> *out, std::string *why);
 
-	// THE REPORT after an edit by the waypoint-box gizmo (waypoint_box_gizmo.h; Bishop's order 11-18: "a REPORT, never a refusal"): what the checker finds, as one part of the status line:
+	// THE REPORT after an edit by the waypoint-box gizmo (waypoint_box_gizmo.h; the order 11-18: "a REPORT, never a refusal"): what the checker finds, as one part of the status line:
 	// "checker: nothing found", "checker: box 14: its centre is outside it", or "checker: 5 found: <the first kReportNamed>; and 2 more". more: the problems past the ones kept.
 	size_t const kWaypointReportNamed = 3;
 	std::string WaypointNets_ReportWords(std::vector<WaypointProblem> const &problems, size_t more);

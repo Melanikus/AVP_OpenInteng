@@ -1,4 +1,4 @@
-// strategy_screen.cpp: STRATEGY: the edit views of each kind of strategy (Edit Strategy 0x7), their windows and targets, and the Strategy screen's commands. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// strategy_screen.cpp: STRATEGY: the edit views of each kind of strategy (Edit Strategy 0x7), their windows and targets, and the Strategy screen's commands. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -123,7 +123,7 @@
 #include "screen_keys.h"
 #include "entry_markers.h"
 #include "light_keys.h"
-#include "level_settings.h"   // the level's own settings, Strategy mode's Level menu (Vasquez 2026-11-27)
+#include "level_settings.h"   // the level's own settings, Strategy mode's Level menu (2026-11-27)
 #include "reverse_links.h"
 #include "autolink_edit.h"
 #include "autolink_runner.h"
@@ -445,7 +445,7 @@ static bool MultiWrite(uint8_t const *subject, std::vector<uint8_t> const &paylo
 		return false;
 	}
 
-	// Drake's WriteStrategyBytes: a placed object or module through SetStrategyBytes, a VIRTUAL object (most Multi Switches: Temple's exitmultiswitch, Stat101's trigtospidgen) through its VIOBJECT
+	// The WriteStrategyBytes: a placed object or module through SetStrategyBytes, a VIRTUAL object (most Multi Switches: Temple's exitmultiswitch, Stat101's trigtospidgen) through its VIOBJECT
 	bool const done = WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;
 
 	if (done)
@@ -524,7 +524,7 @@ static int StrategyLinksMakeAgain()
 
 // Strategy Data's Save (FUN_005282d0, F-3: the bar's Save, Mode > Exit's "Would you like to save first?" Yes, the Stability flags' Yes, the flag pages' Save), in inteng's order (dump-full-3, read
 // 11-17): FUN_0053bde0 -> FUN_0053bda0 runs the REPAIR PASS FUN_00536ad0 first (as Find Errors does), then asks each record for problems; its "Warning : %d strategies have errors..." (0x5f0410)
-// needs a count Find Errors' same walk leaves at 0, so it is not drawn (Bishop 11-17: a row, no code). Then FUN_0052e000, the Links; then the level written (FUN_004719e0; ours a copy in a hidden
+// needs a count Find Errors' same walk leaves at 0, so it is not drawn (11-17: a row, no code). Then FUN_0052e000, the Links; then the level written (FUN_004719e0; ours a copy in a hidden
 // run, else over the file with its .bak: SaveTheCopy)
 void StrategySave()
 {
@@ -725,7 +725,7 @@ static bool LightFxNumber(std::string const &text, float *value)
 }
 
 // LIGHTING EFFECTS (64; reassess/strategy-data-kinds.md S-K64-1..3): the view is edobtype.dll's "Light FX" dialog (resource 131). The display hand-over (FlipToGDISurface, the palette) is the
-// full-screen display's: ours is a window (NAMED). RESTYLED as the strategy forms (Drake 2026-11-25; the owner's forms for alpha.7, "our pretty drop downs"; the forms survey: "64 Light FX already
+// full-screen display's: ours is a window (NAMED). RESTYLED as the strategy forms (2026-11-25; the owner's forms for alpha.7, "our pretty drop downs"; the forms survey: "64 Light FX already
 // a dialog (restyle only)"): the forms' measures (StrategyFormOpen: a row 24 high from y 32, the labels at x 16, the controls in a column after the longest label), the light type and the Up / Down
 // default as drop-downs in place of the resource's radio buttons, each time a number box with its range beside it, OK and Cancel at the foot. What OK does is edobtype's own, unchanged (below).
 int32_t FormWordsWidth(std::string const &words);                                          // the forms' measures (below, with the forms)
@@ -907,7 +907,7 @@ static void LightFxOpen(uint8_t const *subject, std::vector<uint8_t> const &payl
 			}
 		};
 
-		// OnOK (0x10002900): after the exchange, the debug message box "Radio num = %d" (0x1001f0b8) with the type radio's number, every time; COPIED as inteng shows it (Bishop's order 10b), NAMED so Melanikus
+		// OnOK (0x10002900): after the exchange, the debug message box "Radio num = %d" (0x1001f0b8) with the type radio's number, every time; COPIED as inteng shows it (the order 10b), NAMED so Melanikus
 		// can veto it. Its caption (the DLL's application name) is not drawn by ours.
 		char radio[48];
 
@@ -4119,7 +4119,7 @@ static bool IsVirtualObject(File_Chunk *level, uint8_t const *id)
 	return false;
 }
 
-// ---- THE LEVEL'S OWN SETTINGS, AS TWO FORMS (Vasquez 2026-11-27; level_settings.h, AvP-docs/director/design-vasquez-oi-envgen.md) ----
+// ---- THE LEVEL'S OWN SETTINGS, AS TWO FORMS (2026-11-27; level_settings.h, AvP-docs/director/design-vasquez-oi-envgen.md) ----
 // Strategy mode's Level menu (the owner's answer Q1): "AvP Environment Settings..." and "AvP Generator Properties...", the old editor's (cencon's) two dialogs in its order and words,
 // with notes of our own under them. Inteng has no edit for these. Each form shows the level as the game reads it (the game's defaults when the level holds none). On OK: every box
 // that was CHANGED is checked against its field's range and refused with that range and the field's own reason, and the form comes back as it was left (as Strategy's own forms do);
@@ -4388,7 +4388,7 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		part.box = { x, top, 80, 18 };
 		spec.widgets.push_back(part);
 	};
-	// a check box is the toolkit's 16-pixel box alone, its words a label beside it (as Strategy's own forms make their Check rows; the box draws no words: Bishop 11-27, green-1)
+	// a check box is the toolkit's 16-pixel box alone, its words a label beside it (as Strategy's own forms make their Check rows; the box draws no words: 11-27, green-1)
 	auto check = [&spec](std::string const &words, bool on, int32_t x, int32_t top)
 	{
 		host::DialogWidget part, beside;
@@ -4437,7 +4437,7 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		check(kEnvironmentTicks[6].label, form.ticks[6], 30, y);
 		y += 34;
 
-		// our own notes (Drake's read of the game, projload.cpp:295-305, d3d_render.cpp:3182)
+		// our own notes (the read of the game, projload.cpp:295-305, d3d_render.cpp:3182)
 		label("In a network game (deathmatch, co-op, skirmish), the host's settings replace the Pistol,", 12, y, 576);
 		label("Plasma Caster, Disc and Medicomp, and can take the spears away. The grappling hook, the", 12, y + 18, 576);
 		label("jetpack, the sky and the stars always stay this map's.", 12, y + 36, 576);
@@ -4461,9 +4461,9 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 			{
 				if (strcmp(boxes[i].field, "HiveStateChangeTime") == 0 && held > highest)
 				{
-					// whose limit it is (Bishop 11-27, after game PR #313 merged): Steam AvP keeps 1999's sum, and maps must work in Steam too, so a NEW value stays
+					// whose limit it is (11-27, after game PR #313 merged): Steam AvP keeps 1999's sum, and maps must work in Steam too, so a NEW value stays
 					// within 1 to 4,681 (the owner's rule). The words name Steam's sum only: AvPx works the hive out right up to 32,767 s since #313 (b48e1334), but no
-					// AvPx a player has holds it yet (Vasquez's cold read of the alpha.8 notes, Bishop's wording, 11-27), so they make no claim for AvPx
+					// AvPx a player has holds it yet (the cold read of the alpha.8 notes, the wording, 11-27), so they make no claim for AvPx
 					label("This map holds " + std::to_string(held) + ", past " + std::to_string(highest) + ", where Steam AvP's sum overflows", 30, y, 556);
 					label("and the hive turns sooner than it says.", 30, y + 18, 556);
 				}
@@ -4490,7 +4490,7 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		spec.widgets.push_back(choice);
 		y += 34;
 
-		// our own notes (Drake's read of the game: bh_generator.cpp:150, npcsetup.cpp:435-491, pldnet.cpp:533-541)
+		// our own notes (the read of the game: bh_generator.cpp:150, npcsetup.cpp:435-491, pldnet.cpp:533-541)
 		label("0 per minute turns every generator off, those with their own rate too.", 12, y, 576);
 		label("Enemy Generated is the species for generators with no weights set; a generator with", 12, y + 24, 576);
 		label("weights makes what its weights say.", 12, y + 42, 576);
@@ -4578,9 +4578,9 @@ static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
 
 // RAIN (AvPx)'S INTENSITY (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per raining room"):
 // the picked modules ticked, or not, at this intensity, in hundredths of a drop per 100 square metres (avpx_rain.h), and the status says how many changed.
-// AND ITS WIND (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; Vasquez 12-01): the way it
+// AND ITS WIND (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; 12-01): the way it
 // blows toward and its lean, set with the intensity (windLean kRainNoWind: none of its own, AvPx's own drift)
-// THE ROOMS LEFT AS THEY ARE (Frost's words of 12-01, Bishop's order: never a second record beside one the editor can't read, nor one changed without a
+// THE ROOMS LEFT AS THEY ARE (the words of 12-01, the order: never a second record beside one the editor can't read, nor one changed without a
 // word): a room whose rain's record is one this editor doesn't read (a newer version, or a version 3 wind AvPx rains straight down, avpx_rain.h newer)
 static std::string RainLeftWords(size_t notRead)
 {
@@ -4678,7 +4678,7 @@ void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::RainModule shown;   // today's light rain, no wind of its own
 
-	// EVERY ROOM starts at the first raining room's rain and wind (Vasquez 12-01: on his StrandedWeather, 66 rooms with wind, a window at 2.44 and no wind
+	// EVERY ROOM starts at the first raining room's rain and wind (12-01: on a StrandedWeather copy, 66 rooms with wind, a window at 2.44 and no wind
 	// took the wind off every room with one OK), else at the light rain and no wind; PICKED modules at the first one's own if it rains
 	host::RainRead levelRain;
 
@@ -5306,7 +5306,7 @@ void StrategyModeCommand(int32_t command)
 		return;
 	}
 
-	// Rain (AvPx) > Wind on every rain room... (the bar): the wind asked once, then given to every room that rains, each keeping how hard it rains (Vasquez 12-01,
+	// Rain (AvPx) > Wind on every rain room... (the bar): the wind asked once, then given to every room that rains, each keeping how hard it rains (12-01,
 	// the owner's "apply to all option" for the wind); with none raining, said so
 	if (command == host::kRainWindEveryRoomCommand)
 	{
@@ -5645,10 +5645,10 @@ static int32_t FormFieldNow(int32_t kind, std::vector<uint8_t> const &payload, s
 }
 
 // A Number row's value as its box shows it: value / factor, a real number with at most 3 places and no trailing zeros, or a whole number. The bias is NOT taken off: it is
-// the nudge added before a typed number is made whole (a door's 0.01 tenth, DoorTime 0x5ac438), not an offset (Drake 11-24: a door's 10 tenths showed "0.999", the page "1.0")
+// the nudge added before a typed number is made whole (a door's 0.01 tenth, DoorTime 0x5ac438), not an offset (11-24: a door's 10 tenths showed "0.999", the page "1.0")
 static std::string FormNumberWords(host::StrategyFormRow const &row, int32_t value)
 {
-	// a Number on some bits (a mask) shows ITS bits, shifted down: an E page's Integrity is bits 7 to 14 of the data (my review of Frost's a077bbe4: it showed the whole
+	// a Number on some bits (a mask) shows ITS bits, shifted down: an E page's Integrity is bits 7 to 14 of the data (my review of the a077bbe4: it showed the whole
 	// data, "899" for an integrity of 7)
 	int64_t const own = row.mask != 0 ? (int64_t)(((uint32_t)value & row.mask) >> row.shift) : (int64_t)value;
 	double const typed = row.factor != 0.0 ? (double)own / row.factor : (double)own;
@@ -5705,7 +5705,7 @@ static std::string FormRangeWords(host::StrategyFormRow const &row)
 {
 	char words[96];
 
-	// a whole number's range in whole digits ("(-2147483648 or more)", not %g's "(-2.14748e+09 or more)": Dietrich 11-24, 70's Order takes any whole number)
+	// a whole number's range in whole digits ("(-2147483648 or more)", not %g's "(-2.14748e+09 or more)": 11-24, 70's Order takes any whole number)
 	if (row.highest >= 2147483647.0)
 	{
 		snprintf(words, sizeof(words), row.isFloat ? "(%g or more)" : "(%.0f or more)", row.lowest);
@@ -5882,7 +5882,7 @@ static bool FormPagePress(int32_t kind, std::vector<uint8_t> const &payload, int
 }
 
 // A List's entries written back: the group's writeList makes the record's bytes, written as the page's own writes are: a Hierarchy Object (76) into its placed hierarchy's
-// PLACHIER, as TrackWrite writes it (Frost 2026-11-24: WriteStrategyBytes writes only a placed or a virtual object's record, so a 76 form's edits were lost), any other through
+// PLACHIER, as TrackWrite writes it (2026-11-24: WriteStrategyBytes writes only a placed or a virtual object's record, so a 76 form's edits were lost), any other through
 // WriteStrategyBytes
 static bool formLiftAgreeAsk = false;   // a Lift's positions were written: the collector's question is asked once no dialog is up (StrategyFormFrame)
 static std::array<uint8_t, 8> formLiftAgreeLift = {};
@@ -6685,7 +6685,7 @@ static void StrategyFormOpen(std::vector<host::DialogWidget> const *again)
 	std::array<uint8_t, 8> const noObject = {};
 	int32_t labelsWide = 0;
 
-	// the label column as wide as the longest label (Dietrich 11-24: a Fan's labels ran into their boxes), at least inteng's usual 144, at most 280
+	// the label column as wide as the longest label (11-24: a Fan's labels ran into their boxes), at least inteng's usual 144, at most 280
 	for (host::StrategyFormRow const &row : strategyFormRows)
 	{
 		int32_t const width = FormWordsWidth(row.label);
@@ -6761,7 +6761,7 @@ static void StrategyFormOpen(std::vector<host::DialogWidget> const *again)
 			spec.widgets[box].selected = picked;
 			spec.widgets[box].text = spec.widgets[box].items[(size_t)picked];   // the box shows the picked row's words (as InDialog::PickRow sets them)
 			spec.widgets[box].listRows = 12;
-			spec.widgets[box].box.width = FormComboWidth(spec.widgets[box].items, 160, 420);   // as wide as its longest row (Dietrich 11-24: "Once enabled , continues working ...")
+			spec.widgets[box].box.width = FormComboWidth(spec.widgets[box].items, 160, 420);   // as wide as its longest row (11-24: "Once enabled , continues working ...")
 			formWide = controlX + spec.widgets[box].box.width + 16 > formWide ? controlX + spec.widgets[box].box.width + 16 : formWide;
 			parts.control = box;
 		}
@@ -6811,7 +6811,7 @@ static void StrategyFormOpen(std::vector<host::DialogWidget> const *again)
 			spec.widgets[box].selected = picked;
 			spec.widgets[box].text = spec.widgets[box].items[(size_t)picked];   // the box shows the picked row's words (as InDialog::PickRow sets them)
 			spec.widgets[box].listRows = 12;
-			spec.widgets[box].box.width = FormComboWidth(spec.widgets[box].items, 200, 360);   // as wide as its longest row (Frost 11-24: a long name ran over Pick)
+			spec.widgets[box].box.width = FormComboWidth(spec.widgets[box].items, 200, 360);   // as wide as its longest row (11-24: a long name ran over Pick)
 			parts.control = box;
 
 			int32_t x = controlX + spec.widgets[box].box.width + 8;
@@ -6826,7 +6826,7 @@ static void StrategyFormOpen(std::vector<host::DialogWidget> const *again)
 				spec.widgets[parts.extra].answer = kFormExtra + (int32_t)r;
 				x += 96;
 
-				// the pages' "(Has extra message data)" (0x5eecc0, 0x5ef2ec) when the request holds more than its on / off bit (Dietrich 11-24)
+				// the pages' "(Has extra message data)" (0x5eecc0, 0x5ef2ec) when the request holds more than its on / off bit (11-24)
 				if (!row.request.empty() && ((uint32_t)FormFieldNow(kind, payload, row.request) & ~1u) != 0)
 				{
 					parts.range = add(host::DialogWidgetType::Label, "(Has extra message data)", x, y, FormWordsWidth("(Has extra message data)") + 8, 0x12);
@@ -6987,7 +6987,7 @@ static void StrategyFormOpen(std::vector<host::DialogWidget> const *again)
 					line.checks.push_back(add(host::DialogWidgetType::Check, "", x, ly, 16, 16));
 					spec.widgets[line.checks.back()].checked = (entry.word & check.mask) != 0;
 					parts.lines.push_back(line.checks.back());
-					// the label as wide as its words, and a gap after it (Dietrich 11-25: "Possible" ran into Remove)
+					// the label as wide as its words, and a gap after it (11-25: "Possible" ran into Remove)
 					int32_t const labelWide = FormWordsWidth(check.label) + 8;
 
 					parts.lines.push_back(add(host::DialogWidgetType::Label, check.label, x + 20, ly, labelWide, 0x12));

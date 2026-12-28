@@ -1,6 +1,6 @@
 // three_view.h: the click and crosshair sums of inteng's THREE-VIEW layout for track and point editing (P10; Melanikus's ruling 2026-11-15 through Bishop:
 // "rebuild inteng's 3-view layout ... copy its quadrant layout, cursor and crosshair drawing, and the click-to-cursor rule exactly from the read").
-// Plain numbers, no window, no game: a test can drive it. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// Plain numbers, no window, no game: a test can drive it. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // MATCHES inteng's FUN_004f3e30 (AvP-docs\engine\inteng, out\menu-reads-2.txt:9158-9290), its mouse handler for the track and point screens. The screen
@@ -58,7 +58,7 @@ namespace host
 	void ThreeView_FitTrack(const int32_t maxAbs[3], ThreeViews *views);
 
 	// The three views about a centre in the world at a scale of whole world units a pixel (Waypoint's Edit Extents, FUN_005846b0: every view's offsets are the centre, each view's origin the
-	// middle of its quarter, as ThreeView_Fit puts them). Vasquez 2026-11-17.
+	// middle of its quarter, as ThreeView_Fit puts them). 2026-11-17.
 	void ThreeView_Centre(const int64_t centre[3], int32_t scale, ThreeViews *views);
 
 	// A click at (x, y) of the 640 by 480 screen: the cursor's numbers the clicked quarter shows are set (top left: x and y; top right: z and y; bottom

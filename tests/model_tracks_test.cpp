@@ -1,5 +1,5 @@
 // The test for openinteng/engine/model's OBJTRAK2 and ALTLOCAT tables and rules (tracks_fields.h): a moving object's track, and the other places an
-// object may start in. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// object may start in. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds payloads in memory, some of them hostile, and checks what the model says about

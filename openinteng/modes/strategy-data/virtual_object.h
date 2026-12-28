@@ -1,5 +1,5 @@
 // virtual_object.h: Strategy mode's Create Virtual Object (commands 0x39 Here, 0x3a Above, 0x3b Below, 0x3c Left, 0x3d Right, 0x3e Front, 0x3f Behind), as plain functions. Written 2026-11-15
-// by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_00524e90 cases 0x39-0x3f, dump-all-3.txt:58467-58581; the constructor FUN_005396d0, dump-all-3.txt:71775-72000, raw listing-all-3.txt:124919-125050):
 //   A virtual object is a VIOBJECT chunk in REBENVDT > SPECLOBJ (path_mode.h's SPECLOBJ), holding a VOBJPROP chunk (avpx strategy_chunk.cpp: location x y z, size, the name padded to 4
@@ -14,7 +14,7 @@
 //     Front (0x3e): z = z + 60000 + zmax;  Behind (0x3f): z = z - 60000 + zmin,   where min / max are the object's extents (record +0x104..+0x118), here the shape's own min / max points.
 //   NAMED: the extents are read as the shape's own min and max (the record's extents are read from them by the game's display block: not read); the object picked for the six moves is the
 //   editor's selected object.
-//   INTENG'S UNITS (Drake 2026-11-24, the owner's bug on alpha.6, MEASURED): inteng works in its memory units, the file's x 100 x the level's scale, so its divisor [0x607bd8] is 100 x the
+//   INTENG'S UNITS (2026-11-24, the owner's bug on alpha.6, MEASURED): inteng works in its memory units, the file's x 100 x the level's scale, so its divisor [0x607bd8] is 100 x the
 //   level's scale, its 60000 is 600 of the file's units and its size 100000 is 1000. Stock Derelict's 45 virtual objects all have size 1000, and the ones inteng stacked step EXACTLY 1100 file
 //   units on one axis ("V timer 3 airlock 1" y -106, "V timer2 airlock 1" 994, "TIMER airlock1" 2094): 600 plus shape 13's 500. Before, ours divided by the level's scale alone, so each of the
 //   six moves went 60000 file units (60 m, not 0.6) and every new one had size 100000. So the place, the extents and the 60000 are all in inteng's memory units here, and the divisor is

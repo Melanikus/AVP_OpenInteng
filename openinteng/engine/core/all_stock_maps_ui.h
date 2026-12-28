@@ -1,11 +1,11 @@
 // all_stock_maps_ui.h: "ALL STOCK MAPS", ITS WORDS, ITS FORM, ITS PROGRESS LINE AND ITS REPORT (the owner's wishlist item 5, 2026-11-22: "on alien waypoint
 // mode autolink we'll have a last option "All stock maps""; "Priority is my waypoint all maps, I want to see it working and I want to use it"; on the form,
-// "Give them the full options bellow our disclaimer, make our disclaimer shorter"). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng.
+// "Give them the full options bellow our disclaimer, make our disclaimer shorter"). Written 2026-11-22 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files, no editor state.
 //
 // Waypoint mode's "Alien auto waypoint" menu gets a last item, "All stock maps" (kWaypointAlienAutoAllStockMaps), after Environment and Modules. It opens
 // ONE FORM in inteng's own look: the SHORT disclaimer on top, then Environment's FULL options below it, exactly its own fields with their defaults
-// (alien_auto_waypoint.h AlienAutoWaypoint_PlotForm, moved down under the words), then Ok and Cancel. Ok starts Dietrich's run (all_stock_maps.h: the 22
+// (alien_auto_waypoint.h AlienAutoWaypoint_PlotForm, moved down under the words), then Ok and Cancel. Ok starts the run (all_stock_maps.h: the 22
 // Marine and Predator campaign levels, one at a time, each backed up first as <level>.rif.bak, an existing backup never replaced); Cancel changes nothing.
 // While it runs, its progress line ("All stock maps: level 7 of 22, genshd1.RIF: <the plot's own words>"); after its last level, its report as inteng's
 // text pages: CHANGED (each with its backup, and "not Steam's own" when it wasn't), SKIPPED, REFUSED, FAILED, NOT STARTED, and how to undo a level.
@@ -50,7 +50,7 @@ namespace host
 	// when the first part isn't the disclaimer's (then nothing is read, and nothing runs)
 	std::vector<DialogWidget> AllStockMaps_OptionsOf(std::vector<DialogWidget> const &widgets);
 
-	// A PATH KEPT WHOLE BY THE WRAP (Drake 2026-11-23, the owner's "Full paths here" for the first-start form): words may mark a path by putting
+	// A PATH KEPT WHOLE BY THE WRAP (2026-11-23, the owner's "Full paths here" for the first-start form): words may mark a path by putting
 	// kWrapPathStart before it and kWrapPathEnd after it. The wrap then breaks that path only right after one of its \ or /, never at a space inside it
 	// ("John Smith") and never inside a name, and takes the marks out. Neither can come from a name: the safe text rule (PanelPaint_SafeText) makes
 	// every byte outside the space to the tilde a '?'. Words with no marks wrap exactly as they did before.
@@ -68,19 +68,19 @@ namespace host
 	std::string AllStockMaps_ProgressWords(AllStockMapsProgress const &progress);
 
 	// Its words before the stage, "All stock maps: level 7 of 22, genshd1.RIF: " ("All stock maps: level 16 of 22: " with no file): the status line's LEAD for
-	// the plot's own words while the run goes (status_words.h; Dietrich 2026-11-23, the alpha.6 cut), so a line the plot says reads "All stock maps: level 17 of 22,
+	// the plot's own words while the run goes (status_words.h; 2026-11-23, the alpha.6 cut), so a line the plot says reads "All stock maps: level 17 of 22,
 	// battle.RIF: Auto-plot: module 69 of 120 ...". AllStockMaps_ProgressWords always starts with it (but with no stage, its last ": " left off)
 	std::string AllStockMaps_ProgressLead(AllStockMapsProgress const &progress);
 
 	// THE END STAGE (endStage: AllStockMaps_Progress().stage once the run is over): plain "done", or empty, says nothing more; anything else (the engine's
-	// "done, but the level open before, X, could not be opened again: <why>", Vasquez's review: the editor may end holding no level) is said in all three
+	// "done, but the level open before, X, could not be opened again: <why>", the review: the editor may end holding no level) is said in all three
 	// below, as the safe text rule makes it, never left silent
 
 	// The status line's words once it ended: "All stock maps: 21 of 22 levels changed, 1 failed (the report is open)"; with an end stage, it before the
 	// report's note: "All stock maps: 22 of 22 levels changed; done, but the level open before, ... (the report is open)"
 	std::string AllStockMaps_EndWords(std::vector<AllStockMapsLevel> const &report, std::string const &endStage = std::string());
 
-	// The report for the editor's log (Vasquez's plan: "The same report also goes to the editor's log"): its count first ("All stock maps: the run
+	// The report for the editor's log (the plan: "The same report also goes to the editor's log"): its count first ("All stock maps: the run
 	// ended: 21 of 22 levels changed, 1 failed"), then one line a level, in the run's order, each "All stock maps: CHANGED derelict.RIF: <why>; backup
 	// derelict.RIF.bak made", the heading CHANGED, SKIPPED, REFUSED, FAILED or NOT STARTED. Every name and reason as the safe text rule makes it
 	// (with an end stage, a last line "All stock maps: <the end stage>")

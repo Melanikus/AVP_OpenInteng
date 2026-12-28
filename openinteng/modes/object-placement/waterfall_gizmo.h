@@ -1,6 +1,6 @@
 // waterfall_gizmo.h: THE WATERFALLS ON OBJECT PLACEMENT (the owner's addition, 2026-11-29, through Bishop: Create > "Waterfall (AvPx)", "placed and sized with mouse
 // handles like Water Surface"; avpx_waterfall.h holds what a waterfall is and where the level keeps it, waterfall_sheet_gizmo.h the sums). Written 2026-11-29 by
-// Melanikus (Dietrich) for AVP_OpenInteng, after his own water_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng, after water_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // - CREATE > Waterfall (AvPx): a sheet 4 m wide and 4 m high is made 6 m ahead of the view, its lip across the view (along x or z, whichever is nearer) 2 m above
 //   the eye and its foot 2 m below it, pouring toward the camera, with AvPx's stock picture 1 (the fall's stream) and its spray on; written into the level (the
@@ -13,7 +13,7 @@
 //   release WRITES it; Esc while dragging puts it back; Ctrl+Z takes the last written edit back (one step); Shift snaps.
 // - Object > Edit opens its own window: its picture in words with Pick picture... (the same grid; plan step 4), the lip along x or z, the side it pours to, the repeat
 //   (m), the scroll (m a second), how solid it is (0 to 255) and its spray. Object > Delete takes it away.
-// - THE LEVEL'S RULES, as AvPx holds them (Frost's reader, 2026-11-29): the lip is cut to the level's box on its axis and the heights to its y, and a waterfall must
+// - THE LEVEL'S RULES, as AvPx holds them (the reader, 2026-11-29): the lip is cut to the level's box on its axis and the heights to its y, and a waterfall must
 //   touch a module (level_view.h LevelView_AModuleHoldsSheet). The editor keeps every waterfall so: Create makes none outside, a drag stops at the box's edge and
 //   never leaves every module, and a level read with one past the box has it trimmed IN THE RECORD (a Save keeps it).
 // A water surface and a waterfall are never current together: making one current forgets the other (WaterGizmo_Forget, WaterfallGizmo_Forget).

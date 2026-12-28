@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Drake's review of 6774ce25, MUST 1, measured): THE PLOT BUDGET'S SETTING IS READ WHOLE. AutoPlotMostModuleLooks= is read
+# ACCEPTANCE (red first; 2026-11-23, the review of 6774ce25, MUST 1, measured): THE PLOT BUDGET'S SETTING IS READ WHOLE. AutoPlotMostModuleLooks= is read
 # as text (autoplot_budget.h): plain digits from 1 to 16000000 are the budget, more is held at 16000000, and anything else is refused and keeps 4000000; a
 # refused or held setting is said on the status line and in the log, naming the setting and how it is written. Before, the number was read straight from the
 # ini, which keeps a number's leading digits and wraps past 32 bits: 8,000,000, the way the editor's own words write the number, gave 8, which refuses nearly every module.

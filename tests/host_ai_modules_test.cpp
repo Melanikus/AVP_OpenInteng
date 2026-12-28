@@ -1,5 +1,5 @@
 // The test for Waypoint mode's AI modules: Add Module and Remove Module (host::AiModules_Add / AiModules_Remove, openinteng/modes/waypoint/ai_modules_edit.cpp: the game's own AddModule and inteng's FUN_00589570)
-// on REAL levels. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// on REAL levels. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_ai_modules_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.
 // CHECKS: every way an Add / Remove is refused (not a module, the master itself, a slave as master, already there, Remove of a module that is nobody's slave); an Add of a module with no AI chunk

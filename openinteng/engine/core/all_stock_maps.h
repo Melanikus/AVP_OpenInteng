@@ -1,9 +1,9 @@
 // all_stock_maps.h: Waypoint > Alien auto waypoint > All stock maps, its engine. Every Marine and Predator campaign level is checked, backed up,
 // opened, given the alien auto waypoints on every AI module, checked again, saved, and closed, ONE AT A TIME: nothing of the next level starts
-// before this one is saved and closed. Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng (the owner: "Priority is my waypoint all
+// before this one is saved and closed. Written 2026-11-22 for AVP_OpenInteng (the owner: "Priority is my waypoint all
 // maps, I want to see it working and I want to use it"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE PLAN it follows is Vasquez's (AvP-docs director/plan-all-stock-maps.md, from her code map of bishop-int d2d2d909): the 22 levels from
+// THE PLAN it follows is the (AvP-docs director/plan-all-stock-maps.md, from her code map of bishop-int d2d2d909): the 22 levels from
 // env_info.cpp's own tables; each file opened without following a link and judged on its handle; <name>.rif.bak written CREATE_NEW, never
 // replacing one there (the oldest copy is always kept); the plot never asks its own Yes/No (it would act on whatever level is open at Yes); the
 // file re-checked right before the save; the save through LevelSave_Over with no backup name of its own. The owner: "Include them, back up":
@@ -16,7 +16,7 @@
 // level_log.h). One that this run's open made is moved into the editor's own folder, logs/all-stock-maps (never over a file there) and named in the
 // level's why; one there before the run is left alone (Bishop 2: never left in avp_rifs).
 //
-// WHO DOES WHAT: this engine is Dietrich's (openinteng/engine/core/all_stock_maps_host.cpp, and the close and open of a level in the same sitting,
+// WHO DOES WHAT: this engine is the (openinteng/engine/core/all_stock_maps_host.cpp, and the close and open of a level in the same sitting,
 // src/host/level_reopen.cpp). The menu item, the owner's disclaimer, the progress line and the end report are Drake's; he calls these.
 #pragma once
 
@@ -102,7 +102,7 @@ namespace host
 	// SetLevelToLoad), as the game names them. The run uses exactly these.
 	std::vector<std::string> AllStockMaps_LevelFiles();
 
-	// The harness's state field allstockmaps (Frost's acceptance): busy or idle, level N of M, the file, the stage, the last level's verdict, and
+	// The harness's state field allstockmaps (the acceptance): busy or idle, level N of M, the file, the stage, the last level's verdict, and
 	// the worst frame time while the current level's plot ran (R3)
 	std::string AllStockMaps_StateWords();
 }

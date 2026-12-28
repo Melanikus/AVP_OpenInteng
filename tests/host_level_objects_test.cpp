@@ -1,6 +1,6 @@
 // The test for openinteng/engine/level/level_objects: the object list, the headers and the strategy lookups read the level the EDITOR holds (OpenLevelFile,
 // openinteng/engine/files/level_file.h), never the game's own copy, because the game lets go of its copy as soon as a level is loaded (InitNPCs,
-// npcsetup.cpp:657-664). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng, after checkpoint 1's hidden run found the object
+// npcsetup.cpp:657-664). Written 2026-11-15 for AVP_OpenInteng, after checkpoint 1's hidden run found the object
 // list empty. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on level files it makes itself (no file the game comes with is used, and no game is started):
@@ -19,7 +19,7 @@
 //
 // WHAT IT CAN'T SHOW: that the game really lets go of its copy (that's the game's own code, npcsetup.cpp, and the editor's -picture run
 // and the stock proof show the list full in the real editor), and that a file swapped in the middle of an open is refused (that's
-// OpenLevelFile's own check, which tests/level_file_test.cpp on Hicks's branch holds to).
+// OpenLevelFile's own check, which tests/level_file_test.cpp on the branch holds to).
 //
 // HOW IT RUNS: built with tests/host_level_objects_test.args, which has the game's real chunk library and level_file.cpp in it. The
 // program gives back a non-zero result if any check failed. tests/takeouts/host_level_objects_test.json breaks level_objects.cpp one way

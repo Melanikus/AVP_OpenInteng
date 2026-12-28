@@ -1,5 +1,5 @@
 // The guard on the morph frames the game's loader makes from the game's own levels: Shape_Morphing_Frame_Data_Chunk::post_input_processing in avpx/avpx/engine/files/chunk_shape.cpp. Written
-// 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS. The game loads a level's morph frames (a door's or a lift's shapes) from its FRMMORPH chunks: the reader keeps the chunk's numbers, three for each frame, and
 // post_input_processing turns them into the frames the game uses (anim_frames: the frame's two shapes, a sub-shape or the main shape, and its spare number; chunk_load.cpp reads them).

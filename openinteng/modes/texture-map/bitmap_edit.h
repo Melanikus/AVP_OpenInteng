@@ -1,5 +1,5 @@
 // bitmap_edit.h: TEXTURE MAP'S RENAME TEXTURE... AND REPLACE TEXTURE..., the files and the level's bytes (ccamain's Edit Bitmaps, the part the owner accepted on
-// 2026-11-27: "Accept her calls"; AvP-docs director/design-vasquez-bitmaps-rename-replace.md). Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng.
+// 2026-11-27: "Accept her calls"; AvP-docs director/design-vasquez-bitmaps-rename-replace.md). Written 2026-11-27 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE ONE RULE: both change only an entry's NAME in the level's BMPNAMES (model/bitmap_add.h BitmapRename_InImage). Its index, flags, version, priority and size

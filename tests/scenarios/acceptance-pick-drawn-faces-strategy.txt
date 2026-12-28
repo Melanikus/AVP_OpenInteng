@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): a click takes only what is DRAWN, as inteng's one pick for every mode (FUN_00559750; Frost 2026-11-17, Bishop's order; pick_game.cpp, avpx los.cpp
+# ACCEPTANCE (red first): a click takes only what is DRAWN, as inteng's one pick for every mode (FUN_00559750; 2026-11-17, the order; pick_game.cpp, avpx los.cpp
 # FindDrawnPolygonInLineOfSight). inteng walks the polygons it drew last frame (DAT_00703cf4 / DAT_009ba168): a face turned away from the eye was culled, so it is not there to be clicked
 # (unless it is double-sided, iflag_no_bfc), and an iflag_notvis polygon never is. Ours used the game's line of sight, which takes every face from both sides ("KJL: treat all polys
 # as no bfc", los.cpp), so a click stopped on faces nobody sees. The Hierarchy half is acceptance-pick-drawn-faces-hierarchy.txt.

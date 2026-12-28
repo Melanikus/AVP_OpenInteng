@@ -1,4 +1,4 @@
-// See shape_identity.h. Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See shape_identity.h. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The table itself is shape_identity_data.cpp, made by tests/scenarios/verify_shape_identities.
 // Modified 2026-12-09 for the AvP port: the special pickup (Type 13, ExtraData 0) on the closed list, with its stock integrity and flags; the package rows found too.
 

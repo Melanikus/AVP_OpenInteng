@@ -1,4 +1,4 @@
-// make-edge.js: writes the editor's "edge", from the linker's own list of what's missing. Written 2026-11-14 by Melanikus (Hicks) for
+// make-edge.js: writes the editor's "edge", from the linker's own list of what's missing. Written 2026-11-14 for
 // AVP_OpenInteng (R-INT-15).
 //
 // WHY: the editor compiles most of the game (option A), but not the game's start, its network game, its network layer, its online pages
@@ -306,7 +306,7 @@ function closingBrace(blanked, open) {
 const hudsonFiles = fs.readdirSync(path.join(avpxDir, 'avpx/testing/hudson')).filter(f => /^hudson.*\.cpp$/.test(f)).map(f => 'avpx/testing/hudson/' + f);
 const hudsonSource = new Map(hudsonFiles.map(rel => [rel, fs.readFileSync(path.join(avpxDir, rel), 'latin1').split(/\r?\n/)]));
 
-// THE OFF-FLAGS (Frost 2026-11-21, for AvPx's SAY marks, whose watch-only hooks start "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)").
+// THE OFF-FLAGS (2026-11-21, for AvPx's SAY marks, whose watch-only hooks start "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)").
 // An off-flag is a switch that is false in the editor, always. HudsonRunIsOn is one: the editor's is the game's own first value, false
 // (step 6). A second switch is one only when nothing the editor compiles could ever see it, let alone set it:
 //   - one of Hudson's files defines it as  bool NAME = false;  alone on its line, at the start of the line;

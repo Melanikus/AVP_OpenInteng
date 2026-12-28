@@ -1,5 +1,5 @@
-// The test for openinteng/modes/object-placement/surface_place: placement mode's pose (an object dragged over walls and floors, its base flat on the surface; the owner's addition 11-18, Hicks's plan section 5).
-// Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for openinteng/modes/object-placement/surface_place: placement mode's pose (an object dragged over walls and floors, its base flat on the surface; the owner's addition 11-18, the plan section 5).
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the pose is pure maths, and a sign slip (the world is y DOWN) or a turn read the wrong way round would stand an object on its head or sink it into the floor, which no picture shows
 // plainly. The turn is the file's x y z w, and every check turns the shape's points with inteng's own model::RotateByTurn (FUN_00430e80), which is how the game draws them (surface_place.h
@@ -67,7 +67,7 @@ static host::SurfacePlaceInput Input(int32_t const hit[3], int32_t const normal[
 	}
 
 	in.canTurn = canTurn;
-	// these cases are the 11-18 rule, "up to surface" (G while the ball is held, Frost 11-19); the default is now CLOSEST: TestClosest below and host_surface_turn_test
+	// these cases are the 11-18 rule, "up to surface" (G while the ball is held, 11-19); the default is now CLOSEST: TestClosest below and host_surface_turn_test
 	in.align = host::SurfaceAlign::Up;
 	in.previousAxis = -1;
 	return in;
@@ -375,9 +375,9 @@ static host::SurfaceLiveInput Live(int32_t const hit[3], int32_t const normal[3]
 	}
 
 	in.scale = scale;
-	in.boxMaxWorld[1] = base;   // its base below its place (these cases are UP's, which takes the y extent; Bishop 11-19 gave _Live the whole box)
+	in.boxMaxWorld[1] = base;   // its base below its place (these cases are UP's, which takes the y extent; 11-19 gave _Live the whole box)
 	in.canTurn = canTurn;
-	in.align = host::SurfaceAlign::Up;   // as Input's (Frost 11-19)
+	in.align = host::SurfaceAlign::Up;   // as Input's (11-19)
 	in.previousAxis = -1;
 	return in;
 }
@@ -463,9 +463,9 @@ static double DeepestCorner(host::SurfacePlaceInput const &in, host::SurfacePlac
 	return deepest;
 }
 
-// CLOSEST'S PUSH-OUT (Bishop's order 11-19, the owner's: "with CLOSEST, the push-out off the surface must use the object's extent along the SNAPPED axis (the side that meets the surface),
+// CLOSEST'S PUSH-OUT (the order 11-19, the owner's: "with CLOSEST, the push-out off the surface must use the object's extent along the SNAPPED axis (the side that meets the surface),
 // not always its y extent"; "with UP (G) it stays the y extent"): the snapped axis points out of the surface, so the box's face on the other side meets it, and the object is pushed out
-// by that face's distance from its place. The smart gun's own box (smart1 in his Genshd1: -199 -181 -1210 .. 181 225 1476, uneven on every axis, so each face gives its own number):
+// by that face's distance from its place. The smart gun's own box (smart1 in the Genshd1: -199 -181 -1210 .. 181 225 1476, uneven on every axis, so each face gives its own number):
 // upright onto each of a box room's six faces; turned a quarter about x (its +z up) onto a floor, which tells the snapped LOCAL axis from the normal's world axis; and UP on a wall. Each
 // case is checked twice: the place by the numbers, and its box's deepest corner on the surface (turned as the game draws it). The rule before pushed every case out by 225 (its +y side).
 static void TestClosestPushOut()

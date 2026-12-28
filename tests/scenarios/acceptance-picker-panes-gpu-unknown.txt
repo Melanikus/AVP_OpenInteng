@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop's order: the proofs of Frost's live panes, SAFETY-CASE-live-panes.md section 8, rule 6): THE GPU'S TIMING
+# ACCEPTANCE (red first; 2026-11-23, the order: the proofs of the live panes, SAFETY-CASE-live-panes.md section 8, rule 6): THE GPU'S TIMING
 # REFUSED. Timestamp queries may be refused (CreateQuery fails) or disjoint: the panes still draw, the state line says "gpu unknown", and GetData is never spun
 # on. The refusal is made by the test switch [Editor] PickerPaneQueriesRefused=1, read ONLY in a hidden run (as ShapesInTests), so a player's ini can't switch it.
 # RED on bishop-int 0abb8dc2: no pickerpanedraw or pickerpanetime field.

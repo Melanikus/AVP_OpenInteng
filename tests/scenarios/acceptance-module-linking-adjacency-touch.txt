@@ -1,7 +1,7 @@
-# ACCEPTANCE (red first): AD-6 of reassess/adjacent-closeout-dietrich.md (Dietrich, 2026-11-17). Module Linking's Exit + New Adjacencies (0x66, FUN_004c1a90 -> FUN_004c5a30(1)) ends with
+# ACCEPTANCE (red first): AD-6 of reassess/adjacent-closeout-dietrich.md (2026-11-17). Module Linking's Exit + New Adjacencies (0x66, FUN_004c1a90 -> FUN_004c5a30(1)) ends with
 # FUN_00403d50 (0x4c603a), the same pass as Adjacent's Recalculate Entry Points: for each pair of modules that don't touch it asks "Warning adjacent modules don't touch / From %s To %s /
 # Would you like to delete the adjacency?" (0x5c38b4, FUN_00402ae0), a Yes taking that entry out; then it writes the level file (FUN_004719e0 at 0x4c6047). Ours asked nothing and kept the data
-# in the editor's bytes. His path: Caverns (two pairs that don't touch, asked in the file's order: DR-CAVERNC to CAVERNC-04, then CAVERNA-02 to TUNNELA-01), Mode > Module Linking, Exit + New
+# in the editor's bytes. The path: Caverns (two pairs that don't touch, asked in the file's order: DR-CAVERNC to CAVERNC-04, then CAVERNA-02 to TUNNELA-01), Mode > Module Linking, Exit + New
 # Adjacencies: the first question, Yes; the second, No; the level is saved, and the saved copy has the first pair's entry gone and the second's kept.
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF

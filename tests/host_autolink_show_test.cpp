@@ -1,4 +1,4 @@
-// The test for AutoLink's display arithmetic (autolink_show.h; reassess/autolink-display-frost.md AD-3, AD-5, AD-6). Written 2026-11-16 by Melanikus (Frost) for AVP_OpenInteng.
+// The test for AutoLink's display arithmetic (autolink_show.h; reassess/autolink-display-frost.md AD-3, AD-5, AD-6). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdio.h>

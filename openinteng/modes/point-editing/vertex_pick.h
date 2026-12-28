@@ -1,4 +1,4 @@
-// vertex_pick.h: Hierarchy's VERTEX SELECTION click (V, "Vertex Selection Mode"), as inteng's FUN_00485290 does it, in plain sums a test can drive. Written 2026-11-17 by Melanikus (Vasquez)
+// vertex_pick.h: Hierarchy's VERTEX SELECTION click (V, "Vertex Selection Mode"), as inteng's FUN_00485290 does it, in plain sums a test can drive. Written 2026-11-17
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\reassess\hierarchy-closeout-frost.md TB-2.
 //
 // WHAT inteng DOES (FUN_004889d0 0x489dd4-0x489efa calls FUN_00485290(the vertex object, x, y, list), then for every number in the list sets the point's selection mark (FUN_0046dc90), or with

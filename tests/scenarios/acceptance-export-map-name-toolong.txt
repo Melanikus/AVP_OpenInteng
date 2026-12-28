@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP REFUSES A NAME THE GAME'S CUSTOM
+# ACCEPTANCE (red first; 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP REFUSES A NAME THE GAME'S CUSTOM
 # MAPS WOULDN'T TAKE, saying why, and writes nothing (custom_map_name.h: at most 39 letters). This one: 40 letters, one past the game's 39. Open Inteng
 # opens it (its own rule takes up to 199, level_file_name.h); a copy of stock Invasion under that name is opened by a double-click (start-args).
 # RED on exe-cache/d73b6153.exe (bishop-int: Export map cut the name to its first 25 letters and exported it under that other name).

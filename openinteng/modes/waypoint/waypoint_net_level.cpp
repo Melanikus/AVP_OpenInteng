@@ -1,4 +1,4 @@
-// See waypoint_net_level.h. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See waypoint_net_level.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // NAMED: the loader takes an AI module's slaves in its AIMODMAS list's order; entry_markers.h takes them in the file's order after the master. The first exit to a neighbour can differ
 // only when two slaves both lead to it; the master's own entries come first either way.

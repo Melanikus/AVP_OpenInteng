@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first): Strategy Data's 66 MULTIPLE TARGET SWITCH, HIS PATH, now EDITED AS A FORM (Vasquez 2026-11-24, strategy_forms.h; the owner: "no more text that can be clicked ...
+# ACCEPTANCE (red first): Strategy Data's 66 MULTIPLE TARGET SWITCH, THE PATH, now EDITED AS A FORM (2026-11-24, strategy_forms.h; the owner: "no more text that can be clicked ...
 # add a little + on the very next line so one can click the plus and append a switch ... we want the append behavior (not everytime it resets the list)"). Before 11-24 this scenario drove the
-# page FUN_0052f700 (Frost 11-16; strategy-data.md S-K66-1..7) and its P form FUN_0052ea70. The form holds the same fields with the same rules: Rest State (+0x14, a whole word), Mode (all
+# page FUN_0052f700 (11-16; strategy-data.md S-K66-1..7) and its P form FUN_0052ea70. The form holds the same fields with the same rules: Rest State (+0x14, a whole word), Mode (all
 # five), Seconds, Security, Switch off message (+0x38's bits 1 and 2, modes 0 to 2), and the Targets, a line each: its object, Pick (the page's T), On (the request's bit 0, the page's S),
 # Extra data... (E on that row), Duplicate (D), Remove (Shift + D); a "+" line that APPENDS one (on: request 1, as the collector, 0x53035f); ten a page with < and >; then the Links.
-# The expectations are the level's BYTES (read with Drake's rif-read, scratchpad multi-bytes.js), not our output: Temple exitmultiswitch: Rest 1, Mode 1 (Wait), flags 0x80000000, 4
+# The expectations are the level's BYTES (read with the rif-read, scratchpad multi-bytes.js), not our output: Temple exitmultiswitch: Rest 1, Mode 1 (Wait), flags 0x80000000, 4
 # targets (downdoor02, downdoor01, S363, "delay temple sealed sound") all request 1, 4 links; s353multiswitch: Rest 0, Wait, 23 targets, requests 1 0 0 1 1 0 0 0 0 0 3 0 ... (target 10
 # is 3: on, with extra data), the rest 0, no links.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF
@@ -111,7 +111,7 @@ key Esc
 wait 300
 expect-no-dialog
 
-# ---- THE COPY, read back through the game's own loader (Vasquez 11-17, the 66 read-back; each change above kept in the file). exitmultiswitch must hold Rest State 0 and the switch-off
+# ---- THE COPY, read back through the game's own loader (11-17, the 66 read-back; each change above kept in the file). exitmultiswitch must hold Rest State 0 and the switch-off
 # bit 1 (flags 0x80000000 -> 0x80000002), Mode 1 (Wait) and its 4 targets in their stock order (read 11-17 by switch_survey on Temple: downdoor02, downdoor01, S363, "delay temple sealed
 # sound"), rows 0 and 1 with request 0, rows 2 and 3 with request 1, and its 4 links; every other strategy byte for byte the original's. RED on the stock file read as the copy: Rest State
 # 1, flags 0x80000000, requests 1 and 1.

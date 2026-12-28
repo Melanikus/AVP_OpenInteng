@@ -42,7 +42,7 @@ const parse = (lines) => tool.parseRecords(lines.join('\n') + '\n');
 	check(lowZero && lowZero.at.offset === 'A2B3', 'leading zeros of an offset are dropped');
 }
 
-// ---- the new shapes of the format (Apone's notes, 12-20)
+// ---- the new shapes of the format (the notes, 12-20)
 {
 	const abort = parse(['crash: code SIGABRT (6) at libc.so.6+9A5FC, address none', 'crash: on the stack: libc.so.6+9A5FC open_inteng+9F00']);
 	check(abort.records.length === 1 && abort.said.length === 0 && abort.records[0].address === 'none', 'a signal the program sent itself (abort) has "address none": read, nothing said');

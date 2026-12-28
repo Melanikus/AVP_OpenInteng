@@ -1,7 +1,7 @@
 # ACCEPTANCE (construction-audit.md section 6: "the found list: none"): LEAVING THE HUB LETS GO OF FIND SMALL MODULES' LIST. inteng's leave (FUN_004476d0 0x4476f1-0x44776a) frees the list
 # (DAT_00631250), so on the way back G, which steps through that list only (FUN_004452b0 0x446b11: "only with a found list"), has nothing to step to. A person who found small modules, went to
 # Adjacent Modules and came back must not find G taking the camera to a small module of the old list.
-# His path: Find Small Modules (0.5 m to start with: 4 typed), one chosen, Mode > Adjacent Modules, Mode > Exit, G.
+# The path: Find Small Modules (0.5 m to start with: 4 typed), one chosen, Mode > Adjacent Modules, Mode > Exit, G.
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

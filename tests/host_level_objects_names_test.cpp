@@ -1,6 +1,6 @@
 // The test that the object list's rows keep their names (level_objects.h LevelObjects_Read; host::LevelObject's name is a pointer). A virtual object's row points at a copy
 // of its name the list keeps; that copy must stay as it is while the rows are in use, so a later read (of another level, or by another feature in the middle of a loop over
-// the first rows) must not take it away. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (Bishop's sweep for borrowed pointers into strings changed later:
+// the first rows) must not take it away. Written 2026-11-18 for AVP_OpenInteng (the sweep for borrowed pointers into strings changed later:
 // before, one list of names was emptied and filled again by every read, so the rows of the read before pointed at the next level's names, or at freed memory).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

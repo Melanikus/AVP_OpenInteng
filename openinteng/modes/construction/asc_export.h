@@ -1,5 +1,5 @@
 // asc_export.h: the numbers inteng's Write Asc File puts in a .asc: for each object its vertices and faces, and the little marker box at the end.
-// Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (P7, level export). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// Written 2026-11-15 for AVP_OpenInteng (P7, level export). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 //
 // WHAT IS HERE AND WHAT IS NOT. Everything below is the number-making of FUN_00506f90 (Write Asc File) and FUN_00506b00 (one object), as read in

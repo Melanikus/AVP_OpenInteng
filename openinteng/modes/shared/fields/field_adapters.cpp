@@ -1,4 +1,4 @@
-// See field_adapters.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see
+// See field_adapters.h. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 
 #include "field_adapters.h"
@@ -181,7 +181,7 @@ namespace host
 		}
 
 		// A chunk inteng never lets you change (the level's settings: inteng has no screen for them, they were the old CENCON tool's dialogs) is shown
-		// and never edited: every descriptor is read-only, so the panel takes no value for it and EditFromPanel refuses it (Bishop's audit 2026-11-15)
+		// and never edited: every descriptor is read-only, so the panel takes no value for it and EditFromPanel refuses it (the audit 2026-11-15)
 		if (readOnly)
 		{
 			for (size_t i = 0; i < more.list.size(); i++)

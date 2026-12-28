@@ -1,5 +1,5 @@
 // verify_objects: the check of a scenario's saved copy for the objects it must have taken out or kept, read back through the game's own loader (as verify_strategy). Written 2026-11-17
-// by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_objects.exe <the copy it saved> gone|kept|track|notrack <an object's name> [gone|kept|track|notrack <name>] ...
 //      ... tracksound <name>|<index>|<wav>|<inner>|<outer>|<volume>|<pitch>|<flags>   ... notracksound <name>|<index>   ... trackpivot <name>|<section>|<sx>|<sy>|<sz>|<ex>|<ey>|<ez>   ... at <name>|<x>|<y>|<z>   ... near <name>|<x>|<y>|<z>|<within>   ... up <name>|<ux>|<uy>|<uz>|<within>
@@ -268,7 +268,7 @@ static void CheckUp(OpenLevelFile &level, std::string const &asked)
 // "touching <name>|<px>|<py>|<pz>|<nx>|<ny>|<nz>|<within>": the object's box TOUCHES the surface through (px py pz) whose normal, pointing out of it, is (nx ny nz) (65536 = length 1, any
 // length but 0): of the eight corners of its shape's box (its SHAPE chunk's min and max, the shape's own frame), turned by its OBJHEAD1 turn with the turn's own matrix R (as "up" above) and
 // put at its place, the one deepest along the normal is on that plane, within <within> (the file's units) either way: not floating off it, not sunk into it. For placement mode's place
-// (Frost 11-19, Bishop's order: the push-out off the surface is the box's extent on the side that meets it).
+// (11-19, the order: the push-out off the surface is the box's extent on the side that meets it).
 static void CheckTouching(OpenLevelFile &level, std::string const &asked)
 {
 	std::vector<std::string> const fields = BarFields(asked, 8);
@@ -628,7 +628,7 @@ static void CheckModFlags(OpenLevelFile &level, std::string const &asked)
 
 // "gameflags <name>|<mask>|<word>": the module's flag bits AS THE GAME'S LOADER TAKES THEM, ANDed with the mask, are the word. The loader ORs a MODFLAGS's word into
 // the module's flags only when it has one (projload.cpp 2232-2234, "if(mfc) ... m_flags|=mfc->Flags"), so a module with no MODFLAGS has none of these bits: for a
-// check that a bit is CLEAR (Drake 11-21: an auto-plot with the Airduct box unticked writes no MODFLAGS, and stock PROC11 and med16 have none). modflags, above,
+// check that a bit is CLEAR (11-21: an auto-plot with the Airduct box unticked writes no MODFLAGS, and stock PROC11 and med16 have none). modflags, above,
 // still wants the chunk itself
 static void CheckGameFlags(OpenLevelFile &level, std::string const &asked)
 {
@@ -968,7 +968,7 @@ int main(int argc, char **argv)
 		}
 		else if (what == "virtualbeside")
 		{
-			// "<new>|<beside>|<axis and way>", the way one of -x +x -y +y -z +z (Drake 2026-11-24, Create Virtual Object's six moves, virtual_object.h): the virtual object <new> stands where
+			// "<new>|<beside>|<axis and way>", the way one of -x +x -y +y -z +z (2026-11-24, Create Virtual Object's six moves, virtual_object.h): the virtual object <new> stands where
 			// <beside> stands but for that one axis, on that side of it, more than 600 file units away (inteng's 60000 past the extents: so not inside it) and less than 5000; the step is
 			// printed, so a run on inteng's shape 13 can be read for its 1100 (stock Derelict's stacks)
 			std::string const spec = argv[a + 1];

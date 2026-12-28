@@ -1,5 +1,5 @@
 // The test for openinteng/engine/model/undo_ring.cpp: inteng's undo ring (FUN_0057e5c0 / e630 / e810 / e940 / e960 / e820 / e6d0 / e770 / eb00). Written 2026-11-18 by
-// Melanikus (Frost) for AVP_OpenInteng (TM-A ruling 5, texture-map-closeout-frost.md "RULING 5 READ"). AVP_OpenInteng's own code: see License.txt,
+// Melanikus for AVP_OpenInteng (TM-A ruling 5, texture-map-closeout-frost.md "RULING 5 READ"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Every expected order and slot below is traced by hand through inteng's code:

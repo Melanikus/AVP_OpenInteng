@@ -1,9 +1,9 @@
-// The test for Load > Browse... and a SHORTCUT (openinteng/modes/video/video_mode.cpp VideoMode_Browse; Vasquez's Video mode review, the NIT; Drake 11-22). Windows' Open dialog, asked
+// The test for Load > Browse... and a SHORTCUT (openinteng/modes/video/video_mode.cpp VideoMode_Browse; the Video mode review, the NIT; 11-22). Windows' Open dialog, asked
 // without OFN_NODEREFERENCELINKS, gives back a picked shortcut (.lnk) as its TARGET, and checks that target is there itself first: for a target on \\server\..., the dialog
 // contacts that computer before any check of ours sees the path. With the flag, the .lnk comes back as itself, and the drop's check (video_drop.h, the one list of endings)
 // refuses it as no video.
 // HOW: the dialog is modal and needs someone at the screen, so it is not driven here. This reads VideoMode_Browse's flags from the source (as editor_start_test checks the
-// editor's start), and runs the real check on a .lnk path. Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// editor's start), and runs the real check on a .lnk path. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <stdio.h>

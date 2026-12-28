@@ -1,6 +1,6 @@
 // movable_virtual_object.cpp: movable.h's adapter for a Strategy VIRTUAL OBJECT (a VIOBJECT > VOBJPROP of SPECLOBJ): its place read with VirtualObject_List and written with
 // the new VirtualObject_SetPlace (virtual_object.h), which changes only the VOBJPROP's three place numbers; its name, size, ID and strategy stay as they are. A virtual object
-// holds no turn. The write goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 by Melanikus (Frost) for
+// holds no turn. The write goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH ONE: by the ref's ID (the VOBJPROP's 8 bytes: md5("VirtOb" + name), virtual_object.h). An all-zero ID names none.

@@ -1,5 +1,5 @@
 // host_menu_font_test: inteng's menu font file read as hostile input (menu_font.h). Every refusal is checked on a file made wrong in that one way, and named. Written
-// 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 #include <string.h>

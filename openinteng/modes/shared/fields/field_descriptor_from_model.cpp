@@ -1,4 +1,4 @@
-// See field_descriptor_from_model.h. Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See field_descriptor_from_model.h. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "field_descriptor_from_model.h"

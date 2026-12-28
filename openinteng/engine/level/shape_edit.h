@@ -1,5 +1,5 @@
 // shape_edit.h: the host side of the shape model: reading an object's shape from the open level, and putting a changed shape's numbers back
-// through the edit store. P11, slice 2. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// through the edit store. P11, slice 2. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. An object (an RBOBJECT chunk) names its shape by number, and the game's chunk library pairs the two (Object_Chunk::

@@ -1,12 +1,12 @@
 // verify_movable.cpp: the check program of the gizmo scenarios for P2's kinds (tests/scenarios/acceptance-gizmo-*.txt): a thing's place and turn in a level saved by Save a copy, read back
 // through the game's own loader, compared with the same thing in the level as it was opened. Each kind is read with its movable.h adapter, whose own readers (the special objects', the
-// lights', the virtual objects', the entry points', the placed hierarchies') the unit tests check against the chunks. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// lights', the virtual objects', the entry points', the placed hierarchies') the unit tests check against the chunks. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_movable <the level as opened> <the saved copy> <kind> <which> <check> [<check> ...]
 //   kind: start, particle, sound, generator, badguy (their number among their kind, from 0), hierarchy (its number), light (its place in the set, from 0),
 //         virtual (its name), entry (<module object index>:<marker number>), placed (a placed object's name: the first of that exact name in the level as opened, then by its ID;
-//         Frost 11-19, placement mode's closest axis)
+//         11-19, placement mode's closest axis)
 //   check: moved x | moved y | moved z   the copy's place is 10 mm or more from the opened one's along that axis, and within 1 mm on the other two (the turn as it was)
 //          moved-any                     the copy's place is 10 mm or more from the opened one's (an entry point is held inside a box by its writer)
 //          turned                        the copy's turn is 5 degrees or more from the opened one's, and its place within 1 mm

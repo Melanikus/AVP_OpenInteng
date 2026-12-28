@@ -1,6 +1,6 @@
 // tool_buttons.h: A8, the buttons (owner-intent item 8, Melanikus: "Both"): a TOOL ROW across the top of the view and ACTION BUTTONS at the foot
 // of the left panels. Each button does exactly what its menu item does (it holds that item's action number, which the editor runs through the same
-// door), lit while its state is on, and off when the item is off. Window-free, so a test can drive it. Written 2026-11-15 by Melanikus (Dietrich)
+// door), lit while its state is on, and off when the item is off. Window-free, so a test can drive it. Written 2026-11-15
 // for AVP_OpenInteng (A8). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH BUTTONS. "A button for a tool that isn't built yet isn't shown" (owner-intent 8), so only what exists:

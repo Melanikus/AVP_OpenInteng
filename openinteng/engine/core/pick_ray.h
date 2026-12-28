@@ -1,5 +1,5 @@
 // pick_ray.h: the line from the camera through a click on the level's view, as plain sums a test can drive. Written 2026-11-14 by
-// Melanikus (Frost) for AVP_OpenInteng (click-picking). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (click-picking). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A click picks what the game's own line of sight finds along this line (pick_game.h), so the line has to go through exactly the pixel
 // that was clicked. It's the game's own drawing worked backwards:
@@ -76,7 +76,7 @@ namespace host
 	// not ahead of the camera (its distance ahead, the view's third number, is not above 0) or the camera is refused; *ahead is that distance in the game's units.
 	bool PickRay_Project(const PickCamera &camera, const int32_t world[3], double *pixelX, double *pixelY, double *ahead);
 
-	// THE ONE RULE FOR A NUMBER WORKED OUT IN DOUBLES FOR A PLACE IN THE WORLD OR A PIXEL OF THE VIEW (Tao 1; Vasquez's review of 33fbce2a,
+	// THE ONE RULE FOR A NUMBER WORKED OUT IN DOUBLES FOR A PLACE IN THE WORLD OR A PIXEL OF THE VIEW (Tao 1; the review of 33fbce2a,
 	// 2026-11-29). A point projected onto the view, or pulled toward the eye, can come out any size: a handle kilometres to one side and a hair
 	// ahead of the eye (a crafted level kilometres wide: hostile input) lands millions of pixels off the view, or past what an int32 holds once
 	// pulled, and a cast to a whole number of a number past it is undefined. So every such number goes through here before anything makes it

@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (Frost 2026-11-21, Bishop's plan for the owner's track import, step 4: "track-import --pool-free-mib N replaces the fixed 4 MiB", red: 10 MiB on Colony).
+# ACCEPTANCE, HIDDEN (2026-11-21, the plan for the owner's track import, step 4: "track-import --pool-free-mib N replaces the fixed 4 MiB", red: 10 MiB on Colony).
 # The proof of an import is the game's own count of the level it wrote (tools/track-import/track_pool_budget.h): the editor opens it through the game's loader in the game's
 # order, and its state line's "levelmemory" says what the level took of its 40 blocks of 1 MiB (level_view.cpp, LevelView_MemoryWords).
 # The level: demo-track-pool/Genshd1.RIF (SHA256SUMS and REPORT.txt beside it): stock Colony (19f00eae) with 20 track objects of 3,000 sections each (10.3 MiB of tracks),

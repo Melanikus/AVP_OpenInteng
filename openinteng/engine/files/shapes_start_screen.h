@@ -1,18 +1,18 @@
 // shapes_start_screen.h: SHAPES PART 3 in the editor: the FOUND form at the start, the player's maps searched one a frame, the list written, the level
-// opened again. Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng, on Bishop 2's order (alpha.6), to Drake's spec
+// opened again. Written 2026-11-23 for AVP_OpenInteng, on Bishop 2's order (alpha.6), to the spec
 // (AvP-docs/director/plan-first-launch-shapes.md, and his answers of 11-23). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AT THE START, once the level is open (editor_main.cpp): the list of maps already searched is read from AVP_OpenInteng.ini (shapes_scanned.h), and the maps
 // found (shapes_start.h ShapesStart_MapsFound).
 //   - NO LIST YET (the player never said Yes): when there is something to search (shapes_start.h ShapesStart_ShouldAsk), the FOUND form opens over the level
-//     at the first frame it can (Drake's Dialogs_Form, first_launch_ui.h: where Open Inteng is, where it belongs, what it found, "Make them now?"). Yes searches
+//     at the first frame it can (the Dialogs_Form, first_launch_ui.h: where Open Inteng is, where it belongs, what it found, "Make them now?"). Yes searches
 //     every map; Not now searches nothing and the form asks again at the next start (the owner: "Ask again next start").
 //     (Only while the Construction hub is the screen and quiet: see THE QUESTIONS ARE THE HUB'S below.)
 //   - A LIST (Yes was said once): every map not on it is searched, without asking (the owner: "whenever any new map not in its ini is found it'll scan it too").
-// EACH FRAME, ONE MAP (Drake's trigger, shapes_trigger.h), so the editor keeps drawing: read once and hashed, those very bytes searched (shapes_start.h), new
+// EACH FRAME, ONE MAP (the trigger, shapes_trigger.h), so the editor keeps drawing: read once and hashed, those very bytes searched (shapes_start.h), new
 // shapes written CREATE_NEW into <game>\shape_rifs. A level the editor opens later joins the search. AT THE END the list is written into the ini (every other
 // byte kept, first_launch_screen.h FirstLaunch_WriteIni), the status line says it ("Shapes: 2 new maps scanned, 5 new shapes in shape_rifs"), and after the
-// first search that wrote any shape the open level is opened again, so its new shapes are drawn (Drake's condition; the editor's reopen checks that nothing
+// first search that wrote any shape the open level is opened again, so its new shapes are drawn (the condition; the editor's reopen checks that nothing
 // runs on it and nothing is unsaved). AT THE CLOSE a list that changed since is written too, so an editor closed mid-search keeps what it searched.
 // A MAP NOT BY REBELLION, opened, with shapes shape_rifs lacks, asks first (the disclaimer: Continue, or Don't load this map's shapes). THE QUESTIONS ARE THE HUB'S: the FOUND form and
 // the disclaimer open only while the Construction hub is the screen and quiet (the setting's hubIsQuiet); on any other screen they wait, the search stopped behind the disclaimer, and

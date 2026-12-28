@@ -1,4 +1,4 @@
-# ACCEPTANCE: AutoLink > Load from file (0xa3) on his path (Dietrich, 2026-11-16; FUN_004c8be0, dump-full-2 64700; autolink_mlf.h, autolink_runner.h StartFromFile).
+# ACCEPTANCE: AutoLink > Load from file (0xa3) on the path (2026-11-16; FUN_004c8be0, dump-full-2 64700; autolink_mlf.h, autolink_runner.h StartFromFile).
 # The level's module file beside it (its name with ".mlf"): each record a module's name and place and a camera; the module is made current with its links kept, ONE picture is drawn from the
 # record's camera (with the doors' second pictures) and what it sees goes in the module's tree; "Right click to cancel" at (200, 200); at the end the LAST module done stays current (inteng
 # does not make the old one current again). THE LEVEL: a copy of Invasion with a one-record module file for gARAGDOR, its camera the first view AutoLink itself draws for it; both made by

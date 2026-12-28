@@ -1,4 +1,4 @@
-// See object_edit.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (S5). AVP_OpenInteng's own code: see License.txt,
+// See object_edit.h. Written 2026-11-15 for AVP_OpenInteng (S5). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "object_edit.h"
@@ -285,7 +285,7 @@ namespace host
 			return false;
 		}
 
-		// S-35a (Drake 2026-11-17): the header (SHPHEAD1) of the shape numbered `shape` made again with its list of object names as the library's save makes it
+		// S-35a (2026-11-17): the header (SHPHEAD1) of the shape numbered `shape` made again with its list of object names as the library's save makes it
 		// (Shape_Header_Chunk::prepare_for_output: the names of the objects the loader gave the shape, every object whose header names that number, in the level's order:
 		// File_Chunk::post_input_processing), so after an object is added, renamed or taken out the level held still pairs with the bytes a save prepares, as inteng's own
 		// tree does after its save. Every other byte of the header is kept (its version too: the save adds one). The shape's chunk and the file's heading take the new size.
@@ -1119,7 +1119,7 @@ namespace host
 			}
 
 			// No check of who names the object, as inteng's Copy / Assign / Delete (FUN_00528340 / FUN_00528830 / FUN_00528790) have none: the names stay, and the game follows each by name when a level
-			// starts (avpx bh_types.cpp AssignAllSBNames), null-safe and checking the kind it finds (Bishop's ruling 11-16, strategy-data-kinds.md S-KC-15; tests/host_strategy_named_test.cpp)
+			// starts (avpx bh_types.cpp AssignAllSBNames), null-safe and checking the kind it finds (the ruling 11-16, strategy-data-kinds.md S-KC-15; tests/host_strategy_named_test.cpp)
 			PutStrategy(image, object, put);
 			return FromLoader(file->ReplaceLevel(image));
 		}

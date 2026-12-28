@@ -1,6 +1,6 @@
 // generator_settings.h: edobtype.dll's "Generator Settings" window (resource 133; export edit_generator 0x100015f0) as numbers: what its controls show for a generator, and what OK makes of what is
 // typed, in the DLL's own order with MFC's own words for a refusal. The window itself (the layout of resource 133) is drawn by the editor (editor_main.cpp GeneratorSettingsWindowShow).
-// Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng (A-8, reassess/object-placement.md OP-131; edobtype-dialogs.md section 2). AVP_OpenInteng's own code: see License.txt.
+// Written 2026-11-16 for AVP_OpenInteng (A-8, reassess/object-placement.md OP-131; edobtype-dialogs.md section 2). AVP_OpenInteng's own code: see License.txt.
 //
 // WHAT THE DLL DOES (re-read 11-16 on edobtype-dump-1 / edobtype-listing-1):
 // - The constructor 0x10001ed0 copies the exe's struct (the generator's flags, its 15 weights, the two rates, Max NPCs) into the window's members; the flags get 0x8000000 (the advanced generator) at once;

@@ -1,4 +1,4 @@
-// video_mode_layout.h: WHERE THE VIDEO SCREEN PUTS THINGS (the owner's Video mode, alpha.5 item 2; Drake's screen, video_mode_screen.h), as plain numbers with no
+// video_mode_layout.h: WHERE THE VIDEO SCREEN PUTS THINGS (the owner's Video mode, alpha.5 item 2; the screen, video_mode_screen.h), as plain numbers with no
 // drawing, so a test can check every place. Inside the level's view, in the editor's own pixels:
 // - at the top, the lines of words (the video's name and size, the fit, the cut, the volume), one under the other;
 // - at the foot, the controls' frame: the buttons in a row, left to right, a new row when the next would not fit, each row centred, the frame round them all;
@@ -6,7 +6,7 @@
 //   128 x 96 (video_mode.h VideoModeView::sourceRect, in the source's own pixels). Fit's rectangle reaches past the picture where its black bars go, so the two are
 //   fitted as one: the picture and its rectangle always both show, whole.
 // Hostile numbers (a size of 0, a rectangle that is not a number or has no size, a view too small) give no picture and no rectangle, never a box outside the view.
-// Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>

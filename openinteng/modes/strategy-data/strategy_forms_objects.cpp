@@ -1,5 +1,4 @@
-// The objects' forms (strategy_forms.h): 62 Placed Object, 77 Volume of Death, 78 Self Destruct, 73 Message, 70 Mission Objective. Written 2026-11-24 by Melanikus
-// (Vasquez, the empty start; Dietrich writes the rows) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The objects' forms (strategy_forms.h): 62 Placed Object, 77 Volume of Death, 78 Self Destruct, 73 Message, 70 Mission Objective. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The rows hold what each kind's page edits today (strategy_views.cpp, its Lines and Click functions), with the same fields and the same rules; the words are the page's own:
 //   78 Self Destruct: the Time, in seconds, 0 to 32767 (the page's "Time : %d"; its box asked "Time until destruction (seconds)").
@@ -10,7 +9,7 @@
 //   73 Message: bit 0 of the flags (Message starts activated / deactivated), the String number (0 to 450, the loader's range), and the page's press on its String line, which
 //      opens our Message window: its box lists the numbers the FMVs folder has a film for, and its Play plays one.
 //   70 Mission Objective: the Description and Completed Message numbers (0 to 450), the Order Number (any whole number), Shown and Possible at start (bits 0 and 1 of the
-//      flags), Special (Nothing / Complete level), and the alterations upon completion as a list (Vasquez's List row): each line an objective and its Visible / Possible bits.
+//      flags), Special (Nothing / Complete level), and the alterations upon completion as a list (the List row): each line an objective and its Visible / Possible bits.
 // A kind is switched to its form (its case below gives rows and true) only once it is complete and tested.
 
 #include "strategy_forms.h"

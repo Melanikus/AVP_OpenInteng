@@ -1,5 +1,5 @@
 // texture_shared.cpp: the Texture Map's shared calls (see texture_shared.h): the undo of the polygon screen's edits. TextureWrapPolygon is in texture_map_screen.cpp,
-// beside the pairing it reads. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng; the edits ring 2026-11-18. AVP_OpenInteng's own code: see License.txt,
+// beside the pairing it reads. Written 2026-11-17 for AVP_OpenInteng; the edits ring 2026-11-18. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include "texture_shared.h"
 

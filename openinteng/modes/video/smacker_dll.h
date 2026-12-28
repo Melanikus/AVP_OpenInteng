@@ -1,5 +1,5 @@
 // smacker_dll.h: Barry's Smacker decoder (avpx/dependencies/libsmackerdec, LGPL 2.1), as the FMV preview calls it: a table of the library's functions.
-// Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // LINKED IN (2026-11-21, the owner's order through Bishop: "GET MY DECODER OUT, WORKING", "STATIC LINK, SEPARATE BARRY'S LIBS"): the library is a static
 // library of its own, built from its own sources with its own settings (projects/windows/libsmackerdec_static.vcxproj), and the editor links it, so no

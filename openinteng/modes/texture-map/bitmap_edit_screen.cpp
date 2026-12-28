@@ -1,5 +1,4 @@
-// bitmap_edit_screen.cpp: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (bitmap_edit_screen.h says what and why). Written 2026-11-29 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// bitmap_edit_screen.cpp: TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (bitmap_edit_screen.h says what and why). Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "bitmap_edit_screen.h"
 
 #include <windows.h>
@@ -39,7 +38,7 @@ namespace
 		host::Dialogs_Message(words);
 	}
 
-	// A list's name as it is SHOWN (Drake's review of 2a77529c, NIT 2): the names are the level's, so hostile, and are shown only in the editor's safe text;
+	// A list's name as it is SHOWN (the review of 2a77529c, NIT 2): the names are the level's, so hostile, and are shown only in the editor's safe text;
 	// the calls are given the name itself
 	std::string Shown(std::string const &name)
 	{
@@ -118,7 +117,7 @@ namespace
 				return;
 			}
 
-			// the level asked in, still open (Drake's review of 2a77529c, NIT 1): never an entry of the same name in another level
+			// the level asked in, still open (the review of 2a77529c, NIT 1): never an entry of the same name in another level
 			if (!editedLevel || openLevelName != asked.level)
 			{
 				Say("Replace texture: nothing replaced: the level changed while the form was open");
@@ -174,7 +173,7 @@ void host::BitmapEditScreen_Rename()
 		return;
 	}
 
-	// A NAME THE GAME WON'T OPEN (Tao 3; Drake's review of 2a77529c, MUST 1): no path is made of it and nothing is read through it; its slot can still be given
+	// A NAME THE GAME WON'T OPEN (Tao 3; the review of 2a77529c, MUST 1): no path is made of it and nothing is read through it; its slot can still be given
 	// a picture of its own by Replace
 	if (char const *const refused = LevelFileName_WhyRefused(entry.name.c_str()))
 	{
@@ -206,7 +205,7 @@ void host::BitmapEditScreen_Rename()
 			return;
 		}
 
-		// the level asked in, still open (Drake's review of 2a77529c, NIT 1): never an entry of the same name in another level
+		// the level asked in, still open (the review of 2a77529c, NIT 1): never an entry of the same name in another level
 		if (!editedLevel || openLevelName != level)
 		{
 			Say("Rename texture: nothing renamed: the level changed while the box was open");

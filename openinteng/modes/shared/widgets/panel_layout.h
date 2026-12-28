@@ -1,5 +1,5 @@
 // Where the editor's fixed panels go in its window: a toolbar along the top, the object list on the left, the field panel on the right,
-// a status line along the bottom, and the level's view in the middle. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng.
+// a status line along the bottom, and the level's view in the middle. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES. The panels are fixed, with no docking (R-INT-6). Their places are plain sums from the window's size, so they're tested at

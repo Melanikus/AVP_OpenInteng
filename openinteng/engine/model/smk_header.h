@@ -1,5 +1,5 @@
 // smk_header.h: a Smacker video's header read as HOSTILE input, before any decoder sees a byte, and what the editor says about a message FMV. Pure: bytes in, numbers and words out.
-// Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (the owner's FMV finder, through Bishop; facts: AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md). AVP_OpenInteng's
+// Written 2026-11-18 for AVP_OpenInteng (the owner's FMV finder, through Bishop; facts: AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE HEADER (the first 104 bytes of a Smacker file, every number little-endian; the same reading as AvP-docs/tools/po/smk-info.js): +0 "SMK2" or "SMK4", +4 width, +8 height,
@@ -63,7 +63,7 @@ namespace model
 	std::string SmkHeader_Words(SmkHeader const &header);
 
 	// A length in seconds as SmkHeader_Words says it: one decimal at most, none on a whole number ("6 s", "3.5 s"). The Video mode says its lengths with it too,
-	// so a clip and the film made from it say a length the same way (Frost's acceptance, 2026-11-22: "6.0 s" there, "(6 s)" here)
+	// so a clip and the film made from it say a length the same way (the acceptance, 2026-11-22: "6.0 s" there, "(6 s)" here)
 	std::string SmkHeader_SecondsWords(double seconds);
 
 	// The game's message FMV names (FmvCutscenes.cpp StartTriggerPlotFMV: "FMVs/message%d.smk"): true when `name` (a file name, no folder) is "message<n>.smk" in any capitals with

@@ -1,5 +1,5 @@
 // verify_journey: the check of THE MAPPER'S JOURNEY (tests/scenarios/acceptance-mapper-journey.txt): a level its one player start was taken out of, then given a start, an object, a texture
-// and a light by his path, read back with the game's own loader. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// and a light as a person does it, read back with the game's own loader. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_journey.exe <the level with no start> <the copy saved at the end> <start x|y|z> <object name> <light x|y|z> <within> [<picture file name>]
 // CHECKS: both are read by the game's loader; the level with no start has none; the copy has exactly ONE player start (the game starts the player at the first, projload.cpp

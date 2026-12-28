@@ -2,12 +2,12 @@
 // POC (chain A, opscen03 - Ops01 - opscen02), were refused by the auto-plot: "box 0 cannot reach box 1". Each is a room on two floors 1.95 m apart, an upper floor at one
 // doorway and a lower floor at the other, joined by four treads. The volume planner made a floor box for each floor and none for the treads (each tread is a flat patch too
 // small or too narrow to be a floor of its own), so the plan was two networks that never meet, one at each doorway, and none of it was written.
-// Drake's hand-built chain (hand4, make-spec4.js; the owner's in-game PASS, 63 boxes) joins the two halves on the floor with boxes over the treads, linked to both floors, and
+// The hand-built chain (hand4, make-spec4.js; the owner's in-game PASS, 63 boxes) joins the two halves on the floor with boxes over the treads, linked to both floors, and
 // on the ceiling with one box over the treads' ceiling, linked to the upper and the lower ceiling, so an alien walks or hangs from one doorway to the other.
 // The cells below are the grid's own for opscen03 (lanes.exe cells on a copy of the stock Genshd1.RIF, sha8 19f00eae, 11-21): 300 mm cells, 20 across (x -63450 .. -57750),
 // one more at x -57450 on the lower floor near its doorway; the floor and the ceiling over each cell as the grid gives them (at a tread's edge the grid gives two cells,
 // the higher tread's and the lower one's, the lower one's "ceiling" being the tread over it).
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <map>

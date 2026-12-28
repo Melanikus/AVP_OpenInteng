@@ -1,5 +1,5 @@
 // verify_merge.cpp: the check of Texture Map's Merge save (TM-B 2c, acceptance-texture-map-merge-save.txt): one object's shape's SHPMRGDT numbers in the level the editor opened and in the copy
-// it saved, read with the game's own loader. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// it saved, read with the game's own loader. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_merge.exe <the level the editor opened> <the copy it saved> <object name> <a> <b> parted | paired | same
 //   parted: polygons a and b were each other's partner before and are -1 both after; paired: each other's partner after; same: a and b as before. In every case every other number is as it was.

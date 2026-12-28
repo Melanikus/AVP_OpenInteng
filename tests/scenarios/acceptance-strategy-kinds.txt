@@ -1,5 +1,5 @@
-# ACCEPTANCE: Strategy Data's KINDS on Melanikus's path (Drake, 2026-11-16, PHASE 2 of MAPPING-ORDERS-2026-11-16.md): each kind's Edit view as inteng draws and answers it.
-# Every block is traced in AvP-docs\engine\inteng\reassess\strategy-data-kinds.md (the row numbers S-KC-n / S-K<kind>-n are given). His path: the file opened as a double click (start-args), the bar clicked where it is
+# ACCEPTANCE: Strategy Data's KINDS on Melanikus's path (2026-11-16, PHASE 2 of MAPPING-ORDERS-2026-11-16.md): each kind's Edit view as inteng draws and answers it.
+# Every block is traced in AvP-docs\engine\inteng\reassess\strategy-data-kinds.md (the row numbers S-KC-n / S-K<kind>-n are given). The path: the file opened as a double click (start-args), the bar clicked where it is
 # drawn, the object clicked in the view, the RIGHT button's pop-up, the window's buttons, the view's lines clicked, the dialogs answered by typing in their box and clicking Ok. Pictures after each step.
 # The level is Invasion, a read-only stock copy: nothing here saves over it.
 # The view's lines are placed from the WINDOW's top, as inteng's (FUN_0057bd90: y 0 is the top; the bar, hidden until asked for, would cover 0..32): a line inteng draws at y = Y is clicked at window y = Y + 8.
@@ -23,7 +23,7 @@ click-popup 4
 expect-dialog Select Strategy
 click-button Door
 wait 400
-# (Drake 2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: the drop-downs write as they are picked, the times at Ok; a time out of its range is refused
+# (2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: the drop-downs write as they are picked, the times at Ok; a time out of its range is refused
 # with its range said and the form comes back as it was left, where the page took it as nothing)
 expect-dialog APCmod : Door
 picture 2
@@ -81,7 +81,7 @@ click-button Yes
 expect-dialog Select Strategy
 click-button Switch_Door
 wait 400
-# (Drake 2026-11-25) its edit is a FORM now (strategy_forms_modules.cpp): the one row, the Associated door, (none) for the null ID; the pick is the row's Pick button, the same pick
+# (2026-11-25) its edit is a FORM now (strategy_forms_modules.cpp): the one row, the Associated door, (none) for the null ID; the pick is the row's Pick button, the same pick
 expect-dialog APCmod : Switch door
 expect-field-has strategyform Associated door
 expect-dialog-text (none)
@@ -135,7 +135,7 @@ expect-dialog Select Strategy
 click-button Lighting_Effects
 wait 400
 expect-dialog Light FX
-# (Drake 2026-11-25: Light FX RESTYLED as the strategy forms: the light type and the Up / Down default are drop-downs, the four times number boxes; what OK stores is the dialog's own)
+# (2026-11-25: Light FX RESTYLED as the strategy forms: the light type and the Up / Down default are drop-downs, the four times number boxes; what OK stores is the dialog's own)
 expect-dialog-text Random Flicker|(none)|0|0|0|0
 picture 21
 # Strobe, Down, Up fading 2.5; OK -> the debug box "Radio num = 1" every OK shows (0x1001f0b8: COPIED, NAMED for Melanikus's veto), Ok -> stored
@@ -347,7 +347,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# (Drake 2026-11-24: the Fan edits in a FORM now, strategy_forms_modules.cpp FanRows: its three boxes, written at Ok; a number out of its range is refused with its range
+# (2026-11-24: the Fan edits in a FORM now, strategy_forms_modules.cpp FanRows: its three boxes, written at Ok; a number out of its range is refused with its range
 # and the form comes back as it was left, where the page took it as nothing)
 expect-dialog Fan1 : Fan
 expect-dialog-text 10|10|100
@@ -362,7 +362,7 @@ form-field 3 200
 picture 29
 click-button Ok
 expect-no-dialog
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog Fan1 : Fan
@@ -381,7 +381,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# (Drake 2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
+# (2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
 expect-dialog Platlift : Platform Lift
 expect-dialog-text Starts disabled|Once enabled , continues working until switched off
 click-combo 1
@@ -392,7 +392,7 @@ expect-dialog-text Starts enabled|Becomes disabled after one use
 picture 30
 click-button Ok
 expect-no-dialog
-# opened again (Edit Strategy, item 0x7): what was written (Dietrich's NIT on 679b0594)
+# opened again (Edit Strategy, item 0x7): what was written (the NIT on 679b0594)
 item 0x7
 wait 400
 expect-dialog Platlift : Platform Lift

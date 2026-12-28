@@ -1,4 +1,4 @@
-// path_mode.h: inteng's Path mode (Construction > Mode > Path, command 0xce) data effects on the level, as plain functions. Written 2026-11-15 by Melanikus (Frost)
+// path_mode.h: inteng's Path mode (Construction > Mode > Path, command 0xce) data effects on the level, as plain functions. Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES is in AvP-docs\engine\inteng\path-mode-facts.md (every line cited from dump-all-3.txt). The menu of the mode is not wired: Vasquez pairs it.

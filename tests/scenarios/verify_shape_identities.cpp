@@ -1,5 +1,5 @@
 // verify_shape_identities.cpp: makes, and checks, the table of openinteng/engine/files/shape_identity.h (what each stock outside shape IS, known by its SHA-256). Written
-// 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-09 for the AvP port: with the anchors, the old tools' package's own files that stand for a row with a green border are rows too.
 //
 // USAGE:
@@ -7,9 +7,9 @@
 //                                                                        what it found on its error output
 //   verify_shape_identities check <stock copy> [<anchor shape folder>]   says whether the table built into this program is the one "make" would print
 //   verify_shape_identities stock <stock copy>                           the editor's own stock check (shape_extract_files.h ShapeExtract_StockCheck,
-//                                                                        Drake's FOUND form) on the copy: every file Steam's own (63 levels, 23 HUD
-//                                                                        files), none missing, none not own, none refused (Dietrich, 2026-11-23)
-//   verify_shape_identities endtoend <stock copy> <new scratch folder>   THE END-TO-END STOCK PROOF (Dietrich, 2026-11-23, Frost's order): the editor's
+//                                                                        The FOUND form) on the copy: every file Steam's own (63 levels, 23 HUD
+//                                                                        files), none missing, none not own, none refused (2026-11-23)
+//   verify_shape_identities endtoend <stock copy> <new scratch folder>   THE END-TO-END STOCK PROOF (2026-11-23, the order): the editor's
 //                                                                        own one call per map (ShapeExtract_LevelToFolder) over all 86 stock files into a
 //                                                                        scratch folder made new, inside AvP-builds-excluded only (never Tools\shape_rifs
 //                                                                        or Steam's): every map read, none failed; every file written a row of the table,
@@ -281,7 +281,7 @@ struct Made
 	{
 		std::string sha256, fileName, kind, evidence, levels;
 		bool anchored = false;
-		ShapeIdentityPlacement placement = {};   // its commonest stock placement (shape_identity.h; Dietrich 2026-11-24)
+		ShapeIdentityPlacement placement = {};   // its commonest stock placement (shape_identity.h; 2026-11-24)
 	};
 	std::vector<Row> rows;
 	std::vector<Row> packageRows;   // the old tools' package's own files, a list of their own (shape_identity.h kShapeIdentityPackageRows)
@@ -428,7 +428,7 @@ static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made
 			withKind++;
 			disagreeing += ranked.size() > 1 ? 1 : 0;
 
-			// ITS STOCK PLACEMENT (Dietrich 2026-11-24, shape_identity.h ShapeIdentityPlacement): among the objects of the row's kind placing this variant, the
+			// ITS STOCK PLACEMENT (2026-11-24, shape_identity.h ShapeIdentityPlacement): among the objects of the row's kind placing this variant, the
 			// commonest WHOLE set of fields of those with a simple kind 62 strategy and no target; a tie goes to the smallest set in the map's order, so the same
 			// copy always gives the same row
 			std::map<std::tuple<int32_t, int32_t, int32_t, uint32_t, uint32_t>, uint32_t> sets;

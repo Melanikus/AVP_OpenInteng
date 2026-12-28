@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first): the light marker is inteng's own shape 2, drawn with NO inteng.exe anywhere: no IntengTools setting (the clean ini names none) and none
 # beside the program, as on a new player's PC (the owner, 11-24). Its numbers are in our source again, as they were before 11-16 (the 5 points, 6 faces and 5
-# colours of the table at 0x5e12a8, copied as before Drake's 10007079). The same steps as acceptance-light-sourcing.txt up to its marker check: inteng's base
+# colours of the table at 0x5e12a8, copied as before the 10007079). The same steps as acceptance-light-sourcing.txt up to its marker check: inteng's base
 # colour 808000 on the same spot, and not the plain grey 808080 of the markers drawn when inteng.exe was not read (red on 3aa15c5d).
 
 screen Construction
@@ -67,7 +67,7 @@ wait 300
 
 # inteng's base colour is there, as acceptance-light-sourcing.txt sees it with inteng.exe; the plain grey is not
 # the marker's faces are drawn by depth (drake-lightdepth): from here its blue side 0080ff is seen and its base 808000 is behind it (0.0000, and 0.0000 with the
-# depth buffer on too, Drake's control); 0080ff is inteng's own colour, which the plain grey markers never had
+# depth buffer on too, the control); 0080ff is inteng's own colour, which the plain grey markers never had
 expect-colour picture 270 270 40 40 0080ff 0.1 8
 expect-colour-at-most picture 270 270 40 40 808080 0.01 8
 picture 50

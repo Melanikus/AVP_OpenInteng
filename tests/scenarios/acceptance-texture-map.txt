@@ -1,4 +1,4 @@
-# ACCEPTANCE: Texture Map, the items that ASK (Vasquez, 2026-11-16; AvP-docs\engine\inteng\reassess\texture-map.md, "Pass 2"). RED FIRST: inteng's dispatcher FUN_0054d260 opens its Yes/No and text dialogs
+# ACCEPTANCE: Texture Map, the items that ASK (2026-11-16; AvP-docs\engine\inteng\reassess\texture-map.md, "Pass 2"). RED FIRST: inteng's dispatcher FUN_0054d260 opens its Yes/No and text dialogs
 # (FUN_00474a40 / FUN_00474170 / FUN_00474350, shown by FUN_0057c800) for these items; ours asks on a typed prompt line (kPromptTextureMap, expect-prompt 4x). Nothing is typed here: the polygon is picked by a click in the view,
 # the questions are answered by clicks on their buttons, and every check looks at the screen or at what the dialog says.
 # EXPECTED TODAY: RED at the first dialog (ours: a prompt line). Finished = every line ok.

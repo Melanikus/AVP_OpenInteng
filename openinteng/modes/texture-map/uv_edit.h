@@ -1,5 +1,5 @@
 // uv_edit.h: the host side of the Texture Map mode's data: reading one polygon's picture, texture coordinates and flag word from the open level, and
-// putting a changed one back through the edit store. P11. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// putting a changed one back through the edit store. P11. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. An object (an RBOBJECT chunk) names its shape; the shape (a REBSHAPE chunk) holds SHPPOLYS (the polygons), SHPUVCRD (the lists of
@@ -61,7 +61,7 @@ namespace host
 		std::string *why, size_t *listUsers = nullptr);
 
 	// Every polygon of the shape at once (*out[p] is polygon p, as UvEdit_ReadPolygon gives it), the shape read once: for a command over many polygons of one shape.
-	// A polygon the rules refuse comes back not textured. (Added 2026-11-18 by Melanikus (Frost), the deselect's wrap.)
+	// A polygon the rules refuse comes back not textured. (Added 2026-11-18, the deselect's wrap.)
 	UvEditResult UvEdit_ReadAllPolygons(OpenLevelFile const *store, File_Chunk *level, uint8_t const *objectId, std::vector<model::PolygonUv> *out, std::string *why);
 
 	// Puts a changed polygon back: its texture coordinates (the same count of corners as the file's list) and its flag word. The polygon is named by

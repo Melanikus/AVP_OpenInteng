@@ -1,5 +1,5 @@
 // check-msvc-pin.js: THE ONE COMPILER, held. Every program this repository ships is built with AvPx's one MSVC (avpx/projects/windows/msvc-pin.props says why:
-// alpha.3 shipped what a newer runner compiler made, never what had been scanned). Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, Bishop's
+// alpha.3 shipped what a newer runner compiler made, never what had been scanned). Written 2026-11-22 for AVP_OpenInteng, Bishop's
 // order after alpha.3 (Tao 2: a fix nothing enforces comes undone). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It refuses, naming the file and why:

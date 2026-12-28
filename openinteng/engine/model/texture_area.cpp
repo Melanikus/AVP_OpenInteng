@@ -1,4 +1,4 @@
-// texture_area.cpp: the Texture Map's texture area (see texture_area.h). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng (TM-B).
+// texture_area.cpp: the Texture Map's texture area (see texture_area.h). Written 2026-11-18 for AVP_OpenInteng (TM-B).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_area.h"
 

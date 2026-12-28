@@ -1,4 +1,4 @@
-// See waypoint_view.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See waypoint_view.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "waypoint_view.h"
 
@@ -328,7 +328,7 @@ namespace host
 			}
 		}
 
-		// MULTI-MODULE SELECTION (Vasquez 11-19, named; waypoint_mode.h): every other AI module of the set is drawn with it in inteng's colours, as a list with no current and no base
+		// MULTI-MODULE SELECTION (11-19, named; waypoint_mode.h): every other AI module of the set is drawn with it in inteng's colours, as a list with no current and no base
 		// waypoint (plain white boxes, minimised as the others are; module links green; links green, yellow when highlighted, the closed half red)
 		for (WaypointMode::ShownNet const &net : mode.ShownNets())
 		{

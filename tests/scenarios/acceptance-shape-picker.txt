@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, THE PLACEMENT PICKER: the owner's wishlist item 8, "placeables ... will show in a AxB column little 3d thumbnails to pick
-# and place"; "The little 3d view picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; his answers 11-23: "Grid replaces it", "With
-# textures now"; Bishop 2's spec v1 with Vasquez's changes a-h, AvP-docs director/alpha6-wishlist.md item 8).
+# ACCEPTANCE (red first; 2026-11-23, THE PLACEMENT PICKER: the owner's wishlist item 8, "placeables ... will show in a AxB column little 3d thumbnails to pick
+# and place"; "The little 3d view picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; the answers 11-23: "Grid replaces it", "With
+# textures now"; Bishop 2's spec v1 with the changes a-h, AvP-docs director/alpha6-wishlist.md item 8).
 # Object Placement > Create > With shape > Choose (0x32) opens the picker in place of inteng's one-at-a-time Shape Chooser (Replace shape keeps that one): a grid of
 # every shape file the editor's lookup order finds (ShapeFolder=, <game>\Tools\shape_rifs, <game>\shape_rifs: openinteng/modes/shape-mode/shape_search.h), only the first folder's file
 # of a name, each drawn small and textured from the 45-degree corner with its name under it. A file that can't be drawn shows its name and why, never skipped. A click
@@ -29,7 +29,7 @@ wait 400
 item 0x32
 expect-field-has picker open
 # every tile tried before what they say is read: 25 drawn and the hostile one failed (26: the Predator's 3 pick-ups are tiles too since AvP #430). "drawn 2" was right when it listed three; with Invasion's own 20 shapes
-# the hostile tile is tried late, and on a busy machine the checks below read before it (Dietrich's run on 92175055, 2026-11-23: "drawn 14 failed 0")
+# the hostile tile is tried late, and on a busy machine the checks below read before it (the run on 92175055, 2026-11-23: "drawn 14 failed 0")
 wait-field picker drawn 25 20000
 # (3 files of the shape folders, and Invasion's own 20 shapes as tiles of their own since the level-shapes piece, and the Predator's 3 pick-ups since AvP #430)
 expect-field-has picker count 26
@@ -49,7 +49,7 @@ expect-tile-drawn timdesk
 click-tile timdesk twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach timdesk0 following
 click-win 504 420
 expect-field pickerattach off
@@ -64,7 +64,7 @@ wait-field picker drawn 2 20000
 click-tile pulam twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach pulam0 following
 click-win 504 420
 expect-field pickerattach off

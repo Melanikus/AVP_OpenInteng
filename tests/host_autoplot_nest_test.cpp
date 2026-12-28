@@ -1,4 +1,4 @@
-// host_autoplot_nest_test.cpp: THE NESTED BOXES' ORDER (autoplot_nest.h). Bishop's spec (1) 11-21: wherever box A lies inside box B (A at most 600 mm out of B on every
+// host_autoplot_nest_test.cpp: THE NESTED BOXES' ORDER (autoplot_nest.h). The spec (1) 11-21: wherever box A lies inside box B (A at most 600 mm out of B on every
 // axis) and A comes before B in the list, the list is reordered so A comes after B: the game takes the LAST box holding an alien's body as its own (SweepWaypoints,
 // bh_waypoint.cpp 425-446: a body is in a box when any of its 8 corners is) and goes on from a route's start box, once at its centre, only when that is the start
 // (177-182). With A first, at A's centre the body is in B too and B is its own: an alien whose route starts in A never goes on. Links and every index are remapped once;
@@ -6,7 +6,7 @@
 // doormp09 (AI 267), its door0 entry inside its door1 entry: 224 stalled frames "in 4" (070143:a6, 073445:a12).
 // The boxes are the plan's own, as bishop-int 7c8d2f4c wrote them (its whole Genshd1 plot with the closers on, dietrich-proof/floor-base7c-closers-whole-on): extents,
 // aims, roles and links ("3a": to box 3, aliens only; "8ao": one way; the one-way-back mark is not in the plot's words).
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -238,7 +238,7 @@ static void Module(char const *name, Box const *boxes, size_t count, size_t inne
 	Check(exits, std::string(name) + ": at each exit box's centre the exit is still the alien's own");
 }
 
-// THE SPLIT (Bishop's (C') 11-21, the owner's tetris rule)
+// THE SPLIT (the (C') 11-21, the owner's tetris rule)
 // whether a body standing at the point (the game's 8 corners, as OwnBoxAt; `round` mm further out every way: 0 for the game's own test) is in the box
 static bool BodyIn(host::WaypointRec const &b, int32_t const p[3], int32_t round)
 {
@@ -332,7 +332,7 @@ static void Split(char const *name, Box const *boxes, size_t count, size_t inner
 	Check(plan.list.size() <= (size_t)host::kAutoPlotMostBoxes && plan.list.size() == plan.volumeRoles.size() && plan.list.size() == plan.climbing.size(),
 		std::string(name) + ": at most 99 boxes, a role and a climbing mark each");
 
-	// every box but the outer one as it was (extents, aim, role); the inner's top the outer's when that is higher (Bishop's (a): doormp09's door0 entry was sized
+	// every box but the outer one as it was (extents, aim, role); the inner's top the outer's when that is higher (the (a): doormp09's door0 entry was sized
 	// for its low ceiling, -1794, under a roof that ramps up to the outer's -1948)
 	std::vector<int32_t> to(count, -1);
 	bool kept = true;
@@ -447,7 +447,7 @@ static void Split(char const *name, Box const *boxes, size_t count, size_t inner
 
 	Check(back, std::string(name) + ": every link has its way back, inside the list");
 
-	// NO BARE CEILING (Bishop's cut-cover): a hanging alien (its place 900 under the ceiling, 200 under the entry's top) anywhere over the old entry is in a box
+	// NO BARE CEILING (the cut-cover): a hanging alien (its place 900 under the ceiling, 200 under the entry's top) anywhere over the old entry is in a box
 	size_t bare = 0, places = 0;
 
 	for (int32_t x = o.min[0] + 150; x < o.max[0]; x += 300)
@@ -483,7 +483,7 @@ static void Split(char const *name, Box const *boxes, size_t count, size_t inner
 	Check(own, std::string(name) + ": at each piece's aim its own box is that piece");
 	Check(alone, std::string(name) + ": at each piece's aim the body is in no other box");
 
-	// NO OTHER BOX LOSES ITS OWN BOX AT ITS AIM (Bishop 11-21: the whole module, not only the entries): every box but the outer one that the game took as its own at
+	// NO OTHER BOX LOSES ITS OWN BOX AT ITS AIM (11-21: the whole module, not only the entries): every box but the outer one that the game took as its own at
 	// its aim before the split still is (doormp09's closer under the west piece: with the pieces at the list's end the piece came after it, and won there)
 	bool keepsOwn = kept;
 	std::string lost;

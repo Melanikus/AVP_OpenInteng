@@ -1,6 +1,6 @@
 // The test for the Shape Chooser's list (host::ShapeChooser_List, ShapeChooser_ObjectIsPlaced, ShapeChooser_ShapeOfObject, openinteng/modes/shape-chooser/shape_chooser.cpp) and for giving a placed
 // object a shape from it (host::ShapeReplace_ByNumber), on a REAL level (the first program argument); the level is saved as a COPY and loaded again with the game's own loader.
-// Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_shape_chooser_test.exe <a level .rif> <a folder it may write its copies into>. With no arguments it says so and passes.
 //  1. the list holds every shape that has a SHPEXTFN: each entry has a name (1 to 63 letters, no folder, no extension), a number that no other entry has, and counts from 0;
@@ -159,7 +159,7 @@ int main(int argc, char **argv)
 
 	printf("\n");
 
-	// 1b (Drake 11-17): each entry carries the name the game's loader keeps the shape by (EXTOBJNM "object@file", else RIFFNAME), which the chooser's preview finds the shape's
+	// 1b (11-17): each entry carries the name the game's loader keeps the shape by (EXTOBJNM "object@file", else RIFFNAME), which the chooser's preview finds the shape's
 	// place in the game's list with; an outside shape of the stock level always has one of the two
 	bool gameNamesRight = !list.empty();
 	std::string firstNoGameName;

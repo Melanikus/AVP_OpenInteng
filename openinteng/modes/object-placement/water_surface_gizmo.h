@@ -1,8 +1,8 @@
 // water_surface_gizmo.h: THE WATER SURFACE'S GIZMO, its sums with no window (the owner, 2026-11-29: "editable with mouse/easy to resize so people can place them in
-// pools ... as big as I want"; "world-aligned only"). Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Frost's waypoint-box gizmo
+// pools ... as big as I want"; "world-aligned only"). Written 2026-11-29 for AVP_OpenInteng, after the waypoint-box gizmo
 // (waypoint_box_gizmo.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// The current surface (avpx_water.h: a flat rectangle in x and z at a height y) gets Drake's gizmo (gizmo.h: its three arrows and its centre ball, no rings: a
+// The current surface (avpx_water.h: a flat rectangle in x and z at a height y) gets the gizmo (gizmo.h: its three arrows and its centre ball, no rings: a
 // surface is never turned) and EIGHT HANDLES on its own plane:
 //   - the ARROWS move the whole surface along x or z, and along y (its height);
 //   - the CENTRE BALL, dragged, slides the whole surface across its own plane (x and z at once), following the mouse where its line meets that plane;
@@ -24,7 +24,7 @@
 #include "gizmo.h"
 #include "pick_ray.h"
 #include "track_view.h"
-#include "avpx_water.h"     // WaterSurface (AVPXWATR v1: Drake's AvPx data, 815b7255)
+#include "avpx_water.h"     // WaterSurface (AVPXWATR v1: The AvPx data, 815b7255)
 
 namespace host
 {
@@ -74,7 +74,7 @@ namespace host
 	void WaterGizmo_CornerPoint(WaterSurface const &surface, double scale, int corner, double out[3]);
 
 	// The handle under the pointer (the view's pixels): a corner nearest within kWaterCornerPixels first, then an edge within kWaterEdgePixels, then the centre ball,
-	// then an arrow (Gizmo_Hit's). frame is Drake's (Gizmo_Frame at the surface's middle, the world's axes).
+	// then an arrow (Gizmo_Hit's). frame is the (Gizmo_Frame at the surface's middle, the world's axes).
 	WaterHandle WaterGizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, WaterSurface const &surface, double scale, double x, double y);
 
 	// The lines: the gizmo's arrows and centre ball (Gizmo_Lines, no rings), then the four edge diamonds and the four corner squares, each pulled toward the camera
@@ -181,7 +181,7 @@ namespace host
 	int32_t const kWaterSnapAbove = 1000;
 
 	// The floor test above, on its own (the waterfall's centre ball takes it too: waterfall_sheet_gizmo.h Fall_SnapToFloor): a MODULE's face whose normal, turned
-	// toward the camera, is within 45 degrees of up. Moved out of WaterGizmo_SnapHeight unchanged, 2026-12-01, by Melanikus (Vasquez)
+	// toward the camera, is within 45 degrees of up. Moved out of WaterGizmo_SnapHeight unchanged, 2026-12-01,
 	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3]);
 
 	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,

@@ -1,4 +1,4 @@
-// texture_nodes.cpp: the Texture Map's cycle and reverse of the selected polygons' nodes (texture_nodes.h says what and why). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// texture_nodes.cpp: the Texture Map's cycle and reverse of the selected polygons' nodes (texture_nodes.h says what and why). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "texture_nodes.h"

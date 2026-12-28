@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first; Drake 2026-11-22, Bishop 2's order; THE OWNER, of the Save video dialog in picture 6 of the notes' check: "Menus are drawing on top of each
-# other in picture-6"). Video mode's Save video dialog as he sees it: inteng's own letters (IntengTools: Tools\font16.fnt), the window 1024 x 768, Colony (Genshd1) open,
-# a 6 s test clip (made fresh by the run with Windows' own Media Foundation) loaded. Each thing he saw, checked in words:
+# ACCEPTANCE (red first; 2026-11-22, Bishop 2's order; THE OWNER, of the Save video dialog in picture 6 of the notes' check: "Menus are drawing on top of each
+# other in picture-6"). Video mode's Save video dialog as a person sees it: inteng's own letters (IntengTools: Tools\font16.fnt), the window 1024 x 768, Colony (Genshd1) open,
+# a 6 s test clip (made fresh by the run with Windows' own Media Foundation) loaded. Each thing seen, checked in words:
 #   1. THE NUMBER BOX IS ONE ROW TALL, INSIDE THE DIALOG: the combo's box 18 pixels high (a combo's height is its row's: dialog_box.cpp), and no part of the dialog past
 #      its window (the state line's dialogpast: each part measured on what is drawn; dialogs.cpp PastTheWindow).
 #   2. OK AND CANCEL ARE NEVER COVERED: closed, open and after a pick, each button's middle is its own blue in the picture (the open list ends above them).

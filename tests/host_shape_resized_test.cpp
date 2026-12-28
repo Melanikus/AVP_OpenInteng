@@ -1,10 +1,10 @@
-// The test for A RESIZED COPY OF A STOCK SHAPE (Vasquez 2026-11-24, Bishop's card for beta.0; the owner: "Yes, same pickup"): openinteng/engine/files/shape_resized.h
+// The test for A RESIZED COPY OF A STOCK SHAPE (2026-11-24, the card for beta.0; the owner: "Yes, same pickup"): openinteng/engine/files/shape_resized.h
 // ShapeResized_Compare says "the same" only for the stock shape at ONE uniform scale greater than 0, every other part of it the same, and says why not for
-// every near miss. Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// every near miss. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: host_shape_resized_test.exe (no files: the shapes are made here). The stock shape is a box of 8 whole-millimetre points, about 300 mm across, of 6
 // four-cornered polygons, 5 with a picture and 1 shaded.
 //   (1) THE SAME: at 0.8, 2.5, 1/3 and 0.77, each point rounded to whole millimetres as a file holds it; a texture name in other capitals. and itself
-//       at its own size (every point exactly equal: another file of the shape, the old tools' package's; Bishop's (a))
+//       at its own size (every point exactly equal: another file of the shape, the old tools' package's; the (a))
 //   (2) THE TOLERANCE, both sides of it: one point off by just under what is allowed (the same), and by just over (not)
 //   (3) THE NEAR MISSES the card names, each not the same: mirrored on one axis, every axis negated, stretched on one axis, moved, turned a quarter;
 //       and an EDITED shape at the stock size (one point moved 1 mm: measured in the acceptance, it fit scale 1.000 within the rounding before the rule)
@@ -163,7 +163,7 @@ int main()
 	printf("host_shape_resized_test: a resized copy of a stock shape (shape_resized.h)\n");
 
 	// (1) THE SAME
-	// at its own size, every point exactly where the stock one is: the same shape (another file of it: the old tools' package's, Bishop's (a))
+	// at its own size, every point exactly where the stock one is: the same shape (another file of it: the old tools' package's, the (a))
 	{
 		host::ShapeResizedAnswer const a = host::ShapeResized_Compare(Stock(), Stock());
 		Check(a.same && a.sameSize && a.scale == 1.0 && a.worstMm == 0.0 && a.allowedMm == 0.0, "(1) itself, at its own size: the same, sameSize, scale exactly 1, 0 mm of 0 allowed");
@@ -308,7 +308,7 @@ int main()
 		NotSame(c, "(5) a point that isn't a number", "a point that isn't a number");
 	}
 	{
-		// (Frost's SHOULD 1 on a844d4dc: under /fp:fast a NaN fails every comparison, so "off by more than the slack" was never true for it; now read by its bits)
+		// (the SHOULD 1 on a844d4dc: under /fp:fast a NaN fails every comparison, so "off by more than the slack" was never true for it; now read by its bits)
 		host::ShapeThumbModel c = Scaled(0.8), d = Scaled(0.8), e = Scaled(0.8);
 		c.polygons[2].texels[1][0] = std::numeric_limits<float>::quiet_NaN();
 		d.points[7] = std::numeric_limits<float>::infinity();

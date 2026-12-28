@@ -1,4 +1,4 @@
-// See fmv_sound_stream.h. Written 2026-11-21 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See fmv_sound_stream.h. Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "fmv_sound_stream.h"
 

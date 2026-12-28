@@ -1,5 +1,5 @@
-// shape_chooser.h: the list the Shape Chooser screen (inteng's FUN_004dd910 enter, FUN_004ddb60 per frame; Apone's facts in AvP-docs\engine\inteng\apone-reads-3.md,
-// "The Shape Chooser") offers: every shape the level holds from an outside file, with its name, number and counts. Written 2026-11-15 by Melanikus (Drake) for
+// shape_chooser.h: the list the Shape Chooser screen (inteng's FUN_004dd910 enter, FUN_004ddb60 per frame; the facts in AvP-docs\engine\inteng\apone-reads-3.md,
+// "The Shape Chooser") offers: every shape the level holds from an outside file, with its name, number and counts. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES. At the start of Object Placement (FUN_004d4750, dump-all-2.txt L73870-73960) it makes two lists from the loaded shapes of the numbers
@@ -34,7 +34,7 @@ namespace host
 		int32_t points;     // SHPHEAD1's point count
 		// The name the game's loader keeps this shape by in its main shape list (Shape_External_File_Chunk::get_shape_name: EXTOBJNM's "object@file", else RIFFNAME), empty when it
 		// has none. The game's GetLoadedShapeMSL takes it to the shape's place in that list, the number the game's drawing wants; `number` is the file's own id, another numbering
-		// (Drake 2026-11-17: the chooser's preview drew GetShapeData(number), so another shape than the one it named)
+		// (2026-11-17: the chooser's preview drew GetShapeData(number), so another shape than the one it named)
 		std::string gameName;
 	};
 

@@ -1,5 +1,5 @@
 // object_make.h: inteng's "make a placed object from a shape" as one function on the open level: the maker behind Object Placement's Quick-create
-// lists (the 22 items of the Weapon, Ammo, Light and Other lists) and, later, Create with shape. Written 2026-11-15 by Melanikus (Frost) for
+// lists (the 22 items of the Weapon, Ammo, Light and Other lists) and, later, Create with shape. Written 2026-11-15 for
 // AVP_OpenInteng (P3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004de260, out\menu-reads-15.txt:2280-2854; the pieces it uses are read in out\menu-reads-3.txt and menu-reads-18.txt, and
@@ -18,11 +18,11 @@
 //  - The shape found only in the "RifSearchPath" (step 1): copied as shape_import.h says, from the editor's one shape folder, NOT the search path's list
 //    (a name with a path, or a file past the cap, is refused). inteng's question "import it?" is not asked: a shape in the folder is taken (F-IMPORT-ASK).
 //  - A name with an `@`: refused, SubNameNotCopied, a named gap with NO CALLER (no screen of ours makes such a name: Quick-create's 22 have none, and the
-//    chooser and Create Duplicate make by the shape's number, below). Inteng's handling is READ (Vasquez 2026-11-23, AvP-docs engine/inteng
+//    chooser and Create Duplicate make by the shape's number, below). Inteng's handling is READ (2026-11-23, AvP-docs engine/inteng
 //    create-object-from-shape.md, "THE '@' NAME"): the part BEFORE the '@' is the object, the part after it the file. The level's own shape matches when its
 //    SHPEXTFN's base is the file AND its EXTOBJNM is the object. Failing that, inteng loads <file>.rif, the WHOLE fragment file, from the RifSearchPath and
 //    takes its object of that name. That is the spec for whoever gives it a caller (an Option C shape browser, say): there, Option C's own part file
-//    "<object>_<file>.rif" first (Frost's choice), the new shape holding SHPEXTFN <file>.rif, EXTOBJNM <object> and RIFFNAME as a stock part does.
+//    "<object>_<file>.rif" first (the choice), the new shape holding SHPEXTFN <file>.rif, EXTOBJNM <object> and RIFFNAME as a stock part does.
 //  - How a shape's name is compared (FUN_0053ea00 is the name, FUN_005909e0 the compare): the name is the shape's outside file name without its extension
 //    (SHPEXTFN: "Flam01.rif" is flam01), compared without regard to capitals, and the FIRST outside shape whose file has that name is taken, a fragment
 //    file's part or not: INTENG'S OWN LOOKUP, kept exactly (FUN_004de260 0x4de315-0x4de3de walks the shapes in order). So a plain name can match a part of a
@@ -79,7 +79,7 @@ namespace host
 	// Max_File_Id_Num), so none is left (added 2026-12-11 for the AvP port). Then *why, when given, says which of the two, in words for the person
 	bool ObjectMake_NextShapeNumber(OpenLevelFile *file, int32_t *number, std::string *why = nullptr);
 
-	// THE GAME OBJECT A NEW OBJECT IS MADE AS (typed placement, Dietrich 2026-11-23 and -24): its strategy's Type and ExtraData (the AVPSTRAT's +20 and +24), mass
+	// THE GAME OBJECT A NEW OBJECT IS MADE AS (typed placement, 2026-11-23 and -24): its strategy's Type and ExtraData (the AVPSTRAT's +20 and +24), mass
 	// (+28), integrity word (+32) and flags word (+36). The caller takes them from shape_identity.h ShapeIdentity_PlacedWith only: a pickup of its closed list
 	// with the maker's own fields below, or furniture with its own stock placement's. No target, ever. No type given: Type 0 and ExtraData 0 with the maker's own
 	// fields, a static object, as inteng's own Quick-create makes every object.

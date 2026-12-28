@@ -1,11 +1,11 @@
-# EACH ROOM'S WIND (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; Bishop's order 12-01, his plan (a)).
-# On HIS path: his own Stranded (the private copy acceptance-rain-flag.txt uses, a copy of his Custom\Stranded.rif, 52e925b8), Strategy Data, Module flags, a module
+# EACH ROOM'S WIND (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; the order 12-01, the plan (a)).
+# On THE path: the Stranded (the private copy acceptance-rain-flag.txt uses, a copy of the Custom\Stranded.rif, 52e925b8), Strategy Data, Module flags, a module
 # clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx). Its window asks how hard it rains AND the wind: the way it blows toward (0 to 359 degrees,
 # 0 is +z, 90 is +x) and its lean from straight down (0 to 30). Both wind fields empty is no wind of its own: AvPx's own drift, about 15 degrees toward +x, kept as an
 # AVPXRAIN version 2 record exactly as it always was; a wind is a version 3 record (avpx_rain.h). Each save is read back from the saved copy itself
 # (rain/check-rain.js w=). A second Add opens at the room's own wind; a lean of 31 is refused in words and the window opens again as typed; Esc changes nothing. The
 # bar's Rain (AvPx) > Wind on every rain room... gives every room that rains one wind, each keeping how hard it rains, and both fields emptied there takes the wind
-# away again (version 2). The panel's "Flags for <name> :" shows the wind on a row of its own. Written 2026-12-01 by Melanikus (Vasquez).
+# away again (version 2). The panel's "Flags for <name> :" shows the wind on a row of its own. Written 2026-12-01.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
 pictures on
 state
@@ -14,7 +14,7 @@ click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 click-bar Mode > Module flags
 expect-screen Strategy Data
-# inside the bunker where he starts (Hudson's standat for Stranded, -4841 205 -2361), looking a little down, so the middle of the view is the module's floor
+# inside the bunker where the player starts (Hudson's standat for Stranded, -4841 205 -2361), looking a little down, so the middle of the view is the module's floor
 camera -4841 -800 -2361 0
 camera-look 400 0
 wait 400

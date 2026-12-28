@@ -1,4 +1,4 @@
-// The checkbox and the button: the two widgets with the least in them. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng.
+// The checkbox and the button: the two widgets with the least in them. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE CHECKBOX is one bit of a flags word from a level, such as "starts open" in a door's flags. It changes that one bit and no other: a

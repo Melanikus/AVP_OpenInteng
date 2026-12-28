@@ -1,5 +1,5 @@
 # SELECT AS > VERTEX (0xfd) then CREATE POLY (0x10e) then SAVE (hidden run, Invasion): three clicks in the view take the corner nearest each click of the polygon under it, Create poly makes one triangle, the saved copy has one shape with one polygon more (verify_poly). The clicks are the
-# exact projected places of three corners of the start room (from the "vertex pick" log lines of texture-map-poly-corners.txt: points 611, 319/944 and 316/937/938). (Hicks)
+# exact projected places of three corners of the start room (from the "vertex pick" log lines of texture-map-poly-corners.txt: points 611, 319/944 and 316/937/938).
 # Run: LANE=T4 LEVEL=Invasion bash AvP-docs\tools\hicks\drive-scenario-poly.sh <tree> <this file> <name>  (build the verifier first: AvP-docs\tools\hicks\build-verify.sh <tree> poly)
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF

@@ -1,5 +1,5 @@
 // polygon_items.h: which of the game's ITEMS a polygon of the level FILE is, and the other way round. The Texture Map mode selects polygons by the file's own numbers (file_pick.h,
-// uv_edit.h) but the game draws its loaded shape, whose polygons are its items. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OPENINTENG. AVP_OpenInteng's own code: see
+// uv_edit.h) but the game draws its loaded shape, whose polygons are its items. Written 2026-11-15 for AVP_OPENINTENG. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THE NUMBERS PART. A shape that has a SHPMRGDT chunk is stored as TRIANGLES, and the loader (avpx chunk_load.cpp merge_polygons_in_chunkshape) joins the pairs the chunk names

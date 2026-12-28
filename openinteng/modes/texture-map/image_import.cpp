@@ -1,5 +1,4 @@
-// image_import.cpp: a user's picture read as hostile input and decoded by Windows' own WIC (image_import.h says the rules and why). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// image_import.cpp: a user's picture read as hostile input and decoded by Windows' own WIC (image_import.h says the rules and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "image_import.h"
 
 #include <math.h>   // sqrt: the scale that brings a picture to its use's most pixels
@@ -118,7 +117,7 @@ namespace host
 			return 2;
 		}
 
-		return _wcsicmp(ending, L".jpg") == 0 || _wcsicmp(ending, L".jpeg") == 0 ? 3 : 0;   // (Drake 2026-11-24: JPEG, the owner's "Add JPEG in beta.0")
+		return _wcsicmp(ending, L".jpg") == 0 || _wcsicmp(ending, L".jpeg") == 0 ? 3 : 0;   // (2026-11-24: JPEG, the owner's "Add JPEG in beta.0")
 	}
 
 	ImageImportResult ImageImport_Read(std::wstring const &path, ImagePixels *out, std::string *why, uint64_t mostPixels)
@@ -166,7 +165,7 @@ namespace host
 		}
 
 		// A JPEG ends with its end marker (FF D9). WIC's JPEG decoder, as its PNG one, decodes a JPEG cut short without a word, its missing blocks filled in, so a
-		// JPEG that doesn't end so is refused as a PNG that doesn't end with its IEND is (below). (Drake 2026-11-24)
+		// JPEG that doesn't end so is refused as a PNG that doesn't end with its IEND is (below). (2026-11-24)
 		if (kind == 3 && (bytes.size() < 4 || bytes[bytes.size() - 2] != 0xFF || bytes[bytes.size() - 1] != 0xD9))
 		{
 			return Refuse(ImageImportResult::BadPicture, "it doesn't end as a JPEG ends (its end marker): cut short, or something added after it", why);
@@ -209,7 +208,7 @@ namespace host
 			return Refuse(ImageImportResult::NotWindowsCode, codeWhy, why);
 		}
 
-		// each kind's decoder made by its own class, Windows' own: PNG, BMP, JPEG (Drake 2026-11-24). NEVER WIC's any-decoder path (CreateDecoderFromStream and the
+		// each kind's decoder made by its own class, Windows' own: PNG, BMP, JPEG (2026-11-24). NEVER WIC's any-decoder path (CreateDecoderFromStream and the
 		// like pick from every codec the PC has registered, a stranger's among them)
 		Held<IWICBitmapDecoder> decoder;
 		CLSID const &decoderClass = kind == 1 ? CLSID_WICPngDecoder2 : kind == 2 ? CLSID_WICBmpDecoder : CLSID_WICJpegDecoder;
@@ -267,7 +266,7 @@ namespace host
 		}
 
 		// ---- 4. SCALED DOWN FIRST, when it has more pixels than its use needs (mostPixels): by WIC's own scaler, in the same proportion, as it is decoded, so
-		// nothing after this holds more than mostPixels (Dietrich's review of e20ccef6, MUST 1: the fit's planes are of the decoded size)
+		// nothing after this holds more than mostPixels (the review of e20ccef6, MUST 1: the fit's planes are of the decoded size)
 		UINT const fileWidth = width, fileHeight = height;
 		Held<IWICBitmapScaler> scaler;
 		IWICBitmapSource *source = frame.p;

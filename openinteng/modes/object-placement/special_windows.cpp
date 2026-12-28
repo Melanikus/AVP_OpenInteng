@@ -1,5 +1,5 @@
 // special_windows.cpp: THE SPECIAL OBJECTS' WINDOWS: Object Placement's windows for a special object (Generator settings, the particle generator, the bad guy's
-// "Edit object properties", the simple edit) and the placed sound's window. Moved here whole from editor_main.cpp on 2026-11-18 by Melanikus (Frost), so that each
+// "Edit object properties", the simple edit) and the placed sound's window. Moved here whole from editor_main.cpp on 2026-11-18, so that each
 // file stays within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
@@ -82,7 +82,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -172,8 +172,8 @@
 #include "view_toggles_game.h"
 #include "window_events.h"
 #include "open_with.h"
-#include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
-#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
+#include "open_at.h"   // -at / -shot: the editor opened at a place (11-18)
+#include "orbit_command.h"   // the harness's camera-orbit / camera-corner (11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
 #include "placement_lighting.h"   // Object Placement's lighting (OP-3, OP-44)
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
@@ -184,7 +184,7 @@
 #include "water_tap_gizmo.h"   // Edit on a current water source or drain: its own window
 
 // Object Placement's special objects (special_mode.h; the dialogs are edobtype.dll's, read in AvP-docs/engine/inteng/edobtype-dialogs.md): Create AVP generator / Bad Guy / Player starting position /
-// Sound / Particle Generator at the view (the view's place and turn, as inteng's FUN_004d9af0 cases take them), Edit, Delete, and Find on the sounds screen. (Added 2026-11-15 by Melanikus (Vasquez).)
+// Sound / Particle Generator at the view (the view's place and turn, as inteng's FUN_004d9af0 cases take them), Edit, Delete, and Find on the sounds screen. (Added 2026-11-15.)
 host::SpecialMode specialMode;
 std::string specialTitle;
 bool specialPromptFresh = false;
@@ -378,7 +378,7 @@ static void SpecialFormOpen()
 // THE "Generator Settings" WINDOW, 1:1 (A-8, reassess/object-placement.md OP-131; generator_settings.h has the numbers): edobtype's resource 133 laid out as the DLL lays it (342 x 273 dialog units, 1.5 x
 // 1.625 pixels each, the controls in the resource's order): the weights in three group boxes, the two rates, Max NPCs, the boxes, OK and Cancel. OK reads the controls in the DLL's DoDataExchange order and
 // the first refused says MFC's words (the window then shows again as typed); else the generator is written as the old form wrote it (SpecialMode_FormAnswer). NAMED: MFC puts the first focus on OK (the
-// resource's first control), the toolkit on the first edit. Added 2026-11-16 by Melanikus (Vasquez).
+// resource's first control), the toolkit on the first edit. Added 2026-11-16.
 static std::vector<int32_t> generatorWindowIds;   // the control number of each widget of the window shown (0 for a label or a group box)
 
 static void GeneratorSettingsWindowShow(host::GeneratorSettingsTyped const &typed)
@@ -587,7 +587,7 @@ static void GeneratorSettingsWindowShow(host::GeneratorSettingsTyped const &type
 }
 
 // THE PARTICLE GENERATOR'S WINDOW, 1:1 (A-8, reassess/object-placement.md OP-134; particle_edit.h has the numbers): inteng's own "Particle generator properties" (FUN_004e7310, 400 x 250, its parts at their
-// pixels), Type opens "Select Particle Generator Type" and the window stays; every way out keeps what it holds (FUN_004e7750). Added 2026-11-16 by Melanikus (Vasquez).
+// pixels), Type opens "Select Particle Generator Type" and the window stays; every way out keeps what it holds (FUN_004e7750). Added 2026-11-16.
 namespace
 {
 	int32_t const kParticleType = 102, kParticleSound = 104, kParticleRemoveSound = 106, kParticleOk = 2;   // the buttons' answers: 100 + their control number; Ok answers 2 (FUN_004e79b0)
@@ -700,7 +700,7 @@ static void ParticleWindowShow()
 			// SOUND (FUN_004e79b0 case 4, 0x4e7a0d-0x4e7a6f; reassess/object-placement.md OP-135): with no sound a record is made (FUN_004ebc80(0, 1): "Not Set" (0x5e3f5c), inner 500000 and
 			// outer 4000000 in inteng's memory (x 1e-5 m), volume 127, pitch 0, flags 1, its loops box live); a sound read from the file is the record FUN_004ebb80 makes of it (the
 			// ranges x DAT_00607bd8 = 100 x the level's scale, its loops box live too: 0x4e6849). Either way its Sound Edit (FUN_004ebd60) runs, and then the particle window ENDS and
-			// keeps what it holds. Cancel in Sound Edit keeps the record as it was. INTENG BUG, FIXED (Bishop's ruling Q1 11-17, as PH-8's and TB-T1): inteng keeps a record it made for this
+			// keeps what it holds. Cancel in Sound Edit keeps the record as it was. INTENG BUG, FIXED (the ruling Q1 11-17, as PH-8's and TB-T1): inteng keeps a record it made for this
 			// window on Cancel too, leaving a "Not Set" sound on the generator; ours adds nothing on Cancel. The INDSOUND is made from the record (FUN_004ec1b0: the ranges / DAT_00607bd8).
 			host::SpecialObject &draft = specialMode.draft;
 
@@ -785,7 +785,7 @@ static void ParticleWindowOpen()
 // THE BAD GUY'S "Edit object properties" WINDOW, 1:1 (A-8, reassess/object-placement.md OP-132; bad_guy_edit.h has the numbers): edobtype's resource 129 in the AvP mode (302 x 231 dialog units under the
 // caption), the parts the bad-guy class shows: "Type of Object" and its combo, the type's own controls on the left (1001 combo / 1003 edit under 1004's words) and on the right (1018 combo / 1020 edit under
 // 1017's), "Texturing ID" and its combo (live for a Marine), "Starts Inactive", OK, Cancel. A pick in the type combo shows that type's controls at once (FUN_10005400). Game mode and Difficulty are hidden as
-// inteng hides them (Bishop's ruling 11-16) and their flags come back unchanged. Added 2026-11-16 by Melanikus (Vasquez).
+// inteng hides them (the ruling 11-16) and their flags come back unchanged. Added 2026-11-16.
 namespace
 {
 	// the window's parts by place (BadGuyWindowShow adds them in this order)
@@ -1059,7 +1059,7 @@ static void SimpleEditShow()
 	spec.widgets.push_back(integrityBox);
 
 	// 8 label "Game mode", 9-11 Marine Alien Predator, 12 label "Difficulty", 13-15 Easy Medium Hard: ALL HIDDEN, as inteng hides them (resource 129's style 0x48010003 / 0x48000007 has no
-	// WS_VISIBLE, and the simple object's init FUN_10003de0 never shows them; Bishop's ruling for the same boxes of the bad guy, 11-16). Their ticks stay in the widgets, so OK gives the
+	// WS_VISIBLE, and the simple object's init FUN_10003de0 never shows them; the ruling for the same boxes of the bad guy, 11-16). Their ticks stay in the widgets, so OK gives the
 	// flags back as they were. (Fixed 11-17 by Drake: they were shown and could be changed.)
 	label("Game mode", 165, 95);
 	spec.widgets.back().visible = false;
@@ -1483,7 +1483,7 @@ void SpecialTypedAnswer(std::string const &typed)
 // pixels each), its wav name an EDITABLE combo (CBS_DROPDOWN) holding every wav of the sound folder and the folders below it (0x10006a68, edobtype's finder), the one whose name BEGINS with the
 // sound's name picked (CB_SELECTSTRING, any capitals; an empty name picks the first); Inner Range (m), Outer Range (m), Pitch +/- semitones, Volume % as MFC's float fields; Playing at Start and
 // Sound Loops (live under the mask); Play; OK; Cancel; the probability hidden (AvP). OK (and Play) read the fields in the DLL's order and the first that fails says MFC's words and the window
-// stays. The window answers with the record (sound_edit.h: OK changes it, Cancel leaves it). Added 2026-11-16 by Melanikus (Vasquez).
+// stays. The window answers with the record (sound_edit.h: OK changes it, Cancel leaves it). Added 2026-11-16.
 namespace
 {
 	struct SoundEditTyped
@@ -1665,7 +1665,7 @@ static void SoundEditWindowShow(SoundEditTyped const &typed)
 	});
 }
 
-// Opens the window for the record; `done` gets the record after OK (changed) or Cancel (as it was), and whether it was OK (only Track Editing's new sound asks, TB-T1). The list (Bishop's ruling 11-16; the sound import's, 11-27: both, sound_edit.h SoundEdit_MergeNames): the raw folder's wavs when the folder is there
+// Opens the window for the record; `done` gets the record after OK (changed) or Cancel (as it was), and whether it was OK (only Track Editing's new sound asks, TB-T1). The list (the ruling 11-16; the sound import's, 11-27: both, sound_edit.h SoundEdit_MergeNames): the raw folder's wavs when the folder is there
 // (edobtype's finder, 1:1), else the wavs the game's loader holds in its fastfiles under "sound/<the level's sound directory>/" in the finder's order (NAMED, sound_edit.h)
 void SoundEditWindowOpen(host::SoundEditRecord const &record, std::string const &folder, std::string const &soundDirectory, std::function<void(host::SoundEditRecord const &, bool)> const &done)
 {

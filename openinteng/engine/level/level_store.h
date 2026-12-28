@@ -1,4 +1,4 @@
-// level_store.h: the editor's open level as the edit path's PayloadStore (field_edit.h). Written 2026-11-15 by Melanikus (Drake) for
+// level_store.h: the editor's open level as the edit path's PayloadStore (field_edit.h). Written 2026-11-15 for
 // AVP_OpenInteng (S3d). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // OpenLevelFile (openinteng/engine/files/level_file.h) has PayloadOf and SetPayload but doesn't know the host's PayloadStore, as the io layer knows nothing of

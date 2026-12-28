@@ -1,4 +1,4 @@
-// See light_edit.h. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng (M-3). AVP_OpenInteng's own code: see License.txt,
+// See light_edit.h. Written 2026-11-15 for AVP_OpenInteng (M-3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "light_edit.h"

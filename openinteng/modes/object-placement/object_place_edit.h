@@ -1,5 +1,5 @@
 // object_place_edit.h: the object-placement items that read and change one object's header, through the edit store: finding an object by its name or
-// ID, moving it, and naming it. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (M-1, object placement: inteng's Find, Move
+// ID, moving it, and naming it. Written 2026-11-15 for AVP_OpenInteng (M-1, object placement: inteng's Find, Move
 // relative and Name). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THE NUMBERS ARE. An object's header is its OBJHEAD1 chunk (avpx/avpx/engine/files/chunk_object.cpp:392-446). After the chunk's 12-byte heading

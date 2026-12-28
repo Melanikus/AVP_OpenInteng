@@ -1,5 +1,5 @@
 // The test of the link tree's branch walks (openinteng/modes/module-linking/module_links.cpp) against inteng's own, read on the new dumps (AvP-docs\engine\inteng\reassess\module-linking-verify-dietrich.md
-// rows ML-V-1..5, listing-all-2 0x4c4230-0x4c4585). Only the tree: no level, no game. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// rows ML-V-1..5, listing-all-2 0x4c4230-0x4c4585). Only the tree: no level, no game. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // The case that tells inteng's Branch Link apart (ML-V-5): Branch Link (FUN_004c42b0) ends with Open Branch FROM THE ROOT on the node that got the branch (0x4c4329-0x4c4335:

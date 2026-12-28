@@ -1,4 +1,4 @@
-// See object_header.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (the two-dev sprint, D1 and D2). AVP_OpenInteng's own
+// See object_header.h. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint, D1 and D2). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "object_header.h"

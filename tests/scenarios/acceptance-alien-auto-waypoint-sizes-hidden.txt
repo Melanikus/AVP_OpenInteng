@@ -1,7 +1,7 @@
-# ACCEPTANCE, HIDDEN (red first; Drake 2026-11-21, THE OWNER'S WORD through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that
+# ACCEPTANCE, HIDDEN (red first; 2026-11-21, THE OWNER'S WORD through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that
 # would help me understand a lot"; alien_auto_waypoint.h, autoplot_volumes.h THE OWNER'S SIZES). The plot dialog's three sizes of the climb-side HIGH aim, after the counts
 # and the Airduct box: Corridor aim along (mm) 2500, Upper-face aim, up (mm) 1000 and under (mm) 300, each started with its default. A size out of its range is NAMED on
-# the status line with the reason, and NOTHING is plotted; the run says the values it plotted with at the end of its end line (Tao 2). HIS PATH: his Genshd1 copy as
+# the status line with the reason, and NOTHING is plotted; the run says the values it plotted with at the end of its end line (Tao 2). THE PATH: the Genshd1 copy as
 # acceptance-alien-auto-waypoint (genent01, AI module 232, has no alien waypoint, so no question is asked the first time).
 # RED on exe-cache/9f6e17ed.exe (bishop-int): its dialog has two fields, so form-field 3 finds none.
 #ini AutoPlot=1
@@ -48,7 +48,7 @@ expect-dialog Alien auto waypoint
 form-field 4 4000
 form-field 5 1200
 form-field 6 550
-# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: Vasquez 11-21)
+# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: 11-21)
 click-check 2
 click-button Ok
 expect-dialog-kind confirm

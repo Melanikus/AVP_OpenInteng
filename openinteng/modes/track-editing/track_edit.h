@@ -1,4 +1,4 @@
-// track_edit.h: Copy Track and Paste Track Absolute (Object Placement, commands 0x52c and 0x52e; P10). Written 2026-11-15 by Melanikus (Dietrich)
+// track_edit.h: Copy Track and Paste Track Absolute (Object Placement, commands 0x52c and 0x52e; P10). Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // MATCHES inteng's FUN_004f2ff0 (Copy Track) and FUN_004f3330 (Paste Track), AvP-docs\engine\inteng, out\menu-reads-2.txt:8685 and :8814:

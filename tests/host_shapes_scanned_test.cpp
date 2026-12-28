@@ -1,6 +1,6 @@
 // The test for the list of maps already searched for object shapes (openinteng/engine/files/shapes_scanned.h) and the ini section it lives in (first_launch_ui.h
 // FirstLaunch_IniWithSection): read from the ini's text as Windows would find the section, its bad lines not taken and named, written back with every other
-// byte of the file kept, a round trip, the most it holds, and every refusal. Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng (the owner's rule:
+// byte of the file kept, a round trip, the most it holds, and every refusal. Written 2026-11-23 for AVP_OpenInteng (the owner's rule:
 // "save a list of map shas that it already searched ... whenever any new map not in its ini is found it'll scan it too"). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
@@ -134,7 +134,7 @@ static void TheWriting()
 		"a name with a new line in it can't make a line of its own: written as '?'");
 }
 
-// THE BOUNDS (Vasquez's review of Drake's list, taken by Frost in shapes part 3, 11-23): a name kept to 64 bytes, read or written; the lines not taken named
+// THE BOUNDS (the review of the list, taken by Frost in shapes part 3, 11-23): a name kept to 64 bytes, read or written; the lines not taken named
 // to a most and the rest counted; a line that would start a section refused by the section writer
 static void TheBounds()
 {

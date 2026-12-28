@@ -1,6 +1,6 @@
 // The test that no two typed-answer prompts share a number (the kPrompt... constants of openinteng/): two devs claiming the same "next free" number
 // compiled without a word and opened each other's prompt. Reads every file under openinteng/, in every folder, so a prompt declared in any of them is seen. It also says the next free number.
-// Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Run from the repository's root (the test runner does).
 
 #include <stdio.h>

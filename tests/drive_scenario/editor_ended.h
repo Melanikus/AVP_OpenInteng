@@ -1,4 +1,4 @@
-// editor_ended.h: how the scenario harness knows the editor it started is DEAD, and says so in words. Written 2026-11-23 by Melanikus (Frost) for
+// editor_ended.h: how the scenario harness knows the editor it started is DEAD, and says so in words. Written 2026-11-23 for
 // AVP_OpenInteng, on Bishop 2's card. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: in the alpha.6 final round (Dietrich, on the cut b0e2f932) the editor CRASHED while All stock maps plotted Caverns: its log, avp_log.txt, says

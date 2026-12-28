@@ -1,5 +1,5 @@
 // The tables and the size and place rules for the chunks that hold a list of items: OBJTRAK2 (a moving object's track) and ALTLOCAT (the
-// other places an object may start in). Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// other places an object may start in). Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". tracks_fields.h says what is here, and why these chunks have tables of their own.
 //
 // Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx a26621c7 (branch

@@ -1,4 +1,4 @@
-// The test for openinteng/modes/video/video_import's whole read, through Windows' own Media Foundation (the owner's proof of concept, 11-18). Written 2026-11-18 by Melanikus (Vasquez) for
+// The test for openinteng/modes/video/video_import's whole read, through Windows' own Media Foundation (the owner's proof of concept, 11-18). Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the read is Media Foundation's decoders, its converter to RGB and its resampler, glued to the letterbox and the ticks; a slip there shows only in the finished video (a picture
@@ -358,7 +358,7 @@ int main()
 		}
 	}
 
-	// THE AC-3 FILM (the refusal of 12-01: Dietrich's NIT on f0bea6cf, Bishop's order): H.264 with a Dolby AC-3 tone, made with Windows' own AC-3 encoder where this
+	// THE AC-3 FILM (the refusal of 12-01: The NIT on f0bea6cf, the order): H.264 with a Dolby AC-3 tone, made with Windows' own AC-3 encoder where this
 	// Windows has one. It is read back below as the editor reads a video (the probe, then the read): on a PC whose Store offers Dolby's own unsigned decoder first for
 	// AC-3, choosing the decoder must never load it (Microsoft's registered DolbyDecMFT.dll takes the stream), or the reader's check refuses the film for a parser that
 	// loaded while it was set up. Where Windows has no AC-3 encoder, that's said, not failed
@@ -373,7 +373,7 @@ int main()
 		DeleteFileW(ac3.c_str());
 	}
 
-	// THE HEVC FILM (Dietrich's NIT 2 on 04b18255): HEVC with an AAC tone, made with Windows' HEVC encoder where this Windows has one (it comes with Microsoft's HEVC Video
+	// THE HEVC FILM (the NIT 2 on 04b18255): HEVC with an AAC tone, made with Windows' HEVC encoder where this Windows has one (it comes with Microsoft's HEVC Video
 	// Extensions from the Store). HEVC has no decoder registered on the PC, only that Store package's, so it is the one kind of film whose decoder is made before it
 	// can be judged: the decoder order (MediaParsers_DecoderOrder) must still reach it. Where Windows has no HEVC encoder, that's said, not failed
 	std::wstring const hevc = folderOfTest + L"\\made-hevc.mp4";
@@ -402,7 +402,7 @@ int main()
 
 		Check(probed && info.hasSound, "the AC-3 film is opened, its sound taken (" + probeWhy + ")");
 
-		// (THE OPEN ABOVE IS THE CHECK THAT GOES RED, Dietrich's NIT 1 on 04b18255: this read passes even where that open was refused, because the open had already
+		// (THE OPEN ABOVE IS THE CHECK THAT GOES RED, the NIT 1 on 04b18255: this read passes even where that open was refused, because the open had already
 		// loaded what the read's own check would see, and that check counts only what loads after the read starts)
 		host::VideoImportResult const read = host::VideoImport_Read(ac3, host::VideoImportFit::Fit, &clip, &readWhy);
 
@@ -418,7 +418,7 @@ int main()
 		host::VideoImportClip clip;
 		bool const probed = ReadAll(hevc, &bytes) && host::VideoImport_Probe(bytes, L"video/mp4", &info, &probeWhy) == host::VideoImportResult::Done;
 
-		// ITS SIZE AT THE OPEN, THE ONE VIDEO MODE'S QUESTION SHOWS (Bishop's order of 12-01): the film's own 160 x 120, never the decoder's padded frame (160 x 128 here;
+		// ITS SIZE AT THE OPEN, THE ONE VIDEO MODE'S QUESTION SHOWS (the order of 12-01): the film's own 160 x 120, never the decoder's padded frame (160 x 128 here;
 		// Microsoft's HEVC decoder names the picture's part of its frame only once it has decoded a picture, while the film's own type names it from the start)
 		Check(probed && info.width == 160 && info.height == 120 && info.hasSound, "the HEVC film is opened: 160 x 120, its sound taken (" + std::to_string(info.width) + " x " +
 			std::to_string(info.height) + "; " + probeWhy + ")");

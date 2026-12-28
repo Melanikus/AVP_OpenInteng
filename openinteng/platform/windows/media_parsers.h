@@ -4,7 +4,7 @@
 // and that module must be Windows' own or Microsoft's: a valid signature (in the file, or in Windows' own catalogs, as System32's files are signed) whose signer
 // is "Microsoft Windows", "Microsoft Windows Publisher" or "Microsoft Corporation". "Microsoft Windows Hardware Compatibility Publisher" is NOT one: it is
 // Microsoft's stamp over a hardware maker's driver code (an Intel or NVIDIA decoder), not Microsoft's code. A folder proves nothing (System32 holds DriverStore,
-// and old codec installers wrote there). Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng, on Bishop 2's order (Vasquez's Video mode review, (a)), from
+// and old codec installers wrote there). Written 2026-11-22 for AVP_OpenInteng, on Bishop 2's order (the Video mode review, (a)), from
 // the owner's PC's own registrations (AvP-docs tools/vasquez/mf/mf-survey-2026-11-22-x86.tsv). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The check asks nothing of the network: a signature is checked from what is on the PC (no revocation list is fetched).
@@ -27,7 +27,7 @@ namespace host
 	bool MediaParsers_SignerIsMicrosoft(std::wstring const &signer);
 
 	// Whether the file at `path` is signed by Microsoft (MediaParsers_SignerIsMicrosoft), its signature checked in the file or in Windows' catalogs, and its chain
-	// ending at one of Microsoft's own roots (its product root or its root for applications, never a test or flight root: Dietrich, 11-22, as a root the user added
+	// ending at one of Microsoft's own roots (its product root or its root for applications, never a test or flight root: 11-22, as a root the user added
 	// could make a certificate of Microsoft's name for anyone); *signer is the signer's name ("" when none), *why says what refused it, *root (when given) names
 	// the root its chain ends at
 	bool MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *signer, std::string *why, std::wstring *root = nullptr);
@@ -45,7 +45,7 @@ namespace host
 	std::vector<std::wstring> MediaParsers_RegisteredModules();
 
 	// Whether a module that loaded while a reader was set up counts as a parser, and so must be Microsoft's (MediaParsers_CheckReader): `registered` when its file
-	// is one of MediaParsers_RegisteredModules' (a handler, a transform or a DirectX media object), and any file of a Store package (Dietrich's S4: the Store's codec
+	// is one of MediaParsers_RegisteredModules' (a handler, a transform or a DirectX media object), and any file of a Store package (the S4: the Store's codec
 	// extensions are registered under none of those keys). Any other module is only said
 	bool MediaParsers_CountsAsParser(std::wstring const &module, bool registered);
 
@@ -78,7 +78,7 @@ namespace host
 		std::wstring module;
 	};
 
-	// THE ORDER ChooseDecoder tries the offered decoders in (the AC-3 refusal of 2026-12-01: Dietrich's option, Bishop's ruling, Tao 1): moduleKnown[i] when decoder
+	// THE ORDER ChooseDecoder tries the offered decoders in (the AC-3 refusal of 2026-12-01: The option, the ruling, Tao 1): moduleKnown[i] when decoder
 	// i's module can be judged by its file before it is made (its CLSID's registered module). Every such one first, in Windows' order, then the rest, in Windows'
 	// order (a Store decoder has no CLSID, so it can be judged only once made, its code loaded). Once one is kept, every other is let go unmade, so a Store decoder's
 	// code is loaded only when no decoder judged by its file was kept. Indexes into the offered list
@@ -89,7 +89,7 @@ namespace host
 	// in that order; one whose registered module isn't Microsoft's is passed over unmade; one made is kept only if its code and everything its making and its
 	// SetInputType(native) loaded are Microsoft's, and is otherwise shut down. The first kept is in *decoder, its input type set. False, with the reason in
 	// *why, when none is. *said (when given) gets a line for each decoder looked at; *chosen (when given) names the chosen one
-	// THE DECODER IS DRIVEN BY THE EDITOR ITSELF (card 2c, Dietrich 2026-11-23, Bishop 2's order for alpha.6: "the one window left" closed): the one chosen here is
+	// THE DECODER IS DRIVEN BY THE EDITOR ITSELF (card 2c, 2026-11-23, Bishop 2's order for alpha.6: "the one window left" closed): the one chosen here is
 	// fed the stream's compressed samples by video_import.cpp (ProcessInput / ProcessOutput, then Windows' own Video Processor MFT or Audio Resampler), and the
 	// source reader reads each stream at its own native type, so it makes no decoder at all and Media Foundation never picks one. (Before, the chosen decoder was
 	// registered for this process for the reader to make, and had the reader's SetInputType on it ever failed, Media Foundation would have gone on to the next

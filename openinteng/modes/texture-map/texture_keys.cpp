@@ -1,4 +1,4 @@
-// texture_keys.cpp: see texture_keys.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// texture_keys.cpp: see texture_keys.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_keys.h"
 
 #include "editor_actions.h"
@@ -8,7 +8,7 @@ namespace host
 {
 	bool TextureMapKeys_Own(uint8_t key, bool windowOn)
 	{
-		// TM-A (Frost 2026-11-17): every key inteng's key table gives a command (any state: Q and W have one either way), and ours (named): S with an arrow (arrow selection),
+		// TM-A (2026-11-17): every key inteng's key table gives a command (any state: Q and W have one either way), and ours (named): S with an arrow (arrow selection),
 		// PageUp / PageDown (next / previous texture), and in the texture window its arrows, = / - and Esc
 		TextureKeyState state = {};
 

@@ -1,5 +1,5 @@
 // verify_outside_shape: MAKES the level and the outside shape file of acceptance-outside-shapes-open (OP-137a, OP-140; reassess/object-placement.md section 7), and CHECKS a saved copy.
-// Written 2026-11-17 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_outside_shape.exe make <a stock level> <the level to make, ending ".made.rif"> <the shape folder> [counts | many | bitmaps]
 //      verify_outside_shape.exe check <the same stock level> <a saved copy> [counts | many | bitmaps]

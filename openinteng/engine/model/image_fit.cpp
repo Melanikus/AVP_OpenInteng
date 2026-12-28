@@ -1,4 +1,4 @@
-// image_fit.cpp: a picture made a texture's size, a square or any rectangle (image_fit.h says the ways and the resample). Written 2026-11-23 by Melanikus (Vasquez)
+// image_fit.cpp: a picture made a texture's size, a square or any rectangle (image_fit.h says the ways and the resample). Written 2026-11-23
 // for AVP_OpenInteng; the rectangle 2026-11-27.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "image_fit.h"
@@ -224,7 +224,7 @@ namespace model
 		}
 
 		// where the picture goes in the texture, and which part of it. For a square texture these are the square's own sums (2026-11-23), unchanged: the
-		// picture's longer side fills it (Fit) or its shorter side does (Crop); for any other shape (Vasquez 2026-11-27, Replace texture at an entry's own size)
+		// picture's longer side fills it (Fit) or its shorter side does (Crop); for any other shape (2026-11-27, Replace texture at an entry's own size)
 		// the same rule by the two ratios: Fit takes the smaller, so the whole picture shows; Crop the larger, so the texture is filled and the middle is kept
 		uint32_t placeX = 0, placeY = 0, placeW = outWidth, placeH = outHeight;
 		double fromX = 0, fromY = 0, spanX = width, spanY = height;

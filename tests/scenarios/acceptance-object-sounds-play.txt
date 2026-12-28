@@ -1,11 +1,11 @@
-# ACCEPTANCE (red first): Object Placement's SOUNDS PLAYED BY THE GAME (A-10; reassess/object-placement.md OP-133b/c, OP-92a/b; placed_sounds_game.h), by Melanikus's path on Invasion
-# (read-only, opened as by a double click). This run's game folder has no raw sound folder, only the fastfiles, so by Bishop's ruling (11-16) Sound Edit's list is the wavs the game's loader
+# ACCEPTANCE (red first): Object Placement's SOUNDS PLAYED BY THE GAME (A-10; reassess/object-placement.md OP-133b/c, OP-92a/b; placed_sounds_game.h), as a person does it on Invasion
+# (read-only, opened as by a double click). This run's game folder has no raw sound folder, only the fastfiles, so by the ruling (11-16) Sound Edit's list is the wavs the game's loader
 # holds under sound/env/invasion/, in edobtype's finder order (the names compared in capitals; NAMED: inteng read only the raw folder), and Play and the placed sounds play through it.
 # inteng: a sound object made or edited is played at once when its flag bit 0 is clear ("nel", or "ne" when bit 1 is set: FUN_004ecd40 0x4ececd, 0x4ed2ac); every frame FUN_004ed7e0 stops one
 # whose OUTER range the camera is beyond and plays again one in range whose flags & 3 are 0, so one that does not loop is never played again by the frame. The state line's placedsounds field
 # says what the game's sound code holds ("current" is the current sound: 1 sounding). A hidden run is silent (the sound system's volume 0). Red before: no list (the folder is not there), no
 # Play, no sound played in the view.
-# His Tools folder's inteng.exe gives the editor's icons (without it the run draws the fallback boxes, and the new sound's box round the camera fills the picture with its red)
+# The Tools folder's inteng.exe gives the editor's icons (without it the run draws the fallback boxes, and the new sound's box round the camera fills the picture with its red)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on

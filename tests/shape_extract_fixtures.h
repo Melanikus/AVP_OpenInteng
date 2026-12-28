@@ -1,6 +1,5 @@
 // shape_extract_fixtures.h: the maps the Option C tests build (host_shape_extract_test, host_shape_extract_write_test): a shape file laid out as the old
-// tools' package lays one out, a level holding shapes, and an object placing one. Moved here from host_shape_extract_test.cpp on 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng, so both tests build the very same bytes. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// tools' package lays one out, a level holding shapes, and an object placing one. Moved here from host_shape_extract_test.cpp on 2026-11-23 for AVP_OpenInteng, so both tests build the very same bytes. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>
@@ -134,7 +133,7 @@ static Bytes PlacingObject(int32_t shapeNumber, int32_t const place[3], float co
 }
 
 // The same level shape as a PART of a file holds it: its SHPEXTFL with an EXTOBJNM after the SHPEXTFN (chunk_shape.cpp: a number, then the object's
-// name in that file, ended by a 0 and padded to 4), as 277 of the 1,160 stock outside shapes are held (Dietrich's measure, 11-23)
+// name in that file, ended by a 0 and padded to 4), as 277 of the 1,160 stock outside shapes are held (the measure, 11-23)
 static Bytes AsAPart(Bytes const &shape, char const *objectName)
 {
 	std::vector<Span> parts;

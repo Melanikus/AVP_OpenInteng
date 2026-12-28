@@ -1,5 +1,5 @@
 // The test of openinteng/modes/hierarchy/placed_hierarchy_strategy (a placed hierarchy's strategy, kind 76) and strategy_lookup's placed hierarchies, on the stock levels that have one (Invasion's "dropship ken",
-// Furyall's "pred ship": each holds a kind 76 strategy with one flag effect). Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// Furyall's "pred ship": each holds a kind 76 strategy with one flag effect). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USE: host_placed_hierarchy_strategy_test.exe <level> [<level> ...] (tests/host_placed_hierarchy_strategy_test.runargs). Each level is read into memory and changed there only: the file is not written.

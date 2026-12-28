@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-27, the owner's answer Q2): a hive time the map ALREADY holds above the 4,681 s the form takes is KEPT, with a warning, when another field
-# is changed. Area52 holds marines, max 6, 8 a minute, change 0, hive 32000 s (Dietrich's survey; 27 stock levels hold more than 4,681 s). The form shows 32000 (the warning is in
+# ACCEPTANCE (red first; 2026-11-27, the owner's answer Q2): a hive time the map ALREADY holds above the 4,681 s the form takes is KEPT, with a warning, when another field
+# is changed. Area52 holds marines, max 6, 8 a minute, change 0, hive 32000 s (the survey; 27 stock levels hold more than 4,681 s). The form shows 32000 (the warning is in
 # picture 1); only Max NPCs is changed, to 5; Ok writes it. The copy, read by the game's classes (verify_envgen): max 5 and the hive still 32000 s; every other field Area52's own.
 # RED on exe-cache/77fb1621.exe (bishop-int before the forms): Strategy mode's bar has no Level menu.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
@@ -11,7 +11,7 @@ wait 400
 click-bar Level > AvP Generator Properties...
 expect-dialog Global AvP generator properties
 expect-dialog-text 6|8|0|32000|Marines
-# THE WARNING'S WORDS (Dietrich 11-27, Bishop's wording after Vasquez's cold read of the alpha.8 notes): its three lines, read from the state line's dialoglabels (the
+# THE WARNING'S WORDS (11-27, the wording after the cold read of the alpha.8 notes): its three lines, read from the state line's dialoglabels (the
 # form's labels in order), and no claim for AvPx: AvPx works the hive out right only since game PR #313, which no AvPx a player has holds yet. Then every part fits.
 # RED on the commit before the words changed (the field there, the old words): its second line said "(AvPx works it out right)."
 expect-field-has dialoglabels This map holds 32000, past 4681, where Steam AvP's sum overflows|and the hive turns sooner than it says.|It's kept as the map has it unless you change it.

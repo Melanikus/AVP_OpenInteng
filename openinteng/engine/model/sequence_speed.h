@@ -1,5 +1,5 @@
 // sequence_speed.h: a sequence's PLATFORM SPEED and ANGLE (the OBASEQSP chunk) and the rules of inteng's Hierarchy-mode commands Set speed (0x4a) and Set angle (0x4b).
-// Hierarchy mode, slice 2. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Hierarchy mode, slice 2. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. A sequence (a child of a hierarchy's animation) may hold an OBASEQSP chunk: after the 12-byte heading, the sequence's speed in millimetres a second (4),
 // its angle in degrees (4, "mainly for tools use") and a spare (4) (avpx avpx/engine/files/animation_objects.hpp:186-205, .cpp:431-445; the chunk is read when it holds at

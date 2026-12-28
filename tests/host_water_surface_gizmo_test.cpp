@@ -1,8 +1,7 @@
 // host_water_surface_gizmo_test.cpp: the water surface's handle sums (water_surface_gizmo.h), with no level and no window (the owner, 11-29, through Bishop: "Unit
-// tests only for the handle maths and the reader on bad bytes"; the reader on bad bytes is Drake's tests/host_avpx_data_test.cpp, avpx_water.h's): the names, the
+// tests only for the handle maths and the reader on bad bytes"; the reader on bad bytes is the tests/host_avpx_data_test.cpp, avpx_water.h's): the names, the
 // points, the hit test, the mouse's line on the surface's plane, the edits (held, snapped, refused) and the lines. A camera at the world's middle looking along +z
-// at a 1024 x 768 view (as host_waypoint_box_gizmo_test's); the expected pixels come from PickRay_Project, the game's own drawing. Written 2026-11-29 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// at a 1024 x 768 view (as host_waypoint_box_gizmo_test's); the expected pixels come from PickRay_Project, the game's own drawing. Written 2026-11-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -14,7 +13,7 @@
 
 #include "avpx_water.h"
 #include "water_surface_gizmo.h"
-#include "waterfall_sheet_gizmo.h"   // the waterfall's pull, the same sum (Dietrich's test, Vasquez's note 2 on 33fbce2a)
+#include "waterfall_sheet_gizmo.h"   // the waterfall's pull, the same sum (the test, the note 2 on 33fbce2a)
 
 static int checks = 0, checksFailed = 0;
 
@@ -40,7 +39,7 @@ static host::WaterSurface Surface(int32_t x0, int32_t z0, int32_t x1, int32_t z1
 	s.zMax = z1;
 	s.y = y;
 	s.textureRepeat = 0;
-	s.texture = "Envrnmts\\Area52\\medCEIL.RIM";   // Frost's golden file's
+	s.texture = "Envrnmts\\Area52\\medCEIL.RIM";   // The golden file's
 	return s;
 }
 
@@ -71,7 +70,7 @@ static bool Pixel(host::PickCamera const &camera, double const p[3], double *px,
 
 // Every line end inside the world's +-2^24 (kPickMostPlace), and none empty. A handle pulled toward the eye from far to one side and a few
 // millimetres ahead went past what 32 bits hold, and the cast that made it a whole number was undefined; MSVC gives INT32_MIN, the far left
-// (Vasquez's review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
+// (the review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
 static bool AllInWorld(std::vector<host::TrackLine> const &lines, bool *right = nullptr)
 {
 	bool held = !lines.empty();
@@ -339,7 +338,7 @@ int main()
 
 	printf("THE PULL HOLDS (Tao 1)\n");
 	{
-		// Dietrich's red test (his d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side
+		// The red test (the d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side
 		// and only 2 mm ahead is pulled to 600 mm ahead: 16,000,000 x 300 is past what an int32 holds. A level is hostile (Tao 3): every line stays
 		// within +-2^24, on its own side
 		int32_t const place[3] = { 0, 0, 3000 };
@@ -370,8 +369,8 @@ int main()
 	}
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry"; added by
-	// Melanikus (Vasquez)): WaterGizmo_SnapHeight, the height a dragged surface takes from what the mouse is over. y grows downwards; the camera stands at y -2000 over
-	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor, a crouched marine's eye (view.cpp: his
+	// Melanikus): WaterGizmo_SnapHeight, the height a dragged surface takes from what the mouse is over. y grows downwards; the camera stands at y -2000 over
+	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor, a crouched marine's eye (view.cpp: the
 	// crouched top less 200; 0.5 m before 12-01, 1.2 m for a few minutes on 12-05): the surface goes to y 0
 	printf("The centre ball over the level:\n");
 	{
@@ -414,7 +413,7 @@ int main()
 	}
 
 	// THE WATERFALL'S CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from
-	// floor it should take the bottom diamond/lenght of the waterfall"; added by Melanikus (Vasquez)): Fall_SnapToFloor. The same floor at y 1000 and camera as
+	// floor it should take the bottom diamond/lenght of the waterfall"; added): Fall_SnapToFloor. The same floor at y 1000 and camera as
 	// above; a fall 4 m high, its lip at -5000 and its foot at -1000 (y down): over the floor its foot goes to 1000 and its lip to -3000, 4 m above it
 	printf("The waterfall's centre ball over the level:\n");
 	{

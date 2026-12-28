@@ -1,4 +1,4 @@
-# ACCEPTANCE: Light Sourcing on a level that HAS hierarchies (Drake, 2026-11-16): the bar is the Hierarchy table, and Hierarchy / Sequence select what they say before the lighting is made again.
+# ACCEPTANCE: Light Sourcing on a level that HAS hierarchies (2026-11-16): the bar is the Hierarchy table, and Hierarchy / Sequence select what they say before the lighting is made again.
 # Level: Melanikus's own MelPyth_MarHUD.RIF (107 objects, 8 hierarchies M79 Shotgun RailGun Taurus ScopeRifle Sniper AutoShotgun GSS50; reassess/hierarchy-examples.md). Traced: FUN_004aa440 0x4aa4d7-0x4aa59b (the table), FUN_004aab60 0x4aadeb-0x4aae66 (the Hierarchy / Sequence cases).
 # EXPECTED TODAY: RED until the screen chooses its bar from the level and the two items run the Hierarchy mode's choosers.
 

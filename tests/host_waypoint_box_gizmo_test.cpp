@@ -2,7 +2,7 @@
 // test (the centre ball, a face, an arrow), the lines (the gizmo's own and the six face diamonds, pulled toward the camera), and the three edits: the whole box moved with its aim
 // point, a face moved (never past the other one, the room the stock game needs kept, the aim point as inteng's Edit Extents has it), the aim point moved (the user's, held inside the
 // box by the checker's own test), with the refusals. A camera at the world's middle looking along +z at a 1024 x 768 view; the expected pixels come from PickRay_Project, the game's
-// own drawing. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// own drawing. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -99,7 +99,7 @@ static bool RoomAll(host::WaypointRec const &box, double scale)
 
 // Every line end inside the world's +-2^24 (kPickMostPlace), and none empty. A handle pulled toward the eye from far to one side and a few
 // millimetres ahead went past what 32 bits hold, and the cast that made it a whole number was undefined; MSVC gives INT32_MIN, the far left
-// (Vasquez's review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
+// (the review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
 static bool AllInWorld(std::vector<host::TrackLine> const &lines, bool *right = nullptr)
 {
 	bool held = !lines.empty();

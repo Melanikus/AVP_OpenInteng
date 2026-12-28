@@ -1,6 +1,6 @@
 // host_surface_turn_test.cpp: placement mode's turn by the CLOSEST CARDINAL AXIS (openinteng/modes/object-placement/surface_turn.h; the owner's order 11-19): the axis chosen (the largest dot with the normal,
 // from the drag's start pose), the smallest rotation taking it onto the normal (the rest of the pose kept), the margin that keeps the previous axis near a tie, the bound that makes a
-// half turn impossible, and the refusals. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// half turn impossible, and the refusals. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

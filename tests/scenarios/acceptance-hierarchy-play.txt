@@ -1,8 +1,8 @@
-# ACCEPTANCE: Hierarchy's PLAY, HIS PATH (Frost, 2026-11-16, hierarchy-100 PLAN.md; reassess/hierarchy-play-frost.md HP-4 / HP-5 / HP-7 / HP-8 / HP-11 / HP-12 / HP-30 / HP-31).
+# ACCEPTANCE: Hierarchy's PLAY, THE PATH (2026-11-16, hierarchy-100 PLAN.md; reassess/hierarchy-play-frost.md HP-4 / HP-5 / HP-7 / HP-8 / HP-11 / HP-12 / HP-30 / HP-31).
 # The keys go through the mode's key table FUN_0048cde0 (P -> 5, O -> 6, F -> 0x3f, D -> 0x40, VK 0xbb -> 0xd, VK 0xbd -> 0xe) into FUN_004889d0's cases.
 # The text rows (FUN_004889d0 0x48a07a-0x48a96b, 16 pixels each from the window's top): the main sequence's name (FUN_0053ea00) at y 96, "Timer :%d" at y 144, "Seq. Time :%.1f sec" at y 160
 # on this hierarchy (the rows above them: Poly Count, Detail level, Current distance).
-# By his path: open his MelPyth_MarHUD (start-args: the double-click), the camera back from the origin, bar to Mode > Hierarchy, right-click > Select Hierarchy > Shotgun, Select Sequence, a row.
+# As a person does it: open the MelPyth_MarHUD (start-args: the double-click), the camera back from the origin, bar to Mode > Hierarchy, right-click > Select Hierarchy > Shotgun, Select Sequence, a row.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on
 state
@@ -113,7 +113,7 @@ expect-number-moved hierarchylines Timer_: -20480 -4000
 
 # A DELTA for the scrub below (HP-17): inteng's '.' with Y's "Play commands affect all sequences" on adds the step to a stopped delta's +0x28, its RUNNING word (FUN_0047b9c0 0x47ba56
 # tests +0x28 == 0, then 0x47baa2 MOV EDX,[ECX+0x28] / 0x47baa8 ADD / 0x47baaa MOV [ECX+0x28],EDX): an inteng bug, fixed (below).
-# A delta on his file (as Vasquez's acceptance-hierarchy-deltas): MarineHUD_Standard_Fire flagged "Deltas relative to middle frame", the main another sequence, Add delta > Standard_Fire
+# A delta on the file (as the acceptance-hierarchy-deltas): MarineHUD_Standard_Fire flagged "Deltas relative to middle frame", the main another sequence, Add delta > Standard_Fire
 click-win 500 300 right
 click-popup 2
 expect-dialog Select Sequence

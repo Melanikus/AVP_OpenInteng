@@ -1,5 +1,5 @@
 // The rules for the chunks the editor edits directly (not strategies): how big each one has to be, and setting a field. Written
-// 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A level can come from anyone, so a payload is read as hostile: its size is checked as the game's reader checks it before any
 // field is read, and every setter checks that its field fits in the payload before writing.

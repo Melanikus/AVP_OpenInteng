@@ -1,10 +1,10 @@
 // wav_check.h: is a WAV file one the game plays? The sound import's check (Load sound... and a WAV dropped on Object Placement), made BEFORE anything is
-// written. Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 4).
+// written. Written 2026-11-27 for AVP_OpenInteng (AvP-docs director/design-dietrich-sound-import-export-map.md, section 4).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files. The caller reads the file.
 //
 // THE FILE IS HOSTILE: a mapper's WAV can come from anywhere, and once a map ships it, every player's game reads it. So the import refuses exactly what the game
 // refuses, IN THE SAME ORDER AND THE SAME WORDS, and then what Steam AvP's own reader can't play too:
-// - THE GAME'S RULES, 1 to 21: Drake's hardened reader, one list agreed with him for both (AvP game PR 2, drake-wavguard 9f7780c1: avpx/avpx/engine/sound/
+// - THE GAME'S RULES, 1 to 21: The hardened reader, one list agreed with him for both (AvP game PR 2, drake-wavguard 9f7780c1: avpx/avpx/engine/sound/
 //   wav_chunks.h WavHeader_Read and WavFormat_Refusal; the game logs "sound: refused the WAV <name>: <reason>"). The first rule that fails gives the reason.
 //   The words are his, letter for letter; where the file's own number helps a mapper, it is added AFTER them in brackets, so the rule's words stay the same.
 //   DEBT: copied here because the editor's avpx pin (0abe1734) is from before that PR; once the pin holds it, this calls WavFormat_Refusal instead.

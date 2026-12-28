@@ -2,7 +2,7 @@
 // stock level's Light Sourcing lights: a light's place and turn read (its matrix, through the turn and back, to 2 / 65536), a new place and a quarter turn
 // written in one write through the game's loader (the matrix the game's QuatToMat of the turn, its third row the new direction), the changed flag put in and
 // every other number kept, the other lights not moved, a saved copy taken by the loader, and a light that is none or a place past 2^24 refused with nothing
-// changed. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// changed. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_movable_light_test.args builds it; host_movable_light_test <level file> [...]. A non-zero result means a check failed.
 

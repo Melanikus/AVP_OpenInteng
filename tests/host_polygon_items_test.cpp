@@ -1,4 +1,4 @@
-// The test for the file-polygon to game-item map (polygon_items.h). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
+// The test for the file-polygon to game-item map (polygon_items.h). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 // No window, none of the game. The cases are worked by hand from the loader's own walk (avpx chunk_load.cpp:2372-2412); the stock levels are checked by the editor's own
 // -checkpolygonmap run, which lays the map against the game's loaded shapes.
 

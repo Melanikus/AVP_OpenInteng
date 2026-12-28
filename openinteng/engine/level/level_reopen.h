@@ -1,8 +1,7 @@
-// level_reopen.h: close the level the editor holds and open another, in the same sitting (All stock maps). Written 2026-11-22 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// level_reopen.h: close the level the editor holds and open another, in the same sitting (All stock maps). Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The close is main()'s own leaving and the open is main()'s own open, in their order (editor_main.cpp CloseTheLevel and OpenTheLevel). Between
-// the two it lets go of what nothing else resets from one level to the next (Vasquez's plan, AvP-docs director/plan-all-stock-maps.md, step 4):
+// the two it lets go of what nothing else resets from one level to the next (the plan, AvP-docs director/plan-all-stock-maps.md, step 4):
 // Module Linking's tree and picks (left over, every save's WriteTheLinks would write level A's links into level B), AutoLink's kept module, the
 // Delete Links run, the selection, the level's source path, and the open dialogs. The camera file of the level before is written by the close,
 // and the next level's is read by the open.

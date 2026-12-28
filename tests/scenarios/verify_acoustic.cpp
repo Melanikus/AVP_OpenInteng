@@ -1,5 +1,5 @@
 // verify_acoustic: the check of an Acoustic Mode scenario's saved copy, read back through the game's own loader and its own chunk classes
-// (Module_Acoustics_Chunk, Environment_Acoustics_Chunk), not through the code under test. Written 2026-11-17 by Melanikus (Vasquez) for AVP_OpenInteng.
+// (Module_Acoustics_Chunk, Environment_Acoustics_Chunk), not through the code under test. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_acoustic.exe <the level the editor opened> <the copy it saved> [module <an object's name> <type> <reverb>] ... [level <type> <reverb>]

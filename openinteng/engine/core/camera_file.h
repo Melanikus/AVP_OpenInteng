@@ -1,4 +1,4 @@
-// camera_file.h: inteng's CAMERA FILE, the eleven saved camera places of a level (F1 to F10 and the slot every mode starts from). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// camera_file.h: inteng's CAMERA FILE, the eleven saved camera places of a level (F1 to F10 and the slot every mode starts from). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng (traced, FUN_00470950 reads and FUN_00470610 writes, both from the level's RIFFNAME chunk under REBENVDT): the file is named <RIFFNAME>.cam (the name with ".cam" appended, DAT_005d3d6c = ".cam"),
@@ -27,7 +27,7 @@ namespace host
 {
 	// A slot in the editor's terms: the place in the game's millimetres and the turn as the game's view matrix (VDB_Mat: 16.16 numbers, mat11, mat12, mat13, mat21 ...). The FILE holds inteng's own: the view's
 	// +0x10 and +0x38 as FUN_004704d0 keeps them, the place in inteng's 1/100 mm (the offset taken off) and the matrix TURNED OVER (inteng's view keeps VDB_Mat transposed: FUN_004c19a0, FUN_004b3710). CameraFile_Read
-	// and CameraFile_Write convert both ways (a place to the nearest mm, halves away from 0; a place too far for the file is held at the largest number, never wrapped). Until 11-18 (Vasquez) the file held
+	// and CameraFile_Write convert both ways (a place to the nearest mm, halves away from 0; a place too far for the file is held at the largest number, never wrapped). Until 11-18 the file held
 	// millimetres and the game's form, so an inteng-written file read 100 times too far and turned the other way; a file saved by those builds now reads 100 times too near. The editor turns a slot into its
 	// camera and back (editor_main.cpp).
 	struct CameraFileSlot

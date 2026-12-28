@@ -1,5 +1,5 @@
 // The test of Hierarchy-mode's data edits: Copy Hierarchy, the shape set collection commands, a sequence's platform speed and angle (openinteng/modes/hierarchy/hierarchy_edit.cpp).
-// Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on the game's own level files, which are given on the command line (the models in avp_huds hold hierarchies). The files are only read: every edit is
 // made in memory (OpenLevelFile::ReplaceLevel) and the one save goes to a folder of the test's own.

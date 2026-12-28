@@ -1,5 +1,5 @@
 // inteng_menus.h: every menu of the old editor (Rebellion's inteng, 2000), screen by screen, as the editor shows them: inteng's own words,
-// order and commands, with a tag after each item the editor doesn't do yet. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng
+// order and commands, with a tag after each item the editor doesn't do yet. Written 2026-11-15 for AVP_OpenInteng
 // (A6, the all-menus build: Melanikus's "add all menu items and [wip] besides them ... so I have clear feedback"). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
@@ -12,10 +12,10 @@
 // out. A record of kind 0 is a title on the bar; kind 1 an item under the last title; kind 2 an item under the last
 // kind 1, which is then no item itself: the bar has no sub-menus yet, so it's shown as "<the kind 1's words>: <its words>". A title with a
 // command and nothing under it becomes a menu of one item with the same words. Words are shown without inteng's &, the mark before the
-// letter it underlined (that letter isn't used yet). All of this is OURS until Vasquez's run 1 reads how inteng drew and chose its menus.
+// letter it underlined (that letter isn't used yet). All of this is OURS until the run 1 reads how inteng drew and chose its menus.
 //
 // THE TAGS. An item the editor does has none. Every other item's words end in one: " [wip]" (not built yet), " [Blender]" (geometry and
-// textures, which the Blender plugin edits, by Melanikus's ruling) or " [no AvP]" (camera tracks, cutscenes and the other game's
+// textures, which the Blender plugin edits, by the project's ruling) or " [no AvP]" (camera tracks, cutscenes and the other game's
 // objects, which AvP never reads). Choosing a tagged item does nothing but say why on the status line.
 //
 // THE CODE-BUILT MENUS. Some of inteng's screens build their menus in code, not from a table (strategy data, waypoints, paths, the
@@ -253,6 +253,6 @@ namespace host
 	// (kIntengScreens[].name: plain ASCII, capitals and spaces as they are, at most 64 letters); nothing is trimmed, folded or guessed.
 	// Gives back true with the screen's number, or false with *why naming every allowed value, and *screen is not touched. A null word,
 	// an empty one, a longer one, one with a letter outside 0x20-0x7E, and a name that is not one of the screens' are all refused.
-	// (Added 2026-11-15 by Melanikus (Apone), for the proof runs that need to see a screen: -screen "Track Editing".)
+	// (Added 2026-11-15, for the proof runs that need to see a screen: -screen "Track Editing".)
 	bool IntengMenus_ScreenFromCommandWord(const wchar_t *word, size_t *screen, std::string *why);
 }

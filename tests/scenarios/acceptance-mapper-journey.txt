@@ -1,17 +1,17 @@
-# ACCEPTANCE (Drake 11-18, the owner's "can a mapper make a playable map", Bishop): THE MAPPER'S JOURNEY on his path, Invasion opened as a double click.
+# ACCEPTANCE (11-18, the owner's "can a mapper make a playable map", Bishop): THE MAPPER'S JOURNEY on the path, Invasion opened as a double click.
 # The level is made one nobody can start in (its one player start deleted: Object > Find, Object > Delete), then the mapper gives it what a map needs, each by the bars and the view:
 # a player start (Create > Player starting position, at the view, where the level's own was: a place the game starts a player in), an object (Create > With shape: Choose, a shape from
 # the list, named), a texture on a polygon (Texture Map: the polygon in the middle of the view, Texture > Select, a picture of the chooser), a light (Light Sourcing: D, at the view),
 # and saves. The state line is checked at each step and the file after each step and at the end (verify_journey: one start at its place, the object, one light more at its place, one polygon's
 # picture changed to the one the chooser put on it). No picture checks (the owner, 11-18 04:5x).
 #
-# THE GAME (lane G, Hudson, while he is away; never by hand), on the last copy: put in a run folder's own data as avp_rifs/Invasion.RIF (never his avp_rifs), then
+# THE GAME (lane G, Hudson, while nobody is at the machine; never by hand), on the last copy: put in a run folder's own data as avp_rifs/Invasion.RIF (never the avp_rifs), then
 #   AvPx.exe -dev -hudson level=invasion frames=2000 seconds=120 meets=yes meetsagain=10
 # meets=yes logs "meets: start x y z" (PlayerStartLocation) and "meets-only-here: he's at x y z" on the level's FIRST frame (hudson.cpp SayWhatThePlayerMeets, done == 1; the
 # counts come 120 frames in), and meetsagain=10 (avpx drake-meets-again 2aae8cfa, for the game PR) logs "meets-again: he's at x y z", "meets-again: he's in room <name>" and
-# "meets-again: health <n>, 10 seconds in" ten seconds later, once he has had time to fall. PASS: the start is -7764 2852 10527 (the file's units times the scale, 1 here); the
-# first frame's he's at is at it, x and z within 100; the second reading's x and z are within 100 of the start too (he did not slide or fall off), its y within 2000 below it (y
-# points down: he stands on the floor under it, not out of the level), its room is not (none), and its health is the first frame's (the drop did not hurt him).
+# "meets-again: health <n>, 10 seconds in" ten seconds later, once the player has had time to fall. PASS: the start is -7764 2852 10527 (the file's units times the scale, 1 here); the
+# first frame's he's at is at it, x and z within 100; the second reading's x and z are within 100 of the start too (the player did not slide or fall off), its y within 2000 below it (y
+# points down: the player stands on the floor under it, not out of the level), its room is not (none), and its health is the first frame's (the drop did not hurt the player).
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
@@ -53,7 +53,7 @@ click-tile Smrtam01 twice
 expect-screen Object Placement
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Smrtam012 following
 click-win 504 420
 expect-field pickerattach off

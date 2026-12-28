@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Misc > Move rel. to poly on his path (Vasquez 11-17; reassess/object-placement.md OP-42, read on listing-all-3 0x4da1d5-0x4da214 and listing-all-4 0x564b60-0x564cf5).
+# ACCEPTANCE (red first): Misc > Move rel. to poly on the path (11-17; reassess/object-placement.md OP-42, read on listing-all-3 0x4da1d5-0x4da214 and listing-all-4 0x564b60-0x564cf5).
 # WHAT MOVES: the current object when it FLIES and the camera is not linked to it; otherwise the CAMERA (DAT_00962304 +0x68): the view. FUN_00564b60 writes "Move relative to which poly" at (200, 100),
 # waits for a left press on a polygon of another block, then FUN_004747f0's window "distance to move from the poly in metres :" starting at the last distance (DAT_00914d2c x 1e-5); Ok (Return):
 # the typed metres (FUN_00474a10, sscanf "%f") x 100000.0, cut toward 0, kept as the next start, and FUN_005633e0 puts the mover on the polygon, that far back along its normal, facing it.

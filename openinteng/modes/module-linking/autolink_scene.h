@@ -1,5 +1,5 @@
 // autolink_scene.h: the level's modules as AutoLink's pass and the adjacency generator want them (autolink_pass.h / autolink_portal.h): each module that has a shape the model reads, with its
-// place, extents, points, corners and normals in inteng's memory units (file number x 100 x the level's scale). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own
+// place, extents, points, corners and normals in inteng's memory units (file number x 100 x the level's scale). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code". (Moved out of autolink_edit.cpp so the adjacency generator reads the same scene.)
 #pragma once
 

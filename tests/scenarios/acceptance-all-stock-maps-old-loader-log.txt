@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, from the alpha.6 final round on f881cc47: acceptance-all-stock-maps-all ran its 22 levels to the end and FAILED only at
+# ACCEPTANCE (red first; 2026-11-23, from the alpha.6 final round on f881cc47: acceptance-all-stock-maps-all ran its 22 levels to the end and FAILED only at
 # step 129, "nothing else under avp_rifs changed (1: breakout_p_errorlog.txt (changed))"; Bishop 2: the fix is in alpha.6). A LEVEL'S OLD ERRORLOG KEEPS ITS BYTES. The
 # game's loader writes <level>_errorlog.txt beside a level that loads with something refused (stock Breakout_P: its spaceship.RIM is in no fast file), over whatever
 # log of that name was there. The batch used to leave a log that was there before "alone", but by then the loader had written over it: on the owner's PC an old log

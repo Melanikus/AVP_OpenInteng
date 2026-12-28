@@ -1,7 +1,7 @@
 // The test for ShapeExtract_ReadMapFile (openinteng/engine/files/shape_extract_files.h) on a SYMBOLIC LINK: a link named x.rif to a plain map file is refused, as every
 // reparse point is (host_shape_extract_files_test tries the rest). Windows makes a symbolic link only with Developer Mode on or the symbolic-link
 // privilege: where it can't, this test FAILS, saying so, and never skips (a check that can't run fails; Tao 1). GitHub's runners can make one.
-// Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdio.h>
@@ -13,7 +13,7 @@
 #include <windows.h>
 
 #include "shape_extract_files.h"
-#include "shapes_start.h"   // ShapesStart_MapsFound: a .rif that is a symbolic link is never a map (Frost 11-23)
+#include "shapes_start.h"   // ShapesStart_MapsFound: a .rif that is a symbolic link is never a map (11-23)
 
 #ifndef SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
 #define SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE 0x2
@@ -100,7 +100,7 @@ int main()
 
 		Check(realWhy.empty() && bytes.size() == 5, "and the file it points at, by its own name, is read (it says \"" + realWhy + "\")");
 
-		// THE MAPS FOUND at the editor's start (shapes_start.h, shapes part 3; Drake's review, SHOULD 3, Frost 11-23): a .rif in avp_rifs that is itself a
+		// THE MAPS FOUND at the editor's start (shapes_start.h, shapes part 3; the review, SHOULD 3, 11-23): a .rif in avp_rifs that is itself a
 		// symbolic link is never a map; a plain one beside it is
 		std::string const game = root + "\\game", rifs = game + "\\avp_rifs";
 		bool const folders = CreateDirectoryA(game.c_str(), nullptr) && CreateDirectoryA(rifs.c_str(), nullptr) &&

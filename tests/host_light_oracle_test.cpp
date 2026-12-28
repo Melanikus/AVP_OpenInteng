@@ -1,5 +1,5 @@
 // The ORACLE test for inteng's lighting calculation (Light Sourcing; openinteng/modes/light-sourcing/light_maths.*, light_scene.*): the level's lights are run through the calculation inteng's Save Intensities uses, and what it gives for
-// every vertex of every module is compared with the SHPVTINT chunks the stock level holds (they were made by exactly this calculation). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// every vertex of every module is compared with the SHPVTINT chunks the stock level holds (they were made by exactly this calculation). Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_light_oracle_test.exe <a level .rif> [a mismatch the test may print for each of N objects]. With no arguments it says so and passes. The level is only read.

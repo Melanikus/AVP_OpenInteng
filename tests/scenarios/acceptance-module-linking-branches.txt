@@ -1,5 +1,5 @@
-# ACCEPTANCE: Module Linking's BRANCH commands on Melanikus's path (Dietrich, 2026-11-16; MAPPING-ORDERS section 14: module_links.* was written 11-15, so it is checked here;
-# rows AvP-docs/engine/inteng/reassess/module-linking-verify-dietrich.md ML-V-1..8, ML-V-11). Every step is a click on a module or a key / bar item he uses; every check reads the PICTURE.
+# ACCEPTANCE: Module Linking's BRANCH commands on Melanikus's path (2026-11-16; MAPPING-ORDERS section 14: module_links.* was written 11-15, so it is checked here;
+# rows AvP-docs/engine/inteng/reassess/module-linking-verify-dietrich.md ML-V-1..8, ML-V-11). Every step is a click on a module or a key / bar item a person uses; every check reads the PICTURE.
 # What inteng draws after each link command (FUN_004c17a0, called from FUN_004c1a90 after each one): every module white, then the base's tree (FUN_004c0720: the base blue, a link
 # with no branch yellow, a link with a branch green, red while its branch is CLOSED (+0xc), its branch walked only while OPEN (+0x10)), then the picked modules magenta 0x7f007f.
 # The commands (key slots of FUN_004c1a90, screen_keys.cpp): N Normal Link 0x32 (FUN_004c4230), B Branch Link 0x34 (FUN_004c42b0), C Close Branch 0x40 (FUN_004c4350), D Delete Link 0x36

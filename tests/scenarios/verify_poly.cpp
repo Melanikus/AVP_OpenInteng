@@ -1,6 +1,6 @@
 // verify_poly.cpp: the Poly edit scenarios' check. Usage: verify_poly.exe <original level> <saved copy> <delta> [<delta2>]: the game's own loader takes both; EXACTLY ONE shape of the level differs between them (a Delete polys flag taken out
 // or a Create poly adds to one shape; with Delete 0-normal the number of shapes that differ is not fixed, give the word "many" instead of a delta); that shape has <delta> more polygons (negative: fewer); every
-// polygon of the smaller one is in the bigger one (same corners in space, same type and flags); every other shape is the original's, number for number. Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng.
+// polygon of the smaller one is in the bigger one (same corners in space, same type and flags); every other shape is the original's, number for number. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>

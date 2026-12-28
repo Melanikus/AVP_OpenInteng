@@ -1,8 +1,8 @@
-// The test for tests/scenarios/imported_shape.h, the lister's (verify_list_objects) "imported" per object. Written 2026-11-19 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The test for tests/scenarios/imported_shape.h, the lister's (verify_list_objects) "imported" per object. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on the stock levels (read only, through the game's own loader):
-// - Invasion's chair1, the subject that held a scenario up (Vasquez 11-18: S + click refused it), is imported with its own pictures; Invasion has 174 imported objects.
+// - Invasion's chair1, the subject that held a scenario up (11-18: S + click refused it), is imported with its own pictures; Invasion has 174 imported objects.
 // - No module is imported (an imported shape is placed objects only: level_chunks.cpp).
 // - On every stock level, for every object: "own pictures" is exactly what the editor's own S + click guard says (PolygonItems_ShapeHasOwnPictureList), and imported (with or
 //   without its own pictures) is exactly what the shape's header says (SHAPE_FLAG_EXTERNALFILE, the flag the game's loader and the shape chooser read).

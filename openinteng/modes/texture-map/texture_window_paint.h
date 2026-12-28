@@ -1,5 +1,5 @@
 // texture_window_paint.h: what the Texture Map's TEXTURE WINDOW screen draws on the game's frame: the picture, the outline of the polygon's coordinates over it, the four corner nodes and a few lines of words. Written 2026-11-15 by
-// Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng's texture screen (FUN_00551f80, sub-mode 1) shows the current texture's bitmap with the selected polygon's texture coordinates as nodes joined by lines, "Texture Scale x%d", and the nodes' "%d %d" numbers. This
 // draws the same things with the game's own quads (DrawQuad, the way PanelPass does boxes) over the level (no background, as inteng), the picture as textured quads, each line as a row of small boxes, each node as a box. It must be
@@ -52,7 +52,7 @@ struct TextureChooserCell
 
 void TextureChooserPaint_Draw(int32_t windowWidth, int32_t windowHeight, int32_t areaTop, int32_t areaHeight, const std::vector<TextureChooserCell> &cells, int32_t hovered, const std::vector<std::string> &lines, int32_t lineX, int32_t lineY);
 
-// THE PLACEMENT PICKER'S GRID (shape_picker.h, shape_picker_screen.cpp; Vasquez 2026-11-23): each tile its picture (the game's texture of its drawing, or its words while it
+// THE PLACEMENT PICKER'S GRID (shape_picker.h, shape_picker_screen.cpp; 2026-11-23): each tile its picture (the game's texture of its drawing, or its words while it
 // has none: "drawing...", "can't be drawn"), its name under it in inteng's font, the selected one framed in the chooser's yellow; its SCROLL BAR down the right side in the
 // dialog lists' look (the column black framed white, the thumb blue framed white, two arrow buttons; the owner 11-23: "a dragable scroll box on the top right"); then lines
 // of words at the bottom. NO GROUND behind the tiles (the owner 11-23, "The selection box for the items is grey": the dark box was the texture chooser's, never checked
@@ -77,7 +77,7 @@ struct ShapePickerPaintTile
 
 void ShapePickerPaint_Draw(int32_t windowWidth, int32_t windowHeight, const std::vector<ShapePickerPaintTile> &tiles, const host::ShapePickerBar &bar, const std::vector<std::string> &lines, int32_t lineX, int32_t lineY);
 
-// THE TILES' BLACK BOXES (Frost 2026-11-24; the owner, on his Tools build with the live panes: "I want a 50% oppacity background in black behind the spinning
+// THE TILES' BLACK BOXES (2026-11-24; the owner, on his Tools build with the live panes: "I want a 50% oppacity background in black behind the spinning
 // images, bit hard to see"): black at half opacity over each tile's picture square, the level still showing through it faintly. Every tile alike, whatever is
 // in its square (a live shape, a still picture, a "can't be drawn" tile's words). Called BEFORE the live panes are added (ShapePaneGpu_Composite) and before
 // ShapePickerPaint_Draw, so the shape, the picture, the words, the name, the frames and the bar all go over it; the tiles left out of ShapePickerPaint_Draw

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-12, his report: a moon's type changed, and the whole map was resized): at the true scale (F7) a body's width
+# ACCEPTANCE (red first; 2026-12-12, the report: a moon's type changed, and the whole map was resized): at the true scale (F7) a body's width
 # never moves the system's scale. The scale fits the farthest any orbit takes a body from the middle (star_orbit_sums.cpp StarOrbit_TrueScale), and
 # it added half of every body's width too, so a wider moon or planet moved every orbit on the screen. A new look's width is too small against a
 # system's distances to see, so this takes a width the form takes and the game reads: a moon put far out from its planet (20,000 thousand km),

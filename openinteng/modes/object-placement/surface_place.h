@@ -1,5 +1,5 @@
-// surface_place.h: PLACEMENT MODE's pose (the owner's addition 11-18, Hicks's plan section 5; inteng had none): an object dragged by the gizmo's centre ball slides over walls and floors,
-// its base flat on the surface under the pointer. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// surface_place.h: PLACEMENT MODE's pose (the owner's addition 11-18, the plan section 5; inteng had none): an object dragged by the gizmo's centre ball slides over walls and floors,
+// its base flat on the surface under the pointer. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Pure maths, no level and no window (the editor casts the line of sight each frame, PickGame_AtClickLeavingOut, and hands the hit here). The world is the game's: y DOWN, so "up" is -y and an
 // object's BASE is its local +y side. Places are in one unit throughout, the hit, the box and the answer alike (the editor's live loops use the file's units: the game's millimetres divided by
@@ -12,7 +12,7 @@
 //
 // THE POSE (the owner's decision 11-18: placement aligns the object to the surface; his order 11-19: by the CLOSEST CARDINAL AXIS, G toggling the old rule while the ball is held):
 // - the turn, by the input's align:
-//   CLOSEST (the default; Frost 11-19, surface_turn.h): of the object's six local directions turned by its pose when the drag began, the one pointing most out of the surface (the
+//   CLOSEST (the default; 11-19, surface_turn.h): of the object's six local directions turned by its pose when the drag began, the one pointing most out of the surface (the
 //     previous frame's kept near a tie), turned onto the normal by the smallest rotation: the rest of the pose is kept (a light whose model's up is not its light's way no longer flips).
 //   UP ("up to surface", the 11-18 rule): the SMALLEST turn that brings the object's up (R (0, -1, 0)) onto the surface's normal (the way out of the surface), applied after the object's
 //     own, so its heading about the normal is kept as far as it can be: on a floor an upright object keeps its turn (to length 1). Up exactly opposite the normal (an upright object onto
@@ -65,7 +65,7 @@ namespace host
 		int32_t hitNormal[3];     // PickReport::hitNormal, 65536 = length 1, either way round
 		int32_t cameraWorld[3];   // where the line of sight came from
 		double scale;             // the level's scale (the game's local_scale): a real number from 1/1000 to 1000
-		int32_t boxMinWorld[3];   // the object's box about its place, in its local frame, world units, y down (Bishop 11-19: the side that meets the surface pushes it out)
+		int32_t boxMinWorld[3];   // the object's box about its place, in its local frame, world units, y down (11-19: the side that meets the surface pushes it out)
 		int32_t boxMaxWorld[3];
 		float turn[4];            // the turn the drag started from, the file's x y z w
 		bool canTurn;             // false: a move-only kind takes the hit point only

@@ -1,4 +1,4 @@
-// The test for a shape file made ready to draw small (openinteng/renderer/shared/shape_thumb.h), the placement picker's tiles. Written 2026-11-23 by Melanikus (Vasquez) for
+// The test for a shape file made ready to draw small (openinteng/renderer/shared/shape_thumb.h), the placement picker's tiles. Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: the files are made here, byte by byte.
 //   (1) A FILE OF ONE SHAPE: its points, polygons, middle and radius; a textured quad's picture found by its list entry's own INDEX, its path "<RIFFNAME>/<name>",
 //       its corners' texels; a plain triangle shaded; the triangles grouped by picture, the texels over the picture's size, both sides lit alike, a picture that
@@ -9,7 +9,7 @@
 //   (4) HOSTILE FILES, each refused in words, never read past: cut short, no shape, a corner that is no point, past the limits; a broken texture list or texture
 //       coordinates draw the shape shaded and never refuse it
 //   (5) THE CAMERA: from the 45-degree corner, far enough to frame the radius
-//   (6) A PICTURE'S PATH IS THE FILE'S OWN BYTES (Frost's review of 4f0db774, MUST 1): held to the level open's rule (avpx level_file_name.h): "..\..\x",
+//   (6) A PICTURE'S PATH IS THE FILE'S OWN BYTES (the review of 4f0db774, MUST 1): held to the level open's rule (avpx level_file_name.h): "..\..\x",
 //       "C:\x", "a.rim:stream", "\\server\share\x", a device's name, and a RIFFNAME of ".." are refused, with why and no path (its polygons shaded);
 //       a stock name is taken
 //   (7) NO GEOMETRY SAID APART (the owner 11-23, "No picture means no geometry? if yes don't show!"): no shape, no points chunk, a shape of no point say it;
@@ -495,7 +495,7 @@ int main()
 		std::string const fragmentLook = look(fragment);
 		Check(fragmentLook.empty(), "(8) a fragment file: no look (only its first part is drawn, so it never folds)");
 
-		// (8) WHAT THE GAME DRAWS BY, beyond the picture (Dietrich's SHOULD 1 on 7ad5b295): the same points and pictures, but a polygon's flags (see-through,
+		// (8) WHAT THE GAME DRAWS BY, beyond the picture (the SHOULD 1 on 7ad5b295): the same points and pictures, but a polygon's flags (see-through,
 		// translucent, not culled ...) or the shape's own flags another, and the game draws it otherwise: another look, so it keeps its own tile
 		Made seeThrough;
 		seeThrough.quadFlags = 0x10;

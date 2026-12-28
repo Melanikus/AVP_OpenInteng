@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, camera-closeout-drake.md CAM-3 / CAM-7 / CAM-8): the camera SWINGS ROUND the rotation centre, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; 11-17, camera-closeout-drake.md CAM-3 / CAM-7 / CAM-8): the camera SWINGS ROUND the rotation centre, on the path (Invasion, the file opened as a double click).
 # inteng's manual (menu.txt): "/ + Rotation Keys: Rotate Camera Around Environment Using World Axes", "Number Pad / + Rotation: ... Using Camera Axes", "Scroll Lock + Object: Set Object For
 # Rotation Axes". The mover FUN_0053db40 0x53dec0-0x53e071: with '/' (slot 0xbf) or numpad / (0x6f) held, the turn keys' turn swings the camera's place round DAT_00931110 and turns the camera by the
 # same, so the centre stays where the camera sees it. The centre starts as the average place of the level's objects at every hub start (FUN_00470e70 from FUN_00447550 0x447652); Scroll Lock

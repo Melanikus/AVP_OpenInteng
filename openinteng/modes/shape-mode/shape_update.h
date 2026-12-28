@@ -1,5 +1,5 @@
 // shape_update.h: inteng's UPDATE OF AN OUTSIDE SHAPE FROM ITS OWN RIF FILE (the tools' Shape_External_File_Chunk::update_from_external_rif, inteng FUN_00512fc0), as plain
-// functions on bytes. Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// functions on bytes. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (AvP-docs\engine\inteng\reassess\object-placement.md section 7, OP-137..OP-141 and 7a OP-138a..e):
 // - It runs at EVERY LOAD for every outside shape (the SHPEXTFL's post-input method FUN_005149e0 -> FUN_00512fc0(0)) and from Rescale's "Take scale from shape rif" (FUN_004e1970 ->

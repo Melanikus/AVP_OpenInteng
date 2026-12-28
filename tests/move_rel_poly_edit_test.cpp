@@ -1,4 +1,4 @@
-// The test for the turns of Move rel. to poly (move_rel_poly_edit.h). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// The test for the turns of Move rel. to poly (move_rel_poly_edit.h). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt. No window, none of the game, no level: the conversions between the file's turn (four floats) and inteng's matrix (nine 16.16 ints).
 //
 // WHAT IT TESTS: the int matrix made from a file turn (FUN_004b3c80 on the conjugate quaternion) turns a point, by inteng's own rule (FUN_004b3860: x' = m0 x + m3 y +

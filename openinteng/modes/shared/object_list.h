@@ -1,5 +1,5 @@
 // object_list.h: the object list, in the list panel: one row for each object of the open level, which the mapper moves through with
-// the keyboard or a click. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see
+// the keyboard or a click. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // It's the "object list" among the fixed panels (R-INT-6). This is its model, window-free and tested: the rows' names, the scroll list
@@ -31,7 +31,7 @@
 
 namespace host
 {
-	// The most bytes of an object's name that are read: the game's own limit for an object's name, 63 (Vasquez's name survey)
+	// The most bytes of an object's name that are read: the game's own limit for an object's name, 63 (the name survey)
 	size_t const kObjectNameMost = 63;
 
 	// The most objects the list holds. The largest stock level has a few thousand; more than this is a damaged or hostile file.

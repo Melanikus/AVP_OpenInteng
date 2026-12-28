@@ -1,4 +1,4 @@
-// gizmo_screen.cpp: see gizmo_screen.h. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// gizmo_screen.cpp: see gizmo_screen.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <windows.h>
 
@@ -18,7 +18,7 @@
 #include "level_view.h"
 #include "menu_bar.h"
 #include "movable.h"
-#include "movable_live.h"   // Frost's P2 kinds drawn where the drag has them (agreed with Drake 11-19)
+#include "movable_live.h"   // The P2 kinds drawn where the drag has them (agreed with Drake 11-19)
 #include "movable_matrix.h"   // Movable_MatrixOfTurn, Movable_HeadingOfMatrix: the heading a turn writes (issue #171)
 #include "pick_game.h"
 #include "selection.h"
@@ -317,7 +317,7 @@ namespace
 		badGuyLive = false;
 		flying = false;
 		dragging = false;
-		host::MovableLive_Clear();   // Frost's P2 kinds: drawn as the level holds them again (movable_live.h)
+		host::MovableLive_Clear();   // The P2 kinds: drawn as the level holds them again (movable_live.h)
 	}
 
 	// Whether the gizmo may show at all on this frame. Not while a pick waits for its press (Scroll Lock's centre, Move relative's, Strategy's collectors: "Select targets for switch",
@@ -600,13 +600,13 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 		return;
 	}
 
-	// THE LIT HANDLE (Drake 2026-11-25, the owner: "when camera moves the gizmo flickers alot"): it is found from the POINTER's move. Found again every frame from the
+	// THE LIT HANDLE (2026-11-25, the owner: "when camera moves the gizmo flickers alot"): it is found from the POINTER's move. Found again every frame from the
 	// pointer's last place, the handles sliding under a still pointer while the camera moved (keys held, the mouse resting where it had just clicked the object) lit up and
 	// went out one after another. So it is found again when the pointer moved, or with the camera it was found with; the camera moved under a still pointer: none, until
 	// the pointer moves. (A press finds its own handle where it is pressed: GizmoScreen_Press.)
 	// NAMED, for the owner's veto: this runs TWICE a frame (here, then again from GizmoScreen_AfterEyes with the frame's own camera), and the first run clears pointerMoved,
 	// so while the camera MOVES nothing lights at all, even with the pointer moving too (the second run finds the camera changed and the pointer's move already taken).
-	// Pressing and dragging are not touched. Lighting a handle under a moving pointer during A / Z would have the handles light and go out as they slide (Frost's NIT on 90543174).
+	// Pressing and dragging are not touched. Lighting a handle under a moving pointer during A / Z would have the handles light and go out as they slide (the NIT on 90543174).
 	if (dragging)
 	{
 		hover = handle;
@@ -750,7 +750,7 @@ bool GizmoScreen_Pointer(int32_t x, int32_t y, bool shift)
 	}
 	else
 	{
-		host::MovableLive_Show(dragRef, now);   // Frost's P2 kinds: their icon (or a placed hierarchy's model) drawn where the drag has it (movable_live.h)
+		host::MovableLive_Show(dragRef, now);   // The P2 kinds: their icon (or a placed hierarchy's model) drawn where the drag has it (movable_live.h)
 	}
 
 	if (badGuyLive)
@@ -795,7 +795,7 @@ bool GizmoScreen_Release()
 		undoReady = true;
 		undoRef = dragRef;
 		undoPose = start;
-		PutTheRealObject(dragRef, now);   // the real block where the level now has it (Vasquez 11-18: the level's bytes alone never move it)
+		PutTheRealObject(dragRef, now);   // the real block where the level now has it (11-18: the level's bytes alone never move it)
 		undoFor = open ? open->Identity() : LevelIdentity();
 		undoChanges = open ? open->Changes() : 0;
 		undoScreen = frameScreen ? frameScreen : "";

@@ -1,4 +1,4 @@
-// tree-path.js: where a tool run from the tree's root may read and write. Written 2026-11-17 by Melanikus (Vasquez) for AVP_OpenInteng,
+// tree-path.js: where a tool run from the tree's root may read and write. Written 2026-11-17 for AVP_OpenInteng,
 // for make-edge.js and check-edge-link.js (Snyk Code's path traversal findings on the editor's first CI run).
 //
 // A path named on the command line comes from outside the tool, so it's held to the folder the tool is run from: the tree's root, where

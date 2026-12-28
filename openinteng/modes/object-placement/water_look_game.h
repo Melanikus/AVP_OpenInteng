@@ -1,5 +1,5 @@
 // water_look_game.h: what water_look.cpp asks of AvPx itself (its renderer's editor switch and the game's own pool of ripples), on their own so water_look.cpp
-// needs none of the game's headers. Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// needs none of the game's headers. Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code".
 
 #pragma once

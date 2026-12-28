@@ -1,5 +1,5 @@
 // The test of AutoLink's pictures on the card (openinteng/renderer/shared/autolink_render.*), against AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-7: a screen of 320 x 240, centre (160, 120),
-// 160 pixels to the unit of depth, y down, the nearer polygon in front, module n drawn in n + 1, the shown[] mask. Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's
+// 160 pixels to the unit of depth, y down, the nearer polygon in front, module n drawn in n + 1, the shown[] mask. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code". It reads no file; it needs a Direct3D 9 device (a hidden window of its own), so it runs only where a display is free.
 
 #include <stdio.h>
@@ -94,7 +94,7 @@ int main()
 	behind.place[2] = 5000;   // past both squares, looking the same way: nothing ahead
 	Check(renderer.Picture(behind, both, &pixels, &why) && at(160, 120) == 0, "a camera past both sees nothing (no polygon behind the near plane is drawn)");
 
-	// RECORDS (Dietrich's driver: the modules in file order, then one stand-in per door): the two squares, then a third record, a small square at depth 500 (x -100..100: columns
+	// RECORDS (the driver: the modules in file order, then one stand-in per door): the two squares, then a third record, a small square at depth 500 (x -100..100: columns
 	// 160 -/+ 32), drawn in 3; shown[] covers it too
 	host::AutoLinkScene standIn;
 

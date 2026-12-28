@@ -1,5 +1,5 @@
 // What the editor's panels show, and where: each panel's text, made safe and cut to fit its box, worked out as plain sums. Written
-// 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The panels are drawn once a frame, after the level, into their own swap chain (view_surface.h). This file works out the text that goes
 // on them: for each panel, its line of text at its top left, inside a margin, cut to fit its box. The drawing itself is the game's own
@@ -68,7 +68,7 @@ namespace host
 		int32_t height;
 		uint32_t colour;
 		bool overlay = false;
-		bool top = false;   // drawn after the overlay's boxes AND words: an open drop-down list of a dialog, which covers its window's words as the real list does (Vasquez 11-18, the owner's screenshot)
+		bool top = false;   // drawn after the overlay's boxes AND words: an open drop-down list of a dialog, which covers its window's words as the real list does (11-18, the owner's screenshot)
 		int32_t texture = -1;   // added 2026-12-18 for the AvP port (the Fast Files window's two pictures): the game's texture number drawn in the box in place of the colour (-1: the colour). A picture is drawn only whole: a box cut by the window's edge would stretch it, so it is left out
 	};
 

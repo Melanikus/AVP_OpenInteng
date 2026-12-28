@@ -1,6 +1,6 @@
 # THE WATER SURFACE'S EDIT WINDOW PICKS ITS PICTURE FROM THE ONE GRID (plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md: "The water's
 # Object > Edit list becomes the grid too, so there's one way to pick a water's picture"; the owner, 2026-12-01: "Every texture picker on open inteng should show
-# every texture we have availible"). On his Stranded, as acceptance-water-look: Create > Water Surface (AvPx), Esc on Create's grid, then Object > Edit:
+# every texture we have availible"). On the Stranded, as acceptance-water-look: Create > Water Surface (AvPx), Esc on Create's grid, then Object > Edit:
 # - the window shows the surface's picture in words, with a Pick picture... button, and no drop-down list of pictures;
 # - Pick picture... opens the grid (the same as Create's and Water Options'), the repeat typed so far kept; a pick of one of the game's pictures is added to
 #   the level's list and written at once, as every pick from the grid is (one step of Ctrl+Z), and the window opens again with it and the repeat as typed;

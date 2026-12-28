@@ -1,8 +1,8 @@
-// autoplot_volume_repair.h: THE VOLUME REPAIR, after the volume planner (autoplot_volumes.h) and before Frost's checker (waypoint_net_check.h). Written 2026-11-20 by
-// Melanikus (Drake) for AVP_OpenInteng, on the seam agreed with Dietrich (the planner is his; the refusals are mine: Bishop 11-20, "the 23 refusals"). AVP_OpenInteng's own
+// autoplot_volume_repair.h: THE VOLUME REPAIR, after the volume planner (autoplot_volumes.h) and before the checker (waypoint_net_check.h). Written 2026-11-20 by
+// Melanikus for AVP_OpenInteng, on the seam agreed with Dietrich (the planner is his; the refusals are mine: 11-20, "the 23 refusals"). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY. The auto-plot writes an AI module's list only when the checker finds nothing wrong with it. On Genshd1's whole level (Dietrich's a8ed1781) 43 modules were refused,
+// WHY. The auto-plot writes an AI module's list only when the checker finds nothing wrong with it. On Genshd1's whole level (the a8ed1781) 43 modules were refused,
 // 34 of them because a box's centre lies inside another box too ("box 8: its centre is in box 6 too"). The game's rule behind that check: an alien heading for a box aims
 // at its centre, and it counts as "arrived" once its own box holds the centre (bh_waypt.c 158-207); a centre two boxes hold is a place where the route can't tell which box
 // the alien is in. Where a box has room for its centre outside every other box, putting it there costs nothing the planner meant: the box stays as it is.
@@ -14,7 +14,7 @@
 //   V2 A CENTRE IN ANOTHER BOX IS MOVED FLAT (x and z only: its height is the planner's choice, a climb's top or a doorway's middle) inside its own box, to the
 //      nearest place no other box holds: along the box's long side first, then across it, then both. A LOW centre (a sloped side's climb: it sits on its face, Drake's
 //      hand6g) is never moved, only named; a HIGH's is V3's. A centre with no such place is left where it is and named; the checker then refuses the module, as before.
-//   V3 A HIGH'S CENTRE IN ANOTHER BOX (an entry, nearly always: Bishop 11-20, "the entry stops reaching over the HIGH"; seam agreed with Dietrich). The planner puts a
+//   V3 A HIGH'S CENTRE IN ANOTHER BOX (an entry, nearly always: 11-20, "the entry stops reaching over the HIGH"; seam agreed with Dietrich). The planner puts a
 //      HIGH's centre 1 past the floor's edge and kAutoPlotInto over the ceiling, so an alien on the upper face is pulled up onto the ceiling (hand6g). When an entry
 //      reaches out past that edge over it: (a) the centre SLIDES out along its face past the entry's end, as far down as the face drops there (the slope read from the
 //      box the planner made: from its top + kAutoPlotInto, the ceiling, down to its bottom, the vertex, over the face's reach), so it stays kAutoPlotInto over the face,

@@ -1,5 +1,5 @@
-// See view_toggles_game.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): the headlight; R-DRAWMODES-1's three outline switches; the
+// See view_toggles_game.h. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code". (Modified 2026-11-14: the headlight; R-DRAWMODES-1's three outline switches; the
 // flat shade mode taken out again, as inteng's own modes have none (view-state-table.md).)
 // Modified 2026-12-06 for the AvP port: the marks' look under AvPx's lighting is asked of the game each frame (R_SetEditorTintLook).
 
@@ -23,7 +23,7 @@ extern DISPLAYBLOCK *ActiveBlockList[];
 
 // R-DRAWMODES-1's three switches (d3d_render.cpp, declared in its d3d_render.h, which needs more of the game than this file includes):
 // the outlines over the solid polygons, their colour (0xRRGGBB, only the low 24 bits read) and whether that colour is in the level's own
-// light. Added 2026-11-14 by Melanikus (Frost), now the editor's avpx carries them.
+// light. Added 2026-11-14, now the editor's avpx carries them.
 extern int DrawFilledOutlines;
 extern int DrawFilledOutlinesColour;
 extern int DrawFilledOutlinesLit;

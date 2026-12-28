@@ -1,8 +1,8 @@
 // avpx_data.h: AVPX'S OWN BLOCK IN A LEVEL, AVPXDATA: the records only AvPx reads (a water surface, later the rain and the duck), kept and changed by kind.
-// Written 2026-11-29 by Melanikus (Drake), from Melanikus (Dietrich)'s water_surface.cpp reader of the same day, for AVP_OpenInteng. AVP_OpenInteng's own
+// Written 2026-11-29, from Melanikus's water_surface.cpp reader of the same day, for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHERE IT LIVES (Frost's design, AvP-docs director/design-frost-ghost-chunk.md; the owner approved it, 2026-11-29): ONE chunk named AVPXDATA at the TOP of
+// WHERE IT LIVES (the design, AvP-docs director/design-frost-ghost-chunk.md; the owner approved it, 2026-11-29): ONE chunk named AVPXDATA at the TOP of
 // the level, written LAST, holding one chunk per record: an 8-letter kind (AVPXWATR, AVPXRAIN, ...), then its size as a 32-bit little-endian whole number
 // counting its own 12-byte heading, then its body. Every size is a multiple of 4 and ends inside its parent. Steam's AvP keeps the block as bytes it doesn't
 // know and never looks inside (it played a level with an unknown top-level chunk, StrandedChunk.rif, 2026-11-29); only AvPx reads it.

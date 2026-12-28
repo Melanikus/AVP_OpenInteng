@@ -1,4 +1,4 @@
-// See menu_paint.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// See menu_paint.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "menu_paint.h"
@@ -223,7 +223,7 @@ namespace host
 
 			// A tag goes right after the name and is never cut: the name gets the room the tag leaves, shortened with the game's own ".." when
 			// it doesn't fit, and the tag is drawn right after what was drawn of the name (Melanikus: "[wip] besides them"). (Added 2026-11-15
-			// by Melanikus (Frost), A6.)
+			//, A6.)
 			int32_t const tagWidth = TextWidth(entry.tag, widthOf);
 			ui::Box wordsBox = nameBox;
 

@@ -1,5 +1,5 @@
 // The test for WaypointView_AllLines (openinteng/modes/waypoint/waypoint_view.cpp): every AI module's alien network drawn at once (the owner's ask 11-19, a named difference). Written 2026-11-19 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_waypoint_all_view_test.exe <a level .rif with alien networks> (Invasion: tests/host_waypoint_all_view_test.runargs). The level is only read.
 // CHECKS, against every master's alien list as the level holds it (Waypoints_Parse): twelve white edges a box; a linked pair one line of two halves, drawn once; a half green, yellow when

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- videomake_static: THE ONE LIBRARY that makes a user's video into an AvP message film, for the editor's Video mode (the owner's Video mode, 11-22).
-     Written 2026-11-22 by Melanikus
-     (Dietrich) for AVP_OpenInteng; its sources are AVP_OpenInteng's own code (MIT, License.txt):
+     Written 2026-11-22 for AVP_OpenInteng; its sources are AVP_OpenInteng's own code (MIT, License.txt):
        openinteng\modes\video\video_import   the video read through Windows' own Media Foundation, its hostile-file checks and the one list of endings
        openinteng\modes\video\video_make     the cut, the level and volume, the save that keeps a replaced film first
        openinteng\modes\video\smk_encoder    the clip handed to libsmackerenc (LGPL 2.1, its own static library, libsmackerenc_static.vcxproj) and the film written out

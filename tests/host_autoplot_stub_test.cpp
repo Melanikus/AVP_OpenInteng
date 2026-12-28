@@ -1,14 +1,14 @@
-// host_autoplot_stub_test.cpp: THE STUB'S CEILING (autoplot_volumes.h, a corridor's entries). Bishop's spec 11-21 (A): where a corridor's floor runs on past its last doorway
+// host_autoplot_stub_test.cpp: THE STUB'S CEILING (autoplot_volumes.h, a corridor's entries). The spec 11-21 (A): where a corridor's floor runs on past its last doorway
 // (a dead-end stub), the ceiling entry of the doorway nearest that stub is extended over the stub to the floor's end, so the ceiling lane ends at the dead end; the entry's
 // aim point stays at its doorway (no route changes, only the box's reach); with the gap closers on, the end wall's band (the floor box's top up to that entry) is then
 // closed by the closers. opscor02 (Genshd1 AI module 151): a corridor 15 m long, one doorway at its north end and one half way along its west side, so both doorways lie
 // in its north half and its entries (the corridor's halves) left the south 7.5 m with no ceiling box; the closers left its end wall ("no entry over it"). Hudson, whole-2b:
 // 658 stalled frames in no box at (-13192, -17159, 58122) on that end wall, 73 mm over the floor box (aliens climbing the wall out of the floor box); rounds 1-6: 1,901
-// (wholecorridor), 1,232 still there with the closers (Vasquez's closers-rounds1-6-2026-11-21.md).
+// (wholecorridor), 1,232 still there with the closers (the closers-rounds1-6-2026-11-21.md).
 // The cells are the planner's own (its cell map on a hidden whole Genshd1 plot of 0907c886, dietrich-proof/whole-map-0907c886): '#' a cell at the floor (y -15586), 'h' a
 // higher one (a fitting on the west wall; any height over 100 above reads the same), '.' none; the ceiling y -19483 over every cell (lanes.exe cells on a stock copy).
 // The exits, the doorways' middles and the AI module's box are lanes.exe exits on the same copy.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>

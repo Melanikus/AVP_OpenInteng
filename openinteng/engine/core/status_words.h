@@ -1,5 +1,5 @@
 // status_words.h: the status line's words, OWNED by the status line. Setting them copies the text, so the status line never points at a string that is changed, moved or freed
-// later. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng, after twice the status line read freed memory: it held a pointer into another string's buffer
+// later. Written 2026-11-18 for AVP_OpenInteng, after twice the status line read freed memory: it held a pointer into another string's buffer
 // (lightWords, given new words by RelightTheView). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 //   statusWords = text;        copies text (a null pointer: nothing is said); text may be the status line's own words
@@ -9,7 +9,7 @@
 // NO ADDRESS KEPT (2026-12-14): From once compared the pointer the words were last set from. A string freed after setting them (a temporary, a function's own)
 // could leave that address behind, the heap could hand the same block to an asker's own string, and From then said yes to words the asker never gave. Now the three
 // places that ask mark their own settings with a tag, and the status line keeps no address at all.
-// NO FULL PATH (2026-11-18, Drake, Bishop's privacy item for alpha.1): the status line is on the screen, and so in screenshots: the copy has every full path in the words cut to
+// NO FULL PATH (2026-11-18, Drake, the privacy item for alpha.1): the status line is on the screen, and so in screenshots: the copy has every full path in the words cut to
 // its file's or folder's name (screen_names.h), "Saved a copy: C:\Users\<name>\...\Invasion.RIF" says "Saved a copy: Invasion.RIF". The log keeps its own full words.
 // WHO SAID THEM (2026-11-19, Vasquez, THE OWNER'S CALL through Bishop, alpha.3 "Status line call"): inteng draws no status line on the Waypoint screen or in Strategy's edit view;
 // ours draws one there WHILE the mouse tools have something to say (a named difference). The mouse tools set their words with Say(text, sayer); any plain setting is Other's, so

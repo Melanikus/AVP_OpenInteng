@@ -1,5 +1,5 @@
 // The test for Light Sourcing's keys on the level's data (openinteng/modes/light-sourcing/light_keys.*): the selected light's attributes, invisible, changed, the clipboard over a light, the ambience, and the write-back of Exit and Return.
-// Run on a REAL level (the first argument), saved as a COPY (the second is the folder) and loaded again with the game's own loader. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// Run on a REAL level (the first argument), saved as a COPY (the second is the folder) and loaded again with the game's own loader. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_light_keys_test.exe <a level .rif> <a folder for the copy>. With no arguments it says so and passes. The level is only read.

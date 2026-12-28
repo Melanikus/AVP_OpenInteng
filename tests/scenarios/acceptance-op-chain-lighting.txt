@@ -1,5 +1,5 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's sixth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "lights a switch drives (64 Lighting Effects)"; Drake 2026-11-17): a room's
-# LIGHTING EFFECTS given, edited, driven by a switch, saved and read back, on his path on Stat101 (a read-only stock copy, the file opened as a double click):
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's sixth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "lights a switch drives (64 Lighting Effects)"; 2026-11-17): a room's
+# LIGHTING EFFECTS given, edited, driven by a switch, saved and read back, on the path on Stat101 (a read-only stock copy, the file opened as a double click):
 # 1. Strategy Data: bendrm02 (the room Stat101's Multiple Target Switch trigtospidgen stands in) made current by a click on its wall, the right button's Assign Strategy > Lighting Effects (S-38, a module's
 #    row; creation values S-K64-0: all 0): edobtype's "Light FX" opens at once (S-K64-1 / -2): Switch (type 2) and Down (the light starts off; with type 0 neither Up nor Down shows), Up fading 1.5 s, Down fading 0.75 s, OK, the
 #    "Radio num = 2" box's Ok (S-K64-3).
@@ -32,7 +32,7 @@ click-button Lighting_Effects
 wait 400
 expect-dialog Light FX
 # the creation values: Random Flicker, and neither Up nor Down (with type 0 neither radio is set, S-K64-2) (the type radios, then Up / Down)
-# (Drake 2026-11-25: Light FX RESTYLED as the strategy forms: the light type and the Up / Down default are drop-downs, the four times number boxes; what OK stores is the dialog's own)
+# (2026-11-25: Light FX RESTYLED as the strategy forms: the light type and the Up / Down default are drop-downs, the four times number boxes; what OK stores is the dialog's own)
 expect-dialog-text Random Flicker|(none)|0|0|0|0
 click-combo 1
 click-combo-row Switch

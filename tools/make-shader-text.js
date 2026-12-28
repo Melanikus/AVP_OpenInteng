@@ -1,4 +1,4 @@
-// make-shader-text.js: THE RENDERER'S SHADERS, BUILT INTO THE EDITOR (the owner's "baked in", 2026-11-19, Bishop's order). Every .vsh, .psh and .fxh of avpx/avpx/shaders/hlsl (the
+// make-shader-text.js: THE RENDERER'S SHADERS, BUILT INTO THE EDITOR (the owner's "baked in", 2026-11-19, the order). Every .vsh, .psh and .fxh of avpx/avpx/shaders/hlsl (the
 // pinned AvPx's own) becomes the editor's text of it: openinteng/renderer/shared/shader_text_data.cpp holds the table, every file by the name the renderer asks for it, and
 // openinteng/renderer/shared/shader_text_data_1.cpp, _2.cpp and on hold each file's text as a byte array. A CRLF is read as LF, so every checkout makes the same files (the compile's
 // code doesn't depend on it). NEVER EDIT them BY HAND: run this from the tree's root after the avpx pin moves.
@@ -9,7 +9,7 @@
 // into parts in the files' order, a new part started when the next array would take one past kPartBudget bytes. Every part must be built, and a part that is
 // no longer made must be gone: both commands refuse, and say which to add or take out, when the editor's project (projects/windows/AVP_OpenInteng.vcxproj) or
 // host_shader_text_test's list (tests/host_shader_text_test.args) doesn't name exactly the parts made.
-// host_shader_text_test checks the same against the files. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
+// host_shader_text_test checks the same against the files. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 // THE LINUX EDITOR'S SHADERS (added 2026-12-19): the OpenGL renderer asks for the GLSL twins ("vertex.vsh.glsl", its #include's "lightShapes.fxh.glsl"), so the
 // 69 files of avpx/avpx/shaders/glsl itself are baked in the same way, into openinteng/renderer/shared/shader_text_glsl_data.cpp and its parts, which only the Linux build compiles
 // (projects/linux/linux_extra.txt must name the table and exactly the parts made). Its own folder avpx/ (the card layer's 8 files) is not: the renderer reads those itself.

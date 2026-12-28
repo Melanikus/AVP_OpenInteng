@@ -1,4 +1,4 @@
-// The table of name kinds, and the one rule that checks a name's length. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+// The table of name kinds, and the one rule that checks a name's length. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every reader and every limit was read in the game's own code, first at AvPx c8a5fc16 (the name-use trace of 2026-11-14), and every

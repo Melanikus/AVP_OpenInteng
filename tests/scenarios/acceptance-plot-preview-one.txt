@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; Dietrich 2026-11-21): THE PLOT'S PREVIEW SHOWS THE LAST MODULE TOO. Frost's runs of the first -wide on every exe:
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21): THE PLOT'S PREVIEW SHOWS THE LAST MODULE TOO. The runs of the first -wide on every exe:
 # a one-room plot (PROC11 alone) never showed its module ("off" all through: no job, no redraw; "the whole plot took 4055 ms ..., 80 frames"). Its worker planned
 # it, and the next frame joined the worker, wrote the module in one 100 ms slice and went Idle, all before the preview's turn in the frame (plot_preview_view.h).
 # A bigger plot showed its last module only because its writing took more than one frame. Now the writing starts the frame after the join, so the last

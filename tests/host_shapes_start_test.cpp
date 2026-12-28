@@ -4,8 +4,8 @@
 //     link; a missing folder no refusal; a junction folder REFUSED and not looked in; a data folder written with a last "\" the same;
 //   - THE STOCK SHAPES MISSING from shape_rifs by the table's names, in any capitals; THE FACTS (a map that isn't Steam's own counted); WHETHER TO ASK;
 //   - THE READ AND THE SEARCH: the bytes searched are the bytes read and hashed, even when the file changes in between (no second read);
-//   - the whole of it with Drake's trigger: every map found searched once, its shapes written, its SHA-256 on the list.
-// Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//   - the whole of it with the trigger: every map found searched once, its shapes written, its SHA-256 on the list.
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdint.h>
@@ -218,7 +218,7 @@ int main()
 		Write(data + "\\avp_rifs\\Custom\\Mine.rif", withMedbox);
 	}
 
-	// THE BOUNDS (Drake's review, SHOULD 3; Tao 3): a folder holding more than kShapesStartMostAFolder .rif files gives that many and says the rest in one
+	// THE BOUNDS (the review, SHOULD 3; Tao 3): a folder holding more than kShapesStartMostAFolder .rif files gives that many and says the rest in one
 	// line; a name Windows' code page can't say is counted and never taken (a letter it lacks is never "best fitted" onto another). (A .rif that is itself
 	// a symbolic link: host_shape_extract_files_symlink_test, as making one needs the symbolic-link privilege.)
 	{
@@ -250,7 +250,7 @@ int main()
 		}
 
 		// (on a double-byte code page, 932, 936, 949 or 950, the letter CAN be said: then it is a .rif like the others, so two are past the most and none
-		// is refused for its name: Drake's nit. Asked of Windows itself, so the check runs on every machine and never skips)
+		// is refused for its name: The nit. Asked of Windows itself, so the check runs on every machine and never skips)
 		char said1[8] = "";
 		BOOL unsaid1 = FALSE;
 		bool const sayable = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, L"\x4E2D", 1, said1, (int)sizeof(said1), nullptr, &unsaid1) > 0 && !unsaid1;
@@ -287,7 +287,7 @@ int main()
 		DeleteFileA((data + "\\shape_rifs\\not-a-stock-name.rif").c_str());
 	}
 
-	// THE SHAPES THE LIST STANDS FOR (Drake 2026-11-23, Bishop's card for beta.0): a kept list counts only while shape_rifs holds a shape file
+	// THE SHAPES THE LIST STANDS FOR (2026-11-23, the card for beta.0): a kept list counts only while shape_rifs holds a shape file
 	{
 		RemoveDirectoryA((data + "\\shape_rifs").c_str());
 		Check(!Exists(data + "\\shape_rifs") && !ShapesStart_ShapeFilesThere(data), "no shape_rifs at all: no shape file there (the list stands for nothing)");
@@ -376,7 +376,7 @@ int main()
 		DeleteFileA(oldMap.c_str());
 	}
 
-	// THE WHOLE OF IT with Drake's trigger, by the owner's disclaimer (2026-11-28, director/spec-shapes-disclaimer.md): none of these maps is Rebellion's, so the
+	// THE WHOLE OF IT with the trigger, by the owner's disclaimer (2026-11-28, director/spec-shapes-disclaimer.md): none of these maps is Rebellion's, so the
 	// start searches none (each waits until it is opened). Opened, b.RIF holds a shape shape_rifs lacks and asks; Continue writes it; Mine.rif (b.RIF's very
 	// bytes) asks no more; A.rif (no shape) asks nothing; and a map of other bytes placing only medbox01, whose bytes shape_rifs now has, asks nothing either
 	{

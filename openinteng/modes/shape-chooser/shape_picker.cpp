@@ -1,4 +1,4 @@
-// See shape_picker.h. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See shape_picker.h. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shape_picker.h"
 
 #include <math.h>   // fmod, floor: the turn in degrees
@@ -194,7 +194,7 @@ namespace host
 
 		kept.reserve(list->tiles.size());
 
-		// THE SURVIVOR OF EACH GROUP first (Dietrich 2026-11-24): the first tile of that look, unless a later one is the level's own and the first isn't
+		// THE SURVIVOR OF EACH GROUP first (2026-11-24): the first tile of that look, unless a later one is the level's own and the first isn't
 		for (size_t i = 0; i < list->tiles.size() && i < looks.size(); i++)
 		{
 			if (looks[i].noGeometry || looks[i].fingerprint.empty())

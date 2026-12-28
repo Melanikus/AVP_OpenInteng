@@ -1,11 +1,11 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's third chain (AvP-docs/director/strategy-100/PLAN.md THEN; Drake 2026-11-17): an ENEMY placed, edited, given its strategy (69),
-# its Mission set, saved and read back, on his path on Stat101 (a read-only stock copy, the file opened as a double click):
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's third chain (AvP-docs/director/strategy-100/PLAN.md THEN; 2026-11-17): an ENEMY placed, edited, given its strategy (69),
+# its Mission set, saved and read back, on the path on Stat101 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find mar7 (a marine of the level), Create > AVP Bad Guy, "Name Object" chainE (made at the view; type Alien, OP-28).
 # 2. Object > Edit (E, OP-132): "Edit object properties", the type Marine with the Smartgun (subtype 10); Mode > Exit (saves).
 # 3. Strategy Data: Find Object chainE, the right button's Assign Strategy > Enemy: its view opens ("chainE : Enemy", a marine's Mission line); the Mission line, Local Guard (4).
 # 4. File > Save a copy; the game's loader reads the copy: chainE a bad guy of type Marine (7), Smartgun (10) (verify_special), its strategy an Enemy (69) on Local Guard (MissionType 4), its request 0 (the Death Target line On on the page; Save resets it, see the verify line) and ExtraMissionData 0 as inteng makes a new Enemy (S-K69-0),
 #    every other strategy byte for byte.
-# The Mission line needs the Marine: an Alien's view has the one line "Mission : Wait then wander (Only option)" (S-K69-1), so the edit comes first, as on his path.
+# The Mission line needs the Marine: an Alien's view has the one line "Mission : Wait then wander (Only option)" (S-K69-1), so the edit comes first, as on the path.
 # NAMED, THE VIEW GAP (the "targeted by a switch" step): a switch's T pick picks from the view's objects, and an object made in this sitting is not in the view yet (chain 2,
 # acceptance-op-chain-generator). When the view takes new objects, this chain adds chainE to a switch's targets.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
@@ -59,7 +59,7 @@ expect-dialog Select Strategy
 picture 2
 click-button Enemy
 wait 400
-# THE FORM (Frost 2026-11-24, the owner's forms for alpha.7): Assign opens the enemy's form where its view opened (strategy_forms_paths.cpp EnemyRows): the Mission drop-down,
+# THE FORM (2026-11-24, the owner's forms for alpha.7): Assign opens the enemy's form where its view opened (strategy_forms_paths.cpp EnemyRows): the Mission drop-down,
 # Local Guard; the death target's check box on, as the page's "Turn Death Target On"
 expect-dialog chainE : Enemy
 expect-dialog-text Wait then wander|(none)

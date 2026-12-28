@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first; construction-audit.md H-1): MODULE OVERLAPS GOES OFF WHEN THE HUB IS LEFT BY A MODE ROW. inteng's hub leave (FUN_004476d0, 0x44775c-0x44777b) turns the overlaps off
 # (FUN_00448440) whatever the way out is, so a person who comes back to Construction finds it as a start leaves it: Module Overlaps off, and a click picking ONE module and nothing more
 # (FUN_00444750 colours a module's overlaps only while DAT_0063126c is on). Ours turned it off only by its own row, so the colours stayed through Adjacent Modules and showed again on the way back.
-# His path: Module Overlaps on, Mode > Adjacent Modules, Mode > Exit, a click on the view. The state line's "overlaps" (on / off) is the switch itself.
+# The path: Module Overlaps on, Mode > Adjacent Modules, Mode > Exit, a click on the view. The state line's "overlaps" (on / off) is the switch itself.
 # RED on a07358c5a3 (with the state field): "overlaps" is on on Adjacent Modules and after the way back, and the click says "overlap the one picked".
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on

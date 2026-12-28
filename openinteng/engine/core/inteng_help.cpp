@@ -1,4 +1,4 @@
-// inteng_help.cpp: the old editor's help texts, copied from inteng.exe's own strings. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6),
+// inteng_help.cpp: the old editor's help texts, copied from inteng.exe's own strings. Written 2026-11-15 for AVP_OpenInteng (A6),
 // by a script from AvP-docs\engine\inteng\raw\inteng-strings.txt, not by hand. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "inteng_help.h"
@@ -22,7 +22,7 @@ const char kIntengConstructionKeysText[] =
 	"\n";
 
 // Module Linking's Help (command 0xd2, FUN_004c0ed0): copies the 0x6e words at 0x5e37f0 and shows them (FUN_004724f0). Exactly its letters, tabs and new lines (AvP-docs\engine\inteng\raw\inteng-strings.txt:1927).
-// Added 2026-11-15 by Melanikus (Drake), by hand from that line.
+// Added 2026-11-15, by hand from that line.
 const char kIntengLinkHelpText[] =
 	"Hold down shift for multiple selection\n"
 	"Hold down delete to deselect individual modules\n"
@@ -55,7 +55,7 @@ const char kIntengTextureMapMovementText[] =
 	"2/8\t\tPitch up/down.\n4/6\t\tTurn left/right.\n7/9\t\tRoll left/right.\n/ (Held down)\tAbove controls rotate environment instead\n\t\tof changing your facing.\nA\t\tMove forwards.\nZ\t\tMove backwards.\n1/3\t\tMove left/right.\n-/+\t\tMove up/down (+,- on numeric keypad).\nShift+A\t\tAccelerate.\nShift+Z\t\tDecelerate.\nSpace\t\tStop movement.\n\nF-Keys\t\tRestore camera position\nShift+F-Keys\tSave camera position\n]\t\tIncrease speed.\n[\t\tDecrease speed.\n\n\n\t\t\tNumLock must be on for the keys to work.\n\nInsert\t\tZoom : Left click to choose centre of zoom,then after\n\t\tchoosing area,left click to zoom in or right click to zoom out.\n\t\t(escape cancels process)\nHome\t\tReset to default zoom level.\n";
 
 // Strategy Data's Help (command 0x36, FUN_00525700 0x525c6d -> FUN_00522950): copies the 0xcf words at 0x5ed824 and shows them (FUN_004724f0). Exactly its letters, tabs and new lines (829 letters,
-// read from the exe's data: AvP-docs\engine\inteng\exit-and-strategy-leftovers.md). Added 2026-11-15 by Melanikus (Frost).
+// read from the exe's data: AvP-docs\engine\inteng\exit-and-strategy-leftovers.md). Added 2026-11-15.
 const char kIntengStrategyHelpText[] =
 	"2/8\t\tPitch up/down.\n"
 	"4/6\t\tTurn left/right.\n"

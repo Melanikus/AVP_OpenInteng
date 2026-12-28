@@ -1,12 +1,12 @@
 # WATERFALL (AvPx), A PROOF (the owner, 11-29, through Bishop, after the waterfall study: "Object Placement > Create > 'Waterfall (AvPx)', placed and sized with mouse
 # handles like Water Surface: the lip (start, end, height), the side it pours to, the bottom"; "Object > Edit: its picture, scroll speed, see-through, spray on or
-# off"; "written as its own record in AVPXDATA, beside water and rain, never dropping them"; "PROOF FIRST: place one on a private copy of his Stranded or Derelict,
-# Save, and read the record back"). HIS OWN water surface: the game's Derelict with the surface of his 19:08 Derelict.RIF (85fd185d) added. Create > Waterfall (AvPx)
+# off"; "written as its own record in AVPXDATA, beside water and rain, never dropping them"; "PROOF FIRST: place one on a private copy of the Stranded or Derelict,
+# Save, and read the record back"). THE water surface: the game's Derelict with the surface of the 19:08 Derelict.RIF (85fd185d) added. Create > Waterfall (AvPx)
 # makes one ahead of the view, current, its gizmo drawn; its foot is dragged, its pours square pressed (it pours the other way), its window sets the scroll to 3 m
-# a second, solid 160 and the spray off; Mode > Save; the saved file read back (check-waterfall.js): AVPXDATA the last top chunk, holding his water surface (1
+# a second, solid 160 and the spray off; Mode > Save; the saved file read back (check-waterfall.js): AVPXDATA the last top chunk, holding the water surface (1
 # AVPXWATR) AND the waterfall (1 AVPXFALL, version 1, 192 bytes).
 # RED on bishop-int 8d8e9a88's exe: Create has no Waterfall (AvPx).
-# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus his water surface.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus the water surface.
 # Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
 # seen on that copy. The next run proves this file on the made level.
 make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict
@@ -65,12 +65,12 @@ state
 expect-no-dialog
 expect-status scrolling 3 m a second, solid 160 of 255, spray off
 expect-field waterfalllast look
-# Object Placement's own Save: over the file the level stands for; read back from that file itself, beside his water
+# Object Placement's own Save: over the file the level stands for; read back from that file itself, beside the water
 click-bar Mode > Save
 wait 1500
 state
 expect-status Derelict-edited.rif
-# the waterfall's twelve numbers, CHECKED (Vasquez's NIT on 33fbce2a): its lip along x -33000..-29000 at z -194000 (Create, 6 m ahead of the camera), y 12000
+# the waterfall's twelve numbers, CHECKED (the NIT on 33fbce2a): its lip along x -33000..-29000 at z -194000 (Create, 6 m ahead of the camera), y 12000
 # down to 16505 (the foot dragged 40 pixels), pouring to +z (the square pressed), scroll 3000, alpha 160, spray 0 (the window), repeat 4000, stock 1
 verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}waterfall\check-waterfall.js" 1 1 0 -33000 -29000 -194000 12000 16505 1 3000 160 0 4000 1
 wait 200

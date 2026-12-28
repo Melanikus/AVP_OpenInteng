@@ -2,7 +2,7 @@
 // AvP-docs\engine\inteng\strategy-kind-vtables.md). A view is NOT a dialog: it draws lines of text on the screen (FUN_0057bd90 at x, y, the first always "%s : <Kind>" at (200, 0)),
 // waits, and answers a left click on a line by its y (a toggle of a bit, or a text dialog holding a number), a click on the right button or the Escape key ends it.
 // This file knows each kind's lines and what a click on each does, from the strategy's bytes; the editor draws the lines and runs the dialogs (editor_main.cpp).
-// Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>
@@ -32,7 +32,7 @@ namespace host
 			Set,       // the field is set to `value` (a mode switch that changes several bits)
 			Number,    // a text dialog holds a number (title, initialText); an answer whose value times factor lies inside [lowest, highest) (or up to highest when highestIncluded) is kept as trunc(answer * factor + bias)
 			Pick,      // the next click on an object in the view makes it the object of the object field
-			Collect,   // a list of objects is collected (Frost's collector, FUN_00526bf0): row says which list (kCollect...), index an entry to fly to first (-1 none)
+			Collect,   // a list of objects is collected (the collector, FUN_00526bf0): row says which list (kCollect...), index an entry to fly to first (-1 none)
 			Window,    // a window of buttons asks (row: kWindow...)
 			Run,       // the editor does the row's work at once (row: kRun...)
 		};
@@ -92,7 +92,7 @@ namespace host
 		std::function<int32_t(const uint8_t *id)> strategyKind;         // the kind of the strategy of the object with that ID (FUN_00529820's record +4), 0 when it has none
 	};
 
-	// ---- THE SWITCHES' LINKS (strategy-data.md S-K61-1, S-K61-3, S-K66-2; FUN_0052dc90 with FUN_005218b0 / FUN_005218e0; Vasquez 11-16). Checked on every stock level: for all 1852 Linked,
+	// ---- THE SWITCHES' LINKS (strategy-data.md S-K61-1, S-K61-3, S-K66-2; FUN_0052dc90 with FUN_005218b0 / FUN_005218e0; 11-16). Checked on every stock level: for all 1852 Linked,
 	// Multi and Area switches the Links inteng saved are exactly the ones made again here, in the same order (inteng's Save makes them again first, S-K61-3).
 	// A strategy object as inteng's records hold it (DAT_00914954, made by FUN_00521cb0 in its objects' order: the level's objects, then its virtual objects (VIOBJECT), then its enemies and
 	// generators (AVPGENER), then its placed hierarchies (PLACHIER)): its ID and its strategy's kind and payload (kind 0, no payload: none)
@@ -234,7 +234,7 @@ namespace host
 		Message,        // 73's +0x18 FUN_00533880 (S-K73-E)
 		Enemy,          // an enemy's wrapper FUN_0053a470 (S-K69-E, S-82), a marine: its page
 		NotMarine,      // FUN_0053a470 for any other species: the message "Only available for marines/civilians", Ok; the word kept
-		PlacedHierarchy,   // a placed hierarchy's wrapper FUN_0053b830 (S-K76-E, S-83), whatever strategy it holds: "Sequence index %d" = the word's bits 8-15; the word is NOT cut (Vasquez 11-16)
+		PlacedHierarchy,   // a placed hierarchy's wrapper FUN_0053b830 (S-K76-E, S-83), whatever strategy it holds: "Sequence index %d" = the word's bits 8-15; the word is NOT cut (11-16)
 	};
 
 	// The page for a target: found (the level has an object of that ID, not the view's own), enemy (an AVPGENER with a type other than 0) and its species, whether it holds a strategy and of which
@@ -250,7 +250,7 @@ namespace host
 		uint32_t data = 0;                 // the word >> 1, arithmetic (SAR: 0x531264, 0x5333be, 0x535227, 0x533887, 0x53a4ad): the bits the page edits
 		int32_t targetType = 0;            // a Placed Object target's Type (+0x14): 16, a placed light, has four more lines
 		int32_t targetIntegrity = 0;       // a Placed Object target's integrity (+0x20): "New integrity value" starts with its lowest 8 bits
-		std::array<uint8_t, 8> targetId = {};   // the target's ID (the editor's E sets it as the page opens: a form's rows list a placed hierarchy's sequences by it; Frost 11-24)
+		std::array<uint8_t, 8> targetId = {};   // the target's ID (the editor's E sets it as the page opens: a form's rows list a placed hierarchy's sequences by it; 11-24)
 		std::vector<StrategyViewLine> drawn;   // Mission / Switch: the page's lines of this pass (INTENG BUG, FIXED: inteng empties its text list only when the page opens, so every line
 		                                       // drawn since stayed on the screen, an old box glyph under the new one; here each pass starts it empty)
 	};

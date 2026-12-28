@@ -1,5 +1,5 @@
 // verify_videomake.cpp: the VIDEO EDITOR's acceptance tool (alpha.5 item 2, the owner 11-22: "let's do it, little video editor inside inteng";
-// tests/scenarios/acceptance-strategy-make-video.txt). Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// tests/scenarios/acceptance-strategy-make-video.txt). Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 //   verify_videomake.exe make <new .mp4> <seconds> [--again] [--size <width>x<height>] [--fps <n>] [--no-sound]
@@ -7,7 +7,7 @@
 //       video): by default 320 x 180, not 4:3, at 30 frames a second, the first half red, the second blue above green, with a 440 Hz tone. An existing
 //       file is refused, so a run never writes over anything; with --again (a run done twice, or run-shards' two sides on one data folder) a file that
 //       is itself an MP4 (its first box "ftyp") is made again in its place, and any other file there is still refused.
-//       Other clips, for the edges (acceptance-video-mode-edges; Frost 2026-11-22, Dietrich's list): --size another picture (two even numbers, 16 to
+//       Other clips, for the edges (acceptance-video-mode-edges; 2026-11-22, the list): --size another picture (two even numbers, 16 to
 //       1920 each: a 4:3 320x240, a tall 180x320); --fps another rate (1 to 30), so a clip past the editor's 600 s stays small (601 s at 2 a second
 //       is 1202 frames); --no-sound no sound track at all. The seconds are 1 to 3600, and at most 9000 frames in all.
 //   verify_videomake.exe check <film.smk> <width> <height> <frames a second> <frames> [--no-sound]

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop 2's order after the owner's first real test of All stock maps: "Unsaved changes: ask once, plain words
+# ACCEPTANCE (red first; 2026-11-23, Bishop 2's order after the owner's first real test of All stock maps: "Unsaved changes: ask once, plain words
 # ("Save your level first?" Yes / No / Cancel), never a dead end"). A level with changes not saved gets the question after Ok, instead of "not started":
 # Cancel runs nothing; Yes saves it (the editor's own Save), then runs. (No, "run without saving it", is the form's third answer: host_all_stock_maps_ui_test
 # checks each button's answer.)

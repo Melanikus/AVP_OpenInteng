@@ -1,12 +1,12 @@
 // The test for ShapeExtract_StockCheck (openinteng/engine/files/shape_extract_files.h): what a data folder's avp_rifs and avp_huds hold against the identity table's stock
-// files, for Drake's FOUND form (Frost's shapes piece for Dietrich, 2026-11-23). Real files, in folders this test makes in the temp folder and takes away:
+// files, for the FOUND form (the shapes piece for Dietrich, 2026-11-23). Real files, in folders this test makes in the temp folder and takes away:
 //   A: avp_rifs holds a derelict.rif of other bytes (NOT Steam's own), a MyMap.RIF the table has no row for (counted, not stock), a junction named
 //      Genshd1.RIF, a folder named Folder.rif and an empty Empty.rif (each REFUSED in ShapeExtract_ReadMapFile's words, and not missing), a readme.txt and a
 //      folder Custom (neither looked at); avp_huds is there and empty. Every other stock name is MISSING, by the table's name.
 //   B: avp_rifs is a junction (refused, not looked in, so none of its stock names is called missing); avp_huds isn't there (all 23 missing)
 //   C: avp_rifs holds 4097 .rif files: 4096 are read, and the rest refused in one line (a folder may hold anything)
 // A stock-named file of Steam's own bytes can't be made here (no Rebellion data in a unit test): verify_shape_identities stock proves that on the stock copy.
-// Written 2026-11-23 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The program gives back a non-zero result if any check failed.
 
 #include <stdio.h>
@@ -19,7 +19,7 @@
 
 #include <windows.h>
 
-#include "make_junction.h"   // a junction made without a shell (Vasquez)
+#include "make_junction.h"   // a junction made without a shell
 #include "shape_extract_files.h"
 #include "shape_identity.h"
 

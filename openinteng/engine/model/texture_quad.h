@@ -1,7 +1,7 @@
 // texture_quad.h: the Texture Map's shared maths on a polygon and the one the merge data paired it with (SHPMRGDT): the pair as ONE quad (inteng FUN_0055cdf0), which
 // way the polygon's corners turn about its normal (FUN_00558d30), and the move that keeps a polygon's texture coordinates on the picture (FUN_00566b90). Several
 // Texture Map commands call these (the window, Copy Texturing, cycle / reverse, the arrows, the sub-modes: TM-A, texture-map-closeout-frost.md). Written 2026-11-17 by
-// Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Inteng's Texture Map holds TRIANGLES only (a quad of the game is two triangles and their pairing, DAT_00914d3c). So TextureQuadOf answers for a polygon of three corners;
 // a polygon of the file with four of its own is not one it answers (NotATriangle), and the caller takes its four corners as they are.

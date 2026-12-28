@@ -1,11 +1,11 @@
-# ACCEPTANCE (red first; Drake 2026-11-25, the owner: "when camera moves the gizmo flickers alot/doesn't follow rest of map"; asked again through Bishop: he moves the camera with A / Z
+# ACCEPTANCE (red first; 2026-11-25, the owner: "when camera moves the gizmo flickers alot/doesn't follow rest of map"; asked again through Bishop: the camera is moved with A / Z
 # and the gizmo "lags, then catches up"): WHILE THE CAMERA MOVES, THE GIZMO IS MADE FROM THE CAMERA ITS FRAME IS DRAWN WITH. Its arrows are kGizmoArrowPixels (90) long on the screen at
 # the object's distance (gizmo.cpp Gizmo_Frame), so it is made from a camera; it was made from the game's view block (PickGame_Camera) before the frame's camera was put in it
 # (LevelView_Draw puts it), so it was always one frame's step behind: while A / Z were held it was sized for where the camera had been, and caught up when the camera stopped.
 # gizmolag: the most an arrow came out off its 90 pixels, in tenths, measured after each frame's drawing with the camera it was drawn from, in the last 2 SECONDS (kept by time, not by
-# state line: a held key's frames come before the hold's own state line, and a check asks for a new one; a window by state line read 0 on the base, Drake's first two tries).
-# A hidden run draws at inteng's 25 frames a second (the frame cap), as his; CameraSpeed 150 (24.5 m a second) makes each frame's step about a metre, a step his eye can see.
-# Measured (Drake's probe, a scratch build keeping the worst for the whole run): the base 12.1 then 17.5 pixels off; a control made two frames behind 22.0 then 30.1.
+# state line: a held key's frames come before the hold's own state line, and a check asks for a new one; a window by state line read 0 on the base, the first two tries).
+# A hidden run draws at inteng's 25 frames a second (the frame cap), as a person's run does; CameraSpeed 150 (24.5 m a second) makes each frame's step about a metre, a step the eye can see.
+# Measured (the probe, a scratch build keeping the worst for the whole run): the base 12.1 then 17.5 pixels off; a control made two frames behind 22.0 then 30.1.
 # RED on the base (the gizmo made before the frame's camera): each hold's lag is many pixels.
 #ini CameraSpeed=150
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
@@ -13,7 +13,7 @@ pictures on
 state
 click-bar Mode > Object Placement
 expect-screen Object Placement
-# an ordinary placed object, as he uses: switch3, 8 m ahead
+# an ordinary placed object, as a person uses: switch3, 8 m ahead
 camera -27851 -14055 77500 0 0
 wait 400
 click-win 504 364

@@ -1,4 +1,4 @@
-# ACCEPTANCE (a guard, red by mutation; Vasquez 2026-11-25, Bishop's card for the owner, holding alpha.7: "Every object, always", and Find/Edit/Save must keep every object as it is):
+# ACCEPTANCE (a guard, red by mutation; 2026-11-25, the card for the owner, holding alpha.7: "Every object, always", and Find/Edit/Save must keep every object as it is):
 # A REOPEN AFTER THE VIEW'S OWN COPY KEEPS EVERY OBJECT'S TRUE FLAGS. Derelict opened as a double click: the editor's copy is avp_rifs\OpenedByEditor\Derelict.rif, which a view
 # reload writes the working bytes to and a reopen (reopen-level: LevelReopen_Open, as the shapes search's own reopen) opens AGAIN as the level. The view's own copy, with every placed
 # object in every game, is a separate file (OpenedByEditor\View\Derelict.rif), never opened as the level. If those flags ever went into the editor's copy, the reopened level would

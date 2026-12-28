@@ -1,8 +1,8 @@
-# ACCEPTANCE (Dietrich 2026-11-19, Bishop for the owner, alpha.3: AUTO-PLOT v2, CONTINUOUS CEILING LANES on GENSHD1, his Colony: "an alien finishing a module on the ceiling and the
+# ACCEPTANCE (2026-11-19, Bishop for the owner, alpha.3: AUTO-PLOT v2, CONTINUOUS CEILING LANES on GENSHD1, the Colony: "an alien finishing a module on the ceiling and the
 # next module has a ceiling box connecting to it so it never chooses to drop down"). Genshd1.RIF as Steam ships it (sha256 19f00eae), Waypoint mode 0, Auto-plot all AI modules; stock
 # Genshd1 has alien waypoints, so the question comes, answered Yes. The editor's output keeps the report's lines: one an exit's doorway (lane or why not), one a lane through a doorway
 # (CONTINUOUS or BREAKS, by the stock game's own route choice on the lists as written: autoplot_lane.h). The saved copy read back by the game's own loader: every AI module written has
-# a network the checker finds nothing in (verify_waypoint_nets all), and against the copy saved before it nothing but the waypoint chunks changed. The in-game proof is Frost's lane
+# a network the checker finds nothing in (verify_waypoint_nets all), and against the copy saved before it nothing but the waypoint chunks changed. The in-game proof is the lane
 # probe on the saved copy (aliens staying up across every lane reported CONTINUOUS).
 #ini AutoPlot=1
 screen Waypoint
@@ -13,7 +13,7 @@ expect-screen Waypoint
 save-copy
 click-bar Alien auto waypoint > Environment
 expect-dialog Alien auto waypoint
-# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: Vasquez 11-21)
+# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: 11-21)
 click-check 2
 click-button Ok
 expect-dialog-kind confirm
@@ -25,8 +25,8 @@ allow-fail the refused count is the report's: refused modules keep stock's netwo
 expect-status lanes
 picture 1
 save-copy
-# THE CHECKER'S EXCEPTIONS (Bishop 11-20; Frost's rule for "<master>:*"): the AI modules the auto-plot refused or did not shape keep STOCK'S own network, which the checker
+# THE CHECKER'S EXCEPTIONS (11-20; the rule for "<master>:*"): the AI modules the auto-plot refused or did not shape keep STOCK'S own network, which the checker
 # faults (the stock survey: 309 of 332 fail it). Named here, stock-checked against the copy saved before the plot ({save1}): shft21 (305, not
-# shaped), printed as an EXCEPTION; a name on a network the planner wrote fails, and so does a name no longer needed. (air06 364:3 and apcend 367:3 are fixed: out. strwll01 149:* is fixed, Dietrich 11-21, Bishop's spec (a): its tall entry no longer swallows exit 12's aim, so the planner writes it: out.)
+# shaped), printed as an EXCEPTION; a name on a network the planner wrote fails, and so does a name no longer needed. (air06 364:3 and apcend 367:3 are fixed: out. strwll01 149:* is fixed, 11-21, the spec (a): its tall entry no longer swallows exit 12's aim, so the planner writes it: out.)
 verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all stock {save1} except 305:* network exits connected most links clean
 allow-fail verify_level_same cannot skip an ADDED chunk (modules that had no alien list get one); the save-to-save proof is the report's | verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {copy} --ignore WAYPOINT

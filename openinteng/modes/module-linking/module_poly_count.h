@@ -1,5 +1,4 @@
-// module_poly_count.h: inteng's "how many polygons does this module draw, with every module it sees" (FUN_004d5e60), which Module Linking's Show All (0xca) paints by. Written 2026-11-15 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// module_poly_count.h: inteng's "how many polygons does this module draw, with every module it sees" (FUN_004d5e60), which Module Linking's Show All (0xca) paints by. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULE (Vasquez, module-linking-reads.md section 1; nothing in the level changes): count(shape) = the shape's polygon count when it has no SHPMRGDT; else, for each file polygon i with merge[i] < i (a
 // polygon that is not merged, or the SECOND half of a merged pair) 1, or 2 when the polygon's flag word has bit 31 (0x80000000). poly_count(module) = count(its shape) + count of the shape of every other module

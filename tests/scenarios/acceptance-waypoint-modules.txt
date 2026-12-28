@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Waypoint's AI MODULES MODE as inteng draws and picks it (Vasquez 2026-11-17, reassess/waypoint-closeout-vasquez.md W-1 / W-8; FUN_00581650 0x58169b-0x581714,
+# ACCEPTANCE (red first): Waypoint's AI MODULES MODE as inteng draws and picks it (2026-11-17, reassess/waypoint-closeout-vasquez.md W-1 / W-8; FUN_00581650 0x58169b-0x581714,
 # FUN_00583d00 0x583df3-0x583e80 and 0x58402a-0x5841e4, FUN_00583b40, FUN_00583c10 0x583cbc). On entry every AI module is GREEN when its master's MODULEDT holds a WAYPOINT, else WHITE (the
 # white wire). A click on a module of an AI module picks that AI module's master and paints the whole AI module RED. Edit Module makes it the current AI module (0xffffffff, white) and lets the pick
 # go: no red. Show Ground Waypoints with nothing picked does Edit Module's work: no AI module is current, the screen stays in the AI modules mode and the AI module is green again. A click again,

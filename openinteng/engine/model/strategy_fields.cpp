@@ -1,5 +1,5 @@
 // The strategy tables: every kind of behaviour an object can be given (the AVPSTRAT chunk), its fields, and the names of their bits
-// and choices. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// and choices. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code". field_model.h says what each column means.
 //
 // THE LAYOUT of every kind is the game's own reader at the pinned AvPx commit: avpx/engine/files/strategy_chunk.cpp and .hpp, each kind's

@@ -1,5 +1,5 @@
 // strategy_lookup.h: from what's selected in the editor (an object, by its 8-byte ID) to that object's strategy, the AVPSTRAT chunk
-// inside it, in the level that's open. Written 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng (the two-dev sprint: the step between
+// inside it, in the level that's open. Written 2026-11-14 for AVP_OpenInteng (the two-dev sprint: the step between
 // the selection and the strategy record). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT DOES. The selection (selection.h) names an object by the 8 bytes the level gives it. The level, as the game's chunk library
@@ -100,7 +100,7 @@ namespace host
 
 	// THE LEVEL'S PLACED HIERARCHIES (PLACHIER in REBENVDT > SPECLOBJ, Object Placement's placed hierarchies), each one's name, ID and place as its PLACHIDT holds them (avpx hierplace.hpp), and the
 	// PLACHIER chunk. Its strategy is the PLACHIER's AVPSTRAT child (avpx hierplace.cpp: the game takes only kind 76 there). In inteng's Strategy Data each one is a strategy object of wrapper class
-	// 0x5afae0 (FUN_00521cb0; reassess/strategy-data-kinds.md S-KC-6, S-K76-W): its name the wrapper's +4 (FUN_0053b6b0: PLACHIDT +0x28), it takes kind 76 only (+8, FUN_0053b780). Vasquez 11-16.
+	// 0x5afae0 (FUN_00521cb0; reassess/strategy-data-kinds.md S-KC-6, S-K76-W): its name the wrapper's +4 (FUN_0053b6b0: PLACHIDT +0x28), it takes kind 76 only (+8, FUN_0053b780). 11-16.
 	struct PlacedHierarchyRef
 	{
 		std::string name;
@@ -118,7 +118,7 @@ namespace host
 
 	// THE STRATEGY OBJECTS IN inteng's ORDER (its records DAT_00914954, FUN_00521cb0: each at its object's number, the level's objects first, then the objects it makes for the virtual objects
 	// (VIOBJECT), the enemies and generators (AVPGENER) and the placed hierarchies (PLACHIER), each list in the file's order), each with its strategy (kind 0 when none): what the switches' Links are
-	// made from (strategy_views.h StrategyView_SwitchLinks). The sounds, particle generators, cut-scenes and traps inteng also keeps hold no switch and are left out. Vasquez 11-16.
+	// made from (strategy_views.h StrategyView_SwitchLinks). The sounds, particle generators, cut-scenes and traps inteng also keeps hold no switch and are left out. 11-16.
 	struct StrategyRecordRef;   // strategy_views.h
 
 	void ListStrategyRecords(File_Chunk *level, std::vector<StrategyRecordRef> *out);

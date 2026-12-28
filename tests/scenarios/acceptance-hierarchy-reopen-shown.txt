@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, Bishop's LEAD A from Frost's reload audit): the level is opened again while the Hierarchy screen shows a model, and
+# ACCEPTANCE (red first; 2026-11-24, the LEAD A from the reload audit): the level is opened again while the Hierarchy screen shows a model, and
 # the editor lives through it; afterwards the same model is offered and shown again.
 # WHY IT CRASHED: opening the level again closes the game's level first (LevelView_Close), and that close empties the game's list of display blocks (system.cpp
 # Destroy_CurrentEnvironment -> InitialiseObjectBlocks) and deletes its library of hierarchies (EndNPCs -> EmptyHierarchyLibrary). The hierarchy view kept its model's

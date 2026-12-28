@@ -1,7 +1,7 @@
-# ACCEPTANCE (red first): Hierarchy's VERTEX SELECTION click (V) as inteng's (hierarchy-closeout-frost.md TB-2; FUN_004889d0 0x489dd4-0x489efa, FUN_00485290; Vasquez 2026-11-17). With
+# ACCEPTANCE (red first): Hierarchy's VERTEX SELECTION click (V) as inteng's (hierarchy-closeout-frost.md TB-2; FUN_004889d0 0x489dd4-0x489efa, FUN_00485290; 2026-11-17). With
 # Vertex Selection Mode on, a click must be ON the skin object (FUN_00559720 gives it), else nothing; then the point nearest on the screen and every point within 1 of it on each axis (its
 # duplicates) are ADDED to the selection; with Shift they are TAKEN OFF. RED before: ours toggled the one nearest point wherever the click was (a click on nothing selected a point).
-# His file: ShotgunBot (MelPyth) given the reference sequence Attach needs (Dietrich's prepared copy, dietrich-proofs\tb3, as acceptance-hierarchy-bone-offsets): Attach shape to bones, the
+# The file: ShotgunBot (MelPyth) given the reference sequence Attach needs (the prepared copy, dietrich-proofs\tb3, as acceptance-hierarchy-bone-offsets): Attach shape to bones, the
 # hierarchy "Marine with Shotgun" with the object L1#chest, a section clicked (the pelvis: the bone), V. The click on the chest's polygons (505, 415 in this window, read 11-17 from picture 2: its
 # points' crosses; pinned) takes point 3, Shift takes it off; a click at (60, 650) is on nothing. Red on vh-4 (4 failed: the click on nothing selected point 14), green on vh-5 (40 ok).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/tb3/ShotgunBot.RIF

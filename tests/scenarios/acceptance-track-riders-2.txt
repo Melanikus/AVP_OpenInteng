@@ -1,4 +1,4 @@
-# ACCEPTANCE (Vasquez 2026-12-02), PART 2 of acceptance-track-riders-1 (#ini-keep: it runs right after it, in the same shard, on the same run folder): the file
+# ACCEPTANCE (2026-12-02), PART 2 of acceptance-track-riders-1 (#ini-keep: it runs right after it, in the same shard, on the same run folder): the file
 # part 1's Save wrote (edited\Riders52-edited.rif), OPENED AGAIN in a new editor. VIDEO obs01 (row 774) still carries its riders: the info lines say "Carries riders
 # (AvPx)", and Track Properties opens with its fifth box ticked beside the track's own L and P. Unticked, Ok, Stop Track Edit, Mode > Save: the info line goes,
 # and the file Save writes holds no AVPXRIDE record (riders/check-riders.js 0).

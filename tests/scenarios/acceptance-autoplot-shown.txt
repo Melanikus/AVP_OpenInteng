@@ -1,4 +1,4 @@
-# ACCEPTANCE (Drake 2026-11-19, the other half of acceptance-autoplot-hidden): with AutoPlot=1 under [Editor] (the owner's "hide auto pilot" keeps the code testable: autoplot_switch.h),
+# ACCEPTANCE (2026-11-19, the other half of acceptance-autoplot-hidden): with AutoPlot=1 under [Editor] (the owner's "hide auto pilot" keeps the code testable: autoplot_switch.h),
 # Waypoint mode's two Auto-plot items are on its bar again, after inteng's own menus, as before the ruling. Hangar, as acceptance-autoplot-all.
 #ini AutoPlot=1
 screen Waypoint

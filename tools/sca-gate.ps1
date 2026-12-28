@@ -1,7 +1,7 @@
 <#
 sca-gate.ps1: THE RELEASE'S LIBRARY SCAN GATE. An editor release ships the libraries AvPx builds at the commit avpx/ is pinned to (OpenAL Soft,
 fmt, the two Smacker libraries and the rest of AvPx's package), so a release is made only when AvPx's OWN Snyk workflow has scanned that very
-commit in full, passed, and started less than 24 hours ago. Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng, on Bishop 2's order
+commit in full, passed, and started less than 24 hours ago. Written 2026-11-22 for AVP_OpenInteng, on Bishop 2's order
 (the owner's question "We don't run snyk SCA on OpenInteng?"; Tao 1: no severity threshold, and a scan that can't run is a failed scan).
 AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 

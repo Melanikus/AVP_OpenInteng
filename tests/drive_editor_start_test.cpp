@@ -1,5 +1,5 @@
 // drive_editor_start_test: the harness's start of the editor (tests/drive_editor/drive_editor.cpp, StartTheEditor), against a stand-in editor
-// whose view comes after its window. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// whose view comes after its window. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHY: "the editor didn't start under load" (the rounds' FLAKY files, 11-18): the editor makes its window, then the view inside it

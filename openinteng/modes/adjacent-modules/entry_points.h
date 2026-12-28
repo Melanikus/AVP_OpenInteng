@@ -1,5 +1,5 @@
 // entry_points.h: where the entry point between two adjacent modules goes, EXACTLY as inteng's FUN_00402ae0 (Adjmmode.cpp) works it out. Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (Adjacent Modules: Add, Set Current, Recalculate Entry Points). AVP_OpenInteng's own code: see
+// 2026-11-15 for AVP_OpenInteng (Adjacent Modules: Add, Set Current, Recalculate Entry Points). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // SOURCES (re-tools\projects\vasquez-inteng\out): FUN_00402ae0 menu-reads-4.txt:3522-4106; FUN_004026e0, FUN_00402770, FUN_004038a0, FUN_004028f0 in
@@ -9,7 +9,7 @@
 //      bit 4 and that is all; else if the main module's place is inside the adjacent's box, bit 2 and that is all (FUN_004026e0).
 //   2. Each module stands for a LIST of module objects (FUN_004038a0: itself; an AI slave stands for its master; a master for itself and its slaves),
 //      the two lists are merged through the modules' ADJMDLEP (FUN_004039d0). The lists are made by entry_recalc.cpp (the helpers were read in
-//      Vasquez's runs 31, 33 and 36); ComputeEntryPoint here takes each module alone, which is what the group step gives for a module that is
+//      The runs 31, 33 and 36); ComputeEntryPoint here takes each module alone, which is what the group step gives for a module that is
 //      nobody's slave or master.
 //   3. Each list's box: the smallest and largest of its members' (extent + place). The overlap box: lo = the larger of the two minimums - 100, hi = the
 //      smaller of the two maximums + 100, on each axis.

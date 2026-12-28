@@ -1,5 +1,5 @@
 // autoplot_grid_feed.h: what autoplot_grid.cpp builds from, for its two callers only: the editor's listing of the open level (autoplot_grid_game.cpp, which reads
-// the game's scene) and the tests (a level made of polygons, no game). Not for anything else: the API is autoplot_grid.h. Written 2026-11-18 by Melanikus (Drake)
+// the game's scene) and the tests (a level made of polygons, no game). Not for anything else: the API is autoplot_grid.h. Written 2026-11-18
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #pragma once

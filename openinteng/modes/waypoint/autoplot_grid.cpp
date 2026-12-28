@@ -1,5 +1,5 @@
 // autoplot_grid.cpp: see autoplot_grid.h. The build and the searches, from a list of polygons (autoplot_grid_feed.h); the listing of the open level, which reads the
-// game's scene, is autoplot_grid_game.cpp, so the tests build this with no game. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// game's scene, is autoplot_grid_game.cpp, so the tests build this with no game. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "alien_ways_build.h"
 #include "alien_ways_map.h"
@@ -99,19 +99,19 @@ namespace host
 		std::string startWhy;                     // why the last Start couldn't build, if it couldn't
 		bool buildOnCallersThread = false;        // a test's (AutoPlotGrid_BuildOnTheCallersThreadForATest)
 
-		// THE CEILING COLUMNS (Drake 11-20, CeilingOver at any height): every ceiling cell an alien clings to, by the column (x and z in whole cells) its middle is in. Made at
+		// THE CEILING COLUMNS (11-20, CeilingOver at any height): every ceiling cell an alien clings to, by the column (x and z in whole cells) its middle is in. Made at
 		// the first CeilingOver of a grid and forgotten at every Start; with the lock held
 		std::unordered_map<uint64_t, std::vector<uint32_t> > ceilingColumns;
 		NpcGrid const *ceilingColumnsOf = nullptr;
 		size_t ceilingColumnsCells = 0;
 
-		// THE STANDING COLUMNS (Drake 11-20, FloorsIn): every cell a marine stands on, by its column, as the ceiling columns; made at the first FloorsIn of a grid and
+		// THE STANDING COLUMNS (11-20, FloorsIn): every cell a marine stands on, by its column, as the ceiling columns; made at the first FloorsIn of a grid and
 		// forgotten at every Start; with the lock held
 		std::unordered_map<uint64_t, std::vector<uint32_t> > standColumns;
 		NpcGrid const *standColumnsOf = nullptr;
 		size_t standColumnsCells = 0;
 
-		// THE ROOFS (Drake 11-20, RoofOver): the level's polygons a line straight up can cross (each with some area seen from above: walls are left out), the modules'
+		// THE ROOFS (11-20, RoofOver): the level's polygons a line straight up can cross (each with some area seen from above: walls are left out), the modules'
 		// only (a still object's is no roof), copied at every Start, by the columns (kRoofColumn a side) their extent from above covers; one over more than
 		// kRoofMostColumns columns (a sky over the whole level) is looked at for every place. With the lock held
 		int32_t const kRoofColumn = 4000;
@@ -128,7 +128,7 @@ namespace host
 		std::unordered_map<uint64_t, std::vector<uint32_t> > roofColumns;
 		std::vector<uint32_t> bigRoofs;
 
-		// EACH GAME MODULE'S BOX (Dietrich 11-20, for the own-space roof): the extent of its polygons in the listing, still objects' left out, kept at every Start
+		// EACH GAME MODULE'S BOX (11-20, for the own-space roof): the extent of its polygons in the listing, still objects' left out, kept at every Start
 		struct ModuleExtent
 		{
 			int32_t lo[3], hi[3];
@@ -289,7 +289,7 @@ namespace host
 				}
 			}
 
-			// only a polygon FACING DOWN is a roof (Bishop's ruling 11-20, on the game's own code: its collision takes a polygon only from its front, dynamics.cpp:4486-4487
+			// only a polygon FACING DOWN is a roof (the ruling 11-20, on the game's own code: its collision takes a polygon only from its front, dynamics.cpp:4486-4487
 			// NRBB, 4291 sphere, 1775 InterferenceAt, and a crawling alien's gravity is set from the normals it touches, 1040-1069 / 1859, so an up-facing floor's top seen
 			// from below holds no hanging alien). Its facing: the listing's (the game's stored normal), the same kind the grid's own sheets take (AlienWays_KindOf)
 			if (AlienWays_KindOf(p.up) != kAlienWaysCeiling)
