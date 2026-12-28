@@ -856,6 +856,7 @@ namespace host
 
 			cameraKept = false;
 			held = Held();
+			dragging = false;   // and a piece's drag on the gizmo with it: a screen changed while the button was down takes the release elsewhere, and a drag left on would carry its old start place into the next shape's piece (SM-4)
 			ShapeMode_SetFromPlacement(false);
 			appliedHeld = false;   // the way back is for this visit: after it, the level is the mapper's
 		}
