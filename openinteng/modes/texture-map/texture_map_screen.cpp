@@ -3828,6 +3828,7 @@ void TextureMapStepPicture(int step)
 	}
 
 	at = (size_t)(((int64_t)at + step + (int64_t)pictures.size()) % (int64_t)pictures.size());
+	TextureWindowRecord();   // FUN_0055f7c0 before FUN_00555dd0(+1 / -1) (0x552145 / 0x55211c): in the one-node window, the texture changes the window's record (TM-15)
 	textureCurrent = pictures[at].texture;
 	TextureMapSetPicture(textureCurrent);
 	textureWinStart = true;   // FUN_00555dd0(+1 / -1) (0x552127 / 0x552150): the start view
@@ -4223,8 +4224,9 @@ static bool TextureWindowRingStep(bool back)
 	return true;
 }
 
-// the window's nodes as whole numbers, u,v of each, a ; between (a field of its own: a scene remembers it and compares it after a step, which the counts in texturerings would spoil)
-std::string TextureNodes_Words()   // texture_shared.h
+// what a record of the window's ring holds, as words: the texture, the area and the nodes as whole numbers (u,v of each, a ; between). A field of its own: a scene remembers it and compares it
+// after a step, which the counts in texturerings would spoil
+std::string TextureWindow_Words()   // texture_shared.h
 {
 	if (!textureWindowOn)
 	{
@@ -4238,7 +4240,7 @@ std::string TextureNodes_Words()   // texture_shared.h
 		nodes += (c ? ";" : "") + std::to_string((long long)floor(textureWinUv.corners[c].u + 0.5f)) + "," + std::to_string((long long)floor(textureWinUv.corners[c].v + 0.5f));
 	}
 
-	return nodes;
+	return "texture=" + std::to_string((long long)textureCurrent) + " area=" + std::to_string((long long)textureArea.left) + "," + std::to_string((long long)textureArea.top) + "," + std::to_string((long long)textureArea.right) + "," + std::to_string((long long)textureArea.bottom) + " nodes=" + nodes;
 }
 
 std::string TextureRings_Words()   // texture_shared.h
