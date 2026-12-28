@@ -979,7 +979,7 @@ namespace
 		kindGroupOf.assign(count, host::kShapePickerKindGroups);
 
 		if (states.size() != count || shaOf.size() != count || noPictureOf.size() != count || levelNumberOf.size() != count || levelPartsOf.size() != count ||
-			knownOf.size() != count || resizedOf.size() != count)   // (resizedOf: Vasquez, a resized copy's answer moves with its tile, the note)
+			knownOf.size() != count || resizedOf.size() != count)   // (resizedOf: a resized copy's answer moves with its tile, the note)
 		{
 			return;
 		}
@@ -1183,7 +1183,7 @@ bool ShapePickerScreen_Open()
 		}
 	}
 
-	// NO GEOMETRY, NO TILE; COPIES FOLDED (the owner 11-23, through Bishop 2): each tile looked at (a folder's file, or the level's own shape), then the empty
+	// NO GEOMETRY, NO TILE; COPIES FOLDED (the owner 11-23): each tile looked at (a folder's file, or the level's own shape), then the empty
 	// ones left out and the lookalikes folded, the level's own tile kept when it is one of them
 	size_t pastTime = 0;
 	DWORD lookMs = 0;
@@ -1592,7 +1592,7 @@ void ShapePickerScreen_Paint(int32_t, int32_t)
 	// 1. each tile's BLACK BOX at half opacity, under everything of the tile (the owner, 2026-11-24: "I want a 50% oppacity background in black behind the
 	//    spinning images, bit hard to see");
 	// 2. THE LIVE PANES over the boxes, so the names, the frame and the bar go over them: the picture DrawPanes made of them this frame (in the level's frame,
-	//    into the GPU side's own texture) added to the panels here, over the object card, under the bar (Frost and Vasquez, 2026-11-23: shape_pane_gpu.h
+	//    into the GPU side's own texture) added to the panels here, over the object card, under the bar (2026-11-23: shape_pane_gpu.h
 	//    ShapePaneGpu_Composite);
 	// 3. the still pictures, the words, the names, the frames, the bar and the lines (ShapePickerPaint_Draw, below).
 	ShapePickerPaint_Backdrops(ownWidth, ownHeight, tiles);

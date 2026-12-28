@@ -842,7 +842,7 @@ namespace host
 		return WaterUnder::Made;
 	}
 
-	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01, the owner's ask through Bishop
+	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01, the owner's ask
 	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3])
 	{
 		if (!moduleHit || !hitPoint || !hitNormal || !cameraPlace)

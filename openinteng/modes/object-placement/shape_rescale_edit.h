@@ -1,7 +1,7 @@
 // shape_rescale_edit.h: Rescale (Object Placement, Object, Rescale; command 0x1a) on the open level: a placed object's shape is made the size typed.
 // Written 2026-11-15 for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT inteng DOES (out\menu-reads-35.txt:1395-1580 FUN_004e1a80, the prompt; FUN_004e1340, the work; Vasquez p11-shape-handlers.md sections 49 and 50; Apone's
+// WHAT inteng DOES (out\menu-reads-35.txt:1395-1580 FUN_004e1a80, the prompt; FUN_004e1340, the work; p11-shape-handlers.md sections 49 and 50; the
 // runs 8-13, apone-reads-3.md):
 // - the typed text is read as a double and taken when 0.0 <= value <= 1,000,000.0 (0x4e1b10; _DAT_005ae590 = 1000000.0);
 // - the shape chunk's SHPEXTFL child is looked up, then the SHPEXTFN chunks inside it; only when there is one does anything happen (0x4e1b57, 0x4e1c40);

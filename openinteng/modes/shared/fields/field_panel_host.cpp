@@ -178,7 +178,7 @@ namespace host
 		return letters;
 	}
 
-	// The line a field shows in room pixels across. Its value is never cut while it can be shown whole (Melanikus's rule, through Bishop,
+	// The line a field shows in room pixels across. Its value is never cut while it can be shown whole (Melanikus's rule,
 	// 2026-11-15: "the value is never cut". On a panel 150 pixels wide a door's times had been cut away: "Time take to open (0.1 - 25..").
 	// 1. The whole line fits, in width and in letters (a line holds at most kPaintMostLetters): it's shown as it is.
 	// 2. It doesn't, but the mark and the value do: the label is cut with the game's ".." (or left out, when not even ".." fits), and the

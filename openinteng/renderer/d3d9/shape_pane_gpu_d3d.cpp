@@ -1,12 +1,12 @@
-// shape_pane_gpu.cpp: THE LIVE PANES' DRAW PATH (shape_pane_gpu.h). Written 2026-11-23 for AVP_OpenInteng, in place of Vasquez's
+// shape_pane_gpu.cpp: THE LIVE PANES' DRAW PATH (shape_pane_gpu.h). Written 2026-11-23 for AVP_OpenInteng, in place of the
 // stand-in. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The owner, 2026-11-23: "Goal, I want sub milisecond draw on each of the panes and I want them real-time renderered rotating in 3d". Each frame, in the
 // level's own frame (the screen side's hook, before the panels), every pane asked for is drawn, turning, into ONE texture on the card, the atlas (the game's
 // TextureUsage_RenderTarget), each into a region its box's size; then, in the panels' pass, each region is shown in its box (ShapePaneGpu_Composite), over the
-// object card and under the picker's names, frame and bar. The safety case, reviewed by Drake before this code: AvP-docs tools/frost/pickertime/
+// object card and under the picker's names, frame and bar. The safety case, reviewed before this code: AvP-docs tools/frost/pickertime/
 // SAFETY-CASE-live-panes.md. How it keeps each of its rules:
-//   1. ITS OWN RESOURCES: the atlas is made and released only here, and its number is checked against the slot's own name and usage before every use (Drake's
+//   1. ITS OWN RESOURCES: the atlas is made and released only here, and its number is checked against the slot's own name and usage before every use (the
 //      hole 1: a number must never outlive its texture); the drawings' buffers and pictures are the store's (shape_pane_store.h), only read here.
 //   2. EVERY STATE PUT BACK: one D3DSBT_ALL state block captured before the first pane and applied after the last; the render target and depth surface, which
 //      a state block doesn't hold, kept and put back by hand, BEFORE the Apply (setting a render target resets the viewport, which the block then puts back).

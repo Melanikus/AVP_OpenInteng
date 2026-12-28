@@ -72,7 +72,7 @@ extern void SetBriefingTextToBlank(void);          // menus.cpp:7406; menus.cpp:
 
 static bool levelIsOpen = false;
 
-// What the level took of its 40 blocks of memory once it had opened (avpx mempool.h), for the state line's "levelmemory" and the track import's cap (Frost
+// What the level took of its 40 blocks of memory once it had opened (avpx mempool.h), for the state line's "levelmemory" and the track import's cap (
 // 2026-11-21, the owner: "we had 40mb of space in the RIF (before hitting engine crash limit) to put in anim"). The game's own loader filled it, in the game's order.
 static LevelMemoryPoolUse memoryAtOpen = {};
 static bool doorsClosedInView = false;   // Doors > Close has exchanged the doors' shapes (LevelView_SetDoorsClosed)
@@ -1033,7 +1033,7 @@ int LevelView_PlacementLighting(bool on, bool objectsLit)
 				else if (!objectsLit)
 				{
 					// AN OBJECT WITHOUT BAKED COLOURS, Lighting off: PLAIN, like the level. A NAMED DIFFERENCE from inteng, by the owner's ruling (2026-11-23, through
-					// Bishop 2: "Yes, unlit like the level"): FUN_004d67f0 leaves these alone, so inteng draws them lit by the level's lights, dark beside the plain
+					// "Yes, unlit like the level"): FUN_004d67f0 leaves these alone, so inteng draws them lit by the level's lights, dark beside the plain
 					// modules ("all placed objects are taking lights in account ... env is lit and assets are dark"; stock Genshd1: none of its 174 placed objects has
 					// baked colours, so Lighting changed none of them)
 					PlacementLightItem(flags, true);

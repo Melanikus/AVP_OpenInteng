@@ -17,7 +17,7 @@
 //  - Which AVPSTRAT is "the" strategy chunk when an OBJPRJDT holds more than one is not read: the FIRST AVPSTRAT of the FIRST OBJPRJDT, as Change Object
 //    Type's reading of the same lookups.
 //  - inteng deletes without looking whether other objects name this one (a door a switch opens); neither does this: the game's loader decides what it
-//    takes. (object_edit.h's DeleteStrategy refuses in that case and takes the OBJPRJDT with it: Drake's, for the old editor's flow.)
+//    takes. (object_edit.h's DeleteStrategy refuses in that case and takes the OBJPRJDT with it: for the old editor's flow.)
 //  - The question is the editor's (typed yes or no); the words are inteng's.
 // RESET FAN WIND SPEED, command 0x43 (FUN_005354d0, reads2-apone-6.txt:1876-1959): asks "Would you like to reset the wind strength for all fans" (the string at
 // 0x5efd24) and, only on the answer 3 (yes), takes every object whose strategy is of kind 0x4b (75, a fan: FUN_00536b10(list, 0x4b) collects them) and sets

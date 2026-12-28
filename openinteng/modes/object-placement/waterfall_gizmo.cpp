@@ -245,7 +245,7 @@ namespace
 		return t;
 	}
 
-	// AvPx's module rule (Frost's): the sheet touches a module, so AvPx draws it
+	// AvPx's module rule: the sheet touches a module, so AvPx draws it
 	bool InAModule(host::Waterfall const &f)
 	{
 		return LevelView_AModuleHoldsSheet(f.along, f.lipFrom, f.lipTo, f.lipAt, f.topY, f.bottomY);

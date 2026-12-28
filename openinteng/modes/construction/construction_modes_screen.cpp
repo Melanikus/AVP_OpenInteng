@@ -185,7 +185,7 @@
 #include "editor_shared.h"
 #include "editor_keys.h"   // the editor's own key and message names
 
-// ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts by Vasquez, wired 2026-11-15) ----
+// ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts, wired 2026-11-15) ----
 // Both work on inteng's list of selected objects (DAT_00631230; here the selection set, in pick order).
 //
 // Delete Module's Data (FUN_004452b0 case 0x50, menu-reads-1-full.txt:6125-6140): when something is selected, every VMDARRAY inside the MODULEDT of
@@ -240,7 +240,7 @@ void DeleteTheModuleData()
 
 // Merge Objects (FUN_0044a950, menu-reads-5.txt, called from FUN_004452b0 0x445d03): the FIRST selected object's shape takes in each other selected
 // object's shape in turn (FUN_00449cf0), and each of those is removed (FUN_0044d160); the selection is empty afterwards. inteng refuses first,
-// with its message "Cannot merge objects with morphing ...", when any selected object has a SHPMORPH (the host refuses those too). The host is Vasquez's
+// with its message "Cannot merge objects with morphing ...", when any selected object has a SHPMORPH (the host refuses those too). The host is the
 // exact SUBSET (shape_merge_edit.h); Melanikus's ruling: it REFUSES when any other object's chunk names the second object (a named deviation,
 // carded). With nothing selected inteng's code asserts; with one selected it merges nothing: both are said in words here.
 // THE QUESTION FIRST (TB-C1, construction-closeout-frost.md): with more than one object selected inteng asks "Do you want to merge the selected objects?" (FUN_00474a40 at 0x445ce9,

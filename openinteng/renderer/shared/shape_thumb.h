@@ -74,7 +74,7 @@ namespace host
 	// 2026-11-23: "No picture means no geometry? if yes don't show!"), while a broken or too big one keeps its tile and says why.
 	bool ShapeThumb_Read(std::vector<char> const &file, ShapeThumbModel *model, std::string *why, bool *noGeometry = nullptr);
 
-	// WHAT IS DRAWN, as bytes (the placement picker folds files that look the same into one tile: the owner, 2026-11-23, through Bishop 2): the shape's flags and
+	// WHAT IS DRAWN, as bytes (the placement picker folds files that look the same into one tile: the owner, 2026-11-23): the shape's flags and
 	// the points' exact values, then each polygon's item type, flags, corners, its texture places and its picture's path in small letters ("" when shaded): what
 	// the GAME draws by, not only the thumbnail (the SHOULD 1 on 7ad5b295: a see-through copy must keep its own tile); never the file's other bytes (its own
 	// number, its list's numbering, its other chunks), so two copies extracted from two levels with the same look give the same bytes, and a moved point or

@@ -3,7 +3,7 @@
 // after you save/leave object mode"). Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE KINDS (the P2 kinds, movable.h): the special objects (player start, particle generator, sound, generator, bad guy), the placed hierarchies and the virtual objects are drawn
-// as the editor's icons (editor_main.cpp SpecialIconTriangles), and a current placed hierarchy whose model is shown as its model (hierarchy_view.h). A placed object is Drake's: its
+// as the editor's icons (editor_main.cpp SpecialIconTriangles), and a current placed hierarchy whose model is shown as its model (hierarchy_view.h). A placed object's own
 // live copy is LevelView_FlyPut's. Nothing here reads or writes a level: the gizmo writes through movable.h when the drag is let go, and the drawing reads the level again then.
 // A track section end is drawn as Track Editing's live copy of the tracked object (LevelView_FlyPut too; added 2026-12-17).
 // THE NUMBERS: a pose as movable.h has it (the file's units, turn x y z w); a drawn place in the world's (the file's times the level's scale, as the icons are drawn).

@@ -1,7 +1,7 @@
 // shape_pane_gpu.h: THE PLACEMENT PICKER'S LIVE PANES, their GPU side: each listed shape put on the card once a sitting and drawn LIVE in its pane, turning,
 // over the level, in the editor's own frame (the owner, 2026-11-23: "The shapes don't change either (maps or shapes) they should live in the GPU: Goal, I want
 // sub milisecond draw on each of the panes and I want them real-time renderered rotating in 3d"; R-INT-16: the renderer and avpx may be refactored for it,
-// shapes first). THE INTERFACE Frost and Vasquez agreed, 2026-11-23: Frost writes the GPU side behind it, Vasquez the screen side that calls it
+// shapes first). THE INTERFACE agreed 2026-11-23: the GPU side is written behind it, the screen side that calls it
 // (shape_picker_screen.cpp: the boxes, the turning, the paced uploads, the names, the frame and the bar).
 // Written 2026-11-23 for AVP_OpenInteng, as the STAND-IN the screen side builds against until the own lands: every upload is
 // refused in words ("not in yet"), so the picker keeps its still pictures (nothing is drawn live). AVP_OpenInteng's own code: see License.txt,
@@ -38,7 +38,7 @@ namespace host
 	// One pane this frame: the drawing `handle` in windowBox (x, y, w, h, the window's pixels: pickerboxes'), its camera turned `turn` radians; queued only
 	void ShapePaneGpu_Draw(int handle, int32_t const windowBox[4], float turn);
 
-	// Once, at the end of the picker's callback: what was queued this frame drawn (into the GPU side's own render-target texture: Frost and Vasquez, 2026-11-23,
+	// Once, at the end of the picker's callback: what was queued this frame drawn (into the GPU side's own render-target texture: 2026-11-23,
 	// so the object card can lie under the panes: the panels' pass only queues what it draws, so a pane drawn straight onto the frame would be under the card)
 	void ShapePaneGpu_FrameEnd();
 
@@ -54,7 +54,7 @@ namespace host
 	// Every drawing let go (the picker's close)
 	void ShapePaneGpu_ForgetAll();
 
-	// THE DRAW PATH'S FIELDS on the state line (StateLine_Add; Frost, Vasquez and Dietrich, 2026-11-23), called from the picker's own StateFields:
+	// THE DRAW PATH'S FIELDS on the state line (StateLine_Add; 2026-11-23), called from the picker's own StateFields:
 	// pickerpanetime "cpu <us> gpu <us|unknown> most <us>": the last frame's panes on the processor and on the card (unknown when the card's clock can't be
 	// asked, or changed speed), and the most on the processor this sitting; pickerpanedraw "live <0|1> drawn <n> frame <k> atlas <id> valid <0|1>[ why <words>]":
 	// drawn live or not, the panes drawn last frame, a count of the frames they were drawn in, the atlas's number (-1 when none) and whether that number still

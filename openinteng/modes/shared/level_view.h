@@ -198,7 +198,7 @@ void LevelView_WorldLines(const host::TrackLine *lines, size_t count);
 void LevelView_WorldLines(const host::TrackLine *lines, size_t count);
 
 // The most world lines LevelView_WorldLines hands the engine (the waypoint display 2026-11-19: every AI module's boxes and links at once, ~235k lines on v2d;
-// it was 4096). Frost lifts avpx's R_SetEditorWorldLines to the same number (renderer.h); until that lands the engine itself still keeps only its first 4096.
+// it was 4096). avpx's R_SetEditorWorldLines is lifted to the same number (renderer.h); until that lands the engine itself still keeps only its first 4096.
 size_t const kLevelViewWorldLinesMax = 524288;
 
 // The engine's lines from the editor's (what LevelView_WorldLines gives R_SetEditorWorldLines): each line's from, to and colour as they are, at most `most` of them,

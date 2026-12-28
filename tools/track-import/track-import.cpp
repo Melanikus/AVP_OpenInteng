@@ -26,7 +26,7 @@
 // level and its turn as the file holds one), "dense" (dense_fps x seconds of the same, the truth the check compares with) } ].
 //
 // THE GAME'S LIMITS (the reading): a track's sections are one PoolAllocateMem of 180 bytes each and a pool block is 1 MiB (mempool.cpp:20), so at most 5825 sections a track;
-// the level's pool is 40 blocks, and the import's tracks must fit what the level leaves free, packed as the game packs them (track_pool_budget.h, 2026-11-21, Bishop's
+// the level's pool is 40 blocks, and the import's tracks must fit what the level leaves free, packed as the game packs them (track_pool_budget.h, 2026-11-21, the
 // plan: "--pool-free-mib N replaces the fixed 4 MiB"). The loader trusts the file's count: these are enforced HERE.
 //
 // THE INPUT IS HOSTILE: the JSON reader has bounds on size, depth, strings and counts; every number is checked against its bound before it is used; the level is only ever changed
