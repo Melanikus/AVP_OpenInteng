@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-18, object-placement.md OP-45 / OP-46 / V-23, reassess/placed-hierarchy-drake.md (b)): THE SPLIT SCREEN'S VIEWS GO ROUND A CURRENT PLACED HIERARCHY, on the
+# ACCEPTANCE (red first; 11-18, object-placement.md OP-45 / OP-46 / V-23, reassess/placed-hierarchy-drake.md (b)): THE SPLIT SCREEN'S VIEWS GO ROUND A CURRENT PLACED HIERARCHY, on the
 # path (Invasion, the file opened as a double click). inteng: Toggle Split Screen's start (FUN_004d5980, 0x4da0e2) puts the three views round the current object's block +4 (DAT_008f4f3c[1]
 # +0x10..0x18), 500000 back along z, x and y (FUN_004d58e0); a placed hierarchy's block +4 is at its PLACHIDT's place. Ours asked LinkedObjectWorld, which had no placed hierarchy, so the
 # views went round the CAMERA. The main view is the bottom right quarter (the split's words); the three others are the views.

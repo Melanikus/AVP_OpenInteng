@@ -3,7 +3,7 @@
 //
 // CHECKS: a one-metre box, worked by hand: the default 45 round and 45 up stands the camera above the box's +x -z corner side, 2.5 half diagonals off, turned 512 and looking 512 down; for
 // every around and up of a grid, the camera is at the distance asked from the centre and the way it faces (its turn and look, the game's axes) points at the centre within a tick; around
-// 0, 90, 180 and 270 land on the box's four sides (turn 1024 looks along -x, Bishop 11-18 a701208a, measured); and each refusal: a box the wrong way round, too big, an up past 89, a negative or too long distance, not-a-number, a place past 2^24.
+// 0, 90, 180 and 270 land on the box's four sides (turn 1024 looks along -x, 11-18 a701208a, measured); and each refusal: a box the wrong way round, too big, an up past 89, a negative or too long distance, not-a-number, a place past 2^24.
 
 #include <math.h>
 #include <stdio.h>

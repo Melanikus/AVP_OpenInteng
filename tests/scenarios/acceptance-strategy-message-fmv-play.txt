@@ -4,7 +4,7 @@
 # The words say the linked decoder played it. THE PATH: the Genshd1 (as acceptance-strategy-message-fmv: Message 47 on message13), three of the FMVs
 # and two hostile files in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
 # RED on the build before it (c25a3bad): the window has no Play.
-# THE SHARD MADE AFRESH AFTER IT (Dietrich 2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, Bishop's card from the beta.0 dress rehearsal): its message-fmv maker writes FMV files into the
 # shard's data copy ({datadir}/FMVs), and a later scenario of the same shard lists them (fmv-long's message1.smk gave fmv-scroll a 55th number). So
 # run-shards mirrors the data afresh after it.
 # changes-data

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Bishop 11-18, light-closeout-frost.md TB-L4 and section B's 0046db60 / 0046db90): Light Sourcing draws the object it picks RED, as inteng.
+# ACCEPTANCE (red first; 11-18, light-closeout-frost.md TB-L4 and section B's 0046db60 / 0046db90): Light Sourcing draws the object it picks RED, as inteng.
 # inteng's Object mode click FUN_004ab200 (dump-full-2) takes the item flag 0x80 off the last object it picked (FUN_0046db90) and puts it on the new one (FUN_0046db60); Light mode's click marks the
 # picked block 0x40000000 (0x4aaeb0), which FUN_004a7eca makes item flag 0x80; FUN_004980f0 draws a 0x80 item 0xff0000, RED, as in Object Placement and Strategy Data (level_view.h). Select > Light
 # (0x46, 0x4aac7a) takes the object's flag off. Ours drew the picked object GREEN on the light screens (the editor's colour elsewhere). The state line's selectedcolour is the colour the selected

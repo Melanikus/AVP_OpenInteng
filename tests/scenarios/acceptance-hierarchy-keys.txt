@@ -1,4 +1,4 @@
-# ACCEPTANCE: Hierarchy's Ctrl keys (Dietrich, 2026-11-16; rows K-1, K-2, C-39, C-3e in AvP-docs/engine/inteng/reassess/hierarchy-view-sound-dietrich.md). The key translator FUN_0048cde0 gives
+# ACCEPTANCE: Hierarchy's Ctrl keys (2026-11-16; rows K-1, K-2, C-39, C-3e in AvP-docs/engine/inteng/reassess/hierarchy-view-sound-dietrich.md). The key translator FUN_0048cde0 gives
 # Ctrl+R -> 0x39 and Ctrl+F -> 0x3e (0x48cdfd-0x48ce18); neither has a menu item.
 #  - Ctrl+R (FUN_00479590 -> FUN_0047f720 -> FUN_00480eb0): every frame of the ROOT section's current sequence turned half round the vertical (x and z negated, the orientation turned): the gun
 #    swings round, at once (inteng changes its player's frames with the chunks).

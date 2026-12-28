@@ -1,6 +1,6 @@
 // The test for the keys the Texture Map takes for itself (texture_keys.h). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY: a key is one action in a layout (Bishop, 2026-11-15). Arrow selection first took S, which is Modern WASD's camera Back: pressing it in the mode did both. The mode's keys win in the mode, so the camera must not hear them; this test pins which camera keys
+// WHY: a key is one action in a layout (2026-11-15). Arrow selection first took S, which is Modern WASD's camera Back: pressing it in the mode did both. The mode's keys win in the mode, so the camera must not hear them; this test pins which camera keys
 // each layout loses, so a new Texture Map key that lands on a camera key is seen at once, and a camera key moved onto a Texture Map key too. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
 // (2026-11-25, Frost: the Modern WASD layout is removed, the owner: "WASD mode is off". Its camera's W, S, R and arrows were what the mode cost; inteng's camera, on A,
 // Z and the keypad, costs nothing, and these checks say so.)
@@ -48,7 +48,7 @@ int main()
 		Check(host::TextureMapKeys_Own((uint8_t)*letters, false), std::string("Texture Map takes ") + *letters + " for itself");
 	}
 
-	// TM-A (Frost, 2026-11-17): the mode's keys are inteng's key table's (FUN_00557ea0, texture_keys.h): W is its Polys Shown (0x11 / 0x12), 1 / 2 its animation frames, Tab its texture window
+	// TM-A (2026-11-17): the mode's keys are inteng's key table's (FUN_00557ea0, texture_keys.h): W is its Polys Shown (0x11 / 0x12), 1 / 2 its animation frames, Tab its texture window
 	Check(host::TextureMapKeys_Own('W', false) && !host::TextureMapKeys_Own('A', false) && !host::TextureMapKeys_Own('D', false) && !host::TextureMapKeys_Own('F', false), "it takes W (inteng's Polys Shown) and leaves A, D and F (F only while a flag View is on) alone");
 	Check(!host::TextureMapKeys_Own(VK_LEFT, false) && !host::TextureMapKeys_Own(VK_UP, false) && host::TextureMapKeys_Own('1', false) && host::TextureMapKeys_Own(VK_TAB, false) && !host::TextureMapKeys_Own('3', false), "the arrows are the mode's only with the texture window on; 1 and Tab are inteng's in the polygon screen too, 3 only in the window");
 	Check(host::TextureMapKeys_Own(VK_LEFT, true) && host::TextureMapKeys_Own(VK_DOWN, true) && host::TextureMapKeys_Own('3', true) && host::TextureMapKeys_Own(VK_TAB, true) && host::TextureMapKeys_Own(VK_OEM_PLUS, true) && host::TextureMapKeys_Own(VK_NEXT, true),
@@ -61,7 +61,7 @@ int main()
 	Check(Lost(true).empty(), "the camera, on the keypad, loses nothing with the texture window on either");
 	Check(host::TextureMapKeys_CameraKeysLost(false, nullptr, 0) == 0, "asking with no room counts the keys lost: none");
 
-	// D1 (Dietrich 2026-11-18): the ownership by inteng's sub-mode. 0 and 1 are the polygons' and the texture window's, key for key; 2 (Merge) takes what its table gives: Tab (2) and P (0x32)
+	// D1 (2026-11-18): the ownership by inteng's sub-mode. 0 and 1 are the polygons' and the texture window's, key for key; 2 (Merge) takes what its table gives: Tab (2) and P (0x32)
 	// with no modifier (FUN_00557ea0 0x5582d6-0x558311), so the camera keeps A, D, F and the arrows; a sub-mode inteng does not have takes nothing
 	bool sameAsBefore = true;
 

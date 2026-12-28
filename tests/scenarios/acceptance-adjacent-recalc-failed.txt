@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): AD-7 of reassess/adjacent-closeout-dietrich.md (Dietrich, 2026-11-17). inteng's FUN_00402ae0, after the don't-touch test, clamps the new entry point into the
+# ACCEPTANCE (red first): AD-7 of reassess/adjacent-closeout-dietrich.md (2026-11-17). inteng's FUN_00402ae0, after the don't-touch test, clamps the new entry point into the
 # adjacent list's box and tests it against every member of the merged list (0x40360c-0x4036c7); when no member holds it, the one-button box "Failed to placed entrypoint in adjacent module /
 # From %s To %s" (0x5c3874, inteng's own spelling; FUN_00474030, FUN_0057c800, one Ok, its answer not read), then the point is written all the same. It comes in all four callers of the
 # pass; ours counted it and showed nothing. The path: Fall (one such pair: openwat04A to openwat04, which touches, so no question), Mode > Adjacent Modules, Misc > Recalculate Entry Points:

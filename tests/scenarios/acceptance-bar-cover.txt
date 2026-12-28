@@ -1,4 +1,4 @@
-# ACCEPTANCE: what the screen holds while inteng's BAR is up (Drake, 2026-11-16; Melanikus: "The information text on top left draws on top of menus ... map them"). Rows: AvP-docs\engine\inteng\reassess\
+# ACCEPTANCE: what the screen holds while inteng's BAR is up (2026-11-16; Melanikus: "The information text on top left draws on top of menus ... map them"). Rows: AvP-docs\engine\inteng\reassess\
 # dialog-look-drake.md BAR-1..8. inteng's bar and drop-downs are OPAQUE blits over the frame (FUN_004b6a00 / FUN_004b6ab0, DDBLT_WAIT with no colour key) from inside a modal loop entered at the
 # mode's command step (FUN_004b7c50 -> FUN_004b7dd0): the main loop's top-left text (FUN_00471b60, "Frame Rate = %d" at (10, 0), "Speed   :%d" at (10, 16), drawn at 0x58cfe3 after the mode's
 # frame) and the hub's own text (drawn after its command step, 0x4452c5 before 0x447104) are not on any picture shown while the bar is up, and nothing of the screen is drawn over a menu.

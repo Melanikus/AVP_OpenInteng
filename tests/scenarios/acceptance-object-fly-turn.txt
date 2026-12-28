@@ -1,4 +1,4 @@
-# ACCEPTANCE: A-7, turning the flown object (Dietrich, 2026-11-17; reassess/object-placement.md OP-113, V-15; reassess/op-moving-dietrich.md). inteng's mover FUN_0053db40 turns the flown object's block:
+# ACCEPTANCE: A-7, turning the flown object (2026-11-17; reassess/object-placement.md OP-113, V-15; reassess/op-moving-dietrich.md). inteng's mover FUN_0053db40 turns the flown object's block:
 # each held turn key multiplies a 10 degree matrix into a turn whose Euler angles are speeds in 4096ths a second (one key: 114), this frame's share of each is the speed x the frame's time with the part
 # of a unit carried, x 6 (0x53dd78), and the block's matrix is turned by them about its own axes (0x53df7b): about 684 of 4096 a second (60 degrees) for one key, at any frame rate. Numpad '*' held levels it
 # (0x53e403-0x53e51a: row 1 straight down, row 2 the forward made level); Shift + numpad '*' snaps it to right angles (FUN_0053d1e0). Ours turned 24 of 4096 every frame, and had no numpad '*'.

@@ -230,7 +230,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// same: nothing of the adjacency changed (every module's list, each entry's flags and point), with the chunk counts above: the "change nothing" check of the write-back (Dietrich, 2026-11-17)
+	// same: nothing of the adjacency changed (every module's list, each entry's flags and point), with the chunk counts above: the "change nothing" check of the write-back (2026-11-17)
 	if (strcmp(argv[3], "same") == 0)
 	{
 		Check(changed.empty(), "no module's adjacency changed (" + std::to_string(was.size()) + " objects compared, " + std::to_string(changed.size()) + " differ)");
@@ -291,7 +291,7 @@ int main(int argc, char **argv)
 
 	if (touch)
 	{
-		// AD-2 (Dietrich, 2026-11-17): Recalculate Entry Points with a Yes on the first don't-touch pair (that entry taken out) and a No on the second (kept); other
+		// AD-2 (2026-11-17): Recalculate Entry Points with a Yes on the first don't-touch pair (that entry taken out) and a No on the second (kept); other
 		// entries may have their points worked out again, so only the LISTS (the modules, their order) are compared
 		std::map<std::string, int32_t> byName;
 		List<Object_Chunk *> objects;

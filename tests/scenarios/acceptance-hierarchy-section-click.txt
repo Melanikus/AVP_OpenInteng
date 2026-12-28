@@ -26,7 +26,7 @@ wait 300
 picture 2
 expect-status Hierarchy: section
 expect-status selected
-# POLYGON, NOT SPHERE (Bishop 11-16): two clicks on polygons that lie inside RArm's bounding sphere but belong to other sections. inteng takes the section whose polygons are under the pointer:
+# POLYGON, NOT SPHERE (11-16): two clicks on polygons that lie inside RArm's bounding sphere but belong to other sections. inteng takes the section whose polygons are under the pointer:
 # RForearm (the right forearm's right side), then RArm01 (the left upper arm). Ours until this test took the section whose sphere centre is nearest along the ray: "RArm" for both (and for all
 # 20 spots of Frost's probe on b3d3e16).
 click-win 560 420

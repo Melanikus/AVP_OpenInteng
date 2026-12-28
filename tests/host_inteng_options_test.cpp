@@ -255,7 +255,7 @@ int main()
 		Check(start(2545, 1500) == "2560 1600 popup", "2545 x 1500: framed it would be wider than the work area: full screen (it is " + start(2545, 1500) + ")");
 		Check(start(2000, 1522) == "2560 1600 popup", "2000 x 1522: framed it would be taller than the work area: full screen (it is " + start(2000, 1522) + ")");
 
-		// -w (Bishop 11-16): always framed, even when the size fills the monitor: the client made smaller until the framed window fits the work area
+		// -w (11-16): always framed, even when the size fills the monitor: the client made smaller until the framed window fits the work area
 		Check(start(2560, 1600, true) == "2544 1521 window", "-w with 2560 x 1600: framed, its client 2544 x 1521 so it fits the work area (it is " + start(2560, 1600, true) + ")");
 		Check(start(1280, 720, true) == "1280 720 window", "-w with 1280 x 720: framed, 1280 x 720 (it is " + start(1280, 720, true) + ")");
 		Check(start(100, 100, true) == "640 480 window", "-w with 100 x 100: 640 x 480 (it is " + start(100, 100, true) + ")");

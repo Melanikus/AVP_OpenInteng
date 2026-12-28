@@ -1,4 +1,4 @@
-// Tests THE WAYPOINT DISPLAY'S CLICK, WaypointMode::OpenAt (Vasquez 2026-11-19, waypoint_mode.h; the owner's "see and be able to edit all alien paths and volumes across all modules"): from
+// Tests THE WAYPOINT DISPLAY'S CLICK, WaypointMode::OpenAt (2026-11-19, waypoint_mode.h; the owner's "see and be able to edit all alien paths and volumes across all modules"): from
 // mode 0, where every AI module's alien network is drawn, a click on one of its boxes opens that AI module as inteng's pick + Show Alien Waypoints would, with that box the current
 // waypoint. Written 2026-11-19 for AVP_OpenInteng (Bishop: the display's unit tests, step 3 of the owner's order of work). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".

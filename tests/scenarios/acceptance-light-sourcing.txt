@@ -1,4 +1,4 @@
-# ACCEPTANCE: Light Sourcing on a stock level (Drake, 2026-11-16, from reassess/light-sourcing.md's redo queue and my own traces). This file says what FINISHED is for this screen.
+# ACCEPTANCE: Light Sourcing on a stock level (2026-11-16, from reassess/light-sourcing.md's redo queue and my own traces). This file says what FINISHED is for this screen.
 # Every block names the inteng code it is traced from (dump-all-2.txt FUN_004aa440 start, FUN_004aab60 frame, FUN_004aa910 exit; strings read from inteng.exe's bytes, sha256 c5229456...). A line marked OWED is a read still to do: it says which.
 # Level: Invasion (136 lights, no hierarchies: its bar is the DOORS table). Light 62 is the one nearest the start camera. The hierarchy bar is acceptance-light-sourcing-hierarchy.txt (a level that has OBJCHIER chunks).
 # Where inteng writes the level to disk itself (Exit, Soft, Return) the editor saves a COPY: the owner's safety rule (questions-for-melanikus.md).
@@ -117,7 +117,7 @@ wait 300
 expect-pixels-changed picture 0 0 2000 2000 0.0003
 
 # ---- L5 VIEW DISTANCE AND AMBIENCE (FUN_004aab60 0x4aac17-0x4aac49 and 0x4ab020-0x4ab0f0): H (slot 0xd87a88) adds 500000 to the view distance each frame it is held, N (0xd87a8e) takes 500000 off down to 0; Shift + '+' adds 0x28f to the ambience (at most 0x10000), Shift + '-' takes it off (at least 0); both are DRAWN as text (the view distance in 500000s, the ambience in percent)
-# (the boxes hold the number only, 90..170 x 60..84: in inteng's crisp font a digit that changes, 9 -> 3, moves about 12 pixels, under 0.0008 of the whole text's box; Frost 11-16, after f6d1641)
+# (the boxes hold the number only, 90..170 x 60..84: in inteng's crisp font a digit that changes, 9 -> 3, moves about 12 pixels, under 0.0008 of the whole text's box; 11-16, after f6d1641)
 picture 20
 hold H 300
 expect-pixels-changed panels 90 60 80 24 0.003

@@ -178,7 +178,7 @@ int main()
 		DeleteFileA(file);
 	}
 
-	// ---- THE BODY AT ANOTHER BOX'S POINT (the closers' rounds on Hudson's runs: two stalls, one rule; Bishop 11-21: "a closer must not reach into the body of an alien
+	// ---- THE BODY AT ANOTHER BOX'S POINT (the closers' rounds on Hudson's runs: two stalls, one rule; 11-21: "a closer must not reach into the body of an alien
 	// standing at ANY other box's point within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role", a 100 mm margin, never under the
 	// 0.9 m least, and any closer it can't keep named). In the file's numbers, scale 1 (millimetres). The game's hold test of a place: min <= p <= max - 1, every way
 	auto const box = [](int32_t x0, int32_t y0, int32_t z0, int32_t x1, int32_t y1, int32_t z1, int32_t cx, int32_t cy, int32_t cz)
@@ -267,7 +267,7 @@ int main()
 		Check(p.notes.size() == 1 && p.notes[0].find("left as they are: closer 1 by box 0's point (only 500 mm of it would be left)") != std::string::npos,
 			"and named in the notes (" + (p.notes.empty() ? std::string() : p.notes[0]) + ")");
 
-		// WHATEVER THE ROLE of the box whose point it is (Bishop 11-21): a floor's and an exit's points too; only another closer's own point is not (the planner keeps each
+		// WHATEVER THE ROLE of the box whose point it is (11-21): a floor's and an exit's points too; only another closer's own point is not (the planner keeps each
 		// centre in its own box alone, and closers along a wall meet end to end, a body at one's point touching the next)
 		for (char const *role : { "entry", "climb", "get-out", "LOW", "HIGH", "floor", "exit", "stair ceiling" })
 		{

@@ -383,7 +383,7 @@ static void OtherRecordsCase(char const *path)
 		}
 	}
 
-	// FUN_005219f0's last case (Vasquez 11-17): a placed object with NO strategy whose own shape has SHPMORPH is a target that exists (kept); one with no strategy and a shape that does not morph is
+	// FUN_005219f0's last case (11-17): a placed object with NO strategy whose own shape has SHPMORPH is a target that exists (kept); one with no strategy and a shape that does not morph is
 	// not (the second control below). RED before: the morphing one was reset (strategy_repair.h read the case as the SELECTED object's)
 	uint8_t plain[8] = { 0 };
 	bool havePlain = false;
@@ -558,7 +558,7 @@ static void HierarchyObjectCase(char const *path)
 	      std::to_string((unsigned long long)(read ? now.payload.size() : 0)) + " bytes)");
 }
 
-// THE MULTI / AREA SWITCH CASE (FUN_00530820, rows S-K66-12 / S-K68-12; Vasquez 11-17): the level's first strategy of that kind (66 or 68) gets four targets, U1, V1, U2, V2 (unknown IDs and
+// THE MULTI / AREA SWITCH CASE (FUN_00530820, rows S-K66-12 / S-K68-12; 11-17): the level's first strategy of that kind (66 or 68) gets four targets, U1, V1, U2, V2 (unknown IDs and
 // virtual objects), its Links and the words after them kept. The walk is 70's (FUN_00530820 0x530833-0x53087a): U1 rejected, V2 moved into its place and kept, V1 kept, U2 rejected and the last:
 // the targets are V2, V1 with their requests; the Links, pad and flags after the list as they were; a second pass changes nothing.
 static void MultiCase(char const *path, int32_t kind)

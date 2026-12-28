@@ -65,7 +65,7 @@ static std::string Said(host::WaypointRec const &b)
 		std::to_string((long long)b.max[0]) + " " + std::to_string((long long)b.max[1]) + " " + std::to_string((long long)b.max[2]);
 }
 
-// THE BODY AT ANOTHER BOX'S POINT (Vasquez 11-21, the gap closers' rounds; Bishop: "a closer must not reach into the body of an alien standing at ANY other box's point
+// THE BODY AT ANOTHER BOX'S POINT (11-21, the gap closers' rounds; Bishop: "a closer must not reach into the body of an alien standing at ANY other box's point
 // within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role"). Two places an alien sent to a box's point ends up:
 //   AT THE POINT: its body 450 each way across the floor, and from a body over the point (standing) to a body under it (hanging: on a ceiling an alien's position is
 //     900 under it); opscen01's alien a12 hung 398 frames at entry 4's point, 651 mm deep, with a closer right under it;
@@ -183,7 +183,7 @@ static bool SameList(std::vector<host::WaypointRec> const &a, std::vector<host::
 	return true;
 }
 
-// THE GAME'S OWN BOX (Vasquez 11-20: SweepWaypoints takes the alien's own box to be the HIGHEST-numbered box any corner of its body is in, and it heads on to the route's
+// THE GAME'S OWN BOX (11-20: SweepWaypoints takes the alien's own box to be the HIGHEST-numbered box any corner of its body is in, and it heads on to the route's
 // second box only when that own box is the route's start): the boxes numbered higher than box b that an alien's body at b's aim reaches (450 each way across, 900 up and
 // down). None, or the alien that reaches b's aim never moves on ("never held")
 static std::string HigherHeld(std::vector<host::WaypointRec> const &list, size_t b)
@@ -384,7 +384,7 @@ int main()
 				std::to_string((long long)climb.centre[2]) + ", " + std::to_string((long long)climb.centre[1]) + ")");
 			Check(e0.min[0] == -900 && e0.max[0] == 6001 && e1.min[0] == 6000 && e1.max[0] == 12901, "THE ENTRIES: the corridor's halves, split at its middle, each 600 past its doorway");
 			Check(e0.min[1] == -1200 && e0.max[1] == -49, "an entry: 200 into the ceiling down to 450 under the soffit");
-			// (Bishop 11-20, the loop the owner sat through at gencor01's climb, Frost's run 153834: an aim 100 INTO the ceiling no hanging alien's box ever holds, and at the
+			// (11-20, the loop the owner sat through at gencor01's climb, Frost's run 153834: an aim 100 INTO the ceiling no hanging alien's box ever holds, and at the
 			// climb's top the flattened move pushed into the upper chamfer: NPC_IsObstructed, then Avoidance down the tube. hand6g has it too: a named difference)
 			Check(e0.centre[1] == -900 && e1.centre[1] == -900, "the entries' centres 100 UNDER the ceiling face: holdable by a hanging alien (" +
 				std::to_string((long long)e0.centre[1]) + ")");
@@ -705,7 +705,7 @@ int main()
 			// (Vasquez's rule 2, 11-20, from the game's own frames at gencor01's climb, alien a1 f85-f108, with Rebellion's NPC_IsObstructed: the climber lands on the upper face with its
 			// up axis 60-80 degrees behind it, so an aim far up the face is turned INTO it, 11 frames, Avoidance; an aim 1000 up the face from the crease and 300 under it, 400 along
 			// the tube, gives 1. Here: the crease 1,500 out at y 500, the face 45 degrees: 1000 up it is 707 in and up, 300 under it 212 back out and down)
-			// (along: Vasquez 11-20 on Frost's run 174100, two arrivals replayed: a climber that JUMPED into the climb wedges in the crease, its y row behind, and an aim 600 or
+			// (along: 11-20 on Frost's run 174100, two arrivals replayed: a climber that JUMPED into the climb wedges in the crease, its y row behind, and an aim 600 or
 			// 1500 along gets Avoidance; 2500 along, the move runs along the crease while the y row turns, and both arrivals pass the entry)
 			Check(hA.centre[0] == 3500 && hB.centre[0] == 8500 && hA.centre[2] == 3880 && hA.centre[1] == 5, "their centres 2500 either side of the climb's middle, 1000 up the upper face from the crease "
 				"and 300 under it (Vasquez's rule 2) (" + std::to_string((long long)hA.centre[0]) + ", " + std::to_string((long long)hA.centre[1]) + ", " + std::to_string((long long)hA.centre[2]) + ")");
@@ -803,7 +803,7 @@ int main()
 		Check(SameList(pair, planWith(-1, 5000, 9000)), "up 5000, under 9000 (past the most): held to 1200 and 550");
 	}
 
-	// ---- A T WHOSE FUNNEL'S DOORWAY HAS NO CEILING PLACE NEAREST IT (Dietrich 2026-11-23, the crash on stock Caverns in the alpha.6 final round: AutoPlot_PlanVolumes read
+	// ---- A T WHOSE FUNNEL'S DOORWAY HAS NO CEILING PLACE NEAREST IT (2026-11-23, the crash on stock Caverns in the alpha.6 final round: AutoPlot_PlanVolumes read
 	// mine.find(S)->second of the END iterator, "crash: code C0000005"). The T below, but the bar's ceiling 1.5 m higher than the funnel's (-2500 against -1000), so every
 	// ceiling place over the funnel is "a slope's low edge" (more than kAutoPlotVolumeFlat under the flat top), and the funnel 9.6 m long, so every place over the bar
 	// is nearer W or E than S (the bar's middle: 6.5 m from W, 9.9 m from S): none is S's. The funnel is still ceiled, so its
@@ -1290,7 +1290,7 @@ int main()
 			" LOW, " + std::to_string((long long)westLows) + " west; " + plan.volumeKind + ")");
 	}
 
-	// ---- OPEN SKY (Bishop 11-20 ~21:40, for Hudson's full Genshd1 run: the whole-level plot ac998c8d left 60 open-sky modules NOT SHAPED, "no rule for it yet", so they kept
+	// ---- OPEN SKY (11-20 ~21:40, for Hudson's full Genshd1 run: the whole-level plot ac998c8d left 60 open-sky modules NOT SHAPED, "no rule for it yet", so they kept
 	// stock's networks: OPEN-*, yard*, STREETB-*, PROC*, trench*, the streets and yards aliens walk). A floor with NO ceiling over it, 6 x 3 m, a doorway at each end: the
 	// levels' rule's floor walk (floor boxes, an exit box at each doorway, floor <-> exit; no climb, no ceiling lane), every box reaching every other
 	{
@@ -1501,7 +1501,7 @@ int main()
 		}
 
 		(void)flat;
-		// (Frost 11-20: the levels' rule now shapes a stairs or levels, so it comes back shaped; the point of the case is that it comes back at all)
+		// (11-20: the levels' rule now shapes a stairs or levels, so it comes back shaped; the point of the case is that it comes back at all)
 		Check(plan.volumeKind == "stairs or levels", "A RAMP WEST OF THE FIRST CELL comes back at all, named a stairs or levels (" + plan.volumeKind + (plan.volumes ? ", the levels' rule shaped it)" : ", not shaped)"));
 	}
 
@@ -1535,7 +1535,7 @@ int main()
 		Check(plan.cellsCovered == 6 && plan.cells == 12, "the first column's cells in its floor box, the one-cell row left out (" + std::to_string((long long)plan.cellsCovered) + " of " + std::to_string((long long)plan.cells) + ")");
 	}
 
-	// ---- OPEN SKY (no ceiling over the floor): never the old small boxes (Bishop's ruling 11-20); since Hudson's full-level run (Bishop 11-20 ~21:40) the levels' floor walk
+	// ---- OPEN SKY (no ceiling over the floor): never the old small boxes (Bishop's ruling 11-20); since Hudson's full-level run (11-20 ~21:40) the levels' floor walk
 	// shapes it: a few room-sized boxes (its floor and an exit box at each doorway), no climbing box
 	{
 		host::AutoPlotFloor floor;
@@ -1559,7 +1559,7 @@ int main()
 			": " + plan.notes[0]) + ")");
 	}
 
-	// ---- THE WALL BAND AND ITS GAP CLOSERS (Vasquez 11-21, autoplot_closers.h; the owner: "Gaps first", "fitter boxes as large as possible within the space we have and
+	// ---- THE WALL BAND AND ITS GAP CLOSERS (11-21, autoplot_closers.h; the owner: "Gaps first", "fitter boxes as large as possible within the space we have and
 	// 'tetris together' to not leave gaps"). Hudson's whole-2b runs: 1,507 of 3,073 frames of aliens stuck in NO box were on a wall just above the floor box's top, away
 	// from the 2.4 m climb-in (medent06's alien at x -7799, 750 past its climb-in's end). THE STRAIGHT CORRIDOR at Genshd1's height: the floor at y 2000, the ceiling and
 	// the doorways' tops at y -1900 (3.9 m), so the band from the floor box's top (y 500) up to the entries' bottom is taller than a body
@@ -1698,7 +1698,7 @@ int main()
 		Check(overlapsNone, "no closer overlaps another box (they meet edge to edge)" + where);
 		Check(centresOwn, "every centre in its own box and no other");
 		Check(AllReach(plan.list), "every box still reaches every other (the checker's rule)");
-		// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds; Bishop 11-21: one rule, every role, a 100 mm margin): the planner's closers reach into the body of an
+		// THE BODY AT ANOTHER BOX'S POINT (the closers' rounds; 11-21: one rule, every role, a 100 mm margin): the planner's closers reach into the body of an
 		// alien at the two entries' points, over the climb-in's ends (entry 3 / closer 9, entry 4 / closer 10: opscen01's shape, where a12 hung 398 frames). The pass
 		// that runs after the repair, on the final points, moves each such closer's top or bottom clear of the body and the margin, and changes nothing else
 		Check(!BodyAtPointInCloser(plan, 0).empty(), "the planner's closers reach into the body at another box's point (" + BodyAtPointInCloser(plan, 0) + "): the pass below is what stops it");
@@ -1748,7 +1748,7 @@ int main()
 
 		Check(noted, "the plan's notes say it, and leave none of this corridor's closers as they are");
 
-		// ... AND THE WALL UNDER THOSE AIM POINTS STAYS CLOSED (Bishop 11-21: what the fix leaves under an aim point must not become a new no-box spot): under each entry's
+		// ... AND THE WALL UNDER THOSE AIM POINTS STAYS CLOSED (11-21: what the fix leaves under an aim point must not become a new no-box spot): under each entry's
 		// aim point that reaches a closer's footprint, a body anywhere up the wall, its foot from a body under the entries' bottom (y -1445) down to the floor box's top
 		// (y 500), is in a box
 		bool columnHeld = true, anyColumn = false;
@@ -1839,7 +1839,7 @@ int main()
 		Check(named, "the plan's notes name what was made and what was left");
 	}
 
-	// ---- THE DOORWAY SIDES' CLOSERS (Drake 11-21, on Vasquez's wall band; her split: cause 3). Hudson's whole-2b runs: 297 frames of PROC11's alien a7 (run 035142, f 1687
+	// ---- THE DOORWAY SIDES' CLOSERS (11-21, on Vasquez's wall band; her split: cause 3). Hudson's whole-2b runs: 297 frames of PROC11's alien a7 (run 035142, f 1687
 	// on) stuck in NO box on the -z side's wall, 897 mm beside the exit box, Hunting toward proc12 with its velocity 0: that side is a doorway side (the shut lift door
 	// PROCm07 across its whole 15.6 m), and the wall band's rule left every doorway side open. A PROC11-LIKE ROOM at Genshd1's height (12.6 x 6.6 m, floor y 2000,
 	// ceiling -1900), its doorway A on the -z long side at x 6000 (PROC11's lift door), B and C on the +z side. The rule: a doorway side is closed as any wall side, less

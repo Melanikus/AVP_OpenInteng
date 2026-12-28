@@ -1,5 +1,5 @@
 // check-riders.js <how many track objects carry riders> [<number> <name>], run IN a folder holding saved.rif (the level the editor saved): what the save wrote
-// of AvPx's riders, read from the file itself (Vasquez, 2026-12-02, the owner's train: Track Properties' fifth box, "Carries riders (AvPx)"; avpx_ride.h).
+// of AvPx's riders, read from the file itself (2026-12-02, the owner's train: Track Properties' fifth box, "Carries riders (AvPx)"; avpx_ride.h).
 // IT TAKES NO PATH (Snyk Code's path rule, as rain/check-rain.js): the scenario copies the file into the editor's edited folder and runs it there. It passes
 // (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;

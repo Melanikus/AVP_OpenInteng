@@ -208,7 +208,7 @@ static void TestFile(std::string const & path)
 		}
 	}
 
-	// A MERGED PAIR (Dietrich 2026-11-18, FUN_00565bd0 0x565cef-0x565e98): a triangle with a partner in the shape's merge data is recentred on the pair's centre, its three corners and the
+	// A MERGED PAIR (2026-11-18, FUN_00565bd0 0x565cef-0x565e98): a triangle with a partner in the shape's merge data is recentred on the pair's centre, its three corners and the
 	// partner's other one, over 4; so after it the pair's distinct corners average to the origin
 	int pairs = 0;
 

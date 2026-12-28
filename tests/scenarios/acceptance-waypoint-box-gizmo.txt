@@ -19,7 +19,7 @@ hold Numpad2 700
 state
 click-view 0.5 0.5
 wait 400
-# a second click on a box of the AI module just picked opens it (the first is inteng's pick: the waypoint display, Vasquez 11-19)
+# a second click on a box of the AI module just picked opens it (the first is inteng's pick: the waypoint display, 11-19)
 click-view 0.5 0.5
 wait 600
 expect-status alien list of 28
@@ -30,7 +30,7 @@ expect-status Waypoint 14 is the current one
 expect-hierarchy-text Waypoint :14
 expect-field-has waypointbox 14: -15591 -4635 3102 -11537 -28 14862 -15637 -4378 9042 0x80000001
 expect-field-has boxgizmo box
-# and DRAWN (Bishop 11-29: from 11-25 its lines were taken away every frame by Drake's after-eyes frame; boxgizmo still said box)
+# and DRAWN (11-29: from 11-25 its lines were taken away every frame by Drake's after-eyes frame; boxgizmo still said box)
 expect-field-has boxgizmodrawn yes
 expect-field-has boxgizmopoints move x
 expect-field-has boxgizmopoints min x

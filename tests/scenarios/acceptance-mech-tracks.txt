@@ -1,4 +1,4 @@
-# ACCEPTANCE (the mech proof, Frost 11-19): each of the arm's three parts in demo-mech/Genshd1.RIF is a track object the editor's Track Editing opens and plays (inteng's Edit Track and
+# ACCEPTANCE (the mech proof, 11-19): each of the arm's three parts in demo-mech/Genshd1.RIF is a track object the editor's Track Editing opens and plays (inteng's Edit Track and
 # Play Track: the editor plays ONE object's track at a time, as inteng does; all three together are played by the game's own code in track-import check)
 level C:/Users/Melanikus/source/AvP-builds-excluded/demo-mech/Genshd1.RIF
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/demo-mech/Genshd1.RIF

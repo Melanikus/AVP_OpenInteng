@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off: runs while the owner holds lane G, Bishop 11-20 18:45): acceptance-autoplot-owner-path's plot of the owner's 13-module path, the
+# ACCEPTANCE, HIDDEN (pictures off: runs while the owner holds lane G, 11-20 18:45): acceptance-autoplot-owner-path's plot of the owner's 13-module path, the
 # same clicks and Alien auto waypoint > Modules, no picture and no camera orbit. The harness is hidden anyway (-picture, window messages only); only pictures need the lane.
 # The saved copy is the quick checks' and Frost's scorecard run's input (committed 11-21 so every tree has it: AvP-docs/tools/drake/plots/plot-three.sh plots it with
 # stretch 2 and the whole level).

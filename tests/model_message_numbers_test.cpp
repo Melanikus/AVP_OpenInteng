@@ -151,7 +151,7 @@ int main()
 	Check(MessageNumbers_StockLevels(103) == "Derelict.RIF", "103 is stock Derelict's briefing: " + MessageNumbers_StockLevels(103));
 	Check(MessageNumbers_StockLevels(417).empty() && MessageNumbers_StockLevels(144).empty(), "a free number and a stock film no level plays name no level");
 
-	// THE STOCK FILMS' BYTES (Vasquez 2026-11-27, Export map's film gathering, design-vasquez-export-films.md): each stock FMVs\message<N>.smk's size and
+	// THE STOCK FILMS' BYTES (2026-11-27, Export map's film gathering, design-vasquez-export-films.md): each stock FMVs\message<N>.smk's size and
 	// SHA-256, as the tool read them from a folder checked against Steam's depot manifests (53 films: 51 a stock level plays, and 144 and 237). Here: the
 	// list's own consistency, and the rule built on it (a film is Rebellion's own only when its number, size and SHA-256 are all one row's)
 	bool filmsAscending = kStockFilmCount > 0, filmsKinds = true, filmsHashes = true, everyF = true;

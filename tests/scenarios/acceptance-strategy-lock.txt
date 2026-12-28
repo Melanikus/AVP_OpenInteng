@@ -1,4 +1,4 @@
-# ACCEPTANCE: LOCK / UNLOCK of a door on Melanikus's path, the saved copy read back through the game's loader (Drake, 2026-11-16; reassess/strategy-data-kinds.md LK-1..6, S-K50-7). Genshd1 (a read-only stock
+# ACCEPTANCE: LOCK / UNLOCK of a door on Melanikus's path, the saved copy read back through the game's loader (2026-11-16; reassess/strategy-data-kinds.md LK-1..6, S-K50-7). Genshd1 (a read-only stock
 # copy) has two proximity doors that START LOCKED, medoor01 and medoor02 (DoorFlags 0x3: DoorFlag_Proximity 2 | DoorFlag_Locked 1; AvP-docs\tools\drake\kind-survey). The Door's view line "Door is
 # locked" (y 32, S-K50-7: bit 1 flips) makes it start UNLOCKED; the game then reads DoorFlags & 1 as its starting lock (avpx object_setup.cpp add_prox_door: door_is_locked) and a switch's request
 # bit 0 unlocks (1) or locks (0) it (bh_types.cpp RequestState, LK-1). The path: the file opened as a double click, the bar, Find Object, the right button's Edit Strategy, the line clicked, Escape,
@@ -18,7 +18,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# (Drake 2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: its drop-downs write as they are picked, its times at Ok)
+# (2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: its drop-downs write as they are picked, its times at Ok)
 expect-dialog medoor01 : Door
 expect-field-has dialogcombos Door_is_locked
 picture 1

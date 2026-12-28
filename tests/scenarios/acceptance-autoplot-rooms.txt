@@ -9,7 +9,7 @@
 # reaching every other, nothing wrong); with the box as it opens, neither module Airduct; plotted again with the box ticked (the replace question answered Yes), both
 # Airduct (verify_objects modflags, read back by the game's loader).
 # RED on exe-cache/6342c5de.exe: both NOT SHAPED ("junction or room": no rule for it yet), no network written. Until 11-21 the first plot expected both modules Airduct:
-# stale since ac998c8d (the box opens unticked), red on bishop-int's own exe (Dietrich 11-21).
+# stale since ac998c8d (the box opens unticked), red on bishop-int's own exe (11-21).
 #ini AutoPlot=1
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
@@ -52,7 +52,7 @@ expect-dialog-checks off,off
 click-check 1
 expect-dialog-checks on,off
 type ,med16
-# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: Vasquez 11-21)
+# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: 11-21)
 click-check 2
 click-button Ok
 expect-dialog-kind confirm

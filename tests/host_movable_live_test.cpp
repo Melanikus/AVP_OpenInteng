@@ -179,7 +179,7 @@ int main()
 		Check(turned.find("currenticon \"player start 10 -21 31 facing 600 0 800\"") != std::string::npos, "drawn turned: and its third axis (the way it faces) in thousandths: " + turned);
 	}
 
-	// MovableLive_DrawnAt (Frost 2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
+	// MovableLive_DrawnAt (2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
 	printf("WHERE IT WAS DRAWN\n");
 	{
 		double const at[3] = { 10.4, -20.6, 30.5 };

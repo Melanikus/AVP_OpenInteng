@@ -23,7 +23,7 @@ expect-field-not-has waterpoints pick 1
 expect-field-has waterpoints edge 1
 expect-field-has waterpoints edge5 1
 picture 1
-# THE OWNER'S 2 PX (Bishop 11-29: of a click on an object and a water edge both, "within 2 pixels"): 5 px off the edge, across it, the click is the normal pick's
+# THE OWNER'S 2 PX (11-29: of a click on an object and a water edge both, "within 2 pixels"): 5 px off the edge, across it, the click is the normal pick's
 drag-gizmo edge5 1 0 0
 expect-field-empty watercurrent
 # 1 px off it, the water is picked

@@ -42,7 +42,7 @@ esc-gizmo
 expect-status the drag was given up
 expect-field-same currenticon
 picture 4
-# THE TURN (Bishop 11-19, item 4: "he'd see a turn drag do nothing"): a ring drag (turn y, 15-degree steps) turns the icon DURING the drag and after the release (currenticon's
+# THE TURN (11-19, item 4: "he'd see a turn drag do nothing"): a ring drag (turn y, 15-degree steps) turns the icon DURING the drag and after the release (currenticon's
 # facing: its third axis, as the game reads the AVPSTART matrix's third row, P2-LIGHT-TURN), and the saved copy holds the turn, its place as it was. Red before the icon took its
 # turn from the matrix (its reader leaves o.turn the identity, so the cube never turned)
 remember-field currenticon

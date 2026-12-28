@@ -1,4 +1,4 @@
-// host_autoplot_rooms_test.cpp: THE ROOMS' WALL TEST (autoplot_rooms.h, Drake 11-20). A room's floor rectangle 10 x 5 cells of 300 mm under a flat ceiling at y -2000:
+// host_autoplot_rooms_test.cpp: THE ROOMS' WALL TEST (autoplot_rooms.h, 11-20). A room's floor rectangle 10 x 5 cells of 300 mm under a flat ceiling at y -2000:
 // a side is a wall where the ceiling stops at it, and not where the ceiling goes on past it (med16 on 6342c5de: 3.9 m past its floor's south edge). Each side's answer
 // is the mm of it along which the ceiling goes on within kAutoPlotRoomWallLook (600 mm, two cells); a ceiling lower than the flat's tolerance does not count.
 // Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

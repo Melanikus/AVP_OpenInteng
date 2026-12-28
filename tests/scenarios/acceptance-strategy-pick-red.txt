@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; Drake 11-17, strategy-data.md S-62, brief AvP-docs/director/briefs-phase1/S-62.md): A KIND'S OBJECT PICK DRAWS ITS CHOICE RED, on the path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; 11-17, strategy-data.md S-62, brief AvP-docs/director/briefs-phase1/S-62.md): A KIND'S OBJECT PICK DRAWS ITS CHOICE RED, on the path (Invasion, the file opened as a double click).
 # inteng's pick loop FUN_00527540 (a kind's view, e.g. a Switch Door's door line, FUN_0052d490 0x52d4ef): a click on a record with a wrapper marks it (0x527629 FUN_00529470: block +0x64 |= 0x40000000,
 # drawn 0xff0000 by FUN_004a7cd0 0x4a7eca, over its green), the old one's mark off (0x527620); nothing hit: off (0x52763a); the end: off (0x527676). Ours ran the pick with the view's flag set, which turns
 # both colour paths off (the selected colour 0; the modules' red in FlagViewTints skipped): a picked module or placed object was not drawn red.
 # A: a MODULE picked (APCmod): the modules' path (FlagViewTints). B: a PLACED OBJECT picked (switch3): the selected colour's path.
 # RED on bishop-int a4450aa8: steps A and B find no red.
-# (Drake 2026-11-25: a Switch Door edits in a FORM now, strategy_forms_modules.cpp: the pick is its Associated door row's Pick button, the same pick (StrategyPickEnd); Return ends it and the form opens again.)
+# (2026-11-25: a Switch Door edits in a FORM now, strategy_forms_modules.cpp: the pick is its Associated door row's Pick button, the same pick (StrategyPickEnd); Return ends it and the form opens again.)
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

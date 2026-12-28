@@ -68,7 +68,7 @@ click-button Track_Object
 # (Assign opens the Track form at once, where the page opened)
 wait 400
 picture 3
-# THE FORM (Frost 2026-11-24, the owner's forms for alpha.7): the Track Object edits in a form (strategy_forms_paths.cpp EffectsRow): "Point Effects", none yet, and its "+"
+# THE FORM (2026-11-24, the owner's forms for alpha.7): the Track Object edits in a form (strategy_forms_paths.cpp EffectsRow): "Point Effects", none yet, and its "+"
 expect-dialog chainT : Track
 expect-field-has strategyform Point Effects|add one
 # "+": "Which track point?", 0 (as the page's "Point Effects :" line asked)

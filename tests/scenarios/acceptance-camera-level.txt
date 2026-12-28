@@ -1,4 +1,4 @@
-# ACCEPTANCE (Drake 11-18, red first): M-2 of reassess/bible-check.md (Frost's check against the Bible, MN-13): NUMBER PAD * LEVELS THE CAMERA, and Shift + number pad * snaps it to
+# ACCEPTANCE (11-18, red first): M-2 of reassess/bible-check.md (Frost's check against the Bible, MN-13): NUMBER PAD * LEVELS THE CAMERA, and Shift + number pad * snaps it to
 # the world's axes. inteng's camera mover FUN_0053db40 does it for whichever block it moves, the camera's too (0x53e403: while numpad * is held; 0x53e40f: Shift -> FUN_0053d1e0 at
 # 0x53e532, the matrix squared to right angles; else 0x53e41b-0x53e51a, the matrix levelled: its forward made level, keeping where it heads, straight down as its down; a forward
 # straight up or down gives the identity), after the step keys and before Space and the glide. Ours did it only for a flown object (A-7b); the camera's mover said "NOT HERE".

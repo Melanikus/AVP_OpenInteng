@@ -285,7 +285,7 @@ int main()
 		Check(copy && copy->number == 1, "a new run counts from 1 again (" + std::to_string((unsigned long long)(copy ? copy->number : 0)) + ")");
 	}
 
-	// A NEW RUN IS TOLD APART (Drake 2026-11-23, the owner's "are we clearing the previous level when loading the new one?"): All stock maps plotted derelict and
+	// A NEW RUN IS TOLD APART (2026-11-23, the owner's "are we clearing the previous level when loading the new one?"): All stock maps plotted derelict and
 	// then genshd1 with no frame between that the window saw as "no plot", the copy numbers counting from 1 again, so the window kept derelict's last copy (head 384,
 	// job 161) into genshd1's plot and never landed genshd1's modules (measured on 8275930d: landed 1 for genshd1's first 34 modules, 14 when plotted alone).
 	// Each Start counts a run, every copy carries the run it belongs to, and a Start lets go of the last run's newest copy.
@@ -313,7 +313,7 @@ int main()
 			std::to_string((unsigned long long)(copy ? copy->run : 0)) + ")");
 	}
 
-	// 7. THE WINDOW STOPS DRAWING (Bishop 11-21, the code read for the one-room plot's 309 s: a frame that can't be drawn, a minimised window or a lost device, skips
+	// 7. THE WINDOW STOPS DRAWING (11-21, the code read for the one-room plot's 309 s: a frame that can't be drawn, a minimised window or a lost device, skips
 	// the preview's frame altogether, editor_main's "continue", so the window's "watching" is never taken back): no frame says it watches for kAutoPlotHandOffStaleMs,
 	// so nobody is taken to watch any more, and the worker goes on as with the preview off. Here the window watches once, then nothing: no Drawn, no Watching
 	{

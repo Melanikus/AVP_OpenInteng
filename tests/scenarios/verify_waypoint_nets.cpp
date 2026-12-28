@@ -5,7 +5,7 @@
 // USAGE: verify_waypoint_nets <the saved copy> <master> [except <master>:<exit> ...] <check> [<check> ...]
 //   master: the AI module's master's object index (as Waypoint mode counts modules), or "all" for every AI module that has a network
 //   check: network     it has an alien network (one box at least)
-//          none        it has NO alien network (no box; with all: no AI module has one), as after Delete Waypoints (Dietrich 11-21, waypoint_delete.h)
+//          none        it has NO alien network (no box; with all: no AI module has one), as after Delete Waypoints (11-21, waypoint_delete.h)
 //          exits       every exit point lies in a box (EXIT OUTSIDE: none)
 //          connected   every box reaches every other (CANNOT REACH: none)
 //          most        99 boxes at most (TOO MANY: none)
@@ -13,7 +13,7 @@
 //          clean       no problem of any kind
 //   except: the exits named after it, each "<master>:<exit>" (e.g. except 364:3 367:3: AI module 364's exit 3 and 367's), print as an EXCEPTION with the reason (no alien route
 //          to this exit: an alien heading there walks the floor way, D4), not as a failure, in exits and in clean; only EXIT OUTSIDE, only the exits named; anything not named
-//          fails as before, and a name that finds no such exit in no box fails (Bishop 11-20, the rule-6(a) ruling: verify_waypoint_nets_except.h). Without except, as before.
+//          fails as before, and a name that finds no such exit in no box fails (11-20, the rule-6(a) ruling: verify_waypoint_nets_except.h). Without except, as before.
 // It passes (exit 0) when every check does; the lines say what was found.
 
 #include <stdio.h>

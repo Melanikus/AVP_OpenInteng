@@ -8,7 +8,7 @@
 // CHECKS: a save of the level with nothing changed (as a COPY) is exactly what the game's own library writes after prepare_for_output() (done here straight on the library, not through
 // level_file.cpp); it differs from the file (the version numbers went up: at least one byte for every object header); after the save the level is built as the file just written, and
 // an edit's rebuild of it is taken; the game's loader takes the copy and it holds the same objects; a second save of the copy is the library's prepare of the copy again (the numbers
-// go up once more); the opened file is byte for byte what it was. With the second level: one object taken out, a save, the other taken out, a save again, all made (Frost, 2026-11-17).
+// go up once more); the opened file is byte for byte what it was. With the second level: one object taken out, a save, the other taken out, a save again, all made (2026-11-17).
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -309,7 +309,7 @@ static bool IdNamed(OpenLevelFile &level, char const *name, uint8_t id[8])
 	return false;
 }
 
-// S-35a (Drake 11-17): after an edit that adds, renames or takes out an object, a save leaves the level held AS THE FILE IT WROTE, the prepared bytes, as inteng's own tree is after its
+// S-35a (11-17): after an edit that adds, renames or takes out an object, a save leaves the level held AS THE FILE IT WROTE, the prepared bytes, as inteng's own tree is after its
 // save: the edit kept the shape's header list of its objects' names as the save makes it (Shape_Header_Chunk::prepare_for_output), so the editor's tree pairs with the prepared
 // bytes. Before, it paired only with its own image (Frost's fallback), and the next save's version numbers went up once less than inteng's.
 static void HeldIsTheFileWritten(OpenLevelFile &level, std::string const &path, char const *edit)

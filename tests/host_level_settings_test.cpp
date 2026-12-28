@@ -191,7 +191,7 @@ int main(int argc, char **argv)
 	Check(strcmp(host::LevelSettings_ChunkName(Env), "AVPENVIR") == 0 && strcmp(host::LevelSettings_ChunkName(Gen), "GLOGENDC") == 0,
 	      "the chunks' names");
 
-	// ---- 2. AVPENVIR as the game reads it. Under 24 bytes it is REFUSED (Bishop 11-27: the game's minimum is 24 from Drake's PR #313, and
+	// ---- 2. AVPENVIR as the game reads it. Under 24 bytes it is REFUSED (11-27: the game's minimum is 24 from Drake's PR #313, and
 	// all 1,133 AVPENVIRs in the Steam, Fox-install, community and AvP-maps RIFs are 24 bytes that say 24), by name, for each short size
 	{
 		char const *why = 0;

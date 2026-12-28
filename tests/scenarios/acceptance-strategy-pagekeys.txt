@@ -1,4 +1,4 @@
-# ACCEPTANCE: keys that do NOTHING on Strategy Data's page 0, THE PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE rows S-57 and S-58, Phase 2).
+# ACCEPTANCE: keys that do NOTHING on Strategy Data's page 0, THE PATH (2026-11-16; strategy-data.md 1:1 TABLE rows S-57 and S-58, Phase 2).
 # The screen's frame FUN_00522980 and its dispatcher FUN_00524e90 read none of Insert (0xd87a54), Home (0xd87a57), L (0xd87a8c), M (0xd87a8d), S (0xd87a93): only the loops whose frame is FUN_00529370
 # (0x5293a2 / 0x5293b0) zoom, and L / M / S + click belong to the flag page (FUN_00525700 0x52616b / 0x526052 / 0x525dbf) and L to the collector (FUN_00526bf0 0x526f16).
 # NAMED: S + click is not driven here (the harness cannot hold a key through a click); its code takes it as a plain click on page 0.

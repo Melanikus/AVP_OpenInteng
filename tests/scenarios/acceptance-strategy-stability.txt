@@ -1,4 +1,4 @@
-# ACCEPTANCE: Stability flags, THE PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE rows S-75 and S-78, Phase 2).
+# ACCEPTANCE: Stability flags, THE PATH (2026-11-16; strategy-data.md 1:1 TABLE rows S-75 and S-78, Phase 2).
 # FUN_00527020 / FUN_00447f10: the current module's box, six faces made as POLYLINES (polygon type 0xe, 0x44816a), each red (bit set: stable) or green (clear: unstable); T (slot 0xd87a94, 0x5274c9) switches
 # every face 0xe <-> 2 (filled). Return or the right button: FUN_00527210 asks "Would you like to keep the changes?" (0x5ee000); Yes writes the six bits and SAVES the level at once (0x527329 FUN_005282d0;
 # ours saves a COPY, the owner's rule). The four lines "Red : stable", "Green : unstable", "T : toggle polyline on/off", "Press return when finished" are on the rows 3-6 (y 48 ..).

@@ -210,10 +210,10 @@ int main()
 	hasForm[68] = true;
 	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): Vasquez's since 11-25 (Bishop's split with Drake)
 	// modules (Drake): 51, 50, 57, 59, 54, 75, 64
-	hasForm[75] = true;   // Fan (Drake 2026-11-24)
-	hasForm[54] = true;   // Platform Lift (Drake 2026-11-24)
-	hasForm[50] = true;   // Door (Drake 2026-11-24)
-	hasForm[59] = true;   // Switch Door (Drake 2026-11-25)
+	hasForm[75] = true;   // Fan (2026-11-24)
+	hasForm[54] = true;   // Platform Lift (2026-11-24)
+	hasForm[50] = true;   // Door (2026-11-24)
+	hasForm[59] = true;   // Switch Door (2026-11-25)
 	// objects (Dietrich): 62, 77, 78, 73, 70
 	hasForm[78] = true;
 	hasForm[77] = true;

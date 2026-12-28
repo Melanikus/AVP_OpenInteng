@@ -1,4 +1,4 @@
-# THE WATER IN THE FILE THE GAME LOADS (Bishop, 11-29 19:1x: "on the path, the water surface doesn't reach the level file the game loads"; the data was a grep of the
+# THE WATER IN THE FILE THE GAME LOADS (11-29 19:1x: "on the path, the water surface doesn't reach the level file the game loads"; the data was a grep of the
 # saved Derelict.RIF, which is PACKED (REBCRIF1): a grep can't see a chunk's name in packed bytes. Unpacked, the 19:08 Derelict.RIF holds one AVPXDATA, last, with the
 # surface, as the OpenedByEditor copy does: Dietrich read both with check-water.js). The path, on a private copy of stock Derelict (c4866feb): Create > Water Surface
 # (AvPx), Object Placement's Mode > Save (written OVER the opened file, with its .bak; a hidden run's stand-in for the opened file is edited\Derelict-edited.rif, the

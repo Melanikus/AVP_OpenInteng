@@ -6,7 +6,7 @@
 // USAGE: verify_movable <the level as opened> <the saved copy> <kind> <which> <check> [<check> ...]
 //   kind: start, particle, sound, generator, badguy (their number among their kind, from 0), hierarchy (its number), light (its place in the set, from 0),
 //         virtual (its name), entry (<module object index>:<marker number>), placed (a placed object's name: the first of that exact name in the level as opened, then by its ID;
-//         Frost 11-19, placement mode's closest axis)
+//         11-19, placement mode's closest axis)
 //   check: moved x | moved y | moved z   the copy's place is 10 mm or more from the opened one's along that axis, and within 1 mm on the other two (the turn as it was)
 //          moved-any                     the copy's place is 10 mm or more from the opened one's (an entry point is held inside a box by its writer)
 //          turned                        the copy's turn is 5 degrees or more from the opened one's, and its place within 1 mm

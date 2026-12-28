@@ -234,7 +234,7 @@ int main()
 		Check(host::AutoPlot_MergeTiles(tiles, 2300.0, 4000.0, 300.0).size() == 8, "edge 2300, mostSide 4000: one square a side, every tile alone");
 		Check(host::AutoPlot_MergeTiles(tiles, kEdge, 1300.0, 300.0).size() == 4, "edge 600, mostSide 1300: two squares a side, 8 in a row = 4 boxes");
 		Check(host::AutoPlot_MergeTiles(tiles, kEdge, 1.0e12, 300.0).size() == 1, "a huge mostSide: 8 in a row = 1 box");
-		// THE SIDE IS mostSide's (Dietrich 11-20: opscen03's 17 m floor and Ops01's 39 m were 2 and 5 boxes along at 16 squares, 9.6 m): Ops01's 39 m of 600 mm squares
+		// THE SIDE IS mostSide's (11-20: opscen03's 17 m floor and Ops01's 39 m were 2 and 5 boxes along at 16 squares, 9.6 m): Ops01's 39 m of 600 mm squares
 		// (65) in a row is one box when mostSide allows it; kAutoPlotMergeMostSquares only keeps the numbers whole
 		std::vector<host::AutoPlotTileRect> long_(65, Tile(0, 0));
 		for (int64_t x = 0; x < 65; x++)

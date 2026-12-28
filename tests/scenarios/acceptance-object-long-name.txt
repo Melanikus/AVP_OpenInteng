@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): a NAME LONGER than the one an object had is taken, as inteng takes it (Drake, 2026-11-17; Bishop / Dietrich after cefa2e9c; strategy-data.md S-35a). The path on
+# ACCEPTANCE (red first): a NAME LONGER than the one an object had is taken, as inteng takes it (2026-11-17; Bishop / Dietrich after cefa2e9c; strategy-data.md S-35a). The path on
 # Genshd1 (a read-only stock copy, the file opened as a double click): Object Placement, Object > Find locker02, P, the name "chainLockerNumberOne" (20 letters: the object is made from the
 # shape "Cabinet" as "Cabinet<n>", 8 letters, then renamed), File > Save a copy; the game's loader reads the copy: chainLockerNumberOne with its 62 (52 bytes, Type 1, locker02's).
 # The rename writes the header at the size the library writes it for the new name (object_edit.h RenameObject), so a name had no need to fit the old one's room any more.

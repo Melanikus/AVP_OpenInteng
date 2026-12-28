@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, strategy-data.md REFRESH S-VOL-3 / S-VOL-11): THE VOLUME EDITOR IS ONE OF THE SCREEN'S OWN LOOPS, on the path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; 11-17, strategy-data.md REFRESH S-VOL-3 / S-VOL-11): THE VOLUME EDITOR IS ONE OF THE SCREEN'S OWN LOOPS, on the path (Invasion, the file opened as a double click).
 # inteng's volume editor FUN_005277c0 runs FUN_00529370 every loop: it draws "View Distance :%d" at (16, 0x20) (0x52944b), H / N change the distance (0x5293xx, the shared DAT_005fd678), Insert / Home zoom
 # (0x5293a2 / 0x5293b0), and the loop reads none of the Edit view's own keys (an Area Switch's D, Shift+D, P, Space). Ours runs the editor from the kind's Edit view (V) with that view's flag still set,
 # so the row was skipped, H / N and Insert / Home did nothing, and D / P / Space still went to the Area Switch's view.
@@ -32,7 +32,7 @@ expect-status Edit Volume
 expect-screen-text View Distance :
 picture 1
 # the view's own object is not red in the editor (FUN_00528830 0x52897d took its red off before the view): ZoneVO's icon, inteng's V (about 240..770 x 70..655), has no red until it
-# is picked. The box is on the V's foot, 455..555 x 545..650: the V is hollow, and its middle shows the level behind it (Frost, 2026-11-24)
+# is picked. The box is on the V's foot, 455..555 x 545..650: the V is hollow, and its middle shows the level behind it (2026-11-24)
 expect-colour-at-most picture 455 545 100 105 ff0000 0.01 70
 # S-VOL-11: H adds 500,000 a frame to the distance (the row says it in 500,000s)
 remember-number screentext View_Distance_:
@@ -61,7 +61,7 @@ expect-field-has volume lo
 key Esc
 expect-status Zoom cancelled
 # S-VOL-4: a left click on the virtual object's icon (FUN_00559720 meets inteng's icon blocks too) picks that record, drawn RED; no module is picked. The click is on the V's foot:
-# in its hollow middle it would pick the module behind it (Frost, 2026-11-24)
+# in its hollow middle it would pick the module behind it (2026-11-24)
 remember-field volume
 click-view 0.5 0.84
 expect-field-changed volume

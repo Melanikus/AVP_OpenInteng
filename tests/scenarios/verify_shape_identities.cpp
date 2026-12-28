@@ -8,8 +8,8 @@
 //   verify_shape_identities check <stock copy> [<anchor shape folder>]   says whether the table built into this program is the one "make" would print
 //   verify_shape_identities stock <stock copy>                           the editor's own stock check (shape_extract_files.h ShapeExtract_StockCheck,
 //                                                                        Drake's FOUND form) on the copy: every file Steam's own (63 levels, 23 HUD
-//                                                                        files), none missing, none not own, none refused (Dietrich, 2026-11-23)
-//   verify_shape_identities endtoend <stock copy> <new scratch folder>   THE END-TO-END STOCK PROOF (Dietrich, 2026-11-23, Frost's order): the editor's
+//                                                                        files), none missing, none not own, none refused (2026-11-23)
+//   verify_shape_identities endtoend <stock copy> <new scratch folder>   THE END-TO-END STOCK PROOF (2026-11-23, Frost's order): the editor's
 //                                                                        own one call per map (ShapeExtract_LevelToFolder) over all 86 stock files into a
 //                                                                        scratch folder made new, inside AvP-builds-excluded only (never Tools\shape_rifs
 //                                                                        or Steam's): every map read, none failed; every file written a row of the table,
@@ -428,7 +428,7 @@ static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made
 			withKind++;
 			disagreeing += ranked.size() > 1 ? 1 : 0;
 
-			// ITS STOCK PLACEMENT (Dietrich 2026-11-24, shape_identity.h ShapeIdentityPlacement): among the objects of the row's kind placing this variant, the
+			// ITS STOCK PLACEMENT (2026-11-24, shape_identity.h ShapeIdentityPlacement): among the objects of the row's kind placing this variant, the
 			// commonest WHOLE set of fields of those with a simple kind 62 strategy and no target; a tie goes to the smallest set in the map's order, so the same
 			// copy always gives the same row
 			std::map<std::tuple<int32_t, int32_t, int32_t, uint32_t, uint32_t>, uint32_t> sets;

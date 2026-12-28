@@ -27,7 +27,7 @@
 // THE SCENARIO FILE: one step a line; a line starting with # and an empty line do nothing.
 //   screen <Name>               first: the editor starts on that screen's bar (-screen), as the Screens menu names it ("Waypoint", "Module Linking", "Path")
 //   level <a .rif path>         the level the editor's settings open (for verify's {orig}): only its NAME is written, as Level=, so the editor opens its data folder's avp_rifs/<name>.rif;
-//                               a path whose file is not that one byte for byte is REFUSED before the editor starts, unless start-args opens that same path (Drake 11-18)
+//                               a path whose file is not that one byte for byte is REFUSED before the editor starts, unless start-args opens that same path (11-18)
 //   make-level <command>        before the editor starts: a TEST TOOL makes a level the scenario then opens (tests/scenarios/make_strategy_level.cpp: a stock copy with the strategy bytes a
 //                               kind no stock level holds needs); {exedir} and {scenariodir} as in start-args. It runs fresh every run; an exit other than 0 fails the scenario and the
 //                               editor is not started. (Added 2026-11-17 by Drake, strategy-closeout-drake.md E-5: made levels are made by a tool, never by hand.)
@@ -116,7 +116,7 @@
 //   save-copy                   Save a copy, as File > Save a copy does; the copy's path is {copy} from here on
 //   base-gone                   Module Linking's current module, or Adjacent Modules' base, is made a module the level has not (with a change in its list): the screen's write-back is then refused
 //   reopen-level                the open level opened again from its file, as the shapes search's reopen does (the editor's kHarnessReopen): its answer "reopen: ...";
-//                               FAILED unless it says the level opened again (Dietrich 2026-11-23: the proofs of what a level change does to what is open)
+//                               FAILED unless it says the level opened again (2026-11-23: the proofs of what a level change does to what is open)
 //   window-over <number>        a message box "Harness window <number>" asked for over whatever is open (the editor's kHarnessWindowOver): up at once, or waiting behind the open
 //                               window, never in its place (dialogs.h: every answer is given once, by the person)
 //   reopen-level refused        the same ask, which must be REFUSED: FAILED unless the answer is "reopen: not opened again: ..." (the editor won't open the level
@@ -134,11 +134,11 @@
 #include <fstream>
 #include <sstream>
 
-#include "from_shot.h"   // from-shot <png>, and --shot-to-scenario (Drake 11-18)
-#include "idle_gate.h"   // IDLE_SECONDS: no run while someone is at the machine (Frost 11-22)
-#include "moving_wait.h" // wait-moving: a wait that follows the run, failing only when it stalls (Frost 11-23)
+#include "from_shot.h"   // from-shot <png>, and --shot-to-scenario (11-18)
+#include "idle_gate.h"   // IDLE_SECONDS: no run while someone is at the machine (11-22)
+#include "moving_wait.h" // wait-moving: a wait that follows the run, failing only when it stalls (11-23)
 #include "close_wait.h" // close-editor: the close's time is measured, printed, and a close past the limit FAILS (2026-12-28)
-#include "editor_ended.h" // a dead editor fails every wait at once, as CRASHED or ENDED, in its log's own words (Frost 11-23)
+#include "editor_ended.h" // a dead editor fails every wait at once, as CRASHED or ENDED, in its log's own words (11-23)
 
 static std::string Narrow(std::wstring const &text)
 {
@@ -228,7 +228,7 @@ static bool PlainFileFullPath(std::string const &given, std::string *full)
 	return true;
 }
 
-// LEVEL IS A NAME (Drake 2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
+// LEVEL IS A NAME (2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
 // verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (Drake's owner's-path walk on 11-18 ran the stock Genshd1
 // where it named the, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
 // command line opens <path> itself (start-args <path>, as a double click does). Otherwise false, and why says which file the editor opens and what to write instead.
@@ -384,7 +384,7 @@ static uint64_t FileNumber(HANDLE file)
 
 // waitMs: how long the editor has to answer. 10 seconds after a step; the first ask, just after the editor starts, gets longer (see where
 // it's called): the editor answers only once its level is loaded, and with several editors starting at once (run-shards.sh) a big level
-// took longer than 10 seconds, so the run failed at its first check although every step after it passed (Bishop, 2026-11-17).
+// took longer than 10 seconds, so the run failed at its first check although every step after it passed (2026-11-17).
 // The editor's log, read on from where the harness got to: only its crash lines are kept (editor_ended.h). A log shorter than what was read has been
 // emptied since, so all of it is newer: it is read again from its start. Shared for writing and deleting, as the running editor still writes it.
 static void ReadLogOn(Scenario *s)
@@ -506,7 +506,7 @@ static void PictureAfter(Scenario *s, std::string const &step)
 	}
 }
 
-// BEHAVIOUR CHECKS ON THE PICTURES (Bishop, 2026-11-16; Melanikus: "DO I SEE THE PIXELS OF A POP UP", "CLICKING THAT SHIT ACTUALLY DOES
+// BEHAVIOUR CHECKS ON THE PICTURES (2026-11-16; Melanikus: "DO I SEE THE PIXELS OF A POP UP", "CLICKING THAT SHIT ACTUALLY DOES
 // SOMETHING"). They look at what a person at the screen would see, never at what the editor says about itself.
 // The share of the pixels of a box (x, y, width, height; clipped to the picture) whose brightness differs between two pictures of one
 // size; -1 when either picture couldn't be read or the sizes differ.
@@ -615,7 +615,7 @@ static double ShareDrawnInBox(Picture const &p, int const box[4])
 	return (double)away / ((double)box[2] * box[3]);
 }
 
-// The mean brightness (0 to 765) of a picker tile's two BOTTOM corners in a picture (Frost 2026-11-24): squares of an eighth of the tile's side (at least 2
+// The mean brightness (0 to 765) of a picker tile's two BOTTOM corners in a picture (2026-11-24): squares of an eighth of the tile's side (at least 2
 // pixels), 2 pixels in from its left, right and bottom edges. Those pixels show what is behind the tile's shape: a fitted shape keeps to the circle inside the
 // square, the green border is on the square's edge pixel, and a "can't be drawn" tile's words start at its top. False when the picture can't be read or the
 // box isn't inside it.
@@ -700,7 +700,7 @@ static bool FieldMiddle(std::string const &fields, int wanted, int *x, int *y)
 	return false;
 }
 
-// The line from these words on, or the whole line when they are not in it (the substr of a find that fails throws std::out_of_range; Bishop 11-18)
+// The line from these words on, or the whole line when they are not in it (the substr of a find that fails throws std::out_of_range; 11-18)
 static std::string From(std::string const &line, char const *words)
 {
 	size_t const at = line.find(words);
@@ -759,7 +759,7 @@ static void DragWindow(Scenario *s, int x0, int y0, int x1, int y1, bool right =
 	bx = x1 - (x0 - ax);
 	by = y1 - (y0 - ay);
 
-	// shift: Shift held through the drag, as the button's flags say it (the mouse gizmo's 15-degree snap, Drake 11-18)
+	// shift: Shift held through the drag, as the button's flags say it (the mouse gizmo's 15-degree snap, 11-18)
 	WPARAM const held = (right ? MK_RBUTTON : MK_LBUTTON) | (control ? MK_CONTROL : 0) | (shift ? MK_SHIFT : 0);
 
 	PostMessageW(target, WM_MOUSEMOVE, control ? MK_CONTROL : 0, MAKELPARAM(ax, ay));
@@ -943,7 +943,7 @@ static UINT KeyOf(std::string const &name)
 	if (name == "Home") return VK_HOME;
 	if (name == "Alt") return VK_MENU;   // held in a chord: chord Alt P (Sky Map's clock played back, 2026-12-08)
 	if (name == "Insert") return VK_INSERT;
-	if (name == "Delete") return VK_DELETE;   // Waypoint by mouse's Delete (Dietrich 11-18, P4)
+	if (name == "Delete") return VK_DELETE;   // Waypoint by mouse's Delete (11-18, P4)
 	// F1 to F9: the camera slots' keys (Shift+F1 saves slot 0, F1 restores it)
 	if (name.size() == 2 && name[0] == 'F' && name[1] >= '1' && name[1] <= '9') return VK_F1 + (UINT)(name[1] - '1');
 	if (name == "F10") return VK_F10;
@@ -951,7 +951,7 @@ static UINT KeyOf(std::string const &name)
 	if (name == "F11") return VK_F11;
 	if (name == "F12") return VK_F12;
 	if (name == "PrintScreen") return VK_SNAPSHOT;
-	if (name == "Pause") return VK_PAUSE;           // inteng's screenshot key in every mode (FUN_0058c010 case 0x13; bible-check.md M-1, Frost 11-18)
+	if (name == "Pause") return VK_PAUSE;           // inteng's screenshot key in every mode (FUN_0058c010 case 0x13; bible-check.md M-1, 11-18)
 	if (name == "End") return VK_END;
 	if (name == "PageDown") return VK_NEXT;
 	if (name == "PageUp") return VK_PRIOR;
@@ -1115,7 +1115,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: item ", 10000);
 
-		// item <command> refused: the editor must REFUSE it (no item of the bars has that command: a hidden item, Drake 11-19, the owner's "hide auto pilot"); its state is asked anew
+		// item <command> refused: the editor must REFUSE it (no item of the bars has that command: a hidden item, 11-19, the owner's "hide auto pilot"); its state is asked anew
 		if (w.size() >= 3 && w[2] == "refused")
 		{
 			Check(said.find(" refused") != std::string::npos, label + " -> " + (said.empty() ? "no answer" : From(said, "item ")));
@@ -1440,10 +1440,10 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// expect-number <field> <label> <least> <most>: the whole number written right after the label's words (_ for a space) in that state-line field lies in the range, ends included
 	// (a value the screen shows as text, e.g. "Timer :%d" of the Hierarchy rows in the field hierarchylines). A sixth word n (1 to 64) takes the label's n-th place in the field
 	// (the Hierarchy text has a "Timer :" row for the main, the turret and each delta), else the first.
-	// wait-field <field> <word> <n> [<most ms>] (Vasquez 11-18, Bishop's ask): asks the state line again every 100 ms until the number after <word> in that field (_ for a space,
+	// wait-field <field> <word> <n> [<most ms>] (11-18, Bishop's ask): asks the state line again every 100 ms until the number after <word> in that field (_ for a space,
 	// as expect-number reads it: "Timer_" is the number after "Timer ") is n or more, so a timed event (a placed hierarchy's Timer, a track's play) is met by its own clock and not by a
 	// guessed wait. FAILED, with the last number seen (or that the word never showed), when that has not happened within <most ms> (20000 if not given; 1 to 600000).
-	// kill-editor (Vasquez 11-18, the camera file kept): the editor the harness started is ended by its process handle (never by a name), as a crash ends it, and waited for; the run's end then has no
+	// kill-editor (11-18, the camera file kept): the editor the harness started is ended by its process handle (never by a name), as a crash ends it, and waited for; the run's end then has no
 	// editor to close. A step that asks the editor anything after this fails (it is gone); verify steps read what it left on disk.
 	// close-editor (2026-12-08): the window's close, as its X or Alt + F4 sends it (WM_CLOSE). An editor with changes not saved asks
 	// "Save changes?" (save_changes_form.h) and stays until it is answered; one with none closes, and the steps after it find it gone.
@@ -1561,7 +1561,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return killed;
 	}
 
-	// app-active <0|1> (Vasquez 11-18, Link with AVP): WM_ACTIVATEAPP with that word, posted as the other messages are (the editor's window takes it in its turn; the next state line
+	// app-active <0|1> (11-18, Link with AVP): WM_ACTIVATEAPP with that word, posted as the other messages are (the editor's window takes it in its turn; the next state line
 	// is after it). A real focus change sends the same message, so a scenario reads what the editor did (its fields), never only that it was told.
 	if (verb == "app-active" && w.size() >= 2)
 	{
@@ -1587,7 +1587,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	if (verb == "wait-moving" && w.size() >= 4)
 	{
 		// wait-moving <stall ms> <field> <words to the line's end>: the WAIT THAT FOLLOWS THE RUN (moving_wait.h): until the field holds the words, for as long
-		// as the field keeps changing; FAILED only when it stays word for word the same for <stall ms>, or after an hour in all (Frost 11-23, for a level whose
+		// as the field keeps changing; FAILED only when it stays word for word the same for <stall ms>, or after an hour in all (11-23, for a level whose
 		// plot is slower than any fixed limit: Caverns, 9 minutes and moving, RED at a 300 s wait)
 		long long const stall = atoll(w[1].c_str());
 		std::string const words = Rest(line, 3);
@@ -1854,7 +1854,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// expect-numbers-near <field> <word|-> <remembered field> <word|-> <count> <within> (Dietrich 2026-11-24, for Drake's attach: the F-flipped turn kept by the
+	// expect-numbers-near <field> <word|-> <remembered field> <word|-> <count> <within> (2026-11-24, for Drake's attach: the F-flipped turn kept by the
 	// left click): <count> whole numbers of the field NOW and <count> of the remembered one (remember-field first), each pair at most <within> apart. Each side's
 	// numbers are the ones right after its <word> (a whole word of the field: "turn"), or its last <count> numbers for "-". A number is a word of digits, with a
 	// '-' before it if negative, its ',' or ';' after it dropped. Fewer numbers than <count> on either side: a failed check, never a pass.
@@ -2107,7 +2107,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// CLICK-BAR (Frost 11-16, for the acceptance tests that take THE path): the pointer goes to the top edge (the bar is drawn only there), the title is clicked where the state line's barboxes says it is, and the item
+	// CLICK-BAR (11-16, for the acceptance tests that take THE path): the pointer goes to the top edge (the bar is drawn only there), the title is clicked where the state line's barboxes says it is, and the item
 	// where the open drop-down's dropboxes says it is.   click-bar <title>                 opens the menu     click-bar <title> > <item>      opens it and picks the item (exact words of the bar)
 	if (verb == "click-bar" && w.size() >= 2)
 	{
@@ -2285,11 +2285,11 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// click-in <field> <name>: a press at the middle of the box <name> in a state field of "<name>~<x> <y> <w> <h>|..." (window pixels: pickerboxes, pickerscroll);
-	// drag-in <field> <name> <to name>: a drag from the middle of <name> to the middle of <to name> in that same field (Vasquez 2026-11-23: the placement picker's
+	// drag-in <field> <name> <to name>: a drag from the middle of <name> to the middle of <to name> in that same field (2026-11-23: the placement picker's
 	// scroll bar, its arrows, its track and its dragged thumb, wherever the editor says they are)
 	// click-in <field> <name> right: the same with the right button (2026-12-14: a ship's right-click menu); twice: a double click
 	// press-in <field> <name>: the left button pressed at the middle of that box and HELD (not let go: the next steps see it held; a later click lets it go)
-	// move-in <field> <name>: the pointer moved to the middle of that box with no button, and left there (Dietrich 2026-11-24, typed placement: the picker's tile
+	// move-in <field> <name>: the pointer moved to the middle of that box with no button, and left there (2026-11-24, typed placement: the picker's tile
 	// under the pointer says what it is, with no click)
 	if ((verb == "click-in" && w.size() >= 3) || (verb == "drag-in" && w.size() >= 4) || (verb == "press-in" && w.size() >= 3) || (verb == "move-in" && w.size() >= 3))
 	{
@@ -2298,7 +2298,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		std::string boxes = Field(s->last, w[1]);
 		int from[4] = {}, to[4] = {};
 
-		// click-in <field> <name> page <bar field> (Vasquez 2026-12-01, the water's long picture grid: only the tiles on the screen are in its field): a box not
+		// click-in <field> <name> page <bar field> (2026-12-01, the water's long picture grid: only the tiles on the screen are in its field): a box not
 		// on the screen now is paged to by that bar's "below" part, as click-tile pages the placement picker, until it is, or the last page is reached
 		for (int pages = 0; verb == "click-in" && w.size() >= 5 && w[3] == "page" && pages < 200 && !TileBox(boxes, w[2], from); pages++)
 		{
@@ -2371,7 +2371,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		int box[4] = {};
 
 		// a tile not on the screen now: the grid paged on by its scroll bar (pickerscroll's "below", as a mapper would) until it is, or the last page is reached
-		// (Vasquez 2026-11-23: a level's own shapes fill more than a page)
+		// (2026-11-23: a level's own shapes fill more than a page)
 		for (int pages = 0; pages < 200 && !TileBox(boxes, w[1], box); pages++)
 		{
 			int below[4] = {};
@@ -2411,7 +2411,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-tile-drawn <name> [share]: in the newest picture, at least that share (0.10 if not given) of the picker tile's picture part (pickerboxes, as
-	// the state line said when the picture was taken) is away from the tile's background: the shape is drawn there, not an empty tile (Vasquez 2026-11-23).
+	// the state line said when the picture was taken) is away from the tile's background: the shape is drawn there, not an empty tile (2026-11-23).
 	// THE EDITOR'S OWN FRAME (picture-<n>.png), in the window's client pixels as pickerboxes are: a hidden run takes no screen-<n>.png, so reading that one
 	// gave -1 on the acceptance's first run (11-23 16:01)
 	if (verb == "expect-tile-drawn" && w.size() >= 2)
@@ -2441,7 +2441,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// expect-tile-backdrop <name> <n> <low> <high>: WHAT SHOWS BEHIND A PICKER TILE'S SHAPE (Frost 2026-11-24; the owner: "I want a 50% oppacity background in
+	// expect-tile-backdrop <name> <n> <low> <high>: WHAT SHOWS BEHIND A PICKER TILE'S SHAPE (2026-11-24; the owner: "I want a 50% oppacity background in
 	// black behind the spinning images, bit hard to see"). The tile's two bottom corners (BottomCornersBrightness) in the newest picture against the same pixels
 	// of picture n, taken with the picker closed (the level alone): their brightness over the level's must be from low to high (about 0.5 behind a black box at
 	// half opacity, about 1 with nothing behind the shape). The tile's box is the state line's pickerboxes now; both pictures are the editor's own frame. The
@@ -2593,7 +2593,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-drop-ticked <a|b|...>: the open drop-down's TICKED items (the state line's dropticked: the items MenuBar::IsChecked, as the bar draws them "on"), exactly the rest of the line;
-	// "none" for no ticked item (Dietrich, 2026-11-16: inteng's menu object method +0x2c ticks Hierarchy's switches)
+	// "none" for no ticked item (2026-11-16: inteng's menu object method +0x2c ticks Hierarchy's switches)
 	if (verb == "expect-drop-ticked" && w.size() >= 2)
 	{
 		AskState(s);
@@ -2663,7 +2663,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			WarnWindowClickInBox(s, "click-win", atoi(w[1].c_str()), atoi(w[2].c_str()));   // a right press ends the view anywhere, so only a left click is noted
 		}
 
-		// "s": the S key held over the click (Strategy Data's flag page: S + click selects by texture, FUN_00525700 0x525db2; Drake 11-17, S-69): its key-down is posted before the press, its
+		// "s": the S key held over the click (Strategy Data's flag page: S + click selects by texture, FUN_00525700 0x525db2; 11-17, S-69): its key-down is posted before the press, its
 		// key-up after the release, as click-view's "delete" / "ctrl" / "esc"
 		bool const sKey = std::find(w.begin(), w.end(), "s") != w.end();
 		UINT const sScan = MapVirtualKeyW('S', MAPVK_VK_TO_VSC);
@@ -2710,7 +2710,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// THE LIST DIALOG CONTRACT (Bishop, 2026-11-16; inteng's list dialogs, FUN_00475bf0, e.g. "Select Hierarchy" / "Select Sequence"):
+	// THE LIST DIALOG CONTRACT (2026-11-16; inteng's list dialogs, FUN_00475bf0, e.g. "Select Hierarchy" / "Select Sequence"):
 	// while a list dialog is open, the editor's state line carries  dialog "<title>"; dialogrows "<row 1>|<row 2>|..."; dialogrow1 "<x> <y>
 	// <w> <h>"  (the first row's box in the window's client pixels; the rows below it have the same height). The checks:
 	//   expect-dialog <words>         a list dialog is open and its title contains the words
@@ -2752,7 +2752,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// dialogbuttons "<label> <x> <y> <w> <h>|..." (each button's words, _ for a space, and its box); dialogtext "<the text typed so far>".
 	//   expect-dialog-kind <list|message|confirm|text>
 	//   click-button <label> [n]      a click in the middle of that button where it is drawn (_ for a space in the label); n: the n-th button of that label (from 1, in the
-	//                                 window's order: a form's list has a Remove on each line; Vasquez 11-24), else the first
+	//                                 window's order: a form's list has a Remove on each line; 11-24), else the first
 	//   expect-dialog-text <words>    the text dialog's field holds exactly the rest of the line
 	if (verb == "expect-dialog-kind" && w.size() >= 2)
 	{
@@ -2894,7 +2894,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	// FORM COMBO BOXES (dialog_box.h): the state line's dialogcombos "<picked words>_<x> <y> <w> <h>|..." (spaces in the words are _) in the form's order. click-combo <n> opens the n-th list (from 1); click-combo-row <words> presses the row
 	// with those words (any capitals, in the list that is open); expect-dialog-combo-rows <word>,<word>,... says which rows the open list holds.
-	// A LIST THAT SCROLLS (Vasquez 2026-11-21, the owner's "We can't scroll down to see message 1001..."): dialogcomborows names EVERY row, a row scrolled out of view with the box
+	// A LIST THAT SCROLLS (2026-11-21, the owner's "We can't scroll down to see message 1001..."): dialogcomborows names EVERY row, a row scrolled out of view with the box
 	// 0 0 0 0. click-combo-row turns the mouse wheel toward a row that isn't shown, a notch at a time (at most a notch for every 3 rows, and 3 more), as a person does, then presses it.
 	// It refuses a row whose box lies past the editor's window: no person can press it there.
 	if ((verb == "click-combo" && w.size() >= 2) || (verb == "click-combo-row" && w.size() >= 2))
@@ -2997,7 +2997,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			}
 
 			// a row is pressed in its middle; a combo on its ARROW (8 pixels in from its right side), as a person opens one: an editable combo's box takes letters left of its
-			// arrow (dialog_box.h), and a plain combo opens anywhere in its box (Vasquez 11-16)
+			// arrow (dialog_box.h), and a plain combo opens anywhere in its box (11-16)
 			ClickWindow(s, row ? r.x + r.width / 2 : r.x + r.width - 8, r.y + r.height / 2, false, false);
 			clicked = true;
 		}
@@ -3169,7 +3169,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		bool const shift = std::find(w.begin(), w.end(), "shift") != w.end();
 		// "delete": the Delete key held over the click (Module Linking's un-pick, inteng's slot 0x55 = VK 0x2e): its key-down is posted before the press, its key-up after the release.
 		// "ctrl": the Ctrl key held over the click the same way (Strategy Data's collector: Ctrl + click adds the clicked object's whole shape group, FUN_00526bf0 0x526e3b; the press carries MK_CONTROL too)
-		// "esc": the Esc key held over the click the same way (Scroll Lock's pick reads Esc only at a press: Esc held then gives it up, FUN_004720c0 0x472139; Drake 11-17)
+		// "esc": the Esc key held over the click the same way (Scroll Lock's pick reads Esc only at a press: Esc held then gives it up, FUN_004720c0 0x472139; 11-17)
 		bool const held = std::find(w.begin(), w.end(), "delete") != w.end();
 		bool const ctrl = std::find(w.begin(), w.end(), "ctrl") != w.end();
 		bool const esc = std::find(w.begin(), w.end(), "esc") != w.end();
@@ -3304,7 +3304,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	if ((verb == "drag-wp" || verb == "click-link") && w.size() >= 4)
 	{
 		// drag-wp <from> <to> <view> [shift] [ctrl]: press on waypoint <from>'s box where that view draws its centre (as click-wp), move to waypoint <to>'s, let go: Waypoint by mouse's link drag
-		// (Dietrich 11-18, P4). Shift held at the press: an aliens-only link; ctrl: one way
+		// (11-18, P4). Shift held at the press: an aliens-only link; ctrl: one way
 		bool const shift = std::find(w.begin(), w.end(), "shift") != w.end();
 		bool const control = std::find(w.begin(), w.end(), "ctrl") != w.end();
 		int places[2][2] = { { -1, -1 }, { -1, -1 } };
@@ -3333,7 +3333,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		if (w[0] == "click-link")
 		{
 			// click-link <a> <b> <view>: a click halfway between the two boxes' drawn centres, which is on the link between their aim points when those are the boxes' middles (a line
-			// stays a line on the screen); Waypoint by mouse's link pick (Dietrich 11-18, P4)
+			// stays a line on the screen); Waypoint by mouse's link pick (11-18, P4)
 			int const midX = (places[0][0] + places[1][0]) / 2, midY = (places[0][1] + places[1][1]) / 2;
 
 			ClickWindow(s, midX, midY, false, false);
@@ -3412,7 +3412,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	if (verb == "drag-win" && w.size() >= 5)
 	{
 		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (Dietrich, TM-B 2026-11-18: the texture windows' right drag); shift: Shift
-		// held at the press (Dietrich 11-18, P4: Waypoint by mouse's Shift drag, an aliens-only link). The words in any order after the four numbers.
+		// held at the press (11-18, P4: Waypoint by mouse's Shift drag, an aliens-only link). The words in any order after the four numbers.
 		// hold, among those words: the button stays down (release-gizmo lets it go)
 		bool right = false, control = false, shift = false, held = false;
 
@@ -3434,18 +3434,18 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	// drag-gizmo <move|turn> <x|y|z> <dx> <dy> [shift] [esc] [hold]: a drag from where the editor's gizmopoints field says that handle of the mouse gizmo is (window pixels: "move x 612 377|..."),
 	// by dx, dy; shift: Shift held through it (the turn's 15-degree snap); esc: Esc pressed before the button is let go (the drag given up). Drake 2026-11-18 (P1): the handles move
-	// with the camera and the object, so no fixed pixel. hold (Drake 2026-11-19, the owner's "the object doesn't move with it"): the button stays down there, so the steps after it
+	// with the camera and the object, so no fixed pixel. hold (2026-11-19, the owner's "the object doesn't move with it"): the button stays down there, so the steps after it
 	// (state, expect-field, picture) see the drag IN THE MIDDLE; release-gizmo lets it go (or esc-gizmo gives it up)
 	if (verb == "drag-gizmo" && w.size() >= 5)
 	{
 		AskState(s);
 
 		std::string const name = w[1] + " " + w[2] + " ";
-		// the waypoint-box gizmo's handles first (Frost 11-18, waypoint_gizmo.h: "min x" .. "max z" and its own "move x" / "centre ball"; it takes the press before Drake's gizmo on
+		// the waypoint-box gizmo's handles first (11-18, waypoint_gizmo.h: "min x" .. "max z" and its own "move x" / "centre ball"; it takes the press before Drake's gizmo on
 		// its screen), then Drake's
-		// and the water surface's (Dietrich 2026-11-29, water_gizmo.h: "min x" .. "max z", "corner lowx-lowz" .., its own "move x" / "centre ball"; it takes the press first on Object
+		// and the water surface's (2026-11-29, water_gizmo.h: "min x" .. "max z", "corner lowx-lowz" .., its own "move x" / "centre ball"; it takes the press first on Object
 		// Placement)
-		// and first the waterfall's (Dietrich 2026-11-29, waterfall_gizmo.h: "lip from" .. "pours side", "fallpick <n>", "falledge <n>"; a water surface and a waterfall are never
+		// and first the waterfall's (2026-11-29, waterfall_gizmo.h: "lip from" .. "pours side", "fallpick <n>", "falledge <n>"; a water surface and a waterfall are never
 		// current together, so its "move x" is the only one shown while it is current)
 		// and Sky Map's handles on the selected orbit (added 2026-12-12, star_proof_view.h: "orbit body", "orbit periapsis", "orbit apoapsis", "orbit node",
 		// "orbit tilt"; only on Sky Map, where none of the others shows)
@@ -3488,7 +3488,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// release-gizmo: the button held by drag-gizmo ... hold let go where it is (the drag kept, as a real release); esc-gizmo: Esc first, then the release (the drag given up)
-	// move-held <dx> <dy> (Frost 11-19, the owner's G toggle while the centre ball is held: "slide a little with UP on"): the pointer moved by (dx, dy) window pixels from where the
+	// move-held <dx> <dy> (11-19, the owner's G toggle while the centre ball is held: "slide a little with UP on"): the pointer moved by (dx, dy) window pixels from where the
 	// drag-gizmo ... hold left it, the button still down; the state and a picture after it
 	if (verb == "move-held" && w.size() >= 3)
 	{
@@ -3700,7 +3700,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// wheel up|down <notches>: the mouse wheel turned, a notch at a time, the pointer in the window's middle (Vasquez 2026-11-21: an open combo list scrolls by it, 3 rows a notch)
+	// wheel up|down <notches>: the mouse wheel turned, a notch at a time, the pointer in the window's middle (2026-11-21: an open combo list scrolls by it, 3 rows a notch)
 	if (verb == "wheel" && w.size() >= 3 && (w[1] == "up" || w[1] == "down"))
 	{
 		int const notches = atoi(w[2].c_str());
@@ -4185,7 +4185,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// camera-look <look> <roll>: the camera's look (4096ths, signed: plus is down, held to a quarter turn either way) and roll; "camera" sets the place and the turn only (kHarnessCamera parts 4 and 5)
 	if ((verb == "camera-orbit" || verb == "camera-corner") && w.size() >= 2)
 	{
-		// the editor's OrbitCommand_Run (orbit_command.h) through WM_COPYDATA, the only message that carries a name: it is answered with the editor's camera line (Drake 11-18)
+		// the editor's OrbitCommand_Run (orbit_command.h) through WM_COPYDATA, the only message that carries a name: it is answered with the editor's camera line (11-18)
 		Drain(s);
 
 		// the object's name is the REST OF THE LINE (Bishop / Dietrich 2026-11-18: the owner's MelPyth parts have spaces, "ppump palm"), or a name in double quotes (one that ends in a
@@ -4277,7 +4277,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// drop-file <path> [<path> ...] (Dietrich 2026-11-22, the video editor's drag and drop: the owner's "when in strategy mode, allow drag and drop"): the files, as Windows'
+	// drop-file <path> [<path> ...] (2026-11-22, the video editor's drag and drop: the owner's "when in strategy mode, allow drag and drop"): the files, as Windows'
 	// WM_DROPFILES would hand them over, given to the editor through WM_COPYDATA (a dropped handle from another program can't be posted: it is only good in the program that
 	// made it), one path a line, UTF-8; the editor takes them by the same call its WM_DROPFILES does (video_drop.h), so what it does with them is what a drop does. A path
 	// with spaces goes in double quotes. Answered TRUE when the editor took the list; what it made of it is on the status line
@@ -4336,7 +4336,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// click-video <name> (Dietrich 2026-11-22, the owner's Video mode): a click on the middle of one of Video mode's own on-screen controls, by its name, from the state
+	// click-video <name> (2026-11-22, the owner's Video mode): a click on the middle of one of Video mode's own on-screen controls, by its name, from the state
 	// line's videocontrols "<name> <x> <y> <w> <h>|..." (video_mode_screen.h: Fit, Crop, Expand, Start-, Start+, End-, End+, Volume-, Volume+, Preview, Save)
 	if (verb == "click-video" && w.size() >= 2)
 	{
@@ -5439,7 +5439,7 @@ int main(int argc, char **argv)
 		if (w[0] == "from-shot" && w.size() >= 2 && steps.empty())
 		{
 			// from-shot <png, or a pattern with *: the newest that matches> (from_shot.h): the editor started with -shot <that png> (open_at.h: the shot's map from the editor's data folder, only with
-			// the shot's sha256, its camera, screen and selected object); {exedir} and {scenariodir} as start-args has them (Drake 11-18)
+			// the shot's sha256, its camera, screen and selected object); {exedir} and {scenariodir} as start-args has them (11-18)
 			std::string const folderOfEditor = Narrow(exe.substr(0, exe.find_last_of(L"\\/") + 1));
 			char wholeScenario[MAX_PATH] = "";
 			DWORD const wholeLength = GetFullPathNameA(argv[3], sizeof(wholeScenario), wholeScenario, nullptr);
@@ -5613,7 +5613,7 @@ int main(int argc, char **argv)
 	}
 
 	Check(started, "the editor starts, with -picture" + Narrow(startArguments) + ", and its window and view are found" +
-		(started ? std::string() : " (" + (made ? s.editor.startProblem : std::string("a made level failed, so it wasn't started")) + ")"));   // why not, from the harness's own look (Frost 11-18)
+		(started ? std::string() : " (" + (made ? s.editor.startProblem : std::string("a made level failed, so it wasn't started")) + ")"));   // why not, from the harness's own look (11-18)
 
 	if (started)
 	{
@@ -5802,7 +5802,7 @@ int main(int argc, char **argv)
 	GetWindowTextW(foregroundAfter, afterTitle, 80);
 
 	// The harness only POSTS messages to the editor's own windows: it never calls SetCursorPos, SendInput, SetForegroundWindow or mouse_event, so it cannot move the real cursor or change the foreground. A change
-	// seen here is therefore somebody at the computer (Melanikus at the PC: the foreground is the Chrome), and it is a NOTE, not a failure of the steps (Bishop, 11-15). The other harness's cursor watch
+	// seen here is therefore somebody at the computer (Melanikus at the PC: the foreground is the Chrome), and it is a NOTE, not a failure of the steps (11-15). The other harness's cursor watch
 	// (the editor's own log of cursor moves, drive_editor.cpp) is what says whether the EDITOR moved it.
 	if (cursorStill && foregroundAfter == foregroundBefore)
 	{

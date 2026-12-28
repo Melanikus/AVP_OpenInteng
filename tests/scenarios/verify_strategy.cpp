@@ -1,4 +1,4 @@
-// verify_strategy: the check of a Strategy Data scenario's saved copy, read back through the game's own loader (Bishop 11-16: "read the copy back through the loader"). Written 2026-11-16 by Melanikus
+// verify_strategy: the check of a Strategy Data scenario's saved copy, read back through the game's own loader (11-16: "read the copy back through the loader"). Written 2026-11-16 by Melanikus
 // (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_strategy.exe <the level the editor opened> <the copy it saved> <an object's name> <field> <value> [<field> <value> | holds <another object's name> | also <another object's name>] ...

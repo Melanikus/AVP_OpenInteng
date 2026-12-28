@@ -8,7 +8,7 @@
 //   (4) THE VISIT'S ONE ALLOWANCE (the game's RimLoaderToolAllowance, Melanikus/AvP #293): its pictures counted apart from the level's, and once used up the rest
 //       refused with words; when the visit ends the level's own count is exactly as it was
 //   (5) A TILE'S PICTURES TOGETHER at most kShapePickerMostTileBytes: one that would take it past is refused, the tile's count unchanged
-//   (6) THE SITTING'S KEPT PICTURES (Frost, 2026-11-23, the owner's "cache every texture once"): a picture asked for again is given from the kept ones, the same
+//   (6) THE SITTING'S KEPT PICTURES (2026-11-23, the owner's "cache every texture once"): a picture asked for again is given from the kept ones, the same
 //       pixels, decoded once, nothing more counted on the allowance, also when its name is written in other letters and when the picker is opened again; a file
 //       that isn't there is never kept; past the most kept the least recently given is let go and decoded again when next asked for; one larger than the most
 //       alone is never kept. ((4) lets every kept picture go before each of its reads, so it still spends the allowance.)

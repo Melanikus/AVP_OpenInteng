@@ -2,7 +2,7 @@
 // level's bytes. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_waypoint_mode_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.
-// CHECKS: a command that needs a pick says so and changes nothing; the AI modules mode's pick and colours as inteng's (green / white on entry, a click on another AI module picks its master and paints it red, Edit Module paints the current 0xffffffff and lets the pick go, Show Waypoints with nothing picked lets the current go, Exit from mode 1 comes back with that AI module picked red: Vasquez 11-17); Edit Module makes the picked module's AI module the current one; Show Ground / Alien Waypoints opens mode 1 on page 1;
+// CHECKS: a command that needs a pick says so and changes nothing; the AI modules mode's pick and colours as inteng's (green / white on entry, a click on another AI module picks its master and paints it red, Edit Module paints the current 0xffffffff and lets the pick go, Show Waypoints with nothing picked lets the current go, Exit from mode 1 comes back with that AI module picked red: 11-17); Edit Module makes the picked module's AI module the current one; Show Ground / Alien Waypoints opens mode 1 on page 1;
 // Create Waypoint adds one to the level's WAYPOINT chunk (read back from the level's bytes); Set Base moves to page 3; Add Link (and the one-way / alien / deviation variants) and Delete Link
 // change the links in the level's bytes as inteng's FUN_00586b40 / FUN_00586d00 do; Can Crawl sets and clears the flag; Delete Waypoint takes one out and renumbers; Exit goes back to mode 0
 // (page 0) and Exit again leaves the screen; Add Module / Remove Module through the menu commands change the AI module; every write is taken by the game's loader; the copy read again holds it;
@@ -205,7 +205,7 @@ int main(int argc, char **argv)
 	Check(mode.Command(0x19, context).say.find("pick") != std::string::npos && mode.CurrentModule() < 0, "Edit Module with nothing picked says so and changes nothing");
 	Check(mode.Command(3, context).say.find("pick") != std::string::npos && mode.Mode() == 0, "Show Alien Waypoints with nothing picked says so and stays in mode 0");
 
-	// THE AI MODULES MODE'S PICK AND COLOURS, 1:1 (Vasquez 11-17, waypoint-closeout-vasquez.md W-1 / W-8; FUN_00581650 0x58169b, FUN_00583d00 0x58402a-0x5841e4, 0x583df3, FUN_00583b40)
+	// THE AI MODULES MODE'S PICK AND COLOURS, 1:1 (11-17, waypoint-closeout-vasquez.md W-1 / W-8; FUN_00581650 0x58169b, FUN_00583d00 0x58402a-0x5841e4, 0x583df3, FUN_00583b40)
 	int32_t const member = slave >= 0 ? slave : master;
 	{
 		std::map<int32_t, uint32_t> const entry = mode.ModulePaint(&level);
@@ -264,7 +264,7 @@ int main(int argc, char **argv)
 
 	Check(mode.List().size() == listSize && listSize >= 1, "the active list is the level's: " + std::to_string(listSize) + " waypoints");
 
-	// THE 3D VIEW OF MODE 1 as inteng draws it (Vasquez 11-17, waypoint-closeout-vasquez.md W-2 / W-3; waypoint_view.h WaypointView_WorldLines): twelve edges a box, white with nothing current;
+	// THE 3D VIEW OF MODE 1 as inteng draws it (11-17, waypoint-closeout-vasquez.md W-2 / W-3; waypoint_view.h WaypointView_WorldLines): twelve edges a box, white with nothing current;
 	// one line of two halves for each pair of linked waypoints (a link and its link back share it), green, or red on the half a one-way link may not be gone along from
 	{
 		std::vector<host::WaypointRec> const &list = mode.List();
@@ -329,7 +329,7 @@ int main(int argc, char **argv)
 		Check(redEdges == 12, "the current waypoint's box is red (0x585518)");
 	}
 
-	// CREATE, as inteng (Vasquez 11-17, waypoint-closeout-vasquez.md W-5; FUN_00584ee0 0x584f8f-0x5850f2, FUN_00585750 0x585778-0x5858c3): an EMPTY box at the master's place, straight into Edit
+	// CREATE, as inteng (11-17, waypoint-closeout-vasquez.md W-5; FUN_00584ee0 0x584f8f-0x5850f2, FUN_00585750 0x585778-0x5858c3): an EMPTY box at the master's place, straight into Edit
 	// Extents (page 4) with its three axes free; no menu command is read until a drag in two views has sized it; then it is written
 	out = mode.Command(5, context);
 	Check(!out.levelChanged && out.page == 4 && mode.Mode() == 2 && mode.Sizing() && mode.List().size() == listSize + 1 && mode.CurrentWaypoint() == (int32_t)listSize,
@@ -518,7 +518,7 @@ int main(int argc, char **argv)
 
 			Check(!mode.BeginDrag(farAway, 1, 10), "a press far from a face takes nothing, then a release does nothing: " + mode.EndDrag(context).say);
 
-			// at a CORNER inteng takes ONE face: _DAT_0091bf48 is assigned, so of x then y the last that matched, y's (0x585ef1-0x585f7b; Vasquez 11-17, W-5)
+			// at a CORNER inteng takes ONE face: _DAT_0091bf48 is assigned, so of x then y the last that matched, y's (0x585ef1-0x585f7b; 11-17, W-5)
 			host::WaypointRec const cornerBox = mode.List()[(size_t)created];
 			int32_t const atCorner[3] = { cornerBox.min[0] + 5, cornerBox.min[1] + 5, cornerBox.centre[2] };
 			int32_t const pulled[3] = { cornerBox.min[0] - 400, cornerBox.min[1] - 300, cornerBox.centre[2] };
@@ -868,7 +868,7 @@ int main(int argc, char **argv)
 		Check(out.levelChanged && out.say.find("entry points worked out") != std::string::npos, "Recalculate all works the entry points out: " + out.say);
 	}
 
-	// W-6 (Bishop 11-17: copy inteng's drop 1:1; FUN_005867c0 0x586a2d, FUN_00583c10 -> FUN_00587210): a module link naming no module of the level is dropped when the list is read and the
+	// W-6 (11-17: copy inteng's drop 1:1; FUN_005867c0 0x586a2d, FUN_00583c10 -> FUN_00587210): a module link naming no module of the level is dropped when the list is read and the
 	// mode's Exit writes the list without it. Red first: before, the name stayed in the list and in the file.
 	{
 		host::WaypointSet withDead;

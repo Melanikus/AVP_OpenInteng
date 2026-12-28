@@ -76,7 +76,7 @@ int main()
 	host::WorldOverlay_Lines(nullptr, 0);
 	Check(sends == 6 && engine.empty(), "both gone: the engine is given nothing (null, 0)");
 
-	// THE WAYPOINT DISPLAY (Vasquez 11-19: every AI module's boxes and links at once, ~235k lines on v2d, sent by its owner every frame): a list the same as the
+	// THE WAYPOINT DISPLAY (11-19: every AI module's boxes and links at once, ~235k lines on v2d, sent by its owner every frame): a list the same as the
 	// last one is not copied, joined or sent again; the engine keeps it
 	host::WorldOverlay_Lines(nullptr, 0);
 	Check(sends == 6, "nothing again after nothing: not sent again");
@@ -121,7 +121,7 @@ int main()
 	host::WorldOverlay_Lines(nullptr, 0);
 	Check(engine.empty(), "all gone again: the engine is given nothing");
 
-	// EDIT ACROSS MODULES (Vasquez 11-19): in Waypoint modes 1 to 3 every OTHER network is drawn dimmed as the BACKGROUND, the current one bright as the owner's list.
+	// EDIT ACROSS MODULES (11-19): in Waypoint modes 1 to 3 every OTHER network is drawn dimmed as the BACKGROUND, the current one bright as the owner's list.
 	// The engine draws in the list's order with no depth writes: the order is gizmo, background, owner, so a bright line is drawn over a dim one where they meet
 	std::vector<host::TrackLine> const others = { Line(200, 0xFF595959u), Line(201, 0xFF595959u), Line(202, 0xFF595959u), Line(203, 0xFF595959u) };
 	int const beforeBackground = sends;

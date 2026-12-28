@@ -29,7 +29,7 @@ expect-status Gizmo: the placed object moved
 expect-status along x
 expect-field-has gizmolast move x
 expect-field-changed gizmopose
-# and the VIEW draws it there: the real block is moved, not only the level (Vasquez 11-18: it stayed where the level was loaded)
+# and the VIEW draws it there: the real block is moved, not only the level (11-18: it stayed where the level was loaded)
 expect-field-changed gizmodrawn
 picture 2
 save-copy

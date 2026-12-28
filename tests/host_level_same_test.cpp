@@ -13,7 +13,7 @@
 // field that isn't its size are refused, each for its reason (e); a chunk holding 16,385 chunks, and 16 holding 16,384 each, are refused
 // before the game's loader is given them, its time growing as the square of the chunks inside one chunk, and one holding 16,384 is read (f);
 // a chunk taken out from inside a holder is DIFFERENT, and SAME with its name dropped (both walks leave it out, the holder's size not
-// compared), while a dropped name hides nothing else (g: verify_level_same --drop, for Delete Waypoints, Dietrich 11-21).
+// compared), while a dropped name hides nothing else (g: verify_level_same --drop, for Delete Waypoints, 11-21).
 // Every list made with new[] starts filled with a number of its own (operator new[] below), so a number a save never set differs between the
 // two saves every time, and (a) can't pass by luck of what the memory held.
 

@@ -54,10 +54,10 @@ expect-colour picture 0 0 1008 729 ffffff 0.01 16
 click-bar Mode > Exit
 expect-screen Construction
 # R-13: Texture Map is textured and unlit (the state line's viewmode: polygon, no Gouraud: textures at 100%, no lights, view-state-table.md 2). The box is the
-# view below Texture Map's two bar rows (32 each): its bar shows by itself, as inteng draws the mode's menus every frame (FUN_00543fa0 -> FUN_0057b6f0, P on; Frost 11-18).
+# view below Texture Map's two bar rows (32 each): its bar shows by itself, as inteng draws the mode's menus every frame (FUN_00543fa0 -> FUN_0057b6f0, P on; 11-18).
 # The picture: no more than a quarter pure black, against a wire look's most-black. The black here is the level beyond the view distance, which inteng's Texture Map frame hides
 # every frame (FUN_00544070 from FUN_00543fa0: each object whose distance from the camera less its radius is 1,000,000 or more in 1e-5 m, 10 m, unless it has a selected polygon;
-# bcc5d018): Invasion's start sees the wall and the corridor past 10 m as black, 0.146 of the box (0.042 before that rule). Dietrich 11-18, routed red: not the headlight.
+# bcc5d018): Invasion's start sees the wall and the corridor past 10 m as black, 0.146 of the box (0.042 before that rule). 11-18, routed red: not the headlight.
 click-bar Mode > Texture Map
 expect-screen Texture Map
 wait 300

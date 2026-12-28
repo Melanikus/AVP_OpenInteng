@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Copy Strategy runs each kind's own copy (Frost, 2026-11-17; Drake's close-out F-2, reassess/strategy-closeout-drake.md; strategy-data-kinds.md S-KC-7).
+# ACCEPTANCE (red first): Copy Strategy runs each kind's own copy (2026-11-17; Drake's close-out F-2, reassess/strategy-closeout-drake.md; strategy-data-kinds.md S-KC-7).
 # inteng's Copy (FUN_00528340) calls the source kind's +0xc on every target: a Linked Switch's (61's) is 52's (FUN_0052d630 -> FUN_0052d6a0), which makes the copy a BINARY SWITCH (52) and
 # leaves the links behind. INTENG BUG, FIXED: ours keeps the copy a Linked Switch, with 52's words and the head copied and the links emptied (as 66 and 68 copy theirs). A switch's links are
 # the switches that target it, made again when its view opens (and, with close-out F-3, when the level is saved). Most switches are VIRTUAL objects (107 of the 110 stock Linked Switches):

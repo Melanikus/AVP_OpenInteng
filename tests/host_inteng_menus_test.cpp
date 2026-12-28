@@ -226,7 +226,7 @@ static void TestTheTablesAreInteng()
 
 	const char *const hubTitles[] = { "File", "Mode", "Object", "Shape", "Miscellaneous", "Options", "Fast Files" };
 	// File holds inteng's 4 and the owner's Save, second (Melanikus 2026-11-16, "Let's put a save on the hub": named, not inteng's); Options inteng's 3 and the owner's four text
-	// sizes after them (Melanikus 11-16 / Bishop 11-18: text_scale.h, named, not inteng's); Mode inteng's 11 and the owner's Video after Hierarchy (11-22, video_mode_screen.h)
+	// sizes after them (Melanikus 11-16 / 11-18: text_scale.h, named, not inteng's); Mode inteng's 11 and the owner's Video after Hierarchy (11-22, video_mode_screen.h)
 	// and Sky Map after Video (2026-12-08, sky_map_screen.h)
 	// and the owner's Export map... after Save (2026-11-27, export_map.h)
 	// and Shape Mode after Sky Map (2026-12-18, shape_mode.h)
@@ -699,7 +699,7 @@ static void TestTheBuiltScreens()
 	Check(imported, "Texture Map's first bar: inteng's Mode, Options, Misc, Anim, Copy Texturing and Selection, then the named addition \"Import\" (Import texture..., "
 		"Rename texture... and Replace texture..., working)");
 
-	// THE NAMED ADDITION on Strategy Data's first bar (Vasquez 2026-11-27; the owner's answer Q1: the level's own settings in Strategy mode's menu; menu-status.json extras):
+	// THE NAMED ADDITION on Strategy Data's first bar (2026-11-27; the owner's answer Q1: the level's own settings in Strategy mode's menu; menu-status.json extras):
 	// inteng's own four titles first and unchanged, then ONE menu of ours, "Level", whose two items are the old editor's (cencon's) two dialogs, each a Strategy command of ours
 	// (level_settings.h: 0x7340 and 0x7341, which inteng doesn't have), working (no tag); and three of ours after them, AvPx lighting's three looks (view_toggles.h:
 	// 0x7347, 0x7348 and 0x7349; added 2026-12-06 for AVP_OpenInteng), in the order L steps through them

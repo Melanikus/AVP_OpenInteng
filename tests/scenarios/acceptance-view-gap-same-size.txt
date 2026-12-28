@@ -1,4 +1,4 @@
-# ACCEPTANCE: the view gap for a SAME-SIZE edit (Dietrich, 2026-11-17; Drake's find). inteng's loader FUN_0046e700 loads the level from its tree in memory at every screen's entry, so whatever a mode
+# ACCEPTANCE: the view gap for a SAME-SIZE edit (2026-11-17; Drake's find). inteng's loader FUN_0046e700 loads the level from its tree in memory at every screen's entry, so whatever a mode
 # changed is in the next screen's picture. Ours loads the working bytes again when the level changed since the view's last load (ShowTheWorkingBytes); it went by OpenLevelFile::Generation(), which only
 # a ReplaceLevel moves, so an edit of a chunk at its own size (SetPayload: Object Placement's Rescale, OP-13, among many) was never shown. Now it goes by Changes(), which every edit moves. The path, after
 # Drake's acceptance-save-after-duplicate: Genshd1, Object Placement, Find bypass (its shape an outside file's and no other object's: locker02's Cabinet is shared, so its Rescale is refused), Rescale to 2, Exit to the hub (a screen change), Find bypass there: the game's view

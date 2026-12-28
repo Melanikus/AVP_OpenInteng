@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, object-placement.md V-24 / OP-1): Object Placement STARTS WITH GRAVITY OFF, its Misc > Toggle Gravity item ticked by it, on the path (Invasion, the file opened as a
+# ACCEPTANCE (red first; 11-17, object-placement.md V-24 / OP-1): Object Placement STARTS WITH GRAVITY OFF, its Misc > Toggle Gravity item ticked by it, on the path (Invasion, the file opened as a
 # double click). inteng's entry FUN_004d68e0: unless it comes back from the Shape Chooser (DAT_008f4f38 = 1: 0x4d83b3 JNZ 0x4d8409 skips 0x4d83bb-0x4d8404), DAT_008f4f50 = 0 (0x4d83fe); then always the
 # item 0x58 is ticked by DAT_008f4f50 (0x4d8422-0x4d842c, the menu object's +0x2c); Toggle Gravity (0x4dc67c-0x4dc6e0) flips it and the tick follows. FUN_004d68e0's only callers are the hub
 # (FUN_004452b0) and the chooser, so every way into the mode but the chooser's return turns Gravity off. Ours kept the switch across screens and ticked nothing.

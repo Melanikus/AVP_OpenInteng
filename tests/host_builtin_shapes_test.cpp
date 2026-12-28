@@ -1,4 +1,4 @@
-// The test for INTENG'S BUILT-IN SHAPES AND SHAPE NAMES IN OUR SOURCE (Vasquez 2026-11-24; the owner's ruling, reversing 11-16 for them: "the hardcoded icons
+// The test for INTENG'S BUILT-IN SHAPES AND SHAPE NAMES IN OUR SOURCE (2026-11-24; the owner's ruling, reversing 11-16 for them: "the hardcoded icons
 // inside inteng are under our right to decompile", "Any 'art' in inteng's disassemble is OURS and protected ... revert the commits, get them as they were",
 // "This ONLY applied to rifs"). He tested alpha.6 as a new player, with no inteng.exe, and every marker was a plain box: the shapes were read from the
 // inteng.exe at run time, and without it the editor drew boxes and guessed no placed shape's type from its name. They are back as they were before 11-16:
@@ -123,7 +123,7 @@ static void TestTheShapes()
 	Check(!host::EditorIcon_Known(5) && host::EditorIcon_TriangleCount(5) == 0, "a shape the editor doesn't draw (5) has nothing");
 }
 
-// (1b) EditorIcon_WorldBox: the extents in millimetres, rounded outward, which placement mode's slide of a player start keeps out of the surface (Frost 2026-11-29)
+// (1b) EditorIcon_WorldBox: the extents in millimetres, rounded outward, which placement mode's slide of a player start keeps out of the surface (2026-11-29)
 static void TestTheWorldBoxes()
 {
 	int32_t least[3], most[3];

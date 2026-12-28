@@ -1,4 +1,4 @@
-# THE SECOND START of acceptance-fresh-journey.sh (Vasquez, 2026-11-24): not a scenario of its own (in its own folder, never run by run-shards). The player starts the editor
+# THE SECOND START of acceptance-fresh-journey.sh (2026-11-24): not a scenario of its own (in its own folder, never run by run-shards). The player starts the editor
 # again on the level steps.txt saved (in a hidden run its stand-in, {docs}/AVP_OpenInteng/edited/Genshd1-edited.rif): both objects placed in
 # the first start are there by their automatic names (medbox018: no name box since 2d160043), each with its shape (verify_objects on a copy saved now). {game} and {docs}
 # are filled in by the script, and so are {static} and {staticshape}: the static object's name and shape as the first start placed them (12-01: the picker's last tile

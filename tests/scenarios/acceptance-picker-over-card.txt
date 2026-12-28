@@ -41,7 +41,7 @@ wait-field picker drawn 25 20000
 expect-field-not-has fieldpanel none
 picture 3
 # the SCROLL BAR (opaque, x 884, y 76-556, inside the card's place) drawn exactly as without the card: the picker is over the card. The top right TILE is no
-# longer compared (Vasquez, 2026-11-23, carried from my review of 92175055, measured): the card lies UNDER the picker by design and shows wherever the picker
+# longer compared (2026-11-23, carried from my review of 92175055, measured): the card lies UNDER the picker by design and shows wherever the picker
 # draws nothing of its own: between the letters of a tile's name (0.413 of Glass01's name line changed, on still pictures) and, with the live panes, round
 # each turning shape (Frost's draw path: 0.398 of the tile changed). Only the bar covers its whole box, so only the bar proves the order
 expect-pixels-same-since 1 panels 884 76 16 480 0.01

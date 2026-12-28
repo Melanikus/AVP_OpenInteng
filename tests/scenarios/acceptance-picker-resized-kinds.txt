@@ -4,7 +4,7 @@
 # THE PATH: as the first start did, the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs (ShapesInTests=1, read only in a
 # hidden run; acceptance-shapes-found-1 proves the extraction itself), so Steam's own pickup files are there under the table's names (the anchored variants
 # too: armour01_fall_m.rif, smart_lockdown4.rif, the ones a level's resized copy may be made from). Then Invasion, Object Placement, Choose. Invasion's own
-# Armour01, Flam01, medbox01, pulse and Smart are resized copies (Vasquez, 2026-11-24): each is placed, and drawn, from the level's own shape.
+# Armour01, Flam01, medbox01, pulse and Smart are resized copies (2026-11-24): each is placed, and drawn, from the level's own shape.
 # MEASURED FIRST (57ecc788, with only the plain-named files in a game folder of the scenario's own): flam01, medbox01 and pulse found, armour01 not: the
 # plain-named armour01.rif is another variant than Invasion's copy was made from (armour01_fall_m.rif), so a run with every stock file is the honest one.
 # THE STATE LINE: pickerorder "<group>:<tile>|..." (the tiles on the screen in the order shown), pickerlevelkinds "<k> of <n> known ...; resized at the

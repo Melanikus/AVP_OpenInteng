@@ -1,5 +1,5 @@
 // check-water.js <how many surfaces>, run IN a folder holding saved.rif (the copy the editor saved): what acceptance-water-surface.txt's save wrote of the
-// water, read from the file itself (Dietrich, 2026-11-29, the owner's Water Surface (AvPx)). IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as
+// water, read from the file itself (2026-11-29, the owner's Water Surface (AvPx)). IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as
 // sound-import/check-export.js): the scenario copies the file into the editor's edited folder and runs it there. That every OTHER chunk is as it was is
 // verify_level_same's to say (the scenario's save before the water and after it, with AVPXDATA dropped: a save moves every header's version counter on, so
 // no byte compare of two saves can be done here). It passes (exit 0) when:

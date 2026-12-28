@@ -111,7 +111,7 @@ int main()
 
 	// ---- (2) THE GRID
 	{
-		// THE BOX (Dietrich 2026-11-24; the owner: "make the object picker take 80% of width and height with 10% padding on top/left/right/bottom"): a 1024 x 768
+		// THE BOX (2026-11-24; the owner: "make the object picker take 80% of width and height with 10% padding on top/left/right/bottom"): a 1024 x 768
 		// window's box is 102..922 across (1024 / 10 = 102, rounded down) and 76..692 down; in it, width 820 - 16 - 24 (the scroll bar's room) = 780 over 104 a
 		// tile: 7; height 616 - 4 - 48 (the words' room) = 564 over 122: 4
 		ShapePickerLayout const g = ShapePicker_Layout(1024, 768);
@@ -495,7 +495,7 @@ int main()
 			"no note");
 	}
 
-	// ---- (12) THE LEVEL'S OWN TILE SURVIVES A FOLD (Dietrich 2026-11-24, Bishop's card "fold the LEVEL's own tiles too", the default the owner may change): a
+	// ---- (12) THE LEVEL'S OWN TILE SURVIVES A FOLD (2026-11-24, Bishop's card "fold the LEVEL's own tiles too", the default the owner may change): a
 	// folder holds pulse_als-dm and zeta, the level holds pulse (its own tile, levelOnly) and zeta (so the folder's zeta is "in this level"); pulse and
 	// pulse_als-dm look the same, and so do zeta and a folder's apple
 	{

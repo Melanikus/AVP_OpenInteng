@@ -5,7 +5,7 @@
 // USE: verify_level_same.exe <a.rif> <b.rif> [--ignore <CHUNKID>]... [--drop <CHUNKID>]...
 //   Each file packed (REBCRIF1) or not (REBINFF2). --ignore skips every chunk of that name (1 to 8 letters, digits or _): it must still be at
 //   the same place in both files, but its size and everything inside it are not compared. --drop leaves every chunk of that name out of both
-//   walks, so one file may hold it and the other not (Delete Waypoints takes a module's WAYPOINT out: --drop WAYPOINT; Dietrich 11-21).
+//   walks, so one file may hold it and the other not (Delete Waypoints takes a module's WAYPOINT out: --drop WAYPOINT; 11-21).
 // PRINTS AND GIVES BACK: "SAME (n chunks, m version counters ignored)" and 0; or "DIFFERENT (...)" and up to 20 lines, each a chunk's path
 //   (REBINFF2/REBSHAPE#12/SHPPOLYS: #n counts from 1 among the chunks of that name in one place, given when there are several), the offset
 //   in what it holds and the two values, and 1; or "REFUSED <file>: <why>" and 2 for a file it won't read (not a level, a size that doesn't

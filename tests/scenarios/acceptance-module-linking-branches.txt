@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's BRANCH commands on Melanikus's path (Dietrich, 2026-11-16; MAPPING-ORDERS section 14: module_links.* was written 11-15, so it is checked here;
+# ACCEPTANCE: Module Linking's BRANCH commands on Melanikus's path (2026-11-16; MAPPING-ORDERS section 14: module_links.* was written 11-15, so it is checked here;
 # rows AvP-docs/engine/inteng/reassess/module-linking-verify-dietrich.md ML-V-1..8, ML-V-11). Every step is a click on a module or a key / bar item he uses; every check reads the PICTURE.
 # What inteng draws after each link command (FUN_004c17a0, called from FUN_004c1a90 after each one): every module white, then the base's tree (FUN_004c0720: the base blue, a link
 # with no branch yellow, a link with a branch green, red while its branch is CLOSED (+0xc), its branch walked only while OPEN (+0x10)), then the picked modules magenta 0x7f007f.

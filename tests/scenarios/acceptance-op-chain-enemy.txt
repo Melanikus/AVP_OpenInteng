@@ -59,7 +59,7 @@ expect-dialog Select Strategy
 picture 2
 click-button Enemy
 wait 400
-# THE FORM (Frost 2026-11-24, the owner's forms for alpha.7): Assign opens the enemy's form where its view opened (strategy_forms_paths.cpp EnemyRows): the Mission drop-down,
+# THE FORM (2026-11-24, the owner's forms for alpha.7): Assign opens the enemy's form where its view opened (strategy_forms_paths.cpp EnemyRows): the Mission drop-down,
 # Local Guard; the death target's check box on, as the page's "Turn Death Target On"
 expect-dialog chainE : Enemy
 expect-dialog-text Wait then wander|(none)

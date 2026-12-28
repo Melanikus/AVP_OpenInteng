@@ -39,7 +39,7 @@ picture 5
 expect-screen Strategy Data
 expect-not-empty
 
-# THE "Switch Properties" FORM (Vasquez 11-16, from Frost's hand-over; strategy-data.md S-K52-3 / S-K52-6; FUN_0052e1a0 builds it, FUN_0052e7f0 fills it and keeps what Ok gave, the form's own
+# THE "Switch Properties" FORM (11-16, from Frost's hand-over; strategy-data.md S-K52-3 / S-K52-6; FUN_0052e1a0 builds it, FUN_0052e7f0 fills it and keeps what Ok gave, the form's own
 # method FUN_0052ece0 (vtable 0x5af930) answers; re-read on f52e1a0.txt). opslev01 holds flags 0, Mode 1 (Wait), Time 0, Security 0 (read by the game's loader, verify_strategy).
 # P (slot 0xd87a90, 0x52da56): the form filled from the switch: Wait ticked; Rest off; Reversed ticked (neither & 2 nor & 4); the boxes in their order Timer, Wait, Toggle, Rest, Time Delay,
 # Time Delay (Autoexec), Reversed, Same, None; the seconds "%.3f" of Time / 65536 with the zeros and the point cut ("0"), then Security ("0")

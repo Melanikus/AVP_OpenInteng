@@ -1,9 +1,9 @@
-# ACCEPTANCE: EVERY FIELD of a MISSION OBJECTIVE (70) above its alterations on Melanikus's path, the saved copy read back through the game's own loader (Drake, 2026-11-17;
+# ACCEPTANCE: EVERY FIELD of a MISSION OBJECTIVE (70) above its alterations on Melanikus's path, the saved copy read back through the game's own loader (2026-11-17;
 # reassess/strategy-closeout-drake.md E-3; reassess/strategy-data-kinds.md S-K70-1..6; the alterations are acceptance-strategy-mission-alterations). Breakout (a read-only stock copy) holds "end", a
 # VIRTUAL object's Mission Objective: Description 0, Completed 0, Order 0, flags 3 (shown, possible), Special 1 (complete level), no alterations (kind-survey). The path: the file opened as a double
 # click, the bar, Find Object, the right button's Edit Strategy, the fields changed, Ok, File > Save a copy. The copy must hold Description 5, Completed 9, Order 7, flags 0, Special 0, and every
 # other strategy byte for byte.
-# THE FORM (Dietrich 2026-11-24, the owner's "no more text that can be clicked, our pretty drop downs"; strategy_forms_objects.cpp): "end : Mission Objective" where the page was: the three
+# THE FORM (2026-11-24, the owner's "no more text that can be clicked, our pretty drop downs"; strategy_forms_objects.cpp): "end : Mission Objective" where the page was: the three
 # number boxes (written at Ok), Shown, Possible and Special as drop-downs (written as they are picked), the alterations list (empty here). Opened again after Ok, it shows what was written.
 # RED on exe-cache/e9fa8b20.exe (bishop-int before this kind's form): Edit Strategy opens the page, not the form (the first expect-dialog fails).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Breakout.RIF

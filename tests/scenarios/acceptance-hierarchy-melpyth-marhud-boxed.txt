@@ -1,4 +1,4 @@
-# ACCEPTANCE: Hierarchy, Melanikus's own way, on the file (Bishop, 2026-11-16). This file says what FINISHED is for this path.
+# ACCEPTANCE: Hierarchy, Melanikus's own way, on the file (2026-11-16). This file says what FINISHED is for this path.
 # The words: "HIERARCHY TO SEE HUD AND WEAPONS ANIMS", "DO I SEE THE PIXELS OF A POP UP", "CLICKING THAT SHIT ACTUALLY DOES SOMETHING".
 # The behaviour is inteng's, traced: AvP-docs/engine/inteng/reassess/hierarchy-trace.md (Select Hierarchy FUN_0048b8a0, open FUN_0048b550,
 # Select Sequence FUN_0048bc10, list dialog FUN_00475bf0). The examples are read from the file itself: reassess/hierarchy-examples.md

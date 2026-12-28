@@ -1,4 +1,4 @@
-# ACCEPTANCE: inteng's own save points (Dietrich, 2026-11-16; Bishop's ruling, rule 10d "like inteng did": the editor saves AUTOMATICALLY at exactly inteng's points, each one written over
+# ACCEPTANCE: inteng's own save points (2026-11-16; Bishop's ruling, rule 10d "like inteng did": the editor saves AUTOMATICALLY at exactly inteng's points, each one written over
 # the opened file with LevelSave_Over). The path: Genshd1, Module Linking, shedent03 made current, AutoLink > Module (delete old), Exit, and the level FILE holds the run's links with NO Save
 # pressed. inteng: the end of FUN_004c8930 (AutoLink) writes the level file (FUN_004719e0 at 0x4c8acd, no question), and Module Linking's Exit writes it again only when something changed
 # since (FUN_004c3b90 0x4c3ea3, FUN_004c3f40 0x4c3f5e). ONE .bak A SITTING (Bishop's ruling B): the run's first save keeps the level as it was opened as "<file>.bak". A HIDDEN RUN never

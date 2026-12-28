@@ -119,7 +119,7 @@ static void TestTheStart()
 	Check(strcmp(data, "none") == 0, "it names no data folder: in the game's Tools folder the editor takes the game's folder above it (game_folder.h), and "
 		"anywhere else the mapper adds their own (the editor says so at its start)");
 
-	// No Level= either (Bishop 2, 11-22): it is read only by a hidden test run (-picture); someone at the screen opens a level by giving it to the editor
+	// No Level= either (11-22): it is read only by a hidden test run (-picture); someone at the screen opens a level by giving it to the editor
 	char level[16];
 	GetPrivateProfileStringA("Editor", "Level", "none", level, sizeof(level), full);
 	Check(strcmp(level, "none") == 0, "and no Level=: only a hidden test run reads it");

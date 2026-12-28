@@ -218,7 +218,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	// MOUSE (Dietrich 11-18, Waypoint by mouse, P4): verify_waypoint <opened> <copy> mouse <alien count after> [<a>-<b>:<flags> ...]. Exactly one module's WAYPOINT chunk differs (it may be
+	// MOUSE (11-18, Waypoint by mouse, P4): verify_waypoint <opened> <copy> mouse <alien count after> [<a>-<b>:<flags> ...]. Exactly one module's WAYPOINT chunk differs (it may be
 	// new: an AI module's first); its ground list is as it was; its alien list has that many waypoints, each one past the old count a box 2000 across each way and 2000 high (scale 1)
 	// with its aim point in its middle; each a-b:flags: a's link to b has exactly those flags, b's to a the mirror (One way 1 and One way back 2 swapped). Every other module as it was.
 	if (argc >= 5 && strcmp(argv[3], "mouse") == 0)

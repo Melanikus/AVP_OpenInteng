@@ -8,7 +8,7 @@ state
 click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 wait 400
-# THE FORMS (Frost 2026-11-24, the owner's forms for alpha.7): a generator (79) and an enemy (69) edit in a form now (strategy_forms_paths.cpp), on every route: each
+# THE FORMS (2026-11-24, the owner's forms for alpha.7): a generator (79) and an enemy (69) edit in a form now (strategy_forms_paths.cpp), on every route: each
 # route below opens it (the dialog "<name> : Generator" / ": Enemy"), and Escape closes it as it closed the page
 # (1) Find Object, the bar's Edit Strategy
 click-bar Find Object

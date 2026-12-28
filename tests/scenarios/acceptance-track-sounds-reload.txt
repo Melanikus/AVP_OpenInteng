@@ -1,4 +1,4 @@
-# GUARD, NOT A RED (Frost 2026-11-24, Bishop's order for beta.0's third cut: the reload audit's HELD 2, Tao 1, memory safety). MEASURED GREEN ON THE CUT (exe-cache/61c26c12.exe, the
+# GUARD, NOT A RED (2026-11-24, Bishop's order for beta.0's third cut: the reload audit's HELD 2, Tao 1, memory safety). MEASURED GREEN ON THE CUT (exe-cache/61c26c12.exe, the
 # measure on 78211c17): this path does not reach HELD 2 there, because Track Editing's edits stay in the track's working copy until Stop Track Edit writes them back, AFTER the screen
 # change's reload check (no "view: the level as edited is shown" in the run), and its Delete stops the track first. It guards the order: A PLAYING TRACK'S SOUNDS are let go before its
 # level goes. Track Editing's Play (0x514) plays the object's track with its sounds, the level's own (GetSoundForMainRif). Leaving the screen (Stop Track Edit, 0x51c, goes to Object

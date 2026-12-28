@@ -1,4 +1,4 @@
-# ACCEPTANCE: Hierarchy's MENU WALK (Dietrich, 2026-11-16; hierarchy-100 PLAN.md): every item of the bar and of the right-click pop-up clicked once, and what inteng does
+# ACCEPTANCE: Hierarchy's MENU WALK (2026-11-16; hierarchy-100 PLAN.md): every item of the bar and of the right-click pop-up clicked once, and what inteng does
 # then, read from the disassembly (rows: AvP-docs/engine/inteng/reassess/hierarchy-view-sound-dietrich.md, K-* and C-*). The path: the file opened by start-args, the bar and
 # the pop-up clicked, the dialogs answered by their own edits and buttons; nothing typed into a prompt of ours. The file is a read-only copy of the MelPyth_MarHUD.RIF
 # (hostile input, as every rif); it holds 12 sounds (001 to 012).
@@ -51,7 +51,7 @@ click-button Ok
 expect-dialog-kind form
 expect-dialog Sound Edit
 expect-dialog-text Not Set|5|40|0|100
-# edobtype's own Sound Edit window, the one the placed sounds, the tracks and the placed hierarchies open (Dietrich 2026-11-18, row C-4e): the wav name an editable combo of the sound
+# edobtype's own Sound Edit window, the one the placed sounds, the tracks and the placed hierarchies open (2026-11-18, row C-4e): the wav name an editable combo of the sound
 # folder's wavs, the Play button (1065), the caption "Sound Edit - %s" with DAT_008f4dac: the game's folder, "Sound\", the level's SOUNDDIR and "\" (FUN_004f68b0; the base 0x57a909)
 expect-field-has dialogbuttons Play
 # the title names the folder, not its path: inteng's caption is "Sound Edit - %s" with the full folder (the game's folder, "Sound\", SOUNDDIR, "\"), but the editor

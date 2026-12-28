@@ -710,7 +710,7 @@ int main()
 		slopedHung += in ? 1 : 0;
 	}
 
-	// Vasquez 11-20, module 05: its ceiling in two parts joined only through the floor (a wall strip over two doorways overlapping the main ceiling's box with no link: the
+	// 11-20, module 05: its ceiling in two parts joined only through the floor (a wall strip over two doorways overlapping the main ceiling's box with no link: the
 	// parts are joined where boxes touch only while the network is apart). Two halls side by side (floor, up a 3 m wall, the ceiling back), 1.1 m apart in z so their
 	// ceilings' boxes touch, and a marine's walk across their floors: the two ceilings' boxes are linked, aliens only
 	printf("CLIMBING BOXES THAT TOUCH ARE LINKED, THOUGH THE FLOOR JOINS THEIR NETWORK ALREADY\n");

@@ -1,4 +1,4 @@
-// host_autoplot_levels_test.cpp: THE LEVELS (autoplot_levels.h; Bishop 11-20, the owner's "get our auto-plot waypoint system to work": the AI modules the volume planner
+// host_autoplot_levels_test.cpp: THE LEVELS (autoplot_levels.h; 11-20, the owner's "get our auto-plot waypoint system to work": the AI modules the volume planner
 // leaves as "stairs or levels"). Made-up floors on the planner's 600 mm grid: a split level joined by four treads (Genshd1's opscen02 / opscen03 and MAIN03), a pipe run's
 // top (a fitting, not a level), a platform with no stairs (its riser climbed, aliens only, as stock's MAIN03 links its levels), two storeys over one another with no stair
 // (never linked through the ceiling), and no cells at all. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
@@ -189,7 +189,7 @@ int main()
 		CHECK(exitLower >= 0 && plan.boxes[(size_t)exitLower].floor == lower && Linked(plan, exitLower, lower), "exit 0 stands on the lower level, linked to it");
 		CHECK(exitUpper >= 0 && plan.boxes[(size_t)exitUpper].floor == upper && Linked(plan, exitUpper, upper), "exit 1 on the upper level, linked to it");
 
-		// THE LEVEL ROOMS (the second cut's seam, Bishop 11-20: the volume planner shapes each room as it shapes a module, its climb-ins and entries; the stairs link them):
+		// THE LEVEL ROOMS (the second cut's seam, 11-20: the volume planner shapes each room as it shapes a module, its climb-ins and entries; the stairs link them):
 		// one a flat level, its floor boxes and the exits standing on them; a stair is in no room
 		CHECK(plan.rooms.size() == 2, "two level rooms, the lower and the upper (" + std::to_string(plan.rooms.size()) + ")");
 
@@ -407,7 +407,7 @@ int main()
 		CHECK(vp.volumes && vp.volumeKind == "duct" && vp.exitsCovered == 2 && vp.parts == 1, "a duct, shaped, both exits held, one network (" + vp.volumeKind + ")");
 	}
 
-	// 9. STEPS04 (Genshd1's AI module 215, Frost 11-20; Dietrich's 544831f0 left it "NOT SHAPED: a corridor with no side to climb", both exits D4 FAILS): ONE STRAIGHT FLIGHT
+	// 9. STEPS04 (Genshd1's AI module 215, 11-20; Dietrich's 544831f0 left it "NOT SHAPED: a corridor with no side to climb", both exits D4 FAILS): ONE STRAIGHT FLIGHT
 	// and nothing else, as levels.exe reads the stock file: 10 treads 7.8 m wide (x 18807..26601) and 780 mm deep, each 390 mm over the one before, from y 7403 at z 7793 to
 	// y 3895 at z 15587; ceilings at y 2900 over the lower half and y 1000 over the upper; a doorway at each end. No flat rectangle reaches a level's 2400, so the levels'
 	// rule has no level: the flight must still come back as a floor-walk network, a stair joining both exits
@@ -468,7 +468,7 @@ int main()
 		CHECK(vp.parts == 1, "one network (" + std::to_string((long long)vp.parts) + " parts)");
 	}
 
-	// 10. OPSCEN03 (Genshd1's AI module 153; Drake for Dietrich 11-20: "does AutoPlot_LevelsVolumes handle a room with only TWO floors at two heights?"), as levels.exe reads
+	// 10. OPSCEN03 (Genshd1's AI module 153; Drake for 11-20: "does AutoPlot_LevelsVolumes handle a room with only TWO floors at two heights?"), as levels.exe reads
 	// the stock file: an upper floor at y -15586 (z 81050..85726, with the first tread at its height), four treads 780 mm deep, 390 mm each, down to the lower floor at
 	// y -13638 (z 88844..97416), 6 m across (20 cells of 300); its exits: Ops02 at the upper end (-60684 -15596 80950), Ops01 at the lower floor's side (-57076 -13648 93520)
 	for (int withTreads = 1; withTreads >= 0; withTreads--)
@@ -602,7 +602,7 @@ int main()
 
 	// ---- AN EXIT POINT IN ITS OWN FLOOR BOX (SHED04, AI 225, in Hudson's whole-map runs 220016 and 221129, Vasquez: the levels' floor box ran 107 past the doorway's middle
 	// and held the entry point, so the route was 0>0..0, one box with no aliens-only link: AlienShouldBeCrawling said no and the hunter stood, why=HUNT-STANDING). A floor that
-	// runs 150 past its east doorway's middle, the exit point there 750 over the floor. (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// runs 150 past its east doorway's middle, the exit point there 750 over the floor. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the floor box keeps its
 	// floor to its end and holds the point too, every floor cell held, both exits held, no centre shared (as bishop-int plots it today)
 	{
@@ -713,7 +713,7 @@ int main()
 	// ---- AN EXIT ON A STAIR'S SIDE (PROC04, Genshd1 AI 349, in whole-adc1d8d6: one stair 9.5 m high, its exit to AI 106 on its side at mid-height; taken for an exit in mid-air,
 	// the box's top came down under the point and 147 of its 164 floor cells were in no box; PROC05 the same). A bottom level and a stair rising 300 a row to 8.7 m over it, an
 	// exit on the stair's -z side 750 over its tread there, its way through -z: the point stands on the stair, so the box keeps its height: the top tread still held,
-	// both exits held, no centre shared. (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// both exits held, no centre shared. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the stair
 	// box holds the point too
 	{
@@ -753,7 +753,7 @@ int main()
 	// within 1.2 m of it in plan, the nearest 2.2 m away and 3.4 m over it; taken for an exit in mid-air, the box's top came down under the point and 147 of its 164 cells
 	// were in no box). The stair of AN EXIT ON A STAIR'S SIDE with a low wing off its +z side along its foot, so its bounding box runs 6 m along z over the whole stair; the
 	// exit point in that box over the stair's middle, 1.8 m past its cells, its way through +z: no floor under it, so it is no exit in mid-air: the box keeps its height
-	// (the top tread held), both exits held, no centre shared. (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// (the top tread held), both exits held, no centre shared. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So
 	// the stair box holds the point too
 	{
@@ -837,7 +837,7 @@ int main()
 
 	// ---- A BANK BESIDE AN EXIT OVER THE FLOOR (Frost's review 11-21: the trench floor 4.6 m under the point but a bank 0.5 m under it within reach in plan, so it is no exit in
 	// mid-air). The trench of AN EXIT IN MID-AIR OVER A TRENCH with the exit point beside the -z bank, 0.5 m over its row there: the stair box keeps its height (the bank's
-	// top row held). (B), Bishop 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
+	// top row held). (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the stair box
 	// holds the point too, and the exit box's centre is then in the stair box: 1 centre shared, NAMED (the repair's V2 moves it or the checker refuses the module: the
 	// queued item's case)

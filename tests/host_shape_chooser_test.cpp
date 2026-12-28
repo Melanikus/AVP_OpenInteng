@@ -159,7 +159,7 @@ int main(int argc, char **argv)
 
 	printf("\n");
 
-	// 1b (Drake 11-17): each entry carries the name the game's loader keeps the shape by (EXTOBJNM "object@file", else RIFFNAME), which the chooser's preview finds the shape's
+	// 1b (11-17): each entry carries the name the game's loader keeps the shape by (EXTOBJNM "object@file", else RIFFNAME), which the chooser's preview finds the shape's
 	// place in the game's list with; an outside shape of the stock level always has one of the two
 	bool gameNamesRight = !list.empty();
 	std::string firstNoGameName;

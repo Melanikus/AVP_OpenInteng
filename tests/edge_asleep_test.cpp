@@ -173,7 +173,7 @@ static void TestDoNothing()
 		"StopIfTheGameWantsToAsk 11442, TakePictureIfDue 5395, TheLevelStartedAgain 5687)");
 }
 
-// The watch-only hooks of the lane probe and of SAY marks (Frost 2026-11-21): each real one first asks whether a run of Hudson's or SAY marks
+// The watch-only hooks of the lane probe and of SAY marks (2026-11-21): each real one first asks whether a run of Hudson's or SAY marks
 // is on, "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)" or "if (!SayMarksAreOn || HudsonRunIsOn)", and returns. In the editor neither is ever
 // on: HudsonRunIsOn is the game's first value, false, and SayMarksAreOn is set only by hudson_saymarks.cpp:27, which the editor doesn't
 // compile. So each comes back at once, and the words handed to SAY marks are left as they were.

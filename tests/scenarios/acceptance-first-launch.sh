@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-first-launch.sh <editor exe>: THE FIRST START WORKS OUT OF THE BOX (Drake 2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX": a fresh
+# acceptance-first-launch.sh <editor exe>: THE FIRST START WORKS OUT OF THE BOX (2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX": a fresh
 # install stopped at once with "AVP_OpenInteng.ini beside the program needs [Editor] with DataFolder=", as the release zip's ini names no data folder).
 # The editor goes in a FAKE game folder's Tools folder ("fake game\Tools", with a space as "Aliens versus Predator Classic" has), with the release zip's AVP_OpenInteng.ini
 # beside it byte for byte (dist/AVP_OpenInteng.ini of this script's tree: no DataFolder=, no Level=), and is started hidden (-picture), five ways:
@@ -47,7 +47,7 @@ ok() { echo "  ok  $*"; }
 bad() { echo "  FAILED  $*"; fail=1; }
 
 # THE WORK FOLDER IS DELETED IN PARTS (the fake game when it is made again, the program's folders before each case), so it must be inside AvP-builds-excluded FOR REAL
-# (Vasquez's review, Bishop 2 11-22): written under it, with no ".." and no backslash anywhere in it (FIRST_LAUNCH_WORK=$X/../x would reach outside); and, before
+# (Vasquez's review, 11-22): written under it, with no ".." and no backslash anywhere in it (FIRST_LAUNCH_WORK=$X/../x would reach outside); and, before
 # anything is made or deleted, each folder's real place (its links and junctions followed; for one not made yet, the nearest folder above it that is there) under the
 # real AvP-builds-excluded. Anything else stops the run, saying so, with nothing made or deleted
 case "$work" in "$X"/*) ;; *) echo "FAIL: the work folder has to be inside AvP-builds-excluded: $work"; exit 1 ;; esac
@@ -143,7 +143,7 @@ echo "$out" | tail -2 | sed 's/^/    /'
 [ "$code" != 0 ] && ok "it stopped (exit $code)" || bad "it ended with 0 with no data folder"
 echo "$out" | grep -q "the editor can't find the game's files. Put it in the game's own Tools folder" && echo "$out" | grep -q "as DataFolder= under \[Editor\]" \
 	&& ok "saying: put it in the game's Tools folder, or name the game's folder as DataFolder=" || bad "not saying how to fix it"
-# THE FIRST-LAUNCH SETUP (Drake 2026-11-23; the owner via Bishop 2: "say 'Open inteng is in <...> expected to reside in ..steamapps or ...\Tools or Program
+# THE FIRST-LAUNCH SETUP (2026-11-23; the owner via Bishop 2: "say 'Open inteng is in <...> expected to reside in ..steamapps or ...\Tools or Program
 # files..\Fox\AVP..' and note if it has or has not found maps around it", "ask the user if he wants to set DataFolder="; first_launch_screen.h). Its words go to
 # the error output too ("first launch: ..."); with nobody at the screen its answer is Not now, and the editor closes as before.
 # RED on exe-cache/59d8e78c.exe (the start as it was): the five checks of the setup's words FAILED, only the stop's words were there; "nothing written" holds

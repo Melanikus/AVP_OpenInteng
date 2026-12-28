@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-plugin-map.sh <editor exe>: A MAP MADE BY OUR BLENDER PLUGIN, CHECKED ON THE MAPPER'S PATH THROUGH OPEN INTENG (Dietrich 2026-11-28, Bishop's order for the
+# acceptance-plugin-map.sh <editor exe>: A MAP MADE BY OUR BLENDER PLUGIN, CHECKED ON THE MAPPER'S PATH THROUGH OPEN INTENG (2026-11-28, Bishop's order for the
 # owner's goal: "I need to make a map from zero to fully test"; the BlendAvP milestone's checking end). It runs on ANY such map, so every plugin-made map is checked
 # the same way: PLUGIN_MAPS names them (one .rif path a line); without it, the two of 11-21, BlendAvP's "hello" level (one room, game textures, a light, a start):
 # AvP-blender/blendavp-hello/hello.rif (multiplayer, sha256 d41612ca...) and hello_sp.rif (single player, 6bf2aa96...), the very files then copied into the Steam.

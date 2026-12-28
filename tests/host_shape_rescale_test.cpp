@@ -687,7 +687,7 @@ static void KeyScale(std::string const &levelPath, std::string const &copyFolder
 	Check(fabs(rescaleAfter - wanted) <= fabs(wanted) * 1e-12, "the first SHPEXTFN's rescale is the old one x 10/7 x 0.7: " + std::to_string(rescaleAfter) + " (was " + std::to_string(rescaleBefore) + ")");
 }
 
-// V-30a (object-placement.md; Vasquez 11-17): inteng's rebuild after a scale (FUN_0050f570, 0x50fce0-0x50fd05) MAKES a SHPCENTR when the shape has none. No stock outside shape lacks one,
+// V-30a (object-placement.md; 11-17): inteng's rebuild after a scale (FUN_0050f570, 0x50fce0-0x50fd05) MAKES a SHPCENTR when the shape has none. No stock outside shape lacks one,
 // so the test takes the chunk out of a one-user outside shape first (the level put together again and handed to the game's loader), then scales it by 2: the shape holds a SHPCENTR
 // again, its centre (max + min) / 2 of the new extents.
 static void CentreMade(std::string const &levelPath)

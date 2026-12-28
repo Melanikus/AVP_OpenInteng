@@ -11,7 +11,7 @@ pick-poly 166 130
 pick-poly 166 131
 expect-status 2 selected
 item 0xc7
-# inteng's confirm box (FUN_005746b0; TM-C H6, Drake 11-18: it was a typed y)
+# inteng's confirm box (FUN_005746b0; TM-C H6, 11-18: it was a typed y)
 expect-dialog-kind confirm
 click-button Yes
 expect-no-dialog

@@ -1,4 +1,4 @@
-# ACCEPTANCE (a guard, green from the start: ours already matched; Bishop 11-18, strategy-data.md S-65): THE VIEW DISTANCE NEVER HIDES THE EDITOR'S ICONS ON STRATEGY DATA, on the path (Invasion, the
+# ACCEPTANCE (a guard, green from the start: ours already matched; 11-18, strategy-data.md S-65): THE VIEW DISTANCE NEVER HIDES THE EDITOR'S ICONS ON STRATEGY DATA, on the path (Invasion, the
 # file opened as a double click). inteng's culling FUN_00522a30 (every frame of page 0, FUN_00522980 0x522a1a, and of the sub-loops, FUN_00529370) looks only at the records whose shape (+0) is at or
 # after DAT_008f588c, the level's first shape (0x522a48): FUN_0042c700 puts inteng's 0x13 built-in shapes first and gives back 0x13 (0x42c7ca, kept by FUN_0046e700 0x46ed8e). A virtual object's
 # record is built from the built-in shape 13 (FUN_00539ee0(0xd, ...), FUN_004b2590 0x4b268a puts it at +0), so with the distance at 0 the modules far off go and the light blue V stays.

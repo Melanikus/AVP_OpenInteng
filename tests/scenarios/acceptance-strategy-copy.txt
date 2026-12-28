@@ -1,4 +1,4 @@
-# ACCEPTANCE: Copy Strategy's replace question, THE PATH (Frost, 2026-11-16; strategy-data.md 1:1 TABLE rows S-80 and S-36, Phase 2 batch 1).
+# ACCEPTANCE: Copy Strategy's replace question, THE PATH (2026-11-16; strategy-data.md 1:1 TABLE rows S-80 and S-36, Phase 2 batch 1).
 # FUN_00528340: for each picked target that has a strategy FUN_00521860 does not call replaceable, unless an earlier answer was "Yes All" (10: replaced without asking) or "No All" (0xb: passed by without
 # asking), FUN_00529f30 asks "%s already has a strategy\nDo you want to replace it?" (0x5ee1b4): 400 x 200, four 0x32 x 0x10 buttons at y 0x96: "Yes All" 0x28 (10), "Yes" 0x82 (3), "No" 0xdc (2),
 # "No All" 0x136 (0xb) (method 0x52a100); 2 and 0xb pass the target by (0x5284fb), every other answer replaces, ESCAPE TOO (FUN_0057c800 answers 1 for Escape, 0x57cca4).
@@ -17,7 +17,7 @@ click-win 120 500 right
 click-popup 4
 expect-dialog Select Strategy
 click-button Door
-# (Drake 2026-11-25: a Door edits in a FORM now, strategy_forms_modules.cpp: its view is the form, a dialog, and Escape closes it)
+# (2026-11-25: a Door edits in a FORM now, strategy_forms_modules.cpp: its view is the form, a dialog, and Escape closes it)
 expect-dialog APCmod : Door
 key Esc
 wait 300

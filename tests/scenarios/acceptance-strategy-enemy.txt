@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data's ENEMIES and GENERATORS (kinds 69 / 79) on the path (Drake, 2026-11-16; reassess/strategy-data-kinds.md S-KC-6, S-11, S-K69-0..5 / -end, S-K79-0..3 / -end).
+# ACCEPTANCE: Strategy Data's ENEMIES and GENERATORS (kinds 69 / 79) on the path (2026-11-16; reassess/strategy-data-kinds.md S-KC-6, S-11, S-K69-0..5 / -end, S-K79-0..3 / -end).
 # Stat101 (a stock level, read only; 9 paths): Find Object lists the enemies and generators (S-11), a chosen one is the current object; Assign offers its class's one kind (an enemy: Enemy, a generator:
 # Generator; S-KC-6) and the view opens at once; the Mission line opens "Select Mission Type" (a marine's six buttons, a generator's two), the path line "Select Path" (the level's paths, "%d  %s");
 # Escape ends the view (and fixes the path data, S-K69-end: not on the screen); Edit Strategy opens it again with what was stored. Every step is a click on what is drawn.
@@ -23,7 +23,7 @@ expect-dialog Select Strategy
 expect-field dialogbuttons Enemy 222 184 200 16|Cancel 454 539 100 16
 click-button Enemy
 wait 400
-# THE FORM (Frost 2026-11-24, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): the view's lines are the form's rows now
+# THE FORM (2026-11-24, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): the view's lines are the form's rows now
 # (strategy_forms_paths.cpp EnemyRows): Mission (a drop-down), Path (a drop-down, a path follower's only), the death target's on / off (a check box) and the Death Target
 # (a drop-down, "(none)" for none). A new enemy's death target is on, as the page said ("Turn Death Target On")
 expect-dialog marine20 : Enemy
@@ -77,7 +77,7 @@ expect-dialog Select Strategy
 expect-field dialogbuttons Generator 222 184 200 16|Cancel 454 539 100 16
 click-button Generator
 wait 400
-# THE FORM (Frost 2026-11-24, the owner's forms for alpha.7): the generator's Edit opens its form (strategy_forms_paths.cpp GeneratorRows): Mission, then Path for a path follower
+# THE FORM (2026-11-24, the owner's forms for alpha.7): the generator's Edit opens its form (strategy_forms_paths.cpp GeneratorRows): Mission, then Path for a path follower
 expect-dialog generator02 : Generator
 expect-dialog-text Hunt
 picture 5

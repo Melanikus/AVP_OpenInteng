@@ -1,4 +1,4 @@
-# ACCEPTANCE: V-17, R's link and hold C (Dietrich, 2026-11-17; reassess/object-placement.md OP-114, OP-115, V-17; reassess/op-moving-dietrich.md). While an object flies, R gives inteng's camera object
+# ACCEPTANCE: V-17, R's link and hold C (2026-11-17; reassess/object-placement.md OP-114, OP-115, V-17; reassess/op-moving-dietrich.md). While an object flies, R gives inteng's camera object
 # kind 1 (0x4dc4e8), whose frame code FUN_00580a40 puts the camera at the object's place plus (0, 0, -distance) turned by C = the object's matrix x rotY(yaw) x rotX(pitch), facing as C does; hold C
 # (0x4dc390-0x4dc49f, every frame): numpad 8 / 2 the pitch +50 / -50, numpad 4 / 6 the yaw -50 / +50 (in 0 .. 4095), A / Z the distance -50000 / +50000 of inteng's units (500 mm), never below 0. R again lets
 # go of it: the camera stays where the orbit put it (0x4dc534-0x4dc593). Ours set the camera back along its OWN facing, swung it with its own turn keys, and changed the distance at the camera speed.

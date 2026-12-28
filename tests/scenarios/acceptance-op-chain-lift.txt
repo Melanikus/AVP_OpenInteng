@@ -43,7 +43,7 @@ expect-field camera -72772 2325 102559 0 0
 click-win 500 300 right
 click-popup 3
 wait 400
-# (Drake 2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
+# (2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
 expect-dialog liftplt : Platform Lift
 expect-dialog-text Starts enabled|Once enabled , continues working until switched off
 click-combo 1

@@ -1,6 +1,6 @@
 # ACCEPTANCE, part 1 of 2 (the same run name as part 2): inteng's camera keys (Classic: A forward, Z back, the arrow keys strafe) and the camera speed that is KEPT (inteng saves DAT_005f071c: FUN_004732a0 writes it, FUN_00473430 reads it back).
 # The owner's word 11-16 ~10:45: "Let's use that then (A/Z) and remove the wasd layout". Shift held is inteng's own GLIDE (FUN_0053db40: acceptance-camera-glide.txt); the Shift x4 named addition is gone
-# (Bishop 11-16 12:5x: inteng's own Shift answers the "SHIFT to move fast we can still use?"), so the old Shift+A ratio check is gone with it.
+# (11-16 12:5x: inteng's own Shift answers the "SHIFT to move fast we can still use?"), so the old Shift+A ratio check is gone with it.
 # Part 1: A held moves the view; each arrow key strafes it (the view changes); ] three times raises the speed from 6 to 15; the run ends and the ini keeps it.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on

@@ -1,4 +1,4 @@
-# ACCEPTANCE: the TELEPORT (67) on Melanikus's path, on a MADE level, the saved copy read back through the game's own loader (Drake, 2026-11-17; reassess/strategy-closeout-drake.md E-5;
+# ACCEPTANCE: the TELEPORT (67) on Melanikus's path, on a MADE level, the saved copy read back through the game's own loader (2026-11-17; reassess/strategy-closeout-drake.md E-5;
 # reassess/strategy-data-kinds.md S-K67-1..3). No stock level holds a Teleport and no class takes 67 (S-K67-0: Assign never makes one), so inteng can only edit one a level already holds: the
 # level is MADE fresh by the run, by a test tool (make_strategy_level: a copy of Genshd1 whose placed object med02J holds a new Teleport: no target, Type 0; never by hand). The path: the made
 # file opened as a double click, the bar, Find Object, the right button's Edit Strategy: "Teleport to :not selected", "Teleports all"; the Type line twice ((Type + 1) % 4: marine, then alien);

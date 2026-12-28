@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data, THE PATH (Frost, 2026-11-16, Bishop's order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
+# ACCEPTANCE: Strategy Data, THE PATH (2026-11-16, Bishop's order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
 # THE PATH means what Melanikus does with the mouse, nothing else: the file is OPENED (start-args, as a double click), the BAR is clicked to reach the screen (click-bar: the pointer goes to the top edge, a title and an item are
 # clicked where the editor draws them), an object is CLICKED in the 3D view, the RIGHT button opens the pop-up (inteng's second menu table: FUN_004b7c50 -> FUN_004b8350) and an entry of it is clicked, the window that opens is
 # answered by clicking its buttons or typing in its box. No select-row, no "item 0x..", no typed answers where inteng shows buttons. Every block names the inteng code it is traced from (dump-all-3.txt).
@@ -72,7 +72,7 @@ key Esc
 click-win 120 500 right
 click-popup 3
 expect-status Edit Strategy
-# (Drake 2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: the dialog over the level, where the page was drawn in the panels)
+# (2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: the dialog over the level, where the page was drawn in the panels)
 expect-dialog APCmod : Door
 wait 300
 expect-field-has dialogcombos Proximity_door
@@ -137,7 +137,7 @@ type AcceptVO
 key Enter
 expect-no-dialog
 # the camera goes back so that the new object is in front of it, then a click in the middle of the view lands on its icon
-# (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; Drake 11-16. From 1450 mm behind it the new object's light
+# (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; 11-16. From 1450 mm behind it the new object's light
 # blue V fills the middle of the view, its left arm across (378, 300), where the clicks are; its middle, between the arms, is the module behind it)
 camera 0 0 -1450 0
 wait 400
@@ -313,7 +313,7 @@ click-popup 1
 type KindsVO
 key Enter
 expect-no-dialog
-# (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; Drake 11-16. From 1450 mm behind it the new object's light
+# (the camera verb, not "hold Z 1500": how far a held key steps back is timing, and on a busy run the click below took a module; 11-16. From 1450 mm behind it the new object's light
 # blue V fills the middle of the view, its left arm across (378, 300), where the clicks are; its middle, between the arms, is the module behind it)
 camera 0 0 -1450 0
 wait 400

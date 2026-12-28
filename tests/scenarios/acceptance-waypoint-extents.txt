@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Waypoint's CREATE WAYPOINT and EDIT EXTENTS as inteng (Vasquez 2026-11-17, reassess/waypoint-closeout-vasquez.md W-5; FUN_00584ee0 0x584f8f-0x5850f2, FUN_005846b0,
+# ACCEPTANCE (red first): Waypoint's CREATE WAYPOINT and EDIT EXTENTS as inteng (2026-11-17, reassess/waypoint-closeout-vasquez.md W-5; FUN_00584ee0 0x584f8f-0x5850f2, FUN_005846b0,
 # FUN_00585750 0x585778-0x5858c3 and 0x5862d2-0x58637a). Create Waypoint makes an EMPTY box at the AI module's master's place and goes straight into Edit Extents (the three views, centred on
 # the master, 50 mm a pixel); until a drag in two views has sized the box no menu command is read (Finish Extent Edit does nothing); the screen shows the box's size on each axis in millimetres
 # ("%d" of (max - min) / 100 of inteng's units). A drag in the top view sizes x and y, one in the side view z; then Finish Extent Edit is mode 1 again ("Alien Mode", "Waypoint :"). RED before:
@@ -19,7 +19,7 @@ item 5
 wait 400
 picture 1
 expect-hierarchy-count 0 Alien Mode
-# the three sizes, rows 2 to 4, each 0 (read as those rows exactly: the module's name lines below them can hold a 0 too, the waypoint display's names, Vasquez 11-20)
+# the three sizes, rows 2 to 4, each 0 (read as those rows exactly: the module's name lines below them can hold a 0 too, the waypoint display's names, 11-20)
 expect-field-has hierarchylines 2:0|3:0|4:0
 # no menu command is read while the box is sized
 item 0x13

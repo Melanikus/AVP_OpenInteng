@@ -1,4 +1,4 @@
-# ACCEPTANCE: AutoLink > Environment on the whole level, the path (Dietrich, 2026-11-16; rows ML-A-1..7 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md).
+# ACCEPTANCE: AutoLink > Environment on the whole level, the path (2026-11-16; rows ML-A-1..7 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md).
 # FUN_004c8930(0, deleteOld): every module in number order made current, its pictures drawn and read, its links written. inteng shows "Right click to cancel" at (200, 220) and the counter
 # "%03d" at (230, 180) (Frost's display; the pictures in the bottom-right grid are the owner's ruling, named) and a right press, read at the top of each module (0x4c899c), ends the loop with
 # the links made so far kept. Ours runs on a worker thread: the view goes on. Level: Invasion (310 modules with a shape, 308 with module data), a copy saved; the original is only read.

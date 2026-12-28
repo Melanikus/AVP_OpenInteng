@@ -215,7 +215,7 @@ static void TestPicks()
 	Check(exit && EditorBar_Run(exit->action, &host) && host.exitMode, "placement's Exit is the mode's Exit: the bar asks the editor for it");
 	host.screen = host::kIntengHub;
 	host.statusWords = nullptr;
-	// (Frost 11-18: Write C File, 0x10002, was the example; it is built now, so a still-[wip] item is: Light Sourcing's Acoustic type, 0xc1c03)
+	// (11-18: Write C File, 0x10002, was the example; it is built now, so a still-[wip] item is: Light Sourcing's Acoustic type, 0xc1c03)
 	Check(EditorBar_Run(0xc1c03, &host) && host.screen == host::kIntengHub && Is(host.statusWords, host::IntengMenus_Why(host::IntengTag::Wip)),
 		"a [wip] item does nothing but say why, on the status line");
 	host.prompt = 0;

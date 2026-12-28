@@ -1,4 +1,4 @@
-# ACCEPTANCE (a TEST for the owner, not a release; Bishop 11-20: "I want a test, not a release"): THE CONSOLIDATED AUTO-PLOT on chain A only, opscen03 (#153) - Ops01 (#158) - opscen02
+# ACCEPTANCE (a TEST for the owner, not a release; 11-20: "I want a test, not a release"): THE CONSOLIDATED AUTO-PLOT on chain A only, opscen03 (#153) - Ops01 (#158) - opscen02
 # (#154), on a private copy of the owner's v2d Genshd1 (autoplot-genshd1-v2, sha 21f1578e; dietrich-chain/Genshd1-v2d.RIF). The owner after playing v2d: "the game is not dealing well with
 # discreet squares", "we need to consolidate": fewer, bigger boxes (the floor tiles merged into rectangles of at most 4 m a side, the ceiling in lanes of up to 12 m), every lane rule kept.
 # The three selected by clicks and re-plotted with Auto-plot selected AI modules (it asks to replace the v2d waypoints: Yes); every other AI module stays as v2d. The yardstick: the chain was 239 boxes in v2d
@@ -28,7 +28,7 @@ expect-field waypointselection opscen03|Ops01|opscen02
 # ---- Auto-plot selected AI modules: v2d has waypoints in all three, so it asks to replace them
 click-bar Alien auto waypoint > Modules
 expect-dialog Alien auto waypoint
-# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: Vasquez 11-21)
+# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: 11-21)
 click-check 2
 click-button Ok
 expect-dialog-kind confirm

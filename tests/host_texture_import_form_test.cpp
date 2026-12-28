@@ -2,10 +2,10 @@
 // pure: no Windows call, no editor. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //   THE FORM: titled Import texture, its words name the picture, its name box starts with the name given, 128 and Fit ticked and see-through not, Ok and Cancel
-//   answering Ok and Escape, every part inside the window, no two parts over each other; 128 x 128 the one size ticked as it opens (Bishop 2, 2026-11-23:
+//   answering Ok and Escape, every part inside the window, no two parts over each other; 128 x 128 the one size ticked as it opens (2026-11-23:
 //   the stock levels' habit; 256 and 512 offered plainly, the retail game drawing them at their size, plan R1 settled from its code)
 //   READ BACK: as it opens, 128 / Fit / no; ticked otherwise, 512 / Stretch / yes, the name typed; a list that isn't the form's (one part missing) is refused
-//   THE SIZE LOCK (Vasquez 2026-11-29, Replace texture): titled Replace texture, the same 19 parts, the size boxes and two labels hidden, the first label saying
+//   THE SIZE LOCK (2026-11-29, Replace texture): titled Replace texture, the same 19 parts, the size boxes and two labels hidden, the first label saying
 //   the size; read back at 128 x 121; refused when read at another size, with a size ticked, with no lock, the import's form with a lock, and a lock no RIM takes
 //   THE ENDINGS: .png, .bmp, .jpg and .jpeg, any capitals; .gif, .jpe, .mp4, no ending, and a dot in a folder's name only, refused (.jpg and .jpeg: Drake
 //   2026-11-24, the owner's "Add JPEG in beta.0"; red on 2143de03, PNG and BMP only)
@@ -75,7 +75,7 @@ int main()
 	Check(inside, "every part inside the window (" + std::to_string(spec.width) + " x " + std::to_string(spec.height) + ")");
 	Check(apart, "no two parts over each other");
 
-	// AS WIDE AS ITS WORDS (Drake 2026-11-24: in inteng's own letters the second line ran 32 pixels past the window): with a font 8 pixels a letter, the longest
+	// AS WIDE AS ITS WORDS (2026-11-24: in inteng's own letters the second line ran 32 pixels past the window): with a font 8 pixels a letter, the longest
 	// line's words (drawn from 0x12 + 1 in) end inside the window with 0x12 to spare, and the label's box reaches no further than the window; with none, 460
 	auto const eight = [](std::string const &line) { return (int32_t)line.size() * 8; };
 	DialogFormSpec const wide = TextureImportScreen_Form("a_very_long_picture_name_indeed.png", "wall", eight);
@@ -114,7 +114,7 @@ int main()
 	Check(!TextureImportScreen_Read(shorter, &answers), "a list of parts that isn't the form's is refused (then nothing is imported)");
 	Check(TextureImportScreen_Read(spec.widgets, &answers) && answers.width == 128 && answers.height == 128, "the import's answers carry its side as the width and the height");
 
-	// THE SIZE LOCK (Vasquez 2026-11-29, Texture Map's Replace texture...: design-vasquez-bitmaps-rename-replace.md, edge 1 agreed with Dietrich): a texture that
+	// THE SIZE LOCK (2026-11-29, Texture Map's Replace texture...: design-vasquez-bitmaps-rename-replace.md, edge 1 agreed with Dietrich): a texture that
 	// replaces one is made at that one's own size, here the one stock texture that isn't square, 128 x 121
 	puts("the form locked to a size, for Replace texture");
 

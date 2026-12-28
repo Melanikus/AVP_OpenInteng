@@ -1,4 +1,4 @@
-# PROBE (Drake 11-17, OP-118): smart1 (in the open air) flown along each world axis with L ON (its first state: collisions on) for 4 s, then OFF the same way back: where it stops.
+# PROBE (11-17, OP-118): smart1 (in the open air) flown along each world axis with L ON (its first state: collisions on) for 4 s, then OFF the same way back: where it stops.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state

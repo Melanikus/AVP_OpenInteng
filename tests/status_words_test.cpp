@@ -127,7 +127,7 @@ int main()
 	status = "";
 	Check(Says(status, ""), "set to empty words: an empty line, not null");
 
-	// WHO SAID THEM (Vasquez 11-19, the owner's status line call): Say keeps the sayer, any plain setting is Other's, and the screens inteng draws no status line on draw it only
+	// WHO SAID THEM (11-19, the owner's status line call): Say keeps the sayer, any plain setting is Other's, and the screens inteng draws no status line on draw it only
 	// while the words are their own mouse tool's
 	Check(status.Sayer() == StatusSayer::Other, "a plain setting is Other's");
 	status.Say("No waypoint under the pointer: none is current now", StatusSayer::WaypointMouse);
@@ -187,7 +187,7 @@ int main()
 		Check(linkingDraws, "Module Linking draws the status line, whoever said the words");
 	}
 
-	// A LEAD FOR ONE SAYER (Dietrich 2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
+	// A LEAD FOR ONE SAYER (2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
 	{
 		StatusWords led;
 		char const *const plot = "Auto-plot: module 69 of 120 (CAVERNH-02), way 860 of 1418: searching";

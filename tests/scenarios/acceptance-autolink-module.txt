@@ -1,4 +1,4 @@
-# ACCEPTANCE: AutoLink > Module (delete old) on the path (Dietrich, 2026-11-16; rows ML-A-1..7 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; the plan:
+# ACCEPTANCE: AutoLink > Module (delete old) on the path (2026-11-16; rows ML-A-1..7 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; the plan:
 # AvP-docs/director/autolink-plan-2026-11-16.md). FUN_004c8930(the picks, 1): the picked module made current with its old links thrown away, its pictures drawn and read (FUN_004c7ab0 /
 # FUN_004c6fb0: the meet test, the views, the read-back, the doors' second pictures), the links put in its tree, the tree written, the module that was current made current again.
 # Ours runs it on a worker thread (the owner's ruling) and shows the pictures in the bottom-right grid. THE ORACLE: Invasion's own stock links of the module (until the inteng-saved

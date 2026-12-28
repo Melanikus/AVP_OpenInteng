@@ -9,7 +9,7 @@
 //   (4) refused, and nothing given back: a .gif's name; a .png whose bytes are a BMP's; an empty .png; a .bmp over 16 MiB; a PNG 5000 x 8 (a side over 4096); half a BMP;
 //       half a PNG; a folder named like a picture; a file that isn't there
 //   (5) the name's kind, whatever its capitals
-//   (6) JPEG (Drake 2026-11-24, the owner's "Add JPEG in beta.0"), decoded by Windows' own JPEG decoder made by its class, never WIC's any-decoder path:
+//   (6) JPEG (2026-11-24, the owner's "Add JPEG in beta.0"), decoded by Windows' own JPEG decoder made by its class, never WIC's any-decoder path:
 //       a 32 x 16 JPEG made by WIC's own encoder read back close (JPEG loses a little), every pixel opaque; the same named .JPEG; and THE HOSTILE ONES, built byte by
 //       byte here: a CMYK one (WIC's encoder) and a progressive one (SOF2, DC only, 8 x 8) decoded or refused in words; half a JPEG and one with bytes after its end
 //       refused (WIC fills a JPEG cut short without a word, as it does a PNG); a header saying 65535 x 65535 refused before a pixel is decoded; one saying 2048 x 2048

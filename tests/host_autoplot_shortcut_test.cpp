@@ -219,7 +219,7 @@ int main()
 		Check(FlagsOf(plan.list, 3, 4) < 0 && FlagsOf(plan.list, 6, 4) == 0 && c.joined == 0 && c.kept == 0,
 			"no climb station: exit 1's door box not joined, the exit boxes as they were, nothing kept (" + std::to_string(c.tried) + " tried)");
 
-		// and with stations, but rules 1 and 2 not asked for (the command's call, Dietrich 11-20: rule 3 alone): the same, nothing joined or made an end
+		// and with stations, but rules 1 and 2 not asked for (the command's call, 11-20: rule 3 alone): the same, nothing joined or made an end
 		host::AutoPlotShortcutCounts const d = host::AutoPlot_CutShortcuts(&plan, exits, FileExits(exits), Stations(exits), 1.0);
 
 		Check(FlagsOf(plan.list, 3, 4) < 0 && FlagsOf(plan.list, 6, 4) == 0 && d.joined == 0 && d.kept == 0, "rules 1 and 2 not asked for: nothing joined, nothing made an end");
@@ -236,7 +236,7 @@ int main()
 		Check(FlagsOf(plan.list, 3, 4) < 0 && e.joined == 0 && e.kept == 0, "a hanging-band exit (700 under its soffit): no end made there, its door box not joined");
 	}
 
-	// RULE 2 WITH NO CLIMB STATION (Dietrich 11-20, the 11 ends: the arriving alien held by its doorway's door box steps DOWN into that same exit's own box and on across the
+	// RULE 2 WITH NO CLIMB STATION (11-20, the 11 ends: the arriving alien held by its doorway's door box steps DOWN into that same exit's own box and on across the
 	// floor): door boxes 2 and 4 each joined to their own exit's box (3, 5), a floor (6) between the two exit boxes, and a ceiling of two boxes (0, 1) one box longer than the
 	// floor way. Each exit box made an end (no step on to the floor): both lanes hold, nothing joined (no station), the floor still steps into each exit box
 	{

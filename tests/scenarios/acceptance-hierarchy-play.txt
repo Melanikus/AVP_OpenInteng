@@ -1,4 +1,4 @@
-# ACCEPTANCE: Hierarchy's PLAY, THE PATH (Frost, 2026-11-16, hierarchy-100 PLAN.md; reassess/hierarchy-play-frost.md HP-4 / HP-5 / HP-7 / HP-8 / HP-11 / HP-12 / HP-30 / HP-31).
+# ACCEPTANCE: Hierarchy's PLAY, THE PATH (2026-11-16, hierarchy-100 PLAN.md; reassess/hierarchy-play-frost.md HP-4 / HP-5 / HP-7 / HP-8 / HP-11 / HP-12 / HP-30 / HP-31).
 # The keys go through the mode's key table FUN_0048cde0 (P -> 5, O -> 6, F -> 0x3f, D -> 0x40, VK 0xbb -> 0xd, VK 0xbd -> 0xe) into FUN_004889d0's cases.
 # The text rows (FUN_004889d0 0x48a07a-0x48a96b, 16 pixels each from the window's top): the main sequence's name (FUN_0053ea00) at y 96, "Timer :%d" at y 144, "Seq. Time :%.1f sec" at y 160
 # on this hierarchy (the rows above them: Poly Count, Detail level, Current distance).

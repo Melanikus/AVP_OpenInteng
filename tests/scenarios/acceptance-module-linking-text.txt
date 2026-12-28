@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's own TEXT ROWS as inteng's (Dietrich, 2026-11-16; rows ML-M-4, ML-M-6, ML-M-7 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The path: clicks, keys.
+# ACCEPTANCE: Module Linking's own TEXT ROWS as inteng's (2026-11-16; rows ML-M-4, ML-M-6, ML-M-7 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The path: clicks, keys.
 # FUN_004c1a90 every frame (FUN_0057b1b0 at x 10): the picks' names at (10, 110 + 16 i) ("%s"), after the 21st "........"; at (10, 70) "View Distance :%d" (the distance / 500000) while Toggle View
 # Distance is on, "Draw Linked Modules Only" instead while that switch is on (key V); at (10, 90) "Setting base to current module" while Shift+S's follow is on. The checks read the screen's
 # top-left text (the state's screentext) and the picture.

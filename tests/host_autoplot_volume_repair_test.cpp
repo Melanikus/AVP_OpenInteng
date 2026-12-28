@@ -1,4 +1,4 @@
-// host_autoplot_volume_repair_test.cpp: THE VOLUME REPAIR (autoplot_volume_repair.h, Drake 11-20). The lists are the volume planner's own, copied from the auto-plot's box
+// host_autoplot_volume_repair_test.cpp: THE VOLUME REPAIR (autoplot_volume_repair.h, 11-20). The lists are the volume planner's own, copied from the auto-plot's box
 // lines of a whole Genshd1 run on Dietrich's 9a4a5b7c (shards/drake-whole-9a4a5b7c, the editor's output), where Frost's checker refused them:
 //   med04 (AI module 184): "box 6: its centre is in box 4 too"  (a climb's top at the ceiling, inside the next doorway's entry)
 //   obs01 (AI module 287): "box 2: its centre is in box 5 too (and 1 more)"

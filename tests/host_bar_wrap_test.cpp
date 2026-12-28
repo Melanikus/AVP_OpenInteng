@@ -101,7 +101,7 @@ static void TryOne(size_t screen, int32_t page, int32_t width, Counts *counts)
 
 	for (size_t r = 0; r < rows.rowCount; r++)
 	{
-		// a page of inteng's with no menu of its own on the bar (some of Track Editing's pages hold only the pop-up table) is one empty row: the editor's own menu that was on every page is gone (Bishop 11-16)
+		// a page of inteng's with no menu of its own on the bar (some of Track Editing's pages hold only the pop-up table) is one empty row: the editor's own menu that was on every page is gone (11-16)
 		if (rows.menuCount[r] == 0 && !logicalMenus.empty())
 		{
 			fail("row " + std::to_string(r) + " is empty");

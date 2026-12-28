@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking LEFT and ENTERED AGAIN as inteng's (Dietrich, 2026-11-16; rows ML-E-1..5 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; Melanikus on 8672ec21: "When I go
+# ACCEPTANCE: Module Linking LEFT and ENTERED AGAIN as inteng's (2026-11-16; rows ML-E-1..5 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md; Melanikus on 8672ec21: "When I go
 # away from module linking and go back to it my old module is still selected"). The path: the bar, clicks, keys, moving on the hub, reading the screen.
 # Exit (FUN_004c3b90 + FUN_004c3f40): the current module 0, every pick let go, the camera saved in slot 10 for the hub. Entering (the hub's 0xc8: FUN_004476d0 saves the camera in slot 10,
 # FUN_004c3a00 puts it back: the HUB'S camera): Mixed, the follow, Only Draw Linked and Select With Centres off, nothing current, nothing picked; Toggle View Distance and the distance kept.

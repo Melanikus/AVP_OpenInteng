@@ -8,7 +8,7 @@
 // deletes: the network files the script expects (empty but for one network function, which every log must name), one Hudson file
 // with the hook under test, and a linker log that names both.
 //
-// The second off-flag (Frost 2026-11-21, for AvPx's SAY marks: "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)"): shape (a) also reads a
+// The second off-flag (2026-11-21, for AvPx's SAY marks: "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)"): shape (a) also reads a
 // switch other than HudsonRunIsOn, but only one of Hudson's files starts false and nothing outside Hudson's files names. The cases below
 // show both halves: such a switch is read, and one that starts true, that another file names, or that is asked about any other way, is
 // refused.

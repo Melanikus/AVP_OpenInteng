@@ -1,4 +1,4 @@
-// The test for TYPED PLACEMENT (Dietrich 2026-11-23, Bishop's card for beta.0; the owner: "Yes, set the known type"): a new object of a shape the identity table
+// The test for TYPED PLACEMENT (2026-11-23, Bishop's card for beta.0; the owner: "Yes, set the known type"): a new object of a shape the identity table
 // knows is made as the game object its kind says, only ever one of the closed list's (openinteng/engine/files/shape_identity.h ShapeIdentity_PlacedAs), and a tile of the
 // level's own shape is known by the file that shape makes (openinteng/engine/files/shape_extract.h ShapeExtract_FileSums). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, camera-closeout-drake.md CAM-2): ZOOMED IN, THE CAMERA TURNS SLOWER, on the path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; 11-17, camera-closeout-drake.md CAM-2): ZOOMED IN, THE CAMERA TURNS SLOWER, on the path (Invasion, the file opened as a double click).
 # inteng's mover FUN_0053db40 0x53de00-0x53de94: when the camera's view scale (+0x34 / +0x38: half the screen's width, multiplied by Insert's zoom FUN_00471cb0, put back by Home's FUN_004721a0) is over
 # 512, the yaw becomes yaw x 512 / scale (FUN_0053e5a0), never 0 for a key that turned. Unzoomed, half our view's width is under 512, so the turn is the keys' own; after a zoom in it is about
 # 512 / (half the width x the zoom) of it. Dietrich's camturn has the rule with half the width only (the zoom left out).

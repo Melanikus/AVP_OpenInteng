@@ -49,7 +49,7 @@ expect-dialog Object already has a strategy.
 click-button Yes
 expect-dialog Select Strategy
 click-button Door
-# (Drake 2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: its drop-downs write as they are picked, its times at Ok)
+# (2026-11-24: the Door edits in a FORM now, strategy_forms_modules.cpp DoorRows: its drop-downs write as they are picked, its times at Ok)
 expect-dialog medoor01 : Door
 wait 400
 expect-field-has dialogcombos Proximity_door

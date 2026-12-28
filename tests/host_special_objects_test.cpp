@@ -473,7 +473,7 @@ static void TestPlacedHierarchySequences(std::string const & path, std::string c
 	}
 }
 
-// OP-135 (Drake 11-17): a particle generator's sound, read whole (Indexed_Sound_Chunk's fields), taken away (Remove Sound), made new (Sound on a generator with none: inteng's record
+// OP-135 (11-17): a particle generator's sound, read whole (Indexed_Sound_Chunk's fields), taken away (Remove Sound), made new (Sound on a generator with none: inteng's record
 // "Not Set") and written back: each reads back as written, and the level with it is taken by the game's own loader
 static void TestParticleSound(std::string const & path, std::string const & folder)
 {
@@ -587,7 +587,7 @@ static void TestParticleSound(std::string const & path, std::string const & fold
 	}
 }
 
-// D14 (Bishop 11-17): a placed hierarchy's PLACHIDT written again. Its place and turn (a flown hierarchy, V-6) read back as written, with its name, hierarchy, ID, sequences and the other
+// D14 (11-17): a placed hierarchy's PLACHIDT written again. Its place and turn (a flown hierarchy, V-6) read back as written, with its name, hierarchy, ID, sequences and the other
 // special objects as they were; a new name reads back too; the refusals (past the end, a place past 2^24, a NaN turn, a bad name); and a saved copy is taken by the game's own loader.
 static void TestPlacedHierarchyData(std::string const & path, std::string const & folder)
 {

@@ -1,4 +1,4 @@
-// verify_jpeg: MAKES the JPEG picture acceptance-texture-import-jpeg drops on the editor (Drake 2026-11-24, the owner's "Add JPEG in beta.0"). The repository
+// verify_jpeg: MAKES the JPEG picture acceptance-texture-import-jpeg drops on the editor (2026-11-24, the owner's "Add JPEG in beta.0"). The repository
 // holds no picture; Node, which makes the PNG of acceptance-texture-import, has no JPEG encoder; so this asks Windows' own (WIC's JPEG encoder) for one.
 // Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

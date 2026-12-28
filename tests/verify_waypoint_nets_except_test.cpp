@@ -183,7 +183,7 @@ int main()
 	}
 
 	// ---- the words
-	// ---- A MODULE THAT KEEPS STOCK'S NETWORK (Bishop 11-20, Frost's rule for "<master>:*": the whole-level plot leaves its refused and not-shaped AI modules with
+	// ---- A MODULE THAT KEEPS STOCK'S NETWORK (11-20, Frost's rule for "<master>:*": the whole-level plot leaves its refused and not-shaped AI modules with
 	// stock's own network, which the checker faults, strwll01 (149) and shft21 (305) on Genshd1). "<master>:*" names the whole module, and excepts every finding of
 	// it only when the module really keeps stock's network (its master in the stock set: its WAYPOINT the same as the stock file's); one the planner wrote still fails
 	{

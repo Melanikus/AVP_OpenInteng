@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's Base > SHOW ALL as inteng's (Dietrich, 2026-11-16; rows ML-M-3 / ML-M-13 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The path: the bar, keys, clicks.
+# ACCEPTANCE: Module Linking's Base > SHOW ALL as inteng's (2026-11-16; rows ML-M-3 / ML-M-13 of AvP-docs/engine/inteng/reassess/module-linking-map-dietrich.md). The path: the bar, keys, clicks.
 # FUN_004c1a90 0x4c1eda-0x4c2158: every module with links is painted by its quad count (FUN_004d5e60): 2000 and up RED 0xff0000 (0x4c207b), 1500 orange, 1200 blue, below green; a module with no links white.
 # DAT_0070439c = 1 then HOLDS the screen (0x4c1aee-0x4c1b74): each frame only the legend rows "2000+(Quads) RED", "1500-1999 ORANGE", "1200-1499 BLUE", "0-1199 GREEN" at (10, 30 / 50 / 70 / 90) and
 # the frame ends before the command is read: no item or key does anything. Escape (slot 0x45) or a mouse button lets it go: the modules are drawn as before (the tree's colours), and the button is

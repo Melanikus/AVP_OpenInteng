@@ -1,4 +1,4 @@
-// host_autoplot_floorside_test.cpp: THE FLOOR-ONLY CORRIDORS (autoplot_volumes.h, the climb side). Gap cause 2 (Bishop 11-21: 25% of the no-box stalls): the volume
+// host_autoplot_floorside_test.cpp: THE FLOOR-ONLY CORRIDORS (autoplot_volumes.h, the climb side). Gap cause 2 (11-21: 25% of the no-box stalls): the volume
 // planner climbs a floor's wall only on a WHOLE side with no doorway on it, no other floor starting at it, and floor going on past it for under a quarter of its length.
 // A corridor that loses every side that way gets no climb-in and no entry: the levels' rule's floor walk only ("corridor, floor only"), and the ceiling lanes of its
 // neighbours end under its ceiling. Hudson's whole-corridor runs (Vasquez's gaps-2026-11-21.txt): SHED04 269 stalled frames (aliens come in on the ceiling over its exit

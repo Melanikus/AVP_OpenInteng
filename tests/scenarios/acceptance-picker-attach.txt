@@ -23,7 +23,7 @@ expect-field levelchanged 0
 expect-field pickerattach off
 
 # ---- THE CHANGED MARK PUT BACK BY A GIVE-UP (first, on the level as opened: nothing changed): an attach given up leaves it unchanged, and A's pulam0
-# is still pulam0, the level put back (Drake 2026-11-24: "level" is a start-of-run directive, so it can't open the level afresh later)
+# is still pulam0, the level put back (2026-11-24: "level" is a start-of-run directive, so it can't open the level afresh later)
 item 0x32
 expect-field-has picker open
 wait-field pickershown waiting 0 20000

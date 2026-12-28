@@ -12,7 +12,7 @@
 // link (a reparse point); (10) a symbolic link to another file, where this computer can make one; (11) the save's last look before the replace (LevelFile_StillThese). RED on d2d2d909 (the
 // base, with only this test changed): (6), (7), (8) and (8)'s view copy were written over, 8 checks failed; (9) was refused there only because ReplaceFileA failed on the made-up link
 // kind (Windows error 1920), with no check of its own; (10) is not tried on a computer that can't make a symbolic link.
-// (12) EVERY PLACED OBJECT IN THE VIEW (Vasquez 2026-11-25, the owner's "Every object, always"): LevelSave_ViewFlags' rule; LevelSave_EveryPlacedObjectIn over a made level (only the
+// (12) EVERY PLACED OBJECT IN THE VIEW (2026-11-25, the owner's "Every object, always"): LevelSave_ViewFlags' rule; LevelSave_EveryPlacedObjectIn over a made level (only the
 // placed object's flags change) and over six hostile ones (each left byte for byte); the view's own copy of the stock level (11 objects' flags changed, every placed object at the
 // rule's flags, pulse1 at Medium) while the level held, the opened file and the working bytes' copy keep every true flag; a level with nothing to change writes nothing; the
 // harness's list of placed objects. RED: host_level_save_test does not build on the base, whose level_save.h has none of these.
@@ -578,7 +578,7 @@ static void RunTheCases(std::string const &stock, std::string const &folder)
 	EveryPlacedObjectCases(stock, folder);
 }
 
-// ---- (12) EVERY PLACED OBJECT IN THE VIEW (Vasquez 2026-11-25; the owner, holding alpha.7: "Every object, always"; level_save.h, LevelSave_ViewFlags): the rule, the walk over
+// ---- (12) EVERY PLACED OBJECT IN THE VIEW (2026-11-25; the owner, holding alpha.7: "Every object, always"; level_save.h, LevelSave_ViewFlags): the rule, the walk over
 // hostile bytes, and the view's own copy of the stock level, which must change only those flags, and only in that copy. Invasion has 229 placed objects, 2 of them not at Medium
 // (pulse1, pulse8), and 11 whose flags the rule changes (AvP-docs/tools/vasquez/difficulty-survey.js; the others are Not Hard only, or have a species not ticked).
 

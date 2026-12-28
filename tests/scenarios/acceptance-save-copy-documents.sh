@@ -6,7 +6,7 @@
 # run, so a test never writes into the user's own Documents). PASS: the copy is <test Documents>\AVP_OpenInteng\edited\Invasion-edited.rif, the game's loader took it (the editor checks
 # every copy with it before it is put in place), and no .rif and no "edited" folder was made anywhere in the fake game folder, but the editor's own working copies named in
 # ALLOWED below, each with its reason; and the opened level itself is exactly as it was.
-# EXACT, BY NAME (Dietrich 2026-11-27, alpha.8's round RED, settled with Vasquez): the check was by write time alone (find -newer), and CopyFile keeps the source's time,
+# EXACT, BY NAME (2026-11-27, alpha.8's round RED, settled with Vasquez): the check was by write time alone (find -newer), and CopyFile keeps the source's time,
 # so the open's own copy (avp_rifs\OpenedByEditor\Invasion.rif, made at every open since 11-14) was never seen. Now every .rif and "edited" in the fake game folder is
 # listed by name before and after the run, with any one written after the marker, and the editor's OpenedByEditor folder is taken away first, as a fresh install has none.
 # The harness: $DRIVE, else AvP-builds-excluded\bishop-harness-out\drive_scenario.exe. Written 2026-11-16.
@@ -67,7 +67,7 @@ made=$( { LC_ALL=C comm -13 "$work/before.txt" "$work/after.txt"; (cd "$game" &&
 
 # ALLOWED: the editor's own working copies, which the game's loader needs because it opens a level only by a name under avp_rifs. They sit in OpenedByEditor, the folder
 # of the editor's own where only the editor puts files (open_with.h), and are never the level the user opened nor a save of it. One path a line, as listed() gives it:
-# - avp_rifs/OpenedByEditor/Invasion.rif: the open's copy of the level, its bytes as they are (open_with.cpp:217, Drake 11-14), checked byte for byte below;
+# - avp_rifs/OpenedByEditor/Invasion.rif: the open's copy of the level, its bytes as they are (open_with.cpp:217, 11-14), checked byte for byte below;
 # - avp_rifs/OpenedByEditor/View/Invasion.rif: the view's own copy, every placed object in every game (level_save.h LevelSave_ViewEveryObjectCopy, Vasquez's 4e9ec3f2 for
 #   alpha.8, the owner's "Every object, always"), written at the open when the level holds an object the Medium view leaves out (Invasion holds two).
 # Each may be written; neither must be (a build before 4e9ec3f2 writes no View copy).

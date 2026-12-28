@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# acceptance-fresh-journey.sh <editor exe>: A NEW PLAYER'S JOURNEY, END TO END (Vasquez 2026-11-24, Bishop's order for beta.0; R-INT-17: "the fresh-install path
+# acceptance-fresh-journey.sh <editor exe>: A NEW PLAYER'S JOURNEY, END TO END (2026-11-24, Bishop's order for beta.0; R-INT-17: "the fresh-install path
 # ... tested as a new player meets it"; the owner installs beta.0 as a fresh player: both shape_rifs folders moved away, [ShapesScanned] taken out of the ini).
 # Each step has its own acceptance (acceptance-first-launch.sh: the zip's ini in <game>\Tools; acceptance-shapes-found-1/2: the FOUND form and the search;
 # acceptance-shape-picker-letgo: the picker on the path; mapper-journey: placing through the picker; acceptance-hub-save: a hidden run's save), but none runs
@@ -108,7 +108,7 @@ grep -q '^\[ShapesScanned\]' "$tools/AVP_OpenInteng.ini" && ok "the ini now hold
 saved="$docs/AVP_OpenInteng/edited/Genshd1-edited.rif"
 [ -s "$saved" ] && ok "the level was saved (a hidden run's stand-in: $saved)" || bad "no saved level at $saved"
 
-# THE STATIC OBJECT AS THE FIRST START PLACED IT (Vasquez 12-01): the picker's last tile depends on the maps the search took, so its shape and its
+# THE STATIC OBJECT AS THE FIRST START PLACED IT (12-01): the picker's last tile depends on the maps the search took, so its shape and its
 # automatic name are read from the first start's own log, never written in reopen.txt: the shape from the "expect-field-has picker selected" step's
 # line (the picker's field ends "selected <shape>"), the name from the second "pickerattach is "<name> following"". Before, reopen.txt named staffpickup0;
 # since the shapes disclaimer (0d7fb691: only Steam's own maps searched at the start) the last tile is smart3, and the check failed on a level saved whole.

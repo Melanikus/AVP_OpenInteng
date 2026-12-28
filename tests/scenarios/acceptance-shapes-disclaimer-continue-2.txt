@@ -1,4 +1,4 @@
-# PROOF (Drake 2026-11-29), part 2 of acceptance-shapes-disclaimer-continue-1 (#ini-keep): the map changed by one more mm (another SHA-256, its one shape
+# PROOF (2026-11-29), part 2 of acceptance-shapes-disclaimer-continue-1 (#ini-keep): the map changed by one more mm (another SHA-256, its one shape
 # new again) asks again, by its own name; Continue copies that shape.
 #ini-keep
 start-args {datadir}-shapemaps/Statue-onenew2.rif

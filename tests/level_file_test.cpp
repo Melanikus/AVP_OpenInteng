@@ -1246,7 +1246,7 @@ static void TestFileHeldByAnotherProgram()
 	Check(Read(path + ".bak") == original, "and the .bak made on the way is the file as it was");
 }
 
-// A level the game's loader is reading in another program (it opens with no sharing, avpx mishchnk.cpp:137): the open waits for it, every 100 ms for 2 seconds at most (level_file.cpp, Vasquez 11-16:
+// A level the game's loader is reading in another program (it opens with no sharing, avpx mishchnk.cpp:137): the open waits for it, every 100 ms for 2 seconds at most (level_file.cpp, 11-16:
 // two editors' runs on one stock level broke each other, "the level's file couldn't be read whole")
 static DWORD WINAPI LetGoAfter(void *handle)
 {

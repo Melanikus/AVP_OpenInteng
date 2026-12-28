@@ -67,7 +67,7 @@ static host::SurfacePlaceInput Input(int32_t const hit[3], int32_t const normal[
 	}
 
 	in.canTurn = canTurn;
-	// these cases are the 11-18 rule, "up to surface" (G while the ball is held, Frost 11-19); the default is now CLOSEST: TestClosest below and host_surface_turn_test
+	// these cases are the 11-18 rule, "up to surface" (G while the ball is held, 11-19); the default is now CLOSEST: TestClosest below and host_surface_turn_test
 	in.align = host::SurfaceAlign::Up;
 	in.previousAxis = -1;
 	return in;
@@ -375,9 +375,9 @@ static host::SurfaceLiveInput Live(int32_t const hit[3], int32_t const normal[3]
 	}
 
 	in.scale = scale;
-	in.boxMaxWorld[1] = base;   // its base below its place (these cases are UP's, which takes the y extent; Bishop 11-19 gave _Live the whole box)
+	in.boxMaxWorld[1] = base;   // its base below its place (these cases are UP's, which takes the y extent; 11-19 gave _Live the whole box)
 	in.canTurn = canTurn;
-	in.align = host::SurfaceAlign::Up;   // as Input's (Frost 11-19)
+	in.align = host::SurfaceAlign::Up;   // as Input's (11-19)
 	in.previousAxis = -1;
 	return in;
 }

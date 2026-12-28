@@ -1,4 +1,4 @@
-// host_autoplot_lane_test.cpp: THE LANES (openinteng/modes/waypoint/autoplot_lane.h, autoplot_plan.h; Bishop 11-19, the owner's "continuous lanes"): the stock route choice copied from
+// host_autoplot_lane_test.cpp: THE LANES (openinteng/modes/waypoint/autoplot_lane.h, autoplot_plan.h; 11-19, the owner's "continuous lanes"): the stock route choice copied from
 // bh_waypoint.cpp on made-up lists, and two made-up corridors planned with their doorways, a hanging alien carried through the doorway between them by the stock choice.
 // Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
@@ -404,7 +404,7 @@ int main()
 	Check(!oldCross.continuous && oldCross.why.find("its target's box") != std::string::npos, "v1's shape: the crossing breaks, the alien in its target's box (" +
 		oldCross.why + ")");
 
-	// THE DOORWAY START (Drake's hand2, Bishop 11-19 "fold it into v2"; Frost's probe of hand1 and Drake's lanes up on v2d, Genshd1's Ops01 81 and 78, opscen03 72): an
+	// THE DOORWAY START (Drake's hand2, 11-19 "fold it into v2"; Frost's probe of hand1 and Drake's lanes up on v2d, Genshd1's Ops01 81 and 78, opscen03 72): an
 	// alien standing on B's floor just inside the doorway from A, heading for B's far exit. The stock heading (bh_waypoint.cpp after FindBestRoute): held by one box it
 	// heads for the route's second box's centre, by two or more for its start's own centre. v2d: the exit box (its centre 1 m past the doorway, in A) was the route's
 	// start, so the alien headed back out. hand2: the floor box at the doorway is the start, linked aliens only to the ceiling's box over it; the exit box links the
@@ -424,7 +424,7 @@ int main()
 	tiledB.doors[0].stationFound = true;
 	tiledB.doors[0].stationTop[0] = 6150; tiledB.doors[0].stationTop[1] = -3000; tiledB.doors[0].stationTop[2] = -850;
 
-	// the exit points 310 over the floor, as Genshd1's (Drake 11-19: a floor alien at a doorway is always in an exit box that reaches the floor)
+	// the exit points 310 over the floor, as Genshd1's (11-19: a floor alien at a doorway is always in an exit box that reaches the floor)
 	tiledB.exits[0][1] = -310;
 	tiledB.exits[1][1] = -310;
 
@@ -532,7 +532,7 @@ int main()
 		std::to_string(pt.list[(size_t)pt.doorBox[0]].centre[0]) : std::string("none")) + ")");
 	Check(pt.centresShared == 0 && pt.parts == 1, "each centre its own box's only, one network");
 
-	// EVERY LINK SHIFT'S ROUTE (Vasquez 11-20, Object16's tie): from climbing box 0, the ceiling route 0-1-2-3 and a floor route 0-4-5-3 have as many boxes, so some link
+	// EVERY LINK SHIFT'S ROUTE (11-20, Object16's tie): from climbing box 0, the ceiling route 0-1-2-3 and a floor route 0-4-5-3 have as many boxes, so some link
 	// shifts take the floor's. Lane_Through walks shift 0's route only; Lane_ThroughAll walks them all and names the floor box. Without the climb down to 4 it is continuous
 	{
 		std::vector<host::WaypointRec> tie = { Box(0, -3200, -500, 1000, -2549, 500), Box(1000, -3200, -500, 2000, -2549, 500), Box(2000, -3200, -500, 3000, -2549, 500),

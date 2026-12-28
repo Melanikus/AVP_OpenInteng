@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Copy Strategy's collector, Ctrl + click: every object of the level that uses the clicked object's SHAPE joins the targets (Frost, 2026-11-17; strategy-data.md S-79).
+# ACCEPTANCE (red first): Copy Strategy's collector, Ctrl + click: every object of the level that uses the clicked object's SHAPE joins the targets (2026-11-17; strategy-data.md S-79).
 # inteng's collector FUN_00526bf0 (0x526e3b-0x526ecc): with Ctrl held (0xd87a5f) and Shift not, a click on an object of the level (a record with an object, +0x154) takes its shape
 # (FUN_004d0fd0: Object_Chunk::get_assoc_shape) and adds every record whose object has that shape, in the level's order, when it is not in the list yet (RED). Ours took only the
 # clicked one (the Ctrl group was a NAMED gap).

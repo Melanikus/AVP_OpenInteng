@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Snap To Vertex LIVE on the path (Vasquez 11-17; reassess/object-placement.md OP-43 and V-10, read on dump-full-3 / listing-all-3: FUN_004dd280 starts it,
+# ACCEPTANCE (red first): Snap To Vertex LIVE on the path (11-17; reassess/object-placement.md OP-43 and V-10, read on dump-full-3 / listing-all-3: FUN_004dd280 starts it,
 # FUN_004d9af0 0x4da855-0x4da944 runs it every frame, FUN_004f7000 snaps). Invasion's switch3 (in front of the camera, as acceptance-object-fly has it) is clicked, then V: the words
 # "Press LMB to snap to vertex", "Hold shift to align to polygon", "Press escape to cancel (and return to original position)" at x 20 from the window's height - 60 (0x5e8364,
 # 0x4dc6f9-0x4dc73f). The switch then follows the pointer: over the left window frame it sits on that frame's vertex nearest the pointer, with no click (the view changes); Escape puts

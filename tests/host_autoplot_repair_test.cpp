@@ -278,7 +278,7 @@ int main()
 				"after (a) the pass goes on: the two door boxes made one, only the excepted exit left (" + (left.empty() ? std::string("nothing else") : left[0].words) + "; " + said + ")");
 		}
 
-		// THE CHECKER'S EXCEPTIONS (Bishop 11-20: write them, the finding still printed with its reason; Frost's checker unchanged)
+		// THE CHECKER'S EXCEPTIONS (11-20: write them, the finding still printed with its reason; Frost's checker unchanged)
 		host::AutoPlotPlan split;
 		std::vector<WaypointPoint> splitExits;
 

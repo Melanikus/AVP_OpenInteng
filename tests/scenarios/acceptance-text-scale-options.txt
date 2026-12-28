@@ -1,4 +1,4 @@
-# ACCEPTANCE (Drake 11-18, red first): THE TEXT SIZES in Construction's Options (the owner's addition, text_scale.h): Text size 2 takes effect at once (fontpx 32, the bar laid out
+# ACCEPTANCE (11-18, red first): THE TEXT SIZES in Construction's Options (the owner's addition, text_scale.h): Text size 2 takes effect at once (fontpx 32, the bar laid out
 # again), is kept as FontScale=2 in AVP_OpenInteng.ini, and Text size 1 brings inteng's size back, kept as FontScale=1. The owner's 2560 x 1440 window. At 2 the harness clicks
 # in the window's pixels: the state line's boxes (the editor's own) times 2.
 # RED on bishop-int 25e25a0c: Options has no Text size items.

@@ -287,7 +287,7 @@ int main()
 		DeleteFileA((data + "\\shape_rifs\\not-a-stock-name.rif").c_str());
 	}
 
-	// THE SHAPES THE LIST STANDS FOR (Drake 2026-11-23, Bishop's card for beta.0): a kept list counts only while shape_rifs holds a shape file
+	// THE SHAPES THE LIST STANDS FOR (2026-11-23, Bishop's card for beta.0): a kept list counts only while shape_rifs holds a shape file
 	{
 		RemoveDirectoryA((data + "\\shape_rifs").c_str());
 		Check(!Exists(data + "\\shape_rifs") && !ShapesStart_ShapeFilesThere(data), "no shape_rifs at all: no shape file there (the list stands for nothing)");

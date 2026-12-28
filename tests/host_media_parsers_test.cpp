@@ -370,7 +370,7 @@ int main()
 			(throughOurs ? "the picture read through the editor's own choice" : "the read refused by name: " + why));
 		FakeDecoder_Unregister(&own);
 
-		// CARD 2c (Dietrich 2026-11-23, Bishop 2: alpha.6's first security job; cards-after-alpha5.md 2c, "the one window left" closed): THE DECODERS ARE
+		// CARD 2c (2026-11-23, Bishop 2: alpha.6's first security job; cards-after-alpha5.md 2c, "the one window left" closed): THE DECODERS ARE
 		// DRIVEN BY THE EDITOR ITSELF. The reader hands out the streams' compressed samples, and the editor feeds them to the decoders MediaParsers_ChooseDecoder
 		// made and typed, so the reader makes NO decoder at all and none of Media Foundation's choosing is ever made. Planted for this process: a decoder that
 		// refuses every type (as our decoder refusing the reader's type would: Media Foundation then goes on to the next), the next one, which would take the

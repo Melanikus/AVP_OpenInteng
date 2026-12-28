@@ -483,7 +483,7 @@ static void Split(char const *name, Box const *boxes, size_t count, size_t inner
 	Check(own, std::string(name) + ": at each piece's aim its own box is that piece");
 	Check(alone, std::string(name) + ": at each piece's aim the body is in no other box");
 
-	// NO OTHER BOX LOSES ITS OWN BOX AT ITS AIM (Bishop 11-21: the whole module, not only the entries): every box but the outer one that the game took as its own at
+	// NO OTHER BOX LOSES ITS OWN BOX AT ITS AIM (11-21: the whole module, not only the entries): every box but the outer one that the game took as its own at
 	// its aim before the split still is (doormp09's closer under the west piece: with the pieces at the list's end the piece came after it, and won there)
 	bool keepsOwn = kept;
 	std::string lost;

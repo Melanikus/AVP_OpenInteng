@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): AD-6a of reassess/adjacent-closeout-dietrich.md (Dietrich, 2026-11-17). Adjacent Modules' list write-back FUN_00404040 (at Set Current via FUN_004025d0, at Find Not
+# ACCEPTANCE (red first): AD-6a of reassess/adjacent-closeout-dietrich.md (2026-11-17). Adjacent Modules' list write-back FUN_00404040 (at Set Current via FUN_004025d0, at Find Not
 # Done, at Exit) works each entry of the current module's new chunk out with FUN_00402ae0 (0x404449), which asks "Warning adjacent modules don't touch / From %s To %s / Would you like to delete
 # the adjacency?" for a pair that doesn't touch; a Yes takes the entry out; then the level file is written (FUN_004719e0 at 0x404511). At Exit the question comes BEFORE the screen is left
 # (FUN_004049d0 / FUN_00447550 come after). INTENG BUG, FIXED (NAMED): inteng's Yes flag is cleared once per write (0x404366), so the answered entry AND EVERY LATER ONE goes; ours takes out the

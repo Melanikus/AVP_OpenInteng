@@ -1,4 +1,4 @@
-# ACCEPTANCE: A-5, the flown object's mover (Dietrich, 2026-11-17; reassess/object-placement.md OP-112, V-14; reassess/camera-mover-trace.md). inteng gives the flown object the camera's own LIVE mover
+# ACCEPTANCE: A-5, the flown object's mover (2026-11-17; reassess/object-placement.md OP-112, V-14; reassess/camera-mover-trace.md). inteng gives the flown object the camera's own LIVE mover
 # FUN_0053db40 (strategy slot 2 at 0x4df0b7), so: Shift with a movement key takes no step (0x53e080); Shift+A adds 100000 to the object's glide each frame (0x53e0b9) and the object goes on moving when the keys are
 # let go (FUN_0053c7d0, along its own forward axis); Space stops the glide (0x53e54d); any plain move key stops it too (0x53e216-0x53e362); C held moves nothing that frame (0x53dc0e). Ours stepped the object
 # with Shift held, had no glide, and moved it with C held. The path: Invasion, Object Placement, switch3 picked with the mouse, F, then the keys held. The flying object's place is the state line's flyat.

@@ -53,7 +53,7 @@ static int Refused(std::string const &why)
 
 // The level's path from the command line, made whole (GetFullPathNameA) and checked to be an existing file, not a folder, before anything opens it; one that
 // climbs out of a folder ("..") or is longer than a path can be is refused. What is opened is the whole path, not the argument (verify_level_same.cpp's
-// LevelSameWholePath, Drake 11-18, written for the same Snyk Code note: a command line's text carried into the program unchecked).
+// LevelSameWholePath, 11-18, written for the same Snyk Code note: a command line's text carried into the program unchecked).
 static bool WholePath(char const *given, std::string *out)
 {
 	if (!given || !given[0] || strlen(given) >= MAX_PATH || strstr(given, "..") != nullptr)

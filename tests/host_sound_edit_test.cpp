@@ -218,7 +218,7 @@ static void TestWavNamesFromFiles()
 	Check(SoundEdit_WavNamesFromFiles("sound/d/", deep).empty(), "a name more than 32 folders deep is left out");
 }
 
-// OP-135 (Drake 11-17): a SOUND RECORD's window (FUN_004ebd60, a particle generator's sound): Playing at Start shown unticked and greyed, Sound Loops is the record's bit 0 and live under
+// OP-135 (11-17): a SOUND RECORD's window (FUN_004ebd60, a particle generator's sound): Playing at Start shown unticked and greyed, Sound Loops is the record's bit 0 and live under
 // the mask 2; back, Sound Loops ticked sets bit 0, unticked clears it, every other bit kept
 static void TestIndexed()
 {

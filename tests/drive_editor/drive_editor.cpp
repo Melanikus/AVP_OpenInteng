@@ -136,7 +136,7 @@ static bool StartTheEditor(std::wstring const &exe, std::wstring const &recordFo
 
 	// Its window AND the view in it, within mostMs (60 seconds: the level loads first). The editor makes the two one after the other (editor_main.cpp:
 	// the window, then the view as its child), so a look between the two finds the window alone: the wait goes on until the view is there too.
-	// (Frost 11-18, "the editor didn't start under load": the view was looked for once, right after the window was found; under a round's load
+	// (11-18, "the editor didn't start under load": the view was looked for once, right after the window was found; under a round's load
 	// a look fell in that gap, the start was called failed, and the harness's close then ended an editor that was starting well, once its level
 	// had loaded: "0 frames", "the window 0 by 0". tests/drive_editor_start_test.cpp makes the gap on purpose.)
 	FoundWindow found = { editor->process.dwProcessId, NULL };

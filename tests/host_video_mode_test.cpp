@@ -388,7 +388,7 @@ int main()
 		"integrity of game files\" will later put Rebellion's back over yours", "144, a stock film no level plays");
 
 	// ---- a number a stock level plays, with NO film there yet (alpha.5's known issue, "a typed stock number with no film saves silently": it was
-	// said, then saved): asked first, naming the level that plays it, and a No makes nothing (Dietrich, 2026-11-23, for alpha.6)
+	// said, then saved): asked first, naming the level that plays it, and a No makes nothing (2026-11-23, for alpha.6)
 	puts("A stock-played number with no film there:");
 	{
 		int const questionsBefore = questionsAsked;
