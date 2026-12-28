@@ -179,8 +179,6 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "strategy_look.h"   // Strategy Data's look: white lines only when No Textures entered it
-#include "strategy_tab.h"    // the Tab between Object Placement and Strategy Data: which object goes across, both ways
-#include "object_key.h"      // ObjectKey_FindOrFirst, ObjectKey_IsAModule: whether an ID names a placed object
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -2367,7 +2365,7 @@ static std::string ScreenLookGroup(size_t screen)
 // change tells it where the screen went (OnScreenChanged: the bar's picks, a mode's own Exit, Tab), and ScreenLookPass hands the answer to the view every frame.
 static host::StrategyLook strategyLook;
 
-static bool IsTheStrategyDataScreen(size_t screen)
+bool IsTheStrategyDataScreen(size_t screen)
 {
 	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Strategy Data") == 0;
 }
@@ -2914,7 +2912,7 @@ static bool RotationPickAnswer(host::PickReport const &picked)
 }
 
 // After the mode's Exit has saved or not: the mode's own state is let go, the camera position is said to be saved, the hub is shown
-static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t target = host::kIntengHub)
+void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t target = host::kIntengHub)
 {
 	size_t const was = barScreen;
 
@@ -3167,7 +3165,7 @@ bool OnAPlacementScreen();   // (editor_shared.h too: editor_commands.cpp asks i
 // OBJECT PLACEMENT'S EXIT (0xa) AND SAVE (0xe) run every placed shape's save first (FUN_004d9af0 0x4d9d66 / 0x4d9eba: each object of the placement list, its +0xc = FUN_004e1f90; OP-130a), which also
 // gives an object of Type "Placed light" its default light and takes a light off any other Type (light-closeout-frost.md TB-L2): simple_object_edit.h SimpleObject_SaveAll. A refusal is said and
 // the Exit / Save goes on with the objects saved before it. Gives the refusal's words, for the Exit and the Save to put on the status line (AfterThePlacedSave); "" when there was none.
-static std::string SaveEveryPlacedShape()
+std::string SaveEveryPlacedShape()
 {
 	if (!OnAPlacementScreen())
 	{
@@ -3203,7 +3201,7 @@ static std::string SaveEveryPlacedShape()
 
 // The status line's words after the Exit's or the Save's own save: a refusal of the placed objects' save first (SaveEveryPlacedShape), so it is seen even when the line is cut at
 // the window's edge, then the save's own words (none when the Exit had nothing to save)
-static std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
+std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
 {
 	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
@@ -3257,274 +3255,7 @@ static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(in
 	return AskSaveChangesWith(host::SaveChanges_Words(when), then);
 }
 
-// ---- THE TAB BETWEEN OBJECT PLACEMENT AND STRATEGY DATA (strategy_tab.h says the rule; the entry is EnterStrategyFromPlacement, by Object Placement's keys)
-
-host::StrategyTab strategyTab;              // the Tab's hand-over (strategy_tab.h): what was current on Object Placement, kept from the entry to the way back
-static bool strategyTabCrossing = false;    // true while the Tab's entry or its way back changes the screen: OnScreenChanged keeps Gravity across it
-
-// Object Placement's own special objects and placed hierarchies, each with the ID Strategy Data knows it by, in the order its Find lists them (the special objects in the file's order,
-// then the hierarchies). A generator's or a bad guy's ID is the game's own (AVP_Generator_Chunk::CalculateID through host::ListGenerators: the first AVPGENER of its name, as
-// BadGuyLiveBegin takes it); a sound's and a particle generator's are the ones SpecialObjects_Read gives. A player start has none (all 0): strategy_tab.h finds it only as the very
-// object that was handed over
-static std::vector<host::PlacementCurrent> PlacementSpecialsWithIds(OpenLevelFile *open)
-{
-	std::vector<host::PlacementCurrent> out;
-	std::vector<host::SpecialObject> specials;
-	std::vector<host::GeneratorRef> generators;
-	std::vector<host::PlacedHierarchyInfo> hierarchies;
-
-	if (!open || !open->Level())
-	{
-		return out;
-	}
-
-	if (host::SpecialObjects_Read(open, &specials) != host::SpecialResult::Done)
-	{
-		specials.clear();
-	}
-
-	host::ListGenerators(open->Level(), &generators);
-
-	for (host::SpecialObject const &one : specials)
-	{
-		host::PlacementCurrent thing;
-
-		thing.kind = host::PlacementCurrentKind::Special;
-		thing.special = one.kind;
-		thing.number = one.number;
-
-		if (one.kind == host::SpecialKind::Generator || one.kind == host::SpecialKind::BadGuy)
-		{
-			for (host::GeneratorRef const &generator : generators)
-			{
-				if (generator.name == one.name)
-				{
-					memcpy(thing.id, generator.id, sizeof(thing.id));
-					break;
-				}
-			}
-		}
-		else if (one.kind == host::SpecialKind::Sound || one.kind == host::SpecialKind::ParticleGenerator)
-		{
-			memcpy(thing.id, one.id, sizeof(thing.id));
-		}
-
-		out.push_back(thing);
-	}
-
-	if (host::PlacedHierarchies_Read(open, &hierarchies) != host::SpecialResult::Done)
-	{
-		hierarchies.clear();
-	}
-
-	for (host::PlacedHierarchyInfo const &one : hierarchies)
-	{
-		host::PlacementCurrent thing;
-
-		thing.kind = host::PlacementCurrentKind::PlacedHierarchy;
-		thing.number = one.number;
-		memcpy(thing.id, one.id, sizeof(thing.id));
-		out.push_back(thing);
-	}
-
-	return out;
-}
-
-// What is current on Object Placement, with its ID (strategy_tab.h): the selected placed object first, as F takes it (LinkedObjectWorldInFile), else the current special object, else the
-// current placed hierarchy. A selected module is none of the placement list's (inteng's list holds no module), so it is nothing; so is a special object the level no longer lists
-static host::PlacementCurrent PlacementCurrentNow()
-{
-	host::PlacementCurrent current;
-	host::Selected const selected = host::Selection_Get();
-
-	if (selected.kind == host::SelectedKind::Object)
-	{
-		current.kind = host::PlacementCurrentKind::PlacedObject;
-		memcpy(current.id, selected.objectId, sizeof(current.id));
-		return current;
-	}
-
-	if (!specialMode.haveCurrent && placedHierarchyCurrent < 0)
-	{
-		return current;
-	}
-
-	for (host::PlacementCurrent const &one : PlacementSpecialsWithIds(LevelObjects_OpenForEdit()))
-	{
-		bool const isIt = specialMode.haveCurrent ? one.kind == host::PlacementCurrentKind::Special && one.special == specialMode.kind && one.number == specialMode.number
-			: one.kind == host::PlacementCurrentKind::PlacedHierarchy && one.number == (size_t)placedHierarchyCurrent;
-
-		if (isIt)
-		{
-			return one;
-		}
-	}
-
-	return current;
-}
-
-// Object Placement's own objects as the level holds them now, for the way back (strategy_tab.h): a placed object for each of the two IDs that names one (an object with the placed
-// flag: ObjectKey_IsAModule is the level's one test, so a module is none, and a virtual object has no object chunk at all), then the special objects and the placed hierarchies
-static std::vector<host::PlacementCurrent> PlacementOwnFor(uint8_t const *strategyId, uint8_t const *handedId)
-{
-	std::vector<host::PlacementCurrent> own;
-	File_Chunk *const level = LevelObjects_Level();
-	uint8_t const *const ids[2] = { strategyId, handedId };
-
-	for (uint8_t const *id : ids)
-	{
-		Object_Chunk *const object = level && id ? host::ObjectKey_FindOrFirst(level, id) : nullptr;
-
-		if (object && !host::ObjectKey_IsAModule(object))
-		{
-			host::PlacementCurrent placed;
-
-			placed.kind = host::PlacementCurrentKind::PlacedObject;
-			memcpy(placed.id, id, sizeof(placed.id));
-			own.push_back(placed);
-		}
-	}
-
-	std::vector<host::PlacementCurrent> const specials = PlacementSpecialsWithIds(LevelObjects_OpenForEdit());
-
-	own.insert(own.end(), specials.begin(), specials.end());
-	return own;
-}
-
-// Makes it current on Object Placement as a click does (PlacementClickUse): one kind at a time, the others let go of
-static void PlacementMakeCurrent(host::PlacementCurrent const &thing)
-{
-	host::Selection_Clear();
-	specialMode.haveCurrent = false;
-	placedHierarchyCurrent = -1;
-
-	if (thing.kind == host::PlacementCurrentKind::PlacedObject)
-	{
-		host::Selected picked = {};
-
-		picked.kind = host::SelectedKind::Object;
-		memcpy(picked.objectId, thing.id, host::kSelectionIdBytes);
-		host::Selection_Set(picked);
-	}
-	else if (thing.kind == host::PlacementCurrentKind::Special)
-	{
-		specialMode.haveCurrent = true;
-		specialMode.kind = thing.special;
-		specialMode.number = thing.number;
-	}
-	else if (thing.kind == host::PlacementCurrentKind::PlacedHierarchy)
-	{
-		placedHierarchyCurrent = (int)thing.number;
-	}
-}
-
-// STRATEGY DATA LEFT BY ITS TAB, ITS EXIT OR THE SAVE QUESTION'S ANSWER, WHEN THE TAB ENTERED IT (strategyFromPlacement): back to Object Placement with no camera slot (FUN_00524e90
-// 0x524eca), Gravity as it was (OnScreenChanged), and the object current here made current there (strategy_tab.h; inteng hands its ID back, 0x524d88-0x524d9e, and Object Placement's
-// frame makes it current, 0x4d9b6a-0x4d9c88)
-static void LeaveStrategyForPlacement(char const *words)
-{
-	host::Selected const strategyNow = host::Selection_Get();   // read first: the leave lets the selection go (ExitCleanup)
-	bool const nowAny = strategyNow.kind == host::SelectedKind::Object;
-
-	strategyTabCrossing = true;
-	LeaveTheMode(words, false, ScreenOfTable("0x5e51b8"));
-	strategyTabCrossing = false;
-
-	std::vector<host::PlacementCurrent> const own = PlacementOwnFor(nowAny ? strategyNow.objectId : nullptr, strategyTab.handed.id);
-
-	PlacementMakeCurrent(host::StrategyTab_WayBack(strategyTab, nowAny, strategyNow.objectId, own));
-}
-
-// The harness's "currentthing" (the state line): what is current, by its kind and name, on Object Placement (a placed object, a special object, a placed hierarchy) and on Strategy Data (the
-// object selected there): "placed <name>", "generator <name>", "badguy <name>", "playerstart <number>", "sound <name>", "particle <name>", "hierarchy <name>", "object <name>"; "" for
-// none, and on every other screen. Worked out again only when the screen, what is current or the level changes (the state line asks every frame)
-static std::string CurrentThingWords()
-{
-	static std::string held;
-	static std::string heldFor;
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	bool const onStrategy = OnStrategyScreen();
-
-	if (!open || !open->Level() || !(OnAPlacementScreen() || onStrategy))
-	{
-		return std::string();
-	}
-
-	host::Selected const selected = host::Selection_Get();
-	LevelIdentity const identity = open->Identity();
-	std::string key = std::to_string(barScreen) + " " + std::to_string((int)selected.kind) + " " + std::to_string(specialMode.haveCurrent ? 1 : 0) + " " +
-		std::to_string((int)specialMode.kind) + " " + std::to_string(specialMode.number) + " " + std::to_string(placedHierarchyCurrent) + " " + std::to_string(identity.open) + " " +
-		std::to_string(identity.swap) + " " + std::to_string(open->Changes());
-
-	for (uint8_t b : selected.objectId)
-	{
-		key += " " + std::to_string(b);
-	}
-
-	if (key == heldFor)
-	{
-		return held;
-	}
-
-	heldFor = key;
-	held.clear();
-
-	std::string name;
-
-	if (onStrategy)
-	{
-		if (selected.kind == host::SelectedKind::Object)
-		{
-			held = StrategyViewNameOf(selected.objectId, &name) ? "object " + name : "object ?";
-		}
-
-		return held;
-	}
-
-	if (selected.kind == host::SelectedKind::Object)
-	{
-		host::RideObject named;
-
-		held = "placed " + (host::RideObject_Of(open, selected.objectId, &named) ? named.name : std::string("?"));
-	}
-	else if (specialMode.haveCurrent)
-	{
-		std::vector<host::SpecialObject> specials;
-		char const *const kinds[] = { "generator", "badguy", "playerstart", "sound", "particle" };
-		size_t const kind = (size_t)specialMode.kind;
-
-		held = std::string(kind < sizeof(kinds) / sizeof(kinds[0]) ? kinds[kind] : "special") + " ";
-
-		if (specialMode.kind == host::SpecialKind::PlayerStart)
-		{
-			held += std::to_string(specialMode.number);
-		}
-		else if (host::SpecialObjects_Read(open, &specials) == host::SpecialResult::Done)
-		{
-			for (host::SpecialObject const &one : specials)
-			{
-				if (one.kind == specialMode.kind && one.number == specialMode.number)
-				{
-					held += one.name;
-					break;
-				}
-			}
-		}
-	}
-	else if (placedHierarchyCurrent >= 0)
-	{
-		std::vector<host::PlacedHierarchyInfo> hierarchies;
-
-		held = "hierarchy ";
-
-		if (host::PlacedHierarchies_Read(open, &hierarchies) == host::SpecialResult::Done && (size_t)placedHierarchyCurrent < hierarchies.size())
-		{
-			held += hierarchies[(size_t)placedHierarchyCurrent].name;
-		}
-	}
-
-	return held;
-}
+// (THE TAB BETWEEN OBJECT PLACEMENT AND STRATEGY DATA: in strategy_tab_screen.cpp)
 
 void ExitTheMode()
 {
@@ -3673,13 +3404,7 @@ void ExitTheMode()
 		return;
 	}
 
-	if (back)
-	{
-		LeaveStrategyForPlacement(placedRefused.c_str());
-		return;
-	}
-
-	LeaveTheMode(placedRefused.c_str(), true, host::kIntengHub);
+	LeaveTheModeOrGoBack(back, placedRefused.c_str());
 }
 
 // "Would you like to save first?": yes saves a copy and leaves, no leaves, anything else stays
@@ -3697,26 +3422,11 @@ void RunExitSavePrompt(std::string const &typed)
 	if (lower == "yes" || lower == "y")
 	{
 		StrategySave();   // FUN_00524d00: Yes -> FUN_005282d0 (the Links made again, S-K61-3)
-
-		if (back)
-		{
-			LeaveStrategyForPlacement(savedWords.c_str());
-		}
-		else
-		{
-			LeaveTheMode(savedWords.c_str(), true, host::kIntengHub);
-		}
+		LeaveTheModeOrGoBack(back, savedWords.c_str());
 	}
 	else if (lower == "no" || lower == "n")
 	{
-		if (back)
-		{
-			LeaveStrategyForPlacement("not saved");
-		}
-		else
-		{
-			LeaveTheMode("not saved", true, host::kIntengHub);
-		}
+		LeaveTheModeOrGoBack(back, "not saved");
 	}
 	else
 	{
@@ -4645,7 +4355,7 @@ bool trackFly = false;
 // not +0x64 bit 0x1000000) that are within the view distance (the camera's distance to the block less its radius +0x100, under DAT_005fd678). Was: one switch for every object (11-17).
 // NAMED: Gravity on clears it on the shapes of kinds 1-5 and 15 (FUN_004e3e30), which needs the objects' kinds (with OP-47's physics); Track Editing's markers and FUN_004f49f0's hidden shapes set
 // it on blocks that are not level objects (0x4f03c2, 0x4f4be5); the radius here is half the object's drawn box's diagonal (inteng's +0x100, the shape's radius)
-static std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
+std::set<std::string> placementNoCollide;   // the objects marked "not colliding": PlacementCurrentKey's keys
 
 // The current object of Object Placement as a key (inteng's DAT_008f4f3c: the special object just made or found, a placed hierarchy, else the selected placed object); empty for none
 static std::string PlacementCurrentKey()
@@ -4755,16 +4465,7 @@ void OnScreenChanged(size_t was, size_t now)
 			strcmp(host::kIntengScreens[screen].name, "Track Editing") == 0 || strcmp(host::kIntengScreens[screen].name, "Shape Chooser") == 0);
 	};
 
-	// GRAVITY ACROSS THE TAB (strategy_tab.h): the Tab between Object Placement and Strategy Data keeps it on, both ways. Chosen 2026-12-26, a change from inteng on purpose: inteng's way
-	// back runs Object Placement's entry FUN_004d68e0, which turns it off (DAT_008f4f50 = 0 at 0x4d83fe). Its places were written at the Tab (EnterStrategyFromPlacement), and no Gravity
-	// step runs while Strategy Data shows (PlacementFrame). Strategy Data left by any other way lets the hand-over go, and Gravity with it, as any leave of Object Placement does
-	bool const tabCrossing = strategyTabCrossing;
-
-	if (IsTheStrategyDataScreen(was) && !tabCrossing && strategyTab.active)
-	{
-		host::StrategyTab_Forget(strategyTab);
-		PlacementGravityLeave();
-	}
+	bool const tabCrossing = StrategyTab_ScreenChanges(was);   // GRAVITY ACROSS THE TAB, and the hand-over let go (strategy_tab_screen.cpp)
 
 	if (placementFamily(was) && !placementFamily(now))
 	{
@@ -4803,7 +4504,7 @@ void OnScreenChanged(size_t was, size_t now)
 
 	if (placementAny(now) && !placementAny(was))
 	{
-		// (the Tab's way back keeps Gravity, and the blocks that collide with it, as they were left: above)
+		// (the Tab's way back keeps Gravity and its blocks as they were: above)
 		if (!tabCrossing)
 		{
 			placementGravity = false;
@@ -6519,52 +6220,6 @@ static bool PlacementTextAndSplitKey(WPARAM key)
 	}
 
 	return false;
-}
-
-// THE TAB ON OBJECT PLACEMENT, "Enter Strategy Mode" (inteng's help). inteng's frame (FUN_004d9af0 0x4da711-0x4da835) saves every object of its list (each one's +0xc: FUN_004e1f90 for a
-// placed shape) and starts Strategy Data with the current object's ID (FUN_00524ce0 -> FUN_00522ab0(0, id, 1)): straight across, the hub never shown, so none of the hub's leave runs (no
-// file written, no camera slot, the selection not let go of). Ours does the same: the flight let go where it flew and Gravity's places written first, as the Exit does (Gravity itself
-// stays on: OnScreenChanged), every placed shape saved, then Strategy Data on its page 0 with the view on the working bytes, and the object current here made current there by its ID
-// (strategy_tab.h). Strategy Data's Tab and Exit bring it back (LeaveStrategyForPlacement). Both of Object Placement's Tabs come here: PlacementKey's, and the one Ctrl held lets through
-// to the window's key chain.
-static void EnterStrategyFromPlacement()
-{
-	size_t const strategyScreen = ScreenOfName("Strategy Data");
-
-	if (strategyScreen >= host::kIntengScreenCount)
-	{
-		Answer("Strategy mode: the screen is not in the editor's table");
-		return;
-	}
-
-	host::PlacementCurrent const current = PlacementCurrentNow();   // before anything below can change what is current
-	std::string const flightRefused = PlacementFlyStop();
-	PlacementGravityFlush();
-	std::string const placedRefused = AfterThePlacedSave(flightRefused, SaveEveryPlacedShape());
-	uint8_t shownId[host::kStrategyTabIdBytes];
-	bool const shows = host::StrategyTab_Enter(strategyTab, current, shownId);
-
-	strategyFromPlacement = true;
-	EditorBar_SetPage(0);   // the screen's page 0 (FUN_00522ab0(0, ...)); ShowTheScreen sets a first page only when it is not 0
-	strategyTabCrossing = true;
-	ShowTheScreen(strategyScreen);
-	strategyTabCrossing = false;
-	ShowTheWorkingBytes();   // the view loads what Object Placement changed, as a mode's Exit does (LeaveTheMode)
-	host::Selection_Clear();
-
-	if (shows)
-	{
-		host::Selected picked = {};
-
-		picked.kind = host::SelectedKind::Object;
-		memcpy(picked.objectId, shownId, host::kSelectionIdBytes);
-		host::Selection_Set(picked);
-	}
-
-	static std::string words;   // the status line keeps a pointer to its words
-
-	words = (placedRefused.empty() ? std::string() : placedRefused + "; ") + "Strategy Data: Tab or Exit goes back to Object Placement";
-	statusWords = words.c_str();
 }
 
 static bool PlacementKey(WPARAM key, bool shift)
@@ -9919,7 +9574,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 && wParam == kKeyTab)
 					{
-						EnterStrategyFromPlacement();   // Object Placement's Tab with Ctrl held (PlacementKey takes it without): the same entry
+						EnterStrategyFromPlacement();   // Ctrl+Tab on Object Placement (PlacementKey takes Tab): the same entry
 					}
 					else if (OnTheTrackScreen() && trackEd.state == host::TrackState::EndEdit && wParam == 'V' && !shiftHeld)
 					{
@@ -13822,18 +13477,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	specialMode.haveCurrent = false;
 	placedHierarchyCurrent = -1;
 
-	// OBJECT PLACEMENT'S GRAVITY AND THE TAB'S HAND-OVER go with their level too. A reopen stays on the screen shown (LevelReopen_Open), so no screen change lets them go
-	// (OnScreenChanged): with Gravity on and nothing left to write (PlacementGravityHolds), a reopen went through and the next level came up with the switch still on and its
-	// blocks given to no engine, and a hand-over naming the old level's object. Gravity's blocks are given back to the view before it goes and the switch is off, with every block
-	// colliding again, as a new start of Object Placement has it; its places are not written into the level that goes (nothing saves that level after this)
-	if (placementGravity)
-	{
-		LevelView_SetGravity(false);
-		placementGravity = false;
-	}
-
-	placementNoCollide.clear();
-	host::StrategyTab_Forget(strategyTab);
+	PlacementGravityAndTab_LevelGoes();   // OBJECT PLACEMENT'S GRAVITY AND THE TAB'S HAND-OVER go with their level too (strategy_tab_screen.cpp)
 
 	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
 	// level opened in this run, and a level that is refused after this one let go holds none
@@ -15955,7 +15599,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			snprintf(selectedColourWord, sizeof(selectedColourWord), "%06x", (unsigned)(selectedColour & 0xFFFFFFu));
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
 			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
-			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data, by its kind and name ("" none)
+			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
 
