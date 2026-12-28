@@ -832,7 +832,11 @@ static UINT const kHarnessInsetGround = kMsgOwn + 17;
 // - kHarnessSkyDistance (kMsgOwn + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
 //   scene zooms to the same place on a busy machine, which a zoom key held for a time does not. Answered with "sky-distance: <km> km", or "sky-distance: no orbit camera"
 static UINT const kHarnessSkyDistance = kMsgOwn + 18;
+// - kHarnessBaseGone (kMsgOwn + 20): Module Linking's current module, or Adjacent Modules' base, is made a module the level has not, with a change in its list, so the write-back of the screen is
+//   refused (the scenario's base-gone; in a -picture run only). Answered with "base-gone: <words>". Added 2026-12-27 for the AvP port: no step of the screen makes that refusal
+static UINT const kHarnessBaseGone = kMsgOwn + 20;
 void HarnessPickModule(int32_t index);
+std::string HarnessMakeTheBaseGone();   // construction_modes_screen.cpp
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
 static void HarnessRunItem(int32_t command);
@@ -2149,7 +2153,7 @@ std::string chooserText;                  // its lines, shown over the level
 void ShapeChooserCommand(int32_t what, size_t *screen);
 void CameraPositionSaved(int slot);   // FUN_004704d0 (below, with the camera slots)
 bool ShapeChooserKey(WPARAM key);
-void LinkExit();
+bool LinkExit();
 void DeleteModuleLinks(bool all);
 void AddReverseLinksCommand(bool all);
 void AutoLinkCommand(bool all, bool deleteOld);
@@ -9678,7 +9682,11 @@ void RunAction(int32_t id)
 	// Module Linking (P5)
 	if (host.linkOp == kLinkExit)
 	{
-		LinkExit();
+		if (!LinkExit())
+		{
+			host.screen = barScreen;   // a refused write keeps the screen, with the refusal's words (WriteTheLinks said them)
+			host.statusWords = nullptr;
+		}
 	}
 	else if (host.linkOp == kLinkDeleteLinks)
 	{
@@ -12648,6 +12656,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				host::GroundInset_SetGround(wParam != 0);
 				printf("AVP_OpenInteng: insetground: %s\n", host::GroundInset_GroundOn() ? "on" : "off");
 				fflush(stdout);
+			}
+			return 0;
+		case kHarnessBaseGone:
+			if (NobodyWatching())
+			{
+				printf("AVP_OpenInteng: base-gone: %s\n", HarnessMakeTheBaseGone().c_str());
+				fflush(stdout);
+				harnessScenarioAsked = true;
 			}
 			return 0;
 		case kHarnessReopen:

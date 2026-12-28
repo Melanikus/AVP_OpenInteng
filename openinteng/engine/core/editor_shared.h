@@ -663,7 +663,7 @@ bool ShapeChooserKey(WPARAM key);
 void ShapeChooser_LevelGoes();   // the chooser left (as its Esc) before the game's level goes (CloseTheLevel); nothing when it isn't up
 
 // made in editor_screen_keys.cpp
-void LinkExit();
+bool LinkExit();   // false: the links could not be written, the screen is not left
 void DeleteModuleLinks(bool all);
 
 // made in construction_modes_screen.cpp

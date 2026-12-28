@@ -1,0 +1,33 @@
+# ACCEPTANCE (red first): Module Linking's Exit, Exit + New Adjacencies and Exit + All Adjacencies when the current module's links cannot be written (ML-1). inteng has no such case; the editor's rule is that a refused
+# write KEEPS THE SCREEN, with the refusal's words on the status line, as the screen's own questions keep it: before, the links stayed in a tree that nothing could write while the screen went to Construction, and
+# every later save met the refusal. base-gone (the harness) makes the current module a module the level has not, with its links changed: no step of the screen can do that.
+# RED on a build that leaves the screen: expect-screen Module Linking fails at each Exit.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-view 0.5 0.5
+key S
+click-view 0.2 0.2
+key N
+expect-number linktree changed 1 1
+base-gone
+
+# ---- Exit: the screen stays, and the words say why
+click-bar Mode > Exit
+wait 400
+expect-screen Module Linking
+expect-status is no longer a module of the level
+
+# ---- Exit + New Adjacencies, Exit + All Adjacencies: the same, and nothing is worked out or asked
+click-bar Mode > Exit + New Adjacencies
+wait 400
+expect-screen Module Linking
+expect-status is no longer a module of the level
+click-bar Mode > Exit + All Adjacencies
+wait 400
+expect-screen Module Linking
+expect-prompt 0
+expect-status is no longer a module of the level
