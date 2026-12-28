@@ -58,7 +58,7 @@ namespace host
 	// is a bit on each selected object's record, 0x40000000, set by select and cleared by deselect: FUN_004d64a0). Selection_Get stays the LAST
 	// object picked, which the panel shows. Selection_Set of an object makes the set that one object; of a module or nothing, empty.
 	// The set holds as many objects as the OPEN LEVEL HAS and no more: Selection_SetBound is told that count at each open and each swap (the rows of the level's object list, counted when it is read, never a number
-	// the file declares), and an object past it is refused. Nothing can be added before a level is counted (the bound starts at 0). It is kept by Selection_Clear.
+	// the file declares), and an object past it is refused. Nothing can be ADDED (Toggle, Add) before a level is counted (the bound starts at 0). Selection_Set, a pick of one object, is the one way that holds an object before a count: it makes a set of one, whatever the bound. The bound is kept by Selection_Clear.
 	void Selection_SetBound(size_t objectsInLevel);
 	size_t Selection_Bound();
 

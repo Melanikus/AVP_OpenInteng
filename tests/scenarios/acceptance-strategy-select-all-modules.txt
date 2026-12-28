@@ -1,9 +1,9 @@
 # ACCEPTANCE (red first): M on Strategy Data's flag page SELECTS EVERY MODULE of the level, however many there are (S-19; inteng's M walks every object and adds each module not yet in the list, with
 # no cap: 0x526052-0x52615f). Ours kept a set of 256 objects, a number of ours alone: the set now holds as many objects as the level has (selection.h Selection_SetBound, counted from the level's own
 # list at each open and swap). Area52 holds 519 modules (measured over the stock levels: Nost03_M 608, Nost03 532, Area52 519, Invasion_A 399; the levels with more than 256 are the ones that tell).
-# By his path: open the file, bar to Strategy Data, Mode > Module flags, M.
+# The path: open the file, bar to Strategy Data, Mode > Module flags, M.
 # RED on a build with the cap: "Selected 256 of the level's 519 modules (the selection holds at most 256)".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+start-args {datadir}/avp_rifs/Area52.RIF
 pictures off
 state
 expect-screen Construction
