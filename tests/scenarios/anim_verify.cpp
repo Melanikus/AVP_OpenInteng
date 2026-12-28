@@ -162,6 +162,15 @@ int main(int argc, char **argv)
 		wantRemoved = atoi(argv[8]);
 	}
 
+	// uvbelow <n> (anywhere from the 8th argument on): every number of every frame of the new record is 0 to n-1, so it is on a picture of that size or less (TM-9: a frame taken
+	// before the polygon was brought back onto its picture held numbers whole pictures off)
+	int wantBelow = 0;
+
+	for (int a = 7; a + 1 < argc; a++)
+	{
+		wantBelow = strcmp(argv[a], "uvbelow") == 0 ? atoi(argv[a + 1]) : wantBelow;
+	}
+
 	// props <sequence index> <speed> <sequence flags> <the polygon's flags>: what Change Properties made of one sequence of the new record
 	bool const checkProps = argc >= 11 && strcmp(argv[7], "props") == 0;
 	int const propSeq = checkProps ? atoi(argv[8]) : 0, propSpeed = checkProps ? atoi(argv[9]) : 0, propFlags = checkProps ? atoi(argv[10]) : 0, propRecordFlags = checkProps && argc >= 12 ? atoi(argv[11]) : 0;
@@ -246,6 +255,20 @@ int main(int argc, char **argv)
 					}
 
 					Check(agree && frames == r.textures.size(), "every frame holds the polygon's own picture and coordinates (" + std::to_string(frames) + " frames)");
+
+					if (wantBelow > 0)
+					{
+						bool inside = !r.uv.empty();
+						int most = 0;
+
+						for (int number : r.uv)
+						{
+							inside = inside && number >= 0 && number < wantBelow;
+							most = number > most ? number : most;
+						}
+
+						Check(inside, "every number of every frame is from 0 to " + std::to_string(wantBelow - 1) + " (the largest is " + std::to_string(most) + ")");
+					}
 				}
 				else
 				{

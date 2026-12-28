@@ -366,6 +366,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/strategy-data/virtual_object.cpp
 	openinteng/modes/texture-map/bitmap_edit.cpp
 	openinteng/modes/texture-map/bitmap_edit_screen.cpp
+	openinteng/modes/texture-map/anim_front.cpp
+	openinteng/modes/texture-map/find_rules.cpp
 	openinteng/modes/texture-map/merge_numbers.cpp
 	openinteng/modes/texture-map/texture_add.cpp
 	openinteng/modes/texture-map/texture_colour_pick.cpp
