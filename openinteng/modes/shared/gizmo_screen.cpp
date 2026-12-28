@@ -878,6 +878,11 @@ char const *GizmoScreen_LiveCopyWords()
 	return words.c_str();
 }
 
+void GizmoScreen_ReadAgain()
+{
+	readOn = LevelIdentity();   // read again (a write in place, as a light's, keeps the level's identity)
+}
+
 void GizmoScreen_StateLine()
 {
 	StateLine_Add("gizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::Gizmo_HandleName(handle) : std::string(host::Gizmo_HandleName(hover))));

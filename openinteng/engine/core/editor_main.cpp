@@ -4248,16 +4248,6 @@ static bool SlidStartStillCurrent()
 	return specialMode.haveCurrent && specialMode.kind == host::SpecialKind::PlayerStart && specialMode.ask == host::SpecialAsk::None && (int32_t)specialMode.number == snapRef.number;
 }
 
-// A turn the other way round (a turn of length 1: its x, y and z negated). A light's matrix holds its turn's rotation row by row, and its THIRD ROW is the way it shines
-// (movable_matrix.cpp, movable_light.cpp), while the surface's rules turn a thing's own axes, the rotation's COLUMNS (surface_place.cpp): a light's way is the third column of the
-// turn the other way round, so a light slides as that turn and is written back the other way round again
-static void TurnTheOtherWay(float const turn[4], float out[4])
-{
-	out[0] = -turn[0];
-	out[1] = -turn[1];
-	out[2] = -turn[2];
-	out[3] = turn[3];
-}
 static int32_t surfaceBoxMinWorld[3] = {}, surfaceBoxMaxWorld[3] = {};  // the object's box about its place, in the game's units, read at the start (its box less its place; 11-19)
 static bool surfaceReleaseWaiting = false;   // P3 step 3: the centre ball was let go; the next frame casts at the release's pointer, then keeps (the pick needs a drawn frame)
 static std::string surfaceLast;              // the harness's: what the last cast met (state line surfacelast)
@@ -5662,6 +5652,7 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 		}
 
 		LoadTheObjectListAgain();
+		GizmoScreen_ReadAgain();   // the gizmo shows what the level holds now: a light is written in place, which keeps the level's identity
 		statusWords = snapRef.kind == host::MovableKind::Light ? "Placement: the light is on the surface, shining out of it (the state line's surfacelast has the place)" :
 			"Placement: the object stands on the surface (the state line's surfacelast has the place)";
 		return true;
@@ -6154,14 +6145,8 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	memcpy(in.boxMaxWorld, surfaceBoxMaxWorld, sizeof(in.boxMaxWorld));
 	bool const light = snapSpecial && snapRef.kind == host::MovableKind::Light;
 
-	if (light)
-	{
-		TurnTheOtherWay(snapSavedTurn, in.turn);   // (a light's way is the third column of its turn the other way round: TurnTheOtherWay)
-	}
-	else
-	{
-		memcpy(in.turn, snapSavedTurn, sizeof(in.turn));
-	}
+	// (a light's matrix is the file turn's through Movable_MatrixOfTurn, as every placed thing's: its way, the matrix's third row, is the surface rules' own +z, the third column of the turn: no turn the other way)
+	memcpy(in.turn, snapSavedTurn, sizeof(in.turn));
 
 	if (!light && surfaceFlip != 0)   // THE FLIP (F): the drag's start pose with the flip done first, in the object's own frame, so the axes snapped and the box pushed out stay its own
 	{
@@ -6187,14 +6172,7 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 	{
 		memcpy(snapNowPlace, pose.place, sizeof(snapNowPlace));
 
-		if (light)
-		{
-			TurnTheOtherWay(pose.turn, snapNowTurn);   // back to the light's own way of holding it: its third row is now the surface's normal
-		}
-		else
-		{
-			memcpy(snapNowTurn, pose.turn, sizeof(snapNowTurn));
-		}
+		memcpy(snapNowTurn, pose.turn, sizeof(snapNowTurn));
 
 		if (!light && !surfaceAlignUp)
 		{

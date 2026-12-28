@@ -116,10 +116,10 @@ namespace host
 		}
 		else if (in.align == SurfaceAlign::Facing)
 		{
-			// FACING (LS-2): the object's own +z (axis 4), the way it faces or shines, turned onto the normal by the smallest rotation, so it points out of the surface
+			// FACING (LS-2): the object's own +z (axis 4), the way it faces or shines, turned onto the normal by the smallest rotation, so it points out of the surface; whichever way it points now (a half turn when exactly the other way round)
 			int const facing = 4;
 
-			if (!SurfaceTurn_AxisOnto(in.turn, facing, n, pose.turn))
+			if (!SurfaceTurn_FaceOnto(in.turn, facing, n, pose.turn))
 			{
 				return false;
 			}

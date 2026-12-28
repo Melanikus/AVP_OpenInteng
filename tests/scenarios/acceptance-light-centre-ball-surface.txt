@@ -20,7 +20,8 @@ remember-field gizmopose
 # ---- the slide: down onto the floor, released
 drag-gizmo centre ball 0 120
 expect-status Placement: the light is on the surface, shining out of it
-expect-field-has surfacelast module, normal 0 -65535
+expect-field-has surfacelast module, normal 0 -65536 0
+wait 400
 expect-field-changed gizmopose
 save-copy
 verify verify_movable.exe {orig} {copy} light 6 moved-any faces 0 -1 0

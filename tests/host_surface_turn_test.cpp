@@ -81,6 +81,50 @@ int main()
 		Check(host::SurfaceAxis_World(quarterX, 5, up) && Near(up, minusZ, 1e-6), "turned 90 degrees about x, local -z points down (+y)");
 	}
 
+	printf("A THING THAT FACES OR SHINES: THE AXIS ONTO THE NORMAL, WHATEVER WAY IT POINTS NOW (FaceOnto)\n");
+	{
+		double shines[3];
+		float down[4];
+		float tilted[4];
+
+		// its +z straight down (a turn of 90 degrees the other way about x), more than a quarter turn off the floor's up: the closest-axis rule says no, FaceOnto turns it up
+		TurnAbout(-1, 0, 0, 90, down);
+
+		bool const refused = host::SurfaceTurn_AxisOnto(down, 4, floorUp, made);
+		bool const faced = host::SurfaceTurn_FaceOnto(down, 4, floorUp, made) && host::SurfaceAxis_World(made, 4, shines);
+
+		Check(!refused && faced && Near(shines, floorUp, 1e-5), "+z straight down over a floor: AxisOnto refuses (more than a quarter turn), FaceOnto makes the half turn and +z points up");
+
+		// 120 degrees off: the smallest turn, the +z ends on the normal
+		TurnAbout(1, 0, 0, 30, tilted);
+
+		bool const tiltedFaced = host::SurfaceTurn_FaceOnto(tilted, 5, floorUp, made) && host::SurfaceAxis_World(made, 5, shines);
+
+		Check(tiltedFaced && Near(shines, floorUp, 1e-5), "an axis a long way off the normal is turned onto it by the smallest turn");
+
+		// EXACTLY THE OTHER WAY ROUND, each of the six axes: the half turn is about the coordinate axis least along it, and the result is one whole turn (a quaternion of length 1)
+		for (int each = 0; each < 6; each++)
+		{
+			double const sign = each % 2 == 0 ? 1.0 : -1.0;
+			double opposite[3] = { 0.0, 0.0, 0.0 };
+			double landed[3];
+
+			opposite[each / 2] = -sign;   // the normal along the axis turned round
+
+			bool const turned = host::SurfaceTurn_FaceOnto(identity, each, opposite, made) && host::SurfaceAxis_World(made, each, landed);
+			double const length = sqrt((double)made[0] * made[0] + (double)made[1] * made[1] + (double)made[2] * made[2] + (double)made[3] * made[3]);
+
+			Check(turned && Near(landed, opposite, 1e-5) && fabs(length - 1.0) < 1e-5, std::string("the axis ") + host::SurfaceAxis_Name(each) + " exactly the other way round from the normal: a half turn puts it on the normal, one whole turn (length " + N(length) + ")");
+		}
+
+		// an axis already on the normal is not turned, a number that is no turn or a normal of no length is refused
+		float const none[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		double const noNormal[3] = { 0.0, 0.0, 0.0 };
+
+		Check(host::SurfaceTurn_FaceOnto(identity, 3, floorUp, made) && AngleBetween(made, identity) < 1e-3, "an axis already on the normal: not turned");
+		Check(!host::SurfaceTurn_FaceOnto(none, 3, floorUp, made) && !host::SurfaceTurn_FaceOnto(identity, 3, noNormal, made) && !host::SurfaceTurn_FaceOnto(identity, 9, floorUp, made), "a turn of no length, a normal of no length and an axis that is none are refused");
+	}
+
 	printf("ON A FLOOR AND ONTO A WALL\n");
 	{
 		// (each call made before its Check: MSVC makes the message first, from the numbers before it)
