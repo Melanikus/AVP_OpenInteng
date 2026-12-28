@@ -1048,7 +1048,24 @@ bool TrackEditLeftByOtherWay()
 
 	host::TrackEdit_Command(open, &trackEd, 0x51c, threeCursor, &action);
 
-	// what either write changed in the level stands, a refused track write or not: the list is read again
+	// what either write changed in the level stands, a refused track write or not: the list is read again. A refused leave goes on with the play (it is still flying); a leave that ends the editing stops the
+	// play first (its flying copy and riders end in the view), and only then is the list read and the selection shown
+	if (trackEd.state != host::TrackState::Off)
+	{
+		if (pivotWritten || action.changed)
+		{
+			trackDirty = true;
+			LoadTheObjectListAgain();
+			ShowTheSelected(host::Selection_Get());
+		}
+
+		trackEditWords = action.words;
+		statusWords = trackEditWords.c_str();
+		return false;
+	}
+
+	TrackStopPlaying();
+
 	if (pivotWritten || action.changed)
 	{
 		trackDirty = true;
@@ -1056,14 +1073,6 @@ bool TrackEditLeftByOtherWay()
 		ShowTheSelected(host::Selection_Get());
 	}
 
-	if (trackEd.state != host::TrackState::Off)
-	{
-		trackEditWords = action.words;
-		statusWords = trackEditWords.c_str();
-		return false;
-	}
-
-	TrackStopPlaying();
 	return true;
 }
 
