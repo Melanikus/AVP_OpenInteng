@@ -53,6 +53,10 @@ namespace host
 	// by THAT list, not by the level's list of pictures). False when the shape has none, or there is no such object.
 	bool PolygonItems_ShapeHasOwnPictureList(File_Chunk *level, uint8_t const *id);
 
+	// Whether the shape of the object with the 8-byte ID has a SHPEXTFL chunk at all (inteng's "imported shape": FUN_00431a00("SHPEXTFL") in its Find functions), with a list of pictures
+	// or without one. False when the shape has none, or there is no such object.
+	bool PolygonItems_ShapeHasExternalFile(File_Chunk *level, uint8_t const *id);
+
 	// The object of the level file that a module of the game is. The game keeps the object's name (MODULE.name) and its world place (MODULE.m_world, the file place times the level's scale),
 	// but names repeat (two rooms called the same), so: the non-placed object with that name whose place gives that world place wins; failing that, a name that only ONE non-placed object has
 	// is taken whatever its place. A placed object (a door) is never a module (projload.cpp makes a module of every object without OBJECT_FLAG_PLACED_OBJECT). False when none is chosen.
