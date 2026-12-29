@@ -4,8 +4,8 @@
 # Als-dm's gen1 (an AVP generator), found with Object > Find: its icon is drawn (currenticon). Then Mode > Exit to the hub and Mode > Object Placement again.
 # Expected: nothing is current after the way back; Find makes it current again (the positive control at the end).
 #ini ViewObjectsProbe=1
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Als-dm.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Als-dm.RIF
+level {datadir}/avp_rifs/Als-dm.RIF
+start-args {datadir}/avp_rifs/Als-dm.RIF
 pictures off
 state
 expect-screen Construction

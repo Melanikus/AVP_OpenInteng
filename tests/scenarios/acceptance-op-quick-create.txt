@@ -6,7 +6,7 @@
 # RED on bishop-int 056fed50: a shape the level does not hold gave a status line ("shape not in this level"), not inteng's confirm.
 # 2026-12-20: a right click anywhere opens the pop-up (the list a right click near an object used to open is gone). The scene does both: the first item with medbox015 selected
 # by a left click and the right click ON it, the rest from the pop-up with the object a left click took in the turned view.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

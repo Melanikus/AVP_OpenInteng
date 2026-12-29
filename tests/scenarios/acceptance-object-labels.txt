@@ -2,7 +2,7 @@
 # A label is drawn only when its object's icon is SEEN (an occlusion query on the icon's triangles, avpx R_EditorTriangleGroupPixels). Invasion from the start view, by clicks: Construction > Mode > Object Placement.
 # The picture with the text on and the picture after T (Turn text on and off) differ where a label is drawn and nowhere else.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

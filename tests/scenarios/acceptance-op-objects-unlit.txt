@@ -10,7 +10,7 @@
 # the chair's pixels at the view's middle change with Lighting and come back.
 # RED on exe-cache/8275930d.exe (the alpha.6 cut): no "unbaked" in placementlight, and Lighting changes nothing on the chair.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement

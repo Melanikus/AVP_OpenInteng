@@ -1,7 +1,7 @@
 # ACCEPTANCE: Object Placement's Object > Rescale (AvP-docs/engine/inteng/reassess/object-placement.md OP-13).
 # inteng (FUN_004d9af0 0x4dc28f-0x4dc2a6 -> the current object's +0x18): a placed shape opens the "Rescale Shape" window FUN_004d4f80 (400 x 240, "Type in the new scale of the shape.", an empty edit
 # of up to 200 letters, OK, Cancel, "Take scale from shape rif"); every other kind's +0x18 is RET 4: nothing happens. Invasion, opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

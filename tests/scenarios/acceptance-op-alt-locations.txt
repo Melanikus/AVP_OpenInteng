@@ -5,7 +5,7 @@
 # OP-38 Change shown location (all objects) (FUN_004dfb90): the number window starting at 0; 0, Return: every object with locations at that index. File > Save a copy: the game's loader
 # reads switch3 with 2 alternate locations in group 3. OP-35 Delete Current (FUN_004df6b0): the next location put on the object, the current one taken out; one left: the list emptied.
 # RED on bishop-int 056fed50: Assign Group Number and Change shown location are typed prompts (no window), ',' and '.' do nothing.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

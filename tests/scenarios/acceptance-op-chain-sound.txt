@@ -6,7 +6,7 @@
 #    S-KC-6, but a switch may name it: FUN_005219f0 keeps a special wrapper's target), Return: its targets are generator02 and chainS, on.
 # 4. File > Save a copy; the game's loader reads the copy: chainS a sound with volume 63 (ftol((50 + 50/127) x 0.01 x 127), OP-133) and Playing at Start off; trigtospidgen holds
 #    2 targets, the second chainS with request 1; every other strategy byte for byte.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -83,4 +83,4 @@ verify verify_special.exe {copy} "sound|chainS|volume=63|soundflags=1"
 # entries taken out of its list, 64 -> 52 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 2 target.0 generator02 target.1 chainS target_request.1 1 also minhard also todoor
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 2 target.0 generator02 target.1 chainS target_request.1 1 also minhard also todoor

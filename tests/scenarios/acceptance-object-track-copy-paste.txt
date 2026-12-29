@@ -6,7 +6,7 @@
 # that had none. RED on 406f11e: step 1 and the last paste say "Please use Mode->Save and try again".
 # Invasion, read from a copy: smrtam010 (row 5, no track), switch6 (row 6, a track); kind-list -1 (AvP-docs/tools/frost) marks the tracks.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

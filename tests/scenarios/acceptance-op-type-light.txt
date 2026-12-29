@@ -4,7 +4,7 @@
 # were made: all 2047 are Type 16 with spread 0). The path on Genshd1 (a read-only stock copy), the file opened as a double click; med02L is a simple object (kind 62, a Medikit) with no light.
 # Object > Find's "Select Object" pages hold 133 names each: med02L is on the second (click-choice-is presses Next itself). The copy is read back by the game's loader (verify_typelight).
 # RED before (490c12a6): med02L becomes Type 16 with no PLOBJLIT (a lamp with no light).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -27,4 +27,4 @@ click-bar Mode > Exit
 wait 1500
 expect-screen Construction
 save-copy
-verify verify_typelight.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} med02L scale
+verify verify_typelight.exe {datadir}/avp_rifs/Genshd1.RIF {copy} med02L scale

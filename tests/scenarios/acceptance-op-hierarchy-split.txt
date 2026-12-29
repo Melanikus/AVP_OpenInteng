@@ -5,7 +5,7 @@
 # With the camera ON the hierarchy, the split's start: picture 1. The split ended, the camera 25 m away, the split's start again: picture 2. Round the hierarchy both times, the top right and
 # bottom left views are the same (the main camera decides which modules are drawn, so a few pixels may differ); round the camera they are not.
 # RED on bishop-int b7f8b540: the second start puts the views round the camera 25 m away.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

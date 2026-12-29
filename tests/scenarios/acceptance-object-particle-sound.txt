@@ -7,7 +7,7 @@
 # 3. A new one (Create > Particle Generator, "ptS"): Sound makes inteng's record (FUN_004ebc80(0, 1): "Not Set", volume 127, pitch 0, loops) for its window. inteng keeps it on Cancel;
 #    INTENG BUG, FIXED (the ruling Q1, 11-17, as PH-8 and TB-T1): ours adds nothing, so ptS has no INDSOUND (red on vph-2, which kept it).
 # The copy is read back by the game's loader (verify_special's particle sound fields). RED on 0f6a1db: Sound and Remove Sound change nothing (the window answers without the sound).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF
+start-args {datadir}/avp_rifs/Vaults.RIF
 pictures on
 state
 click-bar Mode > Object Placement

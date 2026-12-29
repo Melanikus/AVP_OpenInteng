@@ -6,7 +6,7 @@
 # RED on the editor without the fix: the new bad guy is "newA none" (31 blocks of 47, not 32) until Mode > Exit and Object Placement again. Behaviour types: 4 an Alien, 7 a Predator, 19 a
 # sentry gun (the level's mar3), 9 a Marine.
 #ini ViewObjectsProbe=1
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Object Placement

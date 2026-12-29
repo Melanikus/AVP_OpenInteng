@@ -4,7 +4,7 @@
 # number keeps the old value). Edit (0x7d7) and Remove (0x7d8) choose a timing in a list of "%d start %d , end %d" rows (FUN_004eb340: "Select sound to edit" / "Remove which sound?");
 # with no timing nothing happens. The Sound index button opens the hierarchy's sounds ("Use which sound?", "%d %s"), or inteng's "Please add a sound first" when it has none.
 # Red before PH-11..13 (vph-0, bishop-int's: the items do nothing); green with them.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

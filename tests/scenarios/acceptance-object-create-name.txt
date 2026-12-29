@@ -3,7 +3,7 @@
 # (400 x 200, "Type in the name of the object.", an edit of up to 200 letters, OK and Cancel). OK with a name no object has makes the object with that name (FUN_004dd4d0 -> FUN_004e4ae0 copies it);
 # a used name gives FUN_004d4e00 ("The name of the object has already been used.", Re-enter / Cancel); Re-enter shows the name window again holding the typed name; Cancel makes nothing.
 # The player start takes no name window (0x4db273). Invasion, opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

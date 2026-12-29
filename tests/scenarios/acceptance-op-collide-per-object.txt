@@ -5,7 +5,7 @@
 # A: switch3 (in front of it, as acceptance-object-fly). B: a new AVP generator (Create makes it current).
 # RED on bishop-int 0d6688e9: B is not "Colliding" after A's L.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

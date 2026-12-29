@@ -3,7 +3,7 @@
 # inteng on purpose: inteng's way back runs Object Placement's entry FUN_004d68e0 again through its dispatcher FUN_004452b0 (0x445ac1..0x445b1e), and that entry turns Gravity off
 # (DAT_008f4f50 = 0 at 0x4d83fe; V-24). This editor keeps it: the Misc > Toggle Gravity tick, the toggle and its blocks are as they were left.
 # RED on editor main 6400ddf9ef: after Tab and Tab back Gravity is off and not ticked.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

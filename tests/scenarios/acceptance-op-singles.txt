@@ -7,7 +7,7 @@
 # OP-84 keys 8 / 7: wireframe / polygons (inteng: bit 0x20000000 on every active block; ours: the view's draw mode, the same picture).
 # OP-7 Mode > Save: the level written (ours: a copy, the ruling), the screen stays. OP-6 Mode > Exit: the level written, the hub.
 # RED on 68626089: the player start was "Default name"; Show Polygon Counts' words had no counts.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

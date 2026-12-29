@@ -10,7 +10,7 @@
 # 4. Targeted by a switch: Find Object chainTs (the camera at the start view), Assign Strategy (Yes) > Multi Switch, T, a click on chainT's blade, Return: chainT is its target, on
 #    (new objects are drawn since the view-gap fix 075ee904).
 # NO OP EDIT STEP: Object Placement's Edit of a placed shape edits its Simple Object properties (OP-130), which live in a 62; a track has a 72, so a track's edit is its view's.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -142,7 +142,7 @@ save-copy
 # OI #159: the effect's one target is the module APCmod, which has no strategy and no morph shape, so no record answers to it as a target: Strategy Data's Save (the repair pass, as inteng's own:
 # FUN_00534450) takes it out of the effect and then deletes the effect that has no target, so the saved copy has no effect: num_point_effects reads 0 (the page showed it before the Save).
 # On Invasion the same Save also changes light08 (a placed object, its event target reset), lighttimeswitch4, switch5 (multi-switches) and swi59 and "area switch to turn the lights on." (area switches), dead entries taken out of their lists: listed with "also".
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainT num_point_effects 0 also chainTs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} chainT num_point_effects 0 also chainTs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
 # OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Invasion that
 # pass changes: light08 (a placed object, its event target no record answers to, so the target is reset to null and its request to 0); lighttimeswitch4 (a multi-switch,
 # with dead entries taken out of its list, 88 -> 64 bytes); swi59 (an area switch, with dead entries taken out of its list, 108 -> 96 bytes); switch5 (a multi-switch,
@@ -150,4 +150,4 @@ verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-pla
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainTs targets 1 target.0 chainT target_request.0 1 also chainT also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} chainTs targets 1 target.0 chainT target_request.0 1 also chainT also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

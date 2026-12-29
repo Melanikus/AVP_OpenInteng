@@ -2,7 +2,7 @@
 # inteng (FUN_004d9af0 0x4db0b2-0x4dc098): a current PLACED SHAPE: the Name Object window; OK with a free name makes a new placed object of the same shape at the VIEW's place with the view's turn and the
 # current one's simple-object properties, made current. A current SOUND: the Name Object window; OK makes a new sound at the view with the current sound's settings. A generator, bad guy, particle
 # generator or player start: nothing. Invasion, opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

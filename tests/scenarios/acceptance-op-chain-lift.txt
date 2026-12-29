@@ -6,7 +6,7 @@
 # 3. Find Object chainLs, Assign Strategy (Yes) > Multi Switch, the camera put back where liftplt's Find put it (the camera verb: the lift's floor is seen edge-on from its own height, so the
 #    click is on its top, a little below the middle), T, the click on the lift, Return: liftplt is its target, on.
 # 4. File > Save a copy; the game's loader reads the copy: liftplt a Platform Lift with flags 1 (starts disabled); chainLs a Multiple Target Switch whose target is liftplt, on.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -95,5 +95,5 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} liftplt flags 1 also chainLs also area
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainLs targets 1 target.0 liftplt target_request.0 1 also liftplt also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} liftplt flags 1 also chainLs also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} chainLs targets 1 target.0 liftplt target_request.0 1 also liftplt also area

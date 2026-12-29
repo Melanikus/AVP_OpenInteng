@@ -9,7 +9,7 @@
 # THE STATE LINE: gravity "toggle <1|0> game <1|0> objects <n>" (the editor's toggle, the game's engine); selectedat "x .. y .. z ..".
 # RED on the exe of the commit that brought this file (the gravity field only, no fix): after the placement gravity reads "toggle 1 game 0 objects 0" and
 # smart1 is back at y 8806. GREEN: every line ok.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -4,7 +4,7 @@
 # go of it: the camera stays where the orbit put it (0x4dc534-0x4dc593). Ours set the camera back along its OWN facing, swung it with its own turn keys, and changed the distance at the camera speed.
 # The path: Invasion, Object Placement, switch3 picked with the mouse, F, R, then C held with the keys. The orbit is the state line's "orbit" (pitch, yaw, distance in mm). The ranges take one frame or more (a hidden run draws about 17 a second: 100 ms held was once one frame).
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

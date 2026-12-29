@@ -3,7 +3,7 @@
 # changes nothing; a left press on a block that is a PLACED object (its rif object's definition has 0x400) and not the generator's own block makes that object the parent (+0x60/+0x64 = its ID);
 # a left press on any other block (a MODULE) makes the parent "None" (DAT_00914930/34, the null ID). The particle generator's text shows "Parent :%s" (FUN_004e71f0). Invasion, read-only.
 # The generator is made 5 m BEHIND the view on switch3 (it is made at the view's place, and its icon would fill the view), then the view is put back in front of switch3.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
