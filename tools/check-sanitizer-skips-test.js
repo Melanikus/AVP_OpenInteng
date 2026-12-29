@@ -117,6 +117,19 @@ Expect('a tests folder up and out of the tree: refused whole, in words, nothing 
 Expect('a list in the system\'s own temporary folder: refused', Run(['branches', '--list', path.join(os.tmpdir(), 'skips.txt')]), 2, 'must be a path inside the folder this is run from');
 Expect('a log named with .. in it: refused', Run(['linux', 'build-sanitizers/../../x.log']), 2, 'must be a path inside the folder this is run from');
 
+// (the way in that was open: a script that calls the tool's Linux or Branches with a path of its own; held at the file's own door)
+function Calls(code) {
+	try {
+		const out = execFileSync(process.execPath, ['-e', code], { encoding: 'latin1', stdio: 'pipe' });
+		return { code: 0, out };
+	} catch (e) {
+		return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') };
+	}
+}
+const required = JSON.stringify(tool);
+Expect('a script calling Linux() with a log outside the tree: refused at the file\'s own door', Calls('require(' + required + ').Linux(' + JSON.stringify(path.join(os.tmpdir(), 'x.log')) + ', "tests/sanitizer-skips.txt")'), 2, 'must be a path inside the folder this is run from');
+Expect('a script calling Branches() with a list outside the tree: refused there too', Calls('require(' + required + ').Branches(' + JSON.stringify(path.join(os.tmpdir(), 'skips.txt')) + ', "tests")'), 2, 'must be a path inside the folder this is run from');
+
 console.log('The repository\'s own list and tests:');
 Expect('every branch on the sanitizer in tests/ prints a row tests/sanitizer-skips.txt names, and every row of it is printed', Run(['branches']), 0, 'each branch prints a row the list names, and each row is printed');
 

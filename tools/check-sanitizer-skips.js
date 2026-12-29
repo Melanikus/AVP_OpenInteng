@@ -35,7 +35,10 @@ function Usage(why) {
 	process.exit(2);
 }
 
-function ReadText(file, what) {
+// (every file is read through here, and held inside the tree at this door whoever names it: the command line's paths, the tests folder's own files, and a
+// caller of Linux or Branches from another script alike; tree-path.js says how, and a path outside stops the run, in words, with nothing read)
+function ReadText(given, what) {
+	const file = insideTree(given, what);
 	let st;
 	try { st = fs.lstatSync(file); } catch (e) { return { error: what + ' is not there: ' + file }; }
 	if (!st.isFile()) { return { error: what + ' is not a plain file: ' + file }; }
