@@ -1,9 +1,9 @@
 # ACCEPTANCE (red first): A LEVEL DOES NOT GO WHILE A WINDOW WAITS ITS TURN, whoever asks for it to go. A waiting window was asked for on the level that is open: put up
 # on the next one, its answer would still hold this level's numbers. The test is made where the level goes (level_reopen.h LevelReopen_MayGo, asked first by
 # LevelReopen_Open), so no caller can forget it. Here the caller is the start search for object shapes: when it has written new shapes it opens the level again so
-# they are drawn (editor_main.cpp ShapesReopenTheLevel). With one window up and another waiting behind it when the search ends, the level stays as it is and the status
-# line says how to see the new shapes, with the search's end words; the two windows are then answered, each once. (The game's sound starts once only: the level
-# was not opened again.)
+# they are drawn (editor_main.cpp ShapesReopenTheLevel). With one window up and another waiting behind it when the search ends, the level does not go yet: it waits, and the
+# status line says the level is opened again by itself once nothing holds it, and on what (a window waits its turn), with the search's end words; the two windows are then
+# answered, each once. (The game's sound has started once only at that step: the level was not opened again yet.)
 # The steps up to the search are acceptance-shape-chooser-search-reopen's (the FOUND form's Yes on Invasion, ShapesInTests=1).
 # On the build before the fix the search's end opens the level again with a window waiting (the sound starts a second time), and the status line never
 # says a window waits.
@@ -30,10 +30,10 @@ state
 expect-dialog Harness window 1
 expect-log-lines 1 dialog: waits behind the open one: Harness window 2
 
-# ---- the search ends: the level is not opened again, and the status line says why
+# ---- the search ends: the level is not opened again yet, and the status line says it waits, and on what
 wait-moving 180000 shapes done;
 expect-field-has shapes new shapes in shape_rifs
-expect-status open the level again to see the new shapes (a window waits its turn)
+expect-status the level is opened again by itself once nothing holds it (now: a window waits its turn)
 expect-log-lines 1 Starting to initialise OpenAL
 expect-dialog Harness window 1
 
