@@ -5,8 +5,8 @@
 # without the yes. Each answer, and each slice, apply, put back and play, is one line in the editor's log.
 # On Sulaco_a's missile01 (19 pieces of its own): 1. a look with nothing cut asks nothing; 2. the slicer cuts 6, Exit asks, Go back stays with the pieces; 3. Exit, Leave out: out, the level unchanged, the
 # log says so; 4. cut again, Exit, Apply: the 6 pieces are in the level (it is changed) and Shape Mode is left. RED on the editor before this change: Exit left at once, asked nothing, logged nothing.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -7,7 +7,7 @@
 #ini ShapesInTests=1
 # the shapes form opens on the Construction hub only (shapes_start_screen.h), so the level is opened there
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 state
 wait-moving 20000 shapes (the form is open)
 expect-dialog Open Inteng

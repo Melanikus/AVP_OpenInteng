@@ -5,7 +5,7 @@
 # copy_to_mainshapelist, GetLoadedShapeMSL; Smrtam01's is "Smrtammo"), and so does the preview now. Glass01 is one glass triangle and Smrtam01 the smart gun's ammo box alone in the
 # middle, so with the right shape most of the view is black (measured: Glass01 0.995 black, the box 0.756 at one turn; the spin changes the box's share, hence the lower bar).
 # RED on eb30eea4 (bishop-int 40dafddc + the spin): 0.721 (the room piece; its open middle is black) and 0.549 (the corridor).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -5,7 +5,7 @@
 # put it: "Per your note they get move only; a yaw ring for them is a later add if you want it"); the x arrow moves it along x and the saved copy holds it so (verify_movable against the level as opened: along
 # x only, its turn the identity as before); a drag given up with Esc leaves it where it was. Red on the gizmo without Object Placement's source (drake-gizmo efbeb081): no gizmo for them.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

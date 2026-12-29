@@ -3,8 +3,8 @@
 # as the game breaks it (the game's own TrackObjectIsDamaged: MakeFragments throws its own pieces, the object is taken off the level), the pieces are counted, and when it ends the status says in words what the
 # game does that Play cannot show alone (its integrity, the destruct target it would tell, which Play does NOT tell, and where its track puts it); the level is loaded again as it was (no save asked, the object back in play).
 # RED on the editor before this change: P said "this object is not one of the game's inanimate objects (its behaviour is another kind): Play knows only those".
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Hangar.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
+start-args {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 click-bar Mode > Object Placement

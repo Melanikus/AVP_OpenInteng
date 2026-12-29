@@ -4,8 +4,8 @@
 # On Sulaco_a's missile01 (19 pieces of its own): Delete with nothing being edited says so and changes nothing (the level is untouched: the key never reaches it); a piece picked and deleted: 18 pieces
 # left, the level not changed; another one by the menu: 17; Apply writes 17 and the way back gives 19; then the slicer cuts 2 pieces: one deleted, the last refused. RED on the editor before this change: no
 # such menu line, and the Delete key did nothing.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -1,8 +1,8 @@
 # ACCEPTANCE (2026-12-18, OI, Shape Mode: CUT PIECES NOT APPLIED, THE WINDOW'S CLOSE; the other half of acceptance-shapemode-unapplied). Closing the editor's window (its X, Alt + F4) while Shape Mode holds
 # cut pieces that are not applied asks the same question before anything else (before "Save changes?"): Go back keeps the editor open with the pieces, Leave out closes without them and says so in the
 # log, Apply writes them first. On Sulaco_a's missile01 the slicer cuts 6. RED on the editor before this change: the close ended the editor with the pieces thrown away, unsaid.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

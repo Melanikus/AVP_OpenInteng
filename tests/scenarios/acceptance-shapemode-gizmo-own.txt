@@ -1,8 +1,8 @@
 # ACCEPTANCE (2026-12-18, OI, Shape Mode: the piece gizmo on a shape's OWN pieces: "for existing frags"). On Sulaco_a's missile01 (19 pieces of its own, no slice cut) Shape > Edit the pieces (gizmo) takes a COPY of
 # its pieces for editing; a click picks one, an arrow moves it, Apply writes the edited 19 through the writer on the mapper's yes (the shape still has 19, one moved), and Put the applied pieces back gives the level
 # back: the pieces are the 19 the file had. Nothing is written before Apply. RED on the editor before this change: no Edit the pieces.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

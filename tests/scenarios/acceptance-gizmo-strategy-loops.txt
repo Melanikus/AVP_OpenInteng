@@ -3,7 +3,7 @@
 # there. Ours drew the gizmo on a placed object in Stability and took the press: a drag wrote the object's new place (828 mm along x on a Fan) with the Stability page still up.
 # On the unchanged build (Invasion, Fan1 found by Find Object) the gizmo reads "none" (shown, no handle lit) in Stability, a held drag of its x arrow shows a live copy and the release writes 828 mm.
 # Not reached by a scenario verb: the volume editor and the object pick (strategyPickField) start only from a kind's Edit view and a form's field.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

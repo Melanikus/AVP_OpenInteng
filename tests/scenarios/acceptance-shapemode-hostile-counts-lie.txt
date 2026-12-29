@@ -3,7 +3,7 @@
 # that follow it and leaves the two pieces out, saying so.
 # The level is made fresh before every run by shape-mode-hostile/make-hostile-level.js (the stock Sulaco_a with ONE field of the shape of its missile3, 95 pieces, changed; it stops if the field is not there) into the run's own folder. It is entered as a mapper enters it: the picked missile, right click, the last pop-up row.
 # THE POSITIVE CONTROL: make-hostile-level.js stops when the field it is to change is not in the level, and each scene pins the numbers that field makes (the same level unspoiled reads 95 pieces, 19 places, flat=0).
-make-level node "{scenariodir}shape-mode-hostile/make-hostile-level.js" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF {exedir}Sulaco-counts-lie.made.rif counts-lie
+make-level node "{scenariodir}shape-mode-hostile/make-hostile-level.js" {datadir}/avp_rifs/Sulaco_a.RIF {exedir}Sulaco-counts-lie.made.rif counts-lie
 start-args {exedir}Sulaco-counts-lie.made.rif
 pictures on
 state

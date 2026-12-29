@@ -3,8 +3,8 @@
 # the question says how many pieces the shape holds, how many one break throws, which objects use the shape, and that the object then breaks with no pieces (the game plays its explosion sound and throws nothing,
 # bh_debris.cpp). The way back is the same as Apply's: Shape > Put the applied pieces back. The game's reader (chunk_load.cpp) gives a shape with no SUBSHAPE and no fragment type no fragment description, so
 # that is exactly a shape that has no pieces. On Sulaco_a's missile01 (19 pieces of its own, an explosion of the big kind). RED on the editor before this change: no Remove in the Shape menu.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

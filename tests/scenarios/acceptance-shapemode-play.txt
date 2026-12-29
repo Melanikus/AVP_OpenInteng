@@ -2,8 +2,8 @@
 # missile01 has 19 pieces of its own and an explosion of the big kind. P (or Shape > Play the break) breaks it the way the game breaks it: certain damage, its explosion timer, the explosion,
 # the game's own explosion (a big yellow blast, drawn by the game's particle pass) and the pieces thrown by the game's own MakeFragments and moved by the engine's own dynamics until they are gone; the level is then loaded again, so nothing stays changed. RED on the editor
 # before this change: no P and no Play the break in the Shape menu.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

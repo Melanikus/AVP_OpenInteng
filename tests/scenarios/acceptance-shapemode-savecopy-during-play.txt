@@ -2,8 +2,8 @@
 # takes them out when the play ends. The window's close now ends a play first (acceptance-shapemode-close-during-play); Save a copy did not, so a copy made while the play ran
 # held the trial pieces as if they were the mapper's. On Sulaco_a's missile01: a copy saved before anything (save 1), the shape cut in 6, P, and a copy saved at once
 # (save 2). Expected: the play is over, and the two copies are the same level (verify_level_same: every byte but the save counters).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures off
 state
 click-bar Mode > Object Placement

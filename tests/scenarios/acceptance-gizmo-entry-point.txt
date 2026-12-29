@@ -4,7 +4,7 @@
 # point, held inside a box of the other AI module), and the saved copy holds the entry moved (verify_movable against the level as opened). The marker stays picked after the write
 # (DECIDED P2-ENTRY-KEEP), so the gizmo stays: a drag given up with Esc then leaves it where it was. Red on the gizmo without Waypoint's source (drake-gizmo efbeb081): no gizmo for it.
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

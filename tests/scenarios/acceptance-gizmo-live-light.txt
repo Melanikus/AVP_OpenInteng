@@ -3,7 +3,7 @@
 # "light x y z facing a b c" for the selected light's marker (the place in the world, the third axis the light faces along, in thousandths). The marker's axes follow a ring too (the live pose carries the turn: host_movable_live_test); no scenario row for a ring, whose handle lies off the light's default view.
 # On the unchanged build the marker is drawn from the level alone: currenticon stays empty and the marker stays put while the drag goes on, then jumps to the gizmo when the arrow is let go.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

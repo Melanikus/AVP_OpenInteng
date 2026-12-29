@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): while one of Strategy Data's own loops runs, the gizmo's keys are not the gizmo's: Ctrl+Z does not take a drag back and G does not switch the axes.
 # inteng's Stability loop (FUN_00527370) reads Return, T, the click and the right button, and the shared frame's camera keys; no gizmo exists there.
 # A Fan found by Find Object is dragged on page 0 (its x arrow, released: gizmolast "move x N", levelchanged 1); Stability is entered; Ctrl+Z and G are pressed in it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

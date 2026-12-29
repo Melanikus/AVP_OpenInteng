@@ -7,7 +7,7 @@
 #     move the CAMERA.
 # (3) INTENG BUG, FIXED (a fault guard): inteng's chooser clears the split flag only (DAT_008f4f60 = 0 without FUN_004d5d80), so the four views stay and each later S makes three more; ours takes the split down.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 select-row 0

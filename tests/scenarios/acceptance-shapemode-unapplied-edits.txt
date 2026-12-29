@@ -2,8 +2,8 @@
 # once a hand edit (a move, a turn, a delete) has been made to them; the shape's own pieces shown for editing and not touched are only a copy of what the level holds, and are left without a question. The log
 # holds a line for a piece deleted. On Sulaco_a's missile01: Edit the pieces and Exit, nothing touched: no question, no line; Edit, pick a piece, Delete, Exit: the question says 18 new pieces and that the
 # level is not changed; Leave out: out, the level unchanged, the log says so.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -5,7 +5,7 @@
 # is. The drag ends, written (the release's words, "... (Ctrl+Z takes it back)": the drag's own words say "let go to keep it"), the level changed; a second move with no
 # button moves nothing. Ctrl+Z takes it back, as after any release.
 # On the build before the fix the drag stays on after the move with no button (gizmo "dragging move x"), and nothing is written.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

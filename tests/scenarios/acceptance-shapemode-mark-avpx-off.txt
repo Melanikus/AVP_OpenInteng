@@ -10,7 +10,7 @@
 #ini ShapeFolder={datadir}-outside-mark-shapes
 #ini IntengTools=C:\Nowhere-AVP_OpenInteng-test
 #ini AvPx=0
-make-level verify_outside_shape.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}Hangar-outside.made.rif {datadir}-outside-mark-shapes
+make-level verify_outside_shape.exe make {datadir}/avp_rifs/Hangar.RIF {exedir}Hangar-outside.made.rif {datadir}-outside-mark-shapes
 start-args {exedir}Hangar-outside.made.rif
 pictures on
 state

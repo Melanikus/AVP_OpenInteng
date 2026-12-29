@@ -7,7 +7,7 @@
 # SINCE 2026-11-23 (the owner's "Grid replaces it"): Choose (0x32) opens the placement picker, so this screen is opened by Replace shape (0x1d, a placed
 # object selected), and the NEW object with a chosen shape is made through the picker (its tile clicked twice), then named and checked as before.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

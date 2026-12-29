@@ -6,8 +6,8 @@
 # THE CAMERA IN THE WORLD'S UNITS (11-19): Vaults' scale is 0.8, so Vmessage077's VOBJPROP place 49657 -2907 21443 (the file's) is drawn, and its gizmo shown, at 39726 -2326
 # 17154 (the file's times the scale: the editor's icon, and the gizmo since the 61478b4b). The camera was first aimed 2 m from the file's place (the gizmo stood there before
 # 61478b4b, away from the icon), so after it the gizmo was behind the camera and never showed (round 10b: red, alone too). It now stands 2 m from the icon on each axis.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF
+start-args {datadir}/avp_rifs/Vaults.RIF
+level {datadir}/avp_rifs/Vaults.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

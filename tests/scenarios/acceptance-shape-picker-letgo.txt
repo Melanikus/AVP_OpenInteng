@@ -15,7 +15,7 @@
 # changes-data
 # timeout 1500
 #ini ShapesInTests=1
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
 state
 wait-moving 20000 shapes (the form is open)
 expect-dialog Open Inteng
