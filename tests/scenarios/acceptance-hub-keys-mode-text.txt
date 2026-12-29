@@ -2,7 +2,7 @@
 # FUN_004724f0: "Mouse Controls ... Keyboard Controls ... L Deselect all objects ... R Rotate object 90 degrees"), a click closes it. The tour only reads "clicked" in the log: this checks the
 # text on the text screen and that it goes away. The harness reads the text screen's FIRST line only (state field textscreen): "Mouse Controls" is inteng's Keys - Mode list, and Keys - Movement's
 # first line is another (acceptance-hub-keys-movement: "Pitch up/down."), so the two cannot be taken for each other; the lines under it are not read by any harness word.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

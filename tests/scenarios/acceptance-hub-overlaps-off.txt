@@ -3,7 +3,7 @@
 # FUN_004719e0), empties Find Small Modules' list (0x4476f1), turns the overlaps off (FUN_00448440 at 0x44777b) and saves the camera (0x447804); the start puts the rotation centre on the
 # objects' average and looks at the file again (the read-only box, acceptance-hub-read-only). Ours turned the colours off and put the centre back, and wrote nothing.
 # Here: Off with nothing changed writes no file; R (TB-C5: the shape turned, the level changed), then On and Off: the level file is written (ours: the copy, Invasion-edited.rif).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif.bak" 2>nul & exit 0
 pictures on
 state

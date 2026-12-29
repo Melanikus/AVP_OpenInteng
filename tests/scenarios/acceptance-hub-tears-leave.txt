@@ -3,7 +3,7 @@
 # welded bytes in the editor, wrote no file, and left the selection standing.
 # Here a row of the object list is selected, Fix tears (All) is answered with Enter (the tolerance 5), and the level file (ours: the copy, Hangar-edited.rif) is written and nothing is selected.
 # RED on a07358c5a3 at the last two expectations (no file named in the words, one object still selected).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Hangar-edited.rif" "{exedir}AVP_OpenInteng\edited\Hangar-edited.rif.bak" 2>nul & exit 0
 pictures on
 state

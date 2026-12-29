@@ -7,8 +7,8 @@
 # RED on the editor before the call (the tint words with the green count, no repaint): the field the same before and after.
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args -r1024x768 C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args -r1024x768 {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 expect-screen Waypoint

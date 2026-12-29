@@ -6,7 +6,7 @@
 # With nothing picked both rows still say "select ... first". NOT TESTED HERE: a picked module that no object of the file matches (two modules of one name and place) says "the picked module is
 # not found as an object of the file"; it needs such a level.
 # RED on main b97ff68c5: "Set Base Module: select one object first" and "Delete Module's Data: select an object first" after the click (steps 9 and 13).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

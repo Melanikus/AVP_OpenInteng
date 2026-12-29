@@ -2,7 +2,7 @@
 # is another set of records, so G must not take the camera to a module of the old list. (inteng has no such path from the hub's frame but File > Open, which leaves and starts the hub, FUN_004476d0
 # freeing the list: d-f-1:55848.) The harness's reopen-level is the shapes search's own reopen (kHarnessReopen).
 # RED on a07358c5a3: after the reopen G still goes to a small module of the old list ("Small module" in the status line).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

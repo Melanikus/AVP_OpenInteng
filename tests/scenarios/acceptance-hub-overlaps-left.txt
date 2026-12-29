@@ -3,7 +3,7 @@
 # (FUN_00444750 colours a module's overlaps only while DAT_0063126c is on). Ours turned it off only by its own row, so the colours stayed through Adjacent Modules and showed again on the way back.
 # The path: Module Overlaps on, Mode > Adjacent Modules, Mode > Exit, a click on the view. The state line's "overlaps" (on / off) is the switch itself.
 # RED on a07358c5a3 (with the state field): "overlaps" is on on Adjacent Modules and after the way back, and the click says "overlap the one picked".
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -3,7 +3,7 @@
 # function on every use, whatever the mode was (ML-M-22 to 24), and ours now does the same on the hub: 7 solid, 8 the wire, 9 the hidden-line look. Key 0 (Mixed) is Module Linking's own key
 # (screen_keys.cpp): on the hub it changes nothing, in Module Linking it says Mixed.
 # RED on main b97ff68c5: 7 on a fresh hub changed 0.000 of the picture (step 9), and 8 after it changed 0.000 too (step 14).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

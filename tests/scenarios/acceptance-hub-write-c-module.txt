@@ -7,7 +7,7 @@
 # words); it needs a level with two modules of one name and place.
 # RED on c9c852b09: no message box with nothing picked (steps 7-9), and after the click the row refused, "Write C File: select an object first", with no question
 # (steps 16-24).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\garagdor.c" 2>nul & exit 0
 state

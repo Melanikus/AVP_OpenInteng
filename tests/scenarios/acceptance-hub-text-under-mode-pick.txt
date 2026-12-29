@@ -1,6 +1,6 @@
 # ACCEPTANCE (construction-audit.md section 6: "the help text ... under a Mode pick: none"): A TEXT SCREEN OVER THE HUB TAKES EVERY KEY AND PRESS UNTIL IT ENDS (FUN_004724f0 reads only a key or
 # a press to close it), so no Mode row can be picked under it: a press on the bar's "Mode" title closes the text and opens no drop-down, and the screen stays Construction. The bar is then used as ever.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

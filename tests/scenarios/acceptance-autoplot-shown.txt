@@ -2,7 +2,7 @@
 # Waypoint mode's two Auto-plot items are on its bar again, after inteng's own menus, as before the ruling. Hangar, as acceptance-autoplot-all.
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 expect-screen Waypoint

@@ -7,7 +7,7 @@
 # The change: Invasion's row 0 recentred (Shape > Recentre Shape > Move centre to top, as acceptance-hub-recentre-words.txt).
 # RED on c9c852b09: no message box after Quit (steps 13-19), and the words nested on the state line only: "The editor stays open: the level was not saved (Not saved: the
 # folder for copies can't be used: ...)".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -documents {exedir}AVP_OpenInteng.exe
+start-args {datadir}/avp_rifs/Invasion.RIF -documents {exedir}AVP_OpenInteng.exe
 pictures off
 state
 expect-screen Construction

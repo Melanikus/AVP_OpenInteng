@@ -2,7 +2,7 @@
 # inteng (view-state-table.md H-2a, H-2d): FUN_00444750 0x4449b7 -> FUN_0046da70(the selected entry's shape, 0xff7e05 + 0xfb) = 0xff7f00 in true colour, written into every polygon of the shape;
 # the hub draws the level as white lines (R-1), so the selected thing's lines are orange. Module Overlaps is off on the hub's entry (FUN_00447550 0x447555). As a person does it: the file opened as by a
 # double click (the hub is the first screen), a click on the view. Invasion, read-only, in front of switch3. Red before the fix: ours drew a module purple (0x7f007f) and an object green.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
