@@ -10858,6 +10858,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				// and while a window WAITS its turn (level_reopen.h LevelReopen_MayGo): asked here so the level is not tried twice; LevelReopen_Open asks it too
 				bool const mayGo = running || LevelReopen_MayGo(&why);
 
+				// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THIS RELOAD (SK-5): the level now open is let go and opened again below, a failed first try opened again by the second, and the one ask covers both tries; it is
+				// taken back when this block ends (level_view.h LevelView_StarClockAsk)
+				LevelView_StarClockAsk const askedOfTheClock;
+
 				bool const reopened = !running && mayGo && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
 
 				printf("AVP_OpenInteng: reopen: %s\n", reopened ? ("the level " + name + " opened again").c_str() : ("not opened again: " + (name.empty() ? std::string("no level is open") : why)).c_str());
@@ -13812,6 +13816,10 @@ static std::string ShapesReopenTheLevel()
 
 	// A failed open leaves the editor holding NO level, and its caller opens the level before again (level_reopen.h): here that is this same level, so the
 	// second call IS that open again (the SHOULD 2). Both failing: the status line says so.
+	// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THIS RELOAD (SK-5): the level now open is let go and opened again below, a failed first try opened again by the second, and the one ask covers both tries; it is
+	// taken back when this function returns (level_view.h LevelView_StarClockAsk)
+	LevelView_StarClockAsk const askedOfTheClock;
+
 	bool const opened = LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why);
 
 	if (!opened)

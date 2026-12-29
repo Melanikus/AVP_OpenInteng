@@ -3348,6 +3348,16 @@ void LevelView_Close()
 	levelIsOpen = false;
 }
 
+LevelView_StarClockAsk::LevelView_StarClockAsk()
+{
+	SunLight_KeepClockOnNextSet(true);
+}
+
+LevelView_StarClockAsk::~LevelView_StarClockAsk()
+{
+	SunLight_KeepClockOnNextSet(false);
+}
+
 std::string LevelView_StarClockWords()
 {
 	if (!SunLight_SystemInUse())
@@ -3367,6 +3377,11 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 	}
 
 	FlyCamera ignored;   // the camera stays the editor's own
+
+	// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THIS RELOAD (SK-5): the game's load below takes the star system off and puts it on again (SunLight_SetSystem(0), then the level's own), both
+	// inside LevelView_Open, and the put-on starts the clock from the system's start, running. The ask lasts exactly this one load: it is made here and taken back when this function returns, by
+	// whatever way (shown or not, a refused copy and its reopen included)
+	LevelView_StarClockAsk const askedOfTheClock;
 
 	showingAFile = true;
 	bool const shown = LevelView_Open(levelName, &ignored, why, whySize);

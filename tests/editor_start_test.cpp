@@ -189,6 +189,42 @@ static void TestCameraLimits()
 	Check(view.find("FlyCamera_Hold(startHere);") != std::string::npos, "and so is the place a level starts the camera at (level_view.cpp)");
 }
 
+// THE STAR CLOCK'S ASK IS ONE LOAD'S (SK-5; level_view.h LevelView_StarClockAsk): the ask that keeps the star system's clock is made by an object that lives in each caller that reopens the level now open,
+// before its first try, and takes the ask back when it goes out of scope, so no way out leaves one standing and a retry is covered by the same ask. LevelReopen_Open, which opens whatever level it is named,
+// and All stock maps, which opens other levels, make none. Read from the code.
+static void TestStarClockAsk()
+{
+	std::string const view = FileText("openinteng/modes/shared/level_view.cpp");
+	std::string const start = FileText("openinteng/engine/core/editor_main.cpp");
+	std::string const stock = FileText("openinteng/engine/core/all_stock_maps_host.cpp");
+	std::string const guardLine = "\tLevelView_StarClockAsk const askedOfTheClock;\n";
+	std::string::size_type const showFile = view.find("bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)\n{");
+	std::string::size_type const guard = view.find(guardLine, showFile);
+	std::string::size_type const open = view.find("LevelView_Open(levelName, &ignored, why, whySize)", showFile);
+	std::string const reopenLine = "LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why)";
+	std::string::size_type const harness = start.find("case kHarnessReopen:");
+	std::string::size_type const harnessGuard = start.find(guardLine, harness);
+	std::string::size_type const harnessReopen = start.find(reopenLine, harness);
+	std::string::size_type const shapes = start.find("std::string const name = openLevelName;   // (a copy: the open writes openLevelName)\n\tstd::string why;\n");
+	std::string::size_type const shapesGuard = start.find(guardLine, shapes);
+	std::string::size_type const shapesReopen = start.find(reopenLine, shapes);
+	std::string::size_type const reopenOpen = start.find("bool LevelReopen_Open(char const *levelName, std::string *why)\n{");
+	std::string::size_type const reopenEnd = reopenOpen == std::string::npos ? std::string::npos : start.find("\n}\n", reopenOpen);
+
+	Check(showFile != std::string::npos && guard != std::string::npos && open != std::string::npos && guard < open, "LevelView_ShowFile makes the ask (the guard object) before it opens the level");
+	Check(harness != std::string::npos && harnessGuard != std::string::npos && harnessReopen != std::string::npos && harnessGuard < harnessReopen && harnessReopen - harnessGuard < 1200, "the harness reopen makes the ask before its reopen line (both tries)");
+	Check(shapes != std::string::npos && shapesGuard != std::string::npos && shapesReopen != std::string::npos && shapesGuard < shapesReopen && shapesReopen - shapesGuard < 1200, "ShapesReopenTheLevel makes the ask before its reopen line (both tries)");
+	Check(reopenOpen != std::string::npos && reopenEnd != std::string::npos && start.substr(reopenOpen, reopenEnd - reopenOpen).find("LevelView_StarClockAsk") == std::string::npos, "LevelReopen_Open makes no ask: it opens whatever level it is named");
+	std::string const look = FileText("openinteng/modes/object-placement/water_look.cpp");
+	std::string::size_type const helper = look.find("static bool ReadSkyAgainKeepingTheClock(std::vector<char> const &records)\n{\n\tLevelView_StarClockAsk const askedOfTheClock;\n\n\treturn host::WaterLookGame_ReadSkyAgain(records);\n}");
+
+	Check(helper != std::string::npos, "the sky's read again (water_look.cpp) makes the ask before the game's call, in one helper");
+	Check(helper != std::string::npos && look.find("WaterLookGame_ReadSkyAgain(records)") > helper && look.find("WaterLookGame_ReadSkyAgain(records)") == look.rfind("WaterLookGame_ReadSkyAgain(records)"), "and the helper is the one place that hands the sky's records to the game");
+	Check(!stock.empty() && stock.find("LevelView_StarClockAsk") == std::string::npos && stock.find("SunLight_KeepClockOnNextSet") == std::string::npos, "All stock maps, which opens other levels, makes no ask");
+	Check(view.find("LevelView_StarClockAsk::~LevelView_StarClockAsk()\n{\n\tSunLight_KeepClockOnNextSet(false);") != std::string::npos, "the guard takes the ask back when it goes out of scope");
+	Check(view.find("SunLight_KeepClockOnNextSet(true)") == view.rfind("SunLight_KeepClockOnNextSet(true)") && view.find("SunLight_KeepClockOnNextSet(true)") != std::string::npos && start.find("SunLight_KeepClockOnNextSet") == std::string::npos, "the guard's constructor is the one place that asks (editor_main.cpp and level_view.cpp)");
+}
+
 // THE CAMERA'S AXES (level_view.cpp, LevelView_CameraAxes): W, A, S and D move along them. After a frame the game's VDB_Mat is the camera's
 // turn transposed, so the camera's forward and right are its columns. Read from the code, with the game's own transpose checked too, so a
 // pin where the game stops transposing fails here instead of moving the camera the mirror way.
@@ -343,6 +379,7 @@ int main()
 	TestOneEditor();
 	TestCameraLimits();
 	TestCameraAxes();
+	TestStarClockAsk();
 	TestTheProject();
 	TestDirect3DReason();
 	TestOwnSaveFolder();
