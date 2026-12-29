@@ -673,7 +673,7 @@ int main(int argc, char **argv)
 #if defined(__SANITIZE_ADDRESS__)
 	// UNDER THE ADDRESS SANITIZER cases 17 and 18 cannot run: their child takes every address there is (TakeTheAddressSpace), and the sanitizer then has none for its
 	// own memory, so it stops the child with "Failed to mmap" (exit 1) before the case can answer (measured 2026-12-29, both children). The plain build runs both, where
-	// they stay a gate; here each is said left out, in the words the runner reads and counts (tools/unit-test-skips.ps1)
+	// they stay a gate; here each is said left out, in the words the runner reads and counts (tools/run-unit-tests.ps1)
 	printf("  SKIPPED UNDER THE SANITIZER (17) the address space all taken: the sanitizer needs addresses of its own (it stops with \"Failed to mmap\"); the plain build runs it\n");
 	printf("  SKIPPED UNDER THE SANITIZER (18) its red control, no guard and so no reserve: the same; the plain build runs it\n");
 #else

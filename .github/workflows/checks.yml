@@ -358,7 +358,7 @@ jobs:
         run: bash tools/unit-tests-result-test.sh
       - name: A unit test may leave out under the address sanitizer only the rows the list names, never in a plain run, and every other skip fails
         shell: pwsh
-        run: ./tools/unit-test-skips-test.ps1
+        run: ./tools/run-unit-tests.ps1 -SelfTest
       # The release's own check of a commit's checks, run against a stand-in GitHub with the answers of a proven push: a skipped matrix job is listed under its unexpanded name, so the release asks for the result job above
       - name: The release reads the checks of a proven push, and refuses the ones it must
         run: bash tools/release-check-test.sh
