@@ -50,3 +50,17 @@ verify_texmap | OneOf | a.rif b.rif flipx 10 20 | (accepted)
 verify_typelight | WholeNumber | a.rif b.rif obj scale | (accepted)
 verify_waypoint | WholeNumber | a.rif b.rif dragged | (accepted)
 verify_waypoint | CountFor | a.rif b.rif mouse 3 0-1:1 | (accepted)
+verify_light | WholeNumber | a.rif b.rif x | verify_light: x is not a whole number from -2147483647 to 2147483647
+verify_light | WholeNumber | a.rif b.rif 5 | (accepted)
+verify_lightkeys | GroupWhole | a.rif b.rif 3 2 1 | verify_lightkeys: words 5 to 10 go together, all 6 or none: 1 were given
+verify_lightkeys | WholeNumber | a.rif b.rif 3 2 1 2 3 4 5 x | verify_lightkeys: x is not a whole number from -2147483647 to 2147483647
+verify_lightkeys | GroupWhole | a.rif b.rif 3 2 | (accepted)
+verify_lightstart | WholeNumber | a.rif b.rif x | verify_lightstart: x is not a whole number from 0 to 1000000
+verify_lightstart | WholeNumber | a.rif b.rif 5 | (accepted)
+verify_lightturn | WholeNumber | a.rif b.rif x | verify_lightturn: x is not a whole number from 0 to 1000000
+verify_lightturn | WholeNumber | a.rif b.rif 5 | (accepted)
+verify_pastedlight | WholeNumber | a.rif b.rif light Light0 5000 x 9000 | verify_pastedlight: x is not a whole number from -2147483647 to 2147483647
+verify_pastedlight | WholeNumber | a.rif b.rif light Light0 5000 -300 9000 | (accepted)
+verify_copyover | WholeNumber | a.rif b.rif x light20 7 lighth light21 | verify_copyover: x is not a whole number from 0 to 1000000
+verify_copyover | WholeNumber | a.rif b.rif 5 light20 y lighth light21 | verify_copyover: y is not a whole number from 0 to 1000000
+verify_copyover | WholeNumber | a.rif b.rif 5 light20 7 lighth light21 | (accepted)
