@@ -110,7 +110,7 @@ bool LevelView_HasPictureList();
 // start, running. This object asks, when it is made, that the next put-on keep the clock (and its hold) if the system put on is the same as the one that was on, and takes the ask back when it goes out
 // of scope, by whatever way the function returns, so an ask never outlives its load. Every caller that reopens the level now open makes one (LevelView_ShowFile, ShapesReopenTheLevel, the harness
 // reopen) and so does the sky's read again (water_look.cpp), before its first try, so the one ask covers a retry too; LevelReopen_Open itself makes none, and All stock maps, which opens other levels, never does. Guards never nest: an inner one's
-// take-back drops what the outer one's unload found.
+// take-back would drop what the outer one's unload found, so only the outermost one asks and takes back (star_clock_ask_depth.h), an inner one says so once in the log.
 class LevelView_StarClockAsk
 {
 public:

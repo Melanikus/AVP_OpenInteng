@@ -36,6 +36,7 @@
 #include "extents.h"
 
 #include "camera_start.h"
+#include "star_clock_ask_depth.h"   // how many star clock asks stand: only the outermost asks
 #include "sun_light.h"   // the star system's clock, kept across the view's reload (SK-5)
 
 #include <algorithm>
@@ -3348,14 +3349,38 @@ void LevelView_Close()
 	levelIsOpen = false;
 }
 
+// the asks that stand, so that only the outermost asks and takes back (star_clock_ask_depth.h)
+static host::StarClockAskDepth &StarClockAsksNow()
+{
+	static host::StarClockAskDepth depth;
+
+	return depth;
+}
+
 LevelView_StarClockAsk::LevelView_StarClockAsk()
 {
-	SunLight_KeepClockOnNextSet(true);
+	if (StarClockAsksNow().Enter())
+	{
+		SunLight_KeepClockOnNextSet(true);
+		return;
+	}
+
+	// an ask made inside another is left to the outer one, and said once
+	static bool said = false;
+
+	if (!said)
+	{
+		said = true;
+		LogString("star clock: an ask made inside another is left to the outer one");
+	}
 }
 
 LevelView_StarClockAsk::~LevelView_StarClockAsk()
 {
-	SunLight_KeepClockOnNextSet(false);
+	if (StarClockAsksNow().Leave())
+	{
+		SunLight_KeepClockOnNextSet(false);
+	}
 }
 
 std::string LevelView_StarClockWords()

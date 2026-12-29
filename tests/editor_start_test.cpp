@@ -18,6 +18,7 @@
 #include "level_view.h"
 #include "one_editor.h"
 #include "save_folder.h"
+#include "star_clock_ask_depth.h"
 
 static int checksFailed = 0;
 
@@ -218,10 +219,31 @@ static void TestStarClockAsk()
 	std::string const look = FileText("openinteng/modes/object-placement/water_look.cpp");
 	std::string::size_type const helper = look.find("static bool ReadSkyAgainKeepingTheClock(std::vector<char> const &records)\n{\n\tLevelView_StarClockAsk const askedOfTheClock;\n\n\treturn host::WaterLookGame_ReadSkyAgain(records);\n}");
 
+	// the guards never nest: only the outermost asks and takes back
+	{
+		host::StarClockAskDepth depth;
+		bool asked = false;
+		bool const outer = depth.Enter();
+
+		asked = asked || outer;
+
+		bool const inner = depth.Enter();
+
+		asked = asked || inner;
+
+		Check(outer && !inner && asked, "two guards: only the outer one asks");
+		Check(!depth.Leave() && asked, "the inner one goes first: it takes nothing back, the ask still stands");
+		Check(depth.Leave(), "the outer one goes: it takes the ask back");
+		Check(depth.Enter() && depth.Leave(), "a guard made after that asks again, and takes back");
+		Check(depth.Leave() && depth.depth == 0, "a take-back with none standing is held at zero");
+	}
+	Check(view.find("if (StarClockAsksNow().Enter())\n\t{\n\t\tSunLight_KeepClockOnNextSet(true);") != std::string::npos, "the guard's constructor asks only when it is the outermost");
+	Check(view.find("if (StarClockAsksNow().Leave())\n\t{\n\t\tSunLight_KeepClockOnNextSet(false);") != std::string::npos, "and its destructor takes the ask back only when it is the outermost");
+
 	Check(helper != std::string::npos, "the sky's read again (water_look.cpp) makes the ask before the game's call, in one helper");
 	Check(helper != std::string::npos && look.find("WaterLookGame_ReadSkyAgain(records)") > helper && look.find("WaterLookGame_ReadSkyAgain(records)") == look.rfind("WaterLookGame_ReadSkyAgain(records)"), "and the helper is the one place that hands the sky's records to the game");
 	Check(!stock.empty() && stock.find("LevelView_StarClockAsk") == std::string::npos && stock.find("SunLight_KeepClockOnNextSet") == std::string::npos, "All stock maps, which opens other levels, makes no ask");
-	Check(view.find("LevelView_StarClockAsk::~LevelView_StarClockAsk()\n{\n\tSunLight_KeepClockOnNextSet(false);") != std::string::npos, "the guard takes the ask back when it goes out of scope");
+	Check(view.find("LevelView_StarClockAsk::~LevelView_StarClockAsk()\n{\n\tif (StarClockAsksNow().Leave())") != std::string::npos, "the guard takes the ask back when it goes out of scope");
 	Check(view.find("SunLight_KeepClockOnNextSet(true)") == view.rfind("SunLight_KeepClockOnNextSet(true)") && view.find("SunLight_KeepClockOnNextSet(true)") != std::string::npos && start.find("SunLight_KeepClockOnNextSet") == std::string::npos, "the guard's constructor is the one place that asks (editor_main.cpp and level_view.cpp)");
 }
 
