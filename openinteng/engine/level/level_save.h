@@ -1,4 +1,4 @@
-// level_save.h: Save writes the level OVER the file it was opened from, keeping the one before as "<file>.bak" (THE OWNER'S RULING, Melanikus 2026-11-16 through Bishop: "Overwrite, with
+// level_save.h: Save writes the level OVER the file it was opened from, keeping the one before as "<file>.bak" (THE OWNER'S RULING, Melanikus 2026-11-16: "Overwrite, with
 // backup"; it replaces owner-intent 7's save-a-copy). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // SAFELY, in this order: the file to save over is checked (below); the level is written to a temporary file in the target's own folder ("<file>.saving"); that file is read back through the
@@ -7,7 +7,7 @@
 // the temporary file is removed, and *why says what and where. A failed replace is looked at on the disk before anything is deleted (2026-12-12, level_save.cpp's
 // AfterAFailedReplace): ReplaceFile can fail after moving the file that was there, and then nothing that could be the only copy is deleted (ReplaceLeftFiles names each file).
 //
-// THE FILE SAVED OVER IS ITSELF CHECKED (the find F-a, 2026-11-22; Bishop 2's order, Tao 1). The temporary file is written by OpenLevelFile::SaveAs, whose checks of the file it
+// THE FILE SAVED OVER IS ITSELF CHECKED (the find F-a, 2026-11-22; the order, Tao 1). The temporary file is written by OpenLevelFile::SaveAs, whose checks of the file it
 // replaces therefore only ever saw the temporary name: until then the real file got only a .rif's name, not a folder, not read-only. Now OpenLevelFile::MayWriteOver asks SaveAs's own
 // checks of the real file first: it is written over only when it is a plain file on a disk with one name only (never a link, any other reparse point, a device, or one of a hard link's
 // names: writing through a link changes some other file, and over one hard link's name leaves the other as it was), and, when it is the file the level stands for, only when it is as

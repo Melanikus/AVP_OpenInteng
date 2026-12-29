@@ -2149,7 +2149,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	// paired with the image they were built into (heldImage: the level as the editor holds it, every edit so far in it), so later edits and saves are still made; until
 	// 2026-11-17 the level was left unpaired there, and every later edit (ReplaceLevel) and save was refused as NothingOpen. INTENG DIFFERENCE, NAMED (that case only): the
 	// next save prepares the level as held, not a prepared one, so its headers' version numbers go up once less than inteng's would (version_no is read only by the
-	// library's "older than" checks of shapes taken from shape files). If neither pairs, no more saves are made from it. (Fixed 2026-11-17 by Frost: The report from F-1.)
+	// library's "older than" checks of shapes taken from shape files). If neither pairs, no more saves are made from it. (Fixed 2026-11-17: The report from F-1.)
 	fileBytes.swap(newFile);
 	levelBytes.swap(newLevel);
 

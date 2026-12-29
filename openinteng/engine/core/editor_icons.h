@@ -1,4 +1,4 @@
-// editor_icons.h: the ICONS inteng draws for its editor objects. Written 2026-11-16 by Vasquez (Sonnet 5.5) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// editor_icons.h: the ICONS inteng draws for its editor objects. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (read: FUN_004e4ae0 0x4e4ae0 the placement object's constructor, FUN_004b2590 the map object builder, FUN_0042c700 0x42c711-0x42c7c0 the shape table, FUN_00521cb0 the Strategy
 // Data scene, FUN_00539ee0, and the shapes' bytes in inteng.exe's data):

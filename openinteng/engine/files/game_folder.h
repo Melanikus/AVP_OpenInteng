@@ -1,4 +1,4 @@
-// game_folder.h: THE GAME'S FOLDER ABOVE THE EDITOR'S, so a first start works out of the box (2026-11-22, alpha.5; Bishop 2's order: "FIRST LAUNCH MUST WORK
+// game_folder.h: THE GAME'S FOLDER ABOVE THE EDITOR'S, so a first start works out of the box (2026-11-22, alpha.5; the order: "FIRST LAUNCH MUST WORK
 // OUT OF THE BOX"). The editor is installed as inteng was, in the game's own Tools folder (<the game>\Tools\AVP_OpenInteng.exe), and the release zip's
 // AVP_OpenInteng.ini names no data folder, so a fresh install used to stop at once, asking for DataFolder=.
 //

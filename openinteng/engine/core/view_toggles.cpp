@@ -99,7 +99,7 @@ namespace host
 		switches.filledOutlines = whiteLines ? 1 : 0;
 		switches.outlineColour = kWireWhite;
 		// The white lines of Polyline AND of Filled polyline follow the switch: On (no B), shaded by the level's own light; Off (B pressed, fully
-		// lit), hard white. (Owner, 2026-11-15, through Bishop: "I want shaded poly line if no B", "9 shaded wires too, right now they are hard
+		// lit), hard white. (Owner, 2026-11-15: "I want shaded poly line if no B", "9 shaded wires too, right now they are hard
 		// white with B off"; B pressed is the fully lit state, owner-intent.md item 3.)
 		switches.outlinesLit = whiteLines && !unlit && !hiddenLine ? 1 : 0;
 		switches.drawBackFaces = can.backFaces && toggles.backFaces ? 1 : 0;

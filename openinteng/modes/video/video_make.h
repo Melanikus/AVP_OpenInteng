@@ -17,8 +17,8 @@
 
 namespace host
 {
-	// The sound's loudness by default (the owner, 11-18: "the same level of the game's videos"): AvP's own message videos' median RMS, in 8-bit steps. Measured 11-18 by
-	// Dietrich over all 53 stock FMVs\message*.smk, decoded by Barry's libsmackerdec (AvP-docs\tools\dietrich\smk-levels): median 22.18 (-15.2 dBFS), lowest 16.47,
+	// The sound's loudness by default (the owner, 11-18: "the same level of the game's videos"): AvP's own message videos' median RMS, in 8-bit steps. Measured 11-18
+	// over all 53 stock FMVs\message*.smk, decoded by Barry's libsmackerdec (AvP-docs\tools\dietrich\smk-levels): median 22.18 (-15.2 dBFS), lowest 16.47,
 	// highest 53.95; message101 21.97.
 	double const kVideoMakeStockLevel = 22.18;
 
@@ -55,7 +55,7 @@ namespace host
 	// (8-bit mono); 0 for no sound. A saved film read back must hold exactly this (the owner's Blind Melon film, 2026-11-30: the sound is checked, not taken on trust)
 	uint64_t VideoMake_FilmSoundBytes(uint32_t frames, uint64_t pcmBytes);
 
-	// A SAVED FILM PUT IN PLACE once it is written and checked (the owner's Blind Melon film, 2026-11-30, through Bishop: "write to a temporary file, then put it in
+	// A SAVED FILM PUT IN PLACE once it is written and checked (the owner's Blind Melon film, 2026-11-30: "write to a temporary file, then put it in
 	// place ... only once it's complete and verified"): `written` (a file of the editor's own beside `path`) becomes `path`. A film already at path is kept first as
 	// VideoMake_Save keeps one (backupFolder\<its name>.<stamp>, never written over), then `written` is moved over it in one step (MoveFileEx, replace, through to the
 	// disk), so the game finds either the old film or the new one whole, never part of one. False with the reason in *why, `written` taken away and the film there

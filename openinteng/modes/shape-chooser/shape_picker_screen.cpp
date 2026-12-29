@@ -35,7 +35,7 @@
 #include "shape_file_parts.h"      // one shape as a shape file: LevelShapeAsFile's assembly (ShapeFile_FromParts)
 #include "shape_identity.h"        // typed placement: what a tile's shape is, by its file's SHA-256 (ShapeIdentity_Find, ShapeIdentity_PlacedAs)
 #include "shape_import.h"          // ShapeImport_Read: one handle
-#include "shape_pane_gpu.h"        // the live panes' GPU side (the interface agreed with Frost)
+#include "shape_pane_gpu.h"        // the live panes' GPU side (the interface agreed)
 #include "shape_resized.h"         // a resized copy of a stock pickup: the same pickup (ShapeResized_Compare)
 #include "shape_picker.h"
 #include "shape_picker_screen.h"
@@ -648,7 +648,7 @@ namespace
 			made.state.textures = model.pictures.size();
 
 			// its pictures, read as the level's own are: one that can't be is named, and its polygons drawn shaded. A refused path (shape_thumb.h: the
-			// level open's own rule for a texture's name) is never read, nor one with no path at all (Frost on ec8a4d0e: not even "graphics/" alone)
+			// level open's own rule for a texture's name) is never read, nor one with no path at all (on ec8a4d0e: not even "graphics/" alone)
 			std::vector<host::ShapeThumbTexture> textures(model.pictures.size());
 			std::vector<std::pair<uint32_t, uint32_t> > sizes(model.pictures.size(), std::make_pair(0u, 0u));
 			uint64_t tileBytes = 0;   // this tile's pictures together (kShapePickerMostTileBytes at most)
@@ -952,7 +952,7 @@ namespace
 		host::ShapePaneGpu_FrameEnd();
 	}
 
-	// THE ORDER BY KIND (2026-11-24; the owner, via Bishop: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
+	// THE ORDER BY KIND (2026-11-24; the owner: "1 weapons & pickups, lights, screens, furniture, props, switches, tracks, fans and rest,
 	// fragment, debirs and unkonw last"; AvP-docs tools/frost/picker-sort/PLAN.md). As the picker opens, before anything is drawn: a folder's tile is known by
 	// its file's bytes as the opening's look read them (tile.fileSha), an "in this level" tile by the file the level's own shape makes (knownOf, worked out just
 	// before); then each tile gets its group (shape_picker.h ShapePicker_KindGroup) and every list kept per tile is put in the same new order
@@ -1146,7 +1146,7 @@ bool ShapePickerScreen_Open()
 
 	list = host::ShapePicker_List(folders, levelFiles);
 
-	// THE LEVEL'S OWN SHAPES as tiles too (shape_picker.h ShapePicker_AddLevelShapes; Bishop 2's decision on the owner's "items from shape_rifs + level"): a
+	// THE LEVEL'S OWN SHAPES as tiles too (shape_picker.h ShapePicker_AddLevelShapes; the decision on the owner's "items from shape_rifs + level"): a
 	// shape the level alone holds, and each part of a fragment file, drawn and placed by number. ADDED BEFORE THE LOOK (2026-11-24, the card:
 	// "fold the LEVEL's own tiles too"), each with its shape's number, so the look reads the level's shape and the thinning folds it like any other tile
 	std::vector<host::ShapePickerLevelShape> levelShapes;
@@ -1416,7 +1416,7 @@ void ShapePickerScreen_Close(bool sayNothingChosen)
 		it = lacking ? kept.erase(it) : std::next(it);
 	}
 
-	// the live panes let go (as agreed with Frost: the card's drawings are the visit's); each kept drawing asks again next visit
+	// the live panes let go (as agreed: the card's drawings are the visit's); each kept drawing asks again next visit
 	LevelView_SetPanes(nullptr, nullptr);
 	host::ShapePaneGpu_ForgetAll();
 
@@ -1463,7 +1463,7 @@ void ShapePickerScreen_Frame(int32_t ownWidth, int32_t ownHeight)
 		shownCount = list.tiles.size();
 	}
 
-	// a newly selected tile turns from its start (the selected one first: Bishop 2's order)
+	// a newly selected tile turns from its start (the selected one first: the order)
 	if (view.selected != lastSelected)
 	{
 		lastSelected = view.selected;
@@ -1590,7 +1590,7 @@ void ShapePickerScreen_Paint(int32_t, int32_t)
 
 	// IN THIS ORDER (the game's 2D list draws things in the order they are added):
 	// 1. each tile's BLACK BOX at half opacity, under everything of the tile (the owner, 2026-11-24: "I want a 50% oppacity background in black behind the
-	//    spinning images, bit hard to see"; Frost);
+	//    spinning images, bit hard to see");
 	// 2. THE LIVE PANES over the boxes, so the names, the frame and the bar go over them: the picture DrawPanes made of them this frame (in the level's frame,
 	//    into the GPU side's own texture) added to the panels here, over the object card, under the bar (Frost and Vasquez, 2026-11-23: shape_pane_gpu.h
 	//    ShapePaneGpu_Composite);

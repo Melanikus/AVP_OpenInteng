@@ -1,4 +1,4 @@
-// See view_surface.h. Written 2026-12-19 by Vasquez for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam).
+// See view_surface.h. Written 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE OPENGL SIDE (Linux; Windows builds view_surface_d3d.cpp). OpenGL has no lost device, no reset and no second swap chain to keep, so what is left of

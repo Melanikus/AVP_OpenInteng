@@ -114,7 +114,7 @@ jobs:
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "tag=$tag`nprerelease=$(if ($isPre) { 'true' } else { 'false' })`n", $noMark)
           "$tag may be released: every check passed on $env:GITHUB_SHA"
 
-  # AvPx'S LIBRARY SCAN OF THE PIN (2026-11-22, Bishop 2's order; Tao 1). The zip ships the libraries AvPx builds at the commit avpx/
+  # AvPx'S LIBRARY SCAN OF THE PIN (2026-11-22, the order; Tao 1). The zip ships the libraries AvPx builds at the commit avpx/
   # is pinned to, so nothing is built until AvPx's own Snyk workflow has scanned that very commit in full, passed, and started less than 24
   # hours ago. tools/sca-gate.ps1 says what it proves, and how that run is started (its header, "HOW A RUN GETS ONTO THE PIN"). The draft's job
   # asks the same gate again, just before the draft is made.

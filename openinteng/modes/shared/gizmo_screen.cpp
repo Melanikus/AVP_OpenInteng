@@ -18,7 +18,7 @@
 #include "level_view.h"
 #include "menu_bar.h"
 #include "movable.h"
-#include "movable_live.h"   // The P2 kinds drawn where the drag has them (agreed with Drake 11-19)
+#include "movable_live.h"   // The P2 kinds drawn where the drag has them (agreed 11-19)
 #include "movable_matrix.h"   // Movable_MatrixOfTurn, Movable_HeadingOfMatrix: the heading a turn writes (issue #171)
 #include "pick_game.h"
 #include "selection.h"

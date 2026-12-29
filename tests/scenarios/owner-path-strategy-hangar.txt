@@ -1,4 +1,4 @@
-# THE OWNER'S PATH (11-18, the walk before the beta, Bishop): Strategy Data's main job on Hangar in the run folder (the mel side: the data folder and ini; the Hangar.RIF is the
+# THE OWNER'S PATH (11-18, the walk before the beta): Strategy Data's main job on Hangar in the run folder (the mel side: the data folder and ini; the Hangar.RIF is the
 # stock bytes): Find Object switch1 (a Multiple Target Switch), the right button's Edit Strategy, P (Switch Properties, the 66 form), its Rest State tick (the 4th) on, Ok: "Rest State : On", Escape (since 11-24 its form: Rest State On, Ok), File > Save a copy; the copy read back by the
 # game's loader: switch1's RestState 1, every other strategy byte for byte the original's (verify_strategy).
 level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/Hangar.RIF

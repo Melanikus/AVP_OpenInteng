@@ -62,7 +62,7 @@ namespace host
 	// Why the run can't start now, in words, or empty when it can: a run is going, there is no data folder, a plot, AutoLink or Delete Links is
 	// running, AutoPlot isn't on in the ini (the plot would do nothing), or it isn't the Waypoint screen in its first mode; and, unless
 	// changesAllowed, the open level has changes not saved. HOW THE LEVEL WAS OPENED IS NO REASON (the owner's first real test, 2026-11-23,
-	// Bishop 2's relay: his level, double-clicked, was refused as "opened with Open with", the most common way in): see AllStockMaps_Start.
+	// the relay: his level, double-clicked, was refused as "opened with Open with", the most common way in): see AllStockMaps_Start.
 	std::string AllStockMaps_WhyNot(bool changesAllowed);
 
 	// The open level has changes not saved (the level file's own record of its edits, level_file.h HasChanges, or the editor's own answer,

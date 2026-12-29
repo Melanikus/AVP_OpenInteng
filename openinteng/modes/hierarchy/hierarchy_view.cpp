@@ -920,7 +920,7 @@ void HierarchyView_ChangeTime(int milliseconds)
 		return;
 	}
 
-	// inteng's - and + step the sequence's time by 100 ms, to at least 100 ms (Vasquez, hierarchy-data-model.md: commands 0xd / 0xe); the game's own speed change keeps the position
+	// inteng's - and + step the sequence's time by 100 ms, to at least 100 ms (hierarchy-data-model.md: commands 0xd / 0xe); the game's own speed change keeps the position
 	long long seconds = (long long)controller.Seconds_For_Sequence + ((long long)milliseconds * 65536) / 1000;
 	long long const least = (100LL * 65536) / 1000;
 

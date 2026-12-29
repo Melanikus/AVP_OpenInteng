@@ -1,4 +1,4 @@
-# inteng_view: THE EDITOR'S LEVEL VIEW ON LINUX, 64-bit, drawn by the game's OpenGL renderer. Written 2026-12-19 by Vasquez for AVP_OpenInteng (piece B of the beta.0 plan: the editor's drawing behind the
+# inteng_view: THE EDITOR'S LEVEL VIEW ON LINUX, 64-bit, drawn by the game's OpenGL renderer. Written 2026-12-19 for AVP_OpenInteng (piece B of the beta.0 plan: the editor's drawing behind the
 # render seam, then OpenGL). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #
 # WHAT IT IS. A small program, not the editor: the editor's own level_view.cpp (the module that loads a level into the game's view and draws it from a camera) and what it stands on, linked with the game's

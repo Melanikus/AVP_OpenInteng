@@ -1,4 +1,4 @@
-// avpx_rain_preview.h: THE RAIN'S ROOF PREVIEW in Strategy Data's Module flags page (the owner, 2026-11-29, through Bishop: AvPx works out where its rain falls at load,
+// avpx_rain_preview.h: THE RAIN'S ROOF PREVIEW in Strategy Data's Module flags page (the owner, 2026-11-29: AvPx works out where its rain falls at load,
 // "and Open Inteng previews with the same rule"). While View Flag > Rain (AvPx) is on, every module a rain record ticks shows where its drops land: the edges of the
 // area its rain falls on, at the height it lands (a roof's top, the ground), from AvPx's own rule through the editor's avpx pin: its roof maps from the sky
 // (avpx_rain_roofs.h, AvPxRoofs_MakeAll) over the same box AvPx takes for the module (its m_world plus m_minx .. m_maxz) and the same list of the level's polygons (the

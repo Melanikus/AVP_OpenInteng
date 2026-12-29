@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-25, the owner on alpha.7, through Bishop: "After I place an object in object mode, when I try to delete it via the menu, it goes away
+# ACCEPTANCE (red first; 2026-11-25, the owner on alpha.7: "After I place an object in object mode, when I try to delete it via the menu, it goes away
 # but the shape remains until I switch/go back to the mode"): AN OBJECT DELETED WITH Object > Delete LEAVES THE VIEW AT ONCE.
 # The path: Object Placement, an object placed from the picture grid (pulam, two clicks, a left click puts it down; it is then the selected object), Object > Delete.
 # Delete (editor_main.cpp DeleteTheSelectedObject) takes the object out of the level the editor holds and makes the object list again, but the view is the game's own copy of the

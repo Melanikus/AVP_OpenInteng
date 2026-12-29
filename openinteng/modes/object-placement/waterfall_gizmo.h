@@ -1,4 +1,4 @@
-// waterfall_gizmo.h: THE WATERFALLS ON OBJECT PLACEMENT (the owner's addition, 2026-11-29, through Bishop: Create > "Waterfall (AvPx)", "placed and sized with mouse
+// waterfall_gizmo.h: THE WATERFALLS ON OBJECT PLACEMENT (the owner's addition, 2026-11-29: Create > "Waterfall (AvPx)", "placed and sized with mouse
 // handles like Water Surface"; avpx_waterfall.h holds what a waterfall is and where the level keeps it, waterfall_sheet_gizmo.h the sums). Written 2026-11-29 by
 // Melanikus for AVP_OpenInteng, after water_gizmo.h of the same day. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

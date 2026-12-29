@@ -924,7 +924,7 @@ namespace host
 
 	namespace
 	{
-		// THE DECODERS ARE DRIVEN BY THE EDITOR ITSELF (card 2c, cards-after-alpha5.md; Bishop 2's order for alpha.6, the owner 11-22: "Ship with the card"). The source
+		// THE DECODERS ARE DRIVEN BY THE EDITOR ITSELF (card 2c, cards-after-alpha5.md; the order for alpha.6, the owner 11-22: "Ship with the card"). The source
 		// reader is never asked to decode: each stream it reads is set to its own native type, so it hands out the compressed samples as the file holds them and makes
 		// no decoder and no converter. The editor feeds them to the decoder MediaParsers_ChooseDecoder made and proved Microsoft's (its input type set there), then to
 		// Windows' own Video Processor MFT (the picture, to RGB32) or Audio Resampler (the sound). Media Foundation never picks a decoder, so a decoder that isn't Microsoft's (a
@@ -1462,7 +1462,7 @@ namespace host
 			hr = MFCreateAttributes(&readerAttributes, 1);
 		}
 
-		// THE CONTAINER'S READER, chosen here and never by the source resolver (media_parsers.h; the Video mode review (a), Bishop 2's rule 11-22): the
+		// THE CONTAINER'S READER, chosen here and never by the source resolver (media_parsers.h; the Video mode review (a), the rule 11-22): the
 		// registered handler for this kind of video whose module is Windows' own or Microsoft's, made and checked before a byte of the video is parsed
 		ComPtr<IMFMediaSource> source;
 		std::string notOurs;

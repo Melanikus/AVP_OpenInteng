@@ -35,7 +35,7 @@ static void Quit(EditorHostState *host)
 	host->running = false;
 }
 
-// The View menu's items (Frost's, view_toggles.h, built to view-state-table.md): each uses its item, and the status line says what's on
+// The View menu's items (view_toggles.h, built to view-state-table.md): each uses its item, and the status line says what's on
 // or off now. (Modified 2026-11-14: inteng's own draw modes and Gouraud switch.)
 static void ViewPolygon(EditorHostState *host)
 {

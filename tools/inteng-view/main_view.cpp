@@ -1,4 +1,4 @@
-// main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
+// main_view.cpp: the viewer's main. Written 2026-12-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
 //   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass|-] [tint|-] [sky|box|skybox]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]

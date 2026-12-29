@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S ADDITION through Bishop: "the editor reads the user's FMVs"): a MESSAGE strategy's number names an FMV. Strategy n plays
+# ACCEPTANCE (red first; 2026-11-18, THE OWNER'S ADDITION: "the editor reads the user's FMVs"): a MESSAGE strategy's number names an FMV. Strategy n plays
 # FMVs\message<n>.smk from the data folder only (FmvCutscenes.cpp StartTriggerPlotFMV; (n - 1) + TEXTSTRING_LEVELMSG_001 = n; avp_fopen, no other folder: AvP-docs/engine/inteng/reassess/
 # fmv-trace-dietrich.md FMV-T-1..5). inteng never lists or checks one (FMV-I-1): ours lists the data folder's message FMVs in the Message window's number box (still typed into, as inteng's box)
 # and says on the status line what the game makes of the number: its FMV's numbers, that it is not AvP's message format, that it is not a video the game can play, or that there is none

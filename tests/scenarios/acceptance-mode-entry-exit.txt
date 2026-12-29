@@ -1,5 +1,5 @@
 # ACCEPTANCE: what a mode's Exit and entry clear, THE PATH (2026-11-16; reassess/mode-entry-exit-frost.md; Melanikus on 8672ec21: "If I go into texture mode, select polygons and
-# exit to hub the selection of polygons mode is still on"; Bishop: map and confirm from the code, then red first).
+# exit to hub the selection of polygons mode is still on"; to do: map and confirm from the code, then red first).
 # TEXTURE MAP. Exit (FUN_0054d260 case 5, 0x54d304): FUN_0054bfd0 frees the mode's everything ("delete poly list": DAT_00914dcc, the polygon list and its selection; the bar; the text info ...),
 # then the hub's entry FUN_00447550 reloads the level: nothing Texture Map picked is drawn in the hub, and a click there is the hub's own. Entry (FUN_00544510 0x544551): the selection mode
 # DAT_00914d9c = 0 (by Polygon) every time.

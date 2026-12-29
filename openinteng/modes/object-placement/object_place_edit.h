@@ -13,7 +13,7 @@
 //   bits, so no typed number can wrap round.
 // - A name has to pass the game's own file-name rule (level_file_name.h), be 1 to 63 letters, and be none already used by another object in
 //   the level (letters counted the same in capitals or not). Any length is taken, as inteng takes it: the rename makes the level again with the
-//   object's header at the size the game's library writes it for the new name (object_edit.h RenameObject; 2026-11-17, Drake: it used to have
+//   object's header at the size the game's library writes it for the new name (object_edit.h RenameObject; 2026-11-17: it used to have
 //   to fit the old name's room, which kept the header's size but left the library's chunk a different size, strategy-data.md S-35a).
 // - An object's ID comes from its level's name and its own, so a new name is a new ID: the answer says it. The level is made again (every
 //   Chunk * from before is gone), so the caller builds its lists again.

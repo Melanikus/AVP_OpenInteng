@@ -1,5 +1,5 @@
 // export_films.h: EXPORT MAP'S FILMS, the level's own message films for the tree export_map.h writes. Written 2026-11-27 for
-// AVP_OpenInteng (AvP-docs director/design-vasquez-export-films.md, OK'd by Dietrich, Export map's owner, and Bishop). AVP_OpenInteng's own code: see
+// AVP_OpenInteng (AvP-docs director/design-vasquez-export-films.md). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT THE GAME PLAYS FROM A LEVEL (the avpx pin; the FMV trace, AvP-docs engine/inteng/reassess/fmv-trace-dietrich.md):
@@ -8,7 +8,7 @@
 //   prints its strings and plays no film. A missing film is normal: the console prints the text only (233 of the 284 numbers stock levels name have none).
 // - VIDEO SCREENS. A picture whose name holds "FMVs" (exact capitals) names FMVs\<from "FMVs" to the name's first '.'>.smk (FmvCutscenes.cpp:363-432
 //   ScanImagesForFMVs). If that .smk EXISTS, AvPx skips the screen and the picture stays still; only when it's missing does the screen play the level's
-//   message films. So NO screen film is exported (Bishop: the safe side, until the owner's retest says what Steam AvP does); the screens are named in
+//   message films. So NO screen film is exported (the safe side, until the owner's retest says what Steam AvP does); the screens are named in
 //   the README, and a screen film found in the data folder is a WARNING.
 //
 // WHICH FILMS ARE THE LEVEL'S OWN. Stock films are loose files (no packs), so "stock" means Rebellion's own BYTES: a film whose number, size and SHA-256

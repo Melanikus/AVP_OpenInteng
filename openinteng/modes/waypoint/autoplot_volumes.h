@@ -7,7 +7,7 @@
 //   FLOOR      one a floor rectangle (the floor cells in the fewest big rectangles), 200 under the floor to 1500 over it; its centre the middle, 750 over the floor
 //   CLIMB-IN   one a floor rectangle that has a ceiling and a wall (the climb ways' wall steps): 2.4 m along that wall at the rectangle's middle, 200 into the wall to 450 off it,
 //              the floor to the ceiling; its centre high on the wall, 100 OFF it (600 under the ceiling, or 100 under the entries it leads onto): on a wall an alien moves
-//              only in the wall's plane (NPCSetVelocity, bh_ais.c:704-724), so the heading there is straight up it; and a centre the alien's own box can HOLD (Vasquez's
+//              only in the wall's plane (NPCSetVelocity, bh_ais.c:704-724), so the heading there is straight up it; and a centre the alien's own box can HOLD (the
 //              climbwalk 11-20: held by 2 boxes the game heads for the start box's centre until it holds it, bh_waypt.c:169-176; one inside the wall it never does)
 //   GET-OUT    the attack drop, at the biggest ceiled rectangle's middle: 700 under the ceiling (a hanging alien's lower corners) down to 1500 over the floor; its centre its bottom
 //              middle: from the ceiling straight down, so in the player's module the game throws it off onto him (Bh_near.c:984-1000). None when the room is under 2.6 m
@@ -49,13 +49,13 @@ namespace host
 	int32_t const kAutoPlotVolumeSloped = 600;         // a side reaching more than this past the floor is SLOPED (a tube's 45-degree faces): its climb in LOW and HIGH
 	int32_t const kAutoPlotVolumeLowOver = 400;        // LOW reaches this far over the vertex's height, HIGH down to it: they overlap by this (the hand-over; the hand6g
 	                                                   // had 500: 400 keeps the climb-side HIGH's aim, 495 over it, out of LOW)
-	int32_t const kAutoPlotVolumeHighUp = 1000;        // VASQUEZ'S RULE 2 (11-20, the game's own frames at gencor01's climb with Rebellion's NPC_IsObstructed): a climb-side
+	int32_t const kAutoPlotVolumeHighUp = 1000;        // RULE 2 (11-20, the game's own frames at gencor01's climb with Rebellion's NPC_IsObstructed): a climb-side
 	int32_t const kAutoPlotVolumeHighUnder = 300;      // HIGH's aim this far up the upper face from the crease and this far under the face, this far along the tube
 	int32_t const kAutoPlotVolumeHighAlong = 2500;     // from the climb's middle (a corridor's halves; a piece over the whole climb is straight over it). The climber
 	                                                   // lands with its up axis 60-80 degrees behind the face: an aim far up it is turned into it (11 frames, Avoidance).
 	                                                   // At 400 the body (450 across) was in the other half, the game's own box, so it never moved on (5444c5b4); at 600
 	                                                   // (1fc3dd51) and 1500 a climber that JUMPED into the climb wedges in the crease, its y row behind, and gets Avoidance
-	                                                   // (Vasquez on the run 174100, a10, both arrivals replayed); 2500 along, its move runs along the crease while the
+	                                                   // (on the run 174100, a10, both arrivals replayed); 2500 along, its move runs along the crease while the
 	                                                   // y row turns, and both arrivals pass the entry
 	int32_t const kAutoPlotVolumeHighEndClear = 1050;  // a split piece's aim at least this far in from its ends (600, an exit box's reach inside its doorway, and the body's
 	                                                   // 450): on a short half it comes back toward the middle, never into the exit's box or the other half
@@ -95,7 +95,7 @@ namespace host
 	int32_t const kAutoPlotLeastClimbIns = 0, kAutoPlotMostClimbIns = 8;   // 0: no climb of its own (climbed from its neighbours' lanes)
 	int32_t const kAutoPlotLeastGetOuts = 0, kAutoPlotMostGetOuts = 8;
 
-	// THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot"; earlier
+	// THE OWNER'S SIZES (11-21: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot"; earlier
 	// "exposed in the autolink editor with their default values and explaining what increasing or decreasing means"): the climb-side HIGH aim's three numbers above (along, up,
 	// under), set in the plot dialog for every AI module of that run. The ranges are the safe ranges (AvP-docs/tools/vasquez/gridgaps/out/dialog-knobs-2026-11-21.md,
 	// part A), from the scored runs:

@@ -1,6 +1,6 @@
 // The test for the system's own letters on a PC whose code page is UTF-8 (Windows' "Use Unicode UTF-8 for worldwide language support"). Written 2026-11-23 by
 // Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// WHY (the lead on 5f8c0b28, Bishop 2's order 11-23: "a unit only, no reboot"): the editor turns wide names into the system's letters with
+// WHY (the lead on 5f8c0b28, the order 11-23: "a unit only, no reboot"): the editor turns wide names into the system's letters with
 // WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, ..., &usedDefault) (the level path from the command line, the first launch, the shape extractor, the
 // picker's folder list, the preview's player path). Windows documents that for UTF-8 the flags must be 0 or WC_ERR_INVALID_CHARS and lpUsedDefaultChar NULL,
 // or the call fails. With the UTF-8 switch on, CP_ACP IS 65001, so the editor's call is this test's call with 65001 named. MEASURED 2026-11-23 on Windows 11

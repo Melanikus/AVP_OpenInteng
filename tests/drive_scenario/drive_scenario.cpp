@@ -30,14 +30,14 @@
 //                               a path whose file is not that one byte for byte is REFUSED before the editor starts, unless start-args opens that same path (11-18)
 //   make-level <command>        before the editor starts: a TEST TOOL makes a level the scenario then opens (tests/scenarios/make_strategy_level.cpp: a stock copy with the strategy bytes a
 //                               kind no stock level holds needs); {exedir} and {scenariodir} as in start-args. It runs fresh every run; an exit other than 0 fails the scenario and the
-//                               editor is not started. (Added 2026-11-17 by Drake, strategy-closeout-drake.md E-5: made levels are made by a tool, never by hand.)
+//                               editor is not started. (Added 2026-11-17, strategy-closeout-drake.md E-5: made levels are made by a tool, never by hand.)
 //   from-shot <png>             first: the editor starts FROM A SCREENSHOT (#78's PNG; a * in the name takes the newest that matches; {exedir} and {scenariodir} as in start-args), by
 //                               its own -shot (open_at.h): the shot's map from its data folder (refused, both named, when the file's sha256 is not the shot's), the shot's screen,
-//                               camera and first selected object. The PNG is hostile: every field bounded (shot_read.h). (Added 2026-11-18 by Drake, Bishop from the owner.)
+//                               camera and first selected object. The PNG is hostile: every field bounded (shot_read.h). (Added 2026-11-18.)
 //                               The same by numbers: start-args <level name> -at <x> <y> <z> <turn> <look> ["<screen>"].
 //   env <AVP_NAME> <value>      before the editor starts: that variable in the editor's environment (it inherits the harness's), so a scenario carries the test hook it needs whatever runs it
 //                               (hierarchy-turret-sentry: AVP_HV_TURRET pivot, hierarchy_view.cpp). Only names that start with AVP_ are taken: a scenario never changes PATH or any
-//                               other variable of Windows. (Added 2026-11-17 by Frost: run-shards sets no variable, so the scenario went red in the round 1.)
+//                               other variable of Windows. (Added 2026-11-17: run-shards sets no variable, so the scenario went red in the round 1.)
 //   pictures on|off             a picture after each step that changes something (on by default)
 //   item <command>              does the item of the bars (first bar, then second) with that inteng command number, as a click on it does (decimal or 0x hex); FAILED if no item has it
 //   expect-selected <n>         how many objects are selected (the set, with Shift+click or select-rows)
@@ -228,7 +228,7 @@ static bool PlainFileFullPath(std::string const &given, std::string *full)
 	return true;
 }
 
-// LEVEL IS A NAME (2026-11-18, Bishop): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
+// LEVEL IS A NAME (2026-11-18): "level <path>" writes only <path>'s name as Level= in the editor's ini, so the editor opens <its DataFolder>\avp_rifs\<name>.rif, not <path>, while
 // verify's {orig} is <path>. A <path> whose file is not that one, byte for byte, would test another file than the scenario names (the owner's-path walk on 11-18 ran the stock Genshd1
 // where it named the mapper's own copy, and its AutoLink check compared the two). True when the editor will open the very file named: the data folder's file is it, byte for byte, or the editor's
 // command line opens <path> itself (start-args <path>, as a double click does). Otherwise false, and why says which file the editor opens and what to write instead.
@@ -568,7 +568,7 @@ static double ShareNotBackground(Picture const &p)
 	return (double)away / ((double)p.width * p.height);
 }
 
-// THE PLACEMENT PICKER'S TILES (added 2026-11-23 by Vasquez): the box of the tile named `name` in the state line's pickerboxes ("<name>~<x> <y> <w> <h>|...",
+// THE PLACEMENT PICKER'S TILES (added 2026-11-23): the box of the tile named `name` in the state line's pickerboxes ("<name>~<x> <y> <w> <h>|...",
 // the tiles on screen now, client pixels: the picture part of each tile, without the name under it). False when no tile of that name is on screen.
 static bool TileBox(std::string const &boxes, std::string const &name, int box[4])
 {
@@ -947,7 +947,7 @@ static UINT KeyOf(std::string const &name)
 	// F1 to F9: the camera slots' keys (Shift+F1 saves slot 0, F1 restores it)
 	if (name.size() == 2 && name[0] == 'F' && name[1] >= '1' && name[1] <= '9') return VK_F1 + (UINT)(name[1] - '1');
 	if (name == "F10") return VK_F10;
-	// F11 and F12 restore camera slots 10 and 11; with Shift they save nothing (FUN_004705a0); Print Screen takes the editor's screenshot (#78) (all three added 2026-11-17 by Drake)
+	// F11 and F12 restore camera slots 10 and 11; with Shift they save nothing (FUN_004705a0); Print Screen takes the editor's screenshot (#78) (all three added 2026-11-17)
 	if (name == "F11") return VK_F11;
 	if (name == "F12") return VK_F12;
 	if (name == "PrintScreen") return VK_SNAPSHOT;
@@ -2362,7 +2362,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// CLICK-TILE (added 2026-11-23 by Vasquez, the placement picker): click-tile <name> [twice]   a click in the middle of the picker's tile of that shape, where the
+	// CLICK-TILE (added 2026-11-23, the placement picker): click-tile <name> [twice]   a click in the middle of the picker's tile of that shape, where the
 	// state line's pickerboxes says it is ("<name>~<x> <y> <w> <h>|...": the tiles on screen now); "twice" clicks it again after 400 ms (a click selects, a second places)
 	if (verb == "click-tile" && w.size() >= 2)
 	{
@@ -2838,7 +2838,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// THE RIGHT-CLICK POP-UP (inteng's second table of a screen, FUN_004b7c50's right press -> FUN_004b8350; Vasquez): while one is open
+	// THE RIGHT-CLICK POP-UP (inteng's second table of a screen, FUN_004b7c50's right press -> FUN_004b8350): while one is open
 	// the state line carries popup "<a|b|...>" (its top-level entries), popuprow1 "<x> <y> <w> <h>" and popupstep "<dx> <dy>".
 	//   expect-popup-rows <a|b|...>   the open pop-up's top-level entries, exactly the rest of the line
 	//   click-popup <n>               a click in the middle of entry n (from 1) where it is drawn
@@ -3412,7 +3412,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	if (verb == "drag-win" && w.size() >= 5)
 	{
-		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (Dietrich, TM-B 2026-11-18: the texture windows' right drag); shift: Shift
+		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (TM-B 2026-11-18: the texture windows' right drag); shift: Shift
 		// held at the press (11-18, P4: Waypoint by mouse's Shift drag, an aliens-only link). The words in any order after the four numbers.
 		// hold, among those words: the button stays down (release-gizmo lets it go)
 		bool right = false, control = false, shift = false, held = false;
@@ -3544,7 +3544,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
-	// THE TEXTURE MAP WINDOW (Dietrich, TM-B T 2026-11-18): inteng lays it out in the screen's bottom-right corner, its size the view's times the scale, so its places follow the frame's
+	// THE TEXTURE MAP WINDOW (TM-B T 2026-11-18): inteng lays it out in the screen's bottom-right corner, its size the view's times the scale, so its places follow the frame's
 	// size; the editor's texwin field says where it is: left top right bottom, the view's left top right bottom (texels), the scale's number, "resizing" while Texture Resize is on.
 	// drag-texwin / click-texwin take places from its top left; expect-texwin checks the size, the view and the scale, and that its far edges are the frame's right and the frame's
 	// bottom less the status line (36)
@@ -3665,7 +3665,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 	if (verb == "key-up" && w.size() >= 2)
 	{
-		// key-up <k>: only the key's letting go is posted, no press: the way Windows hands Print Screen to a window (WM_KEYUP with VK_SNAPSHOT; added 2026-11-17 by Drake for #78)
+		// key-up <k>: only the key's letting go is posted, no press: the way Windows hands Print Screen to a window (WM_KEYUP with VK_SNAPSHOT; added 2026-11-17 for #78)
 		UINT const key = KeyOf(w[1]);
 
 		if (!key)
@@ -5230,10 +5230,10 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			command = Replace(command, "{exedir}", folder);
 		}
 
-		// the run's record folder, where its pictures are (picture-<n>.png), with its closing backslash (added 2026-11-17 by Drake: #78's check compares the screenshot with them)
+		// the run's record folder, where its pictures are (picture-<n>.png), with its closing backslash (added 2026-11-17: #78's check compares the screenshot with them)
 		command = Replace(command, "{record}", Narrow(s->recordFolder) + "\\");
 
-		// the scenario file's own folder, as start-args and make-level have it: a check script that travels with the scenario (added 2026-11-27 by Dietrich: Export map's check-export.js)
+		// the scenario file's own folder, as start-args and make-level have it: a check script that travels with the scenario (added 2026-11-27: Export map's check-export.js)
 		command = Replace(command, "{scenariodir}", s->scenarioFolder);
 
 		for (size_t n = 0; n < s->saves.size() && n < 9; n++)
@@ -5400,9 +5400,9 @@ int main(int argc, char **argv)
 		if (w[0] == "start-args" && w.size() >= 2 && steps.empty())
 		{
 			// more words for the editor's command line, after -screen (for example "-viewmode headlight": the Hierarchy scenario's model is lit by it). {exedir} is the editor's folder,
-			// with its closing backslash: a scenario can open the copy an earlier run saved (<exedir>AVP_OpenInteng/edited/<level>-edited.rif). (Added 2026-11-16 by Vasquez.)
+			// with its closing backslash: a scenario can open the copy an earlier run saved (<exedir>AVP_OpenInteng/edited/<level>-edited.rif). (Added 2026-11-16.)
 			// {scenariodir} is the scenario file's own folder, whole and with its closing backslash: files a scenario needs travel with it in the repository, whichever worktree runs it
-			// (startup-screen-frost.md SS-13's IntengOptions.ini folders; added 2026-11-16 by Frost).
+			// (startup-screen-frost.md SS-13's IntengOptions.ini folders; added 2026-11-16).
 			std::string words = Rest(line, 1);
 			std::string const folderOfEditor = Narrow(exe.substr(0, exe.find_last_of(L"\\/") + 1));
 			char wholeScenario[MAX_PATH] = "";
@@ -5418,7 +5418,7 @@ int main(int argc, char **argv)
 
 		if (w[0] == "make-level" && w.size() >= 2 && steps.empty())
 		{
-			// a test tool makes a level before the editor starts (added 2026-11-17 by Drake): the folders as start-args gives them, with backslashes (a program may take a / for a switch)
+			// a test tool makes a level before the editor starts (added 2026-11-17): the folders as start-args gives them, with backslashes (a program may take a / for a switch)
 			std::string command = Rest(line, 1);
 			std::string folderOfEditor = Narrow(exe.substr(0, exe.find_last_of(L"\\/") + 1));
 			char wholeScenario[MAX_PATH] = "";

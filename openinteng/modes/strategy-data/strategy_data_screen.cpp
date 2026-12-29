@@ -460,7 +460,7 @@ void StrategySelectByTexture(host::PickReport const &report)
 
 	LevelObjects_Read(&rows);
 
-	// THE OBJECTS THAT JOIN (0x525e1e-0x525e43, S-69's TO CHECK traced 11-18, Vasquez): every record whose block's shape is a LEVEL shape (ObShape >= DAT_008f588c) with an RBOBJECT (+0x154)
+	// THE OBJECTS THAT JOIN (0x525e1e-0x525e43, S-69's TO CHECK traced 11-18): every record whose block's shape is a LEVEL shape (ObShape >= DAT_008f588c) with an RBOBJECT (+0x154)
 	// and not 0x400: modules AND placed objects (as the flag page's plain click takes either). Ours took modules only. A virtual object has no shape of its own (ShapeEdit_Read refuses it).
 	for (host::LevelObject const &row : rows)
 	{
@@ -1881,7 +1881,7 @@ static void FlagViewTints(OpenLevelFile *open)
 	flagViewTintCount = modules.size();
 }
 
-// THE WAYPOINT DISPLAY (2026-11-19, the owner's ask through Bishop: "as I enter inteng to see ... all alien paths and volumes across all modules", "POC, I just need to vizualize it";
+// THE WAYPOINT DISPLAY (2026-11-19, the owner's ask: "as I enter inteng to see ... all alien paths and volumes across all modules", "POC, I just need to vizualize it";
 // a named difference): on the AI modules page (Waypoint mode 0) the 3D view draws EVERY AI module's alien network (waypoint_all.h reads them, waypoint_view.h WaypointView_AllLines
 // draws them), no module hidden (mode 0 hides none). The view holds one list of world lines, so the picked module's entry-point markers go in front of them in the same list. The
 // list is made again only when the level was read again (WaypointAll_Reads), the markers changed, or the scale; between those it is the same list, so the overlay need not convert it.

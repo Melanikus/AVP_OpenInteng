@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first): TM-8, the start values of four fields of Texture Map's Selection menu. inteng makes each window with a number in its fields: Selection > Angle (0xff) opens with 0
+# (FUN_00474170's value goes through the field's "%d" setter, format 0x5d1268), Shift UV Coords (0x133) with 0 and 0 (FUN_00474350: the argument after each label, "%d" again), Scale UV Coords
+# (0x134) with 1 (FUN_004747f0: 1.0 through "%f", format 0x5d3f10, then its trailing zeros and the point cut). Ours opened them empty.
+# The steps: Invasion, Mode > Texture Map, a click on one polygon, then each of the three windows opened, its fields read, and closed with Cancel.
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+camera -7764 2852 10527 0
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0xff
+expect-dialog-kind text
+state
+expect-field dialogtext 0
+click-button Cancel
+expect-no-dialog
+item 0x133
+expect-dialog-kind text
+state
+expect-field dialogtext 0|0
+click-button Cancel
+expect-no-dialog
+item 0x134
+expect-dialog-kind text
+state
+expect-field dialogtext 1
+click-button Cancel
+expect-no-dialog

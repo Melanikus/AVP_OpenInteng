@@ -65,8 +65,8 @@ static std::string Said(host::WaypointRec const &b)
 		std::to_string((long long)b.max[0]) + " " + std::to_string((long long)b.max[1]) + " " + std::to_string((long long)b.max[2]);
 }
 
-// THE BODY AT ANOTHER BOX'S POINT (11-21, the gap closers' rounds; Bishop: "a closer must not reach into the body of an alien standing at ANY other box's point
-// within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role"). Two places an alien sent to a box's point ends up:
+// THE BODY AT ANOTHER BOX'S POINT (11-21, the gap closers' rounds: a closer must not reach into the body of an alien standing at ANY other box's point
+// within reach, above it (an entry's aim) or below it (a floor's point), whatever that box's role). Two places an alien sent to a box's point ends up:
 //   AT THE POINT: its body 450 each way across the floor, and from a body over the point (standing) to a body under it (hanging: on a ceiling an alien's position is
 //     900 under it); opscen01's alien a12 hung 398 frames at entry 4's point, 651 mm deep, with a closer right under it;
 //   AT THE POINT'S FOOT on a closer's wall: an alien on the wall crawls to the place straight across from the point (its height, its place along the wall) and stops,
@@ -749,7 +749,7 @@ int main()
 		}
 	}
 
-	// ---- THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot";
+	// ---- THE OWNER'S SIZES (11-21: "If we could make these boxes sizes as variables on the auto link page with defaults, that would help me understand a lot";
 	// autoplot_volumes.h): the same tube, planned with the plot dialog's numbers for the climb-side HIGH aim.
 	// - As the dialog opens (2500, 1000, 300), and with nothing typed (-1): the default's plan, to the last number (what the file is written from).
 	// - Along 4000: both climb-side aims 4000 from the climb's middle at x 6000 (2000 and 10000), their height and across kept.
@@ -1248,7 +1248,7 @@ int main()
 			" LOW, " + std::to_string((long long)westLows) + " west)");
 	}
 
-	// ---- A DOORWAY PAST THE FLOOR'S CORNER (Drake on 544831f0: EXT-01, yard19; EXT-01's exit x -31844 z 47759, its floor x -26100..-22500 z 41400..46200): the band's west
+	// ---- A DOORWAY PAST THE FLOOR'S CORNER (on 544831f0: EXT-01, yard19; EXT-01's exit x -31844 z 47759, its floor x -26100..-22500 z 41400..46200): the band's west
 	// doorway 5 m out past its west side and 1.5 m past its north side, outside both sides' spans, so neither faced it and the LOW climbed west toward it, under the
 	// entry that reaches out to it. The doorway is on the side it lies farthest out past (west): no climb there
 	{

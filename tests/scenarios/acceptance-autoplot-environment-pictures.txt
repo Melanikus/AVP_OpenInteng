@@ -1,4 +1,4 @@
-# ACCEPTANCE, A SCREENSHOT TEST (2026-11-20, alpha.3 lock-in step 4; the owner: "Lock it in", through Bishop): THE WHOLE LEVEL BY THE MENU'S ENVIRONMENT, then the OK'd path
+# ACCEPTANCE, A SCREENSHOT TEST (2026-11-20, alpha.3 lock-in step 4; the owner: "Lock it in"): THE WHOLE LEVEL BY THE MENU'S ENVIRONMENT, then the OK'd path
 # READ OFF THE SCREEN. Stock Genshd1 (a private copy): Alien auto waypoint > Environment (the counts dialog as it opens), Yes to replace the stock networks; then the owner's 13 AI
 # modules Ctrl+clicked and drawn together (Mode > Show Alien Waypoints), the camera at 45 degrees on every axis (the rule, camera-corner) on SHED01, SHED10 and genent02, each picture
 # showing the links' green. Finished = the whole run done ("AI modules written"), the 13 networks drawn, green on every picture, the 13 clean by the checker on the saved copy.

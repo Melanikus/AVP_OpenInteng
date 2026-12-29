@@ -1,4 +1,4 @@
-# RAIN (AvPx), THE FIFTH MODULE FLAG (the owner, 2026-11-29, through Bishop: "So rain would be really a module flag, not a global flag like stars", "In the module's own
+# RAIN (AvPx), THE FIFTH MODULE FLAG (the owner, 2026-11-29: "So rain would be really a module flag, not a global flag like stars", "In the module's own
 # properties", "Inside each ticked module", "Yes, a fifth module flag"), AND ITS INTENSITY (the owner, 2026-11-30: "Rain intensity (how many drops per square meter,
 # default to the light rain it is now)", "Per raining room"). On THE path: the Stranded (a private copy of the Custom\Stranded.rif, 52e925b8), Strategy Data,
 # Module flags, a module clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx), whose window asks how hard it rains (2.44 drops per 100 square

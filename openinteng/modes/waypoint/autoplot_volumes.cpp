@@ -989,7 +989,7 @@ namespace host
 				}
 			}
 
-			if (plan.volumeKind != "corridor" && plan.volumeKind != "corner" && plan.volumeKind != "dead end" && plan.volumeKind != "junction (T)" && plan.volumeKind != "junction or room" && plan.volumeKind != "room with 2 doorways")   // a room: the same rules, with the wall test (autoplot_rooms.h, Drake)
+			if (plan.volumeKind != "corridor" && plan.volumeKind != "corner" && plan.volumeKind != "dead end" && plan.volumeKind != "junction (T)" && plan.volumeKind != "junction or room" && plan.volumeKind != "room with 2 doorways")   // a room: the same rules, with the wall test (autoplot_rooms.h)
 			{
 				std::string floorsSaid;
 
@@ -1084,7 +1084,7 @@ namespace host
 				double const out = (d.middle[a] - edge) * s;   // how far out past this side
 				double const outAcross = std::max(f.lo[b] - d.middle[b], d.middle[b] - f.hi[b]);   // how far out past the side's ends (> 0: off its span)
 
-				// (its own floor's doorway off the side's span, out past the floor's CORNER: on the side it lies farthest out past; Drake on 544831f0, EXT-01's doorway 5.7 m
+				// (its own floor's doorway off the side's span, out past the floor's CORNER: on the side it lies farthest out past; on 544831f0, EXT-01's doorway 5.7 m
 				// past its west side and 1.6 m past its north side, where the LOW climbed west toward it)
 				door = door || (along && fabs(d.middle[a] - edge) <= kAutoPlotVolumeSide + e) || (laneRect[(size_t)x] == (int)i && out > 0.0 && (along || out >= outAcross));
 			}
@@ -1332,7 +1332,7 @@ namespace host
 		std::vector<int> climbOf(rects.size(), -1);
 
 		// CLIMB-IN: on each climb side, 2.4 m at the side's middle, from 100 into the room over the side's whole reach and 200 past it, the floor to the ceiling. Its centre
-		// 300 under the ceiling and 100 beyond the side's face at that height (a tube's upper face is 300 out there, so 400 out: Drake's; a wall at its reach). Climbing,
+		// 300 under the ceiling and 100 beyond the side's face at that height (a tube's upper face is 300 out there, so 400 out; a wall at its reach). Climbing,
 		// the heading flattened onto each face (NPCSetVelocity, bh_ais.c:704-724) runs up the side to the ceiling's edge
 		for (size_t i = 0; i < rects.size(); i++)
 		{
@@ -1893,7 +1893,7 @@ namespace host
 			funnelEntry = entryOf[(size_t)l];
 		}
 
-		// A GUARD, NOT A TESTED PATH (2026-11-23, the review of 30697887, Bishop 2's call): a T's funnel entry still with no aim point here would have had
+		// A GUARD, NOT A TESTED PATH (2026-11-23, the review of 30697887, the call): a T's funnel entry still with no aim point here would have had
 		// its aim come out at (0, 0, 0), outside its own box, below. It takes its own box's middle, 100 under its ceiling face, and its doorway says so. NO KNOWN INPUT
 		// REACHES THIS: it needs no ceiling place nearest the funnel's doorway AND no bar entry to aim across from, and the second needs the bar with no climb side,
 		// which no T keeps (tried 11-23: a ceiling over nothing past the bar counts only in a room; a floor starting at the bar's line made the level "corridor, floor

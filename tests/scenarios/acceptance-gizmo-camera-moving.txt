@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-25, the owner: "when camera moves the gizmo flickers alot/doesn't follow rest of map"; asked again through Bishop: the camera is moved with A / Z
+# ACCEPTANCE (red first; 2026-11-25, the owner: "when camera moves the gizmo flickers alot/doesn't follow rest of map"; asked again: the camera is moved with A / Z
 # and the gizmo "lags, then catches up"): WHILE THE CAMERA MOVES, THE GIZMO IS MADE FROM THE CAMERA ITS FRAME IS DRAWN WITH. Its arrows are kGizmoArrowPixels (90) long on the screen at
 # the object's distance (gizmo.cpp Gizmo_Frame), so it is made from a camera; it was made from the game's view block (PickGame_Camera) before the frame's camera was put in it
 # (LevelView_Draw puts it), so it was always one frame's step behind: while A / Z were held it was sized for where the camera had been, and caught up when the camera stopped.

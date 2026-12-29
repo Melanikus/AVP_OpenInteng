@@ -658,7 +658,7 @@ bool TextureMergeOn()
 	return textureSubMode == 2;
 }
 
-// Mode > Merge (0x4): FUN_0054caf0(2) at 0x54d1fb: bar page 2 with Merge ticked, the polygons' own save question FUN_0055c070(0) (Frost's, TO BUILD: until it is in, nothing is asked here),
+// Mode > Merge (0x4): FUN_0054caf0(2) at 0x54d1fb: bar page 2 with Merge ticked, the polygons' own save question FUN_0055c070(0) (TO BUILD: until it is in, nothing is asked here),
 // the polygon selection cleared (FUN_0056e0a0), sub-mode 2, FUN_0055a040
 void TextureMergeEnter()
 {

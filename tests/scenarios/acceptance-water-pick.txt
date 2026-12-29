@@ -1,4 +1,4 @@
-# THE WATER'S PICTURE, PICKED AS IT IS PLACED (the owner, 11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
+# THE WATER'S PICTURE, PICKED AS IT IS PLACED (the owner, 11-30: "Be able to pick the texture for waterfall and water, when placing it down a small
 # window should popup to select texture"). The path, on a private copy of stock Derelict (c4866feb, acceptance-water-save's): Create > Water Surface (AvPx) makes the
 # surface and opens its picture window at once (AvPx's five stock waters by name, then the level's own pictures); one of the level's own is picked, OK; Object
 # Placement's Mode > Save; the saved file read back (check-water.js) with that picture. Then Ctrl+Z takes the pick back, one step, to Create's stock water 4, saved

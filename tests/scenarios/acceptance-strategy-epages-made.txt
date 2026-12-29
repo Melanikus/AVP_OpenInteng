@@ -3,7 +3,7 @@
 # Mission Objective (e-survey of the levels), so the level is MADE fresh by the run, by a test tool (make_strategy_level; never by hand): a copy of Breakout where the Placed Objects (62) storelit
 # and fanlit07 name the Track train1 and the Mission Objective "end", each with request 1. The path: the file opened as a double click, the bar, Find Object, the right button's Edit Strategy, the E
 # key, the page's lines clicked, Escape (the page alone ends: INTENG BUG, FIXED 9f63bf3), Escape, File > Save a copy.
-# (2026-11-24, Dietrich: 62 edits in a form, its Extra data... button is the page's E. 2026-11-25, Frost: the E pages are FORMS too, strategy_forms_paths.cpp StrategyFormRows_Extra)
+# (2026-11-24: 62 edits in a form, its Extra data... button is the page's E. 2026-11-25: the E pages are FORMS too, strategy_forms_paths.cpp StrategyFormRows_Extra)
 #   Track page: data = request >> 1 = 0, "Start track"; the drop-down's "Start track backward" makes data 2; the word becomes (1 & 1) | 2 << 1 = 5.
 #   Mission page: data 0, three boxes, all clear (NAMED: inteng drew the third ticked when its bit was clear; the form shows the bit); "Make objective possible" (bit 2) and
 #   "Complete mission" (bit 4) ticked make data 6; the word becomes 1 | 6 << 1 = 13.
@@ -26,7 +26,7 @@ click-win 500 300 right
 click-popup 3
 wait 400
 expect-dialog storelit : Placed Object
-# (2026-11-25, Frost: the E pages are FORMS now, the E pages' MVP; strategy_forms_paths.cpp StrategyFormRows_Extra: "Target  -  <name>", the page's lines as boxes and drop-downs)
+# (2026-11-25: the E pages are FORMS now, the E pages' MVP; strategy_forms_paths.cpp StrategyFormRows_Extra: "Target  -  <name>", the page's lines as boxes and drop-downs)
 click-button Extra_data...
 wait 300
 expect-dialog Target  -  train1

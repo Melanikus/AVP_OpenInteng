@@ -4,7 +4,7 @@
 // SHA-256 only: SHA-1 stays out of the repo (the owner, 2026-11-23). Each row: the extracted file's SHA-256, its name, the commonest kind of the stock
 // objects placing exactly that variant with its evidence, whether its geometry is exactly one of Rebellion's own files' (anchored), its levels,
 // and its commonest stock placement: known, Type, ExtraData, mass, integrity word, flags word, how many have that set, of how many of its kind.
-// A RESCALED copy has no row (its points are the file's scaled, so it isn't the file: Bishop 2's ruling, 11-23): the names placed only rescaled, and
+// A RESCALED copy has no row (its points are the file's scaled, so it isn't the file: the ruling, 11-23): the names placed only rescaled, and
 // parts such as office.rif's Game and Mousemat of offbits.rif (rescale 0.7), are unknown, so an object of one shows as unknown (the question).
 // THE PACKAGE ROWS, a list of their own, levels "Tools/shape_rifs" (2026-12-09, asked for as "know the package too"): files of Rebellion's old tools'
 // package, never counted as stock shapes (only ShapeIdentity_Find reads them), the 'AvP

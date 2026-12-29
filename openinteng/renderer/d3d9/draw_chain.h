@@ -4,7 +4,7 @@
 // UNTIL THE PIN MOVES. The editor's avpx pin (c8a5fc16) is older than R-DRAW-CHAIN-1 (AvPx's branch r-draw-chain-1, 44e4a0e8), so its
 // renderer.h doesn't declare R_DrawScreenToChain yet. So it's declared here, word for word as AvPx's renderer.h declares it, and
 // draw_chain_stand_in.cpp stands in for it: it draws nothing and gives back false, so the editor runs with no panels' text until then.
-// Both are taken out in the change that moves the pin to an avpx_main commit carrying R-DRAW-CHAIN-1 (agreed with Dietrich). That change
+// Both are taken out in the change that moves the pin to an avpx_main commit carrying R-DRAW-CHAIN-1 (agreed). That change
 // can't forget the stand-in: with AvPx's own definition linked too, the link refuses two.
 
 #pragma once

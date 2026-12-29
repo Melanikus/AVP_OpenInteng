@@ -1,4 +1,4 @@
-# THE WATER'S DIP AND RIPPLES, FROM ANY CLICK ON IT (the owner, 2026-12-01, through Bishop: "double clicking anywhere in the water surface in inteng makes a
+# THE WATER'S DIP AND RIPPLES, FROM ANY CLICK ON IT (the owner, 2026-12-01: "double clicking anywhere in the water surface in inteng makes a
 # dip/starts ripples like a marine had jumped into the water"; "And if you drag it should deform too"; then, after trying proof 4: "let's make the water
 # effect work without it water being selected (but only if visible, visibility in water options) any click that falls within water plane deforms it"). A
 # private Genshd1 with ONE water surface (x -57755..-17755, z 108424..128424, y -16758), seen from 8 m above it and 8 m short of its middle, looking down at 45

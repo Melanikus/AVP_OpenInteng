@@ -552,7 +552,8 @@ namespace host
 			}
 		}
 
-		if (mergeData && added == 2)
+		// the two triangles are partners only when the joinable test of Merge passes them (inteng: FUN_0055a360 on the two new polygons, dump-full-4:8184-8187); else they stay two triangles
+		if (mergeData && added == 2 && PolyEdit_Joinable(*shape, (int32_t)now, (int32_t)now + 1, false, nullptr))
 		{
 			(*mergeData)[now] = (int32_t)(now + 1);
 			(*mergeData)[now + 1] = (int32_t)now;
@@ -2789,7 +2790,7 @@ namespace host
 
 	namespace
 	{
-		// A shape's list of the objects that use it, as shape_merge_edit.cpp reads and writes it (Frost, TB-C8b): SHPHEAD1's payload holds 68 bytes of numbers, the count at 64, then each name and
+		// A shape's list of the objects that use it, as shape_merge_edit.cpp reads and writes it (TB-C8b): SHPHEAD1's payload holds 68 bytes of numbers, the count at 64, then each name and
 		// its zero, then zeros up to a whole number of 4 bytes (Shape_Header_Chunk::size_chunk). An object's OBJHEAD1 holds the number of its shape at 56.
 		size_t const kUsersCountAt = 64;
 		size_t const kUsersHeadBytes = 68;

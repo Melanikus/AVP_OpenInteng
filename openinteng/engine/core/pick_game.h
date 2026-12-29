@@ -34,7 +34,7 @@ host::PickReport PickGame_AtClick(int32_t clickX, int32_t clickY, int32_t viewWi
 host::PickReport PickGame_AtClickLeavingOut(int32_t clickX, int32_t clickY, int32_t viewWidth, int32_t viewHeight, void const *leaveOut);
 
 // The same with a second block left out too (placement mode, P3: the flying copy AND the real block, which is not drawn while its copy flies but is still on the frame's list:
-// LevelView_FlyOriginalBlock). Either may be null. (Added 2026-11-18 by Vasquez.)
+// LevelView_FlyOriginalBlock). Either may be null. (Added 2026-11-18.)
 host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, int32_t viewWidth, int32_t viewHeight, void const *leaveOut, void const *leaveOutToo);
 
 // THE LINE STRAIGHT DOWN (added 2026-12-05 for the AvP port, for Water Surface's Create): what the game's line of sight meets first going straight down

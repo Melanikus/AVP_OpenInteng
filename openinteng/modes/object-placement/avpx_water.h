@@ -1,9 +1,9 @@
-// avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop: "In open inteng I want to be able to place
+// avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29: "In open inteng I want to be able to place
 // water in Object Placement mode (Create) add 'Water Surface (AvPx)'"; "as big as I want"). The names and their meaning are Melanikus's
 // water_surface.h of the same day, which his Create, drawing and handles call; the record is the AVPXWATR version 1. Written 2026-11-29, from Melanikus's water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THEY LIVE: one AVPXWATR record for each surface, in AvPx's own block, AVPXDATA (avpx_data.h). Only AvPx reads it; Steam's AvP never looks inside.
-//   AVPXWATR version 1 (Frost, AvP-docs director/design-frost-ghost-chunk.md; written byte for byte as AvP-docs tools/frost/ghost/ghost-append.js writes it):
+//   AVPXWATR version 1 (AvP-docs director/design-frost-ghost-chunk.md; written byte for byte as AvP-docs tools/frost/ghost/ghost-append.js writes it):
 //   172 bytes, its 12-byte heading included; eight whole numbers (32 bits, little-endian), then the texture's name:
 //     version (1), x min, z min, x max, z max, y (the surface's height), texture repeat, stock water, then 128 bytes: the texture's name, a NUL, and zeros
 //   The numbers are the file's own units on the game's own axes (y is down), exactly as given: no scale. The surface is flat and turned with the world, never

@@ -178,7 +178,7 @@
 #include "window_turn.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
 #include "texture_multi_copy.h"
-#include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
+#include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5)
 #include "bitmap_add.h"          // BitmapList_Entries: the level's own pictures, by the names its list gives them
 #include "panel_paint.h"         // PanelPaint_SafeText: a picture's name is hostile text
 #include "texture_add.h"         // TextureAdd_GamePicture: a picked picture of the game's added to the level's list
@@ -2627,7 +2627,7 @@ void TextureMapCommand(int32_t command)
 			// case 0xff: a TEXT dialog with one field (FUN_00474170, FUN_00474340 reads it); out of range is a MESSAGE "Angle needs to be from 0 to 180"; then TextureSelectByAngle (FUN_0056e240) runs
 			host::DialogField angle;
 
-			angle.text = "";
+			angle.text = "0";   // inteng's window starts at 0 (FUN_00474170 sets its field through the "%d" setter, format 0x5d1268; TM-8)
 			DialogText("Select polygons based on angle away from vertical.\nPlease enter an angle from 0 to 180", { angle }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.empty())
@@ -2925,9 +2925,9 @@ void TextureMapCommand(int32_t command)
 			host::DialogField u, v;
 
 			u.label = "u shift";
-			u.text = "";
+			u.text = "0";   // both fields start at 0 (FUN_00474350, the "%d" setter; TM-8)
 			v.label = "v shift";
-			v.text = "";
+			v.text = "0";
 			DialogText("Shift uv coordinates by how much?", { u, v }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.size() < 2)
@@ -2954,7 +2954,7 @@ void TextureMapCommand(int32_t command)
 			// case 0x134: a TEXT dialog "How much would you like to scale the uv coordinates by?" (FUN_004747f0 and FUN_00474a10 set its field, FUN_00572200 applies it)
 			host::DialogField factor;
 
-			factor.text = "";
+			factor.text = "1";   // 1.0 through "%f" (format 0x5d3f10) with its trailing zeros and the point cut: "1" (FUN_004747f0; TM-8)
 			DialogText("How much would you like to scale the uv coordinates by?", { factor }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.empty())
@@ -3105,7 +3105,7 @@ void TextureMapCommand(int32_t command)
 		case 0xbf: case 0xc0: case 0xc1: case 0xc2: TextureNodes_Command(command); break;   // O / Shift+O / V / Shift+V: FUN_00571310 / FUN_00571910 (texture_nodes.h, TM-C H5)
 		case 0x101:
 			textureInvertPending = true;
-			statusWords = "Invert selection for which object? Click one. A : All Shapes, Esc : Cancel";
+			statusWords = "Invert selection for which object? Click one. A : All Shapes, RMB or Esc : Cancel";
 			break;
 		default:
 			statusWords = "Texture Map: that item is not built yet";
@@ -3288,7 +3288,7 @@ void TextureMapTypedAnswer(std::string const &typed)
 
 // The Texture Map commands that act on the whole selection at once: X-Flip (inteng command 6), Y-Flip (7) and the two turns (0x19, 0x1b). inteng (FUN_0054d260, menu-reads-1-full.txt:9685-9770)
 // does nothing at all when nothing is selected, otherwise marks the level changed and runs FUN_00570f40 over every selected polygon with the texture window's numbers; the maths is
-// model::FlipU / FlipV / TurnA / TurnB (Vasquez, 70d4da7), put back through UvEdit_WritePolygons, one atomic write for each shape. THE WINDOW is inteng's own: the texture screen's state keeps a window
+// model::FlipU / FlipV / TurnA / TurnB (70d4da7), put back through UvEdit_WritePolygons, one atomic write for each shape. THE WINDOW is inteng's own: the texture screen's state keeps a window
 // that FUN_00555cd0 + FUN_00555dd0 set at the start to the WHOLE of its current texture, the smallest texture number the level loaded (listing-all-4.txt:20948-21165: +8, +0xc = 0, +0x10 = width + DAT_00914d30,
 // +0x14 = height + DAT_00914d30, +0x48 and +0x4c their differences), and every selected polygon is moved over that one window whatever picture it uses. The editor has no texture screen yet, so
 // the window stays what it is at the start: the whole of the lowest-numbered picture the level's shapes use (named approximation of "the smallest loaded texture number"), DAT_00914d30 (the "Add 1 to
@@ -5535,6 +5535,30 @@ static void TextureAnimCommand(int32_t command)
 		return;
 	}
 
+	// THE NINETEEN ROWS WAIT FOR A PICTURE (TM-10; anim_front.h): inteng runs each Anim row only when the texture screen holds a picture (its count at +6 is not 0: CMP word ptr [state + 6] / JZ, 0x54e353 for
+	// Select, 0x54e371 for Create, and the others after them, dump-full-4:7421-7537), and does nothing otherwise. Ours has no such test and Create wrote polygons naming picture 0 into a level that has none (PolyEdit_MakeTextured
+	// gives picture 0 to a polygon that has none), a number with nothing behind it in a file of ours for the game's loader to meet. So no row does anything on a level with no picture, here or in inteng.
+	if (host::AnimRowNeedsAPicture(command))
+	{
+		std::vector<LevelViewPicture> pictures;
+		std::vector<host::AnimPicture> seen;
+
+		if (LevelView_Pictures(&pictures, 4096))
+		{
+			for (LevelViewPicture const &picture : pictures)
+			{
+				seen.push_back({ picture.texture, picture.width, picture.height });
+			}
+		}
+
+		// the level's own list of pictures first (a level with none still has textured polygons, which name pictures: those are what LevelView_Pictures lists), then the pictures themselves
+		if (!LevelView_HasPictureList() || !host::AnimLevelHasAPicture(seen.data(), seen.size()))
+		{
+			statusWords = "Anim: the level has no picture, so no Anim row does anything (inteng's rows wait for one)";
+			return;
+		}
+	}
+
 	TextureDropImported();
 
 	// THE FRONT STEP (inteng's FUN_005702e0, before eight rows: Play, Sequence Next / Previous / Add / Copy, Frame Next / Previous / Add; anim_front.h): the selected polygons are
@@ -7196,7 +7220,7 @@ static void TextureCopyObjectClicked(uint8_t const *target)
 
 // THE TEXTURE CHOOSER (Select Texture 0x2a, also the texture window's Texture > Select; FUN_005575a0): inteng's grid of the level's textures over the view; a
 // left click picks one (the same "set this texture" as Next and Prev: every selected polygon takes it and it becomes the current one); Esc cancels.
-// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner, through Bishop: "Every texture picker on open inteng should show every texture we have availible";
+// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner: "Every texture picker on open inteng should show every texture we have availible";
 // "for other texture pickers, starting with map textures followed by the rest"; plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md):
 // the long scrolled picture grid the water pickers use (water_picture_grid.h), this level's own list first, then every environment picture of the game's. A
 // pick of one the level hasn't got is added to its list first (texture_add.h), as Texture Map's import adds one; what a pick does to the polygons is inteng's.
@@ -9911,7 +9935,7 @@ void TextureMapClicked(host::PickReport const &report, bool deselect)
 	}
 
 	// An IMPORTED shape (a SHPEXTFL: 16 of Invasion's 381) is hidden in inteng's Texture Map mode (FUN_0054bdb0 sets object flag 0x800000 on it unless the "Show Imported Shapes" switch is on) and a change to it
-	// is never saved (FUN_00572440 rebuilds only shapes with no SHPEXTFL), so a click on one selects nothing (Vasquez, p11-shape-handlers.md section 68). NAMED: the switch itself is not built.
+	// is never saved (FUN_00572440 rebuilds only shapes with no SHPEXTFL), so a click on one selects nothing (p11-shape-handlers.md section 68). NAMED: the switch itself is not built.
 	if (!textureShowImported && host::PolygonItems_ShapeHasOwnPictureList(open->Level(), target))
 	{
 		statusWords = "Texture Map: that shape is an imported one, which this mode hides and never saves (inteng's Show Imported Shapes switch, Options)";

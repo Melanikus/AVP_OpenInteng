@@ -157,7 +157,7 @@ item 0x8
 expect-dialog Select Strategy
 click-button Self_Destruct
 wait 300
-# (2026-11-24, Dietrich: a Self Destruct edits in a form, the owner's; it opens where the view did, after the assign too)
+# (2026-11-24: a Self Destruct edits in a form, the owner's; it opens where the view did, after the assign too)
 expect-dialog VOSD : Self Destruct
 expect-dialog-text 60
 form-field 1 125

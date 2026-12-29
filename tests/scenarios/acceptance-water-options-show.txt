@@ -1,4 +1,4 @@
-# WATER OPTIONS (AvPx)'S SHOW SWITCH HIDES THE WATER, AND SHOWS IT AGAIN (the owner, 2026-12-01, through Bishop: the show and hide "Put it in Water Options too").
+# WATER OPTIONS (AvPx)'S SHOW SWITCH HIDES THE WATER, AND SHOWS IT AGAIN (the owner, 2026-12-01: the show and hide "Put it in Water Options too").
 # The private Genshd1 with ONE water surface, seen as acceptance-water-ripples sees it (8 m above it and 8 m short of its middle, looking down at 45 degrees).
 # watertiles is what AvPx's own draw put on the card this frame (the water_look.h): above 0 with the surface in view and the switch ticked (the positive
 # control: the 0 below then means hidden, not never drawn); "tiles 0 sheets 0" unticked; above 0 again ticked.

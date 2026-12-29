@@ -293,8 +293,8 @@ namespace host
 
 		// inteng's FUN_004f3330 asks first whether the object it pastes on has its level object (the record's +0x154, 0x4f335c-0x4f336f: "Please use Mode->Save and try again" when it has
 		// none, a new object not yet saved), then for the clipboard (0x4f33c4, "Use copy track first"). Every object of a level open here is in the level's chunks, so the first refusal
-		// can't come (NAMED, track_edit.h): the object only has to be there. It does NOT have to hold a track: its own, if it has one, is taken out (0x4f3431). (Fixed 2026-11-17 by
-		// Frost: since 60ae1e5 a track was asked of it, read from 0x4f336f, and a paste onto an object with none was refused: OUR BUG, FIXED.)
+		// can't come (NAMED, track_edit.h): the object only has to be there. It does NOT have to hold a track: its own, if it has one, is taken out (0x4f3431). (Fixed 2026-11-17:
+		// since 60ae1e5 a track was asked of it, read from 0x4f336f, and a paste onto an object with none was refused: OUR BUG, FIXED.)
 		TrackEditResult PasteTargetCheck(OpenLevelFile *file, uint8_t const *id)
 		{
 			Bytes image;

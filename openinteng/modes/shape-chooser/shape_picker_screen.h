@@ -83,12 +83,12 @@ void ShapePickerScreen_StateFields();
 uint64_t const kShapePickerMostTileBytes = 32ull * 1024 * 1024;   // two of RimLoader's largest (2048 x 2048); a stock picture is 128 x 128 (64 KB)
 bool ShapePickerScreen_ReadPicture(host::ShapeThumbPicture const &picture, host::ShapeThumbTexture *out, std::string *why, uint64_t *tileBytes);
 
-// THE PICKER'S ONE ALLOWANCE for its pictures (the game's RimLoader.h RimLoaderToolAllowance; Bishop 2's ruling on the review of #293: one a visit, never one
+// THE PICKER'S ONE ALLOWANCE for its pictures (the game's RimLoader.h RimLoaderToolAllowance; the ruling on the review of #293: one a visit, never one
 // a picture): begun as the picker opens, ended as it closes, the open level's own count put back then. While none is held, no picture is read.
 void ShapePickerPictures_Begin();
 void ShapePickerPictures_End();
 
-// THE SITTING'S KEPT PICTURES (the owner, 2026-11-23: "cache every texture once", "list map and all shape textures and cache it"; Bishop 2's rule: "the judged
+// THE SITTING'S KEPT PICTURES (the owner, 2026-11-23: "cache every texture once", "list map and all shape textures and cache it"; the rule: "the judged
 // file itself, its path as judged plus its identity, never by the name alone"). A picture is decoded once and kept for the editor's sitting, by its path as
 // judged plus the identity of the file that path led to (avpx FileStream.h FileStreamIdentity: the disk, the file's number, a fastfile member's place and size,
 // the time it was last written). Before a kept picture is given again, its path is opened again (nothing read, nothing counted) and the file it leads to now is

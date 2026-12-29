@@ -22,7 +22,7 @@ expect-dialog dropswitch : Area Switch
 expect-dialog-text Off|Time Delay|5|0|dropship ken - Hierarchy
 expect-dialog-checks on
 expect-field-has strategyform |Targets|On|add a target|Trigger Volume|V : Change Trigger Volume|Links|None
-# Extra data... on the target: the placed hierarchy's E page, as a FORM since 11-25 (Frost, the E pages' MVP; strategy_forms_paths.cpp StrategyFormRows_Extra): "Target  -
+# Extra data... on the target: the placed hierarchy's E page, as a FORM since 11-25 (the E pages' MVP; strategy_forms_paths.cpp StrategyFormRows_Extra): "Target  -
 # dropship ken", one drop-down, "Sequence index", of the hierarchy's sequences (dropship ken has one, index 0); picking it keeps the word
 click-button Extra_data... 1
 wait 400

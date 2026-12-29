@@ -1,5 +1,5 @@
 // The test for the "Alien auto waypoint" menu's typed words (host::AlienAutoWaypoint_Parse / _StartWords, openinteng/modes/waypoint/alien_auto_waypoint.cpp). Written 2026-11-20 for
-// AVP_OpenInteng (the owner's ask through Bishop: "a drop down with environment or modules and accept a string of multiple modules"). AVP_OpenInteng's own code: see License.txt,
+// AVP_OpenInteng (the owner's ask: "a drop down with environment or modules and accept a string of multiple modules"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // CHECKS: several names (spaces, commas, semicolons, tabs between), each to its module's object index in the order typed, once; a name with the case changed when only one object
@@ -174,7 +174,7 @@ int main()
 
 	// THE PLOT DIALOG'S PARTS, in both dialogs and in this order: [Modules' names], Climb-ins, Get-outs, the AIRDUCT TICK BOX (the owner 11-20 night; unticked by default
 	// since the owner 11-20 19:06 through Bishop, after playing the gold path with it off ("It was perfect"): "Let's not auto set it anymore"; inteng's own check box,
-	// FUN_0057d670, 12 x 12, with its label to its right), then THE OWNER'S SIZES (11-21, through Bishop: "If we could make these boxes sizes as variables on the auto link
+	// FUN_0057d670, 12 x 12, with its label to its right), then THE OWNER'S SIZES (11-21: "If we could make these boxes sizes as variables on the auto link
 	// page with defaults, that would help me understand a lot"; "explaining what increasing or decreasing means expected behavior is with caveats"): corridor aim along,
 	// upper-face aim up and under (autoplot_volumes.h). Each count and size field starts with its default, has its label to its right naming its range and its default,
 	// and plain help lines under it (a size's say what more and what less do); every part inside the window and above Ok

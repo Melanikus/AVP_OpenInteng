@@ -1,7 +1,7 @@
 // autoplot_command.h: WAYPOINT MODE'S AUTO-PLOT ALIEN WAYS (the owner's addition 11-18; the design AvP-docs/engine/inteng/reassess/alien-autoplot-design.md): mode 0's "Auto-plot AI
 // module" (the picked module's AI module) and "Auto-plot all AI modules" (every one), our menu items (menu-status.json "extras" on Waypoint's first bar). Each AI module's goals are its exit
-// points (its entry points, ADJMDLEP: where an NPC heads to leave it) and a few places a marine stands; AvPx's own pathfinder (autoplot_grid.h, Drake's) finds the ways between them, an
-// alien's (floor is lava) and a marine's on the floor; the generator (autoplot_plan.h) makes them stock alien waypoints; the checker (waypoint_net_check.h, Frost's) refuses a network the
+// points (its entry points, ADJMDLEP: where an NPC heads to leave it) and a few places a marine stands; AvPx's own pathfinder (autoplot_grid.h) finds the ways between them, an
+// alien's (floor is lava) and a marine's on the floor; the generator (autoplot_plan.h) makes them stock alien waypoints; the checker (waypoint_net_check.h) refuses a network the
 // stock game would choke on; what passes is WRITTEN at once over the AI module's alien list (WaypointMode::AutoPlotWrite: the game's loader checks it). Existing alien waypoints are only
 // replaced after a Yes. The searches run on a worker (the grid takes one caller at a time); the frame shows the progress and writes on the editor's main thread.
 // Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -22,13 +22,13 @@ namespace host
 
 	int32_t const kWaypointAutoPlotModule = 0x7330;   // ours: the picked module's AI module
 	int32_t const kWaypointAutoPlotAll = 0x7331;      // ours: every AI module
-	int32_t const kWaypointAutoPlotSelected = 0x7332; // ours: the AI modules selected in Waypoint mode 0 (the Ctrl+click set; the owner 11-19, through Bishop: "select multiple
+	int32_t const kWaypointAutoPlotSelected = 0x7332; // ours: the AI modules selected in Waypoint mode 0 (the Ctrl+click set; the owner 11-19: "select multiple
 	                                                  // modules and apply to them"), planned as one set so their lanes join across the doorways between them
 	size_t const kAutoPlotMostSpotsPerAiModule = 6;   // marine stand spots added to the exits as goals
 	size_t const kAutoPlotMostPairs = 40;             // goal pairs searched per AI module (each twice: alien and floor)
-	// THE PLOT'S BUDGET (Bishop 2's order, 11-23: the caps multiply, so a hostile map's plot ended only after a very long time): the cells one AI module's way
+	// THE PLOT'S BUDGET (an order of 11-23: the caps multiply, so a hostile map's plot ended only after a very long time): the cells one AI module's way
 	// searches may look at IN ALL. A module past it stops searching there and is refused, named with its numbers, and nothing of it is written. Set from the
-	// data: the hidden run over the 63 stock levels (5a5982e4, dietrich-proofs/plotwork-5a5982e4) counted 10,770 AI modules, the most 2,212,533 cells
+	// data: the hidden run over the 63 stock levels (5a5982e4) counted 10,770 AI modules, the most 2,212,533 cells
 	// (nostromo footy37), the 99th percentile 761,381, the median 17,893; so 4,000,000 is 1.8 times stock's most. Before it, the caps alone let a module
 	// look at kAutoPlotMostPairs x 2 x kAutoPlotMostLooks = 16,000,000 cells.
 	size_t const kAutoPlotMostModuleLooks = 4000000;
@@ -36,7 +36,7 @@ namespace host
 	// kAutoPlotMostPairs x 2 searches x kAutoPlotMostLooks (autoplot_grid.h; held equal there by a static_assert in autoplot_command.cpp): past it no module's
 	// searches can reach the budget, so a bigger number means the same
 	size_t const kAutoPlotMostModuleLooksSet = 16000000;
-	int32_t const kAutoPlotStationReach = 6000;       // a climb station's wall at most this far from where the alien lands (Drake: chain A's side walls 3.5-3.9 m off the lane)
+	int32_t const kAutoPlotStationReach = 6000;       // a climb station's wall at most this far from where the alien lands (chain A's side walls 3.5-3.9 m off the lane)
 	uint32_t const kAutoPlotAirduct = 0x80000000u;    // MODULEFLAG_AIRDUCT, the bit Strategy mode's Add Flag > Airduct (0xe) sets (strategy_mode.h)
 }
 
@@ -49,7 +49,7 @@ void AutoPlotCommand_Frame();
 
 // THE BUDGET's setting, [Editor] AutoPlotMostModuleLooks= in the user's own AVP_OpenInteng.ini (a map can't set it), read at start-up (editor_main.cpp): any number
 // from 1 to kAutoPlotMostModuleLooksSet is the budget, LOWER (a test's way to make a module hit it on a stock level) or HIGHER (a mapper whose own big map needs it:
-// the owner, 11-23, "Don't decrease map precision because it would take longer"; Bishop 2: the refusal says how); a bigger one is held to
+// the owner, 11-23, "Don't decrease map precision because it would take longer"; the refusal says how); a bigger one is held to
 // kAutoPlotMostModuleLooksSet; 0 or none keeps kAutoPlotMostModuleLooks. A run takes it as it starts; the harness's state field plotbudget says it
 void AutoPlotCommand_SetModuleBudget(size_t looks);
 size_t AutoPlotCommand_ModuleBudget();

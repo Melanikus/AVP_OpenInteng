@@ -467,7 +467,7 @@ static int dialogKeySwallowChar = 0;   // a key opened one of inteng's windows (
 //    makes you keep moving, pressing space stops you".
 //  - numpad * held (0x53e403): the view levelled, with Shift squared to the world's axes (0x53e41b-0x53e51a / FUN_0053d1e0; M-2, 11-18), after the steps, before Space and the glide;
 // NOT HERE: the joystick's glide (DAT_00d881a0), and Object Placement's world-axis movement (DAT_00914af8, toggled by its key at
-// 0x4dc5bf: the same keys along the level's axes; its Down / numpad + add 0x3e87360 to the y sum where the others add 0x10000, 0x53e1ca: inteng's own oddity, named for Vasquez).
+// 0x4dc5bf: the same keys along the level's axes; its Down / numpad + add 0x3e87360 to the y sum where the others add 0x10000, 0x53e1ca: inteng's own oddity, named so).
 static int const kGlidePerFrame = 100000;   // Shift+A / Shift+Z: the glide's change each frame (0x53e0b9 ADD +0x168, 0x186a0; 0x53e0f6 ADD +0x168, 0xfffe7960: listing read)
 static int32_t cameraGlide = 0;              // the camera block's +0x168: inteng's units a second along the way it faces
 
@@ -848,7 +848,7 @@ void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
 static void HarnessRunItem(int32_t command);
 int harnessPictureAsked = 0;
-// THE PICTURE HELD (2026-11-23, Bishop 2's card for alpha.6): when a picture was first held for a frame that couldn't save it (0: none held), and how long
+// THE PICTURE HELD (2026-11-23, the card for alpha.6): when a picture was first held for a frame that couldn't save it (0: none held), and how long
 // it may be held; well inside the 20 s the harness waits for it (drive_editor.cpp TakePictures)
 static ULONGLONG harnessPictureHeldSince = 0;
 ULONGLONG const kHarnessPictureMostHeldMs = 8000;
@@ -897,6 +897,7 @@ bool LoadTheMenus()
 // A click on the level's view waits here until the next frame has been drawn, because the game's camera and its list of what's on screen
 // are only that frame's right after it's drawn (pick_game.h). The place is in the view's own pixels. (Added 2026-11-14.)
 bool pickAsked = false;
+static unsigned long long viewPicksMade = 0;   // the presses the view's pick has answered since the start (the harness's viewpicks: a screen that takes no press makes none)
 bool pickInBox = false;   // the pick is a click in the 3D view's quarter of the window (the three views): its place is from the quarter's corner
 bool pickWithS = false;   // S was held at the press on the Strategy Data screen (inteng's S + click: select by texture)
 static bool pickDelete = false;   // the Delete key was held at the press (Module Linking's un-pick, row ML-M-61)
@@ -2677,7 +2678,7 @@ SoundDefaults soundDefaults;
 // Object > Find (0x19) on Object Placement (OP-10; FUN_004d9af0 0x4da22b-0x4da528): inteng's list dialog FUN_00475bf0 titled "Select Object" (0x5cf744) holds the name of EVERY object of the placement list, in the
 // list's order (OP-2: the placed objects in the level's order, then the SPECLOBJ children in the file's order); Escape: nothing. A pick: the VIEW jumps to the object's place (the camera block's place, its turn
 // kept) and the object is made current (FUN_004d64a0, OP-40). The placed hierarchies are listed too (since 35cc2522; inteng's list holds them, FUN_004d68e0 0x4d8e96 / 0x4d8eec); NAMED: ours lists them after
-// every special object, inteng's between the sounds and the particle generators (the dialog sorts its rows, so only two of one name could show it). (Note made current 11-17 by Drake, OP-10.)
+// every special object, inteng's between the sounds and the particle generators (the dialog sorts its rows, so only two of one name could show it). (Note made current 11-17, OP-10.)
 static std::string placementFindWords;
 
 void PlacementFind()
@@ -4424,7 +4425,7 @@ static bool GiveUpTheClickWaits()
 
 // EVERY SCREEN CHANGE, whoever makes it: a bar pick (the frame's screen change, RunAction) or a mode's own Exit or Tab (LeaveTheMode -> ShowTheScreen, which sets barScreen itself and so
 // never reached the frame's screen change: the view gap Dietrich found, the lighting look Drake found, 11-17). Called once per change, with barScreen already the new one. A mode's own
-// start and leave hooks go here, one line each. (Added 2026-11-17 by Drake: The ruling, a shared API, editor_shared.h.)
+// start and leave hooks go here, one line each. (Added 2026-11-17: The ruling, a shared API, editor_shared.h.)
 void OnScreenChanged(size_t was, size_t now)
 {
 	if (was == now)
@@ -4555,7 +4556,7 @@ size_t PlacementObjectCount()
 // object's +0x14 with 10/7 and '-' (0xd87afd) with 0.7, EVERY FRAME the key is held (the slots are set on key-down and cleared on key-up, never by this code; both held: '=' first). A placed shape
 // whose shape has an outside file (SHPEXTFL) is scaled (FUN_004e1340): the file's bytes by ShapeRescale_ByFactor (the points, extents, radius and the SHPEXTFN's rescale), the drawn shape
 // at once by LevelView_ScaleObjectShape. Every other kind's +0x14 does nothing, and so does a shape with no outside file. NAMED (shape_rescale_edit.h): a shape other objects use too is
-// refused here. The status line says how much the shape has been scaled since the key went down; inteng says nothing. Added 2026-11-17 by Drake.
+// refused here. The status line says how much the shape has been scaled since the key went down; inteng says nothing. Added 2026-11-17.
 static double scaleKeysTotal = 1.0;   // the product of the factors since the keys were last both up
 static bool scaleKeysDrawn = true;     // every step since then scaled the view's own shape too
 static std::string scaleKeysWords;
@@ -5741,7 +5742,7 @@ bool SnapLiveStart()
 	return true;
 }
 
-// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; Bishop: the start
+// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; it is for the start
 // ONLY, the other special objects on a card): false when the current thing is no player start, or a question of Find's or Edit's holds the screen. Its pose is read through
 // Movable (movable_special.cpp: AVPSTART's place, and its matrix as a turn); nothing flies, as nothing does for the gizmo's own drag of a start: its icon is drawn where the
 // slide has it (SnapLiveShow, MovableLive_Show). snapId stays all zero: the pick's "the object itself" is never asked for a start (SurfaceLiveFrame).
@@ -6678,7 +6679,7 @@ static bool HierarchyKey(WPARAM key)
 	}
 	else if (key == 'K' || key == 'L')
 	{
-		// inteng's K / L: the key translator FUN_0048cde0 gives K 0x64 and L 0x65 (the exe's key table 0x48d16c -> 0x48d0e4, Drake); 0x64 is FUN_0047b800, the player's +0x80 += 10 kept to
+		// inteng's K / L: the key translator FUN_0048cde0 gives K 0x64 and L 0x65 (the exe's key table 0x48d16c -> 0x48d0e4); 0x64 is FUN_0047b800, the player's +0x80 += 10 kept to
 		// 0..359, and 0x65 FUN_0047b820, += 350 (10 the other way). So K adds 10 and L takes 10 away (reassess/hierarchy-deltas-vasquez.md; it was the other way round here)
 		HierarchyView_TurnTurret(key == 'K' ? 10 : -10);
 		hierarchyWords = "Hierarchy: turret elevation " + std::to_string(HierarchyView_Elevation()) + " degrees" + (HierarchyView_HasTurret() ? "" : " (this hierarchy has no turret section: nothing turns)");
@@ -8935,7 +8936,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		}
 	}
 
-	// No Alt tap and no F10 for the menu bar: inteng shows its bar with a press at the top of the window or with Control held (FUN_004b7c50, DAT_00d87a5f = Control, FUN_0058c010 case 0x11; Vasquez), and F10 is camera slot 9
+	// No Alt tap and no F10 for the menu bar: inteng shows its bar with a press at the top of the window or with Control held (FUN_004b7c50, DAT_00d87a5f = Control, FUN_0058c010 case 0x11), and F10 is camera slot 9
 
 	// Show Poly Counts' screen takes every press and the page keys (FUN_004c0950: it waits for a mouse button, Page Down or Page Up)
 	if (polyScreenOpen)
@@ -9270,7 +9271,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				}
 			}
 
-			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, Page Up / Page Down: the previous / next shape, S: pick from the list)
+			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, , / .: the previous / next shape, S: pick from the list)
 			if (chooserActive && message == kMsgKeyDown && ShapeChooserKey(wParam))
 			{
 				return 0;
@@ -10065,6 +10066,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// the Shape Chooser has a press outside the panels and does nothing with it, as with its keys (inteng reads no mouse word there: SC-F2)
+			if (answer == ui::MenuAnswer::Nothing && chooserActive && !OnAPanel(at.x, at.y))
+			{
+				return 0;
+			}
+
 			// THE SHAPE MODE SCREEN (shape_mode.h): the level is hidden, so a press outside the panels reaches nothing of it: no pick (the module lying behind the shape was picked before this),
 			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (kMsgMouseMove) and is not touched
 			if (answer == ui::MenuAnswer::Nothing && host::ShapeModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
@@ -10362,6 +10369,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (AutoLinkShow_On())
 			{
 				AutoLinkShow_RightPress();
+				return 0;
+			}
+
+			// Texture Map's Invert is waiting for the object to invert ("RMB : Cancel", inteng's third line of its wait): the right button ends the wait, as Esc does, and does nothing else (TM-13)
+			if (onTextureMap && textureInvertPending)
+			{
+				textureInvertPending = false;
+				statusWords = "Texture Map: invert cancelled";
 				return 0;
 			}
 
@@ -11434,7 +11449,7 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 
 			// '/' or numpad / held (0x53dec0-0x53ded6, the manual's "Rotate Camera Around Environment"): the camera SWINGS ROUND the rotation centre by the turn, about the world's axes with '/',
 			// about its own with numpad / (LevelView_OrbitTurn, CAM-3); else it turns where it is (0x53df78). NOT BUILT HERE: DAT_00914afc's turn about a point the camera carries (CAM-4,
-			// Track Editing's, Vasquez). NAMED: while an entry point flies (Waypoint's F, FUN_0058b550: the marker has the mover) inteng would swing the MARKER round the centre; ours turns the
+			// Track Editing's). NAMED: while an entry point flies (Waypoint's F, FUN_0058b550: the marker has the mover) inteng would swing the MARKER round the centre; ours turns the
 			// camera in place then (the entry fly takes only the camera's place change, which an orbit of the camera would move the marker by wrongly)
 			if (!entryFlying && (KeyHeldNow(kKeySlash) || KeyHeldNow(kKeyPadSlash)))
 			{
@@ -14501,7 +14516,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	{
 		return Stop("the program's own folder has too long a name");
 	}
-	// THE DATA FOLDER (2026-11-22, alpha.5; Bishop 2's order "FIRST LAUNCH MUST WORK OUT OF THE BOX"): the ini's DataFolder= when it has that line with
+	// THE DATA FOLDER (2026-11-22, alpha.5; the order "FIRST LAUNCH MUST WORK OUT OF THE BOX"): the ini's DataFolder= when it has that line with
 	// something after the "="; with none, the game's folder above the program's own, when the editor sits in the game's Tools folder (game_folder.h): the release
 	// zip's file names none. Either one is held to the same checks below. A written line always wins, even one too long to read: that stops the editor here, in
 	// words, and is never swapped for the game's folder.
@@ -14789,7 +14804,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 	DWORD const rifsKind = GetFileAttributesA(rifs);
 	// ... and its avp_rifs is held to the data folder's own rule: a plain folder, never a link or any other reparse point (a junction is a folder too, so the folder check below let one
-	// through), as every level the editor reads, saves and copies goes through it (the find F-b, 2026-11-22; Bishop 2's order, Tao 1). GetFileAttributesA asks of the name itself.
+	// through), as every level the editor reads, saves and copies goes through it (the find F-b, 2026-11-22; the order, Tao 1). GetFileAttributesA asks of the name itself.
 	if (rifsKind != INVALID_FILE_ATTRIBUTES && (rifsKind & FILE_ATTRIBUTE_REPARSE_POINT))
 	{
 		return Stop((std::string(dataFolderFrom) + " can't be used: its avp_rifs folder is a link, or another reparse point, not a plain folder, and every level is read and saved "
@@ -15725,6 +15740,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			snprintf(selectedColourWord, sizeof(selectedColourWord), "%06x", (unsigned)(selectedColour & 0xFFFFFFu));
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
 			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
+			StateLine_Add("viewpicks", std::to_string(viewPicksMade));   // the harness's: how many presses the view's pick has answered since the start
 			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
@@ -16693,6 +16709,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		if (pickAsked)
 		{
 			pickAsked = false;
+			viewPicksMade++;
 			host::PickReport const picked = pickInBox ? PickGame_AtClick(pickX, pickY, threeMainBox.width, threeMainBox.height)
 				: PickGame_AtClick(pickX, pickY, view.right - view.left, view.bottom - view.top);
 
@@ -16938,7 +16955,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			firstPanelsSaved = panelsSavedNow;
 		}
 
-		// THE PICTURE HELD (2026-11-23, Bishop 2's card): a frame that couldn't save the harness's picture (drawn false) keeps the ask for the next frame, so the
+		// THE PICTURE HELD (2026-11-23, the card): a frame that couldn't save the harness's picture (drawn false) keeps the ask for the next frame, so the
 		// picture is taken on the first frame that can save it and nothing is said meanwhile. MEASURED: acceptance-all-stock-maps-refusals' picture 104, asked just after
 		// the Ok while All stock maps closes one level and opens the next, lands now and then on the frame between them, when NO LEVEL IS OPEN (the level view's log:
 		// "picture not saved: no level is open this frame"; no save step failed in any run): "NOT SAVED" in 2 of 8 runs on 980697e2, 8 of 8 on c76c9cca (the race's

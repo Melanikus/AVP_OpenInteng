@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP REFUSES A NAME THE GAME'S CUSTOM
+# ACCEPTANCE (red first; 2026-11-28, the owner's ruling: "The game's rule, never rename"): EXPORT MAP REFUSES A NAME THE GAME'S CUSTOM
 # MAPS WOULDN'T TAKE, saying why, and writes nothing (custom_map_name.h: only letters, digits, spaces, _ - ( )). This one: "tom+jerry", a '+', which Open
 # Inteng opens (level_file_name.h takes + & @ too) but the game's custom maps leave out. A copy of stock Invasion under that name is opened by a double-click.
 # RED on exe-cache/d73b6153.exe (bishop-int: Export map made the '+' into '_' and exported it as "tom_jerry").

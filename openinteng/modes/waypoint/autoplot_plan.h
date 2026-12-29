@@ -1,5 +1,5 @@
 // autoplot_plan.h: AUTO-PLOT ALIEN WAYS, the generator (the design 11-18, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md; the owner's addition, to honour the artists who
-// set the paths by hand): the ways AvPx's own pathfinder found through one AI module (autoplot_grid.h, Drake's) made into STOCK alien waypoints, boxes and links, that the Steam game routes
+// set the paths by hand): the ways AvPx's own pathfinder found through one AI module (autoplot_grid.h) made into STOCK alien waypoints, boxes and links, that the Steam game routes
 // on as they are. Pure: ways in, a waypoint list out, a test can drive it with made-up ways. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
@@ -52,7 +52,7 @@ namespace host
 	// CE_ALIEN), and its collision box never turns (dynamics.cpp:5568-5613), so on a ceiling it hangs with its position 900 under it: corners AT the ceiling and 900 below.
 	// So at a doorway with a ceiling (the grid's ceiling over the exit point, at most kAutoPlotSoffitLook above): a DOOR BOX on the doorway's top (the soffit), from
 	// kAutoPlotLaneBack inside this AI module to kAutoPlotLaneOver past the doorway's middle (more than the corners' 450: the next module's door box holds the alien the moment
-	// its module changes; Drake), down kAutoPlotLaneDrop under the soffit, its centre inside it, linked aliens only; the exit point's own box under it with its top at least
+	// its module changes), down kAutoPlotLaneDrop under the soffit, its centre inside it, linked aliens only; the exit point's own box under it with its top at least
 	// kAutoPlotHangClear under the soffit, so a crawling alien is never in the box of its target; and every floor box under a ceiling box cut to kAutoPlotHangClear under it
 	int32_t const kAutoPlotExitPast = 100;       // an exit point lies about this far past its doorway's middle (the measures: about 100 inside the next module)
 	int32_t const kAutoPlotSkyPast = 1500;       // OPEN SKY PER DOORWAY: the floor this far past a doorway's middle is where the lane would go on (past a soffit's depth)
@@ -70,7 +70,7 @@ namespace host
 	int32_t const kAutoPlotBandEdge = 20;     // A PURE TARGET IN THE HANGING BAND (the gate 11-20: Object11 exit 1 874 under its doorway's top, BLOCK-10 exit 3 841, start
 	                                          // and tolift 779): an exit point this far inside the band between a hanging alien's two corner heights (the doorway's top and
 	                                          // kAutoPlotCornerHeight under it) keeps its lane, its own box held inside that band, clear of both corners by this much
-	int32_t const kAutoPlotAimPast = 1000;    // the exit point's own box's centre this far past the doorway's middle (Drake: an aim straight under the alien stops it)
+	int32_t const kAutoPlotAimPast = 1000;    // the exit point's own box's centre this far past the doorway's middle (an aim straight under the alien stops it)
 	// THE DOORWAY START (the hand2, 11-19 "fold it into v2"). The stock heading (bh_waypoint.cpp after FindBestRoute): held by one box an alien heads for the
 	// route's second box's centre, by two or more for its start's own centre until it holds that place. At a doorway a floor alien is in the exit box too (Genshd1's exit
 	// points about 310 over the floor), and v2d's exit box was the route's start, its centre past the doorway: the alien headed back out (the lanes up on v2d: Ops01's
@@ -133,7 +133,7 @@ namespace host
 		std::vector<int32_t> doorBox;    // each exit: its door box's place in the list (THE LANES), -1 for none
 		std::vector<int32_t> exitBox;    // each exit: the box made to hold its exit point, -1 when another box holds it
 		std::vector<std::string> doorWords;   // each exit: "lane" or why not ("no ceiling over it", "the exit point is 700 mm under the doorway's top", ...)
-		std::vector<int32_t> exitsLeftOut;    // the exits the repair's rule 6 (a) left in no box (no alien way to the rest; autoplot_repair.h, Drake)
+		std::vector<int32_t> exitsLeftOut;    // the exits the repair's rule 6 (a) left in no box (no alien way to the rest; autoplot_repair.h)
 		bool volumes = false;            // made by the volume planner (autoplot_volumes.h: the owner's few room-sized volumes); false: the old planner's tiles
 		std::string volumeKind;          // the volume planner's kind of the AI module: corridor, corner, dead end, junction or room, open sky, stairs or levels, no doorway, no floor
 		std::vector<std::string> volumeRoles;   // each box of the list: the volume planner's kind of it ("floor", "climb", "get-out", "entry", "LOW", "HIGH", "exit"); empty from the old planner

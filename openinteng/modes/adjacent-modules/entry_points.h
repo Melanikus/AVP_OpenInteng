@@ -30,7 +30,7 @@
 // master/slave groups (the merge, a named gap, so not counted); of the other 23,947, the flags agree on 23,735 (99.1%) and flags and point both on
 // 21,822 (91.1%). Of the 2,125 that differ, 1,580 are floor moves (FUN_004028f0) and in 1,179 of those the stored height is the height BEFORE the floor
 // step, i.e. inteng's stored data found no floor where this port does. Not explained: the stock files may carry hand-edited or stale points; a lead,
-// not a result. _DAT_005ab2ac (the normal limit) is the float 0.0 (Vasquez, run 19, bytes at 0x5ab2ac): callers pass 0.0f; with it 21,864 of the 23,947 agree.
+// not a result. _DAT_005ab2ac (the normal limit) is the float 0.0 (run 19, bytes at 0x5ab2ac): callers pass 0.0f; with it 21,864 of the 23,947 agree.
 #pragma once
 
 #include <stddef.h>

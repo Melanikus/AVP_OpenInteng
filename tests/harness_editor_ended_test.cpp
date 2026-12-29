@@ -32,7 +32,7 @@ int main()
 {
 	puts("the harness knows a dead editor");
 
-	// THE CASE THAT WENT RED: the alpha.6 final round's log as Caverns plotted (Dietrich, b0e2f932), its lines ending in \r\n; the editor still
+	// THE CASE THAT WENT RED: the alpha.6 final round's log as Caverns plotted (b0e2f932), its lines ending in \r\n; the editor still
 	// running (Windows' crash report) and then ended
 	{
 		Reader r;
