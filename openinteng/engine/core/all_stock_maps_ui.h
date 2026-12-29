@@ -32,13 +32,13 @@ namespace host
 
 	// THE ONE FORM: `options` is Environment's own form (AlienAutoWaypoint_PlotForm(false, "")); its parts are moved down under the disclaimer's words,
 	// which are wrapped to its width by widthOf (a letter's width as drawn), a line fontHeight high, and put first. Its title becomes kAllStockMapsTitle.
-	// A KNOWN LIMIT (Bishop 2, 2026-11-22): the form needs a window at least 600 pixels tall. Environment's own parts take 454 of them and the words about
+	// A KNOWN LIMIT (2026-11-22): the form needs a window at least 600 pixels tall. Environment's own parts take 454 of them and the words about
 	// 140 more (594 at 16-pixel lines, host_all_stock_maps_ui_test), so on the smallest window, 640 x 480, its top 57 pixels are cut (the title and the
 	// first lines of the words; Ok and Cancel stay on screen). Environment's parts are kept exactly inteng's rather than squeezed; the shipped ini starts
 	// the editor at 1280 x 720, where it fits with room
 	DialogFormSpec AllStockMaps_Form(DialogFormSpec const &options, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight);
 
-	// "SAVE YOUR LEVEL FIRST?" (Bishop 2, 2026-11-23, after the owner's first real test: "Unsaved changes: ask once, plain words ... never a dead
+	// "SAVE YOUR LEVEL FIRST?" (2026-11-23, after the owner's first real test: "Unsaved changes: ask once, plain words ... never a dead
 	// end"): asked after Ok when the open level has changes not saved and nothing else stops the run. Inteng's own Yes / No box (400 x 200, its
 	// words at 0x12, 0x12, its buttons 0x32 x 0x10 at 0x96 down) with a third button: Yes (kDialogOk, and Return) saves the level, then runs;
 	// No (kDialogNo) runs without saving it; Cancel (kDialogEscape, and Esc) runs nothing. The words are wrapped by widthOf to the box, a line

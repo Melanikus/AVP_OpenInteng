@@ -7,7 +7,7 @@
 //   READ BACK: as it opens, 128 / Fit / no; ticked otherwise, 512 / Stretch / yes, the name typed; a list that isn't the form's (one part missing) is refused
 //   THE SIZE LOCK (2026-11-29, Replace texture): titled Replace texture, the same 19 parts, the size boxes and two labels hidden, the first label saying
 //   the size; read back at 128 x 121; refused when read at another size, with a size ticked, with no lock, the import's form with a lock, and a lock no RIM takes
-//   THE ENDINGS: .png, .bmp, .jpg and .jpeg, any capitals; .gif, .jpe, .mp4, no ending, and a dot in a folder's name only, refused (.jpg and .jpeg: Drake
+//   THE ENDINGS: .png, .bmp, .jpg and .jpeg, any capitals; .gif, .jpe, .mp4, no ending, and a dot in a folder's name only, refused (.jpg and .jpeg:
 //   2026-11-24, the owner's "Add JPEG in beta.0"; red on 2143de03, PNG and BMP only)
 // The program gives back a non-zero result if any check failed.
 

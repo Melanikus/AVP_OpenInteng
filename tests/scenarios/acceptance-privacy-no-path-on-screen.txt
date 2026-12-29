@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): NO FULL PATH ON THE SCREEN (the privacy item for alpha.1; Hicks found it picking pictures for the wiki). Everything the editor draws shows a file's or
+# ACCEPTANCE (red first): NO FULL PATH ON THE SCREEN (the privacy item for alpha.1; found picking pictures for the wiki). Everything the editor draws shows a file's or
 # folder's NAME, never its full path: a screenshot of it must never carry the user's name (C:\Users\<name>\...). Ours drew Sound Edit's title as "Sound Edit - <the game folder>\sound\
 # <the level's sound folder>\" (inteng's "Sound Edit - %s", given the folder whole) and a save's words as "Saved a copy: <the copies folder>\<level>".
 # Invasion, Object Placement: a new sound, E opens Sound Edit (its title names its folder, not the path), Cancel; Mode > Exit saves the copy (its words name the level, not the path).

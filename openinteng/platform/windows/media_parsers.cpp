@@ -450,7 +450,7 @@ bool host::MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *
 			own == CERT_E_CHAINING ? std::string("its own signature doesn't lead to a root this PC trusts, ") + code : std::string("its signature doesn't hold, ") + code;
 		std::string const package = StorePackageOf(path);
 
-		// A file of a Store package: whose package, then the reason (Bishop 2, 11-22, of Dolby's decoder: "Dolby's decoder from a Store package, not Microsoft's own
+		// A file of a Store package: whose package, then the reason (11-22, of Dolby's decoder: "Dolby's decoder from a Store package, not Microsoft's own
 		// code". Measured 11-22: its DLL is signed, but its chain doesn't lead to a trusted root, 0x800b010a)
 		*why = Narrow(path) + (package.empty() ? " is " + reason : " is from the Store package " + package + ", not Microsoft's own code (" + reason + ")");
 		return false;
@@ -705,7 +705,7 @@ bool host::MediaParsers_CheckReader(IMFSourceReader *reader, std::vector<DWORD> 
 		}
 	}
 
-	// 3. EVERY MODULE LOADED while the reader was set up (Bishop 2, 11-22): one that is a registered parser (a handler, a transform, a DirectX media object, which a
+	// 3. EVERY MODULE LOADED while the reader was set up (11-22): one that is a registered parser (a handler, a transform, a DirectX media object, which a
 	// Microsoft wrapper may have loaded inside itself) must be Microsoft's; one that is no parser (a graphics driver the picture converter's device brought) is only
 	// said. One from anywhere but a drive of this computer is refused whatever it is
 	std::set<std::wstring> had;
@@ -772,7 +772,7 @@ namespace
 		GUID subtype;
 	};
 
-	// THE LIST, BY MEASURE on the owner's PC, 2026-11-22 (AvP-docs tools/vasquez/mf/decoders-2026-11-22.txt; Bishop 2: "the list by measure, not by guess"): each
+	// THE LIST, BY MEASURE on the owner's PC, 2026-11-22 (AvP-docs tools/vasquez/mf/decoders-2026-11-22.txt; "the list by measure, not by guess"): each
 	// format here has a decoder whose code is Microsoft's, and nothing foreign loads when it is made and given its input type. The decoder measured, for each:
 	//   H.264 msmpeg2vdec; HEVC HEVCDECODER_STORE; VP9 and VP8 msvp9dec_store; AV1 av1decodermft_store; MPEG-2 and MPEG-1 msmpeg2vdec_store (Windows' own
 	//   msmpeg2vdec isn't made there, a licence error 0xC004F011, so its Store extension decodes them); MPEG-4 part 2 mp4sdecd; MP43 mp43decd; WMV and VC-1

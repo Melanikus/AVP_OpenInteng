@@ -821,7 +821,7 @@ static UINT const kHarnessPickModule = kMsgOwn + 11;
 static UINT const kHarnessPickMarker = kMsgOwn + 12;
 // - kHarnessReopen (kMsgOwn + 14; 13 is the pick-polygon): the open level opened again from its file, as the shapes search's reopen and All stock maps open it
 // (LevelReopen_Open; a failed open is tried once more, as the shapes' reopen does), in a -picture run only: the harness's reopen-level, for the proofs of what a
-// level change does to what is open (the placement picker closes on it: Vasquez; the live panes' picture must never outlive its texture: The safety case,
+// level change does to what is open (the placement picker closes on it; the live panes' picture must never outlive its texture: The safety case,
 // hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23
 static UINT const kHarnessReopen = kMsgOwn + 14;
 // - kHarnessSkyClock (kMsgOwn + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
@@ -2338,7 +2338,7 @@ static void SayTheViewDistance()
 // USE POLYGON VIEW DISTANCE (0x1f6): inteng's FUN_00474ee0 sets, every frame, the haze bit (0x100) and two haze numbers (+0x154, +0x158 of the block its view object points to) of its own view block, or clears the
 // bit. This program's VIEWDESCRIPTORBLOCK is not that block (its haze numbers are at +0x104 and +0x108, and the D3D renderer reads none of them), so nothing is set: the switch is the setting, kept and ticked.
 
-// THE SCREENS' ENTRY LOOKS (view-state-table.md section 0, R-1 to R-17; Bishop verified R-1 in the listing). Each inteng screen's start reloads the level with its own load flags and
+// THE SCREENS' ENTRY LOOKS (view-state-table.md section 0, R-1 to R-17; R-1 was verified in the listing). Each inteng screen's start reloads the level with its own load flags and
 // sets what every polygon is: the CONSTRUCTION hub (FUN_00447550 0x4475e0-0x447626: flags 0x82, no textures, every level shape painted white, every polygon 0xe | 2), MODULE LINKING
 // (FUN_004c3a00, 0x481), ADJACENT MODULES (FUN_00404780, 0x481), PATH (FUN_004f9780, 0x483) and WAYPOINT (FUN_00581650, 0x83) all start as a WHITE WIREFRAME, unlit and see-through;
 // Object Placement (0x6017), Texture Map (0x22007), Light Sourcing (0x8253), Hierarchy (0x3) and Strategy Data (0x13) start TEXTURED. Every mode's Exit goes through the hub's start
@@ -3458,7 +3458,7 @@ static int32_t moveRelPolygon = -1;
 static int32_t moveRelHit[3];
 static int32_t moveRelLastDistance = 0;   // inteng keeps the last distance and offers it again (FUN_00564b60)
 
-// WHAT MOVES (OP-42; listing-all-3 0x4da1d5-0x4da214, read by Vasquez 11-17): the current object when it is FLYING and the camera is not linked to it (DAT_008f4f44, DAT_005e78bc == 0: FUN_00564b60 of its
+// WHAT MOVES (OP-42; listing-all-3 0x4da1d5-0x4da214, read 11-17): the current object when it is FLYING and the camera is not linked to it (DAT_008f4f44, DAT_005e78bc == 0: FUN_00564b60 of its
 // block); otherwise the CAMERA's own block (DAT_00962304 +0x68): the VIEW goes to the polygon. No selection is needed. (Until 11-17 ours moved the selected object in the file, flying or not.)
 static int moveRelMoverKind = 0;   // 1: the flying object (its live pose; the file gets it when the flight stops, as inteng's block); 2: the camera
 static bool PlacementFlyIsTheMover(uint8_t id[8]);                            // defined with the fly's state
@@ -14786,7 +14786,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// The data folder is held to the same rules as the editor's own settings folder (save_folder.h, SaveFolder_WhyNotUsable): a drive's
 	// letter, a colon and a slash, then a plain folder that's there, with no ".." part, no other colon, no network share or device form,
 	// and no link. The editor moves into it below and copies "Open with" levels into it, so a relative one would be read from inside
-	// itself (the find, 2026-11-14), and a share, a device or a link would send its reads and that copy somewhere else (Apone's
+	// itself (the find, 2026-11-14), and a share, a device or a link would send its reads and that copy somewhere else (the
 	// cold read, F1). Its checked form is only looked at, never used: the folder is used as it was written.
 	char checkedDataFolder[MAX_PATH];
 	if (char const *const notUsable = SaveFolder_WhyNotUsable(dataFolder, checkedDataFolder, sizeof(checkedDataFolder)))
@@ -14887,7 +14887,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 
 	// OP-137 / OP-137a (inteng FUN_005149e0 -> FUN_00512fc0(0) while the rif is read, so nothing is drawn with a file's old outside shapes): the outside shapes of the editor's OWN copy
-	// (avp_rifs\OpenedByEditor\, OpenWith_TakeLevel's) are brought up to date from their files in the shape folder ([Editor] ShapeFolder=, else shape_rifs beside the program: Bishop's
+	// (avp_rifs\OpenedByEditor\, OpenWith_TakeLevel's) are brought up to date from their files in the shape folder ([Editor] ShapeFolder=, else shape_rifs beside the program: the
 	// ruling OP-137) BEFORE the game loads it for the view, so the view and the held level read the same bytes. A level opened by its name from the data folder is never written.
 	if (!levelFile.empty())
 	{

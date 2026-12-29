@@ -467,7 +467,7 @@ int main()
 	Check(Said() == "there is not the memory for this video in the editor (a shorter video may fit)", "and the job ends in words: \"" + Said() + "\"");
 	Check(host::VideoMode_View().phase == host::VideoModePhase::Loaded && host::VideoMode_View().sourceWords == heldWords, "the clip still held, as it was");
 
-	// ---- ONE PREVIEW FILM PER EDITOR (card 2d, cards-after-alpha5.md; 2026-11-23, Bishop 2: in alpha.6). Two editors previewing at once (run-shards'
+	// ---- ONE PREVIEW FILM PER EDITOR (card 2d, cards-after-alpha5.md; 2026-11-23: in alpha.6). Two editors previewing at once (run-shards'
 	// shards, or the owner's two windows) shared one %TEMP%\AVP_OpenInteng-video-preview\preview.smk: the one playing it held it open, so the other's preview was
 	// refused, "Windows won't put the new file in place of preview.smk (error 5)" (the alpha.6 final rounds on b0e2f932 and f881cc47: acceptance-video-mode and
 	// -video-preview-over). Here two other editors' films are held open as a playing editor holds its own: the shared name of the editors before this fix, and

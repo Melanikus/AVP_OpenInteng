@@ -230,7 +230,7 @@ void ShowTheNewUv(OpenLevelFile *open, TexturePolygon const &lead, std::vector<m
 	}
 }
 
-// An imported shape's changes are never saved (FUN_00572440 rebuilds only shapes with no SHPEXTFL, Vasquez p11 section 68), so a write command leaves the selected polygons of imported shapes as they were: they are taken out of the selection first. Returns how many.
+// An imported shape's changes are never saved (FUN_00572440 rebuilds only shapes with no SHPEXTFL, p11 section 68), so a write command leaves the selected polygons of imported shapes as they were: they are taken out of the selection first. Returns how many.
 static size_t TextureDropImported()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

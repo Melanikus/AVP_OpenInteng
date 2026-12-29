@@ -69,7 +69,7 @@ namespace host
 	// The tiles, by the rules above. levelFiles: the names of the files the level's outside shapes came from (the Shape Chooser's, without ".rif"), any capitals.
 	ShapePickerList ShapePicker_List(std::vector<ShapePickerFolder> const &folders, std::vector<std::string> const &levelFiles);
 
-	// THE OPENING'S LOOK AT EACH FOLDER TILE'S FILE (the owner, 2026-11-23, through Bishop 2: "No picture means no geometry? if yes don't show!", and copies that
+	// THE OPENING'S LOOK AT EACH FOLDER TILE'S FILE (the owner, 2026-11-23: "No picture means no geometry? if yes don't show!", and copies that
 	// look the same folded into one tile). The screen reads each tile drawn from its own file as the picker opens, with the read the drawing uses (shape_import.h
 	// ShapeImport_Read, then shape_thumb.h ShapeThumb_Read), at most kShapePickerMostLookMs in all: what it learned of tile i is looks[i].
 	struct ShapePickerLook
@@ -213,7 +213,7 @@ namespace host
 	std::string ShapePicker_BarWords(ShapePickerBar const &bar);
 
 	// ----- THE TURNING (the owner, 2026-11-23: "I want them real-time renderered rotating in 3d") -----
-	// A tile's shape turns round its up axis, once round every kShapePickerTurnMs, from where it was when it began turning (the selected tile first, Bishop 2's
+	// A tile's shape turns round its up axis, once round every kShapePickerTurnMs, from where it was when it began turning (the selected tile first, by
 	// order). ShapePicker_TurnAt: the turn in radians, 0 to just under 2 pi, `ms` after it began; ShapePicker_TurnDegrees: the same in whole degrees, 0 to 359
 	// (the state line's words)
 	uint32_t const kShapePickerTurnMs = 8000;

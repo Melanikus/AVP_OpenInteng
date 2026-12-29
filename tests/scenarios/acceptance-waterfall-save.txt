@@ -1,4 +1,4 @@
-# WATERFALL (AvPx), A PROOF (the owner, 11-29, through Bishop, after the waterfall study: "Object Placement > Create > 'Waterfall (AvPx)', placed and sized with mouse
+# WATERFALL (AvPx), A PROOF (the owner, 11-29, after the waterfall study: "Object Placement > Create > 'Waterfall (AvPx)', placed and sized with mouse
 # handles like Water Surface: the lip (start, end, height), the side it pours to, the bottom"; "Object > Edit: its picture, scroll speed, see-through, spray on or
 # off"; "written as its own record in AVPXDATA, beside water and rain, never dropping them"; "PROOF FIRST: place one on a private copy of the Stranded or Derelict,
 # Save, and read the record back"). THE water surface: the game's Derelict with the surface of the 19:08 Derelict.RIF (85fd185d) added. Create > Waterfall (AvPx)

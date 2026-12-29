@@ -321,7 +321,7 @@ static void TestRename(OpenLevelFile *open)
 
 	Check(back.Open(second.c_str()) == LevelOpenResult::Opened && back.Level() && host::ObjectEdit_Find(back.Level(), &back, "dh", &door), "the game's loader takes it, with Dh in it");
 
-	// 11-17 (Drake; Bishop / Dietrich after cefa2e9c): a name LONGER than the old one is taken, as inteng takes it ("Dh" to a 22-letter name: the header grows to the library's
+	// 11-17 (after cefa2e9c): a name LONGER than the old one is taken, as inteng takes it ("Dh" to a 22-letter name: the header grows to the library's
 	// size, 72 + 23 to a whole 4 = 96, 84 after the heading). It was refused: the name had to fit the room the old one left, a limit of ours only.
 	std::string const longName = "TheLongestDoorHoleName";
 	std::string const third = folder + "\\third.rif";

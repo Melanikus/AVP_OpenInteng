@@ -433,7 +433,7 @@ void host::VideoModeScreen_ScreenChanged(size_t was, size_t now)
 // A DROP NEVER REPLACES AN OPEN WINDOW (the review of 5d337654, SHOULD 1, 2026-11-23): while a dialog or a prompt is up, a drop would open the RIM import
 // page's form (or Video mode's) in its place (Dialogs_Form reopens the one box, and the open one's answer is let go), throwing away what was being typed without a
 // word. So it is refused, in words, and the window stays as it was. True when the drop may be taken
-// NOR OPENS ONE WHILE A MENU IS OPEN (Bishop 2, the owner's "check for Z order of menus", 2026-11-23): our bar is not inteng's modal menu loop, so a drop from
+// NOR OPENS ONE WHILE A MENU IS OPEN (the owner's "check for Z order of menus", 2026-11-23): our bar is not inteng's modal menu loop, so a drop from
 // Explorer reaches the window while a drop-down of the bar or the pop-up is open. Taken, its form opened beside the menu, both taking the keys, and the panels draw
 // the form after the bar, so it covered the menu where they crossed (acceptance-drop-menu-open). Refused the same way; the menu stays open
 static bool DropTakenNow()

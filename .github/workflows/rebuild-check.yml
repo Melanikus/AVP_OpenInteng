@@ -285,7 +285,7 @@ jobs:
 
           # The guard: every line under the GNU licences (it names GNU, LGPL or GPL) says where its source is, by a link; every link into AvPx's
           # repository names this very avpx commit and a path that is in it; every link to the editor's own source names this release's own commit
-          # (Bishop 2, 11-22: the two kinds, as the team's own package check reads them); and no source file is in the zip
+          # (11-22: the two kinds, as the team's own package check reads them); and no source file is in the zip
           foreach ($line in $lines) {
             $name = $line.Substring(0, $line.IndexOf(':'))
             if ($line -cmatch 'GNU|LGPL|GPL' -and $line -cnotmatch 'Its (complete )?source[:,][^.]*https://') { throw "$name is under the GNU licences, and its line in licences/README.txt doesn't say where its source is" }

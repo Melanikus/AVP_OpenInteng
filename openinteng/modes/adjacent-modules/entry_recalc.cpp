@@ -234,7 +234,7 @@ namespace host
 			return true;
 		}
 
-		// FUN_004039d0 (a, b), as Vasquez read it in runs 33 and 36: both lists are emptied; then for each module M of a's old members that has an
+		// FUN_004039d0 (a, b), as read in runs 33 and 36: both lists are emptied; then for each module M of a's old members that has an
 		// ADJMDLEP, for each entry E of it, the first member X of b's old members whose object number is E's: X goes into b and M into a, unless
 		// they are in already. So both lists end up with the members that really are adjacent to the other list. (That the lists put in are b's and
 		// a's, as here, is read for b (EBP, run 36) and follows for a.)

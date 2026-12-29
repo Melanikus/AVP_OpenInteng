@@ -15,7 +15,7 @@
 //      box), unless that would take the other box's own centre, an exit point it holds, or its room.
 //   5. ANY OTHER CENTRE IN ANOTHER BOX IS MOVED within its own box to the nearest place that is in no other box, at its own height (9 networks: a merged floor rectangle's
 //      centre inside a wall or station box); a box where no such place is found is trimmed as in 4, else made one with the other as in 3.
-//   6. TWO AREAS EACH HOLDING AN EXIT, FURTHER APART THAN THE JOIN GAP (295 shft10: two shaft ends 9.3 m apart; 364 air06: an exit's stretch of duct 8 m off), Bishop's
+//   6. TWO AREAS EACH HOLDING AN EXIT, FURTHER APART THAN THE JOIN GAP (295 shft10: two shaft ends 9.3 m apart; 364 air06: an exit's stretch of duct 8 m off), the
 //      ruling 11-20 ("refused modules are holes in his whole level"; the owner's objective, aliens crawling on): (b) they are JOINED by one aliens-only link (both ways)
 //      where a climbable surface actually connects them: the grid's own alien way (floor is lava) between the two parts' nearest boxes (at most kAutoPlotRepairMostWays
 //      pairs, nearest first), every point of it outside the list's boxes on a wall or a ceiling of one of this AI module's own game modules. Otherwise (a) the area with

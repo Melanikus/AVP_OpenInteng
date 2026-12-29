@@ -16,7 +16,7 @@
 #include "colour_picker.h"     // the tint's Pick...: the editor's own colour picker
 #include "water_gizmo.h"       // the selected water surface, and its picture's grid
 #include "waterfall_gizmo.h"   // the selected waterfall, and its picture's grid
-#include "water_look.h"        // Vasquez's: every pool and waterfall shown or hidden
+#include "water_look.h"        // every pool and waterfall shown or hidden
 #include "water_options.h"
 
 namespace

@@ -1,5 +1,5 @@
 // texture_submodes.cpp: the Texture Map's SUB-MODE frames' own command switches (inteng's FUN_00551f80 the texture window, FUN_005511f0 Merge, FUN_00552bb0 multiple nodes:
-// each reads the menu object's command itself, DAT_00914d28 = vtable +4). TextureMapCommand hands a sub-mode's commands here first (textureSubMode, D1 of the TM-A / TM-B split, Bishop's
+// each reads the menu object's command itself, DAT_00914d28 = vtable +4). TextureMapCommand hands a sub-mode's commands here first (textureSubMode, D1 of the TM-A / TM-B split, the
 // ruling 11-17); what is not taken here goes on to TextureMapCommand's own switch. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 #include "3dc.h"

@@ -41,7 +41,7 @@ expect-dialog-rows MarineHUD_Standard_Fire|MarineHUD_Standard_Reload|MarineHUD_S
 # B3: a click on the reload row: the dialog goes and the sequence is chosen FROZEN at its start (FUN_004784e0 -> FUN_0047d6f0 writes
 # running [+0x28] = 0 at 0x47d816, loop [+0x2c] = 1; FUN_0047dbc0 advances only a running player): two pictures half a second apart are
 # the SAME. Then P (case 5 of FUN_004889d0 -> FUN_0047b8b0, running = 1) makes the gun PLAY: two pictures half a second apart DIFFER.
-# Then O (case 6 -> FUN_0047b940, running = 0) stops it again. (Traced by Vasquez, checked by Bishop in listing-all-2.txt 0x47d7eb..0x47d819.)
+# Then O (case 6 -> FUN_0047b940, running = 0) stops it again. (Traced and checked in listing-all-2.txt 0x47d7eb..0x47d819.)
 click-row 2
 expect-no-dialog
 # the hierarchy is drawn at the world origin (the hierarchy-view-trace.md) and the camera is at the origin: move back with Z to

@@ -1,4 +1,4 @@
-// avpx_waterfall.h: THE WATERFALLS (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop, after the waterfall study
+// avpx_waterfall.h: THE WATERFALLS (AvPx) as a level holds them, the owner's addition (2026-11-29, after the waterfall study
 // AvP-docs/review/waterfalls-dietrich.md: "a curtain with spray at the foot", "world-aligned: the lip along x or z, pouring to one side", "ripples where it lands on
 // water", "its own sound", "nothing to play"). Written 2026-11-29 for AVP_OpenInteng, after the avpx_water.h of the same day.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

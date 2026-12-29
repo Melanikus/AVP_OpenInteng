@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; 2026-11-22): All stock maps REFUSES or FAILS a level it can't do safely, leaves it untouched, and goes on (the review of the engine, as
-# Dietrich listed it: "a folder named <level>.RIF.bak, and a hard-linked .bak ... should say REFUSED, untouched"; "a truncated .RIF mid-run: FAILED, the next level CHANGED, and the
+# It was listed: "a folder named <level>.RIF.bak, and a hard-linked .bak ... should say REFUSED, untouched"; "a truncated .RIF mid-run: FAILED, the next level CHANGED, and the
 # level before opened again"). The shard's private data copy holds four of the 22 Marine and Predator levels, each set up by verify_all_stock_maps prepare:
 #   derelict (level 1): a FOLDER named derelict.RIF.bak where its backup would go: REFUSED (a backup is written only as a new plain file), untouched, the folder still a folder;
 #   genshd1 (level 2): its .rif.bak is one of a HARD LINK's two names (the other outside the data folder): REFUSED, untouched, that name unchanged;

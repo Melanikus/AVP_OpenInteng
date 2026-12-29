@@ -3,7 +3,7 @@
 # (font16.fnt) on its black cell (view-state-table.md H-1e); a right press ends the run (0x4c899c). Its pictures were never shown (Melanikus: "Just a counter"): THE GRID IS THE OWNER'S
 # RULING, named: 320 x 240 tiles, unscaled, in the view's bottom-right corner, the first bottom-right, then leftwards, then the row above, round-robin; columns = clamp(W / 640, 2, 4),
 # rows = clamp(H / 480, 2, 3): the harness' 1008 x 729 view holds 2 x 2: slot 0 at (688, 489), slot 1 (368, 489), slot 2 (688, 249), slot 3 (368, 249).
-# The AutoLink DRIVER (Dietrich's) is not in yet: -autolinkshowfeed stands in for it, as it will call the display: Begin, the counter at record 7, five pictures of stripes of IDs 1..6 (the fifth
+# The AutoLink DRIVER is not in yet: -autolinkshowfeed stands in for it, as it will call the display: Begin, the counter at record 7, five pictures of stripes of IDs 1..6 (the fifth
 # goes round into slot 0), a picture of the wrong size (refused); the right press is the real one, through the window. ID 1 is shown as 3070ff (autolink_show.cpp's colours, for the eye only).
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Module Linking

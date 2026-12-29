@@ -190,7 +190,7 @@ namespace host
 	// record rains nothing. In the order the game takes them; a held-back one is as AvPx rains it, straight down
 	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames);
 
-	// Rain (AvPx) > Wind on every rain room... ON THE RECORDS ALONE (RainModules_SetWind's rule; the unit tests reach it; the NIT 1 on acce9e99, Bishop's
+	// Rain (AvPx) > Wind on every rain room... ON THE RECORDS ALONE (RainModules_SetWind's rule; the unit tests reach it; the NIT 1 on acce9e99, the
 	// order 12-01): the rooms that rain, one record a number as the pick keeps them, each given this wind but a room whose record the game takes
 	// (RainModules_Taken) is one the editor holds back: that room is left as it is, its other records too. *changed counts the rooms changed, *rooms the rooms
 	// the wind was given to, *leftAsTheyAre the rooms left as they are, each room once (a held-back record the game takes, or only records the editor doesn't read)

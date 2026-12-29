@@ -51,7 +51,7 @@ size_t EditorBar_PopupScreen(size_t screen);
 // bar shows it) and a second one (method +0x14 stores it at +0x50, which FUN_004b8c80 makes the object's +0x28 when the page is chosen). The per-frame method FUN_004b7c50 shows the bar on the left button at
 // the top of the window and, on the RIGHT button, the second table through method +0xc (FUN_004b8350: a pop-up at the pointer that takes the mouse until a pick: each level lists the table's entries, an entry with
 // items under it opens them to the side). So every table a screen registers with +0x14 is its RIGHT-CLICK POP-UP, not a second bar: Module Linking (0x5e2c88), Hierarchy (FUN_00485580 0x488723), Waypoint (FUN_00581650),
-// Path, Strategy Data, Texture Map and the Track Editing pages' second tables (the code-built ones are IntengScreen::secondRow of the page shown). This editor still draws them as a second bar too (Apone's
+// Path, Strategy Data, Texture Map and the Track Editing pages' second tables (the code-built ones are IntengScreen::secondRow of the page shown). This editor still draws them as a second bar too (the notes'
 // row 2); the pop-up opens the same items at the pointer: the top level lists the table's entries, an entry with several items opens them as a second pop-up in the same place.
 int32_t const kEditorPopupGroupBase = 0x7e000000;   // a picked action from this number is "open the group m = action - base", not a command
 

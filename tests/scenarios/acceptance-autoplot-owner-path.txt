@@ -3,7 +3,7 @@
 # SHED05, gencor04, gencor05, SHED01, gencor03, gencor01, SHED10, gencor02, shedent02, shedent03, genent03, genent02, genent01. On a private copy of STOCK Genshd1 (19f00eae),
 # selected by clicks in that order, then Alien auto waypoint > Modules at the default counts (1 climb-in, 1 get-out an AI module) with the Airduct box unticked as it opens (the owner 11-20 19:06: no Airduct). The saved
 # copy is the input of the quick checks (the whole-gate2.sh: The checker, lanes, the climbwalk) and of the gold compare on hand6g's five
-# (AvP-docs/tools/drake/lanes/gold-compare.sh); Drake adds the start, the lights and the generator for Hudson's walk.
+# (AvP-docs/tools/drake/lanes/gold-compare.sh); the start, the lights and the generator are added for Hudson's walk.
 #ini AutoPlot=1
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF

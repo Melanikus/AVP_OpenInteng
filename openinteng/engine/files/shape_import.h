@@ -28,7 +28,7 @@
 //
 // EVERY OUTSIDE FILE IS HOSTILE (Tao 3). The name is plain letters, digits, '_', '-' (at most 63), so it can't name another folder; the file is at most
 // kShapeImportMostBytes; every size is checked as the chunks are walked; the shape that comes out is read by the game's own loader before the level takes
-// it (OpenLevelFile::ReplaceLevel), and nothing changes when it refuses. The folder is the editor's own setting ([Editor] ShapeFolder= in the .ini); with none, the folder "shape_rifs" beside the program (Bishop 15 Nov: a folder the owner fills; never a folder of untrusted tools).
+// it (OpenLevelFile::ReplaceLevel), and nothing changes when it refuses. The folder is the editor's own setting ([Editor] ShapeFolder= in the .ini); with none, the folder "shape_rifs" beside the program (15 Nov: a folder the owner fills; never a folder of untrusted tools).
 #pragma once
 
 #include <stddef.h>

@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data's Find Object, THE PATH (Frost; strategy-data.md S-11, reassess/strategy-data-verify-frost.md S-11, MAPPING-ORDERS section 14). Read on the new dump:
+# ACCEPTANCE: Strategy Data's Find Object, THE PATH (strategy-data.md S-11, reassess/strategy-data-verify-frost.md S-11, MAPPING-ORDERS section 14). Read on the new dump:
 # FUN_00524e90 case 0x41 -> FUN_005253c0(1) (dump-full-3:58960): the list is made AGAIN each time (its flag DAT_0091495c is never set but to 0, and starts 0: the exe's .bss), of every
 # record whose wrapper is a virtual object (+8 != 0) or holds a strategy (+0x14 +0x30), EACH ONCE, by its name; FUN_00475bf0 "Select Object" (0x5cf744) sorts the rows; a choice ->
 # FUN_00529280(record, 1) (dump-full-3:61782): the old current's red off, the camera's place (+0x10..+0x18) = the record's place LESS 10 x the camera's FORWARD axis (+0x50..+0x58, a 16.16

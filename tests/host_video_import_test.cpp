@@ -91,7 +91,7 @@ static void TestNames()
 	Check(host::VideoImport_ContentType(L"clip.m4v") != nullptr && wcscmp(host::VideoImport_ContentType(L"clip.m4v"), L"video/mp4") == 0, ".m4v is video/mp4");
 	Check(host::VideoImport_ContentType(L"clip.avi") != nullptr && wcscmp(host::VideoImport_ContentType(L"clip.avi"), L"video/avi") == 0, ".avi is video/avi");
 	Check(host::VideoImport_ContentType(L"clip.wmv") != nullptr && wcscmp(host::VideoImport_ContentType(L"clip.wmv"), L"video/x-ms-wmv") == 0, ".wmv is video/x-ms-wmv");
-	// THE OWNER'S RULING, 11-22 (through Bishop 2): Media Foundation's common containers, in ONE list (this one) for the drop, Browse... and the read. Each one's
+	// THE OWNER'S RULING, 11-22: Media Foundation's common containers, in ONE list (this one) for the drop, Browse... and the read. Each one's
 	// content type is the one whose stream handler is the ending's own in Windows' table (HKLM\SOFTWARE\Microsoft\Windows Media Foundation\ByteStreamHandlers, read on
 	// the owner's PC 2026-11-22: .mov and .3gp have the MPEG-4 handler, .vob .ts .m2ts the MPEG-2 one, .webm the Matroska one)
 	struct Taken { wchar_t const *name; wchar_t const *type; };

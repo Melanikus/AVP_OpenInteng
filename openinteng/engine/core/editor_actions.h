@@ -4,7 +4,7 @@
 // WASD layout was switched off on 11-16 and its code is gone now: no layout setting, no second column of keys.)
 //
 // The menu bar (openinteng/modes/shared/widgets/menu_bar.h) is made from this table, so a command and its menu item can never say different things. The
-// table is Dietrich's; Frost adds the View menu's draw modes and toggles, and the side the level opening, each as a line here.
+// table also holds the View menu's draw modes and toggles, and the side the level opening, each as a line here.
 // - Each action's number is above 0 and used once, its menu is one of the four, and its words are the editor's own.
 // - A key is the keyboard's own key (kMsgKeyDown's virtual key), with Ctrl and Shift held or not. The numeric
 //   keypad's 7 and the main row's 7 are different keys that do different things, which the letter a key types (kMsgChar) can't tell
@@ -151,11 +151,11 @@ int32_t const kLinkUnhideLast = 21;      // Object > Un-hide last (0x9a)
 int32_t const kLinkUnhideAll = 22;       // Object > Un-hide all (0x98)
 int32_t const kLinkPolyCounts = 23;      // Base > Show Poly Counts (0xcc, FUN_004c0950): the list of polygon counts (poly_counts.h)
 int32_t const kLinkCentres = 24;         // Base > Select With Centres (0xcd): the click takes the module whose centre is nearest (FUN_0046ddb0)
-int32_t const kLinkMixed = 25;          // Mixed (0x4a), Dietrich: the base used it without a definition here
-int32_t const kLinkShowAll = 26;        // Show All (0xca), Dietrich
-int32_t const kLinkViewDistance = 27;   // Toggle View Distance (0x49), Dietrich
-int32_t const kLinkOnlyLinked = 28;     // Only Draw Linked Modules (0x4b), Dietrich
-int32_t const kLinkWithAvp = 29;        // Misc > Link with AVP (0x190): the switch (module_link_avp.h), Vasquez
+int32_t const kLinkMixed = 25;          // Mixed (0x4a): the base used it without a definition here
+int32_t const kLinkShowAll = 26;        // Show All (0xca)
+int32_t const kLinkViewDistance = 27;   // Toggle View Distance (0x49)
+int32_t const kLinkOnlyLinked = 28;     // Only Draw Linked Modules (0x4b)
+int32_t const kLinkWithAvp = 29;        // Misc > Link with AVP (0x190): the switch (module_link_avp.h)
 int32_t const kLinkExit = 6;  // Module Linking, Exit: the links are written, the screen's state is let go of
 // The Shape Chooser's actions (shape_chooser.h)
 int32_t const kChooserNone = 0;

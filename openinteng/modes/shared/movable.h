@@ -6,17 +6,17 @@
 // that kind's OWN writer (the one its keys already use). One adapter per kind, each in a .cpp of its own (movable_<kind>.cpp), so the devs who own the kinds never edit
 // the same file:
 //
-//   Kind                       Turn    Writer                                                  Adapter file                    Owner (11-18)
-//   PlacedObject (shape)       yes     TrackSetObjectPose (track_edit.cpp)                     movable_placed_object.cpp       Drake (P1)
-//   PlacedHierarchy            yes     PlacedHierarchy_WritePlace (it writes the turn too)     movable_placed_hierarchy.cpp    Frost (P2)
-//   PlayerStart                yes     SpecialObject_Write (special_objects_edit.cpp)          movable_special.cpp             Frost (P2)
-//   ParticleGenerator          yes     SpecialObject_Write                                     movable_special.cpp             Frost (P2)
-//   Sound, AvpGenerator, BadGuy  no    SpecialMode_MoveCurrent (special_mode.cpp)              movable_special.cpp             Frost (P2)
-//   VirtualObject (VOBJPROP)   no      VirtualObject_SetPlace (new)                            movable_virtual_object.cpp      Frost (P2)
-//   Light (STDLIGHT)           yes     LightPlace_Set (light_keys.cpp) + its turn (new)        movable_light.cpp               Frost (P2)
-//   EntryPoint (Waypoint 0)    no      the fly's stop (construction_modes_screen.cpp)          movable_entry_point.cpp         Frost (P2)
-//   WaypointBox                no      Waypoints_Translate (new), WaypointMode::Write          movable_waypoint.cpp            Dietrich (P4)
-//   TrackSectionEnd            yes     TrackData_FinishEnd / TrackData_SetEndTurn              movable_track_end.cpp           Frost (P2)
+//   Kind                       Turn    Writer                                                  Adapter file                    Piece (11-18)
+//   PlacedObject (shape)       yes     TrackSetObjectPose (track_edit.cpp)                     movable_placed_object.cpp       P1
+//   PlacedHierarchy            yes     PlacedHierarchy_WritePlace (it writes the turn too)     movable_placed_hierarchy.cpp    P2
+//   PlayerStart                yes     SpecialObject_Write (special_objects_edit.cpp)          movable_special.cpp             P2
+//   ParticleGenerator          yes     SpecialObject_Write                                     movable_special.cpp             P2
+//   Sound, AvpGenerator, BadGuy  no    SpecialMode_MoveCurrent (special_mode.cpp)              movable_special.cpp             P2
+//   VirtualObject (VOBJPROP)   no      VirtualObject_SetPlace (new)                            movable_virtual_object.cpp      P2
+//   Light (STDLIGHT)           yes     LightPlace_Set (light_keys.cpp) + its turn (new)        movable_light.cpp               P2
+//   EntryPoint (Waypoint 0)    no      the fly's stop (construction_modes_screen.cpp)          movable_entry_point.cpp         P2
+//   WaypointBox                no      Waypoints_Translate (new), WaypointMode::Write          movable_waypoint.cpp            P4
+//   TrackSectionEnd            yes     TrackData_FinishEnd / TrackData_SetEndTurn              movable_track_end.cpp           P2
 //   WaterSource                yes     WaterTaps_Write (the record: avpx_water_taps.h)         movable_water_tap.cpp           (2026-12-27)
 //   WaterDrain                 no      WaterTaps_Write                                         movable_water_tap.cpp           (2026-12-27)
 //

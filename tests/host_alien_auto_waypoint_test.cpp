@@ -6,7 +6,7 @@
 // has it so; an exact name beats a near one; an unknown name, an object that is not a module, a name two objects share, a too-long word: each NAMED, and nothing plotted (the list
 // empty) even when the other words are good; nothing typed; quoted names with a space; an open quote; the refusals named at most 8 and counted after; the start words (in order,
 // quoted when needed, names missing or empty left out, the letters' limit kept whole). HOSTILE: bytes that are not letters, a line over the limit.
-// THE AIRDUCT TICK BOX (11-20 night): in both dialogs one check box, UNTICKED as it opens (the owner 11-20 19:06 through Bishop, after playing the gold path with it off ("It was perfect"): "Let's not auto set it anymore"), under the two counts with its label to its right, above Ok; the form read on Ok
+// THE AIRDUCT TICK BOX (11-20 night): in both dialogs one check box, UNTICKED as it opens (the owner 11-20 19:06, after playing the gold path with it off ("It was perfect"): "Let's not auto set it anymore"), under the two counts with its label to its right, above Ok; the form read on Ok
 // (the tick both ways, a form that lost a part refused); the tick and the counts to the planner's AutoPlotVolumeCounts (a count out of range named).
 
 #include <ctype.h>
@@ -451,7 +451,7 @@ int main()
 	Check(!host::AlienAutoWaypoint_PlotCounts(answers, &counts, &why) && why == "Get-outs: 'x' is not a whole number from 0 to 8", "a get-outs count refused: named: " + why);
 	Check(!host::AlienAutoWaypoint_PlotCounts(answers, nullptr, &why), "no counts given: false");
 
-	// THE OWNER'S SIZES read on Ok (autoplot_volumes.h): the fields as they open are the defaults; a number out of its range is REFUSED, named, with the reason (Vasquez's
+	// THE OWNER'S SIZES read on Ok (autoplot_volumes.h): the fields as they open are the defaults; a number out of its range is REFUSED, named, with the reason (
 	// dialog-knobs-2026-11-21.md: along: below 2500 a climbing alien can get stuck in the crease; up and under: only the ranges shown), and nothing is
 	// changed; nothing typed is the default (-1)
 	// EVERY WORD OF THE WINDOW, EXACTLY (#202): a map maker reads these, so no tuning note, score, test name or level name of ours can come back unseen. The labels in the window's order

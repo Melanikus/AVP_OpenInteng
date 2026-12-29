@@ -891,7 +891,7 @@ std::string ModuleNameOfIndex(int32_t index)
 // (THE SCREEN KEYS: in editor_screen_keys.cpp)
 // (STRATEGY DATA'S SELECTION and the screens' picks and tints: in strategy_data_screen.cpp)
 
-// ALTERNATE LOCATIONS IN THE VIEW (the owner on alpha.7, through Bishop; 2026-11-25). What is drawn is the game's own copy of the level, made by the game's
+// ALTERNATE LOCATIONS IN THE VIEW (the owner on alpha.7; 2026-11-25). What is drawn is the game's own copy of the level, made by the game's
 // own loader, and for every object with two or more alternate locations that loader ROLLS which one to use (avpx object_setup.cpp, select_alternate_location: a random
 // number unless QuantumObjectDieRollOveride is set). So the view drew such an object at a location picked by chance, not at the one the level shows, and an Alt
 // Locations command (Next, Prev, Delete Current, Change shown location) changed only the editor's copy, so the shape stayed where it was. The level shows a location by

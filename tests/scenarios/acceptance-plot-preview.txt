@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, part B of the plot fix, Dietrich leading): THE PLOT'S PREVIEW. The owner, 11-21: "Can we draw the module
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21, part B of the plot fix): THE PLOT'S PREVIEW. The owner, 11-21: "Can we draw the module
 # being linked at the bottom right/bottom 40% of the screen space with aspet ratio so people see the flashing modules being built :)", "Like we have with Waypoint".
 # While Alien auto waypoint plots, the view is drawn in an inset at its bottom right, 40% of its width and of its height (so its aspect is kept), showing the newest
 # module planned, drawn anew once a module; when the plot ends the inset is gone and the normal view is back.
@@ -10,7 +10,7 @@
 # (11-21: MOD-03 and MOD-11, the two slowest rooms to plan of the whole level, 2.6 s and 1.2 s on the 7b2f9624 baseline, in place of med16 and med14: with those
 # the 3 rooms' whole plot took 5.0 s and ended during the mid-plot fly, so "the inset still on" after it raced the plot's end. Bigger rooms, not a looser check.)
 # Finished = while plotting, the inset's four numbers; after it, off with redraws 3 for 3 modules (one redraw a module) and the last job 2 (counted from 0).
-# RED on exe-cache/7b2f9624.exe (the skeleton: no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed to Frost with the branch).
+# RED on exe-cache/7b2f9624.exe (the skeleton: no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed over with the branch).
 # THE MID-PLOT PICTURE: "picture 1" is taken while the inset shows (a hidden run's own picture: pictures off stops only the automatic ones); check it for private
 # text (paths, names) before it goes to the owner.
 #ini AutoPlot=1
