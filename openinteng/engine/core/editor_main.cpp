@@ -3664,15 +3664,15 @@ static void PlacementPolyCountsToggle()
 	}
 }
 
-// Construction > Mode > Texture Map (0x46, inteng FUN_00544510 starts it, FUN_0054bfd0 leaves it; p11-shape-handlers.md sections 51-54). WHAT IS DONE so far: the mode is a
-// screen of its own ("Texture Map", a stand-in menu until its code-built menus are paired); entering it draws the level as Polygon (inteng's start sets its draw mode 2) and
-// leaving puts the draw mode back; a LEFT click selects a polygon and SHIFT+left click deselects it, L deselects all (inteng's own words for the mouse, section 52). The texture
-// commands themselves (flips, wrap, tile, rotate, apply) are not wired yet.
-// NAMED DEVIATIONS: (1) inteng's start first checks that the level's textures are loaded (FUN_00544110) and goes back to Construction when one failed; here the game's own loader has
-// the textures and there is no such check. (2) inteng selects the game's split triangles of a quad (Q switches to whole quads); here a click selects the FILE polygon whole (file_pick.h,
-// the polygon the level file names), which is what the texture model edits (uv_edit.h). (3) The selection is not drawn in the view yet (inteng recolours the polygon): the status line
-// says what was selected; the highlight waits for an editor-only AvPx hook. (4) The click picks the nearest polygon of the object the game's pick found, not inteng's nearest over every
-// object (FUN_00559750 mode B).
+// Construction > Mode > Texture Map (0x46, inteng FUN_00544510 starts it, FUN_0054bfd0 leaves it; p11-shape-handlers.md sections 51-54). The mode is a screen of its own
+// ("Texture Map"), with the menus inteng builds in code (inteng_menus.cpp, screen 22). Entering it (EnterTextureMap, below) makes the mode's state again (TextureModeStateReset),
+// turns the headlight off and draws the level as Polygon, as inteng's start does; leaving it (LeaveTextureMap) wraps each selected polygon onto its picture, asks the
+// leave's question and puts the draw mode back. The commands, the selection (by polygon, object, rectangle, vertex or element, a merged pair's partner with it) and the
+// texture windows are in modes/texture-map (texture_map_screen.cpp first); the selected polygons are drawn in yellow (ShowTheTexturePolygons, below).
+// NAMED DEVIATIONS: (1) inteng's start first checks that the level's textures are loaded (FUN_00544110) and goes back to Construction when one failed; here the game's own
+// loader has the textures and there is no such check. (2) The selection is of the level FILE's polygons, which is what the texture model edits (uv_edit.h): a click takes the
+// object the game's pick found nearest over everything drawn, then the nearest of that object's file polygons along the click's line (file_pick.h names how that differs
+// from the pick inteng makes with its own drawing).
 bool onTextureMap = false;
 
 // THE SKY BEHIND THE EDITING VIEWS (asked 2026-12-14: "I want to be able to see the sky outside from inside the ship's rif in other modes so I
