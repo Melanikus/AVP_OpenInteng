@@ -1,6 +1,6 @@
 // shape_pane_pack.h: THE LIVE PANES' STORE, ITS PURE PART: a shape's triangles, as the picker made them ready (shape_thumb.h ShapeThumb_Triangles), packed into
 // the corners and indices the card draws (shape_pane_store.h ShapePaneCorner), each triangle with its face's normal, every number checked first; and the card's
-// memory counted against kShapePaneStoreMostBytes. No card here: the store's D3D part (Frost, shape_pane_store.cpp) calls these, then makes the buffers and the
+// memory counted against kShapePaneStoreMostBytes. No card here: the store's D3D part (shape_pane_store.cpp) calls these, then makes the buffers and the
 // pictures. The split at the seam, 2026-11-23; the interface as Frost proposed it. Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

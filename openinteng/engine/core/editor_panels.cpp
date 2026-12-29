@@ -1847,7 +1847,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	}
 
 	// THE AUTO-PLOT'S START MESSAGE (11-22, alpha.5 item 1; autoplot_command.h AutoPlotCommand_Message): from the click until the plot preview's first frame.
-	// The owner's pick (11-22, through Bishop): BIG LETTERS ON A BLACK BOX, inteng's own letters at 2x, centred on the level's view on a black box as inteng's opaque bar
+	// The owner's pick (11-22): BIG LETTERS ON A BLACK BOX, inteng's own letters at 2x, centred on the level's view on a black box as inteng's opaque bar
 	// and menus are, so no line of the wireframe runs through them. The box is as wide as the LONGEST form of the words (AutoPlotCommand_MessageForms), so it stays
 	// still while the % and the stage change; the words are centred in it. Drawn under the bar's menus (the screen's own layer). Said back for the state line: the
 	// words and the box (plotmessage, plotmessagebox)

@@ -1,5 +1,5 @@
 // host_media_parsers_test: WHOSE CODE READS A VIDEO (openinteng/platform/windows/media_parsers.h, its use in video_import.cpp). Written 2026-11-22 for
-// AVP_OpenInteng, on Bishop 2's order (the Video mode review (a)). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// AVP_OpenInteng, on the order (the Video mode review (a)). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Part 1 asks media_parsers itself: the signer names, files (Windows' own, another publisher's, a changed copy, this test), the module an object's code is in,
 // the list of formats, and the check refusing a decoder of this test's own that a reader asked to decode made. Part 2 reads videos through video_import, as
@@ -142,7 +142,7 @@ private:
 	ComPtr<IMFAttributes> attributes;
 };
 
-// A decoder that refuses every input type (registered first, it stands for "our decoder refusing", Bishop 2's one window left)
+// A decoder that refuses every input type (registered first, it stands for "our decoder refusing", the one window left)
 class RefusingDecoder : public FakeDecoder
 {
 public:

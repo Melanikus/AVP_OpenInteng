@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; 2026-11-23, THE OWNER asking why the picker draws slowly, then: "cache every texture once", "list map and all shape textures and
-# cache it"; Bishop 2's rule: each picture kept by "its path as judged plus its identity, never by the name alone", at most 64 MB): THE PICKER DECODES EACH PICTURE
+# cache it"; the rule: each picture kept by "its path as judged plus its identity, never by the name alone", at most 64 MB): THE PICKER DECODES EACH PICTURE
 # ONCE A SITTING, on the path. As the first start did, the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs (ShapesInTests=1,
 # read only in a hidden run; acceptance-shapes-found-1 proves the extraction itself); then Colony (Genshd1, the level), Object Placement, Choose: the grid of
 # every shape file found and the level's own, 340 tiles (copies folded into the tile they look the same as, files with no geometry left out: Vasquez's

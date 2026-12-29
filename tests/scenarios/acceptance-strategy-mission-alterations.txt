@@ -32,7 +32,7 @@ click-popup 4
 expect-dialog Select Strategy
 click-button Mission_Objective
 wait 400
-# (2026-11-24, Dietrich: a Mission Objective edits in a form, the owner's; it opens after the assign, where the view did; Escape closes it)
+# (2026-11-24: a Mission Objective edits in a form, the owner's; it opens after the assign, where the view did; Escape closes it)
 expect-dialog MO2 : Mission Objective
 key Esc
 expect-no-dialog

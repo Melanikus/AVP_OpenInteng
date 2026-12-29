@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-22, Bishop 2's order after the owner's lock-up: "It's when I try to click save during preview, ui locks"; the scope: "Let's fix just the
+# ACCEPTANCE (red first; 2026-11-22, the order after the owner's lock-up: "It's when I try to click save during preview, ui locks"; the scope: "Let's fix just the
 # overlay for now", "And preview stop/start"; "Get the team to help"). The second eye on the acceptance-video-preview-over: what it does not read.
 #   1. THE FORM'S OWN PARTS, DRAWN OVER THE FILM: the window's white frame on its four edges, the label's row, the number box, the open list and Ok and Cancel, each read
 #      where the state line says it is, while the film plays behind them. (Over's box reads the form's black: a film with black in it would pass that alone.)

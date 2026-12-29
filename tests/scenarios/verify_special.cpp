@@ -108,7 +108,7 @@ static bool Value(SpecialObject const &o, std::string const &field, long long *o
 	if (field == "pprob") { *out = o.particleProbability; return true; }
 	if (field == "speed") { *out = o.speed; return true; }
 	if (field == "quantity") { *out = o.quantity; return true; }
-	// a particle generator's sound, its INDSOUND (OP-135, added 11-17 by Drake): psound 1 when it has one
+	// a particle generator's sound, its INDSOUND (OP-135, added 11-17): psound 1 when it has one
 	if (field == "psound") { *out = o.hasSound ? 1 : 0; return true; }
 	if (field == "psoundwav") { *text = o.particleSoundWav; return true; }
 	if (field == "psoundindex") { *out = o.particleSoundIndex; return true; }

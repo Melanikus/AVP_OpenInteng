@@ -19,11 +19,11 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# (2026-11-24, Dietrich: 62 edits in a form, the owner's: its Extra data... button is the page's E, and its end brings the form back. 2026-11-25, Frost: the E pages are
+# (2026-11-24: 62 edits in a form, the owner's: its Extra data... button is the page's E, and its end brings the form back. 2026-11-25: the E pages are
 # FORMS too, the E pages' MVP: "Target  -  <name>" with the page's lines as drop-downs and boxes, strategy_forms_paths.cpp StrategyFormRows_Extra)
 expect-dialog glass : Placed Object
 picture 1
-# Extra data...: the Message page, a FORM since 11-25 (Frost, the E pages' MVP: strategy_forms_paths.cpp StrategyFormRows_Extra); request 2 is data 1, "Activate message"
+# Extra data...: the Message page, a FORM since 11-25 (the E pages' MVP: strategy_forms_paths.cpp StrategyFormRows_Extra); request 2 is data 1, "Activate message"
 click-button Extra_data...
 wait 300
 expect-dialog Target  -  V In emergency break glass message 113

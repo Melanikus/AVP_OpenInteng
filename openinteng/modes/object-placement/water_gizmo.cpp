@@ -1004,7 +1004,7 @@ namespace
 		return kept;
 	}
 
-	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
+	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30: "Be able to pick the texture for waterfall and water, when placing it down a small
 	// window should popup to select texture"), and from Water Options (AvPx): THE PICTURES THEMSELVES (the owner, 2026-12-01: "I want to see the textures"),
 	// AvPx's five stock waters and then the level's own pictures, in water_picture_grid.h's grid, the picture the surface has now framed. A click writes the pick
 	// (TakePicture, above); Esc keeps the picture, and the surface stays where it was placed either way. after, when given, runs once the grid is done

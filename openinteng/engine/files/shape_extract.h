@@ -66,7 +66,7 @@ namespace host
 	// can't be walked (nothing is given then).
 	bool ShapeExtract_Placed(std::vector<char> const &level, std::vector<ShapeExtractPlaced> *placed);
 
-	// The shape file one of them came from (above), as its bytes, and its plain name, in small letters. THE NAME (Bishop 2's ruling A, 11-23, the owner's
+	// The shape file one of them came from (above), as its bytes, and its plain name, in small letters. THE NAME (the ruling A, 11-23, the owner's
 	// rule "call them by whatever game name we found them with"): a copy whose SHPEXTFL holds an EXTOBJNM is ONE PART of its file (a fragment file's piece:
 	// 277 of the 1,160 stock outside shapes), which the game calls "<object>@<RIFFNAME>" (chunk_shape.cpp:1914); made plain, "<object>_<file>.rif"
 	// ("ductcove01_missfrg.rif"), so no part ever takes the whole file's name (Rebellion's missfrg.rif is 19 shapes). A copy with no EXTOBJNM is the whole
@@ -154,7 +154,7 @@ namespace host
 
 	// THE WORDS OF A KIND, as ShapeExtract_Placements gives them for a kind 62 or 53 object: the game's Type with its ExtraData ("health", "weapon: pulse rifle",
 	// "ammo: smartgun"), the words the identity table holds. Typed placement (shape_identity.h ShapeIdentity_PlacedAs) matches a kind against these words.
-	// (Added 2026-11-23 by Dietrich.)
+	// (Added 2026-11-23.)
 	std::string ShapeExtract_KindWords(int32_t type, int32_t extra);
 
 	// THE FILE EACH OF A LEVEL'S OUTSIDE SHAPES MAKES, BY ITS NUMBER (2026-11-23, typed placement: a picker tile drawn and placed from the level's own

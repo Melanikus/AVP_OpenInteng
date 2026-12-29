@@ -66,7 +66,7 @@ int main()
 	Check(host::AutoPlot_ValuesWords(asked) == "; with climb-ins 8, get-outs 0, corridor aim along 2500 mm, upper-face aim up 1200 mm and under 550 mm, Airduct on", "out of range: "
 		"the numbers the planner used, held to the ranges (" + host::AutoPlot_ValuesWords(asked) + ")");
 
-	// WHAT THE PICTURE SHOWS (the owner 11-21, through Bishop: the status line's module and the picture's the same, or the words say which)
+	// WHAT THE PICTURE SHOWS (the owner 11-21: the status line's module and the picture's the same, or the words say which)
 	Check(host::AutoPlot_PictureWords(2, 2, "14 volumes placed") == ": 14 volumes placed", "the same module: what it came to (" +
 		host::AutoPlot_PictureWords(2, 2, "14 volumes placed") + ")");
 	Check(host::AutoPlot_PictureWords(3, 2, "not shaped (no floor), nothing drawn") == "; showing module 3: not shaped (no floor), nothing drawn",

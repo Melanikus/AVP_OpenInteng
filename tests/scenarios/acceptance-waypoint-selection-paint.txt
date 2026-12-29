@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-20, the catch through Bishop: "with 13 modules selected the multi-select red paint shows only 5 of them", the owner selects the paths this
+# ACCEPTANCE (red first; 2026-11-20, the catch: "with 13 modules selected the multi-select red paint shows only 5 of them", the owner selects the paths this
 # way): the owner's 13 modules (SHED05, gencor04, gencor05, SHED01, gencor03, gencor01, SHED10, gencor02, shedent02, shedent03, genent03, genent02, genent01) Ctrl+clicked in Waypoint
 # mode on a private copy of STOCK Genshd1, as the ownerpath-selection scenario does, and EVERY ONE of them painted red in the view. The state line's waypointtints says how many of the
 # red modules the view was given a tint for. RED on the build of the commit that adds this file (the field in, the fix not): "5 of 13 red", the 8 of the U (SHED05 .. gencor02) left white: the game module number of

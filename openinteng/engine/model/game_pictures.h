@@ -1,4 +1,4 @@
-// game_pictures.h: EVERY PICTURE A TEXTURE PICKER OFFERS, and in what order (the owner, 2026-12-01, through Bishop: "Every texture picker on open inteng
+// game_pictures.h: EVERY PICTURE A TEXTURE PICKER OFFERS, and in what order (the owner, 2026-12-01: "Every texture picker on open inteng
 // should show every texture we have availible"; "One long scroll grid, for water, starting with all water texture, for other texture pickers, starting with
 // map textures followed by the rest"; all three sources; environments only). The plan: AvP-docs director/plan-texture-pickers-every-texture-vasquez.md.
 // Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no

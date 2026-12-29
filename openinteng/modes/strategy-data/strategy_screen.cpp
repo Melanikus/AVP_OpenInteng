@@ -182,7 +182,7 @@
 // bit or asks for a number in a text dialog (FUN_00474340 reads a whole number; an answer outside what the view takes leaves the number as it was), the Escape key (slot 0xd87a45) or the right button ends it. A new strategy opens its view at once
 // (FUN_00528830's last call).
 // The level's sounds and particle generators (special_objects_edit.h), read again when the level changes: objects a strategy names (a switch's target, a light's buzz) that have no
-// object chunk; inteng makes each a wrapper of its own (FUN_00521cb0: SOUNDOB2 -> FUN_0053ac30, type 5; PARGENER -> FUN_0053afa0, type 8). (Added 2026-11-17 by Frost, S-KC-12.)
+// object chunk; inteng makes each a wrapper of its own (FUN_00521cb0: SOUNDOB2 -> FUN_0053ac30, type 5; PARGENER -> FUN_0053afa0, type 8). (Added 2026-11-17, S-KC-12.)
 static std::vector<host::SpecialObject> const &StrategySpecialObjects()
 {
 	static std::vector<host::SpecialObject> held;
@@ -1013,7 +1013,7 @@ static bool StrategyViewIsADialog(int32_t kind, uint8_t const *id, std::vector<u
 	return false;
 }
 
-// THE OWNER'S ADDITION (11-18, through Bishop: the editor reads the user's FMVs): what the game makes of a Message strategy's number as an FMV, on the status line. Strategy n plays
+// THE OWNER'S ADDITION (11-18: the editor reads the user's FMVs): what the game makes of a Message strategy's number as an FMV, on the status line. Strategy n plays
 // FMVs\message<n>.smk from the data folder (FMV-T-3, FMV-T-5 of reassess/fmv-trace-dietrich.md); fmv_files.h reads the file's header as hostile input and says what it is
 // The words a pick said about its target when the Save would not keep it ("MAIN03 has no strategy, so Save will not keep it as a target"): the Edit Strategy hint says them in its place
 // until the next pick or until the view is opened again (added 2026-12-18 for AVP_OpenInteng: the Save drops such a target and said nothing)
@@ -1270,7 +1270,7 @@ void StrategyFlyTo(uint8_t const *id)
 		}
 	}
 
-	// an enemy or a generator (bishop-int's Find rows, Drake): its AVPGENER's place
+	// an enemy or a generator (bishop-int's Find rows): its AVPGENER's place
 	host::GeneratorRef generator;
 
 	if (!have && host::FindGenerator(LevelObjects_Level(), id, &generator))

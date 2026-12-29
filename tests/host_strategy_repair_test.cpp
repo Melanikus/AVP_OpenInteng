@@ -282,7 +282,7 @@ static void TrackCase(char const *path, int32_t kind)
 	Check(host::StrategyRepair_Run(&level) == 0, label + "a second pass changes nothing");
 }
 
-// THE OTHER RECORDS (FUN_00521cb0, FUN_005219f0; added 2026-11-17 by Drake): inteng keeps a record for each enemy and generator, sound, placed hierarchy and particle generator, and a target that
+// THE OTHER RECORDS (FUN_00521cb0, FUN_005219f0; added 2026-11-17): inteng keeps a record for each enemy and generator, sound, placed hierarchy and particle generator, and a target that
 // names one EXISTS (its record type is not 0). A Placed Object (62) of the level is given each such target in turn, with its request word 1; the repair pass must keep both. RED before: the
 // repair knew objects and virtual objects only, and reset each of these targets to the null ID (a switch's generator, sound, dropship or particle generator lost to Find Errors).
 static void OtherRecordsCase(char const *path)

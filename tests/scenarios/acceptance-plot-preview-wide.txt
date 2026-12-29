@@ -34,7 +34,7 @@ click-button Yes
 
 wait-field plotpreview redraws_ 1 120000
 expect-field-has plotpreview on left 768 top 432 width 512 height 288
-# THE NEW SHAPE (the owner 11-21: "Full map + inset on top"; Frost): the inset is drawn OVER the whole main view ("main 1"), and the main view stays usable while the plot
+# THE NEW SHAPE (the owner 11-21: "Full map + inset on top"): the inset is drawn OVER the whole main view ("main 1"), and the main view stays usable while the plot
 # runs: a number-pad fly key held mid-plot moves the editor's camera (the state line's camera is the main view's: The view gives it back every frame), the inset still on.
 # A named difference: while the inset shows, the main view draws no world lines (they are drawn only in the frame's last drawing, the inset's). RED on a6d98a0f: no "main" word.
 expect-number plotpreview main_ 1 1

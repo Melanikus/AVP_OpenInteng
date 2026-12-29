@@ -72,7 +72,7 @@ namespace host
 			" mm and under " + n(used.highUnder) + " mm, Airduct " + (used.airduct ? "on" : "off");
 	}
 
-	// WHAT THE PICTURE SHOWS, after the progress words (the owner 11-21, through Bishop: the status line's module and the picture's module the same, or the words say
+	// WHAT THE PICTURE SHOWS, after the progress words (the owner 11-21: the status line's module and the picture's module the same, or the words say
 	// which): the preview shows module `shown` (counted from 0) while module `planning` is planned, and what that module came to. The same one: ": 14 volumes placed";
 	// another: "; showing module 3: 14 volumes placed". With no words, only which module ("" when it is the same one)
 	inline std::string AutoPlot_PictureWords(size_t planning, size_t shown, std::string const &words)
@@ -82,7 +82,7 @@ namespace host
 		return planning == shown ? after : "; showing module " + std::to_string((unsigned long long)(shown + 1)) + after;
 	}
 
-	// THE PLOT'S FRAMES (the owner 11-21, through Bishop: "it's slow and sluggish"; the measure his live plot is judged by): one stage's frames, each the time from one of
+	// THE PLOT'S FRAMES (the owner 11-21: "it's slow and sluggish"; the measure his live plot is judged by): one stage's frames, each the time from one of
 	// the plot's frames to the next (the whole frame: the window drawn and the plot's own share), as "search 812 frames, median 16 ms, 95% within 18 ms, longest 140 ms,
 	// 3 over 50 ms". No frames: "search no frames". The times are whole milliseconds, rounded
 	inline std::string AutoPlot_FrameWords(char const *stage, std::vector<double> ms)

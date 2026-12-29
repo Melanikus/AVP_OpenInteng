@@ -19,7 +19,7 @@ expect-colour picture 404 214 200 200 0000ff 0.02 45
 
 # ---- H3 a click on it: THE current object; its own text: "Colliding" and no name line. Its icon is NOT drawn while it is current: its select (FUN_004e9520 0x4e95ac) sets the icon record's
 # +0x64 0x800000, which Object Placement's view distance pass (FUN_004dd2f0 0x4dd398) turns into "not drawn" every frame, and shows the hierarchy's own model instead
-# (acceptance-object-hierarchy-play.txt, reassess/object-placement.md PH-1). Changed 2026-11-16 by Vasquez: this asked for the icon drawn red before PH-1 was built.
+# (acceptance-object-hierarchy-play.txt, reassess/object-placement.md PH-1). Changed 2026-11-16: this asked for the icon drawn red before PH-1 was built.
 click-win 504 322
 wait 300
 expect-status Selected: dropship ken

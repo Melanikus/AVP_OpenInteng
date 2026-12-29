@@ -1,6 +1,6 @@
 # ACCEPTANCE: the hub's line for a selected object ends with the words its flags give, as inteng's FUN_004452b0 (0x446c56-0x4470df; reassess/construction-closeout-frost.md row
 # "The text, something selected", TB-C7, hub_text.cpp): " (placed)" for 0x400, " (base)" for 0x100, and with 0x4000 " (not psx)" without 0x10000 and " (not saturn)" without 0x20000.
-# acceptance-hub-text checks the line's radius and Location on the owner's MelPyth_MarHUD; these are the words (2026-11-18, Bishop). Invasion's objects, by their
+# acceptance-hub-text checks the line's radius and Location on the owner's MelPyth_MarHUD; these are the words (2026-11-18). Invasion's objects, by their
 # OBJHEAD1 flags (verify_list_objects): row 71 Base 0x300 (base only), row 177 3rdLift05 0xfc00 (placed, not psx, not saturn), row 0 flam014 0x3fc00 (placed only: it is
 # for psx and saturn too).
 screen Construction

@@ -65,7 +65,7 @@ bool LevelObjects_FindHeader(const uint8_t *id, host::ObjectHeader *header);
 // Every object of the open level whose shape is the shape of the object with that key (Object_Chunk::get_assoc_shape, inteng's FUN_004d0fd0: its header's shape; the objects with
 // no header share none), that object too, in the level's own order, into *objects (emptied first), each with its key. For Strategy Data's collector, Ctrl + click (FUN_00526bf0
 // 0x526e3b, S-79). The key finds its object as LevelObjects_FindHeader's does. Gives back false, with none, when no level is open or no object of the level has that key (a virtual
-// object has none). (Added 2026-11-17 by Frost.)
+// object has none). (Added 2026-11-17.)
 bool LevelObjects_ShapeGroup(const uint8_t *id, std::vector<host::LevelObject> *objects);
 
 // The open level, as the game's chunk library holds it (the editor's own open's file chunk, level_file.h), for lookups that walk it
@@ -73,12 +73,12 @@ bool LevelObjects_ShapeGroup(const uint8_t *id, std::vector<host::LevelObject> *
 File_Chunk *LevelObjects_Level();
 
 // The place of every object of the open level, modules and placed objects alike, in the level's order and the file's own units (its header's
-// location), three numbers an object, into *places (emptied first). False, with none, when no level is open. (Added 2026-11-17 by Drake: the
+// location), three numbers an object, into *places (emptied first). False, with none, when no level is open. (Added 2026-11-17: the
 // rotation centre's average, camera-closeout-drake.md CAM-7.)
 bool LevelObjects_Places(std::vector<int32_t> *places);
 
 // The file place of the open level's object with that key (found as LevelObjects_FindHeader finds it). False, with place as it was, when no level is
-// open or no object has that key. (Added 2026-11-17 by Drake: Scroll Lock's pick of the rotation centre, CAM-8.)
+// open or no object has that key. (Added 2026-11-17: Scroll Lock's pick of the rotation centre, CAM-8.)
 bool LevelObjects_PlaceOf(const uint8_t *id, int32_t place[3]);
 
 // Whether more than one object of the open level has that ID (the 8 bytes the game copies into a strategy's name). A pick in the view knows only the

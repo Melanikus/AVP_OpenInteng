@@ -131,7 +131,7 @@ namespace host
 
 		// BMPNAMES (bitmap_names.cpp, Chunk_With_BMPs): a count in the low 16 bits of the first number, then per picture five numbers (its flags first) and its
 		// name, ended by a 0 and padded to 4. Each name's pad set to 0, and each picture's flags given "priority and transparency are valid" (0x100,
-		// bitmap_names.hpp), as the package's files have it and a level's copy hasn't (Bishop 2's ruling, 2026-11-23: 78 of the 166 extracted shapes then come
+		// bitmap_names.hpp), as the package's files have it and a level's copy hasn't (the ruling, 2026-11-23: 78 of the 166 extracted shapes then come
 		// back as the package's, byte for byte); false when the list doesn't fit its chunk (then it isn't taken)
 		uint32_t const kPriorityAndTransparencyAreValid = 0x100;
 

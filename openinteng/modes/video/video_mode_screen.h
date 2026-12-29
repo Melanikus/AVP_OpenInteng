@@ -84,7 +84,7 @@ namespace host
 	// The editor is closing: the engine's worker stopped and waited for, the picture let go (a film being saved is waited for and put in place: VideoMode_Leave)
 	void VideoModeScreen_Close();
 
-	// LEAVING WHILE A FILM IS SAVED (the owner's Blind Melon film, 2026-11-30, through Bishop: "leaving Video mode waits in the % window until the last byte is written
+	// LEAVING WHILE A FILM IS SAVED (the owner's Blind Melon film, 2026-11-30: "leaving Video mode waits in the % window until the last byte is written
 	// and checked, or cancels cleanly if he says so"). Asked by the Video screen's ways out before they go: Mode > Exit and the window closed (editor_main.cpp; its bar
 	// holds only Load > Browse... and Mode > Exit, so no other screen is picked from it: The SHOULD 2 on 912294c2, the hold on a picked screen taken out). Any other
 	// way out waits for the save itself (VideoMode_Leave). False when no film is being saved: the caller leaves at once. True when one is: the caller doesn't leave now,

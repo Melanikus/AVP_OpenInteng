@@ -22,7 +22,7 @@
 namespace host
 {
 	// The on-screen controls, by the names the screen shows, the harness clicks (click-video) and VideoMode_Press takes. Cancel stops a load or a film being made
-	// (Bishop 2's brief: the % and Cancel); the others wait while one is going
+	// (the brief: the % and Cancel); the others wait while one is going
 	char const *const kVideoModeControls[] = { "Fit", "Crop", "Expand", "Start-", "Start+", "End-", "End+", "Volume-", "Volume+", "Preview", "Save", "Cancel" };
 	size_t const kVideoModeControlCount = sizeof(kVideoModeControls) / sizeof(kVideoModeControls[0]);
 

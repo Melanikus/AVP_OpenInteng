@@ -846,7 +846,7 @@ namespace
 		return kept;
 	}
 
-	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
+	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30: "Be able to pick the texture for waterfall and water, when placing it down a small
 	// window should popup to select texture"), and from Water Options (AvPx): THE PICTURES THEMSELVES (the owner, 2026-12-01: "I want to see the textures"),
 	// AvPx's five stock pictures and then the level's own, in water_picture_grid.h's grid, the picture the waterfall has now framed. A click writes the pick
 	// (TakePicture, above); Esc keeps the picture, and the waterfall stays where it was placed either way. after, when given, runs once the grid is done
@@ -987,7 +987,7 @@ void WaterfallGizmo_Create()
 	made.pours = (lookingAlongX ? ahead[0] : ahead[1]) > 0.0 ? -1 : 1;   // back toward the camera
 	made.topY = host::Fall_Step(middle[1] - 2000.0);                     // 2 m above the eye (y is down) to 2 m below it
 	made.bottomY = made.topY + 4000;
-	// the look the owner picked (11-29, through Bishop: a curtain with spray at its foot): AvPx's stock picture 1, the fall's own stream, every 4 m, running down at
+	// the look the owner picked (11-29: a curtain with spray at its foot): AvPx's stock picture 1, the fall's own stream, every 4 m, running down at
 	// 2 m a second, three quarters solid; Object > Edit picks another
 	made.scroll = 2000;
 	made.alpha = 192;

@@ -339,7 +339,7 @@ int main()
 	bool const ok9 = ShapeExtract_WriteMapShapes(junk, "x.rif", root + "\\third", &r9);
 	Check(!ok9 && r9.failed && r9.why == junk.why && !Exists(root + "\\third"), "a map that isn't one: failed with the scan's words (\"" + r9.why + "\"), no folder made");
 
-	// A PART (Bishop 2's ruling A): written under the game's own name made plain, never the whole file's; the same bytes met later as the whole file count as
+	// A PART (the ruling A): written under the game's own name made plain, never the whole file's; the same bytes met later as the whole file count as
 	// there already
 	std::string const parts = root + "\\parts";
 	ShapeExtractMap const asPart = ShapeExtract_ScanMap("Hangar.rif", LevelOf({ AsAPart(placed, "drum") }));

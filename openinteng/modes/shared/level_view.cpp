@@ -690,8 +690,8 @@ static size_t SelectedBlocks(const DISPLAYBLOCK **blocks)
 struct displayblock *ModelObjects_BlockOfId(const uint8_t id[8]);   // hierarchy_view.cpp: the block the editor made for an object of a file with no modules
 
 // The shape a LevelViewShapeOf names: the display block of the module, or of the object found among the active blocks by its strategy's name, or (a model file, which has no
-// modules: its objects have no strategy) the block the editor made for that object (ModelObjects_Build); null when it is not in play. (The model file's case added 2026-11-18 by
-// Dietrich: the Texture Map highlight of a picked part of MelPyth_MarWep / marwep.rif was "not drawn", as no block was found for it.)
+// modules: its objects have no strategy) the block the editor made for that object (ModelObjects_Build); null when it is not in play. (The model file's case added 2026-11-18:
+// the Texture Map highlight of a picked part of MelPyth_MarWep / marwep.rif was "not drawn", as no block was found for it.)
 static const DISPLAYBLOCK *BlockOfShape(const LevelViewShapeOf &shape)
 {
 	if (shape.isModule)
@@ -3021,7 +3021,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 		afterEyes(afterEyesContext);
 	}
 
-	// THE PLOT'S PREVIEW's INSET (LevelView_Inset), on the live plot's renderer calls (Frost's, renderer.h 2026-11-21): the main view's lists drawn NOW WITH ITS
+	// THE PLOT'S PREVIEW's INSET (LevelView_Inset), on the live plot's renderer calls (renderer.h 2026-11-21): the main view's lists drawn NOW WITH ITS
 	// WORLD LINES (slot 0: the modules the plot has made so far, the owner's "modules updating on the map as they are build"), into its box or the whole window, and
 	// its eyes kept for after the frame. Then the inset's box alone is cleared, its colour black (the inside of inteng's dialog windows, DL-2) and its depth, so the
 	// main view keeps its own everywhere else; then the inset's camera, its hidden set and its box: its lists go in the frame's last drawing, with the INSET'S lines

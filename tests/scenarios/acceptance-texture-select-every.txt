@@ -1,4 +1,4 @@
-# SELECT TEXTURE OFFERS EVERY PICTURE OF THE GAME'S, IN THE ONE LONG SCROLLED GRID (the owner, 2026-12-01, through Bishop: "Every texture picker on open inteng
+# SELECT TEXTURE OFFERS EVERY PICTURE OF THE GAME'S, IN THE ONE LONG SCROLLED GRID (the owner, 2026-12-01: "Every texture picker on open inteng
 # should show every texture we have availible"; "for other texture pickers, starting with map textures followed by the rest"; environments only; plan step 4,
 # AvP-docs director/plan-texture-pickers-every-texture-vasquez.md). Invasion (stock), one polygon selected; Select Texture (0x2a):
 # - opens the picture grid (water_picture_grid.h, the water pickers' own): this map's own pictures first, then every environment picture of the game's; no

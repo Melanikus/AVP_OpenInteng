@@ -646,7 +646,7 @@ static void TestTheBuiltScreens()
 
 	Check(counts, "Strategy Data, Path, Waypoint, Texture Map, Hierarchy and Track Editing (13 pages on its table) have the pages and the bars inteng registers (game kind 0)");
 
-	// THE NAMED ADDITION on Waypoint's first bar (the owner 11-20, through Bishop: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with environment or modules";
+	// THE NAMED ADDITION on Waypoint's first bar (the owner 11-20: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with environment or modules";
 	// alien_auto_waypoint.h, menu-status.json extras): inteng's own three titles first and unchanged (Mode, Entry points, Help), then ONE menu of ours, "Alien auto waypoint", with
 	// Environment (0x7335) and Modules (0x7334), in place of the three Auto-plot items there were, and last All stock maps (0x7338; the owner's wishlist item 5, 11-22:
 	// "on alien waypoint mode autolink we'll have a last option "All stock maps""); no other title of ours, and no Auto-plot title left
@@ -688,7 +688,7 @@ static void TestTheBuiltScreens()
 		imported = strcmp(textureMap->menus[m].title, inteng[m]) == 0;
 	}
 
-	// (and since 2026-11-29, Vasquez: its Rename texture... and Replace texture..., ccamain's Edit Bitmaps as the owner accepted it, bitmap_edit_screen.h, each working)
+	// (and since 2026-11-29: its Rename texture... and Replace texture..., ccamain's Edit Bitmaps as the owner accepted it, bitmap_edit_screen.h, each working)
 	imported = imported && strcmp(textureMap->menus[6].title, "Import") == 0 && textureMap->menus[6].count == 3 &&
 		strcmp(textureMap->menus[6].items[0].name, "Import texture...") == 0 && textureMap->menus[6].items[0].work == IntengWork::TextureImport &&
 		textureMap->menus[6].items[0].tag == IntengTag::None &&
@@ -730,7 +730,7 @@ static void TestTheBuiltScreens()
 	      "AvP Generator Properties... 0x7341, then Lighting: as before (unlit) 0x7347, AvPx, all lit 0x7348 and AvPx, marks unlit 0x7349, "
 	      "Strategy commands, working)");
 
-	// THE NAMED ADDITIONS on Waypoint's second bar (the owner 11-21, through Bishop: "be able to select and delete Waypoint mapping by module, group of modules or envronment",
+	// THE NAMED ADDITIONS on Waypoint's second bar (the owner 11-21: "be able to select and delete Waypoint mapping by module, group of modules or envronment",
 	// "Waypoint mode's bar"; waypoint_delete.h, menu-status.json extras): inteng's own three first and unchanged (Edit Module 0x19, Add Module 0x1a, Remove Module 0x1b), then
 	// Delete Waypoints (0x7336) and Delete All Waypoints (0x7337), each a menu of one item that works (no tag, Waypoint mode's command)
 	struct Second

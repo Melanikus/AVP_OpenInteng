@@ -286,7 +286,7 @@ static void TestRename(OpenLevelFile *open)
 	Check(bytes.size() == 68 && memcmp(&bytes[60], "Torch\0\0\0", 8) == 0, "with the new name and 0s after it");
 	Check(host::ObjectEdit_Rename(open, open->Level(), torch.id, "Lamp", newId, &why) == ObjectEditAnswer::Done, "a name can be given back");
 
-	// 11-17 (Drake, strategy-data.md S-35a): a SHORTER name than the room the old one had ("DoorHole", 8 letters: a 72-byte header, to "Dh": 64). The rename wrote the name
+	// 11-17 (strategy-data.md S-35a): a SHORTER name than the room the old one had ("DoorHole", 8 letters: a 72-byte header, to "Dh": 64). The rename wrote the name
 	// into the old room, so the header's bytes (72) and the library's chunk (64) were of different sizes: after a save the level paired with nothing, and the next save was
 	// refused (NothingOpen). Now the header is written at the library's size, and the level is saved twice.
 	FoundObject door;

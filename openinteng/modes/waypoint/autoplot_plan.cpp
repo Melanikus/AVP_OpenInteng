@@ -463,7 +463,7 @@ namespace host
 		}
 
 		// a wall's box thin as one (its centre in a wall face): a floor alien heading for it walks into the wall and climbs; a big one (several made one) has its centre in the
-		// open (Drake, Object11 11-20: a doorway strip's "wall within reach", 5.9 by 12.6 m, its centre 7.5 m up: 419 stall places)
+		// open (Object11 11-20: a doorway strip's "wall within reach", 5.9 by 12.6 m, its centre 7.5 m up: 419 stall places)
 		bool WallLike(Box const &b)
 		{
 			return b.surface == AutoPlotSurface::Wall && std::min(b.hi[0] - b.lo[0], b.hi[2] - b.lo[2]) <= kAutoPlotClimbReach + kAutoPlotInto + 200.0;
@@ -1526,7 +1526,7 @@ namespace host
 			double const inAt = m - s * kAutoPlotCornerIn;
 
 			// along the doorway's way through, where the STATION climbed (its top's own place): there the grid's way went up a wall from the floor. At the doorway's line
-			// it may be a lintel over an opening (Drake, the polygons of Object11 11-20: the corner 410 in from store01's south face, a wall only above 3.9 m: the alien
+			// it may be a lintel over an opening (the polygons of Object11 11-20: the corner 410 in from store01's south face, a wall only above 3.9 m: the alien
 			// walked under it and stood)
 			double const climbedAt = d.stationTop[t] != 0 || d.stationTop[c] != 0 ? Held(d.stationTop[t]) : inAt;
 

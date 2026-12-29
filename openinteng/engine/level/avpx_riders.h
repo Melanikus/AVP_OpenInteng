@@ -1,4 +1,4 @@
-// avpx_riders.h: A TRACK OBJECT THAT CARRIES ITS RIDERS (AvPx), the owner's goal (2026-12-02, through Bishop): "animate an APC or a dropship arriving with AvPx
+// avpx_riders.h: A TRACK OBJECT THAT CARRIES ITS RIDERS (AvPx), the owner's goal (2026-12-02): "animate an APC or a dropship arriving with AvPx
 // players while AvP players have to walk"; his ruling: only track objects a mapper flags in Open Inteng carry riders, AvPx only, so Steam ignores the flag.
 // Track Properties (Track Editing, Properties > Track) ticks it, as a fifth box after inteng's four: "Carries riders (AvPx)". Written 2026-12-02 for AVP_OpenInteng, on avpx_rain.h's pattern. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". (Named avpx_riders, not
 // avpx_ride: the game has its own avpx_ride.h.)
@@ -91,7 +91,7 @@ namespace host
 	// when acceptedOthers (the records the game accepts for other objects) is 32 already: *full, nothing changed.
 	std::vector<RideObject> RideObjects_Set(std::vector<RideObject> const &objects, RideObject const &object, bool carries, size_t acceptedOthers, bool *full);
 
-	// Rename (Object > Rename; Frost: "renaming the object rewrites the record's name"): every record naming that number and the old name names the new one, in
+	// Rename (Object > Rename; "renaming the object rewrites the record's name"): every record naming that number and the old name names the new one, in
 	// its place. A new name no record can hold drops them, *dropped true.
 	std::vector<RideObject> RideObjects_Renamed(std::vector<RideObject> const &objects, int32_t index, std::string const &oldName, std::string const &newName,
 		bool *dropped);

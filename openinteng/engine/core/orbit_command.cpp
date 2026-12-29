@@ -239,7 +239,7 @@ namespace
 			return true;
 		}
 
-		// "light <n>" (2026-11-18, Bishop: an ordinary light has no name): the set's light n, counted from 1 as face-light and Light Sourcing's words count; its marker's box
+		// "light <n>" (2026-11-18: an ordinary light has no name): the set's light n, counted from 1 as face-light and Light Sourcing's words count; its marker's box
 		// (LightMarkerBox). Looked for after the objects and modules, so a name that meant one before still means it.
 		if (name.size() > 6 && name.size() <= 12 && name.compare(0, 6, "light ") == 0 && name.find_first_not_of("0123456789", 6) == std::string::npos && name[6] != '0')
 		{

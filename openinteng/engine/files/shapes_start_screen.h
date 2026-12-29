@@ -1,5 +1,5 @@
 // shapes_start_screen.h: SHAPES PART 3 in the editor: the FOUND form at the start, the player's maps searched one a frame, the list written, the level
-// opened again. Written 2026-11-23 for AVP_OpenInteng, on Bishop 2's order (alpha.6), to the spec
+// opened again. Written 2026-11-23 for AVP_OpenInteng, on the order (alpha.6), to the spec
 // (AvP-docs/director/plan-first-launch-shapes.md, and his answers of 11-23). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AT THE START, once the level is open (editor_main.cpp): the list of maps already searched is read from AVP_OpenInteng.ini (shapes_scanned.h), and the maps

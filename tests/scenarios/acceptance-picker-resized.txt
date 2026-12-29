@@ -8,7 +8,7 @@
 # THE SCENARIO'S OWN GAME ({datadir}-resized-game, tests/scenarios/make_shape_game.cpp, each file by the editor's own extractor, so each is the file the first
 # start's search writes): Invasion, and in <game>\shape_rifs Steam's own pickups at their own size: medbox01 from Derelict, armour01, pulse and smart from colony_c,
 # flam01 from Jockey; and medbox01_var001 (medbox01 with its first point moved 1 mm: an EDITED shape at the stock size, a near miss that must stay unknown).
-# Invasion's own medbox01, Armour01, pulse, Smart and Flam01 are rescaled copies (their tiles named as the folder's files: armour01, smart, flam01) (Dietrich, measured on 51dcdd42: 12 of its 21 shapes make no file). The folder's
+# Invasion's own medbox01, Armour01, pulse, Smart and Flam01 are rescaled copies (their tiles named as the folder's files: armour01, smart, flam01) (measured on 51dcdd42: 12 of its 21 shapes make no file). The folder's
 # file of each name is "in this level", so the tile is drawn and placed from INVASION'S copy: that copy is what is compared and placed.
 # THE STATE LINE: pickerresized "<tile>~<stock file>~<scale>~<worst mm>|..." (the tiles on the screen typed by their size); pickerstockpickups "<k> of <n> read in
 # <ms> ms"; pickertyped and pickerhover as acceptance-picker-typed. The saved copy is read back by the game's own loader (verify_strategy): Type 4 (health).

@@ -26,7 +26,7 @@ namespace host
 	int32_t const kWaypointAlienAutoAllStockMaps = 0x7338;   // ours: "Alien auto waypoint" > "All stock maps" (0x7334 to 0x7337 are Modules, Environment, Delete
 	                                                         // Waypoints and Delete All Waypoints)
 
-	// The form's title and its short disclaimer (Bishop 2's short draft for the owner, with the run's own count and time)
+	// The form's title and its short disclaimer (the short draft for the owner, with the run's own count and time)
 	extern char const kAllStockMapsTitle[];
 	extern char const kAllStockMapsWords[];
 

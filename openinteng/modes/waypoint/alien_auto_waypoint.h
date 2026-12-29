@@ -1,11 +1,11 @@
-// alien_auto_waypoint.h: THE OWNER'S "ALIEN AUTO WAYPOINT" MENU (Melanikus 2026-11-20, through Bishop: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with
+// alien_auto_waypoint.h: THE OWNER'S "ALIEN AUTO WAYPOINT" MENU (Melanikus 2026-11-20: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with
 // environment or modules and accept a string of multiple modules"). Waypoint mode's first bar has ONE menu of ours, "Alien auto waypoint", in place of the three Auto-plot items:
 //   - "Environment" (0x7335): every AI module of the level;
 //   - "Modules" (0x7334): the names of SEVERAL modules, spaces (or commas) between them, started with the Ctrl+click set's names (else the picked module's).
 //   Both ask, in a dialog of inteng's own parts, how many CLIMB-INS and GET-OUTS each AI module gets (the owner's tunable counts 11-20, autoplot_volumes.h: started with the
 //   planner's defaults) and whether the plotted modules get AIRDUCT (a tick box, unticked as it opens: the owner 11-20 19:06, "Let's not auto set it anymore"), and Ok runs the planner (AutoPlotCommand_Run). A name the level has no module for, one that is not a module, or a count out of range, is NAMED
 //   on the status line and NOTHING is plotted.
-// Both stay hidden unless AutoPlot=1 (autoplot_switch.h, Drake's). This file is the pure part: the typed words to module object indices, and the start words. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Both stay hidden unless AutoPlot=1 (autoplot_switch.h). This file is the pure part: the typed words to module object indices, and the start words. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOSTILE INPUT: the typed line and the level's names (a name may be empty, long, of any bytes, or two objects may share one). The line is read up to kAlienAutoWaypointMostLetters
 // letters; a word over kAlienAutoWaypointMostWordLetters letters is refused by name (cut, with "..."), and at most kAlienAutoWaypointMostRefusalsNamed refusals are named (the
@@ -49,7 +49,7 @@ namespace host
 	// double quote (a double quote inside is left out), at most kAlienAutoWaypointMostLetters letters (whole names only). A module with no name, or not in `names`, is left out
 	std::string AlienAutoWaypoint_StartWords(std::vector<int32_t> const &modules, std::map<int32_t, std::string> const &names);
 
-	// A COUNT typed in the dialog (the owner 11-20, through Bishop: "climb-ins and get-outs", the plot dialog's tunable counts): the field's words to a whole number from `least`
+	// A COUNT typed in the dialog (the owner 11-20: "climb-ins and get-outs", the plot dialog's tunable counts): the field's words to a whole number from `least`
 	// to `most`. Spaces round it are fine; nothing typed (or only spaces) is `fallback` (the planner's default). False, with *why naming the field by `label` and saying what
 	// was typed (its printable letters, cut), for anything else: letters, a sign, a fraction, a number outside the range, more than 9 digits. *value is set only on true
 	bool AlienAutoWaypoint_ParseCount(std::string const &typed, int32_t least, int32_t most, int32_t fallback, char const *label, int32_t *value, std::string *why);

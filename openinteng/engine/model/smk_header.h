@@ -72,7 +72,7 @@ namespace model
 	bool MessageFmvNumber(std::string const &name, int32_t *number);
 	std::string MessageFmvName(int32_t number);   // "message<n>.smk"
 
-	// THE WHOLE FILM READ BACK (the owner's Blind Melon film, 2026-11-30, through Bishop: "Write tests to prevent this", "make a safeguard for it"): every frame of a
+	// THE WHOLE FILM READ BACK (the owner's Blind Melon film, 2026-11-30: "Write tests to prevent this", "make a safeguard for it"): every frame of a
 	// Smacker file read as hostile input, as the game's player walks it (Barry Duncan's SmackerDecoder: the frame sizes, the frame types, the trees, then each frame's
 	// palette, its sound packets and its picture), so a film that is cut short, or whose header says more than it holds, is found before it is put where the game
 	// plays it. The Video mode checks each film it saves with it, read back from the disk (video_mode.cpp).

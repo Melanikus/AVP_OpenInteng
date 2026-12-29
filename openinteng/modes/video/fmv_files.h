@@ -1,4 +1,4 @@
-// fmv_files.h: the user's FMVs as the game finds them, for the editor to list and check (the owner's addition 11-18, through Bishop: "the editor reads the user's FMVs, the same
+// fmv_files.h: the user's FMVs as the game finds them, for the editor to list and check (the owner's addition 11-18: "the editor reads the user's FMVs, the same
 // way it reads custom sounds and textures"). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Facts: AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md.
 //

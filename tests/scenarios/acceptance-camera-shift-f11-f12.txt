@@ -20,7 +20,7 @@ key F11
 wait 200
 # F11 without Shift RESTORES slot 10, as inteng's FUN_004705a0 does: the start set it to the origin (FUN_00447550 ends with FUN_00470550(10),
 # startup-trace.md section 6). So the proof that Shift+F11 saved nothing is where F11 puts the camera: the origin, not 1000 2000 3000.
-# (Changed 2026-11-17 by Dietrich: this step said "expect-status-not Camera position restored", which held only while the harness left
+# (Changed 2026-11-17: this step said "expect-status-not Camera position restored", which held only while the harness left
 # Shift down after "key F11 shift", so this F11 was a Shift+F11 too; since the harness lets Shift go, it is a plain F11.)
 expect-status Camera position restored (F11)
 expect-field camera 0 0 0 0 0
