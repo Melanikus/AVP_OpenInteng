@@ -24,6 +24,15 @@
 #include "water_look_game.h"
 #include "editor_window.h"      // EditorWindow_DragRule
 
+// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THE SKY'S READ AGAIN (SK-5): the game takes the level's sun and star system off and puts them on again from the records the editor hands it, and the put-on starts the
+// clock from the system's start, running. The ask lasts exactly this call (level_view.h LevelView_StarClockAsk): the clock is kept when the system put on is the same one that was on, and not otherwise
+static bool ReadSkyAgainKeepingTheClock(std::vector<char> const &records)
+{
+	LevelView_StarClockAsk const askedOfTheClock;
+
+	return host::WaterLookGame_ReadSkyAgain(records);
+}
+
 namespace
 {
 	// THE GAME'S OWN RIPPLE: every ripple the game makes is this high, a splash (a particle landing in water) and something moving through water alike
@@ -137,7 +146,7 @@ namespace
 			return;
 		}
 
-		if (sun != handedSun && host::WaterLookGame_ReadSkyAgain(records))
+		if (sun != handedSun && ReadSkyAgainKeepingTheClock(records))
 		{
 			handedSun = sun;
 			handedShips = ships;
@@ -313,7 +322,7 @@ bool host::WaterLook_ReadTheSkyAgain()
 	std::vector<char> ships;
 	std::vector<char> water;
 
-	if (!open || !open->Level() || !HeldRecords(open, &records, &sun, &ships, &water) || !host::WaterLookGame_ReadSkyAgain(records))
+	if (!open || !open->Level() || !HeldRecords(open, &records, &sun, &ships, &water) || !ReadSkyAgainKeepingTheClock(records))
 	{
 		return false;
 	}

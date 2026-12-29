@@ -10865,6 +10865,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				// and while a window WAITS its turn (level_reopen.h LevelReopen_MayGo): asked here so the level is not tried twice; LevelReopen_Open asks it too
 				bool const mayGo = running || LevelReopen_MayGo(&why);
 
+				// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THIS RELOAD (SK-5): the level now open is let go and opened again below, a failed first try opened again by the second, and the one ask covers both tries; it is
+				// taken back when this block ends (level_view.h LevelView_StarClockAsk)
+				LevelView_StarClockAsk const askedOfTheClock;
+
 				bool const reopened = !running && mayGo && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
 
 				printf("AVP_OpenInteng: reopen: %s\n", reopened ? ("the level " + name + " opened again").c_str() : ("not opened again: " + (name.empty() ? std::string("no level is open") : why)).c_str());
@@ -13820,6 +13824,10 @@ static std::string ShapesReopenTheLevel()
 
 	// A failed open leaves the editor holding NO level, and its caller opens the level before again (level_reopen.h): here that is this same level, so the
 	// second call IS that open again (the SHOULD 2). Both failing: the status line says so.
+	// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THIS RELOAD (SK-5): the level now open is let go and opened again below, a failed first try opened again by the second, and the one ask covers both tries; it is
+	// taken back when this function returns (level_view.h LevelView_StarClockAsk)
+	LevelView_StarClockAsk const askedOfTheClock;
+
 	bool const opened = LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why);
 
 	if (!opened)
@@ -16624,6 +16632,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
 		StateLine_Add("texturewindow", onTextureMap ? TextureWindow_Words() : std::string("off"));   // Texture Map: what a record of the texture window's ring holds (TM-15's scenes remember it and compare it after a step)
 		StateLine_Add("texturerings", onTextureMap ? TextureRings_Words() : std::string("off"));   // Texture Map: the polygon screen's edits ring, the texture window's own ring (held / forward open), the current texture and the area (texture_shared.h)
+		StateLine_Add("skyclock", LevelView_StarClockWords());   // the star system's clock and whether it is held (SK-5: a reload of the view keeps it)
 		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)
 		StateLine_Add("plotbudget", std::to_string((unsigned long long)AutoPlotCommand_ModuleBudget()));   // THE PLOT'S BUDGET a run uses: the cells an AI module's searches may look at (autoplot_command.h)

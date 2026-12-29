@@ -36,6 +36,8 @@
 #include "extents.h"
 
 #include "camera_start.h"
+#include "star_clock_ask_depth.h"   // how many star clock asks stand: only the outermost asks
+#include "sun_light.h"   // the star system's clock, kept across the view's reload (SK-5)
 
 #include <algorithm>
 #include <chrono>
@@ -3357,6 +3359,50 @@ void LevelView_Close()
 	levelIsOpen = false;
 }
 
+// the asks that stand, so that only the outermost asks and takes back (star_clock_ask_depth.h)
+static host::StarClockAskDepth &StarClockAsksNow()
+{
+	static host::StarClockAskDepth depth;
+
+	return depth;
+}
+
+LevelView_StarClockAsk::LevelView_StarClockAsk()
+{
+	if (StarClockAsksNow().Enter())
+	{
+		SunLight_KeepClockOnNextSet(true);
+		return;
+	}
+
+	// an ask made inside another is left to the outer one, and said once
+	static bool said = false;
+
+	if (!said)
+	{
+		said = true;
+		LogString("star clock: an ask made inside another is left to the outer one");
+	}
+}
+
+LevelView_StarClockAsk::~LevelView_StarClockAsk()
+{
+	if (StarClockAsksNow().Leave())
+	{
+		SunLight_KeepClockOnNextSet(false);
+	}
+}
+
+std::string LevelView_StarClockWords()
+{
+	if (!SunLight_SystemInUse())
+	{
+		return "off";
+	}
+
+	return "clock " + std::to_string((long long)SunLight_SystemClockNow()) + (SunLight_SystemClockHeld() ? " held" : " running");
+}
+
 bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 {
 	if (!levelIsOpen || !openedName[0])
@@ -3366,6 +3412,11 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 	}
 
 	FlyCamera ignored;   // the camera stays the editor's own
+
+	// THE STAR SYSTEM'S CLOCK IS KEPT ACROSS THIS RELOAD (SK-5): the game's load below takes the star system off and puts it on again (SunLight_SetSystem(0), then the level's own), both
+	// inside LevelView_Open, and the put-on starts the clock from the system's start, running. The ask lasts exactly this one load: it is made here and taken back when this function returns, by
+	// whatever way (shown or not, a refused copy and its reopen included)
+	LevelView_StarClockAsk const askedOfTheClock;
 
 	showingAFile = true;
 	bool const shown = LevelView_Open(levelName, &ignored, why, whySize);
@@ -3381,6 +3432,7 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 	}
 
 	showingAFile = false;
+
 	return shown;
 }
 

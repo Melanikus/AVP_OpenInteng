@@ -106,6 +106,23 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
 // this says whether the level holds any (Texture Map's Anim rows wait for one, as inteng's do)
 bool LevelView_HasPictureList();
 
+// THE ASK THAT THE STAR SYSTEM'S CLOCK BE KEPT ACROSS ONE LOAD (SK-5). The game's load of a level takes its star system off and puts it on again, and the put-on starts the clock from the system's
+// start, running. This object asks, when it is made, that the next put-on keep the clock (and its hold) if the system put on is the same as the one that was on, and takes the ask back when it goes out
+// of scope, by whatever way the function returns, so an ask never outlives its load. Every caller that reopens the level now open makes one (LevelView_ShowFile, ShapesReopenTheLevel, the harness
+// reopen) and so does the sky's read again (water_look.cpp), before its first try, so the one ask covers a retry too; LevelReopen_Open itself makes none, and All stock maps, which opens other levels, never does. Guards never nest: an inner one's
+// take-back would drop what the outer one's unload found, so only the outermost one asks and takes back (star_clock_ask_depth.h), an inner one says so once in the log.
+class LevelView_StarClockAsk
+{
+public:
+	LevelView_StarClockAsk();
+	~LevelView_StarClockAsk();
+	LevelView_StarClockAsk(LevelView_StarClockAsk const &) = delete;
+	LevelView_StarClockAsk &operator=(LevelView_StarClockAsk const &) = delete;
+};
+
+// The star system's clock as the state line says it (SK-5): "off" with no system on, else "clock <the clock, system steps> held" or "clock <the clock> running"
+std::string LevelView_StarClockWords();
+
 // Draws one frame of the open level, as seen from camera. With savePictureTo, the finished frame is also saved there as a PNG picture
 // before it's shown: that's how a run proves what it drew, with nobody watching. Gives back false only if a picture was asked for and
 // couldn't be saved. With addToFrame, the editor's panels are added to the frame after the level and before it is finished, as the game adds
