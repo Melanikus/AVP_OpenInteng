@@ -66,7 +66,7 @@ namespace host
 		extern unsigned char const kText55[4518];   // surfaceRelief.psh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText56[3537];   // surfaceRelief.vsh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText57[1528];   // surfaceScene.psh.glsl, in shader_text_glsl_data_2.cpp
-		extern unsigned char const kText58[5007];   // surfaceScene.vsh.glsl, in shader_text_glsl_data_2.cpp
+		extern unsigned char const kText58[5166];   // surfaceScene.vsh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText59[2335];   // surfaceSceneCompare.psh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText60[2628];   // surfaceSceneReplay.vsh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText61[2815];   // surfaceStatic.vsh.glsl, in shader_text_glsl_data_2.cpp
