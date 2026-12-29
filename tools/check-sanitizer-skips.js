@@ -14,7 +14,7 @@
 //       or (undefined_behavior_sanitizer)) is read. Its side that the sanitizer's build takes must print the runner's line for a row the list names for that test,
 //       and print no row the list does not name: a branch that prints nothing would leave a case out without a word, so it is refused. A branch this cannot read (an
 //       #elif, a condition with more in it than the sanitizer) is refused, in words. A row of the list that no branch prints is refused too: it would let a skip in
-//       unseen later.
+//       unseen later. And a row left out ANYWHERE ELSE, printed in every build or on a branch's plain side, is refused: a plain run would leave it out.
 //   --list <file> and --tests <folder> read another list or tests folder (tools/check-sanitizer-skips-test.js gives them its own); run from the repository's root.
 //
 // It exits 0 when everything holds, 1 (and why, line by line) when not, 2 when it is asked wrongly. It reads files as text and runs nothing.
@@ -147,7 +147,7 @@ function Branches(listFile, testsFolder) {
 	for (const file of SourceFiles(testsFolder, [])) {
 		const got = ReadText(file, 'a test\'s source');
 		if (got.error) { refused.push(got.error); continue; }
-		if (!kSanitizerWord.test(got.text)) { continue; }
+		if (!kSanitizerWord.test(got.text) && !/SKIPPED UNDER THE SANITIZER/.test(got.text)) { continue; }   // (a file with neither has no branch and no row left out)
 		const test = path.basename(file).replace(/\.[^.]+$/, '');
 		const rel = path.relative(testsFolder, file).split(path.sep).join('/');
 		const stack = [];
@@ -188,6 +188,9 @@ function Branches(listFile, testsFolder) {
 			// a line inside: what it prints in the runner's words, on each branch whose sanitizer side this is
 			const m = /SKIPPED UNDER THE SANITIZER ([^"\\]+)/.exec(line);
 			if (!m) { return; }
+			// (a row left out where no branch's sanitizer side holds it, printed in every build or on the plain side: a plain run would leave it out, where it is
+			// proven, so it is refused; the Linux plain job's log is read by nothing else)
+			if (!stack.some(frame => frame && frame.now === frame.side)) { refused.push(at + ': a row left out where no sanitizer branch holds it (a plain build would leave it out too): ' + m[1].trim()); return; }
 			for (const frame of stack) {
 				if (frame && frame.now === frame.side) { frame.printed.push(m[1].trim()); }
 			}

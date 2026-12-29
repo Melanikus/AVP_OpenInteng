@@ -103,6 +103,8 @@ Expect('a condition with more in it than the sanitizer: refused, as one it canno
 Expect('an #elif in a branch on the sanitizer: refused', Run(Tests(Object.assign({}, all, { 'win_test.cpp': winNamed.replace('#else', '#elif defined(_WIN32)') }))), 1, '#elif');
 Expect('a branch not closed before the file ends: refused', Run(Tests(Object.assign({}, all, { 'helper_test.cpp': '#ifdef __SANITIZE_ADDRESS__\n\tputs("  SKIPPED UNDER THE SANITIZER (17) x");\n' }))), 1, 'not closed');
 Expect('a row of the list that no branch prints: refused', Run(Tests({ 'linux/crash_test.cpp': crashNamed, 'win_test.cpp': winNamed })), 1, 'a row no branch of other_test prints');
+Expect('a row left out printed in every build, outside any branch on the sanitizer: refused (a plain run would leave it out)', Run(Tests(Object.assign({}, all, { 'helper_test.cpp': '\tputs("  SKIPPED UNDER THE SANITIZER (17) x");\n' }))), 1, 'no sanitizer branch holds it');
+Expect('a named row on the sanitizer side and another on the plain side: the plain one refused', Run(Tests(Object.assign({}, all, { 'win_test.cpp': winNamed.replace('\tRunIt();', '\tputs("  SKIPPED UNDER THE SANITIZER (17) plain");') }))), 1, 'no sanitizer branch holds it');
 Expect('a branch nested in another #if is read the same', Run(Tests(Object.assign({}, all, { 'win_test.cpp': '#ifdef _WIN32\n' + winNamed + '#endif\n' }))), 0, '3 read');
 const badList = path.join(tmp, 'bad.txt'); Write(badList, 'windows | win_test | (17)\n');
 Expect('a list row that is not <system> | <test> | <row> | <why>: refused', Run(Tests(all, badList)), 1, 'a row that is not');
