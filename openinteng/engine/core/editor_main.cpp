@@ -897,6 +897,7 @@ bool LoadTheMenus()
 // A click on the level's view waits here until the next frame has been drawn, because the game's camera and its list of what's on screen
 // are only that frame's right after it's drawn (pick_game.h). The place is in the view's own pixels. (Added 2026-11-14.)
 bool pickAsked = false;
+static unsigned long long viewPicksMade = 0;   // the presses the view's pick has answered since the start (the harness's viewpicks: a screen that takes no press makes none)
 bool pickInBox = false;   // the pick is a click in the 3D view's quarter of the window (the three views): its place is from the quarter's corner
 bool pickWithS = false;   // S was held at the press on the Strategy Data screen (inteng's S + click: select by texture)
 static bool pickDelete = false;   // the Delete key was held at the press (Module Linking's un-pick, row ML-M-61)
@@ -9263,7 +9264,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				}
 			}
 
-			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, Page Up / Page Down: the previous / next shape, S: pick from the list)
+			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, , / .: the previous / next shape, S: pick from the list)
 			if (chooserActive && message == kMsgKeyDown && ShapeChooserKey(wParam))
 			{
 				return 0;
@@ -10055,6 +10056,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (answer == ui::MenuAnswer::Nothing && host::VideoModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
 			{
 				host::VideoModeScreen_Press(at.x, at.y);
+				return 0;
+			}
+
+			// the Shape Chooser has a press outside the panels and does nothing with it, as with its keys (inteng reads no mouse word there: SC-F2)
+			if (answer == ui::MenuAnswer::Nothing && chooserActive && !OnAPanel(at.x, at.y))
+			{
 				return 0;
 			}
 
@@ -15724,6 +15731,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			snprintf(selectedColourWord, sizeof(selectedColourWord), "%06x", (unsigned)(selectedColour & 0xFFFFFFu));
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
 			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
+			StateLine_Add("viewpicks", std::to_string(viewPicksMade));   // the harness's: how many presses the view's pick has answered since the start
 			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
@@ -16693,6 +16701,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		if (pickAsked)
 		{
 			pickAsked = false;
+			viewPicksMade++;
 			host::PickReport const picked = pickInBox ? PickGame_AtClick(pickX, pickY, threeMainBox.width, threeMainBox.height)
 				: PickGame_AtClick(pickX, pickY, view.right - view.left, view.bottom - view.top);
 
