@@ -27,10 +27,12 @@ T
 chmod +x "$t/tool"
 echo "clip" > "$t/ok-control.mp4"
 mk() { rm -rf "$t/f"; mkdir "$t/f"; for n in "$@"; do echo x > "$t/f/$n"; done; }
+goRow=0
 go() {   # <name> <pass | words> <folder files...>: FFH_TIMEOUT=2
 	local name=$1 want=$2; shift 2
 	mk "$@"; local rc=0 out
-	out=$(FFH_TOOL_IS_PLAIN=1 FFH_TIMEOUT=2 bash "$run" "$t/tool" "$t/f" "$t/rep-$RANDOM" "${CONTROL:-$t/ok-control.mp4}" 2>&1) || rc=$?
+	goRow=$((goRow + 1))   # each row its own reports folder by count: a random name can come twice in one run, and the runner refuses a folder that is there already
+	out=$(FFH_TOOL_IS_PLAIN=1 FFH_TIMEOUT=2 bash "$run" "$t/tool" "$t/f" "$t/rep-$goRow" "${CONTROL:-$t/ok-control.mp4}" 2>&1) || rc=$?
 	if [ "$want" = pass ]; then [ "$rc" -eq 0 ] && ok "$name" || bad "$name (exit $rc): $out"
 	else if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -qF -- "$want"; then ok "$name"; else bad "$name (exit $rc, wanted '$want'): $out"; fi; fi
 }
