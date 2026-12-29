@@ -5535,6 +5535,30 @@ static void TextureAnimCommand(int32_t command)
 		return;
 	}
 
+	// THE NINETEEN ROWS WAIT FOR A PICTURE (TM-10; anim_front.h): inteng runs each Anim row only when the texture screen holds a picture (its count at +6 is not 0: CMP word ptr [state + 6] / JZ, 0x54e353 for
+	// Select, 0x54e371 for Create, and the others after them, dump-full-4:7421-7537), and does nothing otherwise. Ours has no such test and Create wrote polygons naming picture 0 into a level that has none (PolyEdit_MakeTextured
+	// gives picture 0 to a polygon that has none), a number with nothing behind it in a file of ours for the game's loader to meet. So no row does anything on a level with no picture, here or in inteng.
+	if (host::AnimRowNeedsAPicture(command))
+	{
+		std::vector<LevelViewPicture> pictures;
+		std::vector<host::AnimPicture> seen;
+
+		if (LevelView_Pictures(&pictures, 4096))
+		{
+			for (LevelViewPicture const &picture : pictures)
+			{
+				seen.push_back({ picture.texture, picture.width, picture.height });
+			}
+		}
+
+		// the level's own list of pictures first (a level with none still has textured polygons, which name pictures: those are what LevelView_Pictures lists), then the pictures themselves
+		if (!LevelView_HasPictureList() || !host::AnimLevelHasAPicture(seen.data(), seen.size()))
+		{
+			statusWords = "Anim: the level has no picture, so no Anim row does anything (inteng's rows wait for one)";
+			return;
+		}
+	}
+
 	TextureDropImported();
 
 	// THE FRONT STEP (inteng's FUN_005702e0, before eight rows: Play, Sequence Next / Previous / Add / Copy, Frame Next / Previous / Add; anim_front.h): the selected polygons are

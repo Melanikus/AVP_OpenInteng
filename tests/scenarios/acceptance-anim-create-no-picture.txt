@@ -1,0 +1,29 @@
+# ACCEPTANCE (red first): NO ANIM ROW DOES ANYTHING ON A LEVEL WITH NO PICTURE (TM-10; anim_front.h AnimRowNeedsAPicture).
+# inteng runs each of the nineteen Anim rows only when the texture screen holds a picture: CMP word ptr [state + 6], 0 then JZ (0x54e353 for Select, 0x54e371 for Create, the others after them;
+# dump-full-4:7421-7537; the count is made at 0x555d99-0x555da4 and is 0 for a level with no pictures). Ours had no such test: Anim > Create on an untextured triangle made it textured with picture 0
+# (PolyEdit_MakeTextured gives picture 0 to a polygon with none) and an animation of it, so a level with no list of pictures was changed to one whose polygon names a picture it has not got.
+# The level: the stock Invasion made by make_nopicture_level without its BMPNAMES chunk (the editor's own save refuses such a level, so the maker writes with the chunk library's file writer). Polygon 131
+# of Bigtube06 (object row 166) is a plain untextured triangle, as texture-map-anim-untextured picks it.
+# RED on main: Create says "Created 1 polygon" and the level has changed (levelchanged 1). GREEN with the gate: the status says the level has no picture and nothing is written (levelchanged 0).
+make-level make_nopicture_level.exe {datadir}/avp_rifs/Invasion.RIF {datadir}/avp_rifs/Invasion-nopicture.rif
+start-args -viewmode headlight
+level {datadir}/avp_rifs/Invasion-nopicture.rif
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+pick-poly 166 131
+expect-status 1 selected
+state
+expect-field levelchanged 0
+item 0x9e
+wait 800
+state
+expect-status Anim: the level has no picture, so no Anim row does anything
+expect-field levelchanged 0
+# Play All says the same words (it is one of the nineteen)
+item 0xa3
+wait 500
+state
+expect-status Anim: the level has no picture, so no Anim row does anything
+expect-field levelchanged 0
