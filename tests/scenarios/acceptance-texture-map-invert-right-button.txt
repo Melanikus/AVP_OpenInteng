@@ -1,0 +1,22 @@
+# ACCEPTANCE (red first): TM-13, Selection > Invert's wait is ended by the right button as well as by Esc. inteng's wait for the object to invert says "RMB : Cancel" and ends on the right button (its
+# third line). Ours ended it on Esc only, so after a right click the next left click still inverted the object under it (the variable's own note says "right click or Esc: cancel").
+# The steps: Invasion, Mode > Texture Map, Selection > Invert (the status asks for an object), a right click on the view (the wait is over: the status says the invert was cancelled), then a left click
+# on a polygon: it is selected as a plain click selects it, not turned over.
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+camera -7764 2852 10527 0
+item 0x46
+expect-screen Texture Map
+item 0x101
+expect-status Invert selection for which object
+click-view 0.50 0.60 right
+wait 300
+state
+expect-status invert cancelled
+click-view 0.50 0.60
+wait 300
+state
+expect-status-not selection inverted
+expect-status 1 selected

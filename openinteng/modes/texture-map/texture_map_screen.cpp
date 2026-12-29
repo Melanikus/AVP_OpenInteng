@@ -2627,7 +2627,7 @@ void TextureMapCommand(int32_t command)
 			// case 0xff: a TEXT dialog with one field (FUN_00474170, FUN_00474340 reads it); out of range is a MESSAGE "Angle needs to be from 0 to 180"; then TextureSelectByAngle (FUN_0056e240) runs
 			host::DialogField angle;
 
-			angle.text = "";
+			angle.text = "0";   // inteng's window starts at 0 (FUN_00474170 sets its field through the "%d" setter, format 0x5d1268; TM-8)
 			DialogText("Select polygons based on angle away from vertical.\nPlease enter an angle from 0 to 180", { angle }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.empty())
@@ -2925,9 +2925,9 @@ void TextureMapCommand(int32_t command)
 			host::DialogField u, v;
 
 			u.label = "u shift";
-			u.text = "";
+			u.text = "0";   // both fields start at 0 (FUN_00474350, the "%d" setter; TM-8)
 			v.label = "v shift";
-			v.text = "";
+			v.text = "0";
 			DialogText("Shift uv coordinates by how much?", { u, v }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.size() < 2)
@@ -2954,7 +2954,7 @@ void TextureMapCommand(int32_t command)
 			// case 0x134: a TEXT dialog "How much would you like to scale the uv coordinates by?" (FUN_004747f0 and FUN_00474a10 set its field, FUN_00572200 applies it)
 			host::DialogField factor;
 
-			factor.text = "";
+			factor.text = "1";   // 1.0 through "%f" (format 0x5d3f10) with its trailing zeros and the point cut: "1" (FUN_004747f0; TM-8)
 			DialogText("How much would you like to scale the uv coordinates by?", { factor }, [](int32_t answer, std::vector<std::string> const &texts)
 			{
 				if (answer != host::kDialogOk || texts.empty())
@@ -3105,7 +3105,7 @@ void TextureMapCommand(int32_t command)
 		case 0xbf: case 0xc0: case 0xc1: case 0xc2: TextureNodes_Command(command); break;   // O / Shift+O / V / Shift+V: FUN_00571310 / FUN_00571910 (texture_nodes.h, TM-C H5)
 		case 0x101:
 			textureInvertPending = true;
-			statusWords = "Invert selection for which object? Click one. A : All Shapes, Esc : Cancel";
+			statusWords = "Invert selection for which object? Click one. A : All Shapes, RMB or Esc : Cancel";
 			break;
 		default:
 			statusWords = "Texture Map: that item is not built yet";
@@ -5533,6 +5533,30 @@ static void TextureAnimCommand(int32_t command)
 	{
 		statusWords = "Anim: no level is open";
 		return;
+	}
+
+	// THE NINETEEN ROWS WAIT FOR A PICTURE (TM-10; anim_front.h): inteng runs each Anim row only when the texture screen holds a picture (its count at +6 is not 0: CMP word ptr [state + 6] / JZ, 0x54e353 for
+	// Select, 0x54e371 for Create, and the others after them, dump-full-4:7421-7537), and does nothing otherwise. Ours has no such test and Create wrote polygons naming picture 0 into a level that has none (PolyEdit_MakeTextured
+	// gives picture 0 to a polygon that has none), a number with nothing behind it in a file of ours for the game's loader to meet. So no row does anything on a level with no picture, here or in inteng.
+	if (host::AnimRowNeedsAPicture(command))
+	{
+		std::vector<LevelViewPicture> pictures;
+		std::vector<host::AnimPicture> seen;
+
+		if (LevelView_Pictures(&pictures, 4096))
+		{
+			for (LevelViewPicture const &picture : pictures)
+			{
+				seen.push_back({ picture.texture, picture.width, picture.height });
+			}
+		}
+
+		// the level's own list of pictures first (a level with none still has textured polygons, which name pictures: those are what LevelView_Pictures lists), then the pictures themselves
+		if (!LevelView_HasPictureList() || !host::AnimLevelHasAPicture(seen.data(), seen.size()))
+		{
+			statusWords = "Anim: the level has no picture, so no Anim row does anything (inteng's rows wait for one)";
+			return;
+		}
 	}
 
 	TextureDropImported();

@@ -13,8 +13,8 @@
 // - The convexity test of FUN_00564fc0 is worked in doubles with inteng's thresholds (500 and 400 of 65536); inteng works in 16.16 whole numbers. The two can differ for four
 //   corners that sit right on a threshold.
 // - The camera test uses the view direction in the SHAPE's own space. For a module that is the world; for a placed object that has a turn the caller gives the direction turned back.
-// - The pairing of a quad's two triangles is kept as SHPMRGDT numbers only when the shape HAS a SHPMRGDT chunk (inteng's pairing, FUN_0055a360, is not read). Without one the two
-//   triangles stay two triangles, which is how the game's loader treats a shape with no merge data.
+// - The pairing of a quad's two triangles is kept as SHPMRGDT numbers only when the shape HAS a SHPMRGDT chunk, and only when PolyEdit_Joinable (inteng's FUN_0055a360) passes the two
+//   triangles; else they stay two triangles, which is how the game's loader treats a shape with no merge data.
 //
 // THE RULES (a level's bytes are hostile; Tao 1 and 3): every corner number is checked against the shape's points; the count of polygons is checked against kMostShapePolygons; the
 // level is changed only through OpenLevelFile::ReplaceLevel, which reads it with the game's own loader and swaps it in only if the loader takes it.
