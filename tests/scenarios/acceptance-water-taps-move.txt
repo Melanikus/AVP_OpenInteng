@@ -1,7 +1,7 @@
 # WATER SOURCES AND DRAINS, A PROOF: the mouse gizmo moves and turns a tap like any other object. A source shows the centre ball, the three move arrows and the three turn rings; a drain turns
 # nothing, so it shows no turn ring. Drag along y moves the source (the status says how far), a turn ring turns it (the stored turn changes), Ctrl+Z takes the last drag back, Esc during a drag puts
 # the tap where it was, and the saved copy holds the tap where the last kept drag left it, read by the game's own loader. RED on the build before the code: Create has no Water Source (AvPx).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

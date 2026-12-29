@@ -2,7 +2,7 @@
 # shifted by 7 3, so they differ from RndSwitch1's (checked by uv_verify); then polygons 0 and 5 of RndSwitch1 are From Multiple (references 0 and 5), polygons 0 and 5 of RndSwitch2 are To Multiple (references 0 and 5), T is pressed, and a saved copy shows polygons 0 and 5 of RndSwitch2 with exactly
 # RndSwitch1's coordinates and picture again. The polygons are picked by number (pick-poly), so the proof does not depend on what is on the screen.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

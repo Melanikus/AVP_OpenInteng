@@ -2,7 +2,7 @@
 # right-click in the view, the pop-up lists Select Hierarchy, Select Sequence, Add delta, Remove delta, Flag delta, Add keyframe flag, Remove keyframe flag; Select Sequence is clicked (the opened file is hnpcalien: one
 # hierarchy), the sequence is picked by clicking its name in the list dialog, P plays it, and a cascade entry (Add keyframe flag) opens its items as the next pop-up, where the first item is clicked.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/hnpcalien.rif
+level {datadir}/avp_rifs/hnpcalien.rif
 pictures on
 state
 item 0xcf

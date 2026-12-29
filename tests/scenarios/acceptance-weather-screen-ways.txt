@@ -2,7 +2,7 @@
 # is Weather (The level's weather...), Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete) and Mode (Exit); Mode > Exit goes back to the hub; entering again works; the window's close from the screen with nothing changed closes
 # quietly (close-editor quiet passes only when no "Save changes?" is asked). The same with a tap made: acceptance-weather-screen-close-asks; AvPx off: acceptance-water-taps-avpx-off.
 # RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

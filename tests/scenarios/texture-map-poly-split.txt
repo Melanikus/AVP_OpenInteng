@@ -2,7 +2,7 @@
 # those two polygons with a new placed object round it, the old shape two polygons fewer (verify_poly split2).
 # Run: LANE=T4 LEVEL=Invasion bash AvP-docs\tools\hicks\drive-scenario-poly.sh <tree> <this file> <name>  (build the verifier first: AvP-docs\tools\hicks\build-verify.sh <tree> poly)
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

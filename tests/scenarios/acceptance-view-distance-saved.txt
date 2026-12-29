@@ -2,7 +2,7 @@
 # FUN_004732a0 writes it at the end; ours keeps it as ViewDistance= in AVP_OpenInteng.ini (inteng's units, 100 to the millimetre), written when it changes, read at the start.
 # Module Linking's J adds 500,000 for each frame it is held (FUN_004c1a90, ModuleLinkingViewPass); held for 300 ms at inteng's 25 frames a second it is over 2,000,000, and the file
 # then says so (the start's 1,000,000 begins with a 1, the new value with 2 to 9).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -3,7 +3,7 @@
 # named, the flips are exactly uv_model's FlipU / FlipV over the lowest picture's window (128 x 128 on Invasion), wrap and tile are exactly uv_project's ProjectCorners for some polygon's plane, and nothing else in the file changed.
 # Run: VERIFY=texmap LEVEL=Invasion AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name>   (the runner builds the verifier into apone-harness-out/verify_texmap)
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

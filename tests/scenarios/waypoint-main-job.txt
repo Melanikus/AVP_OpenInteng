@@ -2,7 +2,7 @@
 # the base, click on waypoint 0 in the top view, link the two, Edit Extents (mode 2: page 4), drag a face of waypoint 0's box in the top view, the minimise and Centre Edit items, Finish Extent Edit, Save a copy, and read the copy back with the library.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/waypoint-main-job.txt
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

@@ -1,7 +1,7 @@
 # HIERARCHY, the view items: Adaptive Degradation (0x45), Dummy Objects (0x5c), Dummy Object Size (0x5d), Alien (0x3c), Marine (0x3d) and Help (0x38): each says what it did on the status line; Help shows
 # its two pages as two texts over the view. (The view follows them as the view and the avpx hooks allow: the dummy cube and the projection scale are tracked in the board.)
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 item 0xcf

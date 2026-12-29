@@ -2,7 +2,7 @@
 # shape has one polygon less, every polygon left is in the original, the other shapes are the original's.
 # Run: LANE=T4 LEVEL=Invasion VERIFY=poly AvP-docs\tools\hicks\drive-scenario-poly.sh <tree> <this file> <name>
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

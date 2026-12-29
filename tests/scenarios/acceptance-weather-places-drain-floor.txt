@@ -1,6 +1,6 @@
 # CREATE'S PLACES, THE DRAIN (tap_places.h): looking down at a floor (the camera at 0 0 0, 45 degrees down) Create > Water Drain (AvPx) makes the drain AT THE FLOOR'S HEIGHT: the place is where the view's middle meets the floor, read
 # back from the saved copy by the game's own loader. RED on the build before the rule only through the wall scene (acceptance-weather-places-drain-wall); this is the control that a floor still takes one.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

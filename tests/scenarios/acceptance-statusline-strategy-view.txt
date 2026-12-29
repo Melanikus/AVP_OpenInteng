@@ -5,7 +5,7 @@
 # A read-only stock Genshd1 opened as a double click: medoor01 (a Door) and message03 (a Message), whose number names FMVs\message<n>.smk in the run's data folder (there or not: the
 # words start "FMVs\message" or "No FMVs\message" either way).
 # RED on the bishop-int before it (284c0877): the edit view draws no status line at all, so statusdrawn never holds the FMV's or the refusal's words.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

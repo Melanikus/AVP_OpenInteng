@@ -1,6 +1,6 @@
 # COPY TEXTURING > multiple (hidden run, Invasion): the states of From Multiple and To Multiple after the first patch is finished and the mode is left and entered again. RndSwitch1 and RndSwitch2 (object rows 148 and 147), polygons picked by number.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

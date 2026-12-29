@@ -2,7 +2,7 @@
 # the largest multiple of 500,000 below 2^31, a named FAULT GUARD: inteng's keys have no bound and a held key wraps its signed int). The path: the saved distance, the hub's H held.
 # A saved ViewDistance= above the old cap of 100,000,000 is kept as it is ("View Distance :%d" is the distance / 500,000), and H takes it past 100,000,000.
 #ini ViewDistance=150000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

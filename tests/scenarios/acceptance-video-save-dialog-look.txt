@@ -12,8 +12,8 @@
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 make-level verify_videomake.exe make {datadir}/clip.mp4 6 --again
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args -r1024x768 C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args -r1024x768 {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-field-has window 1024 768 window

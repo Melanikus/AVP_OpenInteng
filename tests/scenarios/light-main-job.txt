@@ -4,7 +4,7 @@
 # (a click that finds no light keeps the light picked before it, so a grid of clicks ends on a far light; face-light 62 then makes light 62, the nearest to the start camera, the one switched off, which verify_light is told)
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/light-main-job.txt
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

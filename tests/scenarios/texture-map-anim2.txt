@@ -2,7 +2,7 @@
 # Save a copy and anim_verify checks two new records in two groups. Then Play All (0xa3) runs, a picture is taken, and Esc stops it. Pictures 510 (copied), 511 (playing), 512 (stopped).
 # Run: LANE=T4 LEVEL=Invasion AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name>
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 # the click-view below lands on one polygon from the camera the editor used to start at (Invasion's start place); inteng starts at the origin now (startup-trace.md), so the scenario puts the camera there
