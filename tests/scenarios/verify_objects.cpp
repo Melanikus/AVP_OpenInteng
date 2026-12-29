@@ -786,7 +786,9 @@ int main(int argc, char **argv)
 					found += words.size() == 2 && lower(one.name) == lower(words[0]) ? 1 : 0;
 				}
 
-				Check(words.size() == 2 && found == (size_t)atoi(words[1].c_str()), std::string("the copy holds ") + (words.size() < 2 ? "?" : words[1]) + " outside shape(s) of " +
+				long long countWanted = 0;
+
+		Check(words.size() == 2 && WholeNumber(words[1].c_str(), 0, INT_MAX, &countWanted) && found == (size_t)countWanted, std::string("the copy holds ") + (words.size() < 2 ? "?" : words[1]) + " outside shape(s) of " +
 					(words.empty() ? "" : words[0]) + " (it holds " + std::to_string(found) + ")");
 			}
 		}

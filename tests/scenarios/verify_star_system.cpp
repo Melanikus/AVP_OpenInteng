@@ -116,10 +116,39 @@ int main(int argc, char **argv)
 	// pace=<n> (added 2026-12-14: Sky > Pace of the system...), last: the system's pace must be n real milliseconds a system hour
 	int paceAsked = -1;
 
+	// the number of a last word pace=<n> (2026-12-29), before the word is taken off the line (checker_arguments.h)
+	for (std::string const &refused : {
+		(argc >= 3 && strncmp(argv[argc - 1], "pace=", 5) == 0 ? checker_arguments::WholeNumberAfter("verify_star_system", argc, argv, argc - 1, 5, 0, 2147483647L) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc >= 3 && strncmp(argv[argc - 1], "pace=", 5) == 0)
 	{
 		paceAsked = atoi(argv[argc - 1] + 5);
 		argc--;
+	}
+
+	// words it reads by meaning (2026-12-29), after the pace word is off the line: the counts and the body numbers are whole numbers, and "-" stands in for a start or a body that is not checked
+	for (std::string const &refused : {
+		checker_arguments::WholeNumber("verify_star_system", argc, argv, 2, 0, 1000),
+		(argc > 3 && strcmp(argv[3], "-") != 0 ? checker_arguments::WholeNumber("verify_star_system", argc, argv, 3, -2147483647L, 2147483647L) : std::string()),
+		(argc > 4 && strcmp(argv[4], "-") != 0 ? checker_arguments::WholeNumber("verify_star_system", argc, argv, 4, 0, 1000) : std::string()),
+		(argc > 4 && strcmp(argv[4], "-") != 0 ? checker_arguments::WholeNumber("verify_star_system", argc, argv, 5, -2147483647L, 2147483647L) : std::string()),
+		checker_arguments::WholeNumber("verify_star_system", argc, argv, 6, 0, 1000),
+		checker_arguments::WholeNumber("verify_star_system", argc, argv, 7, -2147483647L, 2147483647L)
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
 	}
 
 	if (argc < 2 || argc > 8 || argc == 5 || argc == 7)

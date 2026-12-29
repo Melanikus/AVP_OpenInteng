@@ -156,6 +156,35 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): the numbers of its module and level groups (a loop over the groups, before anything is opened; a word that is no group is refused later by the check itself; checker_arguments.h)
+	for (int a = 3; a < argc;)
+	{
+		std::string refused;
+
+		if (strcmp(argv[a], "module") == 0 && a + 3 < argc)
+		{
+			refused = checker_arguments::WholeNumber("verify_acoustic", argc, argv, a + 2, -2147483647L, 2147483647L);
+			refused = refused.empty() ? checker_arguments::DecimalNumber("verify_acoustic", argc, argv, a + 3, -1000000, 1000000) : refused;
+			a += 4;
+		}
+		else if (strcmp(argv[a], "level") == 0 && a + 2 < argc)
+		{
+			refused = checker_arguments::WholeNumber("verify_acoustic", argc, argv, a + 1, -2147483647L, 2147483647L);
+			refused = refused.empty() ? checker_arguments::DecimalNumber("verify_acoustic", argc, argv, a + 2, -1000000, 1000000) : refused;
+			a += 3;
+		}
+		else
+		{
+			break;
+		}
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3)
 	{
 		printf("  FAILED  usage: verify_acoustic <original> <copy> [module <name> <type> <reverb>] ... [level <type> <reverb>]\n");

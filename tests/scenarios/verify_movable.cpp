@@ -213,6 +213,41 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): the numbers of its faces and turn-apart checks (a loop over the checks, before anything is opened; a word that is no check is refused later by the check itself; checker_arguments.h)
+	for (int a = 5; a < argc; a++)
+	{
+		std::string refused;
+
+		if (strcmp(argv[a], "moved") == 0 && a + 1 < argc && strlen(argv[a + 1]) == 1 && strchr("xyz", argv[a + 1][0]))
+		{
+			a++;
+		}
+		else if (strcmp(argv[a], "faces") == 0 && a + 3 < argc)
+		{
+			for (int n = 1; refused.empty() && n <= 3; n++)
+			{
+				refused = checker_arguments::DecimalNumber("verify_movable", argc, argv, a + n, -1000000, 1000000);
+			}
+
+			a += 3;
+		}
+		else if (strcmp(argv[a], "turn-apart") == 0 && a + 2 < argc)
+		{
+			for (int n = 1; refused.empty() && n <= 2; n++)
+			{
+				refused = checker_arguments::DecimalNumber("verify_movable", argc, argv, a + n, -1000000, 1000000);
+			}
+
+			a += 2;
+		}
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 6)

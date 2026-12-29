@@ -127,6 +127,34 @@ int main()
 		Check(after("splitx", 5, 1, 1000).find("from 1 to 1000") != std::string::npos, "and says the range");
 	}
 
+	puts("a decimal number (2026-12-29)");
+	{
+		auto const dec = [](char const *word) {
+			char const *argv[] = {"verify_x", "a", "b", "c", word};
+
+			return DecimalNumber("verify_x", 5, argv, 4, -100, 100);
+		};
+
+		Check(dec("0.5").empty(), "a decimal with a point: accepted");
+		Check(dec("-1.25").empty(), "a negative decimal: accepted");
+		Check(dec("7").empty(), "a whole number: accepted");
+		Check(dec(".5").empty(), "a decimal with no zero before the point: accepted");
+		Check(dec("-0").empty(), "minus zero: accepted");
+		Check(!dec("x").empty(), "a word: refused (atof would read it as 0)");
+		Check(!dec("1.5abc").empty(), "a tail: refused (atof would read 1.5)");
+		Check(!dec("").empty(), "nothing: refused");
+		Check(!dec(".").empty(), "a point alone: refused");
+		Check(!dec("1.2.3").empty(), "two points: refused");
+		Check(!dec("+1").empty(), "a plus: refused");
+		Check(!dec(" 1").empty(), "a space: refused");
+		Check(!dec("1e2").empty(), "an exponent: refused");
+		Check(!dec("nan").empty(), "nan: refused");
+		Check(!dec("inf").empty(), "inf: refused");
+		Check(!dec("100.5").empty(), "above the most: refused");
+		Check(!dec("-100.5").empty(), "under the least: refused");
+		Check(dec("x").find("verify_x: x is not a number from -100 to 100") == 0, "the refusal begins with the program and the word and says the range");
+	}
+
 	puts("a hexadecimal word (2026-12-29)");
 	{
 		auto const hex = [](char const *word) {

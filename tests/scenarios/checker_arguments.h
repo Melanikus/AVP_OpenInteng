@@ -216,6 +216,49 @@ inline std::string HexWord(char const *program, int argc, char const *const *arg
 	return whole ? "" : std::string(program) + ": " + argv[at] + " is not a hexadecimal number of 1 to " + std::to_string(mostDigits) + " digits (word " + std::to_string(at) + ")";
 }
 
+// The word at argv[at], when there is one, must be a decimal number, whole or with a point, from least to most, as written (atof reads "x" as 0 and "1.5abc" as 1.5)
+inline std::string DecimalNumber(char const *program, int argc, char const *const *argv, int at, double least, double most)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	// the word as written: an optional minus, then digits with at most one point ("0.5", "-1.25", "2", ".5"); no plus, no space, no exponent, no "nan" or "inf" (strtod and atof take them)
+	char const *letter = argv[at][0] == '-' ? argv[at] + 1 : argv[at];
+	bool whole = *letter != 0;
+	bool anyDigit = false;
+	bool point = false;
+
+	for (; whole && *letter != 0; letter++)
+	{
+		if (*letter >= '0' && *letter <= '9')
+		{
+			anyDigit = true;
+		}
+		else if (*letter == '.' && !point)
+		{
+			point = true;
+		}
+		else
+		{
+			whole = false;
+		}
+	}
+
+	char *end = nullptr;
+	errno = 0;
+
+	double const value = whole && anyDigit ? strtod(argv[at], &end) : 0.0;
+
+	if (whole && anyDigit && errno != ERANGE && value >= least && value <= most)
+	{
+		return "";
+	}
+
+	return std::string(program) + ": " + argv[at] + " is not a number from " + std::to_string((long long)least) + " to " + std::to_string((long long)most) + " (word " + std::to_string(at) + ")";
+}
+
 // The words from argv[from] on, count of them: given all together or none (a group read only when whole would let a part of it pass unread). argc is the one main gets
 inline std::string GroupWhole(char const *program, int argc, int from, int count)
 {
