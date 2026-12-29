@@ -4,7 +4,7 @@
 # 11-17, as TB-T1): inteng keeps the new sound on Cancel, leaving a "Not Set" sound in the level; ours adds nothing. OK puts it at the end of the list; Edit writes the window back;
 # Remove takes the pick out with no question. dropship ken (Invasion) has two sounds of its own: 0 jet loop.wav, 1 dropship door.wav.
 # Red before PH-8..10 (vph-1: the items do nothing); green with them.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

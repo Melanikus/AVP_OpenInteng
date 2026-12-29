@@ -3,8 +3,8 @@
 # and its shape has an open edge (60 polygons). Cut into 6 pieces with the box ticked, its cuts are closed where it has material and the words count them; P then puts the capped pieces in the
 # level as a TRIAL, the game breaks the missile with them, and when they are gone the level is as it was (no save asked). RED on the editor before this change: the slicer window has no
 # such box (its second tick box is the hull's), and the words never say a cut was closed.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -4,7 +4,7 @@
 # NAMED: S + click is not driven here (the harness cannot hold a key through a click); its code takes it as a plain click on page 0.
 # OURS (2026-12-06): with inteng reading no L here, L steps AvPx lighting's look (view_toggles.h, AVPX LIGHTING); three presses are back at the first.
 # As a person does it: open the file, bar to Strategy Data, click a module, L, M, Insert then a click, Home.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -2,8 +2,8 @@
 # cuts 6; Shape > Apply the new pieces... asks first (what it changes: every object that uses the shape, what it replaces: its 19 pieces), Cancel leaves the level as it was, Apply writes the 6 pieces
 # (the shape now has 6 of its own) and marks the level changed (it is the mapper's edit, saved with the level), and Shape > Put the applied pieces back gives the 19 back. RED on the editor before
 # this change: no Apply in the Shape menu.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

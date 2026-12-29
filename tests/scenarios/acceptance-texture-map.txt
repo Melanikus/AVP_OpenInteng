@@ -3,7 +3,7 @@
 # the questions are answered by clicks on their buttons, and every check looks at the screen or at what the dialog says.
 # EXPECTED TODAY: RED at the first dialog (ours: a prompt line). Finished = every line ok.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 item 0x46

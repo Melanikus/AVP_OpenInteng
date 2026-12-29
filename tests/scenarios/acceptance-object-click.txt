@@ -2,7 +2,7 @@
 # inteng: a left press in Object Placement runs FUN_004d6520 (FUN_004d9af0 0x4da83b-0x4da957): every object of the placement list (the placed shapes AND the special objects) whose block is not
 # hidden is a candidate; FUN_0046ddb0 gives the pixel distance from the pointer to the object's CENTRE projected on the screen; the nearest (0.0 <= d) becomes THE current object (FUN_004d64a0:
 # one object, no Shift set), drawn RED (block +0x64 bit 0x40000000, FUN_004a7cd0 0x4a7eca); Backspace (slot 0xd87a5a) lets go of it. Invasion, opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

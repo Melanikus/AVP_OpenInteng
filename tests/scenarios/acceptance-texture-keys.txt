@@ -5,7 +5,7 @@
 # Red on bishop-int 4f62d6bb (E and R swapped, C tiled, Q / W / I did nothing in the mode), green on the hash with the table.
 # The path: the level opened, Mode > Texture Map, a polygon clicked, the keys pressed.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

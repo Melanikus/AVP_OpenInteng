@@ -3,7 +3,7 @@
 # RED before S-59: ours ran a NAMED stand-in: with the current object holding a strategy, T started a target pick ("Change Target: click the object in the view that is to be the target") and
 # the next click wrote the strategy's first object field.
 # Invasion: the view in front of switch3 (as acceptance-strategy-colours), a click makes it current (it has a strategy); T; a click on another object changes nothing of switch3's strategy.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

@@ -3,7 +3,7 @@
 # with Ctrl (FUN_004b7c50). Checked on the state line only (barshown): the hub 0; Texture Map 1; P: 0; out and in again: still 0 (the flag is kept); P: 1.
 # Red on exe-cache/6ed2e594.exe (Texture Map's bar hidden as the hub's, P not built), green on the hash with P.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-field barshown 0

@@ -7,7 +7,7 @@
 # (strategy_forms_paths.cpp GeneratorRows): Mission, a drop-down of the window's two buttons (Hunt, Path follower), and Path, a drop-down of the level's paths, shown only for a
 # path follower. Hunt is written at once, ExtraMissionData 0 with it (as the window writes them); the Path row goes; Ok ends it as Escape ended the page (StrategyViewEnd).
 # RED before the form: Edit Strategy opened the page, no dialog.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -39,4 +39,4 @@ save-copy
 # entries taken out of its list, 64 -> 52 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} generator02 MissionType 0 ExtraMissionData 0 also minhard also todoor
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101.RIF {copy} generator02 MissionType 0 ExtraMissionData 0 also minhard also todoor

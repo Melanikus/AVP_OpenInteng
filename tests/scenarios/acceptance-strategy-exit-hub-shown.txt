@@ -8,7 +8,7 @@
 #   picture 3, after Exit: the hub's picture again (0.000 of it changed against picture 1), with no green (0.0000).
 # The path: Invasion, the view in front of switch3, Mode > Strategy Data: Normal, then Mode > Exit with nothing changed (no question).
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 camera -27851 -14055 85500 0 0

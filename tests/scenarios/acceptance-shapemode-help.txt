@@ -2,8 +2,8 @@
 # The Shape Mode screen's Mode menu holds Help beside Exit; it opens a window with the table (the menu entry, what it does, whether it changes the level), a page at a time when it is long: Back and Next turn
 # the pages, Close or Esc shuts it, and it changes nothing (the level's changed mark stays as it was). The words are in one place (shape_mode_help.cpp), held to the Shape menu by tests/host_shape_mode_help_test.cpp.
 # On Sulaco_a's missile01. RED on the editor before this change: no Help in the Mode menu.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

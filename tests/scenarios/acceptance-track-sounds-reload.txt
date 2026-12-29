@@ -9,7 +9,7 @@
 # The path: Invasion, the lift at row 75 (its track has its three sounds: wil_viro_lift_03_mid_lp, _start, _end, as acceptance-track-sound-edit), Edit Track, its sound's inner
 # range 20 -> 25 (OK: the level changed), Play, and Stop Track Edit while it plays.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

@@ -3,7 +3,7 @@
 # place (else the view's) ONCE; only D (FUN_004d58e0 with the current object's place, else the VIEW's) and making ANOTHER object current (FUN_004d64a0 -> FUN_004d58e0) move them. Moving the
 # camera does not, and Backspace (FUN_004d64a0(0)) does not. The three views are the top left, top right and bottom left quarters; the main view is the bottom right. Invasion, read-only.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

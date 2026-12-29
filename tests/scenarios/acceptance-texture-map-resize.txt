@@ -7,7 +7,7 @@
 # pixels down: 196 high, the view's bottom 98; Right: the view a quarter of its width on (19 texels); Down: a quarter of its height (24); Shift+Right: a whole width, held at the
 # picture's right (50..128); T again: off; node 2 (127, 67) dragged 10 pixels left at x2: on the texel under the mouse, 122 67, written. State line, saved file and pictures.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

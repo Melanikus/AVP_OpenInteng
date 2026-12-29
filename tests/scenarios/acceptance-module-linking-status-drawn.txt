@@ -4,7 +4,7 @@
 # Ours now draws every word said here at the foot of the view, so a pick and a refused key each say what they did. The state line has the words in its "status" (kept always) and
 # in its "statusdrawn" (what the status line draws that frame, "" for none). The path: Invasion, Mode > Module Linking, a click on a module, N with no current module.
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

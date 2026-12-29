@@ -9,7 +9,7 @@
 # RED on the bishop-int before it (18cd3023): no set (a Ctrl+click is a plain pick), and Show Alien Waypoints shows one AI module.
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Waypoint

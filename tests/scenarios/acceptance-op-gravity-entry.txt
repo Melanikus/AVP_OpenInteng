@@ -3,7 +3,7 @@
 # item 0x58 is ticked by DAT_008f4f50 (0x4d8422-0x4d842c, the menu object's +0x2c); Toggle Gravity (0x4dc67c-0x4dc6e0) flips it and the tick follows. FUN_004d68e0's only callers are the hub
 # (FUN_004452b0) and the chooser, so every way into the mode but the chooser's return turns Gravity off. Ours kept the switch across screens and ticked nothing.
 # RED on bishop-int 755b2258: no tick, and Gravity left on across the hub (the last Toggle says off).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

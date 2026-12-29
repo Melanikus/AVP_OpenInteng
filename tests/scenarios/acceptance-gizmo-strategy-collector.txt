@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): while Copy Strategy's collector runs, the gizmo's keys are not the gizmo's.
 # A switch (dropswitch, an Area Switch, which can be copied) is dragged on page 0 (its x arrow, released: gizmolast "move x N", the take-back kept), then the loop runs, and Ctrl+Z is pressed in it: the drag is not taken back there
 # (inteng's loops read only their own input). On the unchanged build the status reads "Gizmo: the last drag was taken back" and gizmolast "undone", with the loop still up.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

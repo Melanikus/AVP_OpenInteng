@@ -3,7 +3,7 @@
 # (FUN_004d0fd0 -> FUN_0050e9e0: SHPHEAD1 +0x50) and draws the box round it; Return asks to keep the changes (FUN_00527210). So a placed object's shape takes the page as a module's does.
 # Ours took modules only ("pick a module first"). Fan1: a placed object (a Fan, 75) found by Find Object, so it is current and in play.
 # RED on vph-r4: no stability page (stability "").
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

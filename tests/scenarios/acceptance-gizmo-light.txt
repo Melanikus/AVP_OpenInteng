@@ -3,7 +3,7 @@
 # release writes it (LightPose_Set): the saved copy holds it moved along x only (verify_movable, against the level as opened). A drag given up with Esc leaves it where it was; the y ring
 # with Shift turns it by whole 15-degree steps, and the next copy holds it turned, its place kept. Red on the gizmo without Light Sourcing's source (drake-gizmo efbeb081): no gizmo there.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

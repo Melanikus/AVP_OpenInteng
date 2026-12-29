@@ -6,7 +6,7 @@
 # Invasion's "dropship ken" (hierarchy 0, 72906 -27615 50151) has one record (16000 ms) with timings "0 start 0 , end 65536" and "1 start 38000 , end 65536" (the timer runs 0..65536 over
 # the record: 38000 is ~9.3 s in), and sounds 0 "jet loop.wav" and 1 "dropship door.wav". Red before: no "hierarchy" in the field, no sound played.
 # Opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

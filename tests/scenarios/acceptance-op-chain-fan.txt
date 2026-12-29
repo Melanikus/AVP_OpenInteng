@@ -9,7 +9,7 @@
 # NO OP EDIT STEP: Object Placement's Edit of a placed shape edits its Simple Object properties (OP-130), which live in a 62; a fan has a 75, so a fan's edit is its view's.
 # 4. Targeted by a switch: Find Object chainFs (the camera at the start view), Assign Strategy (Yes) > Multi Switch, T, a click on chainF's blade, Return: chainF is its target, on
 #    (new objects are drawn since the view-gap fix 075ee904). The copy: chainFs holds chainF, on.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -117,5 +117,5 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainF speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also chainFs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainFs targets 1 target.0 chainF target_request.0 1 also chainF also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} chainF speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also chainFs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} chainFs targets 1 target.0 chainF target_request.0 1 also chainF also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

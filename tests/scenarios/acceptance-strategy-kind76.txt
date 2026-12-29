@@ -4,7 +4,7 @@
 # effect's line opens its flag page ("Flag %d targets :", the targets from (0 / 50 / 190, 32)); on a target row x < 50 flips on / off, 50 <= x < 190 cycles the direction; the right button goes
 # back to the main page and takes out an effect left with no targets; P asks "Which flag?" (0 <= n < 32): a new flag's empty page. Red before: placed hierarchies are no strategy objects here.
 # The view's lines are placed from the window's top: a line drawn at y = Y is clicked at window y = Y + 8. Invasion, read-only, opened as by a double click.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -80,4 +80,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} "dropship ken" effect.0.flag 0 effect.0.targets 1 effect.0.target_request.0 0 effect.0.target_direction.0 1 num_point_effects 1 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} "dropship ken" effect.0.flag 0 effect.0.targets 1 effect.0.target_request.0 0 effect.0.target_direction.0 1 num_point_effects 1 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

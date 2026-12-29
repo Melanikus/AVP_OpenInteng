@@ -5,7 +5,7 @@
 # records' indexes. Edit sequence (0x7d2, FUN_004ea9a0) is the window "Sequence %d" (FUN_004ec2b0): Time in ms, Loop, Initial sequence, Playing at start; ticking Playing at start ticks Initial
 # too (FUN_004ec6e0); a time over 10 ms is taken (FUN_004ec650); an Initial sequence is the only one (0x4ea9f4). The records go into the level as PLHISEQU (inteng's save FUN_004e96d0).
 # Invasion's "dropship ken": one record, index 0, sequence 22.0, 16000 ms, flags 2 (Initial). Opened as by a double click; the saved copy is ours.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

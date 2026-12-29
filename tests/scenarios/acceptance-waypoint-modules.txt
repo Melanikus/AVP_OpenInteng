@@ -5,7 +5,7 @@
 # Show Ground Waypoints: mode 1 ("Ground Mode"). Exit comes back with that AI module picked, RED. RED before: no green and no red on this screen (the white wire only), Show after Edit Module
 # went to mode 1. Invasion, read only.
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

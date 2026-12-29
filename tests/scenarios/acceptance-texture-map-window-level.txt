@@ -3,7 +3,7 @@
 # could not be seen. The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60, Tab: the level stays in sight round the window in the bottom-right corner (at most a fifth of the
 # frame's middle the box's colour), the same in the multiple node mode (M, Tab). Pictures.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

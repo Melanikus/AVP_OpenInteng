@@ -5,7 +5,7 @@
 # Red on exe-cache/6ed2e594.exe (O and V not built). O / V are the (TM-C H5, 78bc5024, texture_nodes.cpp; the b7899980 built them twice and was taken out):
 # this stays as a second, independent check of them (verify_uv_turn reads the quad through model::TextureQuadOf).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
 pictures off
 state
 item 0x46

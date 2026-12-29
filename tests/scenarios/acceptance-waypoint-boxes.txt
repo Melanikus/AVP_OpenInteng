@@ -4,7 +4,7 @@
 # A click picks the box whose centre is nearest the pointer on the screen: it is the current waypoint, its box RED, and the screen says "Waypoint :%d". RED before: mode 1 was the three views with
 # our own colours (white and cyan links, no green), and no click in the 3D view picked a box (the harness's locate had no "3d"). Invasion, read only.
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

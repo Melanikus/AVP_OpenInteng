@@ -4,7 +4,7 @@
 # ENVSDSCL, so the line shows the rescale itself. Stock facts (read by a one-off, vasquez-ut/keep/placedoutside.cpp): flam014's SHPEXTFN holds 2.04081633 (= (10/7)^2: two '=' presses in
 # the shipped file), switch3's shape has no outside file. A typed Rescale of 2.5 on smart1 (a one-user outside shape: acceptance-object-scale-keys) makes its rescale 2.5 / (100 x 0.01).
 # Red without the line (vop-3, bishop-int's text lines); green with it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

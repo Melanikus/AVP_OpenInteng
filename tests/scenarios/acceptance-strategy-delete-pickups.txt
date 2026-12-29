@@ -6,7 +6,7 @@
 # Strategy screen's pop-up (a right click), Delete Multiple Strategies, the box, Ok; then the saved copy, read back through the game's loader (verify_objects), has no such object.
 # The path: Predator Pickups, Save, Marine Pickups (it must delete), Save, the loader's read-back. The save between needs the save fix (657abcb): before it, an edit after a save
 # that had taken objects out was refused ("the level could not be put together"). RED on 6a287c0 (the objects are kept); GREEN with this commit.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+start-args {datadir}/avp_rifs/Fall.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

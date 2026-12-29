@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): while a kind's Edit view that has no form is up (a Binary Switch's, kind 52: lines on the screen), the gizmo is not shown and the press is the view's.
 # inteng: a kind's Edit view is a loop of its own (S-KC-1: FUN_0052cbb0 and the others clear the window and draw their lines, then FUN_0057bd90), so the screen's mouse handling does not run.
 # Ours drew the gizmo on the switch and took the press before the view's own click: on the unchanged build a held drag of the x arrow shows a live copy and the release writes 828 mm along x.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Construction

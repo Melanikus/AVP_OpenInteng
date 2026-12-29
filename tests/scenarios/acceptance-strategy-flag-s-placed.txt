@@ -4,7 +4,7 @@
 # polygons have that texture (0x525e9e): modules AND placed objects (autolink-meet-vasquez.md AM-12), as the page's plain click takes either. Ours let modules alone join.
 # The click: from Fan1's orbit, the middle of the view meets a wall of texture 12. Imported shapes (their own picture list) are still left out (the guard, named), and hidden objects.
 # RED on vph-r3 (modules only): "texture 12 is most of 85 modules; 85 added"; green: 133 objects (the 85 modules and 48 placed objects).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

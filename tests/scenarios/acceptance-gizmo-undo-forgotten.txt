@@ -3,7 +3,7 @@
 # and Ctrl+Z says so ("Gizmo: the level changed since that drag: nothing was taken back"), writing nothing; before, it wrote the old pose onto whichever thing had that number then.
 # The control: drag and Ctrl+Z at once still takes it back.
 # Invasion: Generator02 and Generator03.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

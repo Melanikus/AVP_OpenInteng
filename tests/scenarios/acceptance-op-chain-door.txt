@@ -8,7 +8,7 @@
 #    middle of the view, Return: medoor01 is its target, on.
 # 4. File > Save a copy; the game's loader reads the copy: medoor01 a Door with DoorFlags 8 (switch activated, not locked); chainDs a Multiple Target Switch whose target is
 #    medoor01, on; every other strategy byte for byte.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -100,5 +100,5 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 8 TimeToOpen 10 TimeToClose 5 also chainDs also area
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainDs targets 1 target.0 medoor01 target_request.0 1 also medoor01 also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 8 TimeToOpen 10 TimeToClose 5 also chainDs also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} chainDs targets 1 target.0 medoor01 target_request.0 1 also medoor01 also area

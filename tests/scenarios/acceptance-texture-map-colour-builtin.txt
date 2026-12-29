@@ -7,7 +7,7 @@
 # (63 x 43 cells on the 1008 x 729 frame less the status line); a click on cell 149 (column 5, row 9; inteng's colour 21 0 0): colour 95540000, the same as
 # acceptance-texture-map-colour gets from inteng.exe itself, in the saved copy too.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

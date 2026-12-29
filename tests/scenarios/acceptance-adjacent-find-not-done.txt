@@ -3,7 +3,7 @@
 # module (the camera's place, 0x405205-0x4052d8) and makes it the current module with its own list loaded (FUN_004045b0). The path: Invasion, Mode > Adjacent Modules,
 # Base > Find Not Done, the first row: the camera has moved and the status names the current module.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

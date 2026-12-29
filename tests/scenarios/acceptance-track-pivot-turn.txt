@@ -5,7 +5,7 @@
 # RED before CAM-4: P only told Finish End to keep the pivot, but the marker had turned about its centre, so Finish End put the pivot under the turned object: the pivot moved.
 # Area52, read from a copy: lc-switc01 (row 25) at -14984 -613 33202, its one-section track pivots at -14984 -489 33202 with the object offset 0 -124 0.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
 pictures on
 state
 expect-screen Object Placement

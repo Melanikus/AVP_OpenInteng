@@ -3,7 +3,7 @@
 # (0x5293a2 / 0x5293b0), and the loop reads none of the Edit view's own keys (an Area Switch's D, Shift+D, P, Space). Ours runs the editor from the kind's Edit view (V) with that view's flag still set,
 # so the row was skipped, H / N and Insert / Home did nothing, and D / P / Space still went to the Area Switch's view.
 # RED on bishop-int 9123fee0: no "View Distance" text, H moves nothing, Insert starts no zoom, P opens the Switch Properties form, the icon click picks no record (S-VOL-4), and a turned camera ends where the last DRAWN frame faced.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

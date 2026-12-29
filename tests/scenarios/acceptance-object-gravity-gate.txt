@@ -2,7 +2,7 @@
 # inteng FUN_004d9af0 (object-placement.md section 8a, V-6 / V-7 / V-8 / V-21; listing-all-3): with Gravity ON (DAT_008f4f50) the block at 0x4dc12c-0x4dc204 is skipped, so F (fly), L (collisions),
 # E and Object > Edit, and Object > Delete do NOTHING; while an object FLIES, Delete does nothing (0x4dc343) and Toggle Gravity can't be switched (0x4dc66e). Invasion, read-only, in front of switch3.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

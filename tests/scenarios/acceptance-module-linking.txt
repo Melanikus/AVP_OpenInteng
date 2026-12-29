@@ -3,7 +3,7 @@
 # goes to the module, the right button leaves); Help (0xd2) is the text screen (FUN_004c0ed0 -> FUN_004724f0: the screen cleared, the text from (0, 0), "Click to continue.", a click closes it).
 # Nothing is typed: every question is answered by a click, every check looks at the screen.
 screen Module Linking
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Module Linking

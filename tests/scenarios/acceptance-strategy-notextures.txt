@@ -8,7 +8,7 @@
 # Ours: the Module Linking wire look (view_toggles_game.cpp ViewToggles_Apply): every textured polygon as lines, white, unlit. The level's few untextured polygons (kind 2 / 3) stay FILLED and lit, as inteng's
 # (R_SetEditorFillUntextured; acceptance-strategy-notextures-fill.txt). Invasion's 359 all carry flag 1 (not drawn), so this view has none.
 # The path: the file is opened (start-args, the double click), the bar is clicked, an object is clicked.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

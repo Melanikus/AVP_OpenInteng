@@ -7,7 +7,7 @@
 # 3. File > Save a copy; the game's loader reads the copy: bendrm02 a Lighting Effects of type 2 (Switch), init_state 1 (Down), fade_up_speed 98304 (1.5 x 65536), fade_down_speed 49152
 #    (0.75 x 65536); trigtospidgen holds 2 targets, the second bendrm02 with request 1; every other strategy byte for byte.
 # (A light is a module's: the module's own polygons are lit by it, so "placed" here is the module being given the strategy; Object Placement places no modules.)
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -83,5 +83,5 @@ save-copy
 # entries taken out of its list, 64 -> 52 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} bendrm02 type 2 init_state 1 fade_up_speed 98304 fade_down_speed 49152 also trigtospidgen also minhard also todoor
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 2 target.0 generator02 target.1 bendrm02 target_request.1 1 also bendrm02 also minhard also todoor
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101.RIF {copy} bendrm02 type 2 init_state 1 fade_up_speed 98304 fade_down_speed 49152 also trigtospidgen also minhard also todoor
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 2 target.0 generator02 target.1 bendrm02 target_request.1 1 also bendrm02 also minhard also todoor

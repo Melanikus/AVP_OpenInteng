@@ -7,7 +7,7 @@
 # Play, no sound played in the view.
 # The Tools folder's inteng.exe gives the editor's icons (without it the run draws the fallback boxes, and the new sound's box round the camera fills the picture with its red)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -2,7 +2,7 @@
 # FUN_004e2e10 gives it to the object). An object is selected by a click, Replace shape opens the screen, . shows the next shape, Return leaves, the saved copy is read by verify_chooser: the same objects, exactly one has
 # another shape and it is the one shown.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 select-row 0

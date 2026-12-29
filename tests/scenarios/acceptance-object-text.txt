@@ -5,7 +5,7 @@
 # distance is hidden, the current object's kept (FUN_004dd2f0). Invasion, opened as by a double click, read-only.
 # the icons are inteng's own shapes, read at run time from the installed inteng.exe (object-placement.md 8b V-25): the run names the Tools folder
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -9,7 +9,7 @@
 # acceptance-object-move-relative). Platlift (row 75) has a track of its own. Each of Invasion's 19 tracked objects keeps its place; its turn is written again from the track's start pose
 # through the game's matrix (the same turn: the quaternion comes back negated and rounded to the matrix's 1/65536), as every Stop Track Edit writes it, so no turn is compared here.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

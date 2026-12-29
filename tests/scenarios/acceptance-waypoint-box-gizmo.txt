@@ -8,7 +8,7 @@
 # back by the game's loader, holds module 54's network clean (verify_waypoint_nets). Ctrl+Z takes the edit back (the report names box 14's centre again); a click on the ball again gives
 # the box back to the arrows; a drag given up with Esc changes nothing; a face handle (min x) moves the box's lowest x, written. Red before the gizmo (no boxgizmopoints field).
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

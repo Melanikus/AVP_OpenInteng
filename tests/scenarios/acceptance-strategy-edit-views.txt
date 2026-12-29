@@ -5,7 +5,7 @@
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> sevacc verify_light
 
 # the level opened as a double click (start-args), the path (was "screen Construction" + "level", the harness's own way in)
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 picture 1

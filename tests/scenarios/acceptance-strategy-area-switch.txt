@@ -3,7 +3,7 @@
 # the volume editor: acceptance-strategy-volume). And the owed S-K76-E acceptance: Extra data... (E) on a target that is a PLACED HIERARCHY opens its page FUN_0053b830. Invasion's dropswitch (68):
 # Rest State off, Mode 4 (Time Delay 5 s), one target, the placed hierarchy "dropship ken", its request 1 (on). Its page: "Target  -  dropship ken : Placed hierarchy" and "Sequence index %d"
 # (the word's byte 1); a press on that line: "Select Sequence Index" (the hierarchy's sequences: one, 0); Escape back to the form.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -86,4 +86,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch RestState 1 Mode 0 Time 491520 Security 2 flags 0x80000004 targets 2 target.0 "dropship ken" target.1 "dropship ken" target_request.0 0 target_request.1 1 NumLinks 0 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} dropswitch RestState 1 Mode 0 Time 491520 Security 2 flags 0x80000004 targets 2 target.0 "dropship ken" target.1 "dropship ken" target_request.0 0 target_request.1 1 NumLinks 0 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

@@ -5,7 +5,7 @@
 # tick says. The path: Invasion, Mode > Texture Map, the polygon at 0.50 0.60 (a 128 x 128 picture), Tab, Clockwise: Top Left (the status names the area); Tab, Select Number of Repeats 2 2,
 # Tab, Clockwise: Top Left: 0,0 to 256,256; Texture > Reset Source Rect: 0,0 to 128,128; Tab, Add 1 to texture area, Tab, Reset Source Rect: 0,0 to 129,129.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

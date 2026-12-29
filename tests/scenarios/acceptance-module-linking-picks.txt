@@ -3,7 +3,7 @@
 # else FUN_004c0cb0(module, Shift): without Shift every pick is let go and the module is the one pick; WITH Shift it is ADDED at the end (a module picked already: nothing). Every pick is drawn 0x7f007f.
 # N (Normal Link) then links every pick in order. The harness's state field "linktree" (the bot's, not the screen's) says "module M changed C links N".
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

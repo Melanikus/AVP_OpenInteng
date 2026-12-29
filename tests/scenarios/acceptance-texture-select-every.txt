@@ -11,7 +11,7 @@
 # chooser of the level's pictures (no waterpictures grid).
 # changes-data
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

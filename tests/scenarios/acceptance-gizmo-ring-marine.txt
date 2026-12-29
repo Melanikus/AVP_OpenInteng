@@ -8,7 +8,7 @@
 # RED (8335e60d03, the y ring for every bad guy) is not expected here: it shows the ring too; this file holds the marine's ring through the rule's change.
 #ini ViewObjectsProbe=1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion_A.RIF
+level {datadir}/avp_rifs/Invasion_A.RIF
 pictures on
 state
 expect-screen Object Placement

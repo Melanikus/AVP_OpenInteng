@@ -7,7 +7,7 @@
 # distance), 1 m: switch3 moves, the view does not; F stops the flight (the place written). The copy read back by the game's loader (verify_snap place): switch3 at -29416 -14550 90144 (1 m from
 # the same polygon), its turn changed (along the polygon's normal), the 538 other objects where they were.
 # RED on b58fe7a: Move rel. to poly needed a selected object, moved it in the file whether it flew or not, and asked the distance as a typed prompt (no words at (200, 100), no window).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -66,4 +66,4 @@ picture 3
 key J
 wait 500
 save-copy
-verify verify_snap.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} switch3 place -29416 -14550 90144 turned
+verify verify_snap.exe {datadir}/avp_rifs/Invasion.RIF {copy} switch3 place -29416 -14550 90144 turned

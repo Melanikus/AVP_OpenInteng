@@ -7,7 +7,7 @@
 # THE CHECK: the share of steady red in a box round the two: 0.1558 with the selected V alone (picture 1; the box also holds the top of a red sound icon below it); with the
 # nearer blue V over it, at most 0.10.
 # RED on exe-cache/90d26f35.exe (bishop-int, alpha.7's icons): 0.1558 in picture 2 as in picture 1: the farther red V drawn whole over the nearer blue one (only a blue rim shows).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

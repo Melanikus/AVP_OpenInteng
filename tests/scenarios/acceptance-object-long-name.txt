@@ -3,7 +3,7 @@
 # shape "Cabinet" as "Cabinet<n>", 8 letters, then renamed), File > Save a copy; the game's loader reads the copy: chainLockerNumberOne with its 62 (52 bytes, Type 1, locker02's).
 # The rename writes the header at the size the library writes it for the new name (object_edit.h RenameObject), so a name had no need to fit the old one's room any more.
 # RED on e20fd81e: the name is refused ("that name is longer than the room the old one leaves in the object's header") and the object keeps its made name.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -33,4 +33,4 @@ expect-status Object Cabinet0 made at the view; the name
 expect-status-not + typed +
 picture 2
 save-copy
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainLockerNumberOne size 52 Type 1
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} chainLockerNumberOne size 52 Type 1

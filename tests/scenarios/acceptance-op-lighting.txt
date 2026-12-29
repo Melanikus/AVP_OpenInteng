@@ -5,7 +5,7 @@
 # E3demoSP: a survey of the 63 stock levels (11-17) found its placed objects with baked colours drawn at the mode's start (Invasion has none: there Lighting changes nothing to see).
 # Ours drew Object Placement lit as the hub does, and Misc > Lighting was the whole level's Gouraud switch.
 # RED on bishop-int 9268f758 (the build ph3): no placementlight field, Lighting not ticked, its words the Gouraud switch's.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/E3demoSP.rif
+start-args {datadir}/avp_rifs/E3demoSP.rif
 pictures on
 state
 expect-screen Construction

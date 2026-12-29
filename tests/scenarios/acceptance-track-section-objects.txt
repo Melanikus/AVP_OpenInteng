@@ -5,7 +5,7 @@
 # RED before T-3c: the object stayed where its record is and no copy was drawn (and the field was not there).
 # Invasion, read from a copy: Platlift (row 75) sits at -13797 -8556 55040, its one-section track rises to -16344.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

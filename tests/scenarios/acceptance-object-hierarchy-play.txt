@@ -5,7 +5,7 @@
 # FUN_00479290). Play (0x7d0, FUN_004e9f70) runs it from 0 with the record's time and loop; Stop (0x7d1, FUN_004ea210) stops it where it is. Unselect (FUN_004e94a0) takes the player away.
 # Invasion holds one: "dropship ken" (hierarchy 0, the dropship) at 72906 -27615 50151, one record: index 0, sequence 22.0, 16000 ms, flags 2 (stock survey 11-16, plhisequ-dump.js).
 # Opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

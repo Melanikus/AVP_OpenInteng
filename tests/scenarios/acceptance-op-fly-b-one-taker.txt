@@ -2,8 +2,8 @@
 # the flight's own keys (Move Rel to Axes, Inc Bounding Box: inteng's flight reads them). B is also the editor's own key for the Gouraud switch on every screen
 # (editor_actions.cpp, decided on 2026-12-26 to stay so); with an object flying, the editor's B must not ALSO flip the Gouraud switch.
 # Genshd1: chair01 flown (J), B: the box flips and the view's draw mode does not; J lets the flight go, B: the Gouraud switch flips (the control).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 expect-screen Construction

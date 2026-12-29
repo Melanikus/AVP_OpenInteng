@@ -3,7 +3,7 @@
 # (0x40555f-0x4055e7); while it is off, J and M do nothing; the line "View Distance :%d" (the distance / 500000) is drawn while it is on (AD-3). The path: Invasion,
 # Mode > Adjacent Modules, J held with the switch off, the switch on, J held, M held long, the switch off.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

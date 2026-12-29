@@ -2,8 +2,8 @@
 # pieces; P then puts them in the level as a TRIAL (never the mapper's yes), the level is loaded with them, the game breaks the object with ITS pieces and its explosion, and when the pieces are
 # gone the trial is taken out of the level byte for byte and the level loaded as it was: the level is not changed (no save asked), the missile is in play again, and the shape's own pieces are what
 # they were. RED on the editor before this change: P played the shape's own 19 pieces whatever the slicer had cut.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

@@ -5,7 +5,7 @@
 # the status line says what ends the loop. Strategy Data's bars hold no item that only looks, so here every item waits; the loop's own frame still reads its keys
 # (Home, the zoom's: the control that the editor is not simply deaf). acceptance-strategy-collector-holds-bar does the same for page 0's collector.
 # On the build before: Module flags opens the flag page (the status says nothing of Stability), and Tab leaves Strategy Data.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

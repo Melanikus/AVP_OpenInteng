@@ -2,7 +2,7 @@
 # back (FUN_00479110 / FUN_00479290, the Hierarchy mode's M / N); with none they do nothing, which ours says on the status line. Ours: "that item is not built yet". The path: Invasion (no
 # hierarchy), Mode > Texture Map, + and -. State line only.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

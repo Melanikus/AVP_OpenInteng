@@ -5,7 +5,7 @@
 # hold medbox013/015 as at every difficulty and the next save would write them so: its text lines would say "Difficulty (EMH)" where the file says Easy only.
 # An edit first (medbox010 made a Key, Pass 31), so the screen change writes the working bytes to the editor's copy.
 # RED by mutation (the view's flags written into the editor's copy too, LevelSave_ViewCopy's write made the every-object one): "Difficulty (EMH)" after the reopen.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures off
 state
 click-bar Mode > Object Placement

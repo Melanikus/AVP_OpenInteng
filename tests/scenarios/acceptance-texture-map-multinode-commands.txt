@@ -4,7 +4,7 @@
 # 31) and the one beside it (32), M, Tab (8 nodes, node 1 at 0 127, over the 128 x 128 area of the lowest picture), X-Flip: node 1 at 127 127 and the saved copy, read by the game's loader, holds FlipU of both polygons' corners
 # over 0,0,128,128; Toggle Node Selection on and off; L; 90 Texture Centre: node 1 moves. State line and saved file only (the owner, 11-18: no picture checks).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

@@ -5,7 +5,7 @@
 # objects are drawn in, and picture 1 shows it: chair1 (Invasion, a simple object), seen from its orbit, red.
 # RED before the fix (vph-r1, the field without the change): selectedcolour 00ff00, and chair1 green in picture 1.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

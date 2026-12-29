@@ -4,7 +4,7 @@
 # spread is the larger one, and its local flags are the opened level's, WITHOUT 4.
 # RED before (41a5864c): the 4 stayed in the file for good.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

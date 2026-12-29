@@ -2,7 +2,7 @@
 # List's target line: Invasion's "dropship ken" (76, a Hierarchy Object) has flag 0 with one target, endmissionobject (70, a Mission Objective), on (request 1). Its line's
 # "Extra data..." opens "Target  -  endmissionobject": three boxes, the page's three bits (visible 1, possible 2, complete 4). "Make objective visible" ticked: data 1, so the
 # word read back is 1 << 1 | 1 = 3, the effect and its target otherwise as they were. RED before the E forms: Extra data... opened inteng's page.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -40,4 +40,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} "dropship ken" effect.0.flag 0 effect.0.targets 1 effect.0.target_request.0 3 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} "dropship ken" effect.0.flag 0 effect.0.targets 1 effect.0.target_request.0 3 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

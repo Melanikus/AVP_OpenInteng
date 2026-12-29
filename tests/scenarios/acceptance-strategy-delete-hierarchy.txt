@@ -4,7 +4,7 @@
 # the PLACHIER and its PLACHIDT stay. Invasion (a read-only stock copy): its one placed hierarchy "dropship ken" (kind 76, Hierarchy Object).
 # RED before: Delete Strategy looked for the object among the level's objects only (StrategyMode_Has), so a placed hierarchy got "Delete Strategy: no object has that name", and the placed-hierarchy
 # branch of the answer (RunStrategyDelete) could never be reached.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -41,4 +41,4 @@ verify verify_objects.exe {copy} nostrategy "dropship ken"
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch targets 1 also "dropship ken" also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} dropswitch targets 1 also "dropship ken" also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

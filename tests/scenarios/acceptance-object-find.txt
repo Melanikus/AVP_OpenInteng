@@ -1,7 +1,7 @@
 # ACCEPTANCE: Object Placement's Object > Find (AvP-docs/engine/inteng/reassess/object-placement.md OP-10, OP-40).
 # inteng (FUN_004d9af0 0x4da22b-0x4da528): the list dialog FUN_00475bf0 "Select Object" holds the name of EVERY object of the placement list (placed objects, then the special objects); Escape does nothing;
 # a pick puts the VIEW at the object's place (its turn kept) and makes the object current (FUN_004d64a0). Invasion, opened as by a double click, read-only.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

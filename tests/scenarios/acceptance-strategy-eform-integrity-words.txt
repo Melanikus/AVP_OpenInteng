@@ -4,7 +4,7 @@
 # The setup (acceptance-strategy-eform-message-light): Derelict's "V fan off tank01" (a Multiple Target Switch), the light LIGHTcomm01c appended as its target, Extra data...:
 # Integrity 7, type standard, Ok; then Extra data... again: the box must read 7, and Ok with nothing changed writes nothing (the words are the ones it opened with).
 # RED before the fix: "899|Change type to standard".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

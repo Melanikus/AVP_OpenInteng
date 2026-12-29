@@ -5,7 +5,7 @@
 # The manual (AvP-docs\engine\inteng\raw\bible\text\inteng\strategy.txt): "select the object you wish to work on, then right click and assign a strategy to it". Where it and the disassembly differ the disassembly wins.
 # The level is Invasion, a read-only stock file: nothing here saves over it.
 
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

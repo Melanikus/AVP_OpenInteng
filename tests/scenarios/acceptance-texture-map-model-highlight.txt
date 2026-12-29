@@ -4,7 +4,7 @@
 # Inteng draws a selected polygon's highlight whatever it is part of (its 0x80 on the shape's item, FUN_0056db80). The path: marwep.rif (the data folder), Mode > Texture Map, the
 # camera on the orbit round the minigun (camera-corner: the first upper diagonal spot whose middle picks it), a click in the middle: 1 selected, no shape not drawn (the state line's
 # textureshapesnotdrawn 0), the highlight seen (picture 515).
-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/marwep.rif
+level {datadir}/avp_rifs/marwep.rif
 pictures on
 state
 item 0x46

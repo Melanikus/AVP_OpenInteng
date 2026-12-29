@@ -4,7 +4,7 @@
 # header's placed flag 0x400 (the copy: flags 0x3c00, strategy 62, verify_list_objects). Strategy Data's Assign Strategy then offers the placed kinds, Platform Lift among them
 # (KindsTheObjectCanTake, editor_prompts.cpp), with no replace question (a 62 of Type 0 / ExtraData 0, FUN_00521860). Every step was built (4961c957 / dcff7110 Change Object Type; 555f7dbc
 # Platform Lift's view); no scenario chained them. TopLiftS01: a lift shaft module.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

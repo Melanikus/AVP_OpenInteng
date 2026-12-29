@@ -2,7 +2,7 @@
 # (FUN_00404a20 0x405479) and an Ok click closes it; Find Not Done opens the list dialog "Modules without adjacent modules" or the message "All modules have adjacent modules"; Module Linking's Exit + All Adjacencies asks the confirm box
 # (Yes / No) and No leaves everything; Set Visibility is a text box with the distance in its field, typed over and answered by Ok. Every button is CLICKED where it is drawn (the state line gives its box).
 screen Adjacent Modules
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Adjacent Modules

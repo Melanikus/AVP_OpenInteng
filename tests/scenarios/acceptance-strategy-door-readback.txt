@@ -5,7 +5,7 @@
 # horizontal, not locked; the times 2.5 and 0.7 at Ok; then, opened again, the kind made a switch activated door (bit 2 out, bit 8 in) and Open. The copy: DoorFlags 0x1c (0x10 | 8 | 4),
 # open 25, close 7, every other byte as the stock file has it.
 # RED on exe-cache/7432743d.exe (the forms' builder with no module kind switched on): the Door opens its page, no form.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -61,4 +61,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 0x1c TimeToOpen 25 TimeToClose 7 also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 0x1c TimeToOpen 25 TimeToClose 7 also area

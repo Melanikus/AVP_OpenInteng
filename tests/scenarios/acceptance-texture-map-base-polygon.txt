@@ -3,7 +3,7 @@
 # Ours: Shift+B did nothing. The path: Invasion, Mode > Texture Map (Select As Quad at the start), Shift+B, a click on the quad of the file at 0.50 0.60 (polygon 31): the nodes are its four
 # corners 0,127 127,127 127,67 0,60; nothing selected; Shift+B, Escape: no base polygon. State line only (nothing is written).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

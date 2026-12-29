@@ -3,7 +3,7 @@
 # Generator; S-KC-6) and the view opens at once; the Mission line opens "Select Mission Type" (a marine's six buttons, a generator's two), the path line "Select Path" (the level's paths, "%d  %s");
 # Escape ends the view (and fixes the path data, S-K69-end: not on the screen); Edit Strategy opens it again with what was stored. Every step is a click on what is drawn.
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> senemy verify_light
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

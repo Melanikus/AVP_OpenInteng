@@ -10,7 +10,7 @@
 # Checked on the file: each save read back (verify_objects starts / startnear), and verify_level_same: nothing but the special objects' list changes.
 # RED on bishop-int 920401a2 (exe-cache/920401a2.exe): the Create ADDS a second start (starts 2, "Player Start 2").
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

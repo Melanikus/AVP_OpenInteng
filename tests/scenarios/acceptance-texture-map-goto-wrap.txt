@@ -3,7 +3,7 @@
 # polygon, and from the first to the last ("Gone to the end of the list"). Ours went round silently. The path: Invasion, Mode > Texture Map, Misc > Find: Invalid PSX UV coords (the
 # first found is gone to), Shift+G: the last, said; G: the first, "Gone back to start of list". State line only.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

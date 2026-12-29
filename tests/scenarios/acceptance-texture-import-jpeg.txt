@@ -7,7 +7,7 @@
 # changes-data
 make-level verify_jpeg.exe make {datadir}/import/photo.jpg 128
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 pictures on
 state
 item 0x46

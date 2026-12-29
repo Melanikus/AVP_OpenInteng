@@ -3,7 +3,7 @@
 # reads no L (strategy-data.md S-58), but its Copy Strategy collector does (FUN_00526bf0 0x526f16, slot 0xd87a8c): there L EMPTIES the list of targets, and
 # Return ends the collection. L keeps that meaning there: during the collection it steps no look and deselects nothing, so Return copies to no one.
 # RED on any editor before the three looks: L's first press doesn't say "Lighting: AvPx, all lit".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction

@@ -4,7 +4,7 @@
 # asked (the checks alone make no question: DECIDED, they come before the save point), saved: verify_pairs_checked finds no pair the checks would still part.
 # Red on exe-cache/2fa1a574.exe (no checks at the start: FireSKA's 2 pairs still there), green on the hash with them.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
 pictures off
 state
 item 0x46

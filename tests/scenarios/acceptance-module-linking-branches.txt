@@ -11,7 +11,7 @@
 # colours differ (38 yellow, 40 green, 39 yellow). Modules picked by clicks in the view from the start camera (16 in the middle, 38 at the left top, 39 at the left, 40 at the right).
 # The view distance starts at 1000 m (a user who raised it with J), as acceptance-module-linking-loop does.
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

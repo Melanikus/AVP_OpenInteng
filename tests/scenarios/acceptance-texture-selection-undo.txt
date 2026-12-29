@@ -6,7 +6,7 @@
 # The path: Invasion, Mode > Texture Map, two polygons picked one at a time (flam014's 0 and 5: each comes with its partner, 1 and 4, as FUN_0056db80 selects it,
 # and the partner is recorded in the same step), Shift+, twice, Shift+., Clear Selection, Shift+,.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 item 0x46

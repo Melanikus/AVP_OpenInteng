@@ -4,7 +4,7 @@
 # . shows the next shape. Ours stood still. A picture of the middle of the view, another 0.6 s later with nothing pressed: they differ; again after . (the next shape).
 # Invasion's first shape, Glass01, is one glass triangle that hardly shows (acceptance-shape-chooser-preview), so the spin is looked at on the next two: Smrtam01 and Flam01.
 # RED on bishop-int 90dfd209: the two pictures are the same.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

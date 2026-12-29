@@ -4,7 +4,7 @@
 # sets it on every listed module. The bit is the module's MODFLAGS word (stock gARAGDOR has no MODFLAGS: the edit makes one); each save is read back through the game's own loader (verify_objects modflags).
 # The path: Strategy Data, Mode > Module flags, click the room (gARAGDOR), then for each flag: right-click > View Flag > the flag, F, Save a copy, Shift + F, Save a copy; at the end right-click > Add Flag
 # > Stair, Sky Visible, Fogged, Save a copy.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

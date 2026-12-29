@@ -3,7 +3,7 @@
 # S slot is never read; up, S (0xd87a93, 0x525db2) selects by texture (0x525dbf); else a plain click adds the record. Ours tested S first, so Shift + S + click selected by texture and removed nothing.
 # (click-win's "s" holds S through the click: the harness word added with this test.)
 # RED on bishop-int 9727cea7: the first Shift + S + click selects by texture ("S + click: ...") and the room stays in the list.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

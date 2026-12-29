@@ -4,7 +4,7 @@
 # record is built from the built-in shape 13 (FUN_00539ee0(0xd, ...), FUN_004b2590 0x4b268a puts it at +0), so with the distance at 0 the modules far off go and the light blue V stays.
 # The path: Strategy Data, Create Virtual Object > Here (at the camera), the camera up and round the new object (45 degrees round, 45 up, 1.5 m off), N held to 0.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

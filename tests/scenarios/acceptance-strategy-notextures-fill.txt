@@ -6,7 +6,7 @@
 # turned a quarter about y; its polygons 10 and 11, its BACK, are untextured and face +x, the wall (found with AvP-docs/tools/frost/notex/frost_untex_probe.cpp). Its front is textured.
 # The camera's turn is the game's: 1024 looks along -x, 3072 along +x.
 # The path: the file is opened (start-args, the double click), the bar is clicked, the view flown around the sign.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 expect-screen Construction

@@ -3,7 +3,7 @@
 # (FUN_004e3600) that is "Difficulty (...)", the common lines (FUN_004df3c0: the name ...; "Has Track" only once the level holds the track, which a new one being edited is not) and "Object scale" when it has an outside file; only "In Object %s - radius %d"
 # waits for state 0 (0x4e3ba7). The close-out had Track Editing draw its own lines only. Red without T-4 (v102-1: no object lines on the track screen); green with it.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

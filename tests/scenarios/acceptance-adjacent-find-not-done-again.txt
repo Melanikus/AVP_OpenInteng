@@ -4,7 +4,7 @@
 # through FUN_004025d0). Ours marked the list written. The path: Caverns, DR-CAVERNC current (19), CAVEC-SR deleted and added again (changed), Find Not Done: "From DR-CAVERNC To CAVERNC-04":
 # No; the list "Modules without adjacent modules": Esc; Exit: the same question again, No; the hub.
 screen Adjacent Modules
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+level {datadir}/avp_rifs/Caverns.RIF
 pictures on
 state
 expect-screen Adjacent Modules

@@ -5,7 +5,7 @@
 # ring lit at turns 64 to 80, its blue share in the pictures 0.0040, 0.0000 (lit), 0.0039. Now a handle lights up from the POINTER's move only; the camera moved under a still
 # pointer: none until the pointer moves (NAMED: a press still finds its handle where it is pressed, GizmoScreen_Press).
 # RED before: at turn 64 the ring under the still pointer is lit.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

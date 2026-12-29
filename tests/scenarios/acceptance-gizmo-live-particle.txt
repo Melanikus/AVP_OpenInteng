@@ -4,7 +4,7 @@
 # written, with no save; Ctrl+Z draws it back where it was; a drag given up with Esc leaves it drawn where it was. The camera 2 m from it on each axis, Numpad 8 held (about 35 degrees
 # down), the 45-degree corner. Red before the fix (frost-live bb947fa1, the field alone): the icon stays put during the drag, and after it until a save.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

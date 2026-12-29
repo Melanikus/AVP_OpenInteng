@@ -4,7 +4,7 @@
 # a time of 0 (out of its range) is refused with its range and the form comes back as it was left. The copy, read by the game's loader: speed_up_time 5, slow_down_time 7,
 # fan_wind_strength -250, every other byte as the stock file has it.
 # RED on exe-cache/7432743d.exe (the forms' builder with no module kind switched on): the Fan opens its page, no form.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -49,4 +49,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} Fan1 speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} Fan1 speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

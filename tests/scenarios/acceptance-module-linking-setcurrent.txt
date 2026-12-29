@@ -3,7 +3,7 @@
 # VMDARRAY LEFT (0x4c267d; the ruling 2026-11-16, rule 10b). The new module's tree is loaded from its VMDARRAY when it has one and ends with changed = 0 (0x4c2959): looking at a module
 # does not write it when it is left. The harness's state field "linktree" (the bot's, not the screen's) says "module M changed C links N".
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

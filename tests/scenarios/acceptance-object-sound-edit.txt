@@ -5,7 +5,7 @@
 # "%s i_r %f o_r %f") shows the new range. Invasion, read-only, opened as by a double click. Red before the 1:1 window: ours was a form of its own (2 decimals, the volume a whole number).
 # The Tools folder's inteng.exe gives the editor's icons (without it the run draws the fallback boxes, and the new sound's box round the camera fills the picture with its red)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

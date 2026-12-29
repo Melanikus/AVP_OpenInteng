@@ -4,7 +4,7 @@
 # (0x53e403-0x53e51a: row 1 straight down, row 2 the forward made level); Shift + numpad '*' snaps it to right angles (FUN_0053d1e0). Ours turned 24 of 4096 every frame, and had no numpad '*'.
 # The path: Invasion, Object Placement, switch3 picked with the mouse, F, then the keys held. flyturned is the turn since F (4096ths), flymatrix the object's own matrix by rows.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

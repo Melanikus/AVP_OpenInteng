@@ -5,7 +5,7 @@
 # The view's lines are placed from the WINDOW's top, as inteng's (FUN_0057bd90: y 0 is the top; the bar, hidden until asked for, would cover 0..32): a line inteng draws at y = Y is clicked at window y = Y + 8.
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> skacc verify_light
 
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

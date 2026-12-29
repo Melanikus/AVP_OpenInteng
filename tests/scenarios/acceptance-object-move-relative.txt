@@ -5,7 +5,7 @@
 # (verify_snap place): x = (-2801300 - 125000) / 100 = -29263; y kept, -14055 (INTENG BUG, FIXED: a field that is no number left sscanf's double unset, so inteng moved that axis to a garbage
 # place); z = (8505300 + 200000) / 100 = 87053; its turn and every other object where they were.
 # RED on b58fe7a: Move relative was a one-line typed prompt (no window "RelMove Shape").
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -58,4 +58,4 @@ key Enter
 expect-no-dialog
 expect-status Moved
 save-copy
-verify verify_snap.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} switch3 place -29263 -14055 87053
+verify verify_snap.exe {datadir}/avp_rifs/Invasion.RIF {copy} switch3 place -29263 -14055 87053

@@ -4,7 +4,7 @@
 # "select an object first" for a current placed hierarchy. Now its place flies, the model follows, and F's stop writes the place (the PlacedHierarchy_WritePlace; the turn kept, NAMED).
 # Invasion's one placed hierarchy is "dropship ken" (object-placement.md OP-105 / NA-6), at 72906 -27615 50151.
 # RED on bishop-int b7f8b540: F says "Fly selected object: select an object first".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

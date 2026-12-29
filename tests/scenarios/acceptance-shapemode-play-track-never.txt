@@ -1,7 +1,7 @@
 # ACCEPTANCE (2026-12-18, OI, Shape Mode: Play on a PLAIN track object). A plain track object (strategy 72) is made with integrity 21 and the game never destroys it (bh_track.cpp: above 20 it cannot be destroyed),
 # so P says so in plain words, plays nothing, and leaves the level as it was. On Area52 the door "OBSDOOR01" is one. The words come from the game's own block (its Indestructable flag), not from a list of ours.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Area52.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
+start-args {datadir}/avp_rifs/Area52.RIF
 pictures on
 state
 click-bar Mode > Object Placement

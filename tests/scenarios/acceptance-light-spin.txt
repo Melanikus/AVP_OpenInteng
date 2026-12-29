@@ -5,7 +5,7 @@
 # flag out: it stops; + again: it turns; after a while Exit and a copy: light 5's spread is the larger one and its turn the opened level's (verify_lightturn).
 # RED before (8a09314d): no marker turned (no lightspin at all).
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

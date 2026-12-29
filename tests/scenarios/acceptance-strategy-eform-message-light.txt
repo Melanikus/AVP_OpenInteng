@@ -5,7 +5,7 @@
 #   (bit 1 of the data; the light's types one at a time).
 # Each new target is on (word bit 0): the words read back are 2 << 1 | 1 = 5 and (7 << 7 | 1 | 2) << 1 | 1 = 1799; the light's line duplicated with "Set integrity" unticked
 # (clearAlso: the integrity's bits go with bit 0) reads 2 << 1 | 1 = 5. RED before the E forms: Extra data... opened inteng's page.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -81,4 +81,4 @@ save-copy
 # pass changes: V destroying mirror01 light at START (a multi-switch, with dead entries taken out of its list, 76 -> 64 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} "V fan off tank01" targets 5 target.2 "V In emergency break glass message 113" target.3 LIGHTcomm01c target.4 LIGHTcomm01c target_request.2 5 target_request.3 1799 target_request.4 5 also "V destroying mirror01 light at START"
+verify verify_strategy.exe {datadir}/avp_rifs/Derelict.RIF {copy} "V fan off tank01" targets 5 target.2 "V In emergency break glass message 113" target.3 LIGHTcomm01c target.4 LIGHTcomm01c target_request.2 5 target_request.3 1799 target_request.4 5 also "V destroying mirror01 light at START"

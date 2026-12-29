@@ -3,7 +3,7 @@
 # strategy. As in the old editor's collector loop (FUN_00526bf0), the screen is held while it waits: the bar is hidden, and an item asked for then (the Exit, 0x5) waits,
 # saying what ends the picking (acceptance-strategy-collector-holds-bar). So the screen can only be left once Return has ended it. Before 2026-12-11 the collector stayed
 # on past a leave, and on Strategy Data entered again Return ended it as if it had never been left: entered again here, no collector waits.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Construction

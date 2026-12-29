@@ -8,7 +8,7 @@
 # RED (8335e60d03, the y ring for every generator) is not expected here: it shows the ring too; this file holds it through the rule's change.
 #ini ViewObjectsProbe=1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Als-dm.RIF
+level {datadir}/avp_rifs/Als-dm.RIF
 pictures on
 state
 expect-screen Object Placement

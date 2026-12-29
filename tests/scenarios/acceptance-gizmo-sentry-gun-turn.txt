@@ -17,7 +17,7 @@
 # gun's model left where it was through a held x move and after its let-go (541 mm moved, its model moved 0). RED on alpha.14's exe (863f5ba5): no ring.
 #ini ViewObjectsProbe=1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco.RIF
+level {datadir}/avp_rifs/Sulaco.RIF
 pictures on
 state
 expect-screen Object Placement

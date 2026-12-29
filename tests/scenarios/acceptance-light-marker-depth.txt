@@ -7,7 +7,7 @@
 # 270 round, 0080ff 0.3906.
 # RED on exe-cache/90d26f35.exe (bishop-int, alpha.7's markers): 180 round, 808000 0.1369 (the base drawn over the sides); 270 round, 0080ff 0.0000.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0xca

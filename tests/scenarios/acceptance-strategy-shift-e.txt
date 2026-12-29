@@ -3,7 +3,7 @@
 # page's dispatcher FUN_00524e90 takes it at 0x524ee3-0x524eec (dump-full-3.txt 58780-58789) with no look at Shift: command 7, Edit Strategy. Ours read E only with Shift up (editor_main.cpp "&& !shiftHeld").
 # RED on vph-23: Shift+E opened nothing (strategyview stayed empty).
 # (2026-11-25: a Switch Door edits in a FORM now, strategy_forms_modules.cpp: its view is the form, a dialog, and Escape closes it; the key rules are the same.)
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

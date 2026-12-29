@@ -8,7 +8,7 @@
 #      each part of a fragment file its own tile by its own name (the decision 11-23): the tile Game@Offbits, twice, the name chosenGame: chosenGame has
 #      gamebox's shape (inteng's own list said "Shape 'offbits'" for every part, told apart only by its row)
 # RED on 61163d4f's exe: dupGame and chosenGame are shape 150 (Aerosol). GREEN: both 152. The level is opened by name from the stock copy; only the saved copy is checked.
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/office.rif
+level {datadir}/avp_rifs/office.rif
 pictures on
 state
 click-bar Mode > Object Placement

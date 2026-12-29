@@ -14,7 +14,7 @@
 # was 246 ms down and 290 ms back with a picture after every step, and 64 and 67 ms with none. So pictures are off, and the one picture is taken after the
 # clock is read.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 item 0x46

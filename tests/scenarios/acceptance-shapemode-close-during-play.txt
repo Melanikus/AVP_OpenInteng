@@ -3,8 +3,8 @@
 # else, while the trial is in, the level reads changed, "Save changes?" follows the cut pieces' question, and a Yes saves the trial pieces into the mapper's level. On
 # Sulaco_a's missile01 the slicer cuts 6; P plays them, and the window is closed at once. Expected: the play is over and the trial out (the level reads as it did before
 # the play) by the time the cut pieces' question is up; Go back keeps the editor open with the pieces still cut, the shape's own 19 as they were.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

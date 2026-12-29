@@ -4,7 +4,7 @@
 # DECIDED OP-44-SCENE (11-18): inteng's Object Placement has NO setting that lights the scene: on entry FUN_004d67f0 gives every MODULE item iflag_nolight, and Misc > Lighting changes only
 # the OBJECT shapes with flag 0x1000. So the scene stays plain here, as in inteng, and only the object can change.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/E3demoSP.rif
+start-args {datadir}/avp_rifs/E3demoSP.rif
 pictures off
 state
 click-bar Mode > Object Placement

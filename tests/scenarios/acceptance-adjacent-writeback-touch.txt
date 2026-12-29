@@ -8,7 +8,7 @@
 #  - CAVERNA-02's last member deleted and added again (changed, same order); Exit asks "From CAVERNA-02 To TUNNELA-01" while still on Adjacent Modules: No; then the hub.
 # The saved copy: DR-CAVERNC lost CAVERNC-04 and only it (CAVEC-SR kept), CAVERNA-02's list as it was, every other list as it was.
 screen Adjacent Modules
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+level {datadir}/avp_rifs/Caverns.RIF
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif" "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif.bak" 2>nul & exit 0
 state

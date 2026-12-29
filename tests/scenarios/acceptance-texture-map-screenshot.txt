@@ -3,7 +3,7 @@
 # Scroll Lock is WinMain's rotation centre pick in every mode (0x58d009 -> FUN_004720c0, slot 0x22): the menu is the only way, as in inteng. The path: Invasion, Mode > Texture Map,
 # Help > Screenshot: "Screenshot saved: ...InvasionP<nn>.bmp". State line.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

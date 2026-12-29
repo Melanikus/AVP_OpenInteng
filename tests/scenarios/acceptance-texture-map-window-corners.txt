@@ -4,7 +4,7 @@
 # a polygon clicked, Tab (the texture window), Clockwise: Top Left: the saved copy, read by the game's loader, has that polygon's nodes on 0,0 / W-1,0 / W-1,H-1 (/ 0,H-1); Anti-Clockwise: Bottom
 # Right: W-1,H-1 / W-1,0 / 0,0 (/ 0,H-1); Add 1 to texture area on, Clockwise: Top Right: the area one larger each way, W,0 / W,H / 0,H (/ 0,0).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

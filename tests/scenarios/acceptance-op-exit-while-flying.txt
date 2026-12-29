@@ -3,8 +3,8 @@
 # leave lets the flight go before the Exit's save (FUN_004d9820); ours let it go on the frame after the screen changed, so the Exit's save missed the place.
 # Genshd1: chair01, flown toward lower x by A (six presses; how far depends on the frame rate, so the check is "moved", not a number), then Mode > Exit.
 # Expected: the Exit's save holds chair01 where it flew, and the level reads saved after it.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 # a saved copy left by an earlier run is taken away first, so the check after the Exit reads this run's save

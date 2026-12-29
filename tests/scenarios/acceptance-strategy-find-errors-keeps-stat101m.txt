@@ -5,7 +5,7 @@
 # lift and vent doors), with SHPMORPH none.
 # Stat101_M: the SHPMORPH case. liftor02 .. liftor32 (62) target lift and vent doors (liftM10, ventdrM01 ...) that have no strategy but a morphing shape; c94c6fa still reset all 12.
 # Now nothing may change: liftor02 still holds liftM10 with request 1.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101_M.rif
+start-args {datadir}/avp_rifs/Stat101_M.rif
 pictures on
 state
 expect-screen Construction
@@ -21,4 +21,4 @@ expect-no-dialog
 picture 1
 # the copy, read back by the game's loader
 save-copy
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101_M.rif {copy} liftor02 target_request 1 holds liftM10
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101_M.rif {copy} liftor02 target_request 1 holds liftM10

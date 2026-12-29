@@ -3,7 +3,7 @@
 # Exit (FUN_004c3b90 + FUN_004c3f40): the current module 0, every pick let go, the camera saved in slot 10 for the hub. Entering (the hub's 0xc8: FUN_004476d0 saves the camera in slot 10,
 # FUN_004c3a00 puts it back: the HUB'S camera): Mixed, the follow, Only Draw Linked and Select With Centres off, nothing current, nothing picked; Toggle View Distance and the distance kept.
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): Adjacent Modules' Exit when the list of the base module cannot be written back (AM-1). A refused write KEEPS THE SCREEN, with the refusal's words on the status line, as the screen's
 # own questions keep it: before, the screen went to Construction with the base and the changed list kept. base-gone (the harness) makes the base a module the level has not, with its list changed.
 # RED on a build that leaves the screen: expect-screen Adjacent Modules fails.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction

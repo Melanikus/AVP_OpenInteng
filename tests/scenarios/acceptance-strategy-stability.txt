@@ -3,7 +3,7 @@
 # every face 0xe <-> 2 (filled). Return or the right button: FUN_00527210 asks "Would you like to keep the changes?" (0x5ee000); Yes writes the six bits and SAVES the level at once (0x527329 FUN_005282d0;
 # ours saves a COPY, the owner's rule). The four lines "Red : stable", "Green : unstable", "T : toggle polyline on/off", "Press return when finished" are on the rows 3-6 (y 48 ..).
 # As a person does it: open the file, bar to Strategy Data, click a module, Mode > Stability flags, T, click a face, Return, Yes.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

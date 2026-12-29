@@ -10,7 +10,7 @@
 # timeout 900
 # changes-data
 screen Object Placement
-make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF "{exedir}maps" "Riders52"
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" {datadir}/avp_rifs/Area52.RIF "{exedir}maps" "Riders52"
 start-args "{exedir}maps\Riders52.rif"
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Riders52-edited.rif" "{exedir}AVP_OpenInteng\edited\Riders52-edited.rif.bak" 2>nul & exit 0

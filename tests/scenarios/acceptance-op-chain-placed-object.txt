@@ -8,7 +8,7 @@
 #    on the left (250 450; an object made in this sitting is drawn since the view-gap fix 075ee904), Return: its view says "Target : chainP - Placed object".
 # 5. File > Save a copy (the second save of the sitting: it was refused before cefa2e9c, strategy-data.md S-35a); the game's loader reads the copy: chainP a 62 of Type 6 (Key) and
 #    ExtraData 3, and opslev01's strategy holds chainP's ID: the switch drives the object made in this sitting.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -86,5 +86,5 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainP Type 6 ExtraData 3 also opslev01 also area
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 holds chainP also chainP also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} chainP Type 6 ExtraData 3 also opslev01 also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} opslev01 holds chainP also chainP also area

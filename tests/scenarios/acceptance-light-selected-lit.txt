@@ -2,7 +2,7 @@
 # lights the last lighting counted on, each with a comma on both sides (",7,"), and how many lights the level has. Invasion, Light Sourcing: face-light 7 selects light 7.
 # Invasion has 136 lights; D makes the 137th. On a build that leaves the selected light's part off the lit view the red steps are the three that name a selected light (7 after face-light 7, 137 after D, 8 after face-light 8); the others hold on both.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Light Sourcing (with Doors)

@@ -3,7 +3,7 @@
 # shape is one, so the target picked on such a module was dropped by the Save with nothing said. Now the pick says it: "<name> has no strategy, so Save will not keep it as a target".
 # Genshd1's opslev01 (a Binary Switch, 52) targets tolink04. T, then a click at (0.3, 0.6) of the view picks the module MAIN03 (as acceptance-strategy-switch-target-readback: it has no
 # strategy and no morph shape), Return. The words come with the pick; the target is still MAIN03 on the page (the pick is not refused: the Save is inteng's, and stays so).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

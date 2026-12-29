@@ -4,7 +4,7 @@
 # (FUN_004dfc70 from its save 0x4e55ca), where the game reads it (avp_chunk.cpp get_alternate_locations_chunk); with no locations the ALTLOCAT is taken out (V-28).
 # Ours answered "select an object first" for any special object.
 # RED on bishop-int 1efb6f89: Add new on the new generator says "Alt Locations: select an object first"; the copy's altG has no alternate locations.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

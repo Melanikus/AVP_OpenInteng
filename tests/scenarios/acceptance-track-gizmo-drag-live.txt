@@ -9,7 +9,7 @@
 # <x> <y> <z>" is what the 3D view was given; in plain Track Editing it changes in the middle of the drag, and the release leaves it exactly as the drag had it (the same
 # lines, made from the track as the release leaves it). Red for the lines on 6f56cec6e with the copy's lines turned off (TrackDraggedClip returning false).
 # kens-co-op's switch 1 (its own track, 1 section), as acceptance-track-end-edit-gizmo.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+start-args {datadir}/avp_rifs/kens-co-op.RIF
 pictures on
 state
 click-bar Mode > Object Placement

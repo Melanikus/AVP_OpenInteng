@@ -3,7 +3,7 @@
 # let go (FUN_0053c7d0, along its own forward axis); Space stops the glide (0x53e54d); any plain move key stops it too (0x53e216-0x53e362); C held moves nothing that frame (0x53dc0e). Ours stepped the object
 # with Shift held, had no glide, and moved it with C held. The path: Invasion, Object Placement, switch3 picked with the mouse, F, then the keys held. The flying object's place is the state line's flyat.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

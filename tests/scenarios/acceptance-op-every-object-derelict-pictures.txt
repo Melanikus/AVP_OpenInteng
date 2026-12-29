@@ -9,7 +9,7 @@
 # (which loads the view again): the medbox's pixels change. On the red exe the medbox was never drawn, so the two pictures are the same.
 # RED on exe-cache/c580625b.exe (part 1: the measure, the view as before): each altlocations entry "drawn none", each ID in viewobjects "none", the pictures the same.
 #ini ViewObjectsProbe=1
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Object Placement

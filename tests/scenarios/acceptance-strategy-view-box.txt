@@ -5,7 +5,7 @@
 # RED on bishop-int f9d3b628 + drake-svolfix d29bdb6e (the build wt3d): no box on the state line, the whole window black.
 # THE SUBJECT moved twice as the kinds went to forms: a Switch Door, then a Lift (11-25), now (11-25, when 51 Lift went to its form) Genshd1's opslev01, a 52 BINARY SWITCH:
 # a kind no form replaces (it is not in Assign's chooser), whose page keeps the switches' Target line at y 80 (0x50), the pick FUN_0052db10.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

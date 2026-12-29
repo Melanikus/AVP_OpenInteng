@@ -1,7 +1,7 @@
 # ACCEPTANCE: the gizmo's take-back (Ctrl+Z) does not outlive the level it was made on. A thing named by a NUMBER (a special object: an AVP generator) dragged and written, then the level
 # opened again from its file: Ctrl+Z says "Gizmo: the level changed since that drag: nothing was taken back" and writes nothing (the opened level has its own generation, never one a level had before).
 # Invasion: Generator02.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

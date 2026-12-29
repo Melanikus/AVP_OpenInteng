@@ -8,7 +8,7 @@
 # Measured (the probe, a scratch build keeping the worst for the whole run): the base 12.1 then 17.5 pixels off; a control made two frames behind 22.0 then 30.1.
 # RED on the base (the gizmo made before the frame's camera): each hold's lag is many pixels.
 #ini CameraSpeed=150
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

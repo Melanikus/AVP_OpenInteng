@@ -4,7 +4,7 @@
 # FUN_00529280(record, 1) (dump-full-3:61782): the old current's red off, the camera's place (+0x10..+0x18) = the record's place LESS 10 x the camera's FORWARD axis (+0x50..+0x58, a 16.16
 # unit vector: camera-mover-trace.md step 8), i.e. 655360 inteng units = 6553.6 of the game's units behind it, looking the way it looked; the record current and red. No words.
 # As a person does it: open the file, bar to Strategy Data, the camera at the origin facing +z (turn 0, look 0: forward (0, 0, 65536)), Find Object.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
