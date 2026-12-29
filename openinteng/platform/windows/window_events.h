@@ -1,5 +1,4 @@
-// window_events.h: the editor's window messages, turned into the UI kit's events (openinteng/modes/shared/widgets/ui_event.h). Written 2026-11-14 by Melanikus
-// (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// window_events.h: the editor's window messages, turned into the UI kit's events (openinteng/modes/shared/widgets/ui_event.h). Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The widgets never see the window: the host hands each event to the widget with focus. This decides which messages are events, and
 // makes sure each key press becomes one event, never two.
@@ -12,7 +11,7 @@
 //   Windows sends for it as kMsgChar is left out. The host itself takes Ctrl+V, to paste.
 // - AltGr is typing, never Ctrl: Windows reports it as Ctrl and Alt held together, so with Alt held too, Ctrl counts as not held. That's
 //   how `@ \ { [ ] } |`, and a Portuguese keyboard's AltGr+Q and AltGr+W, reach a text field as letters, and how AltGr and a letter never
-//   fires a shortcut. (Apone's review W1, 2026-11-14.)
+//   fires a shortcut. (the review W1, 2026-11-14.)
 // - Alt's keys (kMsgSysKeyDown, kMsgSysChar) are Windows' own, for its menus: never an event.
 // - Anything else is no event at all. A message's repeat count is one event: a held key repeats by its own messages.
 // Shift, Ctrl and Alt are given by the host, as it reads them when the message comes, so this is plain sums a test can drive.

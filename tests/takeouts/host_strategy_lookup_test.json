@@ -152,19 +152,19 @@
 			"name": "an ID is compared by its first 4 bytes only",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "memcmp(&object->object_data.ID, id, kSelectionIdBytes) != 0",
-					"to": "memcmp(&object->object_data.ID, id, 4) != 0"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "IdOf(each()) == AsNumber(key)",
+					"to": "(IdOf(each()) & 0xffffffffull) == (AsNumber(key) & 0xffffffffull)"
 				}
 			]
 		},
 		{
-			"name": "an ID is compared without its last byte",
+			"name": "an ID is compared without its seventh byte",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "memcmp(&object->object_data.ID, id, kSelectionIdBytes) != 0",
-					"to": "memcmp(&object->object_data.ID, id, kSelectionIdBytes - 1) != 0"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "IdOf(each()) == AsNumber(key)",
+					"to": "(IdOf(each()) & 0xff00ffffffffffffull) == (AsNumber(key) & 0xff00ffffffffffffull)"
 				}
 			]
 		},
@@ -172,9 +172,9 @@
 			"name": "an ID matches when it differs",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "memcmp(&object->object_data.ID, id, kSelectionIdBytes) != 0",
-					"to": "memcmp(&object->object_data.ID, id, kSelectionIdBytes) == 0"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "IdOf(each()) == AsNumber(key)",
+					"to": "IdOf(each()) != AsNumber(key)"
 				}
 			]
 		},
@@ -182,9 +182,9 @@
 			"name": "an object with another ID ends the search",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "memcmp(&object->object_data.ID, id, kSelectionIdBytes) != 0)\n\t\t\t\t{\n\t\t\t\t\tcontinue;",
-					"to": "memcmp(&object->object_data.ID, id, kSelectionIdBytes) != 0)\n\t\t\t\t{\n\t\t\t\t\tbreak;"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "\t\t\tif (each() && IdOf(each()) == AsNumber(key))\n\t\t\t{\n\t\t\t\treturn each();\n\t\t\t}\n",
+					"to": "\t\t\tif (each() && IdOf(each()) == AsNumber(key))\n\t\t\t{\n\t\t\t\treturn each();\n\t\t\t}\n\n\t\t\tbreak;\n"
 				}
 			]
 		},
@@ -192,14 +192,9 @@
 			"name": "the last object with an ID is the one given",
 			"changes": [
 				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "List<Object_Chunk *> objects;",
-					"to": "List<Object_Chunk *> objects;\n\t\t\tChunk *lastFound = 0;"
-				},
-				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "return CopyPayload((AVP_Strategy_Chunk *)found, out);\n\t\t\t}\n\n\t\t\treturn StrategyFound::NoSuchObject;\n\t\t}\n\n\t\t// An ID that no object has",
-					"to": "lastFound = found;\n\t\t\t}\n\n\t\t\treturn lastFound ? CopyPayload((AVP_Strategy_Chunk *)lastFound, out) : StrategyFound::NoSuchObject;\n\t\t}\n\n\t\t// An ID that no object has"
+					"file": "openinteng/engine/level/object_key.cpp",
+					"from": "\t\tfor (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())\n\t\t{\n\t\t\tif (each() && IdOf(each()) == AsNumber(key))\n\t\t\t{\n\t\t\t\treturn each();\n\t\t\t}\n\t\t}\n\n\t\treturn nullptr;\n\t}\n\n\tbool ObjectKey_IdentityOf",
+					"to": "\t\tObject_Chunk *last = nullptr;\n\n\t\tfor (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())\n\t\t{\n\t\t\tif (each() && IdOf(each()) == AsNumber(key))\n\t\t\t{\n\t\t\t\tlast = each();\n\t\t\t}\n\t\t}\n\n\t\treturn last;\n\t}\n\n\tbool ObjectKey_IdentityOf"
 				}
 			]
 		},
@@ -238,28 +233,18 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "((Object_Project_Data_Chunk *)data)->lookup_single_child(\"AVPSTRAT\");\n\n\t\t\t\tif (!found || found->r_u_miscellaneous())",
-					"to": "((Object_Project_Data_Chunk *)data)->lookup_single_child(\"AVPSTRAT\");\n\n\t\t\t\tif (found->r_u_miscellaneous())"
+					"from": "\t\t\tif (!found || found->r_u_miscellaneous())\n\t\t\t{\n\t\t\t\treturn StrategyFound::NoStrategy;\n\t\t\t}\n\n\t\t\treturn CopyPayload((AVP_Strategy_Chunk *)found, out);",
+					"to": "\t\t\tif (found->r_u_miscellaneous())\n\t\t\t{\n\t\t\t\treturn StrategyFound::NoStrategy;\n\t\t\t}\n\n\t\t\treturn CopyPayload((AVP_Strategy_Chunk *)found, out);"
 				}
 			]
 		},
 		{
-			"name": "an object with no project data is passed over for a twin that has some",
+			"name": "an object with no project data is looked into",
 			"changes": [
 				{
 					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "if (!data || data->r_u_miscellaneous())\n\t\t\t\t{\n\t\t\t\t\treturn StrategyFound::NoStrategy;\n\t\t\t\t}",
-					"to": "if (!data || data->r_u_miscellaneous())\n\t\t\t\t{\n\t\t\t\t\tcontinue;\n\t\t\t\t}"
-				}
-			]
-		},
-		{
-			"name": "an object whose project data holds no strategy is passed over for a twin that has one",
-			"changes": [
-				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "((Object_Project_Data_Chunk *)data)->lookup_single_child(\"AVPSTRAT\");\n\n\t\t\t\tif (!found || found->r_u_miscellaneous())\n\t\t\t\t{\n\t\t\t\t\treturn StrategyFound::NoStrategy;",
-					"to": "((Object_Project_Data_Chunk *)data)->lookup_single_child(\"AVPSTRAT\");\n\n\t\t\t\tif (!found || found->r_u_miscellaneous())\n\t\t\t\t{\n\t\t\t\t\tcontinue;"
+					"from": "\t\t\tif (!data || data->r_u_miscellaneous())",
+					"to": "\t\t\tif (data->r_u_miscellaneous())"
 				}
 			]
 		},
@@ -348,8 +333,8 @@
 			"changes": [
 				{
 					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "if (!out)\n\t\t{\n\t\t\treturn StrategyFound::BadCall;\n\t\t}\n\n\t\tout->chunk = 0;",
-					"to": "if (false)\n\t\t{\n\t\t\treturn StrategyFound::BadCall;\n\t\t}\n\n\t\tout->chunk = 0;"
+					"from": "\t\tif (!out)\n\t\t{\n\t\t\treturn StrategyFound::BadCall;\n\t\t}\n\n\t\tif (!id)",
+					"to": "\t\tif (false)\n\t\t{\n\t\t\treturn StrategyFound::BadCall;\n\t\t}\n\n\t\tif (!id)"
 				}
 			]
 		},
@@ -360,26 +345,6 @@
 					"file": "openinteng/engine/level/strategy_lookup.cpp",
 					"from": "if (!id)",
 					"to": "if (false)"
-				}
-			]
-		},
-		{
-			"name": "the answer's chunk isn't emptied before the lookup",
-			"changes": [
-				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "out->chunk = 0;\n\t\tout->payload.clear();\n\n\t\tif (!id)",
-					"to": "out->payload.clear();\n\n\t\tif (!id)"
-				}
-			]
-		},
-		{
-			"name": "the answer's strategy bytes aren't emptied before the lookup",
-			"changes": [
-				{
-					"file": "openinteng/engine/level/strategy_lookup.cpp",
-					"from": "out->chunk = 0;\n\t\tout->payload.clear();\n\n\t\tif (!id)",
-					"to": "out->chunk = 0;\n\n\t\tif (!id)"
 				}
 			]
 		},

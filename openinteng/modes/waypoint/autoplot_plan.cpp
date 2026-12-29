@@ -1,4 +1,4 @@
-// See autoplot_plan.h. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autoplot_plan.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_plan.h"
 #include "autoplot_merge.h"
 
@@ -205,7 +205,7 @@ namespace host
 			b.surface = s.surface;
 
 			// a wall's or a ceiling's centre INSIDE the surface, half way into the part the box reaches into (Rebellion's rule, the inteng manual's glossary: "if you wish an alien to
-			// crawl up a wall, the center of the waypoint should be placed inside the wall"; Bishop 11-18); a floor's in the air over each point, half the reach up first (the alien's
+			// crawl up a wall, the center of the waypoint should be placed inside the wall"; 11-18); a floor's in the air over each point, half the reach up first (the alien's
 			// middle), then a quarter and three quarters (where the others leave room)
 			if (s.surface != AutoPlotSurface::Floor && axis >= 0)
 			{
@@ -363,7 +363,7 @@ namespace host
 				return;
 			}
 
-			// AN EXIT BOX IS AN END, NEVER A WAY THROUGH (Drake's gate 11-20, BLOCK-10: its roof and its ground joined only by exit 3's box, so an alien going to exit 0 headed
+			// AN EXIT BOX IS AN END, NEVER A WAY THROUGH (the gate 11-20, BLOCK-10: its roof and its ground joined only by exit 3's box, so an alien going to exit 0 headed
 			// for that box's centre past the doorway, into EXT-05): the parts are joined where two boxes that hold no exit touch first, and by an exit's box only where
 			// nothing else touches
 			for (int round = 0; round < 2; round++)
@@ -419,7 +419,7 @@ namespace host
 			return v > 2147483000.0 ? 2147483000 : (v < -2147483000.0 ? -2147483000 : (int32_t)v);
 		}
 
-		// a box in the file's numbers, as step 8 writes it: the stock loader takes 1 off each max (inside is min <= p <= max - 1: Frost's measures, waypoint_net_check.h), so
+		// a box in the file's numbers, as step 8 writes it: the stock loader takes 1 off each max (inside is min <= p <= max - 1: The measures, waypoint_net_check.h), so
 		// the max is one past the box, held to the cap too
 		struct FileBox
 		{
@@ -439,7 +439,7 @@ namespace host
 			return f;
 		}
 
-		// The game's own test of a place in a box (WaypointContainsPoint, as Frost's checker does it): each number times the level's scale with what's after the point cut
+		// The game's own test of a place in a box (WaypointContainsPoint, as the checker does it): each number times the level's scale with what's after the point cut
 		// off, inside = lowest <= place <= highest - 1. widen grows the box that many of the file's units each way (the "clear of it" test). In doubles: no sum is put in 32 bits
 		bool GameHolds(FileBox const &f, int32_t const at[3], double scale, int32_t widen)
 		{
@@ -603,7 +603,7 @@ namespace host
 					}
 				}
 
-				// CONSOLIDATED (autoplot_plan.h kAutoPlotFloorMost; Drake's AutoPlot_MergeTiles): the tiles merged into rectangles of whole squares, at most kAutoPlotFloorMost a side,
+				// CONSOLIDATED (autoplot_plan.h kAutoPlotFloorMost; the AutoPlot_MergeTiles): the tiles merged into rectangles of whole squares, at most kAutoPlotFloorMost a side,
 				// their floors within kAutoPlotFloorRise; each rectangle one box round its tiles, its centre over the tile nearest its middle
 				std::vector<AutoPlotTileRect> rects(made.size());
 
@@ -623,7 +623,7 @@ namespace host
 
 				if (mostSide >= edge)
 				{
-					// THE DOORWAY STRIPS (the long paths, Bishop 11-20): the tiles within kAutoPlotDoorStrip of a doorway's line merged only among themselves, the rest in whole
+					// THE DOORWAY STRIPS (the long paths, 11-20): the tiles within kAutoPlotDoorStrip of a doorway's line merged only among themselves, the rest in whole
 					// rectangles: the strip climbs, the big floor behind it never does (a floor box beside an exit box: THE DOORWAY START), so ceiling -> strip -> floor -> exit
 					// stays one box longer than ceiling -> door -> exit
 					std::vector<size_t> partOf[2];
@@ -1234,8 +1234,8 @@ namespace host
 		// climbing box it touches (the next tile, a wall the ways climbed)
 		if (ceilingTiled)
 		{
-			// A PLATFORM'S HEADS (Drake's gate on e0a30bd6: Object11's 74 stall places): a standing floor under the ceiling that is not this AI module's own floor (another
-			// module's or a still object's, Drake's AutoPlotGrid_FloorsIn), its standing alien's head level (kAutoPlotCornerHeight over it, 50 more): the ceiling tiles are
+			// A PLATFORM'S HEADS (the gate on e0a30bd6: Object11's 74 stall places): a standing floor under the ceiling that is not this AI module's own floor (another
+			// module's or a still object's, the AutoPlotGrid_FloorsIn), its standing alien's head level (kAutoPlotCornerHeight over it, 50 more): the ceiling tiles are
 			// cut there, so the cut over the heads below can lift a tile clear of them (its own floor, a ramp under a ramp's ceiling, stays one tile: chain A's opscen02)
 			std::vector<std::vector<double> > platformHeads;
 			{
@@ -1264,10 +1264,10 @@ namespace host
 			boxes.insert(boxes.end(), ceiling.begin(), ceiling.end());
 			plan.ceilingBoxes = ceiling.size();
 
-			// each lane box's bottom over a standing alien's head on every floor under it (Drake's gate on 3ff518cb: Object11's box 3 reached a platform's standing aliens'
+			// each lane box's bottom over a standing alien's head on every floor under it (the gate on 3ff518cb: Object11's box 3 reached a platform's standing aliens'
 			// head corners, held them with their floor's box, and they headed for its centre 1.4 m up: 60 stall places); not over its own lowest ceiling place (a crawl
 			// space too low for that is left as it is)
-			std::vector<std::vector<double> > under = cells;   // the AI module's own floor, and any module's or still object's under its ceiling (Drake's AutoPlotGrid_FloorsIn)
+			std::vector<std::vector<double> > under = cells;   // the AI module's own floor, and any module's or still object's under its ceiling (the AutoPlotGrid_FloorsIn)
 
 			for (std::vector<int32_t> const &c : floorGiven.standFloors)
 			{
@@ -1402,7 +1402,7 @@ namespace host
 			door.hasCeiling = true;
 			door.ceilingLow = soffit[1];
 
-			// its centre PAST the doorway's middle first, inside the soffit (Drake's hand2, Bishop 11-19): a hanging alien whose route starts here heads on through the
+			// its centre PAST the doorway's middle first, inside the soffit (the hand2, 11-19): a hanging alien whose route starts here heads on through the
 			// doorway, never back into the room
 			door.hints.push_back(std::vector<double>{ t == 0 ? m + s * kAutoPlotDoorAimPast : soffit[0], soffit[1] - kAutoPlotInto / 2.0,
 				t == 2 ? m + s * kAutoPlotDoorAimPast : soffit[2] });
@@ -1467,7 +1467,7 @@ namespace host
 
 		// THE DOORWAY START (autoplot_plan.h): the ceiling's box over the doorway's floor at the climb station's side wall, its first centre IN that wall at the ceiling's
 		// corner (half a cell and kAutoPlotCornerInWall past the station's top, kAutoPlotCornerIn inside the doorway), the box grown into the wall to hold it: an alien heading
-		// for it walks into the wall and climbs (Drake's review: a centre over the floor, and it stands under it, its speed 0). No station, no corner: the floor box at the
+		// for it walks into the wall and climbs (the review: a centre over the floor, and it stands under it, its speed 0). No station, no corner: the floor box at the
 		// doorway is linked to a wall's box instead (below)
 		for (size_t a = 0; a < boxes.size(); a++)
 		{
@@ -1581,7 +1581,7 @@ namespace host
 				own.hi[i] = Held(p[i] + (i == 1 ? kAutoPlotInto : kAutoPlotHalfWidth));
 			}
 
-			// reaching down onto the floor box under it (a doorway's exit sits about 2 m up: Drake's Colony measures), so it touches it and the floor route goes through
+			// reaching down onto the floor box under it (a doorway's exit sits about 2 m up: The Colony measures), so it touches it and the floor route goes through
 			double under = -1e300;
 
 			for (Box const &b : boxes)
@@ -1626,7 +1626,7 @@ namespace host
 				}
 			}
 
-			// THE LANES (Drake's review): its centre, the aim a door box's alien heads for, kAutoPlotAimPast past the doorway's middle, the box reaching on past it: an aim
+			// THE LANES (the review): its centre, the aim a door box's alien heads for, kAutoPlotAimPast past the doorway's middle, the box reaching on past it: an aim
 			// the exit point's 100 past would stop the alien where the aim is straight under it, at the old module's edge (chain A's boxes overlap there by 41 mm)
 			if (doorAt >= 0 && e < doors.size() && doors[e].throughFound)
 			{
@@ -1645,7 +1645,7 @@ namespace host
 				own.hints.push_back(hint);
 				own.aimFirst = true;
 
-				// THE PURE TARGET (Bishop's gate on the chain 11-20, Drake's idea of 11-19): between a standing alien's two corner heights (its feet, kAutoPlotCornerHeight over
+				// THE PURE TARGET (the gate on the chain 11-20, the idea of 11-19): between a standing alien's two corner heights (its feet, kAutoPlotCornerHeight over
 				// them) round the exit point, and from the doorway's line on. It holds the exit point and no alien, standing or hanging, so it is never a route's start: an alien
 				// held by it headed for its centre, back past the doorway (Genshd1's chain: 16 such places in Ops01)
 				double const m = Held(d.middle[t]);
@@ -1869,7 +1869,7 @@ namespace host
 			double bestGap = 1e300;
 
 			// the nearest pair of boxes that hold no exit first (an exit box is an end, never a way through: JoinParts), an exit's box only when no other pair is in reach.
-			// And first of all no floor box joined to a climbing box that is no wall (A FLOOR BOX CLIMBS ONLY INTO A WALL, below; Drake's gate on b99de13d, med02: a raised
+			// And first of all no floor box joined to a climbing box that is no wall (A FLOOR BOX CLIMBS ONLY INTO A WALL, below; the gate on b99de13d, med02: a raised
 			// floor no way joins, boxes 29 and 30, linked to the 15.6 m ceiling band 0.55 m over it, its centre 10 m off, where floor boxes were 1.2 m beside it: 36 S)
 			for (int pass = 0; pass < 3 && bestGap > kAutoPlotIslandReach; pass++)
 			{
@@ -1953,7 +1953,7 @@ namespace host
 		// 6. each centre, in the file's numbers and by the game's own test: inside its own box only, clear of the others by half an alien's width; else inside its own and
 		// outside the others. A box with no such place (the others cover it: a 3 m wall between a floor's box and a ceiling's, each reaching 1.5 m) is taken out, or if that
 		// would lose an exit or split the network, made one with the box that holds its best place; then every centre is picked again, until each is its own box's only:
-		// Frost's checker refuses a network with a centre in another box ("box 1: its centre is in box 3 too", Genshd1's genent01). Each round takes one box away, so it ends
+		// The checker refuses a network with a centre in another box ("box 1: its centre is in box 3 too", Genshd1's genent01). Each round takes one box away, so it ends
 		int32_t const clear = (int32_t)std::min(ceil(kAutoPlotHalfWidth / 2.0 / scale), 1000000.0);
 		std::vector<FileBox> files;
 		std::vector<std::vector<int32_t> > centres;
@@ -2343,7 +2343,7 @@ namespace host
 				}
 			}
 
-			// A WALL BOX MADE for this doorway (Drake's rule, the chain gate 11-20): in the wall the doorway is in, beside its opening, from the strip's top up into the lane's box
+			// A WALL BOX MADE for this doorway (the rule, the chain gate 11-20): in the wall the doorway is in, beside its opening, from the strip's top up into the lane's box
 			// the door box links, its centre IN that wall; linked aliens only to the lane's box (the strip is linked to it below). Strip -> wall -> lane is then as short as exit ->
 			// door -> lane, and the strip, earlier in the list, is the start. Not made where its centre would be in another box, or it would hold an exit point or another centre
 			int madeWall = -1;
@@ -2430,7 +2430,7 @@ namespace host
 
 			for (size_t const f : first)
 			{
-				// AT the doorway's line (Drake's review: a corner reaches 450, so a near face further in leaves a band only the exit box holds): its near face grown to the
+				// AT the doorway's line (the review: a corner reaches 450, so a near face further in leaves a band only the exit box holds): its near face grown to the
 				// line, unless another box's centre would then be inside it
 				{
 					Box grown = boxes[f];
@@ -2452,11 +2452,11 @@ namespace host
 					}
 				}
 
-				// what it climbs to: the ceiling's box with its centre in the station's corner (Drake's review); without a station, a wall's box within reach (a climb by a
-				// wall). Nothing else (Bishop's gate on the chain 11-20: the ceiling's box over it, its centre over the open floor, and the alien stands under it, its speed 0;
+				// what it climbs to: the ceiling's box with its centre in the station's corner (the review); without a station, a wall's box within reach (a climb by a
+				// wall). Nothing else (the gate on the chain 11-20: the ceiling's box over it, its centre over the open floor, and the alien stands under it, its speed 0;
 				// 24 such places in Ops01): with neither it does not climb, and walks
 				// (the corner's tile only when its centre came out in the corner: Drake, the chain gate 11-20: a long lane's one centre mid-room, 22 stalls in opscen02); with neither,
-				// A WALL BOX MADE beside the doorway's opening (Drake's rule: Ops01's side doorways had no wall within 3 m, their strips walked, the exit box was the start)
+				// A WALL BOX MADE beside the doorway's opening (the rule: Ops01's side doorways had no wall within 3 m, their strips walked, the exit box was the start)
 				size_t corner = boxes.size(), wallBox = boxes.size();
 				double nearestWall = kAutoPlotDoorWallReach;
 
@@ -2549,7 +2549,7 @@ namespace host
 
 			links.Add((size_t)exitAt, (size_t)doorAt, kLinkAlien);
 
-			// the door box linked to ONE ceiling's box, the one its doorway opens under (the most of it in the door box; Drake's rule from the chain gate 11-20: Ops01's side door
+			// the door box linked to ONE ceiling's box, the one its doorway opens under (the most of it in the door box; the rule from the chain gate 11-20: Ops01's side door
 			// boxes 72 and 75 each linked two tiles, so their exit boxes were two boxes from either, fewer than the doorway floor box: the exit box the route's start, 23 back places)
 			{
 				size_t keep = boxes.size();
@@ -2582,7 +2582,7 @@ namespace host
 					}
 				}
 
-				// THE LINTEL (Drake's whole-level gate 11-20: 21 lanes stopped at the doorway: a doorway's top lower than the room's ceiling by more than a climbing alien's reach,
+				// THE LINTEL (the whole-level gate 11-20: 21 lanes stopped at the doorway: a doorway's top lower than the room's ceiling by more than a climbing alien's reach,
 				// its door box linked to no ceiling's box): a wall box made on the wall over the opening, this side, from the door box's top up into the nearest ceiling's box over
 				// the doorway's inner side, its centre in that wall; door box -> lintel -> ceiling linked aliens only. Not made where its centre would be in another box or it would
 				// hold an exit point or another centre
@@ -2653,7 +2653,7 @@ namespace host
 				}
 			}
 
-			// and a floor box linked to the exit box never climbs (Bishop's gate on the chain 11-20: Ops01's ceiling 5 -> wall 1 -> floor 22 -> exit 78 tied the lane's 5 -> 6 ->
+			// and a floor box linked to the exit box never climbs (the gate on the chain 11-20: Ops01's ceiling 5 -> wall 1 -> floor 22 -> exit 78 tied the lane's 5 -> 6 ->
 			// door 73 -> 78, and the tie went to the floor): its aliens-only links to climbing boxes taken out
 			std::vector<size_t> beside;
 
@@ -2675,7 +2675,7 @@ namespace host
 				{
 					size_t const other = one.first.first == p ? one.first.second : (one.first.second == p ? one.first.first : (size_t)-1);
 
-					// but another exit's own box keeps the link to its own door box: its lane's end (Drake's gate on 164672c2: in a door module 0.4 m deep the two exit boxes
+					// but another exit's own box keeps the link to its own door box: its lane's end (the gate on 164672c2: in a door module 0.4 m deep the two exit boxes
 					// are linked, so the later exit took the earlier one's door link away; medoor02's door box 5 linked no box holding exit 0, and its lanes went over the floor)
 					bool const ownDoor = other != (size_t)-1 && boxes[p].exitOwn >= 0 && boxes[other].door == boxes[p].exitOwn;
 
@@ -2691,7 +2691,7 @@ namespace host
 				}
 			}
 
-			// THE PAIR ALWAYS JOINS (Drake's gate on 7b4be05e: 5 AI modules refused, an exit box and its door box an island holding the exit): the exit box keeps a plain link
+			// THE PAIR ALWAYS JOINS (the gate on 7b4be05e: 5 AI modules refused, an exit box and its door box an island holding the exit): the exit box keeps a plain link
 			// to the floor (its nearest floor box when every one was taken), and the door box a link to the climbing network (its nearest climbing box, a ceiling's first)
 			{
 				bool floorLink = false, doorOut = false;
@@ -2744,7 +2744,7 @@ namespace host
 			doorStarts += first.empty() ? 0 : 1;
 		}
 
-		// A FLOOR BOX CLIMBS ONLY INTO A WALL (Drake's whole-level gate on 535ad485: 4,066 stall places, the most where a floor box was linked aliens only straight to a ceiling's
+		// A FLOOR BOX CLIMBS ONLY INTO A WALL (the whole-level gate on 535ad485: 4,066 stall places, the most where a floor box was linked aliens only straight to a ceiling's
 		// box or to a big climbing box the cap made of a wall and a ceiling: Object11's floor 21 -> ceiling 3, 24 m long and 2 m up; its floor 13 -> box 1, 5 by 24 m by 6.4 m;
 		// heading for that centre the alien walks under it and stands). Such a link is taken out unless the climbing box is thin as a wall's (its centre in a wall face), the
 		// floor box is a doorway's (its climb is the station's corner), or taking it out would part the network
@@ -2758,7 +2758,7 @@ namespace host
 				size_t const a = one.first.first, b = one.first.second;
 				size_t const floorOne = !Climbing(boxes[a]) ? a : b, climbOne = floorOne == a ? b : a;
 
-				// a doorway floor box keeps its CHOSEN climb only (Drake's gate on a1787093: Object11's box 40, a doorway floor box of another exit, kept an old 0x4 link to
+				// a doorway floor box keeps its CHOSEN climb only (the gate on a1787093: Object11's box 40, a doorway floor box of another exit, kept an old 0x4 link to
 				// box 20, 5.9 by 12.6 m: every link of a doorway floor box was spared)
 				if (one.second == kLinkAlien && Climbing(boxes[a]) != Climbing(boxes[b]) && boxes[floorOne].exitOwn < 0 && boxes[climbOne].door < 0 &&
 					!wallLike(boxes[climbOne]) && !doorClimbs.count(std::make_pair(floorOne, climbOne)))
@@ -2777,7 +2777,7 @@ namespace host
 
 				if (Parts(boxes.size(), links, &partNow) > partsBefore)
 				{
-					// the only join: through a wall-like box of the climbing box's part within reach of the floor box instead, when there is one (Drake's gate on 3ff518cb:
+					// the only join: through a wall-like box of the climbing box's part within reach of the floor box instead, when there is one (the gate on 3ff518cb:
 					// Object11's floor 40 -> box 20, 5.9 by 12.6 m, its centre 7.5 m up with no wall on the walk, kept as the only join: 419 stall places)
 					std::vector<size_t> partOf;
 
@@ -2817,9 +2817,9 @@ namespace host
 			}
 		}
 
-		// CLIMBING BOXES THAT TOUCH ARE LINKED (Vasquez 11-20, module 05: its ceiling in two parts joined only through the floor, the wall strip 9 between exits 4 and 6
+		// CLIMBING BOXES THAT TOUCH ARE LINKED (11-20, module 05: its ceiling in two parts joined only through the floor, the wall strip 9 between exits 4 and 6
 		// overlapping the main ceiling's box 1 with no link, because the parts were joined where boxes touch only while the network was apart): every two climbing
-		// boxes that touch, aliens only, a door box left out (it keeps its ONE ceiling's box: Drake's rule, the doorway pass)
+		// boxes that touch, aliens only, a door box left out (it keeps its ONE ceiling's box: The rule, the doorway pass)
 		{
 			size_t joinedUp = 0;
 
@@ -2841,7 +2841,7 @@ namespace host
 			}
 		}
 
-		// AN EXIT TO OPEN SKY STILL ENDS THE LANES THAT COME TO IT (Drake's gate on 0f3b6bcf: ENT-01's exit 0 and RAMP-01's exit 2 have no ceiling over their point nor past
+		// AN EXIT TO OPEN SKY STILL ENDS THE LANES THAT COME TO IT (the gate on 0f3b6bcf: ENT-01's exit 0 and RAMP-01's exit 2 have no ceiling over their point nor past
 		// their doorway, so no door box; their exit boxes linked only to the floor, and every lane toward them along the module's ceiling went over the floor: 3 of the 11
 		// ends): its exit box linked aliens only to the nearest ceiling's box within kAutoPlotDoorWallReach, so the lane goes along the ceiling to that doorway and ends there
 		{

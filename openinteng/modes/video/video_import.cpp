@@ -1,4 +1,4 @@
-// See video_import.h. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See video_import.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "video_import.h"
 #include "video_words.h"
@@ -6,7 +6,7 @@
 
 #include <memory>
 
-#include "media_parsers.h"   // whose code reads the video: the container's reader and each decoder chosen and checked before the first sample (Vasquez 11-22)
+#include "media_parsers.h"   // whose code reads the video: the container's reader and each decoder chosen and checked before the first sample (11-22)
 
 #include <math.h>
 #include <new>
@@ -348,7 +348,7 @@ namespace host
 		return VideoImport_ReadPlainFile(path, bytes, why, mostBytes, "Import video", "the video");
 	}
 
-	// The file read by the same rules as a video, for any caller (the RIM import's picture: Vasquez 2026-11-23): see video_import.h
+	// The file read by the same rules as a video, for any caller (the RIM import's picture: 2026-11-23): see video_import.h
 	VideoImportResult VideoImport_ReadPlainFile(std::wstring const &path, std::vector<uint8_t> *bytes, std::string *why, uint64_t mostBytes, char const *what, char const *noun)
 	{
 		if (!bytes || !what || !noun)
@@ -609,7 +609,7 @@ namespace host
 			DWORD buffers = 0;
 
 			// a 2D buffer knows its own rows (the first row and the step to the next): used when the picture is in one, and only when ALL its rows lie inside the
-			// buffer's own bytes (IMF2DBuffer2::Lock2DSize gives where they start and how many: Vasquez's review of 18a55a36, nit 1; the pitch alone covered one row,
+			// buffer's own bytes (IMF2DBuffer2::Lock2DSize gives where they start and how many: The review of 18a55a36, nit 1; the pitch alone covered one row,
 			// not the height). A buffer that can't say so goes the contiguous way below, whose length is checked
 			if (SUCCEEDED(sample->GetBufferCount(&buffers)) && buffers == 1 && SUCCEEDED(sample->GetBufferByIndex(0, &first)))
 			{
@@ -1154,7 +1154,7 @@ namespace host
 				area.width = frameWidth;
 				area.height = frameHeight;
 
-				// the decoded type's own picture part; where it names none yet, the film's own type's (Bishop's order of 12-01, measured on the team's PC: Microsoft's
+				// the decoded type's own picture part; where it names none yet, the film's own type's (the order of 12-01, measured on the team's PC: Microsoft's
 				// HEVC and H.264 decoders name the picture's part of their frame only once they have decoded a picture, while an HEVC film's own type names it from the
 				// start: 160 x 120 of a 160 x 128 frame). Before, the shape read at the open, the one Video mode's question shows, was then the padded frame
 				if (!ReadShownPart(decoded.Get(), &area) && native)
@@ -1462,7 +1462,7 @@ namespace host
 			hr = MFCreateAttributes(&readerAttributes, 1);
 		}
 
-		// THE CONTAINER'S READER, chosen here and never by the source resolver (media_parsers.h; Vasquez's Video mode review (a), Bishop 2's rule 11-22): the
+		// THE CONTAINER'S READER, chosen here and never by the source resolver (media_parsers.h; the Video mode review (a), Bishop 2's rule 11-22): the
 		// registered handler for this kind of video whose module is Windows' own or Microsoft's, made and checked before a byte of the video is parsed
 		ComPtr<IMFMediaSource> source;
 		std::string notOurs;
@@ -1762,7 +1762,7 @@ namespace host
 			}
 
 			// the ticks before this picture: the one before it fills them (the first picture fills those before itself). Its time is the decoder's own, so it is held
-			// to the read's bound here, as each compressed sample's is at the loop's top (Vasquez's review of 18a55a36, SHOULD 1)
+			// to the read's bound here, as each compressed sample's is at the loop's top (the review of 18a55a36, SHOULD 1)
 			int64_t count = 0;
 
 			if (VideoImport_PlacePicture(&nextTick, start, mostSeconds, &count) != VideoImportResult::Done)

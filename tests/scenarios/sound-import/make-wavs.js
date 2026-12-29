@@ -1,5 +1,5 @@
 // make-wavs.js <name>: one of the WAV files the sound import's acceptances drop (acceptance-sound-import-*.txt, acceptance-export-map.txt), its bytes written to
-// standard output. Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// standard output. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT; as message-fmv\fmv-hostile.js): <name> only picks one of the files below, and the scenario's own line
 // writes them where it says, with an inline line (code in a scenario's line is no file Snyk scans):

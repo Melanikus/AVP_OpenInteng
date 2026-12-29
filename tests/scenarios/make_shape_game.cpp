@@ -1,5 +1,5 @@
 // make_shape_game.cpp: a scenario's own small game folder for the shape lookup order (openinteng/modes/shape-mode/shape_search.h): one level, the files the editor needs to open
-// it, and a shape's file put where the scenario says. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// it, and a shape's file put where the scenario says. Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USAGE: make_shape_game <game folder> <data folder to copy from> <level> <level the shape is taken from> <shape> <place> [<place> ...]
@@ -9,7 +9,7 @@
 //   <level the shape is taken from>  a level of the data folder that places the shape ("Statue.RIF"): the shape's file is made from it by the editor's own
 //                   extractor (shape_extract.h ShapeExtract_File), so the file is what Option C writes. The extractor makes only a copy the level didn't
 //                   rescale, so the level must hold one: Lab14, Statue and Sulaco rescale the Quick-create weapons 1.5, but Lockdown4 holds sadar, pulse,
-//                   smart, flame, grenade and minigun at 1 (measured 11-23, after Frost's identity table; co-op_meat_factory's one skeeter is 1.5). The
+//                   smart, flame, grenade and minigun at 1 (measured 11-23, after the identity table; co-op_meat_factory's one skeeter is 1.5). The
 //                   acceptances use pulam from Statue (the ammo ones there are at 1)
 //   <shape>         its name without ".rif" ("pulam")
 //   <place>         where the file goes, each one:
@@ -52,6 +52,7 @@
 #include "make_junction.h"   // a junction made without a shell
 #include "shape_extract.h"
 #include "shape_import.h"
+#include "checker_arguments.h"
 
 // the game's memory code (our_mem.cpp, for the decoder) calls these: here they only say what happened
 void avp_MessageBox(const char *message, int)
@@ -238,6 +239,17 @@ static std::string Lower(std::string text)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("make_shape_game", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 7)
 	{
 		return Refuse("usage: make_shape_game <game folder> <data folder> <level> <shape's level> <shape> <place> [<place> ...]");
@@ -538,7 +550,7 @@ int main(int argc, char **argv)
 		{
 			// pack:<file> (added 2026-11-24 by Vasquez, for acceptance-picker-resized's pack check): a file of the OLD TOOLS' PACKAGE, copied whole and unchanged
 			// into <game>\Tools\shape_rifs under its own name (where an inteng veteran's pack lies). Read only, and only from inside AvP-builds-excluded (a read
-			// copy of the owner's, never his own folder); never over a file (PutFile: CREATE_NEW)
+			// copy of the owner's, never the folder); never over a file (PutFile: CREATE_NEW)
 			fs::path const from = fs::path(place.substr(5));
 			std::error_code e;
 			fs::path const real = fs::weakly_canonical(from, e);

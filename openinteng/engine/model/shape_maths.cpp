@@ -1,4 +1,4 @@
-// See shape_maths.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
+// See shape_maths.h. Written 2026-11-15 for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "shape_maths.h"
@@ -302,7 +302,7 @@ namespace model
 	void TurnMatrix(float const turn[4], double m[9])
 	{
 		// FUN_00430d70 as the raw listing has it (0x430d7c-0x430e6b): the four floats loaded, then 2x, 2y, 2z and every product kept as DOUBLES (FSTP double), the sums in
-		// the listing's order. (The decompiler's float casts, which this once copied, are not in the code: Frost, 2026-11-17, TB-C8h.)
+		// the listing's order. (The decompiler's float casts, which this once copied, are not in the code: 2026-11-17, TB-C8h.)
 		double const x = (double)turn[0];
 		double const y = (double)turn[1];
 		double const z = (double)turn[2];

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-12, his report: "F8 puts you in some default middle camera mode"): on Sky Map the camera keys F1 to F12, and Shift
+# ACCEPTANCE (red first; 2026-12-12, the report: "F8 puts you in some default middle camera mode"): on Sky Map the camera keys F1 to F12, and Shift
 # with them, do nothing. In the level modes they bring back and keep camera places. A level opens with every place at its middle (inteng's), so F8 on
 # Sky Map put the camera at the star system's middle, and Shift+F8 kept Sky Map's camera as a place that the level modes brought back later. Sky
 # Map's own F6 and F7 are unchanged (their scenes: proof-sky-map-inset, proof-star-system).

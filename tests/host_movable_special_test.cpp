@@ -2,7 +2,7 @@
 // generator, sound, AVP generator, bad guy; one is made with SpecialObject_Create when the level has none) the place and turn read, a new pose written through
 // SpecialObject_Write and read back, every other field kept, the other objects left where they were, a saved copy taken by the game's own loader with the new pose, and a
 // number no object of the kind has refused. The player start's matrix is checked against the game's own QuatToMat (avpx/avpx/engine/maths/maths.cpp:2374) of the turn with x y z negated, as
-// the game reads every other kind's turn (object_setup.cpp:899-902, 3992-3995). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// the game reads every other kind's turn (object_setup.cpp:899-902, 3992-3995). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE HEADING (added 2026-12-17 for issue #171): an AVP generator's and a bad guy's turn is their AVPGENER heading; every heading's matrix and the heading read back from
@@ -31,6 +31,9 @@
 #include "special_objects_edit.h"
 
 #include "3dc.h"   // the game's CreateEulerMatrix, TransposeMatrixCH and MatrixToEuler, for the heading's checks
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checks = 0, checksFailed = 0;
 
@@ -394,6 +397,16 @@ static void TestFile(std::string const &path, std::string const &folder)
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_movable_special_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -402,7 +415,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
-	std::string const folder = "movable_special_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\movable_special_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{
@@ -421,7 +434,7 @@ int main(int argc, char **argv)
 
 	Check(MovableSpecial_Get(nullptr, RefOf(MovableKind::Sound, 0), &none) == MovableResult::NothingOpen, "no level open: NothingOpen");
 
-	// A PLAYER START'S ICON (Bishop's item 4, 11-19): its axes are its AVPSTART matrix's rows, unit length; the third the way it faces
+	// A PLAYER START'S ICON (the item 4, 11-19): its axes are its AVPSTART matrix's rows, unit length; the third the way it faces
 	{
 		int32_t const identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
 		int32_t const quarter[9] = { 0, 0, -65536, 0, 65536, 0, 65536, 0, 0 };   // a quarter turn about y: it faces +x

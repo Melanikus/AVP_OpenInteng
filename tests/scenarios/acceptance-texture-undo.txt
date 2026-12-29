@@ -5,7 +5,7 @@
 # the redone copy is the level as the edit made it. Both kinds of write: a flip (the coordinates, SHPUVCRD) and a flag (SHPPOLYS). Inteng says nothing on an undo;
 # the status line here says how many polygons came back (NAMED).
 # Red on bishop-int b7f8b540 (, and . did nothing), green on the hash with the edits ring.
-# His path: the level opened, Mode > Texture Map, a polygon clicked, X, then , and .
+# The path: the level opened, Mode > Texture Map, a polygon clicked, X, then , and .
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures off
@@ -20,11 +20,11 @@ save-copy
 key Comma
 expect-status undone on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save3}
+verify verify_level_same.exe {save1} {save3}
 key Period
 expect-status done again on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save2} {save4}
+verify verify_level_same.exe {save2} {save4}
 key Comma
 expect-status undone on 1 polygon
 key Comma
@@ -35,5 +35,5 @@ expect-status Not Visible added to 1 polygon
 key Comma
 expect-status undone on 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save5}
+verify verify_level_same.exe {save1} {save5}
 expect-screen Texture Map

@@ -1,4 +1,4 @@
-# TWO SAVES OF AN UNTOUCHED LEVEL ARE THE SAME LEVEL (Bishop, 2026-11-17): the scenario example of the shared change-nothing check, verify_level_same
+# TWO SAVES OF AN UNTOUCHED LEVEL ARE THE SAME LEVEL (2026-11-17): the scenario example of the shared change-nothing check, verify_level_same
 # (tests/scenarios/verify_level_same.cpp, tests/level_same.h). Every save runs inteng's prepare_for_output, which moves on every OBJHEAD1, SHPHEAD1, ENDTHEAD,
 # ENUMHEAD and ASPRHEAD version counter, so the two copies are never the same bytes (926 bytes apart on Invasion); verify_level_same compares them chunk by chunk,
 # every byte but those counters, and says SAME. A change-nothing check compares a save made BEFORE the action with one made after it ({save1} {save2}), never the
@@ -14,4 +14,4 @@ expect-selected 3
 key L
 expect-selected 0
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}
+verify verify_level_same.exe {save1} {save2}

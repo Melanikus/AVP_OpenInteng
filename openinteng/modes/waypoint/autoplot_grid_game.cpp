@@ -1,7 +1,7 @@
 // autoplot_grid_game.cpp: AutoPlotGrid_Start (autoplot_grid.h), the part that reads the GAME: the open level's polygons as the game holds them (AvPx's
 // AlienWaysLevel_List: every module's, and every still object's where it stands), and each one's game module: its module's range, else, for a still object's, the
 // module the game finds at the polygon's middle (ModuleFromPosition). On the editor's main thread, with the level open in the view; the build that follows is
-// autoplot_grid.cpp's, on its own thread. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// autoplot_grid.cpp's, on its own thread. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
 #include "module.h"

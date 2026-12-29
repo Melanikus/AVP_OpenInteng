@@ -1,4 +1,4 @@
-// See fmv_preview.h. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See fmv_preview.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "3dc.h"
 #include "module.h"         // MODULE, which d3d_render.h needs
 #include "inline.h"
@@ -41,7 +41,7 @@ namespace host
 	{
 		bool on = false;
 
-		// THE PREVIEW'S SOUND, STREAMED (Vasquez 2026-11-21, the owner's "her video is long so it got stuck for a few seconds, we need a loading video %"; fmv_sound_stream.h): the
+		// THE PREVIEW'S SOUND, STREAMED (2026-11-21, the owner's "her video is long so it got stuck for a few seconds, we need a loading video %"; fmv_sound_stream.h): the
 		// first track read a chunk at a time and queued on one OpenAL source in a ring of kFmvSoundChunks buffers, each refilled once it has been played (FeedSound, every editor
 		// frame). Play starts at once whatever the film's length, so there is no load left to show a % for. Before, the whole track was read into one buffer first (2,471 frames
 		// decoded for his 164.7 s film, the editor stuck for seconds); the 20-minute and 64 MB limits that one buffer needed are gone with it.

@@ -1,5 +1,4 @@
-// autoplot_entry_reach.cpp: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (autoplot_entry_reach.h). Written 2026-11-21 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// autoplot_entry_reach.cpp: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (autoplot_entry_reach.h). Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_entry_reach.h"
 
 #include <algorithm>

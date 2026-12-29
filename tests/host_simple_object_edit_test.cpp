@@ -304,7 +304,7 @@ static void TestLevel(char const *path, std::string const &folder)
 	}
 
 	// ANOTHER STRATEGY (a door, a switch ...): KEPT byte for byte, only the header's flags written. inteng's load marks such an object +0x5c = 0 (FUN_004e0ed0 0x4e0bc0) and its save then
-	// leaves the strategy alone (FUN_004e1f90 0x4e2808). Corrected 2026-11-17 (Drake): this case said "replaced by a simple object", which lost the door (OUR BUG, FIXED).
+	// leaves the strategy alone (FUN_004e1f90 0x4e2808). Corrected 2026-11-17: this case said "replaced by a simple object", which lost the door (OUR BUG, FIXED).
 	if (other)
 	{
 		uint8_t id[8];

@@ -1,5 +1,4 @@
-// shapes_start.cpp: the player's maps found and searched for object shapes, on the disk (shapes_start.h says what and why). Written 2026-11-23 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// shapes_start.cpp: the player's maps found and searched for object shapes, on the disk (shapes_start.h says what and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shapes_start.h"
 
 #include <ctype.h>
@@ -431,7 +430,7 @@ namespace host
 					scan.fresh += (!known || !sums.count(Lower(shape.sha256))) ? 1 : 0;
 				}
 
-				// how long it took, for the log (Vasquez's NIT 3 on 5fcbb844: every shape_rifs file is read and hashed at each map opened; kept per run if it shows)
+				// how long it took, for the log (the NIT 3 on 5fcbb844: every shape_rifs file is read and hashed at each map opened; kept per run if it shows)
 				lastScanWords = FileOf(path) + " scanned in memory in " + std::to_string((unsigned long long)(scannedAt - began)) + " ms, " +
 					(known ? std::to_string((unsigned long long)sums.size()) : std::string("too many")) + " shape_rifs files hashed in " +
 					std::to_string((unsigned long long)(GetTickCount64() - scannedAt)) + " ms, " + std::to_string((unsigned long long)scan.fresh) + " shapes new";
@@ -441,7 +440,7 @@ namespace host
 			{
 				scan.fresh = 0;
 				scan.why = "there is not the memory to scan it in the editor";
-				scan.again = true;   // (the editor short of memory, not the map: it is scanned again when next opened; Vasquez's NIT 1 on 5fcbb844)
+				scan.again = true;   // (the editor short of memory, not the map: it is scanned again when next opened; the NIT 1 on 5fcbb844)
 				return scan;
 			}
 		};

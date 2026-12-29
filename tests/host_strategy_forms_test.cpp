@@ -1,6 +1,6 @@
 // The test of strategy_forms.h (Edit Strategy as a form of drop-downs, number boxes and buttons): which kinds open a form and the rows each one has. A kind not yet
 // switched to its form must keep inteng's page (no rows), so the editor can be released after any merge. Needs nothing; runs everywhere.
-// Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 #include <string.h>
@@ -10,7 +10,7 @@
 
 #include "field_model.h"
 #include "strategy_forms.h"
-#include "strategy_forms_paths.h"   // paths (Frost): the editor's answers, stood in below
+#include "strategy_forms_paths.h"   // paths: the editor's answers, stood in below
 
 static int checks = 0, checksFailed = 0;
 
@@ -173,7 +173,7 @@ static void ObjectsRows()
 	}
 }
 
-// paths (Frost): the editor's answers (strategy_forms_paths.h), stood in: no species, no track sections and no paths, as with nothing selected and no level open
+// paths: the editor's answers (strategy_forms_paths.h), stood in: no species, no track sections and no paths, as with nothing selected and no level open
 int32_t host::StrategyFormsPaths_SelectedSpecies()
 {
 	return -1;
@@ -204,24 +204,24 @@ int main()
 	// The kinds that have a form; every other kind keeps its page. Each group adds one line per kind UNDER ITS OWN LINE as it switches it on
 	// (hasForm[61] = true;), so the four of us never edit the same lines.
 	bool hasForm[128] = {};
-	// switches (Vasquez): 61, 66, 68
+	// switches: 61, 66, 68
 	hasForm[61] = true;
 	hasForm[66] = true;
 	hasForm[68] = true;
-	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): Vasquez's since 11-25 (Bishop's split with Drake)
-	// modules (Drake): 51, 50, 57, 59, 54, 75, 64
-	hasForm[75] = true;   // Fan (Drake 2026-11-24)
-	hasForm[54] = true;   // Platform Lift (Drake 2026-11-24)
-	hasForm[50] = true;   // Door (Drake 2026-11-24)
-	hasForm[59] = true;   // Switch Door (Drake 2026-11-25)
-	// objects (Dietrich): 62, 77, 78, 73, 70
+	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): The since 11-25 (the split with Drake)
+	// modules: 51, 50, 57, 59, 54, 75, 64
+	hasForm[75] = true;   // Fan (2026-11-24)
+	hasForm[54] = true;   // Platform Lift (2026-11-24)
+	hasForm[50] = true;   // Door (2026-11-24)
+	hasForm[59] = true;   // Switch Door (2026-11-25)
+	// objects: 62, 77, 78, 73, 70
 	hasForm[78] = true;
 	hasForm[77] = true;
 	hasForm[62] = true;
 	hasForm[73] = true;
 	hasForm[70] = true;
 	ObjectsRows();
-	// paths (Frost): 72, 80, 76, 69, 79
+	// paths: 72, 80, 76, 69, 79
 	hasForm[69] = true;
 	hasForm[79] = true;
 	hasForm[72] = true;
@@ -359,7 +359,7 @@ int main()
 		      "51's title from LiftFlags as its page's: Lift, Airlock (bit 2), Lift (switches don't teleport) (bit 4); another kind its own words");
 	}
 
-	// paths (Frost): 72 / 80 / 76's EFFECTS, a list of lists read and written whole: the list kept sorted by the number, a number once (the first kept, with its targets),
+	// paths: 72 / 80 / 76's EFFECTS, a list of lists read and written whole: the list kept sorted by the number, a number once (the first kept, with its targets),
 	// each target's request and direction as written; 80 adds Integrity, the destruct target's on / off and the Destruct Target
 	for (int32_t const kind : { 72, 80, 76 })
 	{
@@ -406,7 +406,7 @@ int main()
 		Check(effects.entryWords(back[1]) == (kind == 76 ? "Flag 2" : "Point 2"), k + ": a line's words (" + effects.entryWords(back[1]) + ")");
 	}
 
-	// paths (Frost): THE E PAGES' rows, each page's (StrategyFormRows_Extra), on the page's data; no form for NotUsed / NotMarine / Nothing, nor for a placed hierarchy with no sequence
+	// paths: THE E PAGES' rows, each page's (StrategyFormRows_Extra), on the page's data; no form for NotUsed / NotMarine / Nothing, nor for a placed hierarchy with no sequence
 	{
 		using P = host::RequestPage;
 		using K = host::StrategyFormRowKind;

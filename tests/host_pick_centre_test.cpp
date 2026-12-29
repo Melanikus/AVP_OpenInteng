@@ -1,6 +1,6 @@
 // The test of the "nearest centre on the screen" pick (pick_centre.h; inteng's FUN_0046ddb0 and the loops that use it: Module Linking's Select With Centres FUN_004c3760, Object Placement's click
 // FUN_004d6520, Light Sourcing's light and object clicks FUN_004ab2c0 / FUN_004ab200, light-closeout-frost.md TB-L3 / TB-L4): the projection, the candidates behind the camera, the smallest
-// distance, the first on a tie, 0.0 taken or not, and where the best starts. Plain sums: no level. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// distance, the first on a tie, 0.0 taken or not, and where the best starts. Plain sums: no level. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>

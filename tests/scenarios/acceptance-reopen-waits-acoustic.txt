@@ -1,0 +1,23 @@
+# ACCEPTANCE (red first): THE LEVEL IS NOT OPENED AGAIN UNDER MODULES PICKED IN ACOUSTIC MODE (level_holders.h, level_reopen.h LevelReopen_MayGo). The picks are kept by their objects' IDs and
+# a reopen did not let them go: they would name objects of the level that went. Acoustic Mode's picks are a row of the holders' table, so every reopen waits on them: refused, the picks as
+# they were; once the mode is left (Exit lets every pick go), the reopen runs.
+# Invasion, as acceptance-acoustic-mode: Mode > Acoustic Mode, a click on the module in the middle of the view picks it.
+# RED on the build before: the level is opened again with the pick held ("reopen-level refused" fails).
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Mode > Acoustic Mode
+expect-screen Acoustic
+wait 300
+click-view 0.5 0.5
+wait 400
+state
+expect-field-has hierarchylines 4@16:gARAGDOR
+reopen-level refused
+state
+expect-screen Acoustic
+expect-field-has hierarchylines 4@16:gARAGDOR

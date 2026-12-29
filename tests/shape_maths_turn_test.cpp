@@ -1,5 +1,5 @@
 // The test for model::RotateByTurn and model::TurnMatrix (openinteng/engine/model/shape_maths.cpp): an object's turn (the four floats of OBJHEAD1) as inteng turns a point with it.
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (TB-C8h of AvP-docs/engine/inteng/reassess/construction-closeout-frost.md). AVP_OpenInteng's own code: see
+// Written 2026-11-17 for AVP_OpenInteng (TB-C8h of AvP-docs/engine/inteng/reassess/construction-closeout-frost.md). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (read in the raw listing, out\listing-all-1b.txt; the decompiler's float casts at dump-full-1.txt:40460-40470 are not in the code):

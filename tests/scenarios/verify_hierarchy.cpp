@@ -1,5 +1,5 @@
 // verify_hierarchy.cpp: the check program of the Hierarchy scenario (tests/scenarios/hierarchy-main-job.txt): a model edited in the running editor and saved by Save a copy is read back
-// through the game's own loader and compared with the original model. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// through the game's own loader and compared with the original model. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USAGE: verify_hierarchy <the original model .rif> <the saved copy> <hierarchy name> <sequence number> <sub number> <wav name>
@@ -19,6 +19,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "hierarchy_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -66,6 +67,17 @@ static void Check(bool good, std::string const &what)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_hierarchy", argc, argv, 6, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 1)
 	{
 		// no arguments (the suite runs every .args with none): nothing to check, and it says so, as the other check programs do

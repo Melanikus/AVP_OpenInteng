@@ -1,5 +1,5 @@
 // verify_placedcolour: the check of a scenario that pressed T on one placed light and then changed the red of it and of another placed light (Light Sourcing; inteng's T is the SELECTED light's own [5],
-// FUN_004acf30 0x4ad4bf; light-closeout-frost.md TB-L5), read back through the game's own loader. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// FUN_004acf30 0x4ad4bf; light-closeout-frost.md TB-L5), read back through the game's own loader. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USE: verify_placedcolour.exe <opened level> <copy> <the lamp T was pressed on> <the other lamp>
@@ -21,6 +21,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "light_edit.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -115,6 +116,17 @@ static std::string Hex(int32_t v)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_placedcolour", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 5)
 	{
 		printf("verify_placedcolour: <opened level> <copy> <the lamp T was pressed on> <the other lamp>\n");

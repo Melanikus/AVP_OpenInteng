@@ -1,0 +1,20 @@
+# ACCEPTANCE: AN ADJACENT-MODULES LIST THAT WAS NOT CHANGED DOES NOT HOLD THE LEVEL, AND THE REOPEN LETS IT GO (level_holders.h: the Adjacent Modules row holds only a CHANGED list;
+# construction_modes_screen.cpp AdjacentModules_LevelGoes; the design of the reopen's waits, AM-2). Invasion: module 54 made current and nothing else: the reopen runs (green before
+# and after: a control), and after it no module is current: an Add asks for Set Current first. RED for that last part on editor main 1fd8501710: the base of the level that went is
+# kept, and Add adds module 80 to it.
+screen Adjacent Modules
+level {datadir}/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Adjacent Modules
+pick-module 54
+item 0x64
+expect-status Current module
+reopen-level
+wait 1500
+state
+
+# ---- after the reopen no module is current: the list and its base went with the level
+pick-module 80
+item 0x32
+expect-status Add: make a module the current one first

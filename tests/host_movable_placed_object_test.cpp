@@ -1,5 +1,5 @@
 // host_movable_placed_object_test.cpp: movable.h's PLACED OBJECT adapter on the stock levels: an object's place and turn read, a new pose written through the game's
-// loader (TrackSetObjectPose) and read back, the other objects left where they were, and an ID no object has refused. Written 2026-11-18 by Melanikus (Drake) for
+// loader (TrackSetObjectPose) and read back, the other objects left where they were, and an ID no object has refused. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdlib.h>

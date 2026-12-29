@@ -1,7 +1,7 @@
-// autolink_render.h: AutoLink's pictures drawn by Direct3D 9 (AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-7, AP-9; Bishop's plan: our D3D9 renderer, read back in 32-bit;
+// autolink_render.h: AutoLink's pictures drawn by Direct3D 9 (AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-7, AP-9; the plan: our D3D9 renderer, read back in 32-bit;
 // the owner's ruling: AutoLink must not hold up the view). The renderer has a Direct3D 9 device of its OWN, on a hidden window of its own: it shares nothing with the editor's view, so the
 // thread that owns it (AutoLink's worker, or the frame within a budget) can draw while the view goes on. One thread at a time uses one renderer.
-// Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES: FUN_004c6380 draws every module that takes part with its polygons flat in its number + 1, through the 3dc view block FUN_0057f520 sets: a screen of 320 x 240, centre
 // (160, 120), 160 pixels to the unit of depth (90 degrees across, square pixels); FUN_004c6fb0 reads the pixels back. WHAT THIS DOES: the same picture on the card: each module's polygons
@@ -40,7 +40,7 @@ namespace host
 		// point number is left out and counted in *leftOut).
 		bool Load(AutoLinkScene const &scene, size_t *leftOut, std::string *why);
 
-		// The same for AutoLink's RECORDS (Dietrich's driver, Vasquez's AutoLinkRecords): record n (its place and its shape's points, inteng's units) drawn in n + 1: the scene's modules in file
+		// The same for AutoLink's RECORDS (the driver, the AutoLinkRecords): record n (its place and its shape's points, inteng's units) drawn in n + 1: the scene's modules in file
 		// order, then one stand-in box per door. Picture's shown[] then covers every record, stand-ins included. False with *why for more than kAutoLinkMostRecords records (the IDs are 24-bit; no level comes near).
 		bool Load(std::vector<PortalModule> const &records, size_t *leftOut, std::string *why);
 

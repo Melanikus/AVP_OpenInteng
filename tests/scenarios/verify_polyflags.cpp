@@ -1,5 +1,5 @@
 // verify_polyflags: two saves of one level hold the same polygon flags and types in every object's shape, read through the game's chunk library (as verify_texmap). Written 2026-11-17 by
-// Melanikus (Drake) for AVP_OpenInteng (Object Placement's lighting, OP-3 / OP-44: the look sets the game's own item bits, iflag_nolight, and none of it may reach the file). AVP_OpenInteng's own
+// Melanikus for AVP_OpenInteng (Object Placement's lighting, OP-3 / OP-44: the look sets the game's own item bits, iflag_nolight, and none of it may reach the file). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_polyflags.exe <copy A> <copy B>
@@ -21,6 +21,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "shape_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -39,6 +40,17 @@ static void Check(bool good, std::string const &what)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_polyflags", argc, argv, 2, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 3)
 	{
 		printf("usage: verify_polyflags <copy A> <copy B>\n");

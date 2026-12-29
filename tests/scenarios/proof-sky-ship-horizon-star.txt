@@ -1,11 +1,11 @@
 # PROOF (2026-12-14): FROM A SHIP THE STAR IS DRAWN AT EVERY HEIGHT, WHOLE. Reported that day, relayed: "but we do have a bug the star is only showing on top
-# of horizon I was like "where is my star?" and then it rised over the horizon...", and "Note the star cut in half" (his still: home the Sulaco round PLANET 2,
+# of horizon I was like "where is my star?" and then it rised over the horizon...", and "Note the star cut in half" (the still: home the Sulaco round PLANET 2,
 # hour 1.7, the ground view aimed at STAR 1, bearing 49.8, height 0.1: a half disc on the horizon line). A ship in space has no ground, so nothing hides its star
-# (avpx sun_light.h, THE STAR FROM A SHIP). The level is the one he had open (his Als-dm, kept under editor-scene-maps; not in the repository), with a ship made
+# (avpx sun_light.h, THE STAR FROM A SHIP). the level is the one that was open (the Als-dm, kept under editor-scene-maps; not in the repository), with a ship made
 # the home round PLANET 2 (make_ship_level, as proof-sky-ship-air.txt), STAR 1 made an ordinary star (G, OUR SUN).
 # The ground view aimed at STAR 1 (a double click on its mark), so the star is in the middle of the box at every hour:
 # 1. Hour 2.0, STAR 1 9.2 up: the control, the disc in the middle (green on the dev head too); picture 1.
-# 2. Hour 1.8, STAR 1 at height 0.0, bearing 49.9 (his still's place): the whole disc in the middle; picture 2.
+# 2. Hour 1.8, STAR 1 at height 0.0, bearing 49.9 (the still's place): the whole disc in the middle; picture 2.
 # 3. Hour 1.7, 3.7 under: the whole disc; picture 3.
 # 4. Hour 1.5, 8.2 under, past the end of the dusk (6): the whole disc; picture 4.
 # From a ship the star is seen through no air (the sky there is black, SkyFillWithShare): its disc and glow look as they do overhead, white for this star,

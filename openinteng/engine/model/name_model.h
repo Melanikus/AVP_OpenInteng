@@ -1,5 +1,5 @@
 // The names in a level file: where the game reads each kind, how long the game lets it be, and so how long the editor lets it be.
-// Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT THIS IS. Many chunks in a level hold a name: an object's, a sound file's, a generator's. The editor shows each in a text box,
 // and the box has to know how many bytes the name may have. The rule is that the editor never takes a longer name than the game

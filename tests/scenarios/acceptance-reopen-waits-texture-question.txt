@@ -1,0 +1,34 @@
+# A CONTROL, NOT A RED: green on the main build too: the open box already refuses the reopen (Dialogs_OpenBox in LevelReopen_MayGo); kept to hold that, so nobody reads it as TM-1's red.
+# ACCEPTANCE: THE LEVEL IS NOT OPENED AGAIN UNDER TEXTURE MAP'S LEAVE QUESTION (TM-1's hazard). The leave asks "Would you like to save the changes you have made?" in a window and
+# the screen change goes on; the question's No puts the copy taken at the screen's entry back. A reopen under the open question would let that No put the old open's bytes over
+# the new one. A box that is open refuses every reopen (level_reopen.h LevelReopen_MayGo), so the reopen waits for the answer; once answered (No: the shift undone), it runs.
+# The steps up to the question are acceptance-answer-once-texture-leave's (Invasion's polygon at the view's middle, shifted 7 3).
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x133
+expect-dialog-kind text
+type 7
+key Tab
+type 3
+click-button Ok
+expect-no-dialog
+expect-status were shifted
+item 0x5
+expect-dialog-kind confirm
+expect-dialog save the changes
+reopen-level refused
+expect-dialog save the changes
+click-button No
+expect-no-dialog
+expect-screen Construction
+expect-status were not saved, and are undone
+reopen-level
+wait 1500
+state
+expect-screen Construction

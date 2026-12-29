@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, Bishop's card; the owner: "make the object picker take 80% of width and height with 10% padding on
+# ACCEPTANCE (red first; 2026-11-24, the card; the owner: "make the object picker take 80% of width and height with 10% padding on
 # top/left/right/bottom"). The placement picker's grid, its scroll bar and its lines of words sit inside the box from 10% to 90% of the editor's width and of
 # its height (shape_picker.h ShapePickerLayout's box; the level shows round it), never above the bars nor into the status line.
 # THE STATE LINE: pickerbox "<x> <y> <w> <h> of <frame w> <frame h>" (the window's pixels, as pickerboxes); pickerboxes and pickerscroll as before.
@@ -7,8 +7,8 @@
 # THE GAME FOLDER: acceptance-shape-picker-scroll's (more than a page of tiles: Invasion's own 20, pulam in both folders, its cut copy, 80 variants, timdesk).
 # RED on exe-cache/6fd8d676.exe (bishop-int): no pickerbox field, and the grid fills the frame: cols 9 rows 4, its first tile at 28 across.
 #ini DataFolder={datadir}-picker-padding-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-padding-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut variants80
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-padding-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-padding-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut variants80
+make-level make_shape_game.exe {datadir}-picker-padding-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-padding-game/avp_rifs/Invasion.RIF
 pictures on
 state

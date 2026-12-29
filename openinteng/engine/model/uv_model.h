@@ -1,6 +1,6 @@
 // uv_model.h: a shape's texture coordinates (the SHPUVCRD chunk) and the names of its pictures (SHPTEXFN), read from the bytes of the chunks and put
 // back into bytes, and the pure maths of the Texture Map mode on one polygon's coordinates. P11, the data side of Texture Map. Written 2026-11-15 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. A textured polygon of a shape (shape_model.h) keeps two numbers in its colour word (avpx avpx/engine/files/chunk_load.cpp:2770-2776, the game's
 // loader): the low 15 bits are the number of its picture in the shape's own list of picture names (SHPTEXFN), and the high 16 bits are the number of

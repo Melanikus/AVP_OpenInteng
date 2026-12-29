@@ -14,10 +14,11 @@
 #include "object_edit.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 // LINK WITH AVP's files, for its acceptance (tests/scenarios/acceptance-module-linking-link-avp.txt): module.bbb planted as the game writes it, module.aaa read as the GAME'S reader reads
 // it (avpx projload.cpp:3204-3353 LoadModuleData) and compared with the level copy's own links, read with the library and not through the editor's code.
-// Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE:
 //   verify_module_link plant <...\module.bbb> <x> <y> <z> <m11> <m12> <m13> <m21> <m22> <m23> <m31> <m32> <m33>   writes the 48 bytes the game writes (VDB_World, VDB_Mat)
@@ -218,6 +219,17 @@ static bool ReadAaa(char const *path, std::string *name, std::vector<Record> *re
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_module_link", argc, argv, 14, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	std::string const mode = argc >= 2 ? argv[1] : "";

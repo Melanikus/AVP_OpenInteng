@@ -1,8 +1,8 @@
 // verify_bone_offsets.cpp: the check program of the bones' point offsets (TB-3: inteng's FUN_0041eae0 after Attach shape to bones and after Shift + V; reassess/hierarchy-closeout-frost.md). Written
-// 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_bone_offsets.exe prepare <a model file> <the copy to write>
-//        No file of his (nor any stock one) holds the reference sequence (10000, 0) that Attach needs, which the art tools make: the copy's first hierarchy has its first one-frame sequence given
+//        No file of the (nor any stock one) holds the reference sequence (10000, 0) that Attach needs, which the art tools make: the copy's first hierarchy has its first one-frame sequence given
 //        those numbers (HierarchyEdit_RenumberSequence, as the unit test does). The model file is only read.
 //      verify_bone_offsets.exe check <a saved model file>
 //        Every object of the file attached to a hierarchy: each SHPBONDT point record's +4..+0xc is the point's place in its bone's own frame in the reference pose. A turn and a move keep distances,
@@ -23,6 +23,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "hierarchy_edit.h"
+#include "checker_arguments.h"
 
 // ---- Stand-ins for the parts of the game the chunk code calls (as the unit tests')
 
@@ -219,6 +220,17 @@ static int CheckOffsets(char const *path)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_bone_offsets", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 4 && strcmp(argv[1], "prepare") == 0)
 	{
 		return Prepare(argv[2], argv[3]);

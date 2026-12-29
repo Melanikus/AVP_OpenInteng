@@ -1,6 +1,6 @@
 // verify_poly.cpp: the Poly edit scenarios' check. Usage: verify_poly.exe <original level> <saved copy> <delta> [<delta2>]: the game's own loader takes both; EXACTLY ONE shape of the level differs between them (a Delete polys flag taken out
 // or a Create poly adds to one shape; with Delete 0-normal the number of shapes that differ is not fixed, give the word "many" instead of a delta); that shape has <delta> more polygons (negative: fewer); every
-// polygon of the smaller one is in the bigger one (same corners in space, same type and flags); every other shape is the original's, number for number. Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng.
+// polygon of the smaller one is in the bigger one (same corners in space, same type and flags); every other shape is the original's, number for number. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,6 +18,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "shape_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -83,6 +84,17 @@ static bool SamePolygon(model::ShapeModel const &a, model::ShapePolygon const &p
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_poly", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("usage: verify_poly.exe <original> <copy> <delta | many>\n");

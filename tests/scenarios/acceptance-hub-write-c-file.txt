@@ -40,4 +40,4 @@ click-button Ok
 expect-no-dialog
 expect-status Written
 expect-status cansr.c
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_c_file/verify_c_file.exe {orig} CANSR01 {exedir}AVP_OpenInteng\edited\cansr.c cansr
+verify verify_c_file.exe {orig} CANSR01 {exedir}AVP_OpenInteng\edited\cansr.c cansr

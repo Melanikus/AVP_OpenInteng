@@ -1,5 +1,4 @@
-// check-edge-link.js: proves the editor's program took code from no library but the ones it's allowed. Written 2026-11-14 by Melanikus
-// (Hicks) for AVP_OpenInteng (R-INT-15).
+// check-edge-link.js: proves the editor's program took code from no library but the ones it's allowed. Written 2026-11-14 for AVP_OpenInteng (R-INT-15).
 //
 // WHY: the editor compiles most of the game but none of its network code (the edge, tools/make-edge.js). R-INT-15 asks for a gate
 // that fails if the network's libraries are linked anyway: ENet (the game's network layer) and mlkem and mldsa (its post-quantum key
@@ -48,7 +47,7 @@ const kAllowed = new Map([
 	['d3dx9', 'Direct3D 9\'s helpers, the game\'s shaders and textures'],
 	['OpenAL32', 'sound effects (R-INT-10, R-INT-15): built from the pinned AvPx source and scanned there'],
 	['libsmackerdec_static', 'Barry\'s Smacker decoder, for the FMV preview (the owner\'s order 11-21): built from the pinned AvPx source by projects/windows/libsmackerdec_static.vcxproj'],
-	// Added 2026-11-27 by Melanikus (Frost), on Bishop's order: the twelve the editor had come to take code from since this list was last
+	// Added 2026-11-27, on the order: the twelve the editor had come to take code from since this list was last
 	// changed (54918d9d, 11-21), with the video and picture imports, while nothing ran this check, so nobody saw it fail. Each was read in
 	// the map (the functions named) and found in the code that calls it.
 	['comdlg32', 'Windows\' Open dialog (GetOpenFileNameW): the picture to import (texture_import_screen.cpp) and the video (video_mode.cpp)'],

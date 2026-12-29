@@ -1,5 +1,5 @@
 # Makes a release of the editor, only when the owner asks for it ("Run workflow", on main, with a version number such as 1.0.0, or an
-# alpha or beta of one such as 1.0.0-alpha.0, which makes a pre-release). Written 2026-11-17 by Melanikus for AVP_OpenInteng, after AvPx's
+# alpha or beta of one such as 1.0.0-alpha.0, which makes a pre-release). Written 2026-11-17 for AVP_OpenInteng, after AvPx's
 # own release.yml, whose steps and reasons it keeps.
 #
 # It never publishes anything. It ends with a draft release that only people with write access can see, and the owner reads that and
@@ -114,7 +114,7 @@ jobs:
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "tag=$tag`nprerelease=$(if ($isPre) { 'true' } else { 'false' })`n", $noMark)
           "$tag may be released: every check passed on $env:GITHUB_SHA"
 
-  # AvPx'S LIBRARY SCAN OF THE PIN (Vasquez 2026-11-22, Bishop 2's order; Tao 1). The zip ships the libraries AvPx builds at the commit avpx/
+  # AvPx'S LIBRARY SCAN OF THE PIN (2026-11-22, Bishop 2's order; Tao 1). The zip ships the libraries AvPx builds at the commit avpx/
   # is pinned to, so nothing is built until AvPx's own Snyk workflow has scanned that very commit in full, passed, and started less than 24
   # hours ago. tools/sca-gate.ps1 says what it proves, and how that run is started (its header, "HOW A RUN GETS ONTO THE PIN"). The draft's job
   # asks the same gate again, just before the draft is made.
@@ -243,7 +243,7 @@ jobs:
           if (-not (Test-Path -LiteralPath 'projects\windows\Win32\Release\AVP_OpenInteng.exe')) { throw 'MSBuild gave back 0 but made no AVP_OpenInteng.exe' }
 
       # The editor a player gets takes code only from the libraries it's allowed, and never from the network's (R-INT-15; tools/check-edge-link.js
-      # says how), checked on this very build, as build.yml checks its own (added 2026-11-27 by Melanikus (Frost), from Vasquez's review: the release
+      # says how), checked on this very build, as build.yml checks its own (added 2026-11-27, from the review: the release
       # build is the one players get). It reads the linker's map this build made (GenerateMapFile, in the project), with the runner's own Node.js.
       # rebuild-check.yml has no copy of this step: its steps are release.yml's at the commit it rebuilds (.github/rebuild-check.txt), and that
       # commit's release.yml had none. When it's next pointed at a commit with this step, its copy is made again from that commit, as it says.
@@ -279,7 +279,7 @@ jobs:
           if (-not $dumpbin) { throw "dumpbin was not found in MSVC $msvcPin" }
           $avpxBin = @{}
           Get-ChildItem -LiteralPath "$from\bin" -File -Filter '*.dll' | ForEach-Object { $avpxBin[$_.Name.ToLowerInvariant()] = $_.FullName }
-          # Every DLL this step copies, by the name it gives it: the guard below lets these into the zip and no other (Vasquez's review, 11-22)
+          # Every DLL this step copies, by the name it gives it: the guard below lets these into the zip and no other (the review, 11-22)
           $chosen = @()
           do {
             $copied = 0
@@ -345,7 +345,7 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or "$answer" -cnotmatch '^[0-9a-f]{40} (blob|tree) [0-9]+$') { throw "AvPx $avpxCommit has no $path, which licences/README.txt names" }
           }
 
-          # OpenAL Soft's line (Frost's words, 11-22): AvPx's words up to where they say its source is in AvPx's package (its own line stays right
+          # OpenAL Soft's line (the words, 11-22): AvPx's words up to where they say its source is in AvPx's package (its own line stays right
           # for AvPx, whose package keeps the source), then where it is: upstream's archive, the very file vcpkg downloads and checks (its size
           # and SHA-256 worked out here from AvPx's own copy, whose SHA-512 must be the one avpx's port checks, and its version the port's), and
           # this project's own changes to it and the settings it's built with: avpx's overlay port (its patches counted) and the triplet, which
@@ -862,7 +862,7 @@ jobs:
             }
           }
 
-          # Every verdict that counts is from this run (Dietrich's review of #94, 2026-11-21). An old analysis is never counted: once builds
+          # Every verdict that counts is from this run (the review of #94, 2026-11-21). An old analysis is never counted: once builds
           # repeat byte for byte, the same file comes back every release, and a clean verdict from long ago would pass for ever. So every file
           # is uploaded (POST files), whether VirusTotal knows it or not, and the checker refuses an analysis dated before this step began.
           # An upload starts a fresh analysis, with today's scanners, either way. Measured 2026-11-22: AVP_OpenInteng.exe, known to VirusTotal

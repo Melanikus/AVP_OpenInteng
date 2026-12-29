@@ -1,4 +1,4 @@
-// shot_read.cpp: a screenshot's context read back, every field bounded (shot_read.h says what and why). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// shot_read.cpp: a screenshot's context read back, every field bounded (shot_read.h says what and why). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "shot_read.h"

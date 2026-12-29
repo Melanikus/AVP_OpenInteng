@@ -1,8 +1,8 @@
-# ACCEPTANCE (red first): AD-6a of reassess/adjacent-closeout-dietrich.md (Dietrich, 2026-11-17). Adjacent Modules' list write-back FUN_00404040 (at Set Current via FUN_004025d0, at Find Not
+# ACCEPTANCE (red first): AD-6a of reassess/adjacent-closeout-dietrich.md (2026-11-17). Adjacent Modules' list write-back FUN_00404040 (at Set Current via FUN_004025d0, at Find Not
 # Done, at Exit) works each entry of the current module's new chunk out with FUN_00402ae0 (0x404449), which asks "Warning adjacent modules don't touch / From %s To %s / Would you like to delete
 # the adjacency?" for a pair that doesn't touch; a Yes takes the entry out; then the level file is written (FUN_004719e0 at 0x404511). At Exit the question comes BEFORE the screen is left
 # (FUN_004049d0 / FUN_00447550 come after). INTENG BUG, FIXED (NAMED): inteng's Yes flag is cleared once per write (0x404366), so the answered entry AND EVERY LATER ONE goes; ours takes out the
-# answered one only. Ours asked nothing and kept the data in the editor's bytes. His path, Caverns (DR-CAVERNC 19: CAVERNC-04 16, CAVEC-SR 21; CAVERNA-02 37: 38, TUNNELA-01 64, 39, 40, 221):
+# answered one only. Ours asked nothing and kept the data in the editor's bytes. The path, Caverns (DR-CAVERNC 19: CAVERNC-04 16, CAVEC-SR 21; CAVERNA-02 37: 38, TUNNELA-01 64, 39, 40, 221):
 #  - DR-CAVERNC current; CAVEC-SR deleted and added again (the list is changed, CAVERNC-04 stays FIRST, so inteng's bug would take CAVEC-SR too); CAVERNA-02 made current: the write of
 #    DR-CAVERNC asks "From DR-CAVERNC To CAVERNC-04": Yes; CAVERNA-02 is current after the answer, and the level is saved;
 #  - CAVERNA-02's last member deleted and added again (changed, same order); Exit asks "From CAVERNA-02 To TUNNELA-01" while still on Adjacent Modules: No; then the hub.
@@ -54,4 +54,4 @@ state
 expect-screen Construction
 # the saved copy, read by the game's loader: DR-CAVERNC's entry to CAVERNC-04 is gone and only it (the Yes; CAVEC-SR after it is kept: the named fix), CAVERNA-02's to TUNNELA-01 kept (the No),
 # every other list as it was
-verify C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verify_adjacent/verify_adjacent.exe {orig} {exedir}AVP_OpenInteng\edited\Caverns-edited.rif touch DR-CAVERNC CAVERNC-04 CAVERNA-02 TUNNELA-01
+verify verify_adjacent.exe {orig} {exedir}AVP_OpenInteng\edited\Caverns-edited.rif touch DR-CAVERNC CAVERNC-04 CAVERNA-02 TUNNELA-01

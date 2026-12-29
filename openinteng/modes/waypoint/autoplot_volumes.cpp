@@ -1,11 +1,11 @@
-// See autoplot_volumes.h. Written 2026-11-20 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autoplot_volumes.h. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_volumes.h"
-#include "autoplot_closers.h"  // the gap closers on the walls' band (Vasquez 11-21)
-#include "autoplot_entry_reach.h"  // an entry's reach toward its doorway's top never holds another box's aim (Dietrich 11-21)
-#include "autoplot_levels.h"   // the levels' rule: stairs or levels, and ducts (Frost 11-20)
-#include "autoplot_nest.h"     // the nested boxes' order, the last step (Dietrich 11-21)
-#include "autoplot_rooms.h"    // the rooms' wall test (Drake 11-20)
-#include "autoplot_stairs.h"   // the stair between two floors (Dietrich 11-21)
+#include "autoplot_closers.h"  // the gap closers on the walls' band (11-21)
+#include "autoplot_entry_reach.h"  // an entry's reach toward its doorway's top never holds another box's aim (11-21)
+#include "autoplot_levels.h"   // the levels' rule: stairs or levels, and ducts (11-20)
+#include "autoplot_nest.h"     // the nested boxes' order, the last step (11-21)
+#include "autoplot_rooms.h"    // the rooms' wall test (11-20)
+#include "autoplot_stairs.h"   // the stair between two floors (11-21)
 
 #include <math.h>
 #include <stdio.h>
@@ -32,8 +32,8 @@ namespace host
 			Low,       // a sloped side's climb over its lower face (it stands for the climb-in)
 			High,      // a sloped side's upper face, one piece an entry over it
 			Exit,
-			Closer,    // a gap closer on a wall's band, between the floor box and the entries (autoplot_closers.h; Vasquez 11-21)
-			StairCeiling,   // the ceiling over a stair's treads, between the two floors' entries (autoplot_stairs.h; Dietrich 11-21). Never an Entry: it has no exit of its own
+			Closer,    // a gap closer on a wall's band, between the floor box and the entries (autoplot_closers.h; 11-21)
+			StairCeiling,   // the ceiling over a stair's treads, between the two floors' entries (autoplot_stairs.h; 11-21). Never an Entry: it has no exit of its own
 		};
 
 		struct Vol
@@ -131,8 +131,8 @@ namespace host
 				return out;   // cells too far apart for one grid: the old planner
 			}
 
-			// THE FLOOR'S LEVELS: FLAT PATCHES, cells joined where two side by side differ by at most kAutoPlotVolumeFlatStep (Frost's levels rule, 11-20: at a step of 450 a
-			// tube's 45-degree face, its cells 300 apart and 300 higher each, joined the floor: the owner's tubes' bands took in 628 mm of slope and read as stairs, Drake's gold
+			// THE FLOOR'S LEVELS: FLAT PATCHES, cells joined where two side by side differ by at most kAutoPlotVolumeFlatStep (the levels rule, 11-20: at a step of 450 a
+			// tube's 45-degree face, its cells 300 apart and 300 higher each, joined the floor: the owner's tubes' bands took in 628 mm of slope and read as stairs, the gold
 			// compare); each level's rectangles apart, the biggest level first (a ledge's cells never in a rectangle with the floor under it). A gentle ramp still joins up
 			std::map<std::pair<int, int>, int> levelOf;
 			std::vector<size_t> levelSize;
@@ -204,7 +204,7 @@ namespace host
 
 			for (int const level : levels)
 			{
-			// a level of fewer than 4 cells; after the main floor, one smaller than 8 cells and a tenth of it: a FITTING (Frost's levels tool on stock 11-20: SHED01's
+			// a level of fewer than 4 cells; after the main floor, one smaller than 8 cells and a tenth of it: a FITTING (the levels tool on stock 11-20: SHED01's
 			// and gencor05's pipe-run tops 1.1 m over the floor, 1.8 and 6.1 m2, made the owner's tubes "stairs or levels"); the main floor's box (1,500 up) holds an alien
 			// standing on one. It and every smaller level after it: the stock dropout for them
 			if (levelSize[(size_t)level] < 4 || (level != levels[0] && levelSize[(size_t)level] < std::max((size_t)8, levelSize[(size_t)levels[0]] / 10)))
@@ -252,7 +252,7 @@ namespace host
 							int const from = stack.empty() ? 0 : stack.back() + 1;
 							long long const area = (long long)top * (i - from);
 
-							// the biggest; of two as big, the wider in x (a corner's two arms: the one along x first, as Drake's hand5b SHED01)
+							// the biggest; of two as big, the wider in x (a corner's two arms: the one along x first, as the hand5b SHED01)
 							if (top > 0 && (area > bestArea || (area == bestArea && i - from > best.ix1 - best.ix0 + 1)))
 							{
 								bestArea = area;
@@ -292,7 +292,7 @@ namespace host
 				// a sliver (under 4 cells), or after the first floor a strip under kAutoPlotVolumeNarrow across: a tube's 45-degree face (the grid gives it floor cells, a row
 				// a cell, each higher, so each row was a level of its own: the owner's gencor01-05, SHED01/05/10 came out "stairs or levels", 11-20; the side's LOW covers that
 				// face), a doorway's sill (gencor05's 12x2 strips took its doorways off its band). A narrow strip that is the FIRST rectangle of a level of its own and at least
-				// kAutoPlotLevelMinSide across is a TREAD, kept (Frost's split level, 1.2 x 2.4 m treads, read as "a room with 2 doorways" when they went: the merge of
+				// kAutoPlotLevelMinSide across is a TREAD, kept (the split level, 1.2 x 2.4 m treads, read as "a room with 2 doorways" when they went: the merge of
 				// frost-stairs a4130e75 on 9a4a5b7c's 2 m rule); a strip left over at a level already taken (SHED10's diagonal squares, sills) and a face row stay slivers
 				double const across = std::min((double)(best.ix1 - best.ix0 + 1), (double)(best.iz1 - best.iz0 + 1)) * edge;
 				bool const tread = out.size() == levelFirst && across >= (double)kAutoPlotLevelMinSide;
@@ -326,7 +326,7 @@ namespace host
 			return out;
 		}
 
-		// A CORNER'S TWO ARMS (Drake's hand6g SHED01, the owner's gold standard 11-20): a tube corner's inner and outer corners are diagonal in plan, the cells a staircase,
+		// A CORNER'S TWO ARMS (the hand6g SHED01, the owner's gold standard 11-20): a tube corner's inner and outer corners are diagonal in plan, the cells a staircase,
 		// and the fewest rectangles were 4 (the cell map on 9a4a5b7c); hand6g's are the two arms, a box can't follow a diagonal. Each doorway's arm: the band of flat cells
 		// across at its doorway, from there inward to the farthest flat cell in that band. The arm whose rectangle is the bigger (of two as big, the wider in x: hand6g's
 		// FLOOR 1, arm 1 along x) takes the CORNER SQUARE, the other stops at its band. False (the cells' own rectangles kept) unless the doorways face along the two axes,
@@ -546,7 +546,7 @@ namespace host
 			return plan;
 		}
 
-		// a CRAWL floor (Drake's CrawlCells: a duct): the levels' rule (Frost 11-20, autoplot_levels.h)
+		// a CRAWL floor (the CrawlCells: a duct): the levels' rule (11-20, autoplot_levels.h)
 		if (floorIn.crawl)
 		{
 			return AutoPlot_LevelsVolumes(floorIn, exits, doors, levelScale, "duct");
@@ -933,8 +933,8 @@ namespace host
 			}
 		}
 
-		// THE KIND (the owner's coverage, Bishop 11-20): shaped only where an oracle proves the rules (Drake's hand5b: the corridor and the corner, the owner's in-game PASS;
-		// a dead end is a corridor's half; his hand6e: the T); every other kind gets NO network yet, the way Rebellion left most modules, named (Bishop's ruling: never
+		// THE KIND (the owner's coverage, 11-20): shaped only where an oracle proves the rules (the hand5b: the corridor and the corner, the owner's in-game PASS;
+		// a dead end is a corridor's half; his hand6e: the T); every other kind gets NO network yet, the way Rebellion left most modules, named (the ruling: never
 		// the old small boxes)
 		int funnelRect = -1, barRect = -1;   // a T's: the funnel's rectangle and the bar's
 
@@ -951,7 +951,7 @@ namespace host
 			bool const oneRect = lanes.size() == 2 && laneRect[(size_t)lanes[0]] == laneRect[(size_t)lanes[1]];
 			bool const twoRects = lanes.size() == 2 && !oneRect && Touch(vols[(size_t)laneRect[(size_t)lanes[0]]], vols[(size_t)laneRect[(size_t)lanes[1]]], e / 2.0);
 
-			// A T (Drake's hand6e SHED10): 3 doorways, two at one floor rectangle (the bar), the third at a rectangle touching it (the funnel)
+			// A T (the hand6e SHED10): 3 doorways, two at one floor rectangle (the bar), the third at a rectangle touching it (the funnel)
 			if (lanes.size() == 3)
 			{
 				for (int const l : lanes)
@@ -977,8 +977,8 @@ namespace host
 			plan.volumeKind = !ceiled ? "open sky" : (apart >= 1 && rects.size() >= 3) ? "stairs or levels" : lanes.empty() ? "no doorway" : lanes.size() == 1 ? "dead end" :
 				oneRect ? "corridor" : twoRects ? "corner" : lanes.size() == 2 ? "room with 2 doorways" : funnelRect >= 0 ? "junction (T)" : "junction or room";
 
-			// STAIRS OR LEVELS, and OPEN SKY (no ceiling: nothing to climb to, no lane; Bishop 11-20 for Hudson's full Genshd1 run, 60 of its modules): the levels' rule
-			// (Frost 11-20, autoplot_levels.h: its floor walk); when it can't shape them either, named below
+			// STAIRS OR LEVELS, and OPEN SKY (no ceiling: nothing to climb to, no lane; 11-20 for Hudson's full Genshd1 run, 60 of its modules): the levels' rule
+			// (11-20, autoplot_levels.h: its floor walk); when it can't shape them either, named below
 			if (plan.volumeKind == "stairs or levels" || plan.volumeKind == "open sky")
 			{
 				AutoPlotPlan const levels = AutoPlot_LevelsVolumes(floorIn, exits, doors, levelScale, plan.volumeKind);
@@ -1044,7 +1044,7 @@ namespace host
 			}
 		}
 
-		// A DOOR SLAB, THE DOORWAY KIND (Drake's count on d523d3b3: medoor01, medoor02, shdr01, door01, MNDR01, opsdr01, opsdr02 "box 1 cannot reach box 0"; medoor01's
+		// A DOOR SLAB, THE DOORWAY KIND (the count on d523d3b3: medoor01, medoor02, shdr01, door01, MNDR01, opsdr01, opsdr02 "box 1 cannot reach box 0"; medoor01's
 		// floor is one 300 mm cell deep): a corridor whose two doorways face opposite ways along one axis and whose floor is under kAutoPlotVolumeClimbLength deep along it.
 		// As a corridor its climb went on a jamb and led up into nothing. Its shape: the floor, ONE entry over it all past both doorways, the two exits; no climb, no get-out
 		bool slab = false;
@@ -1062,12 +1062,12 @@ namespace host
 			plan.volumeKind = slab ? "doorway" : plan.volumeKind;
 		}
 
-		// THE CLIMB SIDE of each ceiled rectangle (Drake's hand5b, the owner's in-game PASS 11-20): one of its four sides with no doorway on it and no other floor rectangle
+		// THE CLIMB SIDE of each ceiled rectangle (the hand5b, the owner's in-game PASS 11-20): one of its four sides with no doorway on it and no other floor rectangle
 		// starting along it (none at all since 4cd2bc76+: a seam side gets no catchers); the longest (within a cell); of two as long the one farther from the other rectangles (a corner's outer wall); then the + side. Its
 		// reach: how far the AI module's own box goes past it (a tube's two 45-degree faces meet 1,948 out on Genshd1; a wall stands at the floor's edge or near it)
 		//
 		// NO WALL ON A SIDE (no climb on it, no catchers over it) where a doorway is: one within 900 of it (any floor's), or ITS OWN FLOOR'S doorway anywhere out past it
-		// (gencor02's west doorway 1.5 m past its band, past a sill the rectangles left out: d060b295 climbed there into nothing; Drake's count on d523d3b3, entries 2 to
+		// (gencor02's west doorway 1.5 m past its band, past a sill the rectangles left out: d060b295 climbed there into nothing; the count on d523d3b3, entries 2 to
 		// 20 m past a floor's edge out to its doorway, IIroom, EXT-01: that side is the way on); or where the floor goes on past it at its height, more than a quarter of
 		// it (a diagonal side in plan, a corner's inner staircase)
 		auto const doorOn = [&](size_t i, int a, int s)
@@ -1091,7 +1091,7 @@ namespace host
 
 			return door;
 		};
-		// THE WALL FOOT (Bishop's spec 11-21, the floor-only corridors: SHED04's north side, a ragged one-row strip of floor under its wall, 46 of 61 cells, took the
+		// THE WALL FOOT (the spec 11-21, the floor-only corridors: SHED04's north side, a ragged one-row strip of floor under its wall, 46 of 61 cells, took the
 		// corridor's only climb side, and it got no climb-in and no entry): read with rows = kAutoPlotVolumeFloorOnRows, the floor counts as going on past a side only where
 		// it goes on that many lines (a cell at its height in the line just past the side AND in the line past that one). A one-row strip is the wall's foot: the side stays a
 		// wall, and the climb box reaches over the strip to it (its reach is the AI module's own box past the side). rows = 1: one line past the side is enough (as before).
@@ -1128,7 +1128,7 @@ namespace host
 			return beyond;   // mm along the side
 		};
 
-		// THE WALL PART (Bishop's spec (b) 11-21: new02's north side is a wall for 3.3 m and an arm of floor goes on past the rest, so no WHOLE side was left to climb):
+		// THE WALL PART (the spec (b) 11-21: new02's north side is a wall for 3.3 m and an arm of floor goes on past the rest, so no WHOLE side was left to climb):
 		// the longest run of cells along side (a, s) of rectangle i past which the floor does not go on (read with `rows` lines), its span along the side in the
 		// world's mm (lo .. hi); its length, 0 when there is none
 		auto const wallPart = [&](size_t i, int a, int s, int rows, double *lo, double *hi)
@@ -1160,7 +1160,7 @@ namespace host
 			return *hi - *lo;
 		};
 
-		// A ROOM'S WALL TEST (autoplot_rooms.h, Drake 11-20): in a room the module's flat ceiling can go on past a floor's side (a desk, a pit, a raised band left out of the
+		// A ROOM'S WALL TEST (autoplot_rooms.h, 11-20): in a room the module's flat ceiling can go on past a floor's side (a desk, a pit, a raised band left out of the
 		// floor): the mm of the side it goes on past; 0 in every other kind (a corridor's floor fills it wall to wall; the gold modules stay as they are)
 		bool const room = plan.volumeKind == "junction or room" || plan.volumeKind == "room with 2 doorways";
 		auto const ceilingBeyond = [&](size_t i, int a, int s)
@@ -1277,7 +1277,7 @@ namespace host
 				}
 
 				// a SLOPED side's two 45-degree faces meet half the room's height out (Genshd1's tubes: 1,948 of 3,896); the module's box goes further where clutter stands
-				// (gencor03's south ledge took its catchers 1 m too deep: Drake's gold compare on 64764f17)
+				// (gencor03's south ledge took its catchers 1 m too deep: The gold compare on 64764f17)
 				sd.reach = sd.reach > kAutoPlotVolumeSloped ? std::min(sd.reach, (rects[i].floorTop - rects[i].ceilTop) / 2.0) : sd.reach;
 			}
 		}
@@ -1372,10 +1372,10 @@ namespace host
 			c[1] = r.ceilTop + kAutoPlotVolumeUnder;
 
 			// A SLOPED SIDE (a tube's two 45-degree faces: reach over kAutoPlotVolumeSloped): the climb in TWO, LOW over the lower face here and HIGH over the upper face
-			// (below, after the entries). Frost's probe on hand5b (REPORT-hand5b-2026-11-20.md): held by the floor and one climb box, an alien heads for that box's centre,
+			// (below, after the entries). The probe on hand5b (REPORT-hand5b-2026-11-20.md): held by the floor and one climb box, an alien heads for that box's centre,
 			// and 300 under the ceiling it was straight over the foot (the up part dropped: no move); held by the climb box alone, it heads for the next box, and an
 			// entry's centre (up and into the room) lies along the lower face's normal (no move either). LOW's centre 100 past the vertex and 100 over it: from the foot
-			// out and up, into the lower face; LOW alone heads for HIGH, along the lower face; HIGH alone for its entry, along the upper face (Drake's test: a point
+			// out and up, into the lower face; LOW alone heads for HIGH, along the lower face; HIGH alone for its entry, along the upper face (the test: a point
 			// pulls an alien up the lower face when its across - y passes the vertex's, up the upper face when its across + y is short of the ceiling edge's)
 			if (sd.reach > kAutoPlotVolumeSloped)
 			{
@@ -1384,7 +1384,7 @@ namespace host
 				v.kind = Kind::Low;
 				v.lo[1] = vy - kAutoPlotVolumeLowOver;
 				c[(size_t)a] = sd.edge + sd.sign * (sd.reach + kAutoPlotInto / 2.0);
-				c[1] = vy;   // at the vertex's height (Drake's hand6g, as built)
+				c[1] = vy;   // at the vertex's height (the hand6g, as built)
 			}
 
 			v.centres.push_back(c);
@@ -1398,7 +1398,7 @@ namespace host
 
 		if (climbCandidates == 0 && !slab)
 		{
-			// NO SIDE TO CLIMB (a flight of stairs: STEPS04): the levels' rule's floor-walk network, when it can shape it (Frost 11-20, Dietrich's yes; autoplot_levels.h)
+			// NO SIDE TO CLIMB (a flight of stairs: STEPS04): the levels' rule's floor-walk network, when it can shape it (11-20, the yes; autoplot_levels.h)
 			AutoPlotPlan const levels = AutoPlot_LevelsVolumes(floorIn, exits, doors, levelScale, "corridor, floor only");
 
 			if (levels.volumes)
@@ -1410,7 +1410,7 @@ namespace host
 			return plan;
 		}
 
-		// GET-OUT (Drake's hand5b): at a corner (another ceiled floor rectangle starting at one of the biggest one's sides) over the CORNER SQUARE (the biggest one's part in
+		// GET-OUT (the hand5b): at a corner (another ceiled floor rectangle starting at one of the biggest one's sides) over the CORNER SQUARE (the biggest one's part in
 		// line with the other), else the biggest ceiled rectangle's middle 2.4 m along its climb side; less 450 on each climb side it reaches; 1001 under the ceiling (no
 		// lane alien touches it) to 1500 over the floor. Its centre its bottom middle: from the ceiling straight down, so in the player's module the game drops it onto him
 		int getOut = -1;
@@ -1520,11 +1520,11 @@ namespace host
 			}
 		}
 
-		// ENTRY: one a doorway with a ceiling (Drake's hand5b). A CORRIDOR (two doorways at one floor rectangle): each its half, split at the middle along the climb side.
+		// ENTRY: one a doorway with a ceiling (the hand5b). A CORRIDOR (two doorways at one floor rectangle): each its half, split at the middle along the climb side.
 		// A CORNER (each doorway at its own rectangle): its rectangle out to the far side of the rectangles it touches, away from its doorway (over the corner square).
 		// Else the ceiling places nearest that doorway. Each reaches 600 past its doorway's middle; 200 into the ceiling down to 450 under the lower of ceiling and soffit.
-		// Its centre 100 UNDER the ceiling face (kAutoPlotVolumeAimUnder: a hanging alien's box holds it; Drake's spec-arrive had it 100 into the ceiling, held by no box,
-		// Bishop's rule 11-20), 700 off its floor's climb side: in a corridor at the climb-in's
+		// Its centre 100 UNDER the ceiling face (kAutoPlotVolumeAimUnder: a hanging alien's box holds it; the spec-arrive had it 100 into the ceiling, held by no box,
+		// The rule 11-20), 700 off its floor's climb side: in a corridor at the climb-in's
 		// end on its half, at a corner 600 outside the other entry (toward its own doorway)
 		double ceilTop = 1e300;
 
@@ -1600,7 +1600,7 @@ namespace host
 			bool const deadEnd = R >= 0 && lanes.size() == 1 && rects[(size_t)R].ceiled && sides[(size_t)R].axis >= 0;   // the whole rectangle, as a corridor's half
 			bool const corridor = deadEnd || slab || (R >= 0 && lanesAt[(size_t)R] == 2 && rects[(size_t)R].ceiled && sides[(size_t)R].axis >= 0);
 			bool const corner = R >= 0 && lanesAt[(size_t)R] == 1 && rects[(size_t)R].ceiled && lanes.size() == 2 && laneRect[(size_t)lanes[0]] != laneRect[(size_t)lanes[1]];
-			bool const funnel = R >= 0 && R == funnelRect && rects[(size_t)R].ceiled;   // a T's funnel: its own rectangle only (Drake's hand6e ENTRY S)
+			bool const funnel = R >= 0 && R == funnelRect && rects[(size_t)R].ceiled;   // a T's funnel: its own rectangle only (the hand6e ENTRY S)
 			auto const at = mine.find(l);
 
 			// (at is mine.end() for a doorway no ceiling place is nearest: never read through then, below)
@@ -1637,7 +1637,7 @@ namespace host
 				}
 
 				top = r.ceilTop;
-				low = r.ceilTop;   // the FLAT ceiling (a light box 390 deep on gencor03's ceiling took the entries 390 lower: Drake's gold compare on 64764f17); the soffit below
+				low = r.ceilTop;   // the FLAT ceiling (a light box 390 deep on gencor03's ceiling took the entries 390 lower: The gold compare on 64764f17); the soffit below
 
 				if (corridor && !deadEnd && !slab)
 				{
@@ -1646,7 +1646,7 @@ namespace host
 
 					(d.middle[b] < mid ? v.hi[b] : v.lo[b]) = mid;
 
-					// THE STUB'S CEILING (Bishop's spec (A) 11-21: opscor02's two doorways both lie in its north half, so its south 7.5 m had no ceiling box, the closers left
+					// THE STUB'S CEILING (the spec (A) 11-21: opscor02's two doorways both lie in its north half, so its south 7.5 m had no ceiling box, the closers left
 					// its end wall, and aliens climbing it out of the floor box were in no box: Hudson 658 stalled frames in whole-2b): when the corridor's other doorway is in
 					// the same half, the floor runs on past the last doorway into a stub, and the entry of the doorway nearer it (the first lane of two as near) reaches on
 					// over the stub to the floor's end, so the ceiling lane ends at the dead end. Only the box's reach changes: its aim point is set below, as before
@@ -1744,7 +1744,7 @@ namespace host
 
 			// the fallback's centres: inside the ceiling over its places nearest the doorway (the shaped ones are set below, once every entry is made). Only with places:
 			// a T's funnel passes the guard above without any (THE CRASH ON STOCK CAVERNS, the alpha.6 final round: "crash: code C0000005" here, this loop walking the
-			// END iterator's vector, memory that is no vector; Dietrich 2026-11-23, Tao 1)
+			// END iterator's vector, memory that is no vector; 2026-11-23, Tao 1)
 			if (!corridor && !corner && placesNearest)
 			{
 				std::vector<std::pair<double, std::vector<double> > > byDoor;
@@ -1812,7 +1812,7 @@ namespace host
 
 				c[(size_t)b] = fabs(climb.lo[b] - d.middle[b]) <= fabs(climb.hi[b] - d.middle[b]) ? climb.lo[b] : climb.hi[b];   // the climb-in's end nearer its doorway
 
-				// THE ENTRIES' AIMS ON A WALL PART (Bishop's spec (c) 11-21): a whole side's climb (2.4 m at the side's middle) reaches into both halves, its ends 1.2 m
+				// THE ENTRIES' AIMS ON A WALL PART (the spec (c) 11-21): a whole side's climb (2.4 m at the side's middle) reaches into both halves, its ends 1.2 m
 				// either side of the middle line where the two entries meet; a wall part's climb can lie anywhere along the side, wholly in one half (new01: the west entry
 				// aimed 150 mm into the east one's box, none fit and the volume repair moved it) or with its end near the line (new01's east entry, 150 mm from it), where a
 				// hanging body (450 each way) is in both entries and the game, taking the last box holding it as its own, never goes on (Hudson floor-only round 1: 291 of
@@ -1853,7 +1853,7 @@ namespace host
 			v.centres.insert(v.centres.begin(), c);
 		}
 
-		// A T'S FUNNEL ENTRY (Drake's hand6e ENTRY S): its centre straight across from ONE bar entry's (the lower one along the bar: not on the line where the bar's two
+		// A T'S FUNNEL ENTRY (the hand6e ENTRY S): its centre straight across from ONE bar entry's (the lower one along the bar: not on the line where the bar's two
 		// entries meet, where an alien came within 450 of the other, was held by both and shuttled), 2.4 m into the funnel from the bar; linked to that bar entry only
 		// (to the other too, the routes from the climb's top tied at 3 and the start flipped)
 		int funnelEntry = -1, funnelPartner = -1;
@@ -1893,7 +1893,7 @@ namespace host
 			funnelEntry = entryOf[(size_t)l];
 		}
 
-		// A GUARD, NOT A TESTED PATH (Dietrich 2026-11-23, Vasquez's review of 30697887, Bishop 2's call): a T's funnel entry still with no aim point here would have had
+		// A GUARD, NOT A TESTED PATH (2026-11-23, the review of 30697887, Bishop 2's call): a T's funnel entry still with no aim point here would have had
 		// its aim come out at (0, 0, 0), outside its own box, below. It takes its own box's middle, 100 under its ceiling face, and its doorway says so. NO KNOWN INPUT
 		// REACHES THIS: it needs no ceiling place nearest the funnel's doorway AND no bar entry to aim across from, and the second needs the bar with no climb side,
 		// which no T keeps (tried 11-23: a ceiling over nothing past the bar counts only in a room; a floor starting at the bar's line made the level "corridor, floor
@@ -1914,12 +1914,12 @@ namespace host
 		}
 
 		// HIGH: every SLOPED side of a doorway's floor (its climb side, and any other side with no doorway on it) over its upper face, its whole length, one piece for each
-		// entry over it (a corridor's halves: split at its middle), so an alien that climbs or jumps onto an upper face is always in a box (Frost's probe on hand5b: gencor03
+		// entry over it (a corridor's halves: split at its middle), so an alien that climbs or jumps onto an upper face is always in a box (the probe on hand5b: gencor03
 		// f=118 landed on the +z chamfer 2.1 m from the climb, in no box, and fell). Each piece up into ITS entry only: at the climb's top an alien is held by a piece and
 		// that entry, and the piece's route is one box longer, so the start is the entry (one piece under two entries tied at 3 boxes). A climb side's pieces: LOW -> piece
 		// -> entry, one way; another side's (jump catchers): piece <-> entry. NONE on a side another floor starts at (a corner's inner side, a T's bar where its funnel
 		// opens: the 9a4a5b7c run's catchers there held SHED10's funnel entry's centre, refused) or past which the floor goes on at its height (a diagonal side in plan:
-		// a corner's inner staircase): no upper face there (Drake's hand6g has none)
+		// a corner's inner staircase): no upper face there (the hand6g has none)
 		std::vector<std::pair<size_t, size_t> > highUp, highBoth, lowHigh;
 
 		struct Piece
@@ -2054,7 +2054,7 @@ namespace host
 						p.h.lo[a] = s > 0 ? edge - kAutoPlotVolumeClimbRoom : edge - reach - kAutoPlotInto;
 						p.h.hi[a] = s > 0 ? edge + reach + kAutoPlotInto : edge + kAutoPlotVolumeClimbRoom;
 						p.h.lo[1] = r.ceilTop - kAutoPlotInto;
-						p.h.hi[1] = vy - 1.0;   // down to the vertex's height (less 1: LOW's centre is there), 500 under LOW's top: the hand-over (Drake's hand6g)
+						p.h.hi[1] = vy - 1.0;   // down to the vertex's height (less 1: LOW's centre is there), 500 under LOW's top: the hand-over (the hand6g)
 						p.owner = sp.second;
 						p.a = a;
 						p.b = b;
@@ -2122,7 +2122,7 @@ namespace host
 			double along = (from + to) / 2.0;
 
 			// its centre 100 under the ceiling's edge, just past the floor's edge (outside its entry): on the upper face's line, so a climber on the face heads along it,
-			// never into the chamfer (Bishop's rule 11-20; Drake's hand6g had it 200 over the edge, inside the rock). A climb-side piece's straight over the
+			// never into the chamfer (the rule 11-20; the hand6g had it 200 over the edge, inside the rock). A climb-side piece's straight over the
 			// climb when it runs on past both ends of the climb's middle (hand6g's corner pieces), else the run's along (THE OWNER'S SIZES: kAutoPlotVolumeHighAlong unless the
 			// dialog gave another) off that middle on its side (a corridor's halves), kept kAutoPlotVolumeHighEndClear in from the piece's ends; another's at its middle
 			if (touchesLow)
@@ -2141,7 +2141,7 @@ namespace host
 			}
 
 			// ACROSS AND IN HEIGHT: a CLIMB-SIDE piece's aim on the upper face near the crease, the run's up (kAutoPlotVolumeHighUp unless the dialog gave another) up it and its
-			// under (kAutoPlotVolumeHighUnder) under it (Vasquez's rule 2: from where the climb lands it heads along the face it is on, never into it), when the face is
+			// under (kAutoPlotVolumeHighUnder) under it (the rule 2: from where the climb lands it heads along the face it is on, never into it), when the face is
 			// long enough and the aim clears LOW; else (a jump
 			// catcher, a short face) 100 under the ceiling's edge, just past the floor's edge. Out from the side: the crease reach out at the vertex's height, the
 			// ceiling's edge at the side over the floor's edge
@@ -2254,7 +2254,7 @@ namespace host
 					plan.doorWords[x] = plan.doorWords[x].empty() ? "no lane: the exit point is less than 1000 mm under the doorway's top" : plan.doorWords[x];
 				}
 
-				// at MID-DOOR height (Genshd1's exit points lie on the floor: Drake's hand5b), held inside the box
+				// at MID-DOOR height (Genshd1's exit points lie on the floor: The hand5b), held inside the box
 				double const midDoor = std::min(std::max((soffit + floorY) / 2.0, v.lo[1] + 1.0), v.hi[1] - 2.0);
 
 				v.centres.push_back(std::vector<double>{ d.middle[0] + tx * kAutoPlotAimPast, midDoor, d.middle[2] + tz * kAutoPlotAimPast });
@@ -2297,11 +2297,11 @@ namespace host
 			plan.doorWords[x] = plan.doorWords[x].empty() ? "lane (through exit " + std::to_string((long long)first) + "'s doorway)" : plan.doorWords[x];
 		}
 
-		// THE STAIR BETWEEN TWO FLOORS (autoplot_stairs.h; Dietrich 11-21: the owner's POC rooms opscen03 / opscen02 were refused, "box 0 cannot reach box 1"). The treads
+		// THE STAIR BETWEEN TWO FLOORS (autoplot_stairs.h; 11-21: the owner's POC rooms opscen03 / opscen02 were refused, "box 0 cannot reach box 1"). The treads
 		// no floor rectangle holds, between two floors more than a step apart, get ONE FLOOR BOX over them, its top kAutoPlotStairUnderCeiling under the lowest ceiling over
 		// them (every floor box keeps clear of a hanging alien), linked to both floors; and ONE BOX IN THE CEILING over them, made as an entry is (into the ceiling, and a
 		// climbing alien's reach under its lowest part), linked to every entry it touches. So the floor walks from one floor to the other, and the ceiling goes from one
-		// doorway's entry to the other's, as in Drake's hand-built hand4 (the owner's in-game PASS). Made before the gap closers, so they see these boxes in the walls' band.
+		// doorway's entry to the other's, as in the hand-built hand4 (the owner's in-game PASS). Made before the gap closers, so they see these boxes in the walls' band.
 		// The links are made with the others, below (THE STAIRS' LINKS)
 		struct StairVols
 		{
@@ -2421,7 +2421,7 @@ namespace host
 			}
 		}
 
-		// THE GAP CLOSERS (autoplot_closers.h; Vasquez 11-21, the owner: "Gaps first", "fitter boxes as large as possible within the space we have and 'tetris together'").
+		// THE GAP CLOSERS (autoplot_closers.h; 11-21, the owner: "Gaps first", "fitter boxes as large as possible within the space we have and 'tetris together'").
 		// With the switch on: along each upright wall side of a ceiled floor, the band from the floor box's top up to the entries over it, less whatever box or aim point
 		// already stands in it, is closed by the fewest, largest boxes that fit (kAutoPlotCloserLeast..kAutoPlotCloserMost along and in height, kAutoPlotCloserDepth out
 		// from the face), touching what is there; a doorway side less its doorways' spans (THE DOORWAY SIDES below). Each side the rule leaves is named in the notes, with why
@@ -2458,7 +2458,7 @@ namespace host
 							}
 						}
 
-						// THE DOORWAY SIDES (Drake 11-21, Vasquez's split, cause 3; Hudson's whole-2b run 035142: PROC11's alien a7 297 frames in NO box on its -z side's wall,
+						// THE DOORWAY SIDES (11-21, the split, cause 3; Hudson's whole-2b run 035142: PROC11's alien a7 297 frames in NO box on its -z side's wall,
 						// 897 mm beside the exit box, Hunting toward proc12 with its velocity 0; that side is the shut lift door PROCm07 across its whole 15.6 m). A side with a
 						// doorway is closed as any wall side, less each doorway's own span along it: its exit box's (kAutoPlotVolumeSide each side of the doorway's middle) and
 						// doorClear more each side. Half a body and a millimetre: the game's body has its corners exactly 450 out and a box holds its own edges, so an alien centred
@@ -2717,7 +2717,7 @@ namespace host
 			plan.climbing.push_back(v.kind == Kind::Climb || v.kind == Kind::Entry || v.kind == Kind::GetOut || v.kind == Kind::Low || v.kind == Kind::High || v.kind == Kind::Closer ||
 				v.kind == Kind::StairCeiling);
 			plan.volumeRoles.push_back(v.kind == Kind::Low ? "LOW" : v.kind == Kind::High ? "HIGH" : v.kind == Kind::Entry ? "entry" : v.kind == Kind::Exit ? "exit" : v.kind == Kind::GetOut ? "get-out" : v.kind == Kind::Climb ? "climb" :
-				v.kind == Kind::Closer ? "closer" : v.kind == Kind::StairCeiling ? "stair ceiling" : "floor");   // Drake's volume repair: LOW and HIGH centres stay
+				v.kind == Kind::Closer ? "closer" : v.kind == Kind::StairCeiling ? "stair ceiling" : "floor");   // The volume repair: LOW and HIGH centres stay
 		}
 
 		std::vector<bool> sharedAt(vols.size(), false);   // the boxes whose centre the picking could not keep out of every other box
@@ -2733,8 +2733,8 @@ namespace host
 			{
 				for (int a = 0; a < 3; a++)
 				{
-					// min + (max - min) / 2 as before, so it still rounds toward min (Drake's nit on 6774ce25), but max - min in 64 bits: in 32 it overflows for a
-					// hostile level's extreme box (Vasquez's nit on ad0ee552). The middle lies between the two, so it fits back in 32
+					// min + (max - min) / 2 as before, so it still rounds toward min (the nit on 6774ce25), but max - min in 64 bits: in 32 it overflows for a
+					// hostile level's extreme box (the nit on ad0ee552). The middle lies between the two, so it fits back in 32
 					first[a] = (int32_t)(plan.list[i].min[a] + ((int64_t)plan.list[i].max[a] - plan.list[i].min[a]) / 2);
 				}
 
@@ -2765,7 +2765,7 @@ namespace host
 					other = j != i && GameHolds(plan.list[j], at, scale);
 
 					// a corner's entries OVERLAP (a corridor's only touch at the middle line): there an entry's centre kAutoPlotVolumeEntryClear outside the other entry too, while
-					// a candidate is left that is (Drake's hand5b corner)
+					// a candidate is left that is (the hand5b corner)
 					if (!other && j != i && vols[i].kind == Kind::Entry && vols[j].kind == Kind::Entry && k + 1 < vols[i].centres.size() &&
 						std::min(vols[i].hi[0], vols[j].hi[0]) > std::max(vols[i].lo[0], vols[j].lo[0]) && std::min(vols[i].hi[2], vols[j].hi[2]) > std::max(vols[i].lo[2], vols[j].lo[2]))
 					{
@@ -2798,9 +2798,9 @@ namespace host
 			}
 		}
 
-		// AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (autoplot_entry_reach.h; Bishop's spec (a) 11-21: opsstr01, liftshft02 and strwll01 were
+		// AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (autoplot_entry_reach.h; the spec (a) 11-21: opsstr01, liftshft02 and strwll01 were
 		// refused for it). Every box's aim is known now: each entry's stretch past its band that holds one stops short of the body there, before the links are made.
-		// ONLY WHERE THE REPAIR CAN'T (Bishop's (a')): an aim whose box has a place of its own at its height, one the repair's V2 would move it to, is the repair's and
+		// ONLY WHERE THE REPAIR CAN'T (the (a')): an aim whose box has a place of its own at its height, one the repair's V2 would move it to, is the repair's and
 		// cuts nothing (STEPS04's and genstrs' get-outs 1 mm inside their entry, yard19's HIGHs); judged once, on the list as the planner has it, every entry whole
 		{
 			std::vector<std::vector<double> > aims(vols.size());
@@ -2809,7 +2809,7 @@ namespace host
 			{
 				if (vols[j].kind == Kind::High)
 				{
-					continue;   // a HIGH's aim is V3's: the repair slides it along its face past the entry's end (yard19); where it can't, Drake's V3 seam (newcol03)
+					continue;   // a HIGH's aim is V3's: the repair slides it along its face past the entry's end (yard19); where it can't, the V3 seam (newcol03)
 				}
 
 				std::vector<double> const a = { (double)plan.list[j].centre[0] * scale, (double)plan.list[j].centre[1] * scale, (double)plan.list[j].centre[2] * scale };
@@ -2907,7 +2907,7 @@ namespace host
 			}
 		}
 
-		// NO CLIMB AT ALL (the owner's count 0): each floor goes up straight into the entry over it most, so every box still reaches every other (Frost's checker)
+		// NO CLIMB AT ALL (the owner's count 0): each floor goes up straight into the entry over it most, so every box still reaches every other (the checker)
 		if (climbsKept == 0 && !slab)
 		{
 			for (size_t f = 0; f < floors; f++)
@@ -2946,7 +2946,7 @@ namespace host
 				oneWay((size_t)v.floor, k);
 
 				// up into the entry it lies under most, and any other under it at least half as much (a corridor's climb-in at the middle line: both; a corner's: its own
-				// arm's only, Drake's hand5b: to the other entry it tied with that entry's route at its top)
+				// arm's only, the hand5b: to the other entry it tied with that entry's route at its top)
 				size_t near = (size_t)-1;
 				double nearGap = 1e300, most = 0.0;
 				bool any = false;
@@ -2994,7 +2994,7 @@ namespace host
 			{
 				for (size_t j = k + 1; j < vols.size(); j++)
 				{
-					// a T's funnel entry with its partner only (Drake's hand6e: no ENTRY E <-> ENTRY S)
+					// a T's funnel entry with its partner only (the hand6e: no ENTRY E <-> ENTRY S)
 					bool const funnelPair = (int)k == funnelEntry || (int)j == funnelEntry;
 					bool const partner = funnelPair && ((int)k == funnelPartner || (int)j == funnelPartner);
 
@@ -3027,7 +3027,7 @@ namespace host
 					oneWay(k, (size_t)getOut);
 				}
 
-				// with NO GET-OUT (a room too low for one): down to the floor under it most, the only way down. (With one, Drake's hand5b has none: entry, get-out, floor
+				// with NO GET-OUT (a room too low for one): down to the floor under it most, the only way down. (With one, the hand5b has none: entry, get-out, floor
 				// then ties with entry, exit, floor for an alien going down to him, as in his proven file: named, not changed)
 				if (getOut < 0)
 				{
@@ -3265,8 +3265,8 @@ namespace host
 			std::to_string((long long)std::count_if(vols.begin(), vols.end(), [](Vol const &v) { return v.kind == Kind::Entry; })) + " entry, " +
 			std::to_string((long long)std::count_if(vols.begin(), vols.end(), [](Vol const &v) { return v.kind == Kind::Exit; })) + " exit volumes");
 
-		// THE NESTED BOXES (autoplot_nest.h), the last two steps. THE SPLIT (Bishop's (C') 11-21, the owner's tetris rule): a ceiling entry with another entry inside
-		// it is cut round that one into touching rectangles, so the two no longer overlap. THE ORDER (Bishop's (1), Drake's read of MED05), the numbering only: a box
+		// THE NESTED BOXES (autoplot_nest.h), the last two steps. THE SPLIT (the (C') 11-21, the owner's tetris rule): a ceiling entry with another entry inside
+		// it is cut round that one into touching rectangles, so the two no longer overlap. THE ORDER (the (1), the read of MED05), the numbering only: a box
 		// still lying inside another comes after it, so at its centre it is the alien's own (the game takes the last box holding the body)
 		AutoPlot_SplitNestedEntries(&plan, exits, scale);
 		AutoPlot_OrderNested(&plan);

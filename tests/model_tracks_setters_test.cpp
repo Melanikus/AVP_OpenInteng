@@ -1,6 +1,6 @@
 // The test for the setters and the old tracks' upgrade in openinteng/engine/model's OBJTRAK2 and ALTLOCAT rules (tracks_fields.h): putting one checked
 // number into a moving object's track or into an object's alternate locations, and the game's own upgrade of an old track, done the same
-// way. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// way. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds payloads in memory, some of them hostile, sets numbers in them, and checks
 // every byte. The program gives back a non-zero result if any check failed. Each check's words say what it proves.

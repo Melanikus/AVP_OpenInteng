@@ -1,5 +1,5 @@
 // The test for the screen keys table (openinteng/engine/core/screen_keys.*): each screen's keys give the commands inteng's handlers read them as, a key that is not one of the screen gives none, the same key on another screen or
-// in another Waypoint mode gives its own command. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// in another Waypoint mode gives its own command. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 #include <string.h>
@@ -60,6 +60,24 @@ int main()
 	}
 
 	Check(true, "no key is given twice on a screen");
+
+	// THE KEYS THE LIGHT SCREENS READ ARE BUILT, and the list says what each does: L (the selected light follows the camera) was told "not built" and is built
+	bool notBuilt = false;
+	bool flyTold = false;
+
+	for (size_t i = 0; i < ScreenKeys_Count(); i++)
+	{
+		ScreenKeyRow const &row = ScreenKeys_Row(i);
+
+		if (row.table && (strcmp(row.table, "0x5e1360") == 0 || strcmp(row.table, "0x5e1750") == 0))
+		{
+			notBuilt = notBuilt || (row.words && strstr(row.words, "not built") != nullptr);
+			flyTold = flyTold || (row.key == 'L' && row.words && strstr(row.words, "follows the camera") != nullptr);
+		}
+	}
+
+	Check(!notBuilt, "no key of the Light Sourcing screens is told that it is not built");
+	Check(flyTold, "L on the Light Sourcing screens says the selected light follows the camera");
 
 	if (checksFailed)
 	{

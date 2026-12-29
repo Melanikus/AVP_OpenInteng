@@ -1,5 +1,5 @@
 // verify_outside_shape: MAKES the level and the outside shape file of acceptance-outside-shapes-open (OP-137a, OP-140; reassess/object-placement.md section 7), and CHECKS a saved copy.
-// Written 2026-11-17 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_outside_shape.exe make <a stock level> <the level to make, ending ".made.rif"> <the shape folder> [counts | many | bitmaps | bitmaps-zero]
 //      verify_outside_shape.exe check <the same stock level> <a saved copy> [counts | many | bitmaps | bitmaps-zero | unchanged]
@@ -42,6 +42,7 @@
 #include "shape_import.h"
 #include "plain_write.h"   // PlainWrite_FOpen: a file named on the command line is opened as itself (never through a link, never a second name of another file)
 #include "shape_update.h"
+#include "checker_arguments.h"
 
 // what the game's chunk code calls
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
@@ -964,6 +965,17 @@ static int Check(char const *stock, char const *copy)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_outside_shape", argc, argv, 5, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if ((argc == 5 || argc == 6) && strcmp(argv[1], "make") == 0)
 	{
 		variant = argc == 6 ? argv[5] : "";

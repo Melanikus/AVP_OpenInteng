@@ -1,5 +1,5 @@
 // verify_autolink: the check of an AutoLink scenario's saved copy against the level it opened, read back through the game's own loader (rows ML-A-1..7 of
-// AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". (verify_links is the hand-made links' check: this one is AutoLink's.)
 //
 // USE: verify_autolink.exe <the level the editor opened> <the copy it saved> <a module's name> <same-set | same-branches | same-items | changed>
@@ -27,6 +27,7 @@
 #include "level_chunks.h"
 #include "autolink_scene.h"
 #include "module_links.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -153,6 +154,17 @@ static bool SameItems(std::vector<host::LinkItem> const &a, std::vector<host::Li
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_autolink", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 5)
 	{
 		printf("verify_autolink: <original> <copy> <module name> <same-set | same-branches | same-items | changed>\n");

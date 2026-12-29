@@ -1,9 +1,9 @@
-# ACCEPTANCE: every text in inteng's own font, crisp (Frost, 2026-11-16; view-state-table.md H-1a..H-1i; Melanikus: "from start we're using game fonts which are... foggy/hard to read
+# ACCEPTANCE: every text in inteng's own font, crisp (2026-11-16; view-state-table.md H-1a..H-1i; Melanikus: "from start we're using game fonts which are... foggy/hard to read
 # at high res? can't we use rendered letters/numbers like inteng"). inteng has ONE text font: its folder's font16.fnt when the screen is wider than 320 (FUN_0057adb0 0x57ae4e), every set bit of
 # a letter ONE white pixel (FUN_0057afd0 / FUN_0046ccb0), never scaled or smoothed; every text ends in FUN_0057be40 (H-1d). So a text on black holds black and white and NOTHING between:
 # the game's anti-aliased font (ours before) puts grey pixels at every letter's edge.
-# By his path: Invasion in Module Linking, Help (0xd2, FUN_004c0ed0 -> FUN_004724f0): the screen cleared black, the text from (0, 0) in white.
-# inteng's font for any runner (Bishop 11-16): his installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
+# As a person does it: Invasion in Module Linking, Help (0xd2, FUN_004c0ed0 -> FUN_004724f0): the screen cleared black, the text from (0, 0) in white.
+# inteng's font for any runner (11-16): the installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Module Linking
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

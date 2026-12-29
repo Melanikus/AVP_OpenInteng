@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first; Drake 11-17, AN OWNER'S ADDITION, NAMED: AvP-docs/director/strategy-windows-map.md): STRATEGY'S EDIT VIEWS ARE A CENTRED BOX, on his path (the file opened as a double click).
-# The owner's rulings (Bishop 11-17): a kind's Edit view, its pages and the E request pages are drawn in a box centred in the window, 50% x 50% of it but never under 640 x 480 (inteng's own page, so
+# ACCEPTANCE (red first; 11-17, AN OWNER'S ADDITION, NAMED: AvP-docs/director/strategy-windows-map.md): STRATEGY'S EDIT VIEWS ARE A CENTRED BOX, on the path (the file opened as a double click).
+# The owner's rulings (11-17): a kind's Edit view, its pages and the E request pages are drawn in a box centred in the window, 50% x 50% of it but never under 640 x 480 (inteng's own page, so
 # every line sits where inteng laid it out, from the box's top left); the level stays drawn round it (as round Generator Settings); a white frame, no red title band. The object pick stays the whole
 # screen (its clicks are on the level). inteng's views filled the whole screen black (FUN_00418b80 on every pass, S-KC-1). The test window is 1008 x 729, so the box is 640 x 480 at (184, 124).
 # RED on bishop-int f9d3b628 + drake-svolfix d29bdb6e (the build wt3d): no box on the state line, the whole window black.
-# THE SUBJECT moved twice as the kinds went to forms: a Switch Door, then a Lift (Drake 11-25), now (Vasquez 11-25, when 51 Lift went to its form) Genshd1's opslev01, a 52 BINARY SWITCH:
+# THE SUBJECT moved twice as the kinds went to forms: a Switch Door, then a Lift (11-25), now (11-25, when 51 Lift went to its form) Genshd1's opslev01, a 52 BINARY SWITCH:
 # a kind no form replaces (it is not in Assign's chooser), whose page keeps the switches' Target line at y 80 (0x50), the pick FUN_0052db10.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 pictures on

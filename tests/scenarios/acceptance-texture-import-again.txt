@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, the owner's bug on the alpha.6 cut b740a152, which waits for it): A TEXTURE IMPORTED, THE MODE LEFT WITHOUT SAVING,
-# THE SAME PICTURE DROPPED AGAIN: IT IS IN THE LEVEL AGAIN. His words: "I added a texture with drop, selected it on polygons saw it successfully apply ... and left
+# ACCEPTANCE (red first; 2026-11-23, the owner's bug on the alpha.6 cut b740a152, which waits for it): A TEXTURE IMPORTED, THE MODE LEFT WITHOUT SAVING,
+# THE SAME PICTURE DROPPED AGAIN: IT IS IN THE LEVEL AGAIN. The words: "I added a texture with drop, selected it on polygons saw it successfully apply ... and left
 # texture mode without saving, when I came back I tried to repeat it, a silent message on the bottom said I already imported it, but when I selected polygons and
 # clicked 'select texture' the texture was no longer there". Leaving the mode opens the level again from its file, so the unsaved entry in its picture list is
 # gone, but the RIM made for it stays on the disk, and the second import was refused because its file was already there (rim_save.cpp, CREATE_NEW).
@@ -77,7 +77,7 @@ click-button Ok
 wait 1500
 expect-status Not imported
 expect-status another name
-# and never only on the status line (his "a silent message on the bottom"): inteng's message box says it, and waits for Ok
+# and never only on the status line (the "a silent message on the bottom"): inteng's message box says it, and waits for Ok
 expect-dialog-kind message
 expect-dialog another name
 click-button Ok

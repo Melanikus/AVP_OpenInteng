@@ -1,6 +1,6 @@
 // verify_hierarchy_edits.cpp: the check program of the Hierarchy FULL-EDIT scenario (tests/scenarios/hierarchy-save-edits.txt): a model edited in the running editor (a keyframe flag and a new
 // frame sound, the sequence's time, a delta sequence's time, the distance of a detail level) and saved by Save a copy is read back through the game's own loader and compared with a copy saved
-// BEFORE any edit (the no-edit-save baseline). Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// BEFORE any edit (the no-edit-save baseline). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_hierarchy_edits <baseline copy> <edited copy> <hierarchy> <sequence> <sub> <wav name> <sequence ms> <delta place> <delta ms> <detail level> <detail distance mm>
 //   <sequence ms> / <delta ms> / <detail distance mm> of -1: that edit was not made (the value must then be the baseline's).
@@ -24,6 +24,7 @@
 #include "level_file.h"
 #include "level_image.h"
 #include "hierarchy_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -235,6 +236,17 @@ static void Diff(Bytes const &a, Span const &sa, Bytes const &b, Span const &sb,
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_hierarchy_edits", argc, argv, 12, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 1)
 	{
 		printf("usage: verify_hierarchy_edits <baseline copy> <edited copy> <hierarchy> <sequence> <sub> <wav name> <sequence ms> <delta place> <delta ms> <detail level> <detail distance> [<original model>]: no files were named, so nothing was checked here\n");

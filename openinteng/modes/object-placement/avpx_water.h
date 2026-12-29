@@ -1,7 +1,6 @@
 // avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop: "In open inteng I want to be able to place
-// water in Object Placement mode (Create) add 'Water Surface (AvPx)'"; "as big as I want"). The names and their meaning are Melanikus (Dietrich)'s
-// water_surface.h of the same day, which his Create, drawing and handles call; the record is Frost's AVPXWATR version 1. Written 2026-11-29 by Melanikus
-// (Drake), from Melanikus (Dietrich)'s water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// water in Object Placement mode (Create) add 'Water Surface (AvPx)'"; "as big as I want"). The names and their meaning are Melanikus's
+// water_surface.h of the same day, which his Create, drawing and handles call; the record is the AVPXWATR version 1. Written 2026-11-29, from Melanikus's water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THEY LIVE: one AVPXWATR record for each surface, in AvPx's own block, AVPXDATA (avpx_data.h). Only AvPx reads it; Steam's AvP never looks inside.
 //   AVPXWATR version 1 (Frost, AvP-docs director/design-frost-ghost-chunk.md; written byte for byte as AvP-docs tools/frost/ghost/ghost-append.js writes it):
@@ -53,7 +52,7 @@
 // written back in their places (avpx_data.h, AvpxData_Swap), so writing back what was read changes no byte.
 //
 // HOSTILE BYTES (Tao 3): what WaterSurface_Usable holds is AvPx's own rule for a record, and nothing else, so the editor writes no surface AvPx would leave
-// out for its bytes, and shows every surface whose bytes AvPx takes, with two exceptions where the editor and AvPx part (Frost's review, 11-29):
+// out for its bytes, and shows every surface whose bytes AvPx takes, with two exceptions where the editor and AvPx part (the review, 11-29):
 //   - a DAMAGED block (a record's size can't be real): AvPx still draws the records before the damage; the editor reads none, and won't change the block;
 //   - past 64 surfaces: the editor reads the first 64 that its rule takes; AvPx counts only the ones it draws, so one it leaves out when the level loads (its
 //     texture not in the level's list, its box outside the level, no module under it) lets a later, 65th surface in.

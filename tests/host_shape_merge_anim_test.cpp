@@ -2,7 +2,7 @@
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md). inteng's FUN_004492f0(S1, S2, S1's polygon count before the merge) (called at 0x44a14e): only when S2 has records,
 // S1 gets a TEXTANIM if it has none (0x449490-0x4494a8), each of S2's records is copied (FUN_00407240) with its polygon (+4) plus that count (0x449524-0x44952a) and put AFTER S1's
 // (0x449509-0x449516); the group numbers are not changed. On a REAL level (the first program argument) it merges such a pair, saves a COPY, reloads it with the game's own
-// loader and reads the merged animation back. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (made from host_shape_merge_data_test.cpp). AVP_OpenInteng's own code:
+// loader and reads the merged animation back. Written 2026-11-17 for AVP_OpenInteng (made from host_shape_merge_data_test.cpp). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_shape_merge_anim_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes, so the test list can hold it.

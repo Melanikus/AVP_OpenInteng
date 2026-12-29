@@ -16,6 +16,7 @@
 #include "object_edit.h"
 #include "waypoint_model.h"
 #include "waypoint_mode.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -195,10 +196,21 @@ static bool SetOf(host::ModuleSnapshot const *snapshot, host::WaypointSet *set)
 
 // The check of the Waypoint scenario's copy (tests/scenarios/waypoint-main-job.txt): what a hidden editor run did through the menus and the views (Create Waypoint, Set Base, a click on waypoint 0, Add Link,
 // the right face of waypoint 0's box dragged) read back from the COPY it saved, with the library and not through the editor's own code, against the level it opened. Only an AI module's WAYPOINT chunk may
-// differ. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// differ. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: verify_waypoint <the opened level .rif> <the copy .rif> [dragged]. Gives back 0 when every check passed; "dragged" also expects waypoint 0's box to have grown on its high x face (and no other face).
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_waypoint", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 3)
@@ -218,7 +230,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	// MOUSE (Dietrich 11-18, Waypoint by mouse, P4): verify_waypoint <opened> <copy> mouse <alien count after> [<a>-<b>:<flags> ...]. Exactly one module's WAYPOINT chunk differs (it may be
+	// MOUSE (11-18, Waypoint by mouse, P4): verify_waypoint <opened> <copy> mouse <alien count after> [<a>-<b>:<flags> ...]. Exactly one module's WAYPOINT chunk differs (it may be
 	// new: an AI module's first); its ground list is as it was; its alien list has that many waypoints, each one past the old count a box 2000 across each way and 2000 high (scale 1)
 	// with its aim point in its middle; each a-b:flags: a's link to b has exactly those flags, b's to a the mirror (One way 1 and One way back 2 swapped). Every other module as it was.
 	if (argc >= 5 && strcmp(argv[3], "mouse") == 0)

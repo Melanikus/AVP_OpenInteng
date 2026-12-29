@@ -1,4 +1,4 @@
-// See shape_rescale_edit.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
+// See shape_rescale_edit.h. Written 2026-11-15 for AVP_OpenInteng (P11). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "shape_rescale_edit.h"
@@ -23,7 +23,7 @@ namespace host
 {
 	namespace
 	{
-		// V-30a (object-placement.md; Vasquez 11-17): inteng's rebuild after a scale (FUN_0050f570, 0x50fce0-0x50fd05) makes a SHPCENTR when the shape has none (operator_new(0x28) +
+		// V-30a (object-placement.md; 11-17): inteng's rebuild after a scale (FUN_0050f570, 0x50fce0-0x50fd05) makes a SHPCENTR when the shape has none (operator_new(0x28) +
 		// FUN_00510b40). The level is put together again with the shape numbered shapeNumber given that chunk at the end of its children, and handed to the game's loader
 		// (ReplaceLevel), which takes it or refuses it. True when the shape holds a SHPCENTR afterwards.
 		bool AddCentreChunk(OpenLevelFile *store, int32_t shapeNumber, std::vector<unsigned char> const &payload)
@@ -249,7 +249,7 @@ namespace host
 
 			// FUN_0050f570 (the rebuild after the scaling) works the centre out again from the new extents ((max + min) / 2, each truncated toward
 			// zero) and the radius about it (model::ShapeRadiusAboutCentre): SHPCENTR is 3 ints and a float. Made ready now; written into the chunk, or
-			// MADE when the shape has none, as inteng's rebuild makes one (V-30a, Vasquez 11-17; before, ours wrote it only when there was one: a named gap).
+			// MADE when the shape has none, as inteng's rebuild makes one (V-30a, 11-17; before, ours wrote it only when there was one: a named gap).
 			Shape_Chunk *const owned = object->get_assoc_shape();
 			Chunk *const centreChunk = owned ? owned->lookup_single_child("SHPCENTR") : nullptr;
 			std::vector<unsigned char> centreBytes;

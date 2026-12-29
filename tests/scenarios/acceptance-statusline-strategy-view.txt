@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-19, THE OWNER'S CALL through Bishop, alpha.3 "Status line call"): inteng draws no status line in Strategy's edit view (FUN_005356b0 draws its
+# ACCEPTANCE (red first; 2026-11-19, THE OWNER'S CALL through Bishop, alpha.3 "Status line call"): inteng draws no status line in Strategy's edit view (FUN_005356b0 draws its
 # own four lines; editor_panels.cpp strategyEditFan); ours draws it there WHILE the mouse tools have something to say (a named difference, chosen by the owner): a Message's FMV words
 # (the owner's addition, fmv_files.h) and a click's edit refused with its reason are drawn; any other words (the view's own "click a line" hint) are not, as inteng's. The drawn words are
 # the state line's "statusdrawn" (what the status line draws this frame, "" for none); "status" keeps every word for the harness, drawn or not.
@@ -21,7 +21,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# (2026-11-25, Dietrich: a Door edits in a form since Drake's 13f1d37f, where its page was; the hint is still kept for the harness and not drawn)
+# (2026-11-25, Dietrich: a Door edits in a form since the 13f1d37f, where its page was; the hint is still kept for the harness and not drawn)
 expect-dialog medoor01 : Door
 expect-status Edit Strategy: click a line to change it
 expect-field-empty statusdrawn

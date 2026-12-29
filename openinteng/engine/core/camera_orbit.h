@@ -1,10 +1,10 @@
 // camera_orbit.h: a test's camera ORBITING its subject (the owner, 11-18: "position these camera up/to side like 45 in all axis from subject (like aiming at the corner of a cube), that's how
 // the click algorithms for humans works", "like orbiting the subject, not a straight shot"): the camera on a sphere round the centre of an object's box, looking at that centre. The maths only,
-// no level: the harness's camera-orbit / camera-corner (orbit_command.h) put the editor's camera with it. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// no level: the harness's camera-orbit / camera-corner (orbit_command.h) put the editor's camera with it. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // THE GAME'S AXES (level_view.h FlyCamera): x across, y DOWN, z forward; the turn in 4096ths of a turn about the up axis, 0 looking along +z and 1024 along -x (measured against the editor's
-// matrix, Bishop 11-18 a701208a); the look in 4096ths, held to a quarter turn either way, POSITIVE looking down (seen 11-18: a negative look from above showed Genshd1's lift shaft from below; the three views' extra cameras count
+// matrix, 11-18 a701208a); the look in 4096ths, held to a quarter turn either way, POSITIVE looking down (seen 11-18: a negative look from above showed Genshd1's lift shaft from below; the three views' extra cameras count
 // their look the other way).
 
 #pragma once

@@ -1,5 +1,5 @@
 // verify_waypoint_boxes: a saved copy against the level it was made from, through the game's own loader: which AI modules' alien boxes changed. For the waypoint display's editing
-// across modules (Vasquez 2026-11-19, the owner's "see and be able to edit all alien paths and volumes across all modules"): a box moved in each of the named AI modules, and
+// across modules (2026-11-19, the owner's "see and be able to edit all alien paths and volumes across all modules"): a box moved in each of the named AI modules, and
 // nothing else in any network. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_waypoint_boxes.exe <the saved copy> <the original> <master> [<master> ...]
@@ -24,6 +24,7 @@
 #include "level_file.h"
 #include "object_edit.h"
 #include "waypoint_model.h"
+#include "checker_arguments.h"
 
 static int checks = 0, checksFailed = 0;
 
@@ -135,6 +136,17 @@ namespace
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_waypoint_boxes", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4)

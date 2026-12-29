@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-25, Bishop's card for the owner, holding alpha.7: "Every object, always": a map maker sees everything placed, whatever its difficulty):
+# ACCEPTANCE (red first; 2026-11-25, the card for the owner, holding alpha.7: "Every object, always": a map maker sees everything placed, whatever its difficulty):
 # EVERY PLACED OBJECT OF CAVERNS HAS ITS BLOCK IN OBJECT PLACEMENT, AT ITS PLACE. The view is the game's loader, which plays the level as a Marine on Medium and left out
 # 3 placed objects marked not at Medium (AvP-docs/tools/vasquez/difficulty-survey.js --list on the 63 stock levels, 44 in all):
 #   D74F3D9D5B3B8200 Pboost2 (flags 0x63fc00)

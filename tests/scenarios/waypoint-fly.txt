@@ -21,4 +21,4 @@ expect-status Entry point written
 expect-status got the new point (kept in the editor's bytes until Mode > Exit)
 picture 703
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_adjacent/verify_adjacent.exe {orig} {copy} marker
+verify verify_adjacent.exe {orig} {copy} marker

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop 2's first priority): Alien auto waypoint > Environment on STOCK Caverns plots the whole level, and the editor lives.
+# ACCEPTANCE (red first; 2026-11-23, Bishop 2's first priority): Alien auto waypoint > Environment on STOCK Caverns plots the whole level, and the editor lives.
 # THE CRASH (the alpha.6 final round on b0e2f932, twice, and the 120b270f round twice): All stock maps' level 16, caverns.RIF, ended in "crash: code C0000005 at
 # AVP_OpenInteng.exe+1C29F0" (avp_log.txt), at "Auto-plot: module 69 of 120 (CAVERNH-02), way 860 of 1418" (module 70, TUNNELH-02, way 866 the other time). Mapped with
 # the exe's own map and dumpbin: AutoPlot_PlanVolumes, autoplot_volumes.cpp's "fallback's centres" loop over mine.find(l)->second. A T's FUNNEL entry whose doorway

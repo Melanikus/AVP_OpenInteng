@@ -1,5 +1,5 @@
 // The test of Hierarchy-mode's data edits: Copy Hierarchy, the shape set collection commands, a sequence's platform speed and angle (openinteng/modes/hierarchy/hierarchy_edit.cpp).
-// Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on the game's own level files, which are given on the command line (the models in avp_huds hold hierarchies). The files are only read: every edit is
 // made in memory (OpenLevelFile::ReplaceLevel) and the one save goes to a folder of the test's own.
@@ -30,6 +30,9 @@
 #include "frame_sound_index.h"
 #include "hierarchy_edit.h"
 #include "hierarchy_mode.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 
@@ -1371,9 +1374,18 @@ static void TestFile(std::string const & path, std::string const & folder)
 			Check(sounds.back().wav == "hit.wav" && sounds.back().inner == 1000 && sounds.back().outer == 9000 && sounds.back().volume == 90 && sounds.back().pitch == 12 && (sounds.back().flags & 1) == 0,
 				"the edit is in the list, loop bit clear");
 
-			std::string const saved = folder + "\frames_saved.rif";
+			Check(HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Done && HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Refused, "Delete sound, and a second delete has nothing to take");
+			Check(Built(&framesFile) == beforeSoundList, "with the sound deleted the level's bytes are what they were before the sound was made");
 
-			if (framesFile.SaveAs(saved.c_str()) == LevelSaveResult::Saved)
+			// the file with a sound in it is saved and taken by the game's own loader (the sound is made again here: a save moves the chunks' revision numbers, so the check of the bytes above comes first)
+			Check(HierarchyEdit_NewSound(&framesFile, free, 1.0, &why) == HierarchyEditResult::Done && HierarchyEdit_EditSound(&framesFile, free, "hit.wav", 1000, 9000, 90, 12, &why) == HierarchyEditResult::Done, "the sound is made again, for the save");
+
+			std::string const saved = folder + "\\frames_saved.rif";
+			bool const savedWithSound = framesFile.SaveAs(saved.c_str()) == LevelSaveResult::Saved;
+
+			Check(savedWithSound, "the file with the sound is saved to a file of the test's own");
+
+			if (savedWithSound)
 			{
 				OpenLevelFile again;
 
@@ -1387,8 +1399,7 @@ static void TestFile(std::string const & path, std::string const & folder)
 				DeleteFileA((saved + ".bak").c_str());
 			}
 
-			Check(HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Done && HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Refused, "Delete sound, and a second delete has nothing to take");
-			Check(Built(&framesFile) == beforeSoundList, "with the sound deleted the level's bytes are what they were before the sound was made");
+			Check(HierarchyEdit_DeleteSound(&framesFile, free, &why) == HierarchyEditResult::Done, "and deleted again");
 		}
 	}
 
@@ -1538,8 +1549,18 @@ static LONG WINAPI Report(EXCEPTION_POINTERS * info)
 	return EXCEPTION_EXECUTE_HANDLER;
 }
 
-int main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_hierarchy_edit_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	SetUnhandledExceptionFilter(Report);
 	if (argc < 2)
 	{
@@ -1551,7 +1572,7 @@ int main(int argc, char ** argv)
 
 	setvbuf(stdout, 0, _IONBF, 0);
 
-	std::string const folder = "hierarchy_edit_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\hierarchy_edit_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

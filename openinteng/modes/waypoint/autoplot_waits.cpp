@@ -1,5 +1,5 @@
 // autoplot_waits.cpp: AN EDIT WAITS FOR THE PLOT (autoplot_waits.h).
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_waits.h"
 
 namespace host
@@ -48,5 +48,13 @@ namespace host
 		std::string const name = itemName && itemName[0] ? itemName : "That item";
 
 		return name + " waits for the auto-plot: it is writing the level (choose it again when the plot has ended)";
+	}
+
+	std::string Run_WaitWords(char const *itemName, char const *run)
+	{
+		std::string const name = itemName && itemName[0] ? itemName : "That item";
+		std::string const what = run && run[0] ? run : "a run";
+
+		return name + " waits for " + what + ": it is writing the level (right click cancels it; choose the item again when it has ended)";
 	}
 }

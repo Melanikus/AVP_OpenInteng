@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): TM-B T, the texture window as inteng lays it out and Texture Resize (T, 0x103) (FUN_00555ad0 the layout, FUN_0055d290 / FUN_00555dd0 the start view, FUN_0055d350
-# the scale, FUN_00553be0 / FUN_005546b0 / FUN_00554ca0 the resize press, drag and release, FUN_00555070 the arrows; Dietrich, 2026-11-18; reassess/tm-b-window-layout.md). Ours: the window
+# the scale, FUN_00553be0 / FUN_005546b0 / FUN_00554ca0 the resize press, drag and release, FUN_00555070 the arrows; 2026-11-18; reassess/tm-b-window-layout.md). Ours: the window
 # fitted the picture in the middle of the screen at a whole-number scale, and T only said it was not built. Inteng: the window sits in the screen's bottom-right corner, the view's size
-# times the scale; T makes the window's left and top edges draggable and a drag inside it scroll the view. His path: Invasion, Mode > Texture Map, the quad at 0.50 0.60 (polygon 31, its
+# times the scale; T makes the window's left and top edges draggable and a drag inside it scroll the view. The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60 (polygon 31, its
 # picture 128 x 128), Tab: the window 128 x 128 showing the whole picture at x1; 9: x2, 256 x 256; 6 from x1: x1/2, 64 x 64; 8: x1 again; 9: x2; T: Resizing Texture; the left edge
 # dragged 100 pixels in: the window 156 wide, the view 0..78 (its left stays at the edge); a drag inside 20 pixels left: the view 10..88 (whole texels after the release); the top edge 60
 # pixels down: 196 high, the view's bottom 98; Right: the view a quarter of its width on (19 texels); Down: a quarter of its height (24); Shift+Right: a whole width, held at the
@@ -73,7 +73,7 @@ wait 400
 state
 expect-status the nodes were given to 1 polygon
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} uv 0 127 127 127 122 67 0 60 --baseline {save1} {save2}
+verify verify_texmap.exe {prev} {copy} uv 0 127 127 127 122 67 0 60 --baseline {save1} {save2}
 picture 494
 key Tab
 wait 300

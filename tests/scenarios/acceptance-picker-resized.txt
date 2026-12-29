@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-24, Bishop's card for beta.0; the owner: "Yes, same pickup"): A RESIZED COPY OF A STOCK PICKUP IS THAT PICKUP. A level can
+# ACCEPTANCE (red first; 2026-11-24, the card for beta.0; the owner: "Yes, same pickup"): A RESIZED COPY OF A STOCK PICKUP IS THAT PICKUP. A level can
 # hold a stock pickup at another size (its SHPEXTFN's rescale isn't 1): its bytes, so its SHA-256, aren't the stock file's, and typed placement (shape_identity.h,
 # exact SHA-256 only) left it unknown, so static. Now a tile with no row by its SHA-256 whose shape is a stock pickup's at ONE uniform scale (shape_resized.h:
 # the same points times one scale greater than 0, within the files' rounding; the same polygons in the same order, the same texture names and places) takes that
@@ -12,18 +12,18 @@
 # file of each name is "in this level", so the tile is drawn and placed from INVASION'S copy: that copy is what is compared and placed.
 # THE STATE LINE: pickerresized "<tile>~<stock file>~<scale>~<worst mm>|..." (the tiles on the screen typed by their size); pickerstockpickups "<k> of <n> read in
 # <ms> ms"; pickertyped and pickerhover as acceptance-picker-typed. The saved copy is read back by the game's own loader (verify_strategy): Type 4 (health).
-# RED on exe-cache/6fd8d676.exe (Dietrich's typed placement HAND 1, the card's base): no pickerresized field, and Invasion's own five are not typed.
+# RED on exe-cache/6fd8d676.exe (the typed placement HAND 1, the card's base): no pickerresized field, and Invasion's own five are not typed.
 #ini DataFolder={datadir}-resized-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs variants1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif armour01 shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif pulse shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif smart shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Jockey.RIF flam01 shape_rifs
-# THE OLD TOOLS' PACKAGE (Bishop's (a), the owner's dupes, 2026-11-24): an inteng veteran's <game>\Tools\shape_rifs, first in the lookup order, holds Rebellion's own
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs variants1
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif armour01 shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif pulse shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF colony_c.rif smart shape_rifs
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Jockey.RIF flam01 shape_rifs
+# THE OLD TOOLS' PACKAGE (the (a), the owner's dupes, 2026-11-24): an inteng veteran's <game>\Tools\shape_rifs, first in the lookup order, holds Rebellion's own
 # Pboost.RIF and SADAR.rif (read copies of the owner's, AvP-builds-excluded/owner-pack-copy, SHA-256 61e6ee8e and 882ceac1: no row, other bytes), and the
 # game's shape_rifs Steam's pboost.rif (Area52) and sadar.rif (Lockdown4), each a row. Invasion holds neither name, so the pack's file is the tile and is placed.
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/Pboost.RIF
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Lockdown4.rif sadar shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/SADAR.rif
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/Pboost.RIF
+make-level make_shape_game.exe {datadir}-resized-game {datadir} Invasion.RIF Lockdown4.rif sadar shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/SADAR.rif
 level {datadir}-resized-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -65,7 +65,7 @@ expect-field-has pickerhover medbox01_var001~medbox01_var001: placed as static (
 click-tile medbox01 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach medbox019 following
 click-win 504 420
 expect-field pickerattach off
@@ -81,14 +81,14 @@ wait-field pickershown waiting 0 20000
 click-tile medbox01_var001 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach medbox01_var0010 following
 click-win 504 420
 expect-field pickerattach off
 expect-status Object medbox01_var0010 placed
 expect-status placed as static (Type 0): its shape is not one the editor knows
 
-# ---- THE PACK'S FILES (Bishop's (a)): Rebellion's own Pboost.RIF and SADAR.rif are Steam's pboost.rif and sadar.rif point for point (measured: 0.000 mm at
+# ---- THE PACK'S FILES (the (a)): Rebellion's own Pboost.RIF and SADAR.rif are Steam's pboost.rif and sadar.rif point for point (measured: 0.000 mm at
 # scale exactly 1), so typed: "the same shape as <file> (another file of it)". Each brought into view by its click (the grid pages to it), then Pboost placed
 # Modified 2026-12-09 for the AvP port: the old tools' package's own files are rows of their own now (shape_identity.h kShapeIdentityPackageRows), so
 # the pack's Pboost.RIF and SADAR.rif (61e6ee8e, 882ceac1) are known by their own bytes at the open, no longer found by their size ("another file of it").
@@ -111,7 +111,7 @@ picture 4
 click-tile Pboost
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Pboost0 following
 click-win 504 420
 expect-field pickerattach off
@@ -121,6 +121,6 @@ expect-status placed as field charge (the game's Type 15, ExtraData 0)
 
 # ---- THE SAVE holds them so (the game's own loader reads the copy)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox019 size 52 Type 4 ExtraData 0 mass 50 also medbox01_var0010 also Pboost0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox01_var0010 size 52 Type 0 ExtraData 0 also medbox019 also Pboost0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} Pboost0 size 52 Type 15 ExtraData 0 mass 50 also medbox019 also medbox01_var0010
+verify verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox019 size 52 Type 4 ExtraData 0 mass 50 also medbox01_var0010 also Pboost0
+verify verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} medbox01_var0010 size 52 Type 0 ExtraData 0 also medbox019 also Pboost0
+verify verify_strategy.exe {datadir}-resized-game/avp_rifs/Invasion.RIF {copy} Pboost0 size 52 Type 15 ExtraData 0 mass 50 also medbox019 also medbox01_var0010

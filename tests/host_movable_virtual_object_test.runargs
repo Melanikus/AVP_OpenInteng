@@ -1,2 +1,2 @@
 # timeout 280
-{LEVEL:Vaults}
+{OUT} {LEVEL:Vaults}

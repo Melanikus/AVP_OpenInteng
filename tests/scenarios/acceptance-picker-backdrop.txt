@@ -1,5 +1,5 @@
-# THE PICKER'S TILES ON A HALF-SEE-THROUGH BLACK BOX (Frost 2026-11-24; the owner, on his Tools build with the live panes: "I want a 50% oppacity background in
-# black behind the spinning images, bit hard to see"; Bishop's reading: each tile's square gets a black fill at 50% opacity, UNDER its turning shape, the level
+# THE PICKER'S TILES ON A HALF-SEE-THROUGH BLACK BOX (2026-11-24; the owner, on the Tools build with the live panes: "I want a 50% oppacity background in
+# black behind the spinning images, bit hard to see"; the reading: each tile's square gets a black fill at 50% opacity, UNDER its turning shape, the level
 # showing through it faintly; the names, the yellow frame, the green border and the scroll bar unchanged over it; every tile alike, a "can't be drawn" one too).
 # Measured on the editor's own frame (expect-tile-backdrop): each tile's two bottom corners, where no fitted shape, border or words reach, against the same
 # pixels with the picker closed (picture 1, the level alone): about half as bright with the box (0.5; 0.35 to 0.65 allowed for the level's own flicker and the
@@ -8,8 +8,8 @@
 # of pulam.rif (HOSTILE: "can't be drawn", its words in its square); timdesk.rif (made from Invasion itself, so an "in this level" tile).
 # RED on exe-cache/6fd8d676.exe (bishop-int, the card's base): nothing behind the shapes, the live tiles' corners are the level's own pixels (about 1.0).
 #ini DataFolder={datadir}-backdrop-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-backdrop-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-backdrop-game/avp_rifs/Invasion.RIF
 pictures on
 state

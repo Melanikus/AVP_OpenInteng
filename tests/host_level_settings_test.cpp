@@ -1,14 +1,13 @@
-// The test of the level's own settings, editable (openinteng/engine/level/level_settings.cpp; design-vasquez-oi-envgen.md). Written 2026-11-27 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test of the level's own settings, editable (openinteng/engine/level/level_settings.cpp; design-vasquez-oi-envgen.md). Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_level_settings_test.exe <Temple .rif> <Base .rif> <Area52 .rif> <a folder for its copies>. The levels are only read; the copies are
 // written into <folder>\level_settings_test_<process id> (it stops if that is there already) and deleted at the end.
 // THE CASES:
 //  1. the game's defaults for a level with neither chunk;
-//  2. AVPENVIR as the game reads it: under 24 bytes it is refused, by name (the game's minimum, Drake's PR #313); a size the model refuses
+//  2. AVPENVIR as the game reads it: under 24 bytes it is refused, by name (the game's minimum, the PR #313); a size the model refuses
 //     is refused, by name; a whole block is read as it is;
 //  3. every range, refused with its own field's reason, nothing changed by a refusal; the edges allowed; the kit's spare bits kept;
-//  4. Temple read as the game reads it (Dietrich's survey, director/ccmain-reads-dietrich.md: sky 50/50/60, kit 0x57, spears 30; marines,
+//  4. Temple read as the game reads it (the survey, director/ccmain-reads-dietrich.md: sky 50/50/60, kit 0x57, spears 30; marines,
 //     3, 4, 0, 60);
 //  5. Temple edited and written through the game's loader, saved, and read again: every change there, nothing else of the two chunks changed,
 //     the same objects;
@@ -191,7 +190,7 @@ int main(int argc, char **argv)
 	Check(strcmp(host::LevelSettings_ChunkName(Env), "AVPENVIR") == 0 && strcmp(host::LevelSettings_ChunkName(Gen), "GLOGENDC") == 0,
 	      "the chunks' names");
 
-	// ---- 2. AVPENVIR as the game reads it. Under 24 bytes it is REFUSED (Bishop 11-27: the game's minimum is 24 from Drake's PR #313, and
+	// ---- 2. AVPENVIR as the game reads it. Under 24 bytes it is REFUSED (11-27: the game's minimum is 24 from the PR #313, and
 	// all 1,133 AVPENVIRs in the Steam, Fox-install, community and AvP-maps RIFs are 24 bytes that say 24), by name, for each short size
 	{
 		char const *why = 0;

@@ -1,5 +1,5 @@
-// plot_preview_view.cpp: THE PLOT'S PREVIEW's view (plot_preview_view.h; Drake's piece on Dietrich's skeleton).
-// Written 2026-11-21 by Melanikus (Dietrich, the skeleton; Drake, the view) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// plot_preview_view.cpp: THE PLOT'S PREVIEW's view (plot_preview_view.h; the piece on the skeleton).
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT GOES, a frame at a time while Alien auto waypoint plots (IN STEP WITH THE PLOT, autoplot_handoff.h; the owner 11-21: "Show every module in order"):
 // 1. The worker hands over a copy of the AI module it is on: as its search begins, then its ways as they are found, then its last copy with its volumes, and it
@@ -47,7 +47,7 @@ namespace
 	// number of the last copy added, so none is added twice
 	std::vector<host::TrackLine> mapLines;
 	uint64_t landedUpTo = 0;
-	// THE RUN the window shows (AutoPlotHandOff::Run): when the hand-over starts another, everything of the last run goes (Drake 2026-11-23, the owner's "are we
+	// THE RUN the window shows (AutoPlotHandOff::Run): when the hand-over starts another, everything of the last run goes (2026-11-23, the owner's "are we
 	// clearing the previous level when loading the new one?"). Not by "no plot" frames alone: All stock maps plots level after level with no such frame between,
 	// and the copy numbers count from 1 again, so the window kept derelict's last copy into genshd1's plot and never landed genshd1's modules
 	uint64_t viewRun = 0;
@@ -217,7 +217,7 @@ FlyCamera PlotPreviewView_Frame(FlyCamera const &camera, int viewLeft, int viewT
 
 	setNumber = 0;
 
-	// THE INSET'S DRAWING TIME (Frost 11-21: "preview drawing 0 ms" in every run, the bookkeeping below being all that was timed): the last frame's inset, made in
+	// THE INSET'S DRAWING TIME (11-21: "preview drawing 0 ms" in every run, the bookkeeping below being all that was timed): the last frame's inset, made in
 	// level_view (LevelView_InsetMs, the processor's part), counted once, on the frame after it. The frame a plot ends on is the one not counted
 	if (shown.over)
 	{
@@ -249,7 +249,7 @@ FlyCamera PlotPreviewView_Frame(FlyCamera const &camera, int viewLeft, int viewT
 		shown = PlotPreviewShown();
 	}
 
-	// DECIDED (Drake 11-21): shown only on the Waypoint screen, where the plot goes on (AutoPlotCommand_Frame runs there only: on another screen the run waits,
+	// DECIDED (11-21): shown only on the Waypoint screen, where the plot goes on (AutoPlotCommand_Frame runs there only: on another screen the run waits,
 	// and that screen's own view is drawn, with its own box)
 	if (!busy || !host::PlotPreview_On() || !OnWaypointScreen())
 	{

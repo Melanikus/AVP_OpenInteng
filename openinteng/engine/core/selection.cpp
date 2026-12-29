@@ -1,8 +1,11 @@
-// See selection.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See selection.h. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 #include <string.h>
+
+#include <array>
+#include <vector>
 
 #include "selection.h"
 
@@ -13,8 +16,9 @@ namespace host
 	namespace
 	{
 		Selected selected = { SelectedKind::Nothing, 0, { 0 }, 0 };
-		uint8_t members[kSelectionSetMost][kSelectionIdBytes];
-		size_t memberCount = 0;
+		// the set: as many objects as the open level has, no more (the bound is the level's own count: Selection_SetBound)
+		std::vector<std::array<uint8_t, kSelectionIdBytes> > members;
+		size_t bound = 0;
 		uint32_t changes = 0;
 		char pickWords[kSelectionMostWords] = { 0 };
 
@@ -94,19 +98,19 @@ namespace host
 		}
 
 		// The set follows: one object for an object, none otherwise
-		size_t const wasInSet = memberCount;
-		bool const setIsAlready = kept.kind == SelectedKind::Object ? (wasInSet == 1 && memcmp(members[0], kept.objectId, kSelectionIdBytes) == 0)
+		size_t const wasInSet = members.size();
+		bool const setIsAlready = kept.kind == SelectedKind::Object ? (wasInSet == 1 && memcmp(members[0].data(), kept.objectId, kSelectionIdBytes) == 0)
 			: wasInSet == 0;
 
 		if (!SameAsNow(kept) || !setIsAlready)
 		{
 			selected = kept;
-			memberCount = 0;
+			members.clear();
 
 			if (kept.kind == SelectedKind::Object)
 			{
-				memcpy(members[0], kept.objectId, kSelectionIdBytes);
-				memberCount = 1;
+				members.resize(1);
+				memcpy(members[0].data(), kept.objectId, kSelectionIdBytes);
 			}
 
 			changes++;
@@ -122,24 +126,19 @@ namespace host
 			return false;
 		}
 
-		for (size_t i = 0; i < memberCount; i++)
+		for (size_t i = 0; i < members.size(); i++)
 		{
-			if (memcmp(members[i], picked.objectId, kSelectionIdBytes) == 0)
+			if (memcmp(members[i].data(), picked.objectId, kSelectionIdBytes) == 0)
 			{
 				// taken out: the later ones move up, and the last one left is what the panel shows
-				for (size_t j = i + 1; j < memberCount; j++)
-				{
-					memcpy(members[j - 1], members[j], kSelectionIdBytes);
-				}
-
-				memberCount--;
-				selected.kind = memberCount ? SelectedKind::Object : SelectedKind::Nothing;
+				members.erase(members.begin() + (std::ptrdiff_t)i);
+				selected.kind = !members.empty() ? SelectedKind::Object : SelectedKind::Nothing;
 				selected.moduleIndex = 0;
 				memset(selected.objectId, 0, kSelectionIdBytes);
 
-				if (memberCount)
+				if (!members.empty())
 				{
-					memcpy(selected.objectId, members[memberCount - 1], kSelectionIdBytes);
+					memcpy(selected.objectId, members.back().data(), kSelectionIdBytes);
 				}
 
 				changes++;
@@ -147,7 +146,8 @@ namespace host
 			}
 		}
 
-		if (memberCount >= kSelectionSetMost)
+		// the level holds this many objects and no more: a set never holds more than that (the bound is counted from the level, never taken from a number a file declares)
+		if (members.size() >= bound)
 		{
 			return false;
 		}
@@ -155,10 +155,11 @@ namespace host
 		// A module selected before isn't part of a set of objects: it goes
 		if (selected.kind != SelectedKind::Object)
 		{
-			memberCount = 0;
+			members.clear();
 		}
 
-		memcpy(members[memberCount++], picked.objectId, kSelectionIdBytes);
+		members.resize(members.size() + 1);
+		memcpy(members.back().data(), picked.objectId, kSelectionIdBytes);
 		selected.kind = SelectedKind::Object;
 		selected.moduleIndex = 0;
 		memcpy(selected.objectId, picked.objectId, kSelectionIdBytes);
@@ -173,9 +174,9 @@ namespace host
 			return false;
 		}
 
-		for (size_t i = 0; i < memberCount; i++)
+		for (size_t i = 0; i < members.size(); i++)
 		{
-			if (memcmp(members[i], picked.objectId, kSelectionIdBytes) == 0)
+			if (memcmp(members[i].data(), picked.objectId, kSelectionIdBytes) == 0)
 			{
 				return true;   // already in the set: it stays, and nothing changes
 			}
@@ -186,17 +187,27 @@ namespace host
 
 	size_t Selection_SetCount()
 	{
-		return memberCount;
+		return members.size();
+	}
+
+	void Selection_SetBound(size_t objectsInLevel)
+	{
+		bound = objectsInLevel;
+	}
+
+	size_t Selection_Bound()
+	{
+		return bound;
 	}
 
 	bool Selection_SetMember(size_t index, uint8_t *id)
 	{
-		if (index >= memberCount || !id)
+		if (index >= members.size() || !id)
 		{
 			return false;
 		}
 
-		memcpy(id, members[index], kSelectionIdBytes);
+		memcpy(id, members[index].data(), kSelectionIdBytes);
 		return true;
 	}
 
@@ -298,11 +309,11 @@ namespace host
 
 		if (!Selection_Toggle(picked))
 		{
-			_snprintf(pickWords, sizeof(pickWords) - 1, "Not selected (the set holds %d objects at most, and an object needs a name)", (int)kSelectionSetMost);
+			_snprintf(pickWords, sizeof(pickWords) - 1, "Not selected (the level holds %d objects, and an object needs a name)", (int)bound);
 		}
 		else
 		{
-			_snprintf(pickWords, sizeof(pickWords) - 1, "%d object%s selected", (int)memberCount, memberCount == 1 ? "" : "s");
+			_snprintf(pickWords, sizeof(pickWords) - 1, "%d object%s selected", (int)members.size(), members.size() == 1 ? "" : "s");
 		}
 
 		pickWords[sizeof(pickWords) - 1] = '\0';
@@ -321,11 +332,11 @@ namespace host
 
 		if (!Selection_Add(picked))
 		{
-			_snprintf(pickWords, sizeof(pickWords) - 1, "Not selected (the set holds %d objects at most, and an object needs a name)", (int)kSelectionSetMost);
+			_snprintf(pickWords, sizeof(pickWords) - 1, "Not selected (the level holds %d objects, and an object needs a name)", (int)bound);
 		}
 		else
 		{
-			_snprintf(pickWords, sizeof(pickWords) - 1, "%d object%s selected", (int)memberCount, memberCount == 1 ? "" : "s");
+			_snprintf(pickWords, sizeof(pickWords) - 1, "%d object%s selected", (int)members.size(), members.size() == 1 ? "" : "s");
 		}
 
 		pickWords[sizeof(pickWords) - 1] = '\0';

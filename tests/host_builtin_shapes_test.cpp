@@ -1,13 +1,13 @@
-// The test for INTENG'S BUILT-IN SHAPES AND SHAPE NAMES IN OUR SOURCE (Vasquez 2026-11-24; the owner's ruling, reversing 11-16 for them: "the hardcoded icons
+// The test for INTENG'S BUILT-IN SHAPES AND SHAPE NAMES IN OUR SOURCE (2026-11-24; the owner's ruling, reversing 11-16 for them: "the hardcoded icons
 // inside inteng are under our right to decompile", "Any 'art' in inteng's disassemble is OURS and protected ... revert the commits, get them as they were",
-// "This ONLY applied to rifs"). He tested alpha.6 as a new player, with no inteng.exe, and every marker was a plain box: the shapes were read from his
+// "This ONLY applied to rifs"). A person tested alpha.6 as a new player, with no inteng.exe, and every marker was a plain box: the shapes were read from the
 // inteng.exe at run time, and without it the editor drew boxes and guessed no placed shape's type from its name. They are back as they were before 11-16:
 // editor_icon_shapes.inc byte for byte as at f85c0e3c, and simple_object_edit.cpp's shapeRows as before 3b96ab8f. No inteng.exe is needed or looked for.
 // This needs no file of Rebellion's and no inteng.exe, so it runs everywhere (on GitHub too):
 //   (1) every shape the editor draws is inteng's own: its triangle count, and its first triangle's colour (editor_icons.h);
 //   (2) a placed shape's type is guessed from inteng's own name table (simple_object_edit.h SimpleShapeGuess);
 //   (3) the shapes' file is the one from before 11-16, byte for byte (its SHA-256, read from the source tree: /FC gives this file's whole path).
-// Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 
@@ -123,7 +123,7 @@ static void TestTheShapes()
 	Check(!host::EditorIcon_Known(5) && host::EditorIcon_TriangleCount(5) == 0, "a shape the editor doesn't draw (5) has nothing");
 }
 
-// (1b) EditorIcon_WorldBox: the extents in millimetres, rounded outward, which placement mode's slide of a player start keeps out of the surface (Frost 2026-11-29)
+// (1b) EditorIcon_WorldBox: the extents in millimetres, rounded outward, which placement mode's slide of a player start keeps out of the surface (2026-11-29)
 static void TestTheWorldBoxes()
 {
 	int32_t least[3], most[3];

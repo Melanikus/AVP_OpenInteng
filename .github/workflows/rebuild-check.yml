@@ -1,9 +1,9 @@
 # Rebuilds the programs a release ships from a commit, on a fresh GitHub runner, so they can be compared byte for byte with the release's own (Tao 1: the bytes we scan
-# and ship must be only our source and Microsoft's compiler). Written 2026-11-22 by Melanikus (Dietrich) for AVP_OpenInteng, by Bishop's order after alpha.3: two of its
+# and ship must be only our source and Microsoft's compiler). Written 2026-11-22 for AVP_OpenInteng, by the order after alpha.3: two of its
 # programs were flagged by one scanner each, and nothing could show that a second build makes the same bytes.
 #
 # WHAT IT DOES: builds the commit named in .github/rebuild-check.txt with release.yml's own build, package, zip and upload steps (copied below from release.yml at
-# that commit, word for word but for the two env lines release.yml takes from its run's inputs, marked "rebuild-check"; Drake 11-22, Bishop's order for alpha.4,
+# that commit, word for word but for the two env lines release.yml takes from its run's inputs, marked "rebuild-check"; 11-22, the order for alpha.4,
 # after the copy of alpha.3's steps went on building the DLL shape), in the same folder (D:\a\AVP_OpenInteng\AVP_OpenInteng), on the same runner image and with
 # the same pinned actions; then keeps the package one day as release.yml keeps it for its scan (the zip and its SHA256SUMS: every program and file the release
 # would ship), and a record of what built it with each program's SHA-256. WHAT IT NEVER DOES: scan, draft, tag or release anything; it reads no secret, has no
@@ -68,7 +68,7 @@ jobs:
           submodules: true
 
       # Which MSVC builds the commit, and it must be the one asked for, or the bytes can't be compared. The commit's AvPx pins THE ONE COMPILER
-      # (avpx/projects/windows/msvc-pin.props, or avpx/win32/msvc-pin.props in a commit from before the folder move; Frost 2026-11-22) and it is built with that
+      # (avpx/projects/windows/msvc-pin.props, or avpx/win32/msvc-pin.props in a commit from before the folder move; 2026-11-22) and it is built with that
       # one, whatever the image's default (AvPx's build-and-package.ps1 installs it first, and every project imports it). THIS CHECK NEVER FALLS BACK to the
       # image's default compiler (ours, 2026-12-18, Tao 1: a check that cannot run is a failed check): a commit with the pin at neither place fails here, with both paths named.
       # A commit from before the compiler pin existed is REFUSED here, never built with the image's default compiler (ours, 2026-12-18, Tao 1): a rebuild that cannot prove
@@ -167,7 +167,7 @@ jobs:
           if (-not $dumpbin) { throw "dumpbin was not found in MSVC $msvcPin" }
           $avpxBin = @{}
           Get-ChildItem -LiteralPath "$from\bin" -File -Filter '*.dll' | ForEach-Object { $avpxBin[$_.Name.ToLowerInvariant()] = $_.FullName }
-          # Every DLL this step copies, by the name it gives it: the guard below lets these into the zip and no other (Vasquez's review, 11-22)
+          # Every DLL this step copies, by the name it gives it: the guard below lets these into the zip and no other (the review, 11-22)
           $chosen = @()
           do {
             $copied = 0
@@ -233,7 +233,7 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or "$answer" -cnotmatch '^[0-9a-f]{40} (blob|tree) [0-9]+$') { throw "AvPx $avpxCommit has no $path, which licences/README.txt names" }
           }
 
-          # OpenAL Soft's line (Frost's words, 11-22): AvPx's words up to where they say its source is in AvPx's package (its own line stays right
+          # OpenAL Soft's line (the words, 11-22): AvPx's words up to where they say its source is in AvPx's package (its own line stays right
           # for AvPx, whose package keeps the source), then where it is: upstream's archive, the very file vcpkg downloads and checks (its size
           # and SHA-256 worked out here from AvPx's own copy, whose SHA-512 must be the one avpx's port checks, and its version the port's), and
           # this project's own changes to it and the settings it's built with: avpx's overlay port (its patches counted) and the triplet, which

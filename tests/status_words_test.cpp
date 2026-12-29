@@ -1,6 +1,5 @@
 // status_words_test.cpp: the status line's words are a copy the status line owns (openinteng/engine/core/status_words.h). Twice the status line read freed memory because it held a pointer
-// into another string's buffer; these checks set it from strings that are then given new words, moved, cleared and freed, and read it back. Written 2026-11-18 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// into another string's buffer; these checks set it from strings that are then given new words, moved, cleared and freed, and read it back. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>
 
@@ -127,7 +126,7 @@ int main()
 	status = "";
 	Check(Says(status, ""), "set to empty words: an empty line, not null");
 
-	// WHO SAID THEM (Vasquez 11-19, the owner's status line call): Say keeps the sayer, any plain setting is Other's, and the screens inteng draws no status line on draw it only
+	// WHO SAID THEM (11-19, the owner's status line call): Say keeps the sayer, any plain setting is Other's, and the screens inteng draws no status line on draw it only
 	// while the words are their own mouse tool's
 	Check(status.Sayer() == StatusSayer::Other, "a plain setting is Other's");
 	status.Say("No waypoint under the pointer: none is current now", StatusSayer::WaypointMouse);
@@ -187,7 +186,7 @@ int main()
 		Check(linkingDraws, "Module Linking draws the status line, whoever said the words");
 	}
 
-	// A LEAD FOR ONE SAYER (Dietrich 2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
+	// A LEAD FOR ONE SAYER (2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
 	{
 		StatusWords led;
 		char const *const plot = "Auto-plot: module 69 of 120 (CAVERNH-02), way 860 of 1418: searching";

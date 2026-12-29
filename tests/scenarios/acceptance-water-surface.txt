@@ -1,5 +1,5 @@
 # THE WATER SURFACE (AvPx), the owner's 11-29 ask through Bishop: "In open inteng I want to be able to place water in Object Placement mode (Create) add 'Water Surface
-# (AvPx)'"; "the flat volume editable with mouse/easy to resize so people can place them in pools"; "world-aligned only" (water_gizmo.h). A proof for him to look at,
+# (AvPx)'"; "the flat volume editable with mouse/easy to resize so people can place them in pools"; "world-aligned only" (water_gizmo.h). A proof to look at,
 # run by us: Create makes one ahead of the view and selects it; a CORNER dragged sizes it on two sides; an EDGE on one; the down ARROW sets its height; Ctrl+Z takes the
 # last edit back; Esc gives a drag up; the CENTRE BALL slides it across its plane; Save a copy writes it into the level's AVPXDATA, LAST, with every other chunk of the
 # level byte for byte (check-water.js reads the copy itself); Delete takes it away. On a private copy of Genshd1, the camera of acceptance-gizmo-live-sound looking down.
@@ -70,7 +70,7 @@ picture 3
 # saved: AVPXDATA last, holding the one surface, every other chunk as it was
 save-copy
 # every chunk but AVPXDATA as it was (the two saves, a save's version counters left out: tests/level_same.h), and AVPXDATA, last, holding the one surface
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2} --drop AVPXDATA
+verify verify_level_same.exe {save1} {save2} --drop AVPXDATA
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1
 # Delete takes the current surface away
 click-bar Object > Delete

@@ -1,4 +1,4 @@
-// texture_map_screen.cpp: TEXTURE MAPPING: the screen's selection, flags, picture windows, animated and multiple textures, polygon edits, the chooser, and its -texmapproof runs. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// texture_map_screen.cpp: TEXTURE MAPPING: the screen's selection, flags, picture windows, animated and multiple textures, polygon edits, the chooser, and its -texmapproof runs. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -93,6 +93,9 @@
 #include "topology_match.h"
 #include "texture_anim.h"
 #include "polygon_items.h"
+#include "find_rules.h"
+#include "anim_front.h"
+#include "window_ring.h"
 #include "module_poly_count.h"
 #include "hierarchy_mode.h"
 #include "list_picker.h"
@@ -171,6 +174,8 @@
 #include "texture_loop_waits.h"   // CAM-9: the waits that keep Home and Insert out
 #include "texture_window.h"   // the texture window's layout and Texture Resize (TM-B T)
 #include "texture_shared.h"
+#include "close_work.h"
+#include "window_turn.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
 #include "texture_multi_copy.h"
 #include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
@@ -779,13 +784,19 @@ double textureGotoDistance = 2500.0;
 void TextureMapEdit(int32_t command);
 void TextureMapStepPicture(int step);
 static void TextureWindowRotateNodes(int quarters);
+static bool TextureWindowTurnTexelsBy(int32_t degrees, bool aboutAreaMiddle);
 static void TextureWindowCorners(int direction, int start);
 static void TextureWindowTurnOrder();
+static void TextureWindowRecord();
+// The texture window's own take-back ring (TM-15): the notes are with its functions, below. It lives as long as Texture Map is entered (inteng allocates it at the mode's entry, 0x54bc8c, and frees it
+// at the exit, 0x54c530): emptied at every entry, and when the level goes
+static host::WindowRing textureWinRing;
+static bool TextureWindowRingStep(bool back);   // the keys , and . in the one-node window (the window's own ring, TM-15)
 static bool TextureWindowPictureSize(int32_t *width, int32_t *height);
 bool textureWindowOn = false;
 // inteng's sub-mode (DAT_00914bf8, the menu object's +0x14, set by FUN_0054caf0): 0 the polygons, 1 the texture window, 2 Merge (FUN_005511f0), 3 multiple nodes (FUN_00552bb0). The key
 // table and the key ownership go by it, and TextureMapCommand hands a sub-mode's commands to its own switch first (TextureWindowCommand, texture_submodes.cpp). (D1 of the TM-A / TM-B
-// split, Bishop's ruling 11-17; added 2026-11-18 by Melanikus (Dietrich).)
+// split, the ruling 11-17; added 2026-11-18.)
 int textureSubMode = 0;
 bool TextureWindowLoad();
 void TextureWindowApply();
@@ -816,7 +827,7 @@ bool TextureBarsAlwaysShown()
 	return onTextureMap && (textureSubMode == 1 || textureSubMode == 3 || textureTextShown);
 }
 
-// RETURN / BACKSPACE (0x2c / 0x2d; reassess/texture-map-return-backspace.md, option B, Bishop's conditions 11-18). Inteng holds the mode's work in its own records and
+// RETURN / BACKSPACE (0x2c / 0x2d; reassess/texture-map-return-backspace.md, option B, the conditions 11-18). Inteng holds the mode's work in its own records and
 // writes them into the chunks and the file at Return (FUN_00572440: "Copying data to chunks", then "Updating file." 0x57345b); Backspace (FUN_00558df0) gives every
 // modified polygon back what the chunks hold (FUN_00558f70), so the state at the last Return or at the mode's entry. Ours writes every edit at once, so the mode keeps
 // a SAVE POINT: the level's whole image (OpenLevelFile::BuildLevel) at its entry and after each Return. Nothing in level_file changes.
@@ -825,7 +836,7 @@ static unsigned textureSavePointChanges = 0;   // the level's Changes() at the s
 static bool textureReturnSaving = false;       // Return's save: the flagged polygons stay in the file (TexturePolyApplyRemoved does nothing then)
 void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each);
 
-// FUN_00544510 0x5449cc: at the mode's start every slot's merged pairs are checked (FUN_0055d500, here host::PolyEdit_CheckPairsNow with Dietrich's checks): a pair whose
+// FUN_00544510 0x5449cc: at the mode's start every slot's merged pairs are checked (FUN_0055d500, here host::PolyEdit_CheckPairsNow with the checks): a pair whose
 // polygons do not match is parted, and a polygon takes its partner's flags, type or colour where the checks say so; written at once (inteng's parting is in the chunk at
 // once: SHPMRGDT's +0x28 is the working array). No words, no box. DECIDED: before the save point is taken, so Backspace keeps what they did and they alone make no leave
 // question. NAMED: inteng's checks change a polygon's flags in its copy and set DAT_00914d18, so its Backspace would give such a polygon back and its exit would ask; no
@@ -886,7 +897,7 @@ static void TextureTakeSavePoint()
 // Which of the other objects would you like the / changes applied to?", Ok (100, 370) 3, All (200, 370) 4, View Obj (300, 370) 5, Skip Obj (300, 350) 6, Skip All
 // (200, 350) 7, a box per other user, unticked, 10 a column, columns 200 apart. All, or Ok with every box ticked: the shape is written once for every user (ours is already:
 // the edits are in it) and the others' modified flags and selections are cleared (FUN_0056e030). Ok with any box unticked, Skip All, Escape: the object and the ticked
-// ones get a COPY of the shape (FUN_0050e880; here PolyEdit_SetMergeDataOnCopy, Dietrich's copy path), the others keep the shape as the last save had it (inteng's
+// ones get a COPY of the shape (FUN_0050e880; here PolyEdit_SetMergeDataOnCopy, the copy path), the others keep the shape as the last save had it (inteng's
 // chunk is the last save: here the save point, read into a second level). Skip Obj: asked again in a second pass (0x55ad3f, 0x573437). Skip All: no more questions this
 // Return, each a copy (0x55adea). NAMED: View Obj (the viewer FUN_005519c0) is not built: it asks again with the boxes unticked. NAMED: when an unticked user's own
 // polygons were edited too, the shape keeps the edits for it (ours are one set of bytes) and it is asked about in its own turn. The pairing and the animations of
@@ -974,6 +985,9 @@ static void TextureDropSelectionOf(uint8_t const id[8])
 	}
 }
 
+// Return's last save, for the close (TM-2): the words when a save was tried and did not end as "Saved..." (the level refused it), else empty. Set by each Return
+static std::string textureReturnRefusedWords;
+
 static void TextureReturnSave()
 {
 	TextureReturnPass &pass = textureReturnPass;
@@ -991,6 +1005,7 @@ static void TextureReturnSave()
 	textureReturnSaving = true;
 	SaveTheCopy();   // its own words on the status line ("Saved: ..." or why not)
 	textureReturnSaving = false;
+	textureReturnRefusedWords = savedWords.compare(0, 5, "Saved") == 0 ? std::string() : savedWords;
 
 	if (savedWords.compare(0, 5, "Saved") == 0)
 	{
@@ -1017,6 +1032,7 @@ static void TextureReturnSave()
 
 static void TextureReturn(std::function<void()> const &then = nullptr)
 {
+	textureReturnRefusedWords.clear();
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level() || textureReturnAsking)
@@ -1440,27 +1456,38 @@ static bool textureLeaveAsking = false;   // the question is open: the save poin
 void TexturePolyDropFlags();
 bool TexturePolyAnyWaiting();
 
+// THE LEAVE QUESTION'S YES: Return's save, then the splits and the deletions. `after` (may be empty) is called when they are done: the window's close writes this screen's work with it (TM-2)
+static void TextureLeaveYes(std::function<void(bool ok, std::string const &words)> const &after)
+{
+	// 0x55c172: FUN_00572440 (gated: nothing written when only flags wait; its shared-shape questions first), then 0x54c0de-0x54c0ef: the splits, then the deletions
+	TextureReturn([after]()
+	{
+		std::string const saved(statusWords ? statusWords : "");
+
+		TexturePolyApplyRemoved();
+
+		if (saved.compare(0, 5, "Saved") == 0 && (!statusWords || saved != (char const *)statusWords))
+		{
+			textureWords = std::string(statusWords ? statusWords : "") + " | " + saved;   // both answers on the line: what was taken out, and the save
+			statusWords = textureWords.c_str();
+		}
+
+		std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
+
+		if (after)
+		{
+			after(textureReturnRefusedWords.empty(), textureReturnRefusedWords);   // a save the level refused is handed on with its words
+		}
+	});
+}
+
 static void TextureLeaveAnswer(bool yes)
 {
 	textureLeaveAsking = false;
 
 	if (yes)
 	{
-		// 0x55c172: FUN_00572440 (gated: nothing written when only flags wait; its shared-shape questions first), then 0x54c0de-0x54c0ef: the splits, then the deletions
-		TextureReturn([]()
-		{
-			std::string const saved(statusWords ? statusWords : "");
-
-			TexturePolyApplyRemoved();
-
-			if (saved.compare(0, 5, "Saved") == 0 && (!statusWords || saved != (char const *)statusWords))
-			{
-				textureWords = std::string(statusWords ? statusWords : "") + " | " + saved;   // both answers on the line: what was taken out, and the save
-				statusWords = textureWords.c_str();
-			}
-
-			std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
-		});
+		TextureLeaveYes(nullptr);
 		return;
 	}
 	else
@@ -1479,6 +1506,39 @@ static void TextureLeaveAnswer(bool yes)
 	}
 
 	std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
+}
+
+// THE CLOSE'S ROW (TM-2, texture_shared.h): the leave's work for the window's close. It holds when the wrap would move a selected polygon or a polygon is marked to be taken out
+bool TextureMap_CloseHolds(std::string *what)
+{
+	if (!onTextureMap)
+	{
+		return false;
+	}
+
+	std::string const words = host::TextureMap_CloseWords(TextureWrapPolygons(texturePolygons, true) > 0, TexturePolyAnyWaiting());
+
+	if (words.empty())
+	{
+		return false;
+	}
+
+	if (what)
+	{
+		*what = words;
+	}
+
+	return true;
+}
+
+// the leave's work in the leave's order: the wrap of the selected polygons (LeaveTextureMap's first piece), then the leave's Yes (the save, the splits, the removals)
+void TextureMap_CloseWrite(std::function<void(bool ok, std::string const &words)> const &then)
+{
+	TextureWrapPolygons(texturePolygons);
+	TextureLeaveYes([then](bool ok, std::string const &words)
+	{
+		then(ok, words);
+	});
 }
 
 // LeaveTextureMap's hook, after the wrap and the selection's clearing: asks, or (nothing waiting) lets the save point go
@@ -1575,7 +1635,7 @@ void TextureOutlineAllShown()
 }
 
 // Recentre Shape's box (0xd6, FUN_00565bd0 0x565f18-0x565f9c), after a recentre: "Recentred %s" with the name of the object the shape is (its record among DAT_0093d120's, the name at
-// +0x154's +100, the box only when +0x154 is set). NAMED: +0x154 is taken as "the object has a name" (UNREAD which field it is); a module is its object here too (Dietrich 2026-11-18;
+// +0x154's +100, the box only when +0x154 is set). NAMED: +0x154 is taken as "the object has a name" (UNREAD which field it is); a module is its object here too (2026-11-18;
 // moved here from editor_main.cpp, whose size is held under the CI's 900 KB)
 void TextureRecentredBox(uint8_t const *target)
 {
@@ -1653,6 +1713,7 @@ void TextureModeStateReset()
 	textureAlignStage = 0;
 	textureOutlineOff.clear();   // I's hiding lasts only while a window is open (FUN_0056f9d0 at the windows' leaving; FUN_00572320 at every refresh)
 	TextureUndo_Reset();   // FUN_00544510 0x54bcbe: the edits ring made again at every entry (FUN_0057e630)
+	textureWinRing.Clear();   // 0x54bc8c-0x54bcb8: the window's ring too, new with its steps back, stride and position at 0
 	TextureSelectionUndo_Reset();   // 0x54bcc8: and the selection's
 
 	if (onTextureMap)
@@ -1751,6 +1812,33 @@ void TextureFakePairSet(OpenLevelFile *open, uint8_t const *id, int32_t polygon,
 	{
 		found->second[(size_t)polygon] = partner;
 	}
+}
+
+// The merge numbers of a shape as the mode works with them, one for each polygon (-1 none): the pairing in use, as TexturePartnerOf has it (the fake merge's while it is on, else the
+// file's; a file's numbers of another count than the polygons are no pairing). Read once for a shape, so a walk over every polygon does not read the file's chunk for each.
+static std::vector<int32_t> TextureMergeNumbersInUse(OpenLevelFile *open, uint8_t const *id, size_t count)
+{
+	std::vector<int32_t> numbers(count, -1);
+
+	if (textureFakeMerge)
+	{
+		for (size_t p = 0; p < count; p++)
+		{
+			numbers[p] = TexturePartnerOf(open, id, (int32_t)p);
+		}
+
+		return numbers;
+	}
+
+	std::vector<int32_t> filed;
+	bool hasMerge = false;
+
+	if (open && open->Level() && host::PolygonItems_ReadMergeData(open, open->Level(), id, &filed, &hasMerge) && hasMerge && filed.size() == count)
+	{
+		numbers = filed;
+	}
+
+	return numbers;
 }
 
 // The polygons of a shape as the game loaded them (the file's numbers to its items): what inteng's texture record of a polygon holds, its type and its picture
@@ -1910,7 +1998,7 @@ TextureWrapResult TextureWrapPolygon(uint8_t const id[8], bool isModule, int32_t
 }
 
 // FUN_0056dfa0 / FUN_0056e0a0 (texture_shared.h): FUN_00566b90 on many polygons, each shape read once and written once
-size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons)
+size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons, bool onlyCount)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	std::vector<LevelViewPicture> pictures;
@@ -1981,8 +2069,15 @@ size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons)
 
 				if (!withPartner && TextureFakeMergeOn())
 				{
-					TextureFakePairSet(open, lead.id, p, -1);
-					TextureFakePairSet(open, lead.id, partner, -1);
+					if (onlyCount)
+					{
+						moved++;   // the pair would be parted
+					}
+					else
+					{
+						TextureFakePairSet(open, lead.id, p, -1);
+						TextureFakePairSet(open, lead.id, partner, -1);
+					}
 				}
 				else if (!withPartner)
 				{
@@ -2004,6 +2099,12 @@ size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons)
 					}
 				}
 			}
+		}
+
+		if (onlyCount)
+		{
+			moved += changed.size() + toPart.size();   // what the wrap would do, nothing done
+			continue;
 		}
 
 		if (!changed.empty())
@@ -2256,14 +2357,14 @@ void TextureSelectRect(int x0, int y0, int x1, int y1, int viewW, int viewH, boo
 	statusWords = textureWords.c_str();
 }
 
-// Every shape of the level the mode works on, once each: the modules' and the placed objects' (imported shapes, which inteng hides here, are left out)
-void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
+// Every shape of the level the mode works on that lookInto lets through, once each: the modules' and the placed objects'
+static void TextureWalkShapes(OpenLevelFile *open, std::function<bool(uint8_t const *id)> const &lookInto, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
 {
 	for (int32_t m = 0; m < LevelView_ModuleCount(); m++)
 	{
 		uint8_t id[8];
 
-		if (ModuleObject(open, m, id) && (textureShowImported || !host::PolygonItems_ShapeHasOwnPictureList(open->Level(), id)))
+		if (ModuleObject(open, m, id) && lookInto(id))
 		{
 			each(id, true, m);
 		}
@@ -2275,11 +2376,23 @@ void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const 
 
 	for (std::vector<uint8_t> const &id : active)
 	{
-		if (id.size() >= 8 && (textureShowImported || !host::PolygonItems_ShapeHasOwnPictureList(open->Level(), id.data())))
+		if (id.size() >= 8 && lookInto(id.data()))
 		{
 			each(id.data(), false, -1);
 		}
 	}
+}
+
+// Every shape of the level the mode works on, once each: the modules' and the placed objects' (imported shapes, which inteng hides here, are left out unless Show Imported Shapes is on)
+void TextureForEveryShape(OpenLevelFile *open, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
+{
+	TextureWalkShapes(open, [&](uint8_t const *id) { return textureShowImported || !host::PolygonItems_ShapeHasOwnPictureList(open->Level(), id); }, each);
+}
+
+// The shapes one of the three Finds looks into (find_rules.h: an imported shape, one with a SHPEXTFL, is looked into by the current texture's Find alone, with Show Imported Shapes on)
+static void TextureForEveryFindShape(OpenLevelFile *open, int32_t kind, std::function<void(uint8_t const *id, bool isModule, int32_t moduleIndex)> const &each)
+{
+	TextureWalkShapes(open, [&](uint8_t const *id) { return host::FindLooksIntoShape(kind, host::PolygonItems_ShapeHasExternalFile(open->Level(), id), textureShowImported); }, each);
 }
 
 // Selects (or deselects) every polygon of one object
@@ -2689,9 +2802,25 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x3:
-			statusWords = "Texture Map: Mode > Texture: the texture window edits the polygon's nodes (Tab opens it, and Tab again leaves it)";
+			// Mode > Texture (FUN_0054d260 0x54d2c6, dump-full-4:6895-6903): with polygons selected it enters the texture window, or the multiple node mode while All Nodes Shown is on
+			// (FUN_0054caf0(1) or (3)), as Tab does; with none selected it does nothing, and the status line stays as it was
+			if (!texturePolygons.empty())
+			{
+				TextureTab();
+			}
+
 			break;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
+			if (command != 0x6 && command != 0x7 && TextureWindowTurnTexelsBy(command == 0x19 ? 90 : 270, true))
+			{
+				break;   // the one-node window's own turn of its nodes (TM-16)
+			}
+
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // X-Flip and Y-Flip (FUN_00558880 / FUN_00558900) record at their start; the turns record inside TextureWindowTurnTexelsBy (TM-15)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)
@@ -2701,6 +2830,16 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x1a:
+			if (TextureWindowTurnTexelsBy(180, true))
+			{
+				break;   // one turn of 180 in the one-node window, as inteng does it (TM-16)
+			}
+
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // the polygon screen's turn with the window on in another sub-mode: no ring of ours there, a no-op (TM-15)
+			}
+
 			TextureMapEdit(0x19);
 			TextureMapEdit(0x19);
 
@@ -2752,7 +2891,7 @@ void TextureMapCommand(int32_t command)
 		case 0xe3:
 			// Shift+P (0x54f328): inteng flips bit 1 of the current object animation sequence's flags (FUN_00518550, FUN_00542b10) only when one is current (DAT_00914da4), and only the
 			// Texture Map's commands that no AvP menu, pop-up or key reaches make one current (0xd0 / 0xd1 / 0xd2 / 0xd3, FUN_00542b10 / FUN_00543350; the leave clears it, 0x54c570):
-			// so in AvP Shift+P does nothing, and so does ours (it said "not built"). Dietrich 2026-11-18
+			// so in AvP Shift+P does nothing, and so does ours (it said "not built"). 2026-11-18
 			break;
 		case 0x2b:
 			TextureMapDeselectAll();
@@ -2931,10 +3070,18 @@ void TextureMapCommand(int32_t command)
 			});
 			break;
 		case 0x36:
-			TextureUndo_Undo();   // FUN_0054d260 0x54d576: FUN_0057e6d0 on the edits ring (key ,)
+			if (!TextureWindowRingStep(true))   // in the one-node window the window's own ring (FUN_0055f960); else the edits ring
+			{
+				TextureUndo_Undo();   // FUN_0054d260 0x54d576: FUN_0057e6d0 on the edits ring (key ,)
+			}
+
 			break;
 		case 0x37:
-			TextureUndo_Redo();   // 0x54d585: FUN_0057e770 on the edits ring (key .)
+			if (!TextureWindowRingStep(false))   // FUN_0055fc60
+			{
+				TextureUndo_Redo();   // 0x54d585: FUN_0057e770 on the edits ring (key .)
+			}
+
 			break;
 		case 0x38:
 			TextureSelectionUndo_Undo();   // 0x54d594: FUN_0057e6d0 on the selection ring (Shift+,)
@@ -3424,7 +3571,7 @@ static void BuildThePictureIndex(OpenLevelFile *open)
 		scan(shape, id.data());
 	}
 
-	// THE PICTURES IMPORTED SINCE THE LEVEL OPENED (the RIM import page, texture_import_screen.h; Dietrich 2026-11-23, plan step 8): no polygon may use one yet, so the
+	// THE PICTURES IMPORTED SINCE THE LEVEL OPENED (the RIM import page, texture_import_screen.h; 2026-11-23, plan step 8): no polygon may use one yet, so the
 	// scan above can't find its index; the page gave it (level_view.h LevelView_ImportedPictures). A number or an index the polygons already map another way is left
 	// to the polygons (the file is the truth)
 	for (std::pair<int32_t, int32_t> const &picture : LevelView_ImportedPictures())
@@ -3517,7 +3664,7 @@ int32_t TextureCurrentPictureFor(OpenLevelFile *open, uint8_t const *id)
 	return PictureIndexForShape(open, id, textureCurrent);
 }
 
-// THE CURRENT TEXTURE'S NUMBER IN THE LEVEL'S OWN LIST (Texture Map's Rename / Replace texture..., bitmap_edit_screen.h; Vasquez 2026-11-29): the picture number the
+// THE CURRENT TEXTURE'S NUMBER IN THE LEVEL'S OWN LIST (Texture Map's Rename / Replace texture..., bitmap_edit_screen.h; 2026-11-29): the picture number the
 // level's polygons give the current texture (pictureIndexOf: colour & 0xfff, the pictures imported since the level opened too), which is its BMPNAMES entry's
 // index; -1 when there is no current texture, or only a model's own picture list numbers it (that list isn't the level's)
 int32_t TextureCurrentListIndex(OpenLevelFile *open)
@@ -3760,17 +3907,18 @@ void TextureMapStepPicture(int step)
 	}
 
 	at = (size_t)(((int64_t)at + step + (int64_t)pictures.size()) % (int64_t)pictures.size());
+	TextureWindowRecord();   // FUN_0055f7c0 before FUN_00555dd0(+1 / -1) (0x552145 / 0x55211c): in the one-node window, the texture changes the window's record (TM-15)
 	textureCurrent = pictures[at].texture;
 	TextureMapSetPicture(textureCurrent);
 	textureWinStart = true;   // FUN_00555dd0(+1 / -1) (0x552127 / 0x552150): the start view
 }
 
 // TEXTURE MAP: WRAP (0x2e, FUN_0055e400) and TILE (0x2f, FUN_0055e5d0), both ending in FUN_00570590(module, polygon, mode): the command asks "Choose Polygon for plane", the next click names a polygon, and the
-// texture coordinates of every selected polygon's corners are made by projecting the corners' WORLD points onto that polygon's plane (model/uv_project.h: Vasquez's read of FUN_00570590, fixed-point maths
+// texture coordinates of every selected polygon's corners are made by projecting the corners' WORLD points onto that polygon's plane (model/uv_project.h: The read of FUN_00570590, fixed-point maths
 // copied). Wrap fits the selection's spread onto the texture window, tile divides by the scales; then the current texture goes on the selection (inteng's FUN_00555dd0 end). The world points are the game's own (the
 // object's turn and place: FilePick_World). NAMED: (1) the window corners are the whole of the lowest-numbered picture, (0,0) (W,0) (W,H) (0,H), as the flips' window is (the state's +0xa4 corners at start are not read);
 // (2) the tile scales are 1000 and 1000 with offsets 0 (DAT_005fd694 / 98 at start not read: the arrow keys that change them are not built); (3) the chosen polygon's whole-number normal is the file's float normal
-// times 65536 cut toward 0 (inteng's own conversion not read: Vasquez's deviation 2); (4) the view is not redrawn with the new coordinates, only the picture is (the game's loaded lists are separate from the file's).
+// times 65536 cut toward 0 (inteng's own conversion not read: The deviation 2); (4) the view is not redrawn with the new coordinates, only the picture is (the game's loaded lists are separate from the file's).
 // inteng holds a shape's points and a place in ONE unit, 1e-5 m: the file's number times 100 times the level's scale (move_rel_poly_edit.h; p11 section 32), rounded to the nearest whole number (ours, named)
 static int32_t InIntengUnits(int32_t fileNumber)
 {
@@ -4020,6 +4168,7 @@ bool TextureWindowLoad()
 	return true;
 }
 
+
 void TextureWindowToggle()
 {
 	if (textureSubMode == 3)
@@ -4048,10 +4197,147 @@ void TextureWindowToggle()
 	TextureUndo_RecordSelection();   // FUN_0054caf0 0x54cec6: one step on entering the window, for every edit made in it
 	textureWindowOn = true;
 	textureSubMode = 1;
+	textureWinRing.Start((size_t)textureWinCount);   // FUN_0055ff60: empty only when the node count (the stride) is not the one the ring has: the window's ring across polygons is inteng's way, kept on purpose
 	textureWinStart = true;   // FUN_00555dd0 at the entry (0x54d11b; its view 0x555f03-0x555f84): the start view, at the scale kept
 	TextureWindowBars(true);
 	textureWords = "Texture Map: the texture window (1-4 pick a node, arrows move it, Shift 10; = - scale; Tab leaves)";
 	statusWords = textureWords.c_str();
+}
+
+// THE TEXTURE WINDOW'S OWN TAKE-BACK RING (TM-15; window_ring.h has inteng's rules, FUN_0055ff60 / FUN_0055f7c0 / FUN_0055f960 / FUN_0055fc60). The one-node window (sub-mode 1) keeps it, apart from the
+// polygon screen's edits ring (a step in the window pushes nothing into that one: TextureWindowApply records nothing there; its one record is at the window's entry). A record is the window as it stood
+// before a change: the current texture, the texture area, the view and the nodes' places. WIRED SO FAR: Reset Source Rect records, and the keys , and . step this ring while the window is up; the other
+// places that record (the nodes, the turns, an arrow, a press, Next Texture) come a family at a time.
+static void TextureWindowLayoutFor(int32_t screenW, int32_t screenH);
+
+static host::WindowState TextureWindowCapture()
+{
+	host::WindowState state;
+
+	state.texture = textureCurrent;
+	state.area[0] = textureArea.left;
+	state.area[1] = textureArea.top;
+	state.area[2] = textureArea.right;
+	state.area[3] = textureArea.bottom;
+	state.view[0] = textureWin.viewL;
+	state.view[1] = textureWin.viewT;
+	state.view[2] = textureWin.viewR;
+	state.view[3] = textureWin.viewB;
+
+	for (int c = 0; c < textureWinCount; c++)
+	{
+		state.nodes.push_back(textureWinUv.corners[c].u);   // the floats as they are: a record holds their bits (window_ring.h), so a step back is exact
+		state.nodes.push_back(textureWinUv.corners[c].v);
+	}
+
+	return state;
+}
+
+// The window as a record holds it: the texture (the selected polygons take its picture, as Next Texture gives it), the area and the view, the nodes, then laid out again and given to the polygons
+// (what inteng's swap is followed by: FUN_00555dd0, FUN_00555ad0, FUN_005567b0 and the changed flags)
+static void TextureWindowRestore(host::WindowState const &state)
+{
+	if (state.texture != textureCurrent)
+	{
+		textureCurrent = state.texture;
+		TextureMapSetPicture(textureCurrent);
+	}
+
+	textureArea.left = state.area[0];
+	textureArea.top = state.area[1];
+	textureArea.right = state.area[2];
+	textureArea.bottom = state.area[3];
+	textureWin.viewL = state.view[0];
+	textureWin.viewT = state.view[1];
+	textureWin.viewR = state.view[2];
+	textureWin.viewB = state.view[3];
+	textureWinStart = false;   // the view is the record's, not a start view
+
+	for (int c = 0; c < textureWinCount && (size_t)c * 2 + 1 < state.nodes.size(); c++)
+	{
+		textureWinUv.corners[c].u = state.nodes[(size_t)c * 2];
+		textureWinUv.corners[c].v = state.nodes[(size_t)c * 2 + 1];
+	}
+
+	TextureWindowLayoutFor(textureWinFrameW, textureWinFrameH);
+	TextureWindowApply();
+}
+
+static bool TextureWindowRingIsOurs()
+{
+	return textureWindowOn && textureSubMode == 1 && textureWinCount > 0;
+}
+
+// One record, before a change made in the window (a no-op outside the one-node window)
+static void TextureWindowRecord()
+{
+	if (TextureWindowRingIsOurs())
+	{
+		textureWinRing.Record(TextureWindowCapture());
+	}
+}
+
+// The keys , and . in the one-node window (inteng's FUN_0055f960 / FUN_0055fc60, in place of the polygon screen's edits ring): true when the window's ring took the key
+static bool TextureWindowRingStep(bool back)
+{
+	if (!TextureWindowRingIsOurs())
+	{
+		return false;
+	}
+
+	host::WindowState state = TextureWindowCapture();
+
+	if (back ? textureWinRing.StepBack(&state) : textureWinRing.StepForward(&state))
+	{
+		TextureWindowRestore(state);
+		textureWords = back ? "Texture Map: the window as it was before its last change" : "Texture Map: the window as it was before that step back";
+	}
+	else
+	{
+		textureWords = back ? "Texture Map: nothing to take back in the window" : "Texture Map: nothing to bring forward in the window";
+	}
+
+	statusWords = textureWords.c_str();
+	return true;
+}
+
+// what a record of the window's ring holds, as words: the texture, the area and the nodes as whole numbers (u,v of each, a ; between). A field of its own: a scene remembers it and compares it
+// after a step, which the counts in texturerings would spoil
+std::string TextureWindow_Words()   // texture_shared.h
+{
+	if (!textureWindowOn)
+	{
+		return "off";
+	}
+
+	std::string nodes;
+
+	for (int c = 0; c < textureWinCount; c++)
+	{
+		nodes += (c ? ";" : "") + std::to_string((long long)model::WindowFtol(floor((double)textureWinUv.corners[c].u + 0.5))) + "," + std::to_string((long long)model::WindowFtol(floor((double)textureWinUv.corners[c].v + 0.5)));   // the guarded conversion: a none or a place past the whole numbers holds at the end
+	}
+
+	return "texture=" + std::to_string((long long)textureCurrent) + " area=" + std::to_string((long long)textureArea.left) + "," + std::to_string((long long)textureArea.top) + "," + std::to_string((long long)textureArea.right) + "," + std::to_string((long long)textureArea.bottom) + " nodes=" + nodes;
+}
+
+// A level that goes takes the window's ring with it (its records name that level's texture, area and nodes: a , in the next level's window would write them onto its polygons). The entry empties it too
+static void TextureWindowRingLevelGone()
+{
+	textureWinRing.Clear();
+}
+
+static bool const textureWinRingHookGiven = LevelView_OnClose(&TextureWindowRingLevelGone);
+
+std::string TextureRings_Words()   // texture_shared.h
+{
+	if (!textureWindowOn)
+	{
+		return "main=" + std::to_string((long long)TextureUndo_Steps()) + " window=off";
+	}
+
+	return "main=" + std::to_string((long long)TextureUndo_Steps()) + " window=" + std::to_string((unsigned long long)textureWinRing.Held()) + "/" + std::to_string((unsigned long long)textureWinRing.StepsForwardOpen()) +
+		" texture=" + std::to_string((long long)textureCurrent) + " area=" + std::to_string((long long)textureArea.left) + "," + std::to_string((long long)textureArea.top) + "," + std::to_string((long long)textureArea.right) + "," +
+		std::to_string((long long)textureArea.bottom);
 }
 
 // Reset Source Rect (0x9, Shift+R, help "use all of texture"; every sub-mode: 0x54d55d, 0x55227f, 0x552e30; FUN_0055d290): the texture area becomes the current texture's whole picture and the
@@ -4072,6 +4358,7 @@ static void TextureAreaReset()
 		return;
 	}
 
+	TextureWindowRecord();   // the window's own ring (TM-15): the window as it stood, before the area is made the whole picture (FUN_0055f7c0 at 0x552274)
 	textureArea = model::AreaReset(textureAreaW, textureAreaH, textureAddOne);
 	textureRepeatX = 1;
 	textureRepeatY = 1;
@@ -4093,40 +4380,51 @@ static void TextureWindowBars(bool on)
 	}
 }
 
-// Rotate Nodes > ... Node Centre: the nodes turned about their own middle by quarter turns, anticlockwise on the screen, then given to the polygons
-static void TextureWindowRotateNodes(int quarters)
+// THE ONE-NODE WINDOW'S TURN OF ITS NODES (FUN_00556ce0: Rotate Nodes 90, 180, 270, about the Node Centre 0x16-0x18 or the Texture Centre 0x19-0x1b), with inteng's rule (window_turn.h): the nodes
+// are screen places, turned by sine and cosine about their own middle or the middle of the area on the screen, an angle above 0 turning clockwise on the screen, held in the area's rectangle,
+// 180 one turn; then given to the polygons. The nodes' places are whole numbers (inteng keeps them whole; a fraction is lost, toward zero). True when it was the one-node window and the turn was done;
+// false (nothing done) for any other screen, which keeps the polygon screen's own turn of the selection. (TM-16: the Texture Centre rows used that turn here, and the Node Centre rows turned
+// the other way.)
+static bool TextureWindowTurnTexelsBy(int32_t degrees, bool aboutAreaMiddle)
 {
-	if (!textureWindowOn || textureWinCount < 3)
+	if (!textureWindowOn || textureSubMode != 1)
+	{
+		return false;
+	}
+
+	if (textureWinCount < 3)
 	{
 		statusWords = "Texture Map: the nodes are turned in the texture window (Tab opens it)";
-		return;
+		return true;
 	}
 
-	double centreU = 0, centreV = 0;
+	TextureWindowRecord();   // FUN_00556ce0 at its start, once for the whole turn (TM-15)
+	std::vector<host::WindowNode> texels;
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
-		centreU += textureWinUv.corners[k].u / textureWinCount;
-		centreV += textureWinUv.corners[k].v / textureWinCount;
+		texels.push_back({ (int32_t)textureWinUv.corners[k].u, (int32_t)textureWinUv.corners[k].v });
 	}
+
+	host::WindowTurnTexels(&texels, degrees, aboutAreaMiddle, textureWin);
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
-		double du = textureWinUv.corners[k].u - centreU, dv = textureWinUv.corners[k].v - centreV;
-
-		for (int q = 0; q < quarters; q++)
-		{
-			double const turned = du;
-
-			du = dv;
-			dv = -turned;
-		}
-
-		textureWinUv.corners[k].u = (float)floor(centreU + du + 0.5);
-		textureWinUv.corners[k].v = (float)floor(centreV + dv + 0.5);
+		textureWinUv.corners[k].u = (float)texels[(size_t)k].x;
+		textureWinUv.corners[k].v = (float)texels[(size_t)k].y;
 	}
 
 	TextureWindowApply();
+	return true;
+}
+
+// Rotate Nodes > ... Node Centre: the nodes turned about their own middle (90, 180, 270: 0x16 to 0x18) by the window's own rule
+static void TextureWindowRotateNodes(int quarters)
+{
+	if (!TextureWindowTurnTexelsBy(quarters * 90, false))
+	{
+		statusWords = "Texture Map: the nodes are turned in the texture window (Tab opens it)";
+	}
 }
 
 // The size of the texture window's picture (the current texture's, as TextureWindowPlace draws it; the first picture stands in for one the game no longer has)
@@ -4162,6 +4460,7 @@ static void TextureWindowTurnOrder()
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x5522b0 (TM-15)
 	model::UvCorner const last = textureWinUv.corners[textureWinCount - 1];
 
 	for (int k = textureWinCount - 1; k > 0; k--)
@@ -4180,7 +4479,7 @@ static void TextureWindowTurnOrder()
 // corner 0 the top left (left, top), 1 the top right (right - 1, top), 2 the bottom right (right - 1, bottom - 1), 3 the bottom left (left, bottom - 1). Node n takes the corner
 // (start + n x direction) & 3, direction 1 clockwise and -1 anti-clockwise, so node 1 is on `start`'s corner. Inteng sets four nodes and a triangle keeps the first three (0x556f83 converts only the
 // node count's). The nodes are then given to the selected polygons as every window edit is (TextureWindowApply). Inteng first keeps the window's undo record (FUN_0055f7c0): the window's
-// undo ring is not built yet (Frost's rings).
+// undo ring is not built yet (the rings).
 static void TextureWindowCorners(int direction, int start)
 {
 	int32_t width = 0, height = 0;
@@ -4191,6 +4490,7 @@ static void TextureWindowCorners(int direction, int start)
 		return;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 before FUN_00556e80, at each of the eight (TM-15)
 	model::TextureWindow const area = TextureAreaNow(width, height);
 	int32_t const cornerU[4] = { area.left, area.right - 1, area.right - 1, area.left };
 	int32_t const cornerV[4] = { area.top, area.top, area.bottom - 1, area.bottom - 1 };
@@ -4275,6 +4575,8 @@ void TextureWindowMoveNode(int node, float du, float dv, bool all)
 		// NAMED, ours is Shift, the key that makes a node's step 10), then the layout; the nodes stay
 		TextureWinPlace const place = TextureWindowPlace(textureWinFrameW, textureWinFrameH);
 
+		TextureWindowRecord();   // FUN_0055f7c0 at 0x555104: one record before the arrow moves the area's view (TM-15)
+
 		if (place.ok)
 		{
 			model::WindowResizeArrows(&textureWin, dv < 0, dv > 0, du < 0, du > 0, fabs(du) >= 10.0f || fabs(dv) >= 10.0f, place.screenW, place.screenH);
@@ -4289,6 +4591,8 @@ void TextureWindowMoveNode(int node, float du, float dv, bool all)
 		TextureMultiArrow((int32_t)du, (int32_t)dv, all);   // the arrow keys (FUN_00555070); Ctrl: every node
 		return;
 	}
+
+	TextureWindowRecord();   // FUN_0055f7c0 before each arrow that moves the node, or every node with Ctrl (0x555168 .. 0x555295): one record for the press (TM-15)
 
 	for (int k = 0; k < textureWinCount; k++)
 	{
@@ -4484,6 +4788,7 @@ bool TextureWindowRightPress(int32_t x, int32_t y, int32_t windowWidth, int32_t 
 		textureRightCY += (double)model::WindowScreenY(textureWin, textureRightV[n]) / textureRightU.size();
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x555984: one record at the right press, for the drag that turns or scales the nodes (TM-15)
 	textureRightAngle = 0;
 	textureRightScale = 1;
 	textureRightLastX = x;
@@ -4598,6 +4903,12 @@ bool TextureWindowPress(int32_t x, int32_t y, int32_t windowWidth, int32_t windo
 		textureWinResizeX = x;
 		textureWinResizeY = y;
 		textureWinDrag = model::WindowResizePress(&textureWin, x, y) != 0;
+
+		if (textureWinDrag)
+		{
+			TextureWindowRecord();   // FUN_0055f7c0 at 0x553c08 / 0x553c2a / 0x553c53: one record at the press that takes the area's edge or the whole (TM-15)
+		}
+
 		return textureWinDrag;
 	}
 
@@ -4633,6 +4944,7 @@ bool TextureWindowPress(int32_t x, int32_t y, int32_t windowWidth, int32_t windo
 		return false;
 	}
 
+	TextureWindowRecord();   // FUN_0055f7c0 at 0x553ded: one record at the press that picks a node (TM-15)
 	textureWinNode = best;
 	textureWinDrag = true;
 	return true;
@@ -4828,7 +5140,7 @@ void TextureWindowDraw(int32_t windowWidth, int32_t windowHeight)
 // frames (a picture number and the three (u, v) of the polygon's corners); inteng's "current animation" is one group, DAT_005fd3b0, and every command works on all the polygons of the group at once. The polygon in the level shows the CURRENT frame of the CURRENT
 // sequence (FUN_0053fa00) and takes into that frame, before another frame or sequence is gone to, whatever the polygon shows then (FUN_0053fa70): so the Texture Map's own edits (flips, wrap, Set Texture, the texture window) made while an animation is current go
 // into its frame. THIS EDITOR: the chunk is made again through OpenLevelFile::ReplaceLevel after each command (anim_edit.h: its size changes), so the file is always right; the frame is taken from the polygon before each command and when a copy is saved.
-// NAMED DEVIATIONS: Change Properties is one typed line where inteng has a dialog (the same fields, read from FUN_005411d0 / FUN_00540d10 and copied exactly); Add Polys and Create make an untextured triangle a textured one first, as inteng does (Hicks's PolyEdit_MakeTextured); a quad of the file (the game's loader animates only triangles; how inteng's edit records, which are triangles, turn a file quad into two is not read yet); the current frame of each
+// NAMED DEVIATIONS: Change Properties is one typed line where inteng has a dialog (the same fields, read from FUN_005411d0 / FUN_00540d10 and copied exactly); Add Polys and Create make an untextured triangle a textured one first, as inteng does (the PolyEdit_MakeTextured); a quad of the file (the game's loader animates only triangles; how inteng's edit records, which are triangles, turn a file quad into two is not read yet); the current frame of each
 // sequence is this session's only.
 static int32_t animGroup = -1;
 static int animSeq = 0;
@@ -5144,7 +5456,7 @@ static void AnimSay(std::vector<AnimShapeState> *shapes, std::string const &firs
 
 static void AnimPlayStart(OpenLevelFile *open, std::vector<AnimShapeState> *shapes, bool all);
 
-// FUN_00540880 and FUN_0053ff60 make an UNTEXTURED selected polygon a textured one first (type 7, zero coordinates; FUN_0053fdd0 then takes it into the animation): here the selected untextured TRIANGLES of the file are made textured by Hicks's PolyEdit_MakeTextured (poly_edit.h: a new zero list, the
+// FUN_00540880 and FUN_0053ff60 make an UNTEXTURED selected polygon a textured one first (type 7, zero coordinates; FUN_0053fdd0 then takes it into the animation): here the selected untextured TRIANGLES of the file are made textured by the PolyEdit_MakeTextured (poly_edit.h: a new zero list, the
 // current picture's number or 0), through the level rebuild, before the animation's own step. Returns how many; a quad or a polygon of five corners is left as it is (the loader animates triangles only).
 static size_t AnimMakeSelectedTextured(OpenLevelFile *open)
 {
@@ -5224,6 +5536,13 @@ static void TextureAnimCommand(int32_t command)
 	}
 
 	TextureDropImported();
+
+	// THE FRONT STEP (inteng's FUN_005702e0, before eight rows: Play, Sequence Next / Previous / Add / Copy, Frame Next / Previous / Add; anim_front.h): the selected polygons are
+	// brought back by whole pictures onto their picture, with their partners, BEFORE the row takes what they show into a frame. A frame of ours held coordinates whole pictures off.
+	if (host::AnimRowWrapsFirst(command))
+	{
+		TextureWrapPolygons(texturePolygons);
+	}
 
 	if (command == 0x9d)
 	{
@@ -6887,7 +7206,7 @@ static bool textureRepeatsChooser = false;   // that chooser is Select Number of
 
 // The grid's answer (TextureChooserOpen): row -1 for Esc. The picture is put on the selected polygons as a pick always was, after TextureAdd_GamePicture has
 // made it the level's: one of the game's is added to the list; one of the list's own is offered under its entry, so a picture no polygon uses yet can be put
-// on one too. Gives back true once the picture is put on the polygons: they hold it now, so the grid must never let it go (Dietrich's SHOULD 1 on f5b35ceb)
+// on one too. Gives back true once the picture is put on the polygons: they hold it now, so the grid must never let it go (the SHOULD 1 on f5b35ceb)
 static bool TextureChooserTake(int32_t row, const WaterPictureChoice &choice)
 {
 	if (row < 0)
@@ -7640,8 +7959,8 @@ void TextureAnimFlush()
 }
 
 // THE FIND ITEMS of the Misc menu (0xb7 Untextured polys, 0xb8 textured poly, 0xb9 Invalid PSX UV coords, and 0xba / 0xbb / 0xbc the same with "Find and select"; FUN_0054d260 cases 0xb7-0xbc, FUN_00561970, FUN_00561e00, FUN_00562770): the polygons
-// of every shape that is not imported are listed - the ones with no picture (0xb7), the ones using the current texture (0xb8), the ones with a texture coordinate outside the picture (0xb9: for the first three corners, a number below 0 or not below
-// the picture's width: FUN_00562770, 0x562909 / 0x5629df) - one for each pair of triangles (the first of a quad's two); the selecting forms also select them (FUN_0056db80). G (0xbd) goes to the next polygon of the list, Shift+G to the previous: the camera is put
+// of every shape that is not imported (one with a SHPEXTFL: only 0xb8 looks into one, and only with Show Imported Shapes on) are listed - the ones with no picture (0xb7), the ones using the current texture (0xb8), the ones with a texture coordinate outside the picture (0xb9: for the first three corners, a number below 0 or not below
+// the picture's width: FUN_00562770, 0x562909 / 0x5629df) - one for each pair of triangles (the SECOND of a quad's two, the higher number: a polygon is listed when its partner is none or lower, 0x561ad7 / 0x561ff8 / 0x562944); the selecting forms select every polygon that passes, both of a pair (FUN_0056db80). G (0xbd) goes to the next polygon of the list, Shift+G to the previous: the camera is put
 // in front of the polygon, 2.5 metres out along its normal, looking at it (FUN_00563100, dist 250000 of inteng's unit). NAMED: inteng asks "N polygons haven't been done in <object>. Would you like to go to this object?" and goes to the first
 // object on a yes; here the list is kept, the first polygon is gone to at once, and "All polygons have been done." is said for an empty list; the animated-texture lists (the polygons whose texture has animation frames) are not walked; the camera's look up/down
 // sign is the game's pan angle (positive looks up) as read from its Euler matrix, not tried against inteng.
@@ -7775,7 +8094,7 @@ static void TextureFind(int32_t command)
 
 	if (kind == 2)
 	{
-		TextureForEveryShape(open, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
+		TextureForEveryFindShape(open, kind, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
 		{
 			model::ShapeModel shape;
 			std::string why;
@@ -7833,7 +8152,7 @@ static void TextureFind(int32_t command)
 	bool full = false;
 	size_t chosen = 0;
 
-	TextureForEveryShape(open, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
+	TextureForEveryFindShape(open, kind, [&](uint8_t const *id, bool isModule, int32_t moduleIndex)
 	{
 		model::ShapeModel shape;
 		std::string why;
@@ -7842,6 +8161,8 @@ static void TextureFind(int32_t command)
 		{
 			return;
 		}
+
+		std::vector<int32_t> const merge = TextureMergeNumbersInUse(open, id, shape.polygons.size());
 
 		for (size_t p = 0; p < shape.polygons.size(); p++)
 		{
@@ -7887,13 +8208,17 @@ static void TextureFind(int32_t command)
 				continue;
 			}
 
-			TextureFound one;
+			// THE LIST HAS A MERGED PAIR ONCE (find_rules.h): its second, the higher number; the selecting forms select both
+			if (host::FindListsPolygon(merge, (int32_t)p))
+			{
+				TextureFound one;
 
-			memcpy(one.id, id, 8);
-			one.isModule = isModule;
-			one.moduleIndex = moduleIndex;
-			one.polygon = (int32_t)p;
-			textureFound.push_back(one);
+				memcpy(one.id, id, 8);
+				one.isModule = isModule;
+				one.moduleIndex = moduleIndex;
+				one.polygon = (int32_t)p;
+				textureFound.push_back(one);
+			}
 
 			if (select && !TextureSelectPolygon(id, isModule, moduleIndex, (int32_t)p, true))
 			{
@@ -8136,7 +8461,7 @@ static void TextureMapProject(uint8_t const planeId[8], int32_t planePolygon, bo
 // three corners are not three different places; Show / Hide Removed is the view switch (flagged polygons drawn or not). The polygons are TAKEN OUT of their shapes when the Texture Map mode is left
 // (FUN_0054bfd0 -> FUN_00563d90), here also when a copy is saved. NAMED: inteng then asks "would you like to have the affected shapes recentred": this answers no (openinteng/modes/point-editing/poly_edit.h); a shape that has
 // every polygon flagged is left as it is (inteng deletes the whole object then: Object Placement's Delete does that here); a shape with a SHPMORPH or an ANIMSEQU cannot be flagged at all (inteng's own refusal).
-// (Added 2026-11-15 by Melanikus (Hicks).)
+// (Added 2026-11-15.)
 struct RemovedPoly
 {
 	uint8_t id[8];
@@ -8594,7 +8919,7 @@ void TexturePolyApplyRemoved()
 // "Some of the polys are already marked for destruction/new object" (a polygon with the flag 0x4000 or 0x80000000) and "Cannot remove all polygons from shape"; then it puts the flag 0x80000000 on the polygons
 // (the ONLY place inteng sets it: Non-Planar Quads, 0x11c, reads it) and keeps them in a waiting list; the new object is made when the Texture Map mode is left. THIS EDITOR: the marking, the refusals and the
 // waiting list are built; MAKING the new object (a new shape of those polygons, a new module or placed object, the polygons out of the old shape) is NOT built yet: the marks are dropped when the mode is left or a
-// copy is saved, and the status line says so (NAMED GAP, unfinished-in-inteng.md). TexturePolyMarkedForSplit is for Dietrich's Non-Planar Quads view. (Added 2026-11-15 by Melanikus (Hicks).)
+// copy is saved, and the status line says so (NAMED GAP, unfinished-in-inteng.md). TexturePolyMarkedForSplit is for the Non-Planar Quads view. (Added 2026-11-15.)
 
 // Whether polygon number `polygon` of the object `id` carries inteng's flag 0x80000000 (marked to become a new object)
 bool TexturePolyMarkedForSplit(uint8_t const *id, int32_t polygon)
@@ -8721,7 +9046,7 @@ static void TexturePolySplitNow(bool asPlaced)
 
 // MERGE SELECTED POLYGONS (Poly edit 0x119, FUN_00573620): the selected triangles that are not paired are paired into quads by inteng's own joinability test (host::PolyEdit_Joinable, constants read from the exe), the best
 // pairs first. With Fake Merge Data on, the copy of the pairing is changed (TexturePartnerOf / TextureFakePairSet) and the file's merge data is not written; otherwise the shape's SHPMRGDT is (made when the shape has none).
-// (Added 2026-11-15 by Melanikus (Hicks).)
+// (Added 2026-11-15.)
 static void TexturePolyMerge()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -8812,7 +9137,7 @@ static void TexturePolyMerge()
 
 // UNMERGE SELECTED POLYGONS (Poly edit 0x11a, FUN_00573e20): each selected polygon that is paired with another is parted from it, both made unpaired. With Fake Merge Data on, the copy of the pairing that Options >
 // Fake Merge Data keeps is changed (TexturePartnerOf / TextureFakePairSet) and the file's merge data is not written; otherwise the shape's SHPMRGDT is. NAMED: Merge selected polygons (0x119) is not built (inteng's joinability
-// test FUN_0055a360 uses constants not read). (Added 2026-11-15 by Melanikus (Hicks).)
+// test FUN_0055a360 uses constants not read). (Added 2026-11-15.)
 static void TexturePolyUnmerge()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -8886,7 +9211,7 @@ static void TexturePolyUnmerge()
 }
 
 // VERTEX MODE, one click (FUN_00565310 with FUN_00564dc0; AvP-docs\engine\inteng\vertex-mode-facts.md): the corner nearest the click on the screen among the corners of the polygon under the click and of its quad
-// partner (the file's merge data names it); Shift takes a held corner out. NAMED: projected with the drawn view (pick_ray.h), as the Rect modes do. (Added 2026-11-15 by Melanikus (Hicks).)
+// partner (the file's merge data names it); Shift takes a held corner out. NAMED: projected with the drawn view (pick_ray.h), as the Rect modes do. (Added 2026-11-15.)
 static void TexturePolyVertexClicked(OpenLevelFile *open, uint8_t const *target, int32_t polygon, bool shift)
 {
 	model::ShapeModel shape;
@@ -8994,7 +9319,7 @@ static void TexturePolyVertexClicked(OpenLevelFile *open, uint8_t const *target,
 }
 
 // Poly edit > Create poly (0x10e; case 0x10e of FUN_0054d260 with FUN_00565460): only in Vertex mode with 3 or more corners held. Three corners make a triangle, four two paired triangles. The
-// camera's direction turns a polygon that faces away from it (inteng's own rule). NAMED: see poly_edit.h. (Added 2026-11-15 by Melanikus (Hicks).)
+// camera's direction turns a polygon that faces away from it (inteng's own rule). NAMED: see poly_edit.h. (Added 2026-11-15.)
 static void TexturePolyCreate()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -9407,7 +9732,7 @@ void TexturePolygonClicked(OpenLevelFile *open, uint8_t const *target, bool isMo
 		return;
 	}
 
-	// Vertex mode (Select 0xfd): the click takes a corner, not a polygon (Hicks)
+	// Vertex mode (Select 0xfd): the click takes a corner, not a polygon
 	if (textureSelectMode == 4)
 	{
 		TexturePolyVertexClicked(open, target, polygon, deselect);
@@ -10278,7 +10603,7 @@ void RecalculateTheNormals()
 	statusWords = recalcWords.c_str();
 }
 
-// ---- THE KEYS AS INTENG'S KEY TABLE GIVES THEM (TM-A, Frost 2026-11-17; host::TextureMapKeyCommand, texture_keys.h) ----
+// ---- THE KEYS AS INTENG'S KEY TABLE GIVES THEM (TM-A, 2026-11-17; host::TextureMapKeyCommand, texture_keys.h) ----
 // inteng hands every key to the Texture Map menu object's key table (FUN_00557ea0) and runs the command it gives in the same switch the menus feed (FUN_0054d260 in the polygon
 // screen; the texture window's FUN_00551f80). So here: the key's command, then the menu's own handler (TextureMapCommand), except where ours does that command in another form:
 // Tab (0x3 / 0x2) is TextureWindowToggle, G / Shift+G (0xbd / 0xbe) TextureGoto, the window's 1-4 (0xe8-0xeb) its node, X / Y / E / R (6, 7, 0x1b, 0x19) TextureMapEdit (with the
@@ -10365,6 +10690,16 @@ bool TextureMapKeyCommandRun(uint8_t key, bool shift, bool ctrl)
 			textureWinNode = (int)(command - 0xe8) < textureWinCount ? (int)(command - 0xe8) : textureWinNode;
 			return true;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
+			if (command != 0x6 && command != 0x7 && TextureWindowTurnTexelsBy(command == 0x19 ? 90 : 270, true))
+			{
+				return true;   // the one-node window's own turn of its nodes (TM-16)
+			}
+
+			if (textureWindowOn)
+			{
+				TextureWindowRecord();   // X-Flip and Y-Flip (FUN_00558880 / FUN_00558900) record at their start; the turns record inside TextureWindowTurnTexelsBy (TM-15)
+			}
+
 			TextureMapEdit(command);
 
 			if (textureWindowOn)

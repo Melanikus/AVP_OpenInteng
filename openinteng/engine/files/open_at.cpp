@@ -1,4 +1,4 @@
-// open_at.cpp: the editor opened at a place, -at and -shot (open_at.h says what and why). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// open_at.cpp: the editor opened at a place, -at and -shot (open_at.h says what and why). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "open_at.h"

@@ -1,5 +1,5 @@
 // verify_lightturn: the check of a scenario that changed a light of the set and let its marker turn for a while before Exit (Light Sourcing turns a changed light's marker, FUN_004ab670; inteng's write-back
-// saved the turned block's matrix, 0x4ae1cc-0x4ae3ca: INTENG BUG, FIXED; light-closeout-frost.md TB-L6), read back through the game's own loader. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng.
+// saved the turned block's matrix, 0x4ae1cc-0x4ae3ca: INTENG BUG, FIXED; light-closeout-frost.md TB-L6), read back through the game's own loader. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_lightturn.exe <opened level> <copy> <the light of the set changed (from 1)>
@@ -20,6 +20,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "light_edit.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -77,6 +78,17 @@ static int32_t W(std::vector<unsigned char> const &b, size_t at)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_lightturn", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 4)
 	{
 		printf("verify_lightturn: <opened level> <copy> <light (from 1)>\n");

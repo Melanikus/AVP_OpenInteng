@@ -1,5 +1,5 @@
 // The test of Light Sourcing's start (light_keys.h LightsAtStart; inteng's FUN_004ae5d0, AvP-docs\engine\inteng\reassess\light-closeout-frost.md TB-L7 / TB-L8): every light's changed flag (4) taken out,
-// a placed light's NoSpecular moved from its flags word into its engine flags; nothing changed on a stock level. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// a placed light's NoSpecular moved from its flags word into its engine flags; nothing changed on a stock level. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_light_start_test.exe <Invasion> <a folder for the copy> <a placed lamp> <another placed lamp>. With no arguments it says so and passes. The level is only read.

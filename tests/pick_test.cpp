@@ -1,5 +1,5 @@
 // The test for openinteng/engine/core's click-picking: the line from the camera through a click (pick_ray), and the editor's one selection with the
-// status line's words (selection). Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// status line's words (selection). Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // It needs no window and none of the game. The line is checked against the game's own drawing, done forwards here with the game's own

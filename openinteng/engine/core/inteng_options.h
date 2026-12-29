@@ -1,5 +1,5 @@
 // inteng_options.h: the screen size inteng starts at, from its command line's -r and its IntengOptions.ini (reassess/startup-screen-frost.md SS-1..SS-13). Written 2026-11-16 by
-// Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // INTENG (FUN_0058c9e0): 640 x 480 (0x602c70 / 0x602c74), then the command line's -r<w>x<h> (sscanf "%dx%d", 0x58cc0d), then IntengOptions.ini's "Screen Width" / "Screen Height"
 // (FUN_00493ce0, read last, so the file wins), each key found by FUN_0057a410's rules and read by sscanf "%d" (FUN_0057a560). Then the window covers the screen and DirectDraw takes it
@@ -47,7 +47,7 @@ namespace host
 		bool popup = false;     // true: a window with no frame over the whole monitor (inteng's full screen, SS-8); false: a framed window whose client is width x height
 	};
 
-	// Where the editor starts (Bishop's ruling 11-16, "bounded to the desktop", SS-9): the size kept to at least 640 x 480 and at most the monitor's. When the framed window wouldn't fit the
+	// Where the editor starts (the ruling 11-16, "bounded to the desktop", SS-9): the size kept to at least 640 x 480 and at most the monitor's. When the framed window wouldn't fit the
 	// monitor's work area (frameWidth / frameHeight: what the frame and title add), it is inteng's full screen: a popup over the whole monitor. Ours never changes the display mode and never
 	// takes the screen exclusively (SS-10). framed (the command line's -w): always a framed window, its client made smaller until the framed window fits the work area.
 	IntengStartWindow IntengOptions_StartWindow(IntengScreenSize wanted, int32_t monitorWidth, int32_t monitorHeight, int32_t workWidth, int32_t workHeight, int32_t frameWidth,

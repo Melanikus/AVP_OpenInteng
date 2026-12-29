@@ -1,11 +1,11 @@
-# ACCEPTANCE (Drake 11-18, THE OWNER'S PATH before the beta, Bishop): THE MAPPER'S JOURNEY (acceptance-mapper-journey's steps) on HIS OWN Genshd1.rif, the copy in his game
+# ACCEPTANCE (11-18, THE OWNER'S PATH before the beta, Bishop): THE MAPPER'S JOURNEY (acceptance-mapper-journey's steps) on THE Genshd1.rif, the copy in the game
 # folder that our editor saved on 2026-11-17 (sha256 c3a0fcac154bd31b..., copied read-only to drake-ownerpath/his-originals; this scenario's own copy is the one it names below, so no
 # other editor opens the same file), opened as a double click. The level is made one nobody can start in (its one player start deleted), then given what a map needs, each by the
-# bars and the view: a player start where his level's own was (-120361 17351 5888, scale 1: read through the game's loader by verify_objects), an object of a shape HIS level has
-# (Medbox01, from the chooser's list of his level, not Invasion's Smrtam01), a texture on the polygon in the middle of the view, a light at the view, and the saves. The state line
+# bars and the view: a player start where the level's own was (-120361 17351 5888, scale 1: read through the game's loader by verify_objects), an object of a shape THE level has
+# (Medbox01, from the chooser's list of the level, not Invasion's Smrtam01), a texture on the polygon in the middle of the view, a light at the view, and the saves. The state line
 # is checked at each step and the file after each step and at the end (verify_journey). No picture checks (the owner, 11-18 04:5x).
 #
-# THE GAME (lane G, Hudson, never by hand), on the last copy: put in a run folder's own data as avp_rifs/Genshd1.rif (never his avp_rifs), then
+# THE GAME (lane G, Hudson, never by hand), on the last copy: put in a run folder's own data as avp_rifs/Genshd1.rif (never the avp_rifs), then
 #   AvPx.exe -dev -hudson level=genshd1 frames=2000 seconds=120 meets=yes meetsagain=10
 # PASS as the Invasion journey's: the start is -120361 17351 5888; the first frame's he's at is at it, x and z within 100; the second reading's x and z within 100 of it too, its y
 # within 2000 below it (y points down), its room is not (none), its health the first frame's.
@@ -29,9 +29,9 @@ expect-no-dialog
 wait 300
 expect-status Player starting position deleted
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 0
+verify verify_objects.exe {copy} starts 0
 
-# ---- 2. the mapper's player start, at the view, where his level's own was
+# ---- 2. the mapper's player start, at the view, where the level's own was
 camera -120361 17351 5888 0 0
 wait 400
 click-bar Create > Player starting position
@@ -42,7 +42,7 @@ expect-field-has hierarchylines Player Start 1
 key Back
 wait 300
 
-# ---- 3. an object: a shape of his level picked in the placement picker's grid (Choose opens it since alpha.6, the owner's "Grid replaces it"; the level's
+# ---- 3. an object: a shape of the level picked in the placement picker's grid (Choose opens it since alpha.6, the owner's "Grid replaces it"; the level's
 # own shapes are its tiles too, Bishop 2's decision 11-23), named
 camera -120361 17351 8888 0 0
 wait 400
@@ -52,13 +52,13 @@ click-tile Medbox01 twice
 expect-screen Object Placement
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Medbox018 following
 click-win 504 420
 expect-field pickerattach off
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-harness-out/verify_chooser/verify_chooser.exe {save1} {copy} Medbox018 Medbox01
+verify verify_chooser.exe {save1} {copy} Medbox018 Medbox01
 
 # ---- 4. a texture on a polygon: Texture Map, the polygon in the middle of the view, Select Texture (its key C), a picture
 click-bar Mode > Exit
@@ -98,4 +98,4 @@ wait 300
 
 # ---- 6. saved: the map has its start, its object, its texture and its light
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_journey.exe {save1} {copy} -120361|17351|5888 Medbox018 -120361|17351|7361 2 "Envrnmts/GenShd1/Lock01.RIM"
+verify verify_journey.exe {save1} {copy} -120361|17351|5888 Medbox018 -120361|17351|7361 2 "Envrnmts/GenShd1/Lock01.RIM"

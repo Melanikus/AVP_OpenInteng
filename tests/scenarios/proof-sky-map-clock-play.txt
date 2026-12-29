@@ -1,6 +1,6 @@
-# A proof (2026-12-08): Sky Map's clock played, its keys his (star_proof_view.h StarProof_ClockPress): "F8 time skip, should be continous
+# A proof (2026-12-08): Sky Map's clock played, its keys the (star_proof_view.h StarProof_ClockPress): "F8 time skip, should be continous
 # faster instead of a jump", "Also, P, not F8", "O stops, like in hierarchy mode".
-# THE KEYS SINCE 2026-12-14 (his words that day: "repeatedly pressing p speeds up, 1 sec is 1 sec, then 1 sec is 1 minute, then 1 sec is 1h and
+# THE KEYS SINCE 2026-12-14 (the words that day: "repeatedly pressing p speeds up, 1 sec is 1 sec, then 1 sec is 1 minute, then 1 sec is 1h and
 # then move on, O stops and pressing O again starts the reverse and every additional O speeds up in reverse, conversely, if P is pressed when
 # backwards stops", "let's remove the shift and alt stuff and make it simpler"): from stopped, P plays forward at 1 second a second and O plays
 # back at 1 second a second; each press again of the same key is one speed faster (1 second, 1 minute, 1 hour a second, then 2, 3, 4, 5, 10, 100

@@ -1,5 +1,5 @@
 // The rules for strategies (the AVPSTRAT chunk): how big each one has to be, which values a field may take, the bits that are always
-// set, the upgrades of old files, and how a new one starts. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own
+// set, the upgrades of old files, and how a new one starts. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A level can come from anyone, so everything here reads a payload as hostile: every read is measured against the payload's length
@@ -187,7 +187,7 @@ namespace model
 		// named here: a fraction may be "not a number", and a choice may be one that nobody named, for the panel to show and flag. One
 		// number can't describe a field of three numbers, an object or an orientation, so those are refused (false), with *value left
 		// alone; the first two have their own readers (ReadFieldAxis, ReadFieldObject). The place has already been checked to fit.
-		// (Added 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng.)
+		// (Added 2026-11-14 for AVP_OpenInteng.)
 		bool LoadFieldNumber(Field const &field, uint8_t const *at, double *value)
 		{
 			switch (field.storage)
@@ -862,7 +862,7 @@ namespace model
 	// (FieldPlace, which measures a list's count against the bytes there before it trusts it). A payload or a place to put the value
 	// that isn't there is refused too. On any refusal the value is left alone, and *why is set only for a field of another kind, as
 	// SetField sets it. What's read is the level's, so it's hostile, and it's given back exactly as the file holds it. (Added
-	// 2026-11-14 by Melanikus (Drake) for AVP_OpenInteng.)
+	// 2026-11-14 for AVP_OpenInteng.)
 	bool ReadField(StrategyKind const &kind, Field const &field, uint8_t const *payload, size_t length, double *value, char const **why)
 	{
 		if (!IsFieldOfStrategy(kind, field))

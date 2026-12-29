@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, OP close-out OP-50..OP-72): the right button's Quick-create Lists on Object Placement (inteng's table 0x5e7108, page 0's pop-up), every item, on his path
+# ACCEPTANCE (red first; 11-17, OP close-out OP-50..OP-72): the right button's Quick-create Lists on Object Placement (inteng's table 0x5e7108, page 0's pop-up), every item, on the path
 # (Invasion, the file opened as a double click). Each item is FUN_004de260(shape name): a shape the level holds is placed at the VIEW with the first free name "<shape><n>" (FUN_004d5620,
 # "%s%d") and made current, no dialog; one it does not hold asks "%s is not in this file.\nWould you like to have it imported?" (FUN_00474a40 Yes / No): No changes nothing; Yes looks for the
 # shape's file, and none: the message "Failed to find the file containing that shape". The pop-up's 4 lists are Create Weapon (8), Create Ammo (8), Create Light (3), Create Other (3). Invasion
@@ -239,4 +239,4 @@ click-win 500 300
 wait 300
 expect-status Picked: object B1843FFD9433FD00
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} kept pulse9 kept smart0 kept flame2 kept pistol3 kept skeeter1 kept smrtam012 kept flam015 kept Simple0 kept Mine0 kept armour015 kept medbox019
+verify verify_objects.exe {copy} kept pulse9 kept smart0 kept flame2 kept pistol3 kept skeeter1 kept smrtam012 kept flam015 kept Simple0 kept Mine0 kept armour015 kept medbox019

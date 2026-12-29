@@ -1,5 +1,5 @@
 // object_edit.h: take an object out of the open level, or add a copy of one: the data side of inteng's &Delete and &Create (D3, D9-D14).
-// Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (S5). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng (S5). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT WORKS. The editor keeps a level as the game's chunk library holds it, and as bytes (OpenLevelFile). A chunk's numbers are edited
 // through the bytes (the edit store); adding or taking away a whole chunk is done the same way, on the bytes of the whole level: the level is
@@ -129,6 +129,9 @@ namespace host
 	// object index, branch number, flags, spare), or put in when the module has none. As inteng writes it (FUN_004c10c0, menu-reads-4.txt): only
 	// when there is at least one item, so no items is refused (BadLinks). The sizes of the chunks around it are made again and the game's loader reads
 	// the result before anything is swapped in, as for the strategy.
+	// The most links the writers below put into one module: a list of more is not written (SetModuleLinks says so; SetModuleLinksMany leaves that edit out and says so in *written)
+	size_t const kModuleLinksMostItems = 100000;
+
 	struct ModuleLinkItem
 	{
 		int32_t objectIndex;
@@ -151,7 +154,7 @@ namespace host
 	ObjectEditResult SetModuleLinksMany(OpenLevelFile *file, std::vector<ModuleLinksFor> const &edits, std::vector<bool> *written);
 
 	// A MODULE'S ADJACENCY (the ADJMDLEP chunk of its MODULEDT: a count, then per entry the neighbour's object index, flags and entry point, 20 bytes each; chunk_object.cpp:753),
-	// by object index, for the adjacency generator (adjacency_generate.h). Added 2026-11-15 by Melanikus (Drake).
+	// by object index, for the adjacency generator (adjacency_generate.h). Added 2026-11-15.
 	struct ModuleAdjacencyEntry
 	{
 		int32_t objectIndex;

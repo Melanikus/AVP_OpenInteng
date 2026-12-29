@@ -3,7 +3,7 @@
 # (acceptance-sky-ship-record-b.txt, which runs right after this file).
 # The save is packed, so the two files' ship records are compared unpacked, by avpx-switch/check-avpxdata-same.js (the ship's record, at least 1000 bytes).
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipSky.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipSky.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
 level {datadir}/avp_rifs/ShipSky.rif
 start-args {datadir}/avp_rifs/ShipSky.rif
 pictures on

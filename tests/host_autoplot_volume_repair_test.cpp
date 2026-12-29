@@ -1,12 +1,12 @@
-// host_autoplot_volume_repair_test.cpp: THE VOLUME REPAIR (autoplot_volume_repair.h, Drake 11-20). The lists are the volume planner's own, copied from the auto-plot's box
-// lines of a whole Genshd1 run on Dietrich's 9a4a5b7c (shards/drake-whole-9a4a5b7c, the editor's output), where Frost's checker refused them:
+// host_autoplot_volume_repair_test.cpp: THE VOLUME REPAIR (autoplot_volume_repair.h, 11-20). The lists are the volume planner's own, copied from the auto-plot's box
+// lines of a whole Genshd1 run on the 9a4a5b7c (shards/drake-whole-9a4a5b7c, the editor's output), where the checker refused them:
 //   med04 (AI module 184): "box 6: its centre is in box 4 too"  (a climb's top at the ceiling, inside the next doorway's entry)
 //   obs01 (AI module 287): "box 2: its centre is in box 5 too (and 1 more)"
 // V2 must move each such centre flat, inside its own box, to the nearest place no other box holds, and the checker must then find nothing; nothing else may change.
 // THE ROLES: a box line says only "floor", "climb", "climb door<n>" (an entry) or "floor exit<n>", so the roles below are those words. The run WITH the repair
 // (d523d3b3) names med04's box 6 a HIGH, so on the real plan V2 leaves it (the HIGH case below is that real case); as a plain climb it shows how V2 moves one.
 // V1 must take out a box with no links and no exit point, renumbering the links and the plan's lists. A LOW or HIGH centre is never moved; a centre with no place is left.
-// Written 2026-11-20 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -190,7 +190,7 @@ static std::vector<char const *> const kExt01 = {
 static std::vector<char const *> const kExt01Roles = { "floor", "climb", "LOW", "entry", "HIGH", "exit" };
 static std::vector<host::WaypointPoint> const kExt01Exits = { { { -31844, -6543, 47759 } } };
 
-// doormp06 (264), office01 (289), MED01 (274): Dietrich's plot of the owner's second stretch on the rooms exe 7cba3497 (dietrich-proof/owner-stretch2-rooms-7cba3497,
+// doormp06 (264), office01 (289), MED01 (274): The plot of the owner's second stretch on the rooms exe 7cba3497 (dietrich-proof/owner-stretch2-rooms-7cba3497,
 // e5f6f361), refused. Their exits: the level's own (lanes exits --all), each AI module's in its order
 static std::vector<char const *> const kDoormp06 = {
 	"min -88500 58 72300 max -84299 2149 78001 centre -86550 808 75150 links 1a 2a",

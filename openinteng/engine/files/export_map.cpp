@@ -1,4 +1,4 @@
-// export_map.cpp: see export_map.h. Written 2026-11-27 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// export_map.cpp: see export_map.h. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include "export_map.h"
 
@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "editor_shared.h"       // statusWords, editedLevel, openLevelName, theGameFolder, theCopiesFolder
-#include "export_films.h"        // ExportFilms_Gather: the level's own message films (Vasquez)
+#include "export_films.h"        // ExportFilms_Gather: the level's own message films
 #include "export_map_name.h"     // ExportMap_LevelName: the level's own name, by the game's custom maps rule
 #include "level_chunks.h"        // FindEnvironmentChildren, FindChildren: the level's chunks by name
 #include "level_file.h"          // OpenLevelFile: Level, BuildLevel
@@ -339,7 +339,7 @@ namespace host
 
 		// WHERE, ON THE STATUS LINE: the status line cuts every full path to its last part (status_words.h NO FULL PATH: it is in screenshots), so the folder is
 		// named from the user's Documents folder on, which holds no name of theirs. The README says it the same way: it travels with the map to every player, and a
-		// whole path would give them the mapper's Windows name (Vasquez's review MUST, 11-27)
+		// whole path would give them the mapper's Windows name (the review MUST, 11-27)
 		std::string where = "AVP_OpenInteng\\Export\\" + level;
 		char documents[MAX_PATH] = "";
 
@@ -414,7 +414,7 @@ namespace host
 			}
 		}
 
-		// THE LEVEL'S OWN FILMS (export_films.h, Vasquez 2026-11-27): the message films its Message strategies play that aren't Rebellion's own bytes; the video
+		// THE LEVEL'S OWN FILMS (export_films.h, 2026-11-27): the message films its Message strategies play that aren't Rebellion's own bytes; the video
 		// screens named, never a film of theirs; a film there that can't be read stops the export, as a sound or a picture does
 		ExportFilms films;
 
@@ -611,7 +611,7 @@ namespace host
 			readme += "\r\n";
 		}
 
-		std::string const readmeName = "README-" + level + ".txt";   // pasted into the AvP folder beside other maps' (Vasquez's review SHOULD): each its own
+		std::string const readmeName = "README-" + level + ".txt";   // pasted into the AvP folder beside other maps' (the review SHOULD): each its own
 
 		if (!save({ readmeName }, std::vector<uint8_t>(readme.begin(), readme.end()), readmeName))
 		{

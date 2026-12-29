@@ -1,4 +1,4 @@
-// See surface_turn.h. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See surface_turn.h. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "surface_turn.h"
 
@@ -160,6 +160,75 @@ namespace host
 		return best;
 	}
 
+	namespace
+	{
+		// The turn q done after the smallest turn that takes the unit vector a onto the unit vector n (made 1 long); a is q's own axis. When a is exactly the other way round from n (c = -1) the smallest turn is
+		// not one: any half turn about a line at a right angle to a will do, and the one about the coordinate axis least along a is made. False for a turn of no length
+		bool TurnedOnto(double const q[4], double const a[3], double const n[3], double c, float out[4])
+		{
+			double r[4];
+
+			if (c > -1.0 + 1e-9)
+			{
+				// Q, the smallest turn taking a onto n: (a x n, 1 + a . n), made 1 long (1 + c is over 0 here)
+				r[0] = a[1] * n[2] - a[2] * n[1];
+				r[1] = a[2] * n[0] - a[0] * n[2];
+				r[2] = a[0] * n[1] - a[1] * n[0];
+				r[3] = 1.0 + c;
+			}
+			else
+			{
+				int least = 0;
+
+				for (int i = 1; i < 3; i++)
+				{
+					least = fabs(a[i]) < fabs(a[least]) ? i : least;
+				}
+
+				double const e[3] = { least == 0 ? 1.0 : 0.0, least == 1 ? 1.0 : 0.0, least == 2 ? 1.0 : 0.0 };
+
+				r[0] = a[1] * e[2] - a[2] * e[1];
+				r[1] = a[2] * e[0] - a[0] * e[2];
+				r[2] = a[0] * e[1] - a[1] * e[0];
+				r[3] = 0.0;
+			}
+
+			double const length = sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2] + r[3] * r[3]);
+
+			if (!(length > 1e-9))
+			{
+				return false;
+			}
+
+			for (int i = 0; i < 4; i++)
+			{
+				r[i] /= length;
+			}
+
+			// Q R0, the product r q (R(r q) = R(r) R(q)), as surface_place.cpp composes it
+			double const x = q[0], y = q[1], z = q[2], w = q[3];
+			double made[4] = {
+				r[3] * x + r[0] * w + (r[1] * z - r[2] * y),
+				r[3] * y + r[1] * w + (r[2] * x - r[0] * z),
+				r[3] * z + r[2] * w + (r[0] * y - r[1] * x),
+				r[3] * w - (r[0] * x + r[1] * y + r[2] * z),
+			};
+			double const madeLength = sqrt(made[0] * made[0] + made[1] * made[1] + made[2] * made[2] + made[3] * made[3]);
+
+			if (!(madeLength > 1e-9))
+			{
+				return false;
+			}
+
+			for (int i = 0; i < 4; i++)
+			{
+				out[i] = (float)(made[i] / madeLength);
+			}
+
+			return true;
+		}
+	}
+
 	bool SurfaceTurn_AxisOnto(float const turn0[4], int axis, double const normal[3], float out[4])
 	{
 		double q[4], n[3], a[3];
@@ -178,36 +247,20 @@ namespace host
 			return false;   // more than 90 degrees off: no closest axis is
 		}
 
-		// Q, the smallest turn taking a onto n: (a x n, 1 + a . n), made 1 long (c >= 0, so its length is 1 or more: never a division by about 0)
-		double r[4] = { a[1] * n[2] - a[2] * n[1], a[2] * n[0] - a[0] * n[2], a[0] * n[1] - a[1] * n[0], 1.0 + c };
-		double const length = sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2] + r[3] * r[3]);
+		return TurnedOnto(q, a, n, c, out);
+	}
 
-		for (int i = 0; i < 4; i++)
-		{
-			r[i] /= length;
-		}
+	bool SurfaceTurn_FaceOnto(float const turn0[4], int axis, double const normal[3], float out[4])
+	{
+		double q[4], n[3], a[3];
 
-		// Q R0, the product r q (R(r q) = R(r) R(q)), as surface_place.cpp composes it
-		double const x = q[0], y = q[1], z = q[2], w = q[3];
-		double made[4] = {
-			r[3] * x + r[0] * w + (r[1] * z - r[2] * y),
-			r[3] * y + r[1] * w + (r[2] * x - r[0] * z),
-			r[3] * z + r[2] * w + (r[0] * y - r[1] * x),
-			r[3] * w - (r[0] * x + r[1] * y + r[2] * z),
-		};
-		double const madeLength = sqrt(made[0] * made[0] + made[1] * made[1] + made[2] * made[2] + made[3] * made[3]);
-
-		if (!(madeLength > 1e-9))
+		if (axis < 0 || axis >= kSurfaceAxisCount || !UnitTurn(turn0, q) || !UnitVector(normal, n))
 		{
 			return false;
 		}
 
-		for (int i = 0; i < 4; i++)
-		{
-			out[i] = (float)(made[i] / madeLength);
-		}
-
-		return true;
+		AxisOf(q, axis, a);
+		return TurnedOnto(q, a, n, Dot(a, n), out);
 	}
 
 	namespace

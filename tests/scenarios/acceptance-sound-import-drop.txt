@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-27, the SOUND IMPORT, the owner: "On sound, we need a import drag drop/load in the sound mode (under object placement?)";
-# AvP-docs director/design-dietrich-sound-import-export-map.md section 4, approved by the owner via Bishop 11-27). A WAV dropped on the editor's window while on
+# ACCEPTANCE (red first; 2026-11-27, the SOUND IMPORT, the owner: "On sound, we need a import drag drop/load in the sound mode (under object placement?)";
+# AvP-docs director/design-dietrich-sound-import-export-map.md section 4, approved by the owner via 11-27). A WAV dropped on the editor's window while on
 # Object Placement is checked (the game's own limits) and copied, byte for byte, into the level's sound folder in the data folder: sound\<the level's SOUNDDIR>\.
 # Only the file goes there; the level gets the name when a sound picks it in its Edit (inteng's own window, unchanged). Invasion keeps its stock folder
 # env\Invasion (the owner's Q3 answer: a level keeps a stock folder and gets its own pack at export).
@@ -18,7 +18,7 @@ click-bar Mode > Object Placement
 expect-screen Object Placement
 wait 400
 
-# ---- a WAV and another file dropped TOGETHER: nothing taken, said to drop them apart (Vasquez's review SHOULD 1, 11-27: the texture import's words used to
+# ---- a WAV and another file dropped TOGETHER: nothing taken, said to drop them apart (the review SHOULD 1, 11-27: the texture import's words used to
 # tell the WAV that a video goes in Video mode)
 drop-file {datadir}/import/zzstereo.wav {datadir}/import/notes.txt
 wait 600
@@ -81,4 +81,4 @@ picture 2
 
 # ---- the saved copy names it (the level holds the name only)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sound|sndZ|wav=zzboom.wav"
+verify verify_special.exe {copy} "sound|sndZ|wav=zzboom.wav"

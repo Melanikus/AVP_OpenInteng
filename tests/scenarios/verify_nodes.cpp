@@ -1,4 +1,4 @@
-// verify_nodes.cpp: the check of the Texture Map's O / V (cycle / reverse nodes, TM-C H5) on a saved copy. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// verify_nodes.cpp: the check of the Texture Map's O / V (cycle / reverse nodes, TM-C H5) on a saved copy. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_nodes.exe <the level before the step> <the level after it> <cycle|reverse>
@@ -27,6 +27,7 @@
 #include "texture_quad.h"
 #include "uv_model.h"
 #include "uv_nodes.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -75,6 +76,17 @@ static std::string Nodes(model::PolygonUv const &a)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_nodes", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4 || (strcmp(argv[3], "cycle") != 0 && strcmp(argv[3], "reverse") != 0))

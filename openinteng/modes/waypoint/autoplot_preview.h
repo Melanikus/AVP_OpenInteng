@@ -2,7 +2,7 @@
 // aspet ratio so people see the flashing modules being built :)", "Like we have with Waypoint"). While Alien auto waypoint plots, the Waypoint mode's own module
 // view of the newest module planned, with its boxes, in an inset at the view's bottom right; a new module drawn once each time a job finishes; gone when the plot
 // ends. Pure maths and bookkeeping here (no drawing): the inset's rectangle, and which module it shows when.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stddef.h>
@@ -41,7 +41,7 @@ namespace host
 	// its aspect is the view's). focal: the view's focal length in pixels for its width (LevelView_FocalLength); 0 when the box or the view makes no sense
 	double PlotPreview_Distance(int32_t const mins[3], int32_t const maxs[3], double focal, int32_t viewW, int32_t viewH);
 
-	// THE SWITCH ([Editor] PlotPreview in the ini, read at start: on unless 0; Frost's timing with and without)
+	// THE SWITCH ([Editor] PlotPreview in the ini, read at start: on unless 0; the timing with and without)
 	bool PlotPreview_On();
 	void PlotPreview_SetOn(bool on);
 

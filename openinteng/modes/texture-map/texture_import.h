@@ -1,5 +1,5 @@
 // texture_import.h: a picture made a texture of the open level, from the user's file to the level's list (the RIM import, Stage 1, end to end:
-// AvP-docs director/plan-rim-import.md). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// AvP-docs director/plan-rim-import.md). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE STEPS, each the module that does it, in this order:

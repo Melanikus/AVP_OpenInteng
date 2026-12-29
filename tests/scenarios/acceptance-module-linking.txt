@@ -1,4 +1,4 @@
-# ACCEPTANCE: Module Linking's items that ASK or SHOW a screen (Vasquez, 2026-11-16; reassess/MASTER-MAP.md item 1; inteng FUN_004c1a90): AutoLink > Delete Links > Environment (0xa8) is the CONFIRM "Delete all module
+# ACCEPTANCE: Module Linking's items that ASK or SHOW a screen (2026-11-16; reassess/MASTER-MAP.md item 1; inteng FUN_004c1a90): AutoLink > Delete Links > Environment (0xa8) is the CONFIRM "Delete all module
 # linking for this level?" (FUN_00474a40, FUN_0057c800); Show Poly Counts (0xcc) is inteng's FULL-SCREEN list (FUN_004c0950: two columns of 25 rows, the foot lines "Left Button : Goto object" ... , page keys, a left press
 # goes to the module, the right button leaves); Help (0xd2) is the text screen (FUN_004c0ed0 -> FUN_004724f0: the screen cleared, the text from (0, 0), "Click to continue.", a click closes it).
 # Nothing is typed: every question is answered by a click, every check looks at the screen.

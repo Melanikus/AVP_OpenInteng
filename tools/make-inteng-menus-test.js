@@ -1,6 +1,6 @@
 // make-inteng-menus-test.js: the test of tools/make-inteng-menus.js. Each refusal the tool makes has a check of its own, on a file made
 // wrong in one way (the menus file is hostile, Tao 3), and the C++ it writes is checked to escape what it must. Written 2026-11-15 by
-// Melanikus (Dietrich) for AVP_OpenInteng (A6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (A6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root: node tools/make-inteng-menus-test.js. It prints "ok" or "FAILED" for each check, as the C++ tests do,
 // and gives back 1 if any failed. It reads docs/inteng's two files and writes nothing.
@@ -100,16 +100,16 @@ check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)')
 check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
 	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
 // THE 11TH STAND-IN IS WEATHER (AVPX) (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather;
-// weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form), Create (the water source and the water drain), Object (Edit and Delete,
+// weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form, and its look and play form), Create (the water source and the water drain), Object (Edit and Delete,
 // inteng's own commands 0x18 and 0x16) and the generator's Mode > Exit; the hub's Mode gains ours, Weather (AvPx) (0x1ff0c), after Shape Mode, which enters it
 const weather = screens[26];
 
 check(weather && weather.name === 'Weather (AvPx)' && weather.table === '' && weather.menus.map((m) => m.title).join('|') === 'Weather|Create|Object|Mode' &&
-	weather.menus[0].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'The level\'s weather...=7370=weather' &&
+	weather.menus[0].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'The level\'s weather...=7370=weather|The level\'s look and play...=7371=weather' &&
 	weather.menus[1].items.map((i) => i.name + '=' + i.work).join('|') === 'Water Source (AvPx)=watersource|Water Drain (AvPx)=waterdrain' &&
 	weather.menus[2].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'Edit=18=special|Delete=16=delete' &&
 	weather.menus[3].items.length === 1 && weather.menus[3].items[0].name === 'Exit' && weather.menus[3].items[0].work === 'exitmode',
-	'the 11th stand-in, screen 26, is Weather (AvPx): Weather (the level\'s weather form, 0x7370), Create (Water Source, Water Drain), Object (Edit 0x18, Delete 0x16) and Mode > Exit, nothing else');
+	'the 11th stand-in, screen 26, is Weather (AvPx): Weather (the level\'s weather form, 0x7370, its look and play form, 0x7371), Create (Water Source, Water Drain), Object (Edit 0x18, Delete 0x16) and Mode > Exit, nothing else');
 const shapeAt = hubMode ? hubMode.items.findIndex((i) => i.name === 'Shape Mode') : -1;
 
 check(hubMode && shapeAt >= 0 && hubMode.items[shapeAt + 1].name === 'Weather (AvPx)' && hubMode.items[shapeAt + 1].action === 0x1ff0c && hubMode.items[shapeAt + 1].work === 'weatherenter',
@@ -118,7 +118,7 @@ check(sha(builtBytes) === tool.kBuiltSha256, 'docs/inteng/inteng-menus-built.jso
 
 const strategy = screens.find((s) => s.name === 'Strategy Data');
 
-// row 1 is inteng's 4 titles and ONE of ours, "Level" (the level's own settings, Vasquez 2026-11-27, menu-status.json extras; named in tests/host_inteng_menus_test.cpp)
+// row 1 is inteng's 4 titles and ONE of ours, "Level" (the level's own settings, 2026-11-27, menu-status.json extras; named in tests/host_inteng_menus_test.cpp)
 // and since 2026-12-14 a second, "AvPx Sky Map" (Play the sky..., the sky clock window), last on each of its row 1 pages
 check(strategy && strategy.pages.length === 6 && strategy.menus.length === 6 && strategy.menus[4].title === 'Level' && strategy.menus[5].title === 'AvPx Sky Map' && strategy.secondRow.length === 8,
 	"Strategy Data has the 6 live pages inteng registers for game kind 0, inteng's 4 titles, our Level and our AvPx Sky Map on row 1, and 8 on row 2");
@@ -336,6 +336,52 @@ statusRefusedFor((f) => { f.corrections[0].note = 'a note ending in \\'; }, 'hol
 statusRefusedFor((f) => { f.corrections[0].note = 'what??/'; }, 'holds a "\\" or "??"', "a correction's note with \"??\" (a trigraph)");
 statusRefusedFor((f) => { f.corrections[0].note = 'line one\nline two'; }, 'outside 0x20 to 0x7E', "a correction's note of two lines");
 statusRefusedFor((f) => { f.corrections[0].note = 'N'.repeat(401); }, 'longer than 400', "a correction's note longer than 400 letters");
+
+// EVERY ROW OF inteng's HAS ITS PLACE in the table made: for each menu, the made items that are inteng's (their action is (screen + 1) * 0x10000 + a record's place in its table) are the
+// menu's records, all of them, in the records' order, with nothing of inteng's missing and none between that is not a record. Rows of ours may stand anywhere (a later piece moves them
+// below inteng's last row). A blank record is a row too (inteng's AutoLink has one, between "Environment (delete old)" and "Delete Links": the bar draws it as an empty row and never picks it).
+console.log('Every row of inteng\'s has its place in the made table:');
+{
+	const read = tool.readMenus(goodBytes, tool.kMenusSha256);
+	const made = tool.build(read, tool.readStatus(statusBytes, read), tool.readBuilt(builtBytes, tool.kBuiltSha256));
+	let rows = 0;
+	let blanks = 0;
+	const wrong = [];
+	let blankItems = 0;
+
+	read.tables.forEach((table, ti) => {
+		const screenAt = ti;   // the first 16 screens are the 16 tables, in order
+		const screen = made[screenAt];
+		let menuAt = -1;
+		const menus = [];
+
+		table.records.forEach((record, r) => {
+			if (record.kind === 0) {
+				menuAt++;
+				menus.push([]);
+				return;
+			}
+
+			rows++;
+			blanks += record.words === '' ? 1 : 0;
+			menus[menuAt].push((screenAt + 1) * 0x10000 + r);
+		});
+
+		menus.forEach((wanted, mi) => {
+			const ours = screen && screen.menus[mi] ? screen.menus[mi].items.filter((item) => item.action >= (screenAt + 1) * 0x10000 && item.action < (screenAt + 1) * 0x10000 + table.records.length) : [];
+			const same = ours.length === wanted.length && ours.every((item, k) => item.action === wanted[k]);
+
+			if (wanted.length > 0 && !same) {
+				wrong.push(`table ${ti} menu ${mi} (${wanted.length} records, ${ours.length} made)`);
+			}
+
+			blankItems += ours.filter((item) => item.blank === true).length;
+		});
+	});
+
+	check(wrong.length === 0, `every one of the ${rows} rows of inteng's tables (${blanks} of them blank) is in the made table, in the records' order${wrong.length ? ': not so for ' + wrong.join(', ') : ''}`);
+	check(blanks === 1 && blankItems === 1, `the blank record is one, and the made table has one blank row (${blankItems})`);
+}
 
 console.log('The C++ written can\'t be broken out of:');
 check(tool.cpp('a"b') === '"a\\"b"', 'a double quote is escaped');

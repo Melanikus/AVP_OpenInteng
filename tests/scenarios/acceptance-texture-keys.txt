@@ -3,7 +3,7 @@
 # 90 anti-clockwise (0x1b, Turn B) and R clockwise (0x19, Turn A); C is Select Texture (0x2a), not tile. Q toggles Select As (0xe / 0xf by the node count), W Polys Shown (0x11 / 0x12),
 # B Show Gouraud (0xcd: the editor's own Gouraud key, the same switch); I is inteng's Texture Alignment (0x34: it asks for the polygon to alter; Esc stops it).
 # Red on bishop-int 4f62d6bb (E and R swapped, C tiled, Q / W / I did nothing in the mode), green on the hash with the table.
-# His path: the level opened, Mode > Texture Map, a polygon clicked, the keys pressed.
+# The path: the level opened, Mode > Texture Map, a polygon clicked, the keys pressed.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on

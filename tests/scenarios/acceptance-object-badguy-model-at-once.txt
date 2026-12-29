@@ -1,4 +1,4 @@
-# A BAD GUY MADE OR CHANGED IN OBJECT PLACEMENT SHOWS ITS REAL MODEL AT ONCE (OI #172). His words, 2026-12-17, testing alpha.14 (as relayed that day): "right now creating a bad
+# A BAD GUY MADE OR CHANGED IN OBJECT PLACEMENT SHOWS ITS REAL MODEL AT ONCE (OI #172). The words, 2026-12-17, testing alpha.14 (as relayed that day): "right now creating a bad
 # guy shows the skull and you have to enter/exit the object placment mode to see the actual object it spawned"; "Skull is offset UP and we render the alien/facehugger/predator/sentry
 # where it would show up". The skull is the editor's icon (shape 7, a head above the place); the bad guy itself is the game's own NPC, made by the view's load of the working bytes. A new
 # placed object has had that load at once (OP-26c, PutTheNewObjectInPlay); a new bad guy had it only at the next screen change. The harness's viewbadguys field (ViewObjectsProbe=1) says,

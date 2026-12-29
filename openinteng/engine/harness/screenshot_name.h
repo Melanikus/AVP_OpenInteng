@@ -1,5 +1,5 @@
 // screenshot_name.h: the name of a screenshot picture (Light Sourcing's Screenshot item, command 0x66, P6) and where it goes. Plain data and
-// text, no window, no file touched, so a test can drive it. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P6).
+// text, no window, no file touched, so a test can drive it. Written 2026-11-15 for AVP_OpenInteng (P6).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // MATCHES inteng's FUN_00472930 (AvP-docs\engine\inteng, out\menu-reads-2.txt:1395-1700): it takes the level's name, adds "P00.bmp", and tries

@@ -1,5 +1,5 @@
 // hub_text.h: the Construction hub's text lines under "View Distance" (FUN_004452b0 0x446c46-0x4470df and 0x447104-0x447138; AvP-docs/engine/inteng/view-state-table.md H-2;
-// construction-closeout-frost.md TB-C7). Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// construction-closeout-frost.md TB-C7). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DRAWS, every frame of the hub, each line at x 10 (FUN_0057b1b0 into the hub's drawer DAT_00631240), y from the screen's top:
 //   - "Polygon count : %d / %d" (0x5cf72c) at y 0x32: DAT_00636f7c / DAT_00636f80, made at every start of the hub by FUN_00472720 (poly_counts.h PolyCounts_Level);

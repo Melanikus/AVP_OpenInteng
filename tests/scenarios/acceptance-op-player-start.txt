@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first; Drake 11-18, OP-29, object-placement.md; Frost 11-29, THE OWNER'S SPEC: "This works in regular inteng and deletes the other player 'official' start
-# position"): CREATE > PLAYER STARTING POSITION on his path (Invasion, the file opened as a double click) REPLACES THE LEVEL'S START.
-# Why (11-29, his Stranded): a start made in Open Inteng was ADDED beside the level's own; the game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position),
-# so the new one did nothing, and once he deleted the old one, the level was left with only the new start, in the air above base2c (AvPx: "in room (no room)").
+# ACCEPTANCE (red first; 11-18, OP-29, object-placement.md; 11-29, THE OWNER'S SPEC: "This works in regular inteng and deletes the other player 'official' start
+# position"): CREATE > PLAYER STARTING POSITION on the path (Invasion, the file opened as a double click) REPLACES THE LEVEL'S START.
+# Why (11-29, the Stranded): a start made in Open Inteng was ADDED beside the level's own; the game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position),
+# so the new one did nothing, and once a person deleted the old one, the level was left with only the new start, in the air above base2c (AvPx: "in room (no room)").
 # Now Create writes the view's place and turn into the level's FIRST AVPSTART: no second chunk, the list shows one start, "Player Start 1", and every other start chunk and every
-# generator stay as they are. A level with no start gets one, as before. (Drake's 11-18 reading of inteng, FUN_004d9af0 0x4db273-0x4db31a, FUN_004216d0, FUN_00422110: the start
+# generator stay as they are. A level with no start gets one, as before. (the 11-18 reading of inteng, FUN_004d9af0 0x4db273-0x4db31a, FUN_004216d0, FUN_00422110: the start
 # goes LAST on the list and the starts are numbered; the owner's spec decides, and OP-29's row says so.)
 # The start is drawn as inteng's shape 9, the human figure: red 0xfc0000 with a blue 0x0000fc edge (reassess/editor-icons.md). It flies as every placed object does (slot +0x48,
 # 0x4def60). The AVPSTART chunk holds the place, the turn and a module ID, no name (avp_chunk.cpp AVP_Player_Start_Chunk).
@@ -16,7 +16,7 @@ state
 click-bar Mode > Object Placement
 expect-screen Object Placement
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1
+verify verify_objects.exe {copy} starts 1
 
 # ---- 1. Create at the view: no dialog; the level's start is now there, still its only one, current, "Player Start 1"
 camera -27851 -14055 85500 0 0
@@ -27,8 +27,8 @@ wait 300
 expect-status Player starting position made at the view
 expect-field-has hierarchylines Player Start 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|85500|2 startmatrix 1|65536|0|0|0|65536|0|0|0|65536
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2} --ignore SPECLOBJ
+verify verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|85500|2 startmatrix 1|65536|0|0|0|65536|0|0|0|65536
+verify verify_level_same.exe {save1} {save2} --ignore SPECLOBJ
 
 # ---- 2. The human figure: the camera backs off, the start let go (the current object is drawn all red, OP-106), its red and blue on the screen
 hold Z 1800
@@ -37,7 +37,7 @@ wait 400
 picture 1
 expect-colour picture 0 0 1008 729 0000fc 0.0003 40
 # the start's red fc0000 faces are behind its blue ones from here, so they are not seen (drake-icondepth: the icons are drawn as a depth buffer draws them, as
-# inteng's display blocks; Drake's control with the depth buffer on reads 0.0000 for it here too; Frost's NIT: asserted, not only left out)
+# inteng's display blocks; the control with the depth buffer on reads 0.0000 for it here too; the NIT: asserted, not only left out)
 expect-colour-at-most picture 0 0 1008 729 fc0000 0.0005 40
 
 # ---- 3. Found again by Object > Find, it flies as the others do; the save holds it moved, still the only start, nothing else changed
@@ -56,8 +56,8 @@ key J
 wait 300
 expect-status Fly selected object: off, the object is where it flew to
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27713|-14055|85500|100
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save2} {save3} --ignore SPECLOBJ
+verify verify_objects.exe {copy} starts 1 startnear 1|-27713|-14055|85500|100
+verify verify_level_same.exe {save2} {save3} --ignore SPECLOBJ
 
 # ---- 4. Made again, elsewhere, with the view turned 45 degrees (heading 512): it replaces the start again, still one start, now at 80000, FACING THE WAY THE VIEW LOOKS
 # (asked 2026-12-14, of a start placed while looking out of the Sulaco's front window: "It did place it sideways", "In relation to my camera"; until then every new start
@@ -70,8 +70,8 @@ wait 300
 expect-status Player starting position made at the view
 expect-field-has hierarchylines Player Start 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|46341|0|46341|0|65536|0|-46341|0|46341
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save4} --ignore SPECLOBJ
+verify verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|46341|0|46341|0|65536|0|-46341|0|46341
+verify verify_level_same.exe {save1} {save4} --ignore SPECLOBJ
 
 # ---- 5. The asked case: the view turned to +x (3072, the Sulaco's front window's way), looking down and rolled: the start faces +x and STANDS UP, never tilted or rolled
 # (asked 2026-11-29: "it should always spawn aligned to the world regardless of camera poisition (what got mine crooked...)": the view's tilt is what made a start crooked)
@@ -84,5 +84,5 @@ expect-no-dialog
 wait 300
 expect-status Player starting position made at the view
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|-1|0|-65536|0|65536|0|65536|0|-1
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save5} --ignore SPECLOBJ
+verify verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|-1|0|-65536|0|65536|0|65536|0|-1
+verify verify_level_same.exe {save1} {save5} --ignore SPECLOBJ

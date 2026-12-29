@@ -1,6 +1,6 @@
 // verify_envgen: the check of a level settings scenario's saved copy (Strategy mode's "AvP Environment Settings..." and "AvP Generator
 // Properties...", openinteng/engine/level/level_settings.h), read back through the game's own loader and its own chunk classes (AVP_Environment_Settings_Chunk,
-// Global_Generator_Data_Chunk), not through the code under test. Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// Global_Generator_Data_Chunk), not through the code under test. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_envgen.exe <the level the editor opened> <the copy it saved> [<field> <value>] ...
@@ -27,6 +27,7 @@
 #include "mishchnk.hpp"
 #include "avp_chunk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -134,6 +135,17 @@ static std::vector<std::string> Names(File_Chunk *level)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_envgen", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3 || (argc - 3) % 2 != 0)
 	{
 		printf("  FAILED  usage: verify_envgen <original> <copy> [<field> <value>] ...\n");

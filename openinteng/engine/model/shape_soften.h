@@ -1,5 +1,5 @@
 // shape_soften.h: inteng's Edge > Soft (Light Sourcing, command 0x50: FUN_004af810, FUN_004aff80, FUN_004afd80, FUN_004afde0, FUN_004b0020) as a function on a shape's numbers: the vertex normals are made again from
-// the polygon normals, a point's normal being the average of the normals of the polygons that meet at it, where "meet" is cut at an angle. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// the polygon normals, a point's normal being the average of the normals of the polygons that meet at it, where "meet" is cut at an angle. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-lighting-facts.md ("Edge > Soft").
 //
 // WHAT inteng DOES (the decompile): the typed angle (0 to 180, whole degrees) gives a threshold cos(angle x (1/360) x 6.28318...) (_DAT_005ab4a0 = 0x3f66c16c16c16c17 is 1/360 and _DAT_005adba0 = 0x401921fb542fe938 is 2 pi: the cosine of the angle itself). Every corner of every polygon (polygon by polygon, corner by corner) becomes a record with the

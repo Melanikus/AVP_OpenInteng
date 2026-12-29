@@ -1,5 +1,5 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's eighth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; Drake 2026-11-17): a SWITCH placed,
-# given its strategy (66), its targets picked in the view, saved and read back, on his path on Genshd1 (a read-only stock copy, the file opened as a double click):
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's eighth chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; 2026-11-17): a SWITCH placed,
+# given its strategy (66), its targets picked in the view, saved and read back, on the path on Genshd1 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find opslev01 (a Binary Switch, 52), P (Create > With shape > Selected, OP-26): "chainSw" made at the view. Mode > Exit (saves).
 # 2. Strategy Data: Find Object chainSw, the right button's Assign Strategy: "Object already has a strategy. Would you like to replace it?" Yes (S-38), Multi Switch: its view
 #    opens with the creation values (S-K66-0: no targets); T ("Select targets for switch"), a click on the green V of the virtual object tolink03 (itself a Multiple Target Switch), Return: tolink03 is its target, on.
@@ -73,4 +73,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainSw targets 1 target.0 tolink03 target_request.0 1 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainSw targets 1 target.0 tolink03 target_request.0 1 also area

@@ -1,5 +1,5 @@
 // The test for the scenario harness's idle gate (tests/drive_scenario/idle_gate.h): IDLE_SECONDS read strictly, the start allowed only after that long with
-// no input, the clock's wrap, and a touch seen. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// no input, the clock's wrap, and a touch seen. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". It reads no clock and no file: the two Windows clocks are given as numbers. The program gives back a non-zero result if any
 // check failed. Each check's words say what it proves.
 

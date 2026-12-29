@@ -1,0 +1,23 @@
+# THE LOOK AND PLAY FORM'S "GAME'S OWN" ON A LEVEL WHOSE RECORD SETS A SWITCH (avpx_flood.cpp GameOwnNumber): the editor builds the game's loader, and its load of the shown level puts
+# that level's record on the game's switches (projload.cpp TakeFlood, flood_apply.h Apply). The level (make-water-level.js flood-fog-derelict, from the game's own Derelict) holds a
+# record with water and the height fog ON, every other field -1. The form shows the fog as the level's (ON), and the fog's own list still calls the game's own OFF (the game's start,
+# kept by the apply), never ON. RED on the build that read the switches live: the list's first row is "THE GAME'S OWN (ON)".
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" flood-fog-derelict
+level {datadir}/water-made/flood-fog/Derelict.RIF
+start-args {datadir}/water-made/flood-fog/Derelict.RIF
+pictures on
+state
+click-bar Mode > Weather (AvPx)
+wait 400
+expect-screen Weather (AvPx)
+click-bar Weather > The level's look and play...
+expect-dialog The level's look and play (AvPx)
+picture 1
+expect-dialog-text WATER|THE GAME'S OWN (YES)|ON|THE GAME'S OWN (40)|THE GAME'S OWN (5)|THE GAME'S OWN (40)|THE GAME'S OWN (100)|THE GAME'S OWN (25)|THE GAME'S OWN (AS IT FALLS)|THE GAME'S OWN (8)|THE GAME'S OWN (KEEP)|THE GAME'S OWN (WORLD)
+click-combo 3
+expect-dialog-combo-rows THE GAME'S OWN (OFF),ON,OFF
+picture 2
+click-combo-row ON
+click-button Cancel
+expect-no-dialog
+expect-field levelchanged 0

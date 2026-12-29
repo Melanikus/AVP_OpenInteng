@@ -78,7 +78,7 @@ namespace host
 			{ "Select by polygons", 0x10026, 0x1f4, IntengTag::None, IntengWork::SelectByPolygons, -1, 0 },
 			{ "Prefer .BMP over .RIM", 0x10027, 0x1f5, IntengTag::None, IntengWork::PreferBmp, -1, 0 },
 			{ "Use Polygon View Distance", 0x10028, 0x1f6, IntengTag::None, IntengWork::PolygonViewDistance, -1, 0 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-16, 16 px too small at 2560 x 1440; Bishop 11-18): the text scale's first step, 1, inteng's own size (text_scale.h). Ticked while it is the scale; kept as FontScale= in AVP_OpenInteng.ini. Its number is ours; it has no inteng command
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-16, 16 px too small at 2560 x 1440; 11-18): the text scale's first step, 1, inteng's own size (text_scale.h). Ticked while it is the scale; kept as FontScale= in AVP_OpenInteng.ini. Its number is ours; it has no inteng command
 			{ "Text size 1", 0x1ff02, 0x0, IntengTag::None, IntengWork::TextScale, -1, -1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION: the text scale's step 1.25 (text_scale.h): every letter, bar, row and dialog a quarter bigger, at once. Its number is ours; it has no inteng command
 			{ "Text size 1.25", 0x1ff03, 0x0, IntengTag::None, IntengWork::TextScale, -1, -1 },
@@ -261,6 +261,7 @@ namespace host
 			{ "Load from file", 0x50007, 0xa3, IntengTag::None, IntengWork::AutoLinkLoadFile, -1, 0 },
 			{ "Module (delete old)", 0x50008, 0xa5, IntengTag::None, IntengWork::AutoLinkModuleNew, -1, -1 },
 			{ "Environment (delete old)", 0x50009, 0xa6, IntengTag::None, IntengWork::AutoLinkEnvironmentNew, -1, -1 },
+			{ "", 0x5000a, 0x0, IntengTag::None, IntengWork::None, -1, -1, 0, true },
 			{ "Delete Links", 0x5000b, 0x0, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Module", 0x5000c, 0xa7, IntengTag::None, IntengWork::DeleteLinksPicked, -1, 0, 2 },
 			{ "Environment", 0x5000d, 0xa8, IntengTag::None, IntengWork::DeleteLinksAll, -1, -1, 2 },
@@ -318,7 +319,7 @@ namespace host
 		};
 		IntengMenu const kMenus4[] =
 		{
-			{ "AutoLink", kItems4_0, 12, 0 },
+			{ "AutoLink", kItems4_0, 13, 0 },
 			{ "Link", kItems4_1, 3, 0 },
 			{ "Branch", kItems4_2, 4, 0 },
 			{ "View Mode", kItems4_3, 6, 0 },
@@ -2254,16 +2255,17 @@ namespace host
 		IntengItem const kItems26_0[] =
 		{
 			{ "The level's weather...", 0x1b0001, 0x7370, IntengTag::None, IntengWork::Weather, -1, 12 },
+			{ "The level's look and play...", 0x1b0002, 0x7371, IntengTag::None, IntengWork::Weather, -1, 12 },
 		};
 		IntengItem const kItems26_1[] =
 		{
-			{ "Water Source (AvPx)", 0x1b0002, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
-			{ "Water Drain (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
+			{ "Water Source (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
+			{ "Water Drain (AvPx)", 0x1b0004, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
 		};
 		IntengItem const kItems26_2[] =
 		{
-			{ "Edit", 0x1b0004, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			{ "Delete", 0x1b0005, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+			{ "Edit", 0x1b0005, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
+			{ "Delete", 0x1b0006, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
 		};
 		IntengItem const kItems26_3[] =
 		{
@@ -2271,7 +2273,7 @@ namespace host
 		};
 		IntengMenu const kMenus26[] =
 		{
-			{ "Weather", kItems26_0, 1, 0 },
+			{ "Weather", kItems26_0, 2, 0 },
 			{ "Create", kItems26_1, 2, 0 },
 			{ "Object", kItems26_2, 2, 0 },
 			{ "Mode", kItems26_3, 1, -1 },

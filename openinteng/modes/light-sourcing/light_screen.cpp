@@ -1,4 +1,4 @@
-// light_screen.cpp: LIGHT SOURCING: the light picked by a click, its fields, its keys (attributes, copy / paste / drop / remove, the ambience, the write-back), Enter and Leave. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// light_screen.cpp: LIGHT SOURCING: the light picked by a click, its fields, its keys (attributes, copy / paste / drop / remove, the ambience, the write-back), Enter and Leave. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -65,6 +65,7 @@
 #include "save_copy.h"
 #include "level_save.h"
 #include "nobody_watching.h"
+#include "state_line.h"   // StateLine_Add: the scenario harness's state line
 #include "key_reader.h"
 #include "one_editor.h"
 #include "utilities.h"     // SaveFolder_UseThisFolder (SAVE-FOLDER-1)
@@ -83,7 +84,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -175,7 +176,7 @@
 #include "editor_keys.h"   // the editor's own key and message names
 
 // ---- Light Sourcing (M-3): a click on the view picks a light, and its numbers are typed in the field panel ----
-// (Added 2026-11-15 by Melanikus (Frost).) On the two Light Sourcing screens a click on the view picks the light nearest to the line it
+// (Added 2026-11-15.) On the two Light Sourcing screens a click on the view picks the light nearest to the line it
 // makes (light_pick.h), and the selected light's numbers show in the field panel and are typed there (the same editable record as any chunk).
 // inteng's own light keys (D drop, V paste, C copy, R remove, L fly, S on, X off, O overwrite) and the bar items that go with them (Toggle
 // on/off, Switch all on) are NOT here: their handlers (FUN_004ab860, FUN_004ac080, FUN_004ac240 and the others) are not read yet
@@ -210,8 +211,14 @@ void RelightTheView();
 void LightStateOfThisLevel();
 static void ForgetPlacedColours();
 
+// THE COPIED LIGHT is forgotten when the screen starts (inteng: its clipboard, DAT_00703e50, is 0 at the start, 0x4aa851) and when the level goes: the number of a light of one level, or the ID of a placed
+// light of it, means nothing in another
+void LightClipboardForget();
+
 void EnterLightSourcing()
 {
+	LightClipboardForget();
+
 	// the screen's start makes every light's record afresh (FUN_004ae5d0): each placed light's [5] is 0 again, its colour keys on its UP colour (TB-L5)
 	ForgetPlacedColours();
 
@@ -232,6 +239,13 @@ void EnterLightSourcing()
 
 	// the same call lights every shape with the level's lights (FUN_004ff010 for each, flags 0x1 and 0x10): the lights are worked out for the view at entry, as every later light change does
 	LightStateOfThisLevel();
+
+	// AT EVERY ENTRY THE DOORS ARE OPEN AND THE VERTEX NORMALS THE FILE'S (LS-6, decided 2026-12-26: as inteng). inteng's start opens the doors (DAT_00703e54 = 0 at 0x4aa60b) and loads
+	// the level again (FUN_004ae5d0 at 0x4aa857), so Doors > Close and the flat normals of a Hierarchy or Sequence pick (FUN_004b1720) last only until the screen is left. Which lights are
+	// on stays between visits of a level: ours, on purpose. The doors are opened as Doors > Open opens them (the view's shapes exchanged back), before the view is lit
+	lightState.SetDoorsClosed(false);
+	LevelView_SetDoorsClosed(false);
+	lightState.SetFlatNormals(false);
 	RelightTheView();
 }
 
@@ -245,8 +259,8 @@ void LeaveLightSourcing()
 	lightEntryTurnedGouraudOn = false;
 }
 
-// Light Sourcing's own state (light_state.h): which lights are on, whether the doors are closed. It is the editor's memory and writes nothing to a level; it starts afresh (every light on, doors open) when another
-// level is the one the editor holds.
+// Light Sourcing's own state (light_state.h): which lights are on, whether the doors are closed, whether the normals are flat. It is the editor's memory and writes nothing to a level. The doors
+// and the normals start afresh at every entry (EnterLightSourcing); every light is on again only when another level is the one the editor holds.
 host::LightState lightState;
 static std::string lightStateOfLevel;
 
@@ -530,6 +544,11 @@ static void SetPlacedColourDown(uint8_t const *id, bool down)
 	{
 		placedColourDownOf.erase(std::string((char const *)id, 8));
 	}
+}
+
+void LightClipboardForget()
+{
+	lightClipboard = LightClipboard();
 }
 
 static void ForgetPlacedColours()
@@ -921,7 +940,10 @@ bool RunLightKey(int32_t command)
 				return true;
 			}
 
-			int32_t const place[3] = { (int32_t)theCamera->x, (int32_t)theCamera->y, (int32_t)theCamera->z };
+			int32_t place[3];
+			double const cameraWorld[3] = { (double)theCamera->x, (double)theCamera->y, (double)theCamera->z };
+
+			host::LightFilePlaceOfWorld(cameraWorld, local_scale, place);   // the light's file place: the camera's world place over the level's scale (LS-4)
 			int32_t matrix[9];
 			bool const haveMatrix = LevelView_CameraMatrix(matrix);   // the camera's right, down and forward: the light's turn (FUN_004ab860 copies DAT_008f4f70)
 			host::LightData made84 = command == host::kScreenKeyLightPaste ? copied : host::LightDefaultDrop(haveMatrix ? matrix : nullptr);
@@ -1204,6 +1226,33 @@ void LightKeysEveryFrame()
 		return;
 	}
 
+	// the state line's lightplace: where the selected light stands in the FILE and in the WORLD (the file's place times the level's scale, as the marker is drawn), so a scene can say where a light is
+	// (only when nobody is watching: it reads the level's lights each frame)
+	if (NobodyWatching())
+	{
+		std::string placeWords = "none";
+		size_t selectedNow = 0;
+		std::vector<host::LightMarker> markers;
+
+		if (SelectedLight(&selectedNow) && host::LightScene_Markers(LevelObjects_OpenForEdit(), &markers) && selectedNow < markers.size())
+		{
+			double const scale = local_scale > 0.0 ? local_scale : 1.0;
+			placeWords = "light " + std::to_string((unsigned long long)selectedNow);
+
+			for (int axis = 0; axis < 3; axis++)
+			{
+				placeWords += (axis == 0 ? ", file " : " ") + std::to_string((long long)floor(markers[selectedNow].place[axis] + 0.5));
+			}
+
+			for (int axis = 0; axis < 3; axis++)
+			{
+				placeWords += (axis == 0 ? ", world " : " ") + std::to_string((long long)floor(markers[selectedNow].place[axis] * scale + 0.5));
+			}
+		}
+
+		StateLine_Add("lightplace", placeWords);
+	}
+
 	// The view distance (FUN_004aab60 0x4aac17: H adds 500000 and N takes 500000 away, never below 0; FUN_004ab120 every frame: a module whose distance from the camera, less its radius, is not under the distance is not drawn;
 	// the shared distance starts at 1,000,000). NAMED: the modules near the SELECTED light stay drawn in inteng (its second test), here only the camera's distance counts.
 	if (keyDown['H'] || keyDown['N'])
@@ -1224,7 +1273,10 @@ void LightKeysEveryFrame()
 
 		if (SelectedLight(&flying))
 		{
-			int32_t const place[3] = { (int32_t)theCamera->x, (int32_t)theCamera->y, (int32_t)theCamera->z };
+			int32_t place[3];
+			double const cameraWorld[3] = { (double)theCamera->x, (double)theCamera->y, (double)theCamera->z };
+
+			host::LightFilePlaceOfWorld(cameraWorld, local_scale, place);   // the light's file place: the camera's world place over the level's scale (LS-4)
 
 			host::LightPlace_Set(LevelObjects_OpenForEdit(), flying, place);
 		}

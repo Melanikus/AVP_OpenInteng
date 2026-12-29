@@ -1,4 +1,4 @@
-// bitmap_edit.cpp: see bitmap_edit.h. Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// bitmap_edit.cpp: see bitmap_edit.h. Written 2026-11-27 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 // Modified 2026-12-14 for the AvP port: a refused Rename or Replace takes back the folders and the file it made (rim_save.h's RimSave_TakeBack).
 #include "bitmap_edit.h"
@@ -240,7 +240,7 @@ namespace host
 			return false;
 		}
 
-		// THE NAME IS THE LEVEL'S, so hostile (Tao 3; Drake's review of 2a77529c, MUST 1): held to the game's own rule for a name from a level BEFORE a path is made
+		// THE NAME IS THE LEVEL'S, so hostile (Tao 3; the review of 2a77529c, MUST 1): held to the game's own rule for a name from a level BEFORE a path is made
 		// of it. The prefix alone isn't enough: "Custom\<level>\..\..\..\x" starts with it and climbs out of graphics. The game never opens such a name
 		// (projload.cpp holds every texture name to this rule), so it is never the level's own picture either
 		if (LevelFileName_WhyRefused(entry.c_str()))
@@ -268,7 +268,7 @@ namespace host
 			return BitmapEditResult::BadCall;
 		}
 
-		// A NAME THE GAME WON'T OPEN is refused before any path is made of it, so nothing is read through it (Tao 3; Drake's review of 2a77529c, MUST 1). The
+		// A NAME THE GAME WON'T OPEN is refused before any path is made of it, so nothing is read through it (Tao 3; the review of 2a77529c, MUST 1). The
 		// name itself is left out of the words: it is the level's, and may hold anything the rule refuses
 		if (char const *const refused = LevelFileName_WhyRefused(entry.c_str()))
 		{

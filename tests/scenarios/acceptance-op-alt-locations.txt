@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, OP close-out OP-34..OP-38 and OP-91): Object Placement's Alt Locations on his path (Invasion, the file opened as a double click; switch3, a placed object).
+# ACCEPTANCE (red first; 11-17, OP close-out OP-34..OP-38 and OP-91): Object Placement's Alt Locations on the path (Invasion, the file opened as a double click; switch3, a placed object).
 # OP-34 Add new (FUN_004df820): with no locations, location 0 = where the object is, then a NEW one appended and made current: "Location 1/2" (FUN_004df3c0's line, the shown one from 0).
 # Move relative moves it. OP-91: ',' (slot 0xd87afc) = Prev (FUN_004df990): the current location takes the place now, the object goes to the one before ("Location 0/2"); '.' = Next.
 # OP-37 the bar's Prev / Next the same. OP-36 Assign Group Number (FUN_004dfa60): inteng's number window (FUN_00474170) starting at the group, 0; 3, Return: "Location group 3".
@@ -98,7 +98,7 @@ wait 300
 expect-field-has hierarchylines Location 0/2
 picture 5
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} alt switch3=2,3
+verify verify_objects.exe {copy} alt switch3=2,3
 
 # ---- OP-35: Delete Current: the next location on the object, then one left: no locations
 click-bar Alt Locations > Delete Current

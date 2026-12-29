@@ -1,11 +1,11 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's "Add JPEG in beta.0"): A JPEG dropped on the editor's window off the Video screen opens the Import texture form
+# ACCEPTANCE (red first; 2026-11-24, the owner's "Add JPEG in beta.0"): A JPEG dropped on the editor's window off the Video screen opens the Import texture form
 # as a PNG does; Ok makes it a texture of the open level, graphics\Custom\Statue\photo01.RIM in the run's own data copy, offered in Texture Map at once and put on a
 # polygon by Prev Texture. THE PICTURE: a 128 x 128 JPEG (the stock textures' own size), a smooth blue-green ramp, made fresh by Windows' own JPEG encoder
 # (tests/scenarios/verify_jpeg.cpp: the repository holds no picture, and Node has no JPEG encoder). The editor decodes it with Windows' own JPEG decoder, made by
 # its class, never WIC's any-decoder path (image_import.h).
 # RED on exe-cache/2143de03.exe (PNG and BMP only): the drop says "Not taken: photo.jpg is not a picture the editor takes (.png, .bmp)", and no form opens.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-jpeg-proofs/verify_jpeg.exe make {datadir}/import/photo.jpg 128
+make-level verify_jpeg.exe make {datadir}/import/photo.jpg 128
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
 pictures on

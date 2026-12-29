@@ -1,5 +1,5 @@
 // draw_chain_stand_in.cpp: stands in for AvPx's R_DrawScreenToChain until the editor's avpx pin carries it (see draw_chain.h). Written
-// 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // What the real one does: clears the chain's back buffer to background, runs fill(context) to put the screen's text on the game's screen
 // list, draws that into the chain at width by height, and presents it, giving back true. What this does instead: nothing at all, and it

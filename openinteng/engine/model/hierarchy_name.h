@@ -1,5 +1,4 @@
-// hierarchy_name.h: the name rule of inteng's Hierarchy-mode "Copy Hierarchy" command (0x49, FUN_0047b170). Hierarchy mode, slice 4. Written 2026-11-15 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// hierarchy_name.h: the name rule of inteng's Hierarchy-mode "Copy Hierarchy" command (0x49, FUN_0047b170). Hierarchy mode, slice 4. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. Copy Hierarchy (out\dump-all-2.txt "== FUN_0047b170"): with NO hierarchy selected (view +0x20 is 0) nothing happens, no message. Otherwise the prompt "Type
 // name of new hierarchy" is offered with the last name typed (DAT_00606824); on OK an EMPTY name does nothing (0x47b1e4); else every OBJCHIER chunk of the file is looked at

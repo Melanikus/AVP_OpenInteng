@@ -1,4 +1,4 @@
-// See menu_bar.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// See menu_bar.h. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "menu_bar.h"
@@ -139,12 +139,23 @@ namespace ui
 			{
 				const MenuItem &item = menu.items[i];
 
+				// A blank row: no words, no keys, no tag, no cascade and no action, so nothing to check and no action to count (any number of them may stand in a bar)
+				if (item.blank)
+				{
+					if ((item.name && item.name[0] != 0) || item.keys || item.tag || item.action != 0 || item.subItems || item.subCount > 0)
+					{
+						return false;
+					}
+
+					continue;
+				}
+
 				if (!IsWords(item.name, kMenuNameMost) || (item.keys && !IsWords(item.keys, kMenuKeysMost)) || item.action <= 0)
 				{
 					return false;
 				}
 
-				// A tag, when there is one, is plain words too: no tag is null, never empty (Added 2026-11-15 by Melanikus (Frost), A6.)
+				// A tag, when there is one, is plain words too: no tag is null, never empty (Added 2026-11-15, A6.)
 				if (item.tag && !IsWords(item.tag, kMenuTagMost))
 				{
 					return false;
@@ -179,6 +190,18 @@ namespace ui
 			}
 		}
 
+		// a blank row is off for good: never lit, never picked
+		for (size_t m = 0; m < newCount; m++)
+		{
+			for (size_t i = 0; i < newMenus[m].count; i++)
+			{
+				if (newMenus[m].items[i].blank)
+				{
+					enabled[m][i] = false;
+				}
+			}
+		}
+
 		menus = newMenus;
 		count = newCount;
 		return true;
@@ -190,7 +213,7 @@ namespace ui
 		{
 			for (size_t i = 0; i < menus[m].count; i++)
 			{
-				if (menus[m].items[i].action == action)
+				if (!menus[m].items[i].blank && menus[m].items[i].action == action)
 				{
 					enabled[m][i] = on;
 				}
@@ -211,7 +234,7 @@ namespace ui
 		{
 			for (size_t i = 0; i < menus[m].count; i++)
 			{
-				if (menus[m].items[i].action == action)
+				if (!menus[m].items[i].blank && menus[m].items[i].action == action)
 				{
 					checked[m][i] = on;
 				}
@@ -308,7 +331,7 @@ namespace ui
 
 		// With a menu open, the pointer on ANOTHER title opens that title's menu, with no press: inteng's menu loop opens the drop-down of the item under the pointer as soon as it
 		// differs from the one before (FUN_004b7dd0 0x4b81de-0x4b82da; reassess/dialog-look-drake.md BAR-5). Nothing is lit in it yet; a press's gesture goes on, so its release on an item
-		// of the new menu picks it, as inteng's. (With no menu open the pointer opens nothing: the first needs a press, BAR-4.) (Modified 2026-11-16 by Melanikus (Drake).)
+		// of the new menu picks it, as inteng's. (With no menu open the pointer opens nothing: the first needs a press, BAR-4.) (Modified 2026-11-16.)
 		for (size_t m = 0; m < count; m++)
 		{
 			if ((int)m != open && BoxHolds(TitleBox(m), x, y))
@@ -344,9 +367,9 @@ namespace ui
 
 		size_t const item = first + (size_t)(((int64_t)y - drop.y) / itemHeight);
 
-		if (item >= menus[open].count || (int)item == lit)
+		if (item >= menus[open].count || (int)item == lit || menus[open].items[item].blank)
 		{
-			return false;
+			return false;   // a blank row is never lit
 		}
 
 		lit = (int)item;
@@ -398,6 +421,11 @@ namespace ui
 		}
 
 		// An item that's off is never picked: the menu stays open, and the editor is told which, to say why on the status line
+		if (menus[open].items[item].blank)
+		{
+			return MenuAnswer::Nothing;   // a blank row picks nothing, and says nothing: the menu stays open
+		}
+
 		if (!enabled[open][item])
 		{
 			refused = menus[open].items[item].action;
@@ -707,6 +735,11 @@ namespace ui
 		}
 
 		// An item that's off is never picked: the menu stays open, and the editor is told which, to say why on the status line
+		if (menus[open].items[item].blank)
+		{
+			return MenuAnswer::Nothing;   // a blank row picks nothing, and says nothing: the menu stays open
+		}
+
 		if (!enabled[open][item])
 		{
 			refused = menus[open].items[item].action;

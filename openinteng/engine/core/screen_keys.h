@@ -1,4 +1,4 @@
-// screen_keys.h: the KEYS inteng's screens read themselves (not the menus' items), as a table: which key does which inteng command on which screen. Written 2026-11-15 by Melanikus (Drake) for
+// screen_keys.h: the KEYS inteng's screens read themselves (not the menus' items), as a table: which key does which inteng command on which screen. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The keys' sources: inteng's key flags (the exe's key array: the flag of a key is 0xd87a40 plus its code, so 'N' is
 // 0xd87a8e), each read from the screen's own handler (AvP-docs\engine\inteng\inteng-menus.md, the "key" column, and the dumps named below); the help texts (inteng-help-keys.md) list more keys than the
 // handlers read: a help line with no key flag in its handler is not in the table (it is marked "not in AvP's code" in drake-help-keys.md).
@@ -7,7 +7,9 @@
 //  Module Linking (FUN_004c1a90):    H 0x96 Hide, U 0x98 Un-hide all, L 0x9a Un-hide last, S 0xc8 Set Current, Shift+S (the continuous base: kScreenKeyLinkFollow), N 0x32 Normal, B 0x34 Branch, C 0x40 Close
 //                                    Branch, O 0x42 Open Branch, D 0x36 Delete, 7 0x48 Filled, 8 0x46 Polyline, 9 0x47 Filled Polyline, 0 0x4a Mixed, V 0x4b Only Draw Linked Modules.
 //  Waypoint (FUN_00583d00 / FUN_00584ee0 / FUN_00585750): by the mode of the screen, see the table in screen_keys.cpp.
-//  Light Sourcing (FUN_004aab60):    S switches the selected light on, X off (kScreenKeyLightOn / kScreenKeyLightOff).
+//  Light Sourcing (FUN_004aab60):    S switches the selected light on, X off (kScreenKeyLightOn / kScreenKeyLightOff); B the headlight; C copies the light, D drops a new one at the camera, V pastes the copy there,
+//                                    R removes, O copies the clipboard light over the selected one, I toggles its visibility, U takes its changed flag out; < and > choose the attribute; F works the lighting out
+//                                    again; Return is the write-back of Exit; L makes the selected light follow the camera on and off; T and P are a placed light's up / down colour and its properties; K picks the colour (ours).
 #pragma once
 
 #include <stddef.h>

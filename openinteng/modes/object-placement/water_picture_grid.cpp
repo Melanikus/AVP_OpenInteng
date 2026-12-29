@@ -1,5 +1,5 @@
-// water_picture_grid.cpp: see water_picture_grid.h. Written 2026-12-01 by Melanikus (Frost) for AVP_OpenInteng; one long scrolled grid of every picture,
-// Melanikus (Vasquez), 2026-12-01. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// water_picture_grid.cpp: see water_picture_grid.h. Written 2026-12-01 for AVP_OpenInteng; one long scrolled grid of every picture,
+// Melanikus, 2026-12-01. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
 #include "TextureManager.h"        // Tex_CheckExists, Tex_CreateFromRIM, Tex_Release, Tex_GetRealSize

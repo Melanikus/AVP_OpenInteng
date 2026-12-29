@@ -2,7 +2,7 @@
 // made by someone who built none of it (the non-builder's check for the Hierarchy MVP). It runs on a REAL level (the program arguments after the folder: the first
 // level that holds a hierarchy is used): each command is done on a freshly opened level through hierarchy_edit.h (what hierarchy_mode.h calls), the level is SAVED AS A
 // COPY and loaded again with the game's loader, and the result is compared with what the command promises, counted from the level's own bytes (the chunk names are counted
-// in the unpacked image, not through the code under test). Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// in the unpacked image, not through the code under test). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // USE: host_hierarchy_check_test.exe <a folder it may write its copies into> <a level .rif> [more levels]. With fewer arguments it says so and passes.

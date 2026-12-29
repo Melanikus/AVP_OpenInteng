@@ -1,4 +1,4 @@
-// movable_live.cpp: see movable_live.h. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// movable_live.cpp: see movable_live.h. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "movable_live.h"
 
@@ -97,6 +97,17 @@ namespace host
 	bool MovableLive_PoseOfVirtual(uint8_t const id[8], MovablePose *pose)
 	{
 		if (!active || !pose || !id || liveRef.kind != MovableKind::VirtualObject || memcmp(id, liveRef.id, sizeof(liveRef.id)) != 0)
+		{
+			return false;
+		}
+
+		*pose = livePose;
+		return true;
+	}
+
+	bool MovableLive_PoseOfLight(size_t number, MovablePose *pose)
+	{
+		if (!active || !pose || liveRef.kind != MovableKind::Light || liveRef.number < 0 || (size_t)liveRef.number != number)
 		{
 			return false;
 		}

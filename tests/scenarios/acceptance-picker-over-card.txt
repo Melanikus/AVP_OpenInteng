@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, the owner: "Gray thingie over my scroll bar!", then "It should be drawing using inteng look and overlayed by our shapes"):
-# THE PLACEMENT PICKER IS DRAWN OVER THE OBJECT'S CARD, AND THE CARD IS IN INTENG'S LOOK (his choice (a), through Bishop 2: white letters straight on the view, no box,
+# ACCEPTANCE (red first; 2026-11-23, the owner: "Gray thingie over my scroll bar!", then "It should be drawing using inteng look and overlayed by our shapes"):
+# THE PLACEMENT PICKER IS DRAWN OVER THE OBJECT'S CARD, AND THE CARD IS IN INTENG'S LOOK (the choice (a), through Bishop 2: white letters straight on the view, no box,
 # as inteng's own info lines in Object Placement). With a current object in Object Placement, its field panel (the card at the top right of the view) was drawn
 # over the picker: the frame drew the picker first, then the panels (the list, the card, the status line), then the bar and dialogs. Now the picker is drawn between the
 # panels and the bar (panel_pass.h overPanels): over the card, under the bar and every dialog. The card stays while the picker is open (the state line's fieldpanel).
@@ -8,8 +8,8 @@
 # without the card. Then the picker closed: the card as before.
 # RED on exe-cache/7e19f292.exe (the owner's build, 576b43c8): the card over the scroll bar and Glass01 (dietrich-proofs/pickercard-probe-7e19f292, panels-3.png).
 #ini DataFolder={datadir}-picker-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -41,9 +41,9 @@ wait-field picker drawn 25 20000
 expect-field-not-has fieldpanel none
 picture 3
 # the SCROLL BAR (opaque, x 884, y 76-556, inside the card's place) drawn exactly as without the card: the picker is over the card. The top right TILE is no
-# longer compared (Vasquez, 2026-11-23, carried from my review of 92175055, measured): the card lies UNDER the picker by design and shows wherever the picker
+# longer compared (2026-11-23, carried from my review of 92175055, measured): the card lies UNDER the picker by design and shows wherever the picker
 # draws nothing of its own: between the letters of a tile's name (0.413 of Glass01's name line changed, on still pictures) and, with the live panes, round
-# each turning shape (Frost's draw path: 0.398 of the tile changed). Only the bar covers its whole box, so only the bar proves the order
+# each turning shape (the draw path: 0.398 of the tile changed). Only the bar covers its whole box, so only the bar proves the order
 expect-pixels-same-since 1 panels 884 76 16 480 0.01
 
 # ---- the picker closed: the card as before it opened
@@ -53,7 +53,7 @@ expect-field-not-has fieldpanel none
 picture 4
 expect-pixels-same-since 2 panels 856 32 152 258 0.02
 
-# ---- THE TILES' LAYER OVER THE CARD (Frost's NIT on 2bd7323d: "nothing now proves the live panes' composite stays OVER the card"; Vasquez 2026-11-24). Since the
+# ---- THE TILES' LAYER OVER THE CARD (the NIT on 2bd7323d: "nothing now proves the live panes' composite stays OVER the card"; 2026-11-24). Since the
 # owner's 10% padding the grid rarely reaches the card: MEASURED, at this 1008 x 729 frame the last column ends 4 px before it, at 704 x 521 3 px before, and at
 # 1100 x 800 (the outer 1116 x 839) the top right tile, Fmvscreen at 854-950, lies 15 px over the card (935-1100), the most any width gives. There, right of
 # the tile's shape (x 936-948, y 86-178), the card's white letters ("Mass", "Integrity", "Tell", "Explosion", "Turn", "Event") start. The picker paints, in one

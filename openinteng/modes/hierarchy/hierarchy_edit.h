@@ -1,6 +1,6 @@
 // hierarchy_edit.h: the data side of inteng's Hierarchy-mode commands that add, take away, rename or resize a chunk: Copy Hierarchy (0x49), the shape set collection
 // commands Create / Rename / Delete / Voice Index (0x53, 0x57, 0x54, 0x59) and a sequence's Platform speed / angle (0x4a, 0x4b). P11, Hierarchy slice 5. Written 2026-11-15 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT WORKS (as module_data_edit.h and object_edit.h): the open level is written out as the next save would write it (OpenLevelFile::BuildLevel), the chunk is added, cut
 // or made again in those bytes, the sizes of the chunks around it are made again, and OpenLevelFile::ReplaceLevel reads the result with the game's own loader and swaps it in
@@ -238,7 +238,7 @@ namespace host
 	HierarchyEditResult HierarchyEdit_SkinPoints(OpenLevelFile *file, std::string const &objectName, std::vector<int32_t> *points);
 
 	// The polygons of that shape (its SHPPOLYS), four point numbers each (the fourth -1 for a triangle; a number of no point ends a polygon, one of fewer than three is left out): what the
-	// vertex selection's click must be on (FUN_00485290: FUN_00559720 gives the object under the pointer by its polygons; vertex_pick.h). Vasquez 2026-11-17.
+	// vertex selection's click must be on (FUN_00485290: FUN_00559720 gives the object under the pointer by its polygons; vertex_pick.h). 2026-11-17.
 	HierarchyEditResult HierarchyEdit_SkinFaces(OpenLevelFile *file, std::string const &objectName, std::vector<int32_t> *faces);
 
 	// Shift + V (Add selected vertices to selected bone, inteng's FUN_0047acf0 -> FUN_0041f8c0): each point is taken out of the bone that holds it and put at the end of that bone's points (the bone is made

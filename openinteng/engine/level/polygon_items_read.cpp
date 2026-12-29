@@ -1,4 +1,4 @@
-// See polygon_items.h: the part that reads the level file (the pure walk is in polygon_items.cpp). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See polygon_items.h: the part that reads the level file (the pure walk is in polygon_items.cpp). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "polygon_items.h"
 
@@ -71,11 +71,12 @@ namespace host
 		return false;
 	}
 
-	bool PolygonItems_ShapeHasOwnPictureList(File_Chunk *level, uint8_t const *id)
+	// The SHPEXTFL chunk of the shape of the object with this ID, or null (no such object, no shape, or no such chunk)
+	static Chunk *ExternalFileChunkOf(File_Chunk *level, uint8_t const *id)
 	{
 		if (!level || !id)
 		{
-			return false;
+			return nullptr;
 		}
 
 		List<Object_Chunk *> found;
@@ -92,12 +93,23 @@ namespace host
 			}
 
 			Shape_Chunk *const shape = object->get_assoc_shape();
-			Chunk *const external = shape ? shape->lookup_single_child("SHPEXTFL") : nullptr;
 
-			return external && static_cast<Chunk_With_Children *>(external)->lookup_single_child("BMPLSTST") != nullptr;
+			return shape ? shape->lookup_single_child("SHPEXTFL") : nullptr;
 		}
 
-		return false;
+		return nullptr;
+	}
+
+	bool PolygonItems_ShapeHasExternalFile(File_Chunk *level, uint8_t const *id)
+	{
+		return ExternalFileChunkOf(level, id) != nullptr;
+	}
+
+	bool PolygonItems_ShapeHasOwnPictureList(File_Chunk *level, uint8_t const *id)
+	{
+		Chunk *const external = ExternalFileChunkOf(level, id);
+
+		return external && static_cast<Chunk_With_Children *>(external)->lookup_single_child("BMPLSTST") != nullptr;
 	}
 
 	bool PolygonItems_ModuleObject(File_Chunk *level, char const *name, int32_t const world[3], double scale, uint8_t id[8])

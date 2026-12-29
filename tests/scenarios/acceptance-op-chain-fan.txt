@@ -1,5 +1,5 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's fourth chain (AvP-docs/director/strategy-100/PLAN.md THEN; Drake 2026-11-17): a FAN placed, given its strategy (75), its lines
-# changed, saved and read back, on his path on Invasion (a read-only stock copy, the file opened as a double click):
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's fourth chain (AvP-docs/director/strategy-100/PLAN.md THEN; 2026-11-17): a FAN placed, given its strategy (75), its lines
+# changed, saved and read back, on the path on Invasion (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find Fan1 (the level's fan), the view put 5 m ahead of the start view, P (Create > With shape > Selected, OP-26): "chainF" made at the view;
 #    Fan1's shape has no outside file name, so P copies the whole object, its Fan and track with it (the status line says so; picture 1). Then Find switch3, the view 6.5 m ahead
 #    of chainF's, P: "chainFs". Mode > Exit (saves).
@@ -8,7 +8,7 @@
 # 3. File > Save a copy; the game's loader reads the copy: chainF a Fan (75) with speed_up_time 5, slow_down_time 7, fan_wind_strength -250, every other strategy byte for byte.
 # NO OP EDIT STEP: Object Placement's Edit of a placed shape edits its Simple Object properties (OP-130), which live in a 62; a fan has a 75, so a fan's edit is its view's.
 # 4. Targeted by a switch: Find Object chainFs (the camera at the start view), Assign Strategy (Yes) > Multi Switch, T, a click on chainF's blade, Return: chainF is its target, on
-#    (new objects are drawn since Dietrich's view-gap fix 075ee904). The copy: chainFs holds chainF, on.
+#    (new objects are drawn since the view-gap fix 075ee904). The copy: chainFs holds chainF, on.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -64,7 +64,7 @@ click-button Yes
 expect-dialog Select Strategy
 picture 2
 click-button Fan
-# the Fan opens its FORM now (strategy_forms_modules.cpp FanRows, Drake 2026-11-24): its three boxes, written at Ok
+# the Fan opens its FORM now (strategy_forms_modules.cpp FanRows, 2026-11-24): its three boxes, written at Ok
 expect-dialog chainF : Fan
 expect-dialog-text 10|10|100
 form-field 1 5
@@ -117,5 +117,5 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainF speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also chainFs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainFs targets 1 target.0 chainF target_request.0 1 also chainF also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainF speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also chainFs also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} chainFs targets 1 target.0 chainF target_request.0 1 also chainF also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

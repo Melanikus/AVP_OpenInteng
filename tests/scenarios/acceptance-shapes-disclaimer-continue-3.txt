@@ -1,4 +1,4 @@
-# PROOF (Drake 2026-11-29), part 3 of acceptance-shapes-disclaimer-continue-1 (#ini-keep): a map not by Rebellion that places only shapes stock has (Statue
+# PROOF (2026-11-29), part 3 of acceptance-shapes-disclaimer-continue-1 (#ini-keep): a map not by Rebellion that places only shapes stock has (Statue
 # with one chunk added that nothing reads) asks nothing: scanned in memory, nothing new, listed.
 #ini-keep
 start-args {datadir}-shapemaps/Statue-stockonly.rif

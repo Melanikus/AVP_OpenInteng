@@ -1,4 +1,4 @@
-// See placed_sounds_game.h. Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See placed_sounds_game.h. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "3dc.h"
 #include "inline.h"
@@ -361,7 +361,7 @@ namespace host
 		return loaded;
 	}
 
-	// EVERY SOUND THE GAME PLAYS NOW (Vasquez 2026-11-24, for the owner's looping "gun reload" sound): each active slot's sample by its wav name (the level's own
+	// EVERY SOUND THE GAME PLAYS NOW (2026-11-24, for the owner's looping "gun reload" sound): each active slot's sample by its wav name (the level's own
 	// bytes, so only letters, digits and . _ - are shown, the rest as ?, at most 60 of them), and whether it loops, is placed in 3D, is held by a handle
 	// ("ref": one of ours) or paused. A held sound playing another sample than its own is seen here
 	std::string PlacedSounds_GameSoundsWords()

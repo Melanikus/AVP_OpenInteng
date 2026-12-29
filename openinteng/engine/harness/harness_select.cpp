@@ -1,4 +1,4 @@
-// See harness_select.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (checkpoint 1's select step). AVP_OpenInteng's own
+// See harness_select.h. Written 2026-11-14 for AVP_OpenInteng (checkpoint 1's select step). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "harness_select.h"

@@ -1,4 +1,4 @@
-// The test for All stock maps' words, form, progress line and report (openinteng/engine/core/all_stock_maps_ui.h). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng
+// The test for All stock maps' words, form, progress line and report (openinteng/engine/core/all_stock_maps_ui.h). Written 2026-11-22 for AVP_OpenInteng
 // (the owner's wishlist item 5: "Give them the full options bellow our disclaimer, make our disclaimer shorter"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
@@ -7,7 +7,7 @@
 // THE PROGRESS LINE, THE END WORDS AND THE REPORT PAGES: what each says, every line inside the screen, every page inside its lines, nothing lost between pages.
 // THE END STAGE: plain "done" adds nothing; "done, but the level open before ... could not be opened again" is said on the status line, in the pages
 // (under the count) and in the log (last), as the safe text rule makes it.
-// "SAVE YOUR LEVEL FIRST?" (Dietrich 2026-11-23, Bishop 2's order after the owner's first real test): the question first, what each answer does, Yes / No /
+// "SAVE YOUR LEVEL FIRST?" (2026-11-23, Bishop 2's order after the owner's first real test): the question first, what each answer does, Yes / No /
 // Cancel answering Ok / No / Escape, every part inside inteng's box, the buttons under the words and apart, and a taller box when the letters are taller.
 // THE LOG LINES: the count, then a line a level, each "All stock maps: <HEADING> <file>...". A HOSTILE NAME (control bytes, a new line, "%s"): every byte
 // outside the space to the tilde shown and logged as '?', "%s" as the letters it is.
@@ -379,7 +379,7 @@ static void TheReport()
 	Check(hostileEnd == "All stock maps: 1 of 1 levels changed; done, but ?[2J?X%s (the report is open)", "a hostile end stage as the safe text rule makes it: \"" +
 		hostileEnd + "\"");
 
-	// A FULL PATH IN A REASON (Vasquez's review, SHOULD: LevelSave_Over's and the reopen's words end with the target's whole path): the pages (inteng's
+	// A FULL PATH IN A REASON (the review, SHOULD: LevelSave_Over's and the reopen's words end with the target's whole path): the pages (inteng's
 	// text screen, which the owner records) show only the file's name; the log keeps the path
 	std::vector<AllStockMapsLevel> pathy;
 	pathy.push_back(Level("derelict.RIF", StockMapOutcome::Refused, "the save refused it: C:\\Users\\someone\\Games\\avp_rifs\\derelict.RIF", true, false, 1));

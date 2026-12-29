@@ -1,4 +1,4 @@
-// See view_surface.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See view_surface.h. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE DIRECT3D 9 SIDE (view_surface.cpp until 2026-12-19; Windows builds it). The OpenGL side is view_surface_gl.cpp.

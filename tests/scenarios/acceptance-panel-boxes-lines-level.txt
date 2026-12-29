@@ -1,4 +1,4 @@
-# THE PANELS' BOXES OVER A LEVEL DRAWN AS LINES (2026-12-09; his report: "when I left object placement mode I saw the menu background not
+# THE PANELS' BOXES OVER A LEVEL DRAWN AS LINES (2026-12-09; the report: "when I left object placement mode I saw the menu background not
 # draw/weird", on MelPyth_hnpcmarine.RIF). That file's 15 pictures can't be loaded, so Construction draws its 161 polygons as white lines.
 # The bar's blue box and the Mode menu's blue box must still be drawn under their words: from the open, in Object Placement, and back in
 # Construction after Mode > Exit. Before the fix the Construction boxes were black (0.0000 of each box blue) and only the words showed.

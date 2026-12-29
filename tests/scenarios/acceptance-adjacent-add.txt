@@ -25,4 +25,4 @@ expect-status adjacent
 item 0xa
 expect-screen Construction
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_adjacent/verify_adjacent.exe {orig} {copy} reorder 54 80
+verify verify_adjacent.exe {orig} {copy} reorder 54 80

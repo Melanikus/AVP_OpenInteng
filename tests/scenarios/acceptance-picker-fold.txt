@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-24; the owner: "dedupe those", Bishop's approval): A STOCK PICKUP AND ITS CONFLICT VARIANT ARE ONE SURFACE, SO ONE TILE.
+# ACCEPTANCE (red first; 2026-11-24; the owner: "dedupe those", the approval): A STOCK PICKUP AND ITS CONFLICT VARIANT ARE ONE SURFACE, SO ONE TILE.
 # The first start's search names a second copy of a stock name <name>_<level> ("sadar_stat101_m"); MEASURED (AvP-docs/tools/vasquez/probe-resized-pairs, each
 # pair extracted by the editor's own extractor from its stock levels): pulse, smrtam01, sadar and pboost each have a variant with every point EXACTLY the plain
 # one's and its triangle pairs merged into quads (sadar.rif 124 triangles; sadar_stat101_m 8 triangles and 58 quads, 124 in all). The picker grouped them only
@@ -7,15 +7,15 @@
 # triangles cut along either diagonal, with the same places, picture, item type and flags; every triangle used once): the plain name shown, its file drawn
 # and placed (what Quick-create takes), the variant named in the tile's copies (pickerfolded), as a lookalike is.
 # THE SCENARIO'S OWN GAME ({datadir}-fold-game, tests/scenarios/make_shape_game.cpp, each file by the editor's own extractor): Invasion (it holds neither name); in
-# <game>\Tools\shape_rifs the old tools' pack's Pboost.RIF (a read copy of the owner's, owner-pack-copy: HIS CASE, the pack first in the lookup order); in
+# <game>\Tools\shape_rifs the old tools' pack's Pboost.RIF (a read copy of the owner's, owner-pack-copy: THE CASE, the pack first in the lookup order); in
 # <game>\shape_rifs sadar.rif (Lockdown4), sadar_stat101_m.rif (Stat101_M's sadar, named as the search names it), pboost.rif (Area52: behind the pack's, same
 # name), pboost_jockeycoop.rif (jockeycoop's pboost), and sadar_var001.rif (sadar with its first point moved 1 mm: ANOTHER surface, keeps its own tile).
 # RED on the exe before the fold (vasquez-resized e90fc73f's code, 6b262fc8.exe): sadar_stat101_m and pboost_jockeycoop have their own tiles; nothing is folded.
 #ini DataFolder={datadir}-fold-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF Lockdown4.rif sadar shape_rifs variants1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF Stat101_M.rif sadar named:sadar_stat101_m
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/Pboost.RIF
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF jockeycoop.RIF pboost named:pboost_jockeycoop
+make-level make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF Lockdown4.rif sadar shape_rifs variants1
+make-level make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF Stat101_M.rif sadar named:sadar_stat101_m
+make-level make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF Area52.RIF pboost shape_rifs pack:C:/Users/Melanikus/source/AvP-builds-excluded/owner-pack-copy/Pboost.RIF
+make-level make_shape_game.exe {datadir}-fold-game {datadir} Invasion.RIF jockeycoop.RIF pboost named:pboost_jockeycoop
 level {datadir}-fold-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -52,7 +52,7 @@ wait-field pickershown waiting 0 20000
 expect-field-has pickertyped sadar~weapon: SADAR
 key Enter
 # (sadar is selected already, by the click above: Enter places it) no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse; as f3a761dc moved eight others)
+# in the view puts it down (the attach to the mouse; as f3a761dc moved eight others)
 expect-field-has pickerattach sadar0 following
 click-win 504 420
 expect-field pickerattach off
@@ -62,4 +62,4 @@ expect-status placed as weapon: SADAR (the game's Type 2, ExtraData 5)
 picture 2
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-fold-game/avp_rifs/Invasion.RIF {copy} sadar0 size 52 Type 2 ExtraData 5 mass 50
+verify verify_strategy.exe {datadir}-fold-game/avp_rifs/Invasion.RIF {copy} sadar0 size 52 Type 2 ExtraData 5 mass 50

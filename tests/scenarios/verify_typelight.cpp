@@ -1,6 +1,6 @@
 // verify_typelight: the check of a scenario that gave a placed object the Type "Placed light" (16) in Object Placement's Edit and left the mode: inteng's save FUN_004e1f90 (0x4e2cd5-0x4e2dd8)
 // makes such an object a DEFAULT placed light (a PLOBJLIT); read back through the game's own loader.
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-closeout-frost.md
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-closeout-frost.md
 // TB-L2 and openinteng/modes/object-placement/simple_object_edit.h.
 //
 // USE: verify_typelight.exe <the level the editor opened> <the copy it saved> <the object> <the range the default light has: 1,000,000 / (100 x the level's scale), cut toward 0; or "scale" to work it out
@@ -24,6 +24,7 @@
 #include "environment_chunk.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -112,6 +113,17 @@ static int32_t Word(std::vector<unsigned char> const &bytes, size_t at)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_typelight", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 5)
 	{
 		printf("verify_typelight: <opened level> <copy> <object> <range>\n");

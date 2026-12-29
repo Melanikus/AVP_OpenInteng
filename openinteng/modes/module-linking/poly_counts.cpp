@@ -1,4 +1,4 @@
-// See poly_counts.h. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See poly_counts.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "poly_counts.h"
 
@@ -73,6 +73,59 @@ namespace host
 		}
 	}
 
+	void PolyLinkLevel::Build(std::vector<PolyLinkTarget> const &all)
+	{
+		objects = all;
+		placesOf.clear();
+
+		for (size_t at = 0; at < objects.size(); at++)
+		{
+			placesOf[objects[at].number].push_back(at);
+		}
+	}
+
+	// An object is used up when it is taken, and the first not used up is always the first not passed: so for each number it is enough to know how far along its places the items have
+	// come (the module itself is used first: its place is passed over when it is met)
+	void PolyCounts_AddLinked(PolyLinkLevel const &level, size_t self, int32_t const *wanted, size_t items, int32_t *count, int32_t *seen)
+	{
+		std::map<int32_t, size_t> along;
+
+		for (size_t i = 0; i < items; i++)
+		{
+			const std::map<int32_t, std::vector<size_t>>::const_iterator found = level.placesOf.find(wanted[i]);
+
+			if (found == level.placesOf.end())
+			{
+				continue;
+			}
+
+			std::vector<size_t> const &places = found->second;
+			size_t &at = along[wanted[i]];
+
+			while (at < places.size() && places[at] == self)
+			{
+				at++;
+			}
+
+			if (at >= places.size())
+			{
+				continue;
+			}
+
+			PolyLinkTarget const &taken = level.objects[places[at]];
+
+			if (taken.hasShape)
+			{
+				at++;
+				(*seen)++;
+
+				int64_t const sum = (int64_t)*count + taken.count;
+
+				*count = sum > 0x7fffffff ? 0x7fffffff : (int32_t)sum;
+			}
+		}
+	}
+
 	size_t PolyCounts_Read(File_Chunk *level, std::vector<PolyCountRow> *rows)
 	{
 		if (!rows)
@@ -104,6 +157,20 @@ namespace host
 			}
 
 			ObjectKeys const keys(level);
+			std::vector<PolyLinkTarget> targets;
+			PolyLinkLevel linkLevel;
+
+			targets.reserve(objects.size());
+
+			for (Object_Chunk *const one : objects)
+			{
+				Shape_Chunk *const shape = one->get_assoc_shape();
+				PolyLinkTarget target = { (int32_t)one->object_data.index_num, shape != nullptr, shape ? CountOfShape(shape) : 0 };
+
+				targets.push_back(target);
+			}
+
+			linkLevel.Build(targets);
 
 			for (size_t at = 0; at < objects.size() && rows->size() < kPolyCountRowsMost; at++)
 			{
@@ -150,36 +217,17 @@ namespace host
 
 					if (row.linked)
 					{
-						// objects not yet used: all but this one
-						std::vector<bool> used(objects.size(), false);
+						// the objects not yet used (all but this one) are taken in the order of the list's items
+						std::vector<int32_t> wanted;
 
-						used[at] = true;
+						wanted.reserve((size_t)links->num_array_items);
 
 						for (int i = 0; i < links->num_array_items; i++)
 						{
-							int32_t const wanted = (int32_t)links->vmod_array[i].object_index;
-
-							for (size_t j = 0; j < objects.size(); j++)
-							{
-								if (!used[j] && (int32_t)objects[j]->object_data.index_num == wanted)
-								{
-									// found: used up, and counted when its shape is a loaded one (every object with a shape is)
-									Shape_Chunk *const other = objects[j]->get_assoc_shape();
-
-									if (other)
-									{
-										used[j] = true;
-										row.seen++;
-
-										int64_t const sum = (int64_t)row.count + CountOfShape(other);
-
-										row.count = sum > 0x7fffffff ? 0x7fffffff : (int32_t)sum;
-									}
-
-									break;
-								}
-							}
+							wanted.push_back((int32_t)links->vmod_array[i].object_index);
 						}
+
+						PolyCounts_AddLinked(linkLevel, at, wanted.data(), wanted.size(), &row.count, &row.seen);
 					}
 				}
 

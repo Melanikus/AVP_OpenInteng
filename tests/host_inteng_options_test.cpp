@@ -1,7 +1,7 @@
 // The test for the screen size inteng starts at (inteng_options.h; reassess/startup-screen-frost.md SS-1..SS-13): IntengOptions.ini read by inteng's rules (FUN_0057a410 / FUN_0057a560)
-// with its reader's faults fixed (SS-4, SS-5, SS-5b, SS-6), and the window bounded to the monitor (SS-8, SS-9). Written 2026-11-16 by Melanikus (Frost) for AVP_OpenInteng.
+// with its reader's faults fixed (SS-4, SS-5, SS-5b, SS-6), and the window bounded to the monitor (SS-8, SS-9). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt. No window. Of the game, only save_folder.h (the data folder's rule, which IntengTools' folder is held to).
-// Modified 2026-12-12 by Melanikus: where IntengOptions.ini is read from (inteng_options_file.h), with a few files of its own in a folder of its own under
+// Modified 2026-12-12: where IntengOptions.ini is read from (inteng_options_file.h), with a few files of its own in a folder of its own under
 // %TEMP%, deleted at the end. Nothing on the network and no device is ever opened: every open goes through the test's stand-in (CountingOpen).
 
 #include <stdio.h>
@@ -120,7 +120,7 @@ int main()
 {
 	printf("IntengOptions.ini's numbers, by inteng's rules (FUN_0057a410 / FUN_0057a560)\n");
 	{
-		// his file, as inteng writes it (the nine keys, CR LF)
+		// the file, as inteng writes it (the nine keys, CR LF)
 		std::string const his = "Prefer Primary Video Card = No\r\nScreen Width = 2560\r\nScreen Height = 1600\r\nBilinear Filtering = Yes\r\nMax Texture Size = 1000000000\r\n"
 		                        "Prefer Palettised Textures = No\r\nForce 2d texturing = No\r\nForce 3d texturing = Yes\r\nWindows Mouse Pointer = No\r\n";
 
@@ -255,7 +255,7 @@ int main()
 		Check(start(2545, 1500) == "2560 1600 popup", "2545 x 1500: framed it would be wider than the work area: full screen (it is " + start(2545, 1500) + ")");
 		Check(start(2000, 1522) == "2560 1600 popup", "2000 x 1522: framed it would be taller than the work area: full screen (it is " + start(2000, 1522) + ")");
 
-		// -w (Bishop 11-16): always framed, even when the size fills the monitor: the client made smaller until the framed window fits the work area
+		// -w (11-16): always framed, even when the size fills the monitor: the client made smaller until the framed window fits the work area
 		Check(start(2560, 1600, true) == "2544 1521 window", "-w with 2560 x 1600: framed, its client 2544 x 1521 so it fits the work area (it is " + start(2560, 1600, true) + ")");
 		Check(start(1280, 720, true) == "1280 720 window", "-w with 1280 x 720: framed, 1280 x 720 (it is " + start(1280, 720, true) + ")");
 		Check(start(100, 100, true) == "640 480 window", "-w with 100 x 100: 640 x 480 (it is " + start(100, 100, true) + ")");

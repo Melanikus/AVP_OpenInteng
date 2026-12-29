@@ -1,4 +1,4 @@
-// See autoplot_command.h. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autoplot_command.h. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The includes are construction_modes_screen.cpp's (editor_shared.h needs them).
 
 #include "3dc.h"
@@ -80,7 +80,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -184,10 +184,10 @@ static AutoPlotResult gLast;
 #include "autoplot_waits.h"   // AN EDIT WAITS FOR THE PLOT: which bar items wait while a run goes
 #include "autoplot_switch.h"   // the owner's "hide auto pilot" (11-19): nothing done unless AutoPlot=1
 #include "autoplot_arrival.h"
-#include "autoplot_closers.h"   // the gap closers stop a body under each final aim point (Vasquez 11-21)
+#include "autoplot_closers.h"   // the gap closers stop a body under each final aim point (11-21)
 #include "autoplot_handoff.h"
 #include "autoplot_progress.h"
-#include "alien_auto_waypoint.h"   // the Overwrite box's keep (AlienAutoWaypoint_SplitLinked) and its end-line words (Vasquez 11-21)
+#include "alien_auto_waypoint.h"   // the Overwrite box's keep (AlienAutoWaypoint_SplitLinked) and its end-line words (11-21)
 #include "autoplot_grid.h"
 #include "autoplot_lane.h"
 #include "autoplot_plan.h"
@@ -211,10 +211,10 @@ namespace
 		std::vector<std::vector<int32_t> > goals;   // exits and stand spots, the world's mm
 		host::AutoPlotPlan plan;
 		bool planned = false;
-		bool notShaped = false;                     // the volume planner has no rule for its kind yet: NO network written (Bishop 11-20: never the old small boxes), named
+		bool notShaped = false;                     // the volume planner has no rule for its kind yet: NO network written (11-20: never the old small boxes), named
 		std::string why;                            // the worker's own failure, if any
 		std::map<std::pair<size_t, size_t>, std::pair<bool, bool> > exitWays;   // each pair of exits (a < b): the alien search found a way, the ground search did
-		std::vector<std::string> pairLines;         // one line a pair: what the searches found and what the plan joins (the report's; Frost's floor-route gate)
+		std::vector<std::string> pairLines;         // one line a pair: what the searches found and what the plan joins (the report's; the floor-route gate)
 		std::vector<int32_t> exitTo;                // THE LANES: each exit's neighbouring AI module (its head), -1 when not known
 		std::vector<host::AutoPlotDoor> doors;      // each exit's doorway: its middle and way through (from the neighbour's exit back), its soffit (the grid's)
 		std::vector<std::vector<int32_t> > alienGoals;   // the goals the alien search goes between: an exit's soffit where it has one (the lanes run soffit to soffit)
@@ -222,10 +222,10 @@ namespace
 		bool written = false;
 		std::string name;                           // its head's name, for the progress words (taken as the run begins, so the frame never looks it up)
 		size_t stockAliens = 0;                     // Rebellion's own alien waypoints it held as the run began (not written: it keeps them; the end line's "kept Rebellion's")
-		double searchMs = 0.0, planMs = 0.0, writeMs = 0.0;   // THE RUN'S TIME (Bishop 11-21): the worker's searches, its plan and repair, the check and write
+		double searchMs = 0.0, planMs = 0.0, writeMs = 0.0;   // THE RUN'S TIME (11-21): the worker's searches, its plan and repair, the check and write
 		size_t searches = 0, looks = 0, mostLooks = 0;        // THE RUN'S WORK (11-23): its way searches, the cells they looked at, the most in one (AutoPlotGrid_Way)
 		double checkMs = 0.0, levelWriteMs = 0.0;             // the check and write's two parts: the checker (Waypoints_Check), its share of the level's one write
-		// THE ONE WRITE (Drake 11-21): the checker's findings, made before the write (ToWrite), and what the one write of every passed network did for this one
+		// THE ONE WRITE (11-21): the checker's findings, made before the write (ToWrite), and what the one write of every passed network did for this one
 		std::vector<host::WaypointProblem> problems, excepted;
 		bool inWrite = false, levelWritten = false;
 		std::string writeWords;
@@ -236,7 +236,7 @@ namespace
 		size_t floorCellsSeen = 0, floorCellsCeiled = 0;   // OPEN SKY (the owner 11-20: "Stop only at exits modules with open sky"): its floor cells, and those under a ceiling of its own
 	};
 
-	// ONE-WAY DOORWAYS (autoplot_arrival.h; Vasquez 11-20): the first exitsFile.size() exits are the level's own; any after them in exitsWorld (and exitTo, doors, backs) are
+	// ONE-WAY DOORWAYS (autoplot_arrival.h; 11-20): the first exitsFile.size() exits are the level's own; any after them in exitsWorld (and exitTo, doors, backs) are
 	// ARRIVALS, where another AI module's aliens come in through a doorway this one has no exit back through. No alien here heads for one: never a lane's A side nor its target
 	bool IsArrival(Job const &job, size_t e)
 	{
@@ -266,7 +266,7 @@ namespace
 	std::atomic<bool> workerDone(false), stopAsked(false), preparing(false);   // preparing: the worker's first step (Prepare), for the status line
 	std::atomic<size_t> jobAt(0), wayAt(0), wayCount(0);
 	std::atomic<size_t> prepareAt(0), prepareOf(0);   // Prepare's steps done and to do (each job twice: its goals, then its lanes), for the start's message
-	// THE START, A SLICE A FRAME (Drake 11-22, alpha.5 item 1; the owner: "screen should disappear instantly and if we have some background running task while the
+	// THE START, A SLICE A FRAME (11-22, alpha.5 item 1; the owner: "screen should disappear instantly and if we have some background running task while the
 	// little right bottom screen loads then we put a big message on the screen"): the click only sets the run up (Begin); each AI module's job, its exits read from
 	// the file, is made on the frames after it (BeginOne, kAutoPlotStartSliceMs a frame: about 19 ms a module, 5.3 s inside the click for Colony's 273 before), on
 	// this thread, since it reads the open level, then BeginEnd starts the grid. Measured 11-22 on Colony (measure-plotstart-environment): Yes answered 5312 ms late
@@ -528,7 +528,7 @@ namespace
 		return Number((long long)job.plan.list.size()) + (job.plan.list.size() == 1 ? " volume placed" : " volumes placed");
 	}
 
-	// THE PREPARATION, ON THE WORKER (Drake 11-21: on the window's thread it was one frame of 1.4 to 2.1 s at the grid's end, the plot's longest, in the timed whole
+	// THE PREPARATION, ON THE WORKER (11-21: on the window's thread it was one frame of 1.4 to 2.1 s at the grid's end, the plot's longest, in the timed whole
 	// Genshd1 plots of 6fd81100 and 7e85ca17): each AI module's goals, its doorways' ways through, the arrivals, the lanes' soffits and open sky per doorway, all from the
 	// grid, as the worker's first step (one thread asks the grid at a time, as before). Returns how many ways the search will look for in all
 	size_t Prepare()
@@ -556,9 +556,9 @@ namespace
 				}
 			}
 
-			// A DOORWAY WITH NO EXIT POINT BACK (Drake's whole-level gate 11-20: 26 lane ends, one-way links in Genshd1's data): the way through from this AI module's stand spot
+			// A DOORWAY WITH NO EXIT POINT BACK (the whole-level gate 11-20: 26 lane ends, one-way links in Genshd1's data): the way through from this AI module's stand spot
 			// nearest the exit point to it, flat and square to x or z, the doorway's middle kAutoPlotExitPast short of the exit point (exits lie about 100 inside the next module:
-			// Frost's measures), the point back mirrored across it
+			// The measures), the point back mirrored across it
 			for (size_t e = 0; e < job.exitsWorld.size() && e < job.doors.size(); e++)
 			{
 				if (job.doors[e].throughFound || job.exitsWorld[e].size() != 3)
@@ -601,7 +601,7 @@ namespace
 			prepareAt++;
 		}
 
-		// ONE-WAY DOORWAYS (autoplot_arrival.h; Vasquez 11-20, Drake's whole-level gate: 31 lane ends "no exit back"): once every AI module's doorways are known (the loop above),
+		// ONE-WAY DOORWAYS (autoplot_arrival.h; 11-20, the whole-level gate: 31 lane ends "no exit back"): once every AI module's doorways are known (the loop above),
 		// each B with no exit back to an A that has one into it gets an ARRIVAL there, after its own exits (its goal after theirs), so its plan makes a door box where A's
 		// aliens come in and its lanes go on from it. Only the level's exits are read (none is added before all are found)
 		{
@@ -627,7 +627,7 @@ namespace
 		for (Job &job : jobs)
 		{
 			// THE LANES: the ceiling over each exit point (the doorway's top), and the alien's goal there instead of the exit point, so its ways run soffit to soffit. At any height
-			// (a tall ceiling is still a ceiling), and where there is none over the exit point itself, over the floor kAutoPlotSkyPast past the doorway's middle (Drake's gate: 16
+			// (a tall ceiling is still a ceiling), and where there is none over the exit point itself, over the floor kAutoPlotSkyPast past the doorway's middle (the gate: 16
 			// lane ends where another module's roof or an opening was over the point but a ceiling went on past it)
 			job.alienGoals = job.goals;
 
@@ -644,7 +644,7 @@ namespace
 
 					found = host::AutoPlotGrid_CeilingOver(past, host::kAutoPlotCeilingLook, &soffit, &why);
 
-					// no cell an alien clings to over either: the roof's own polygon there (Drake's RoofOver: a door's roof, one with no room to cling), the exit point's first
+					// no cell an alien clings to over either: the roof's own polygon there (the RoofOver: a door's roof, one with no room to cling), the exit point's first
 					found = found || host::AutoPlotGrid_RoofOver(job.exitsWorld[e].data(), host::kAutoPlotCeilingLook, &soffit, &why) ||
 						host::AutoPlotGrid_RoofOver(past, host::kAutoPlotCeilingLook, &soffit, &why);
 				}
@@ -653,7 +653,7 @@ namespace
 					found = host::AutoPlotGrid_RoofOver(job.exitsWorld[e].data(), host::kAutoPlotCeilingLook, &soffit, &why);
 				}
 
-				// THE DOORWAY'S TOP IS THE LOWER CEILING (Drake's gate 11-20, his soffit since lanes10): the roof's polygon straight over the exit point, and over the point back
+				// THE DOORWAY'S TOP IS THE LOWER CEILING (the gate 11-20, the soffit since lanes10): the roof's polygon straight over the exit point, and over the point back
 				// inside this AI module, where either is more than kAutoPlotSoffitLower under the one found (y is down: greater); an alien crosses at the doorway's top. medoor02:
 				// its door boxes went to a 5.8 m ceiling cell further back, past the 3.9 m lintel that no cell an alien clings to is on
 				for (int side = 0; found && side < 2; side++)
@@ -705,11 +705,11 @@ namespace
 				host::AutoPlotPoint over;
 				std::string why;
 
-				// by the roof's polygons (Drake's AutoPlotGrid_RoofOver: the very test of his lane gate, any module, doors too, at least 300 over), not the cells an alien clings
+				// by the roof's polygons (the AutoPlotGrid_RoofOver: the very test of his lane gate, any module, doors too, at least 300 over), not the cells an alien clings
 				// to (no cells under a door's roof, nor a roof with no room to cling: 28 Genshd1 AI modules were open sky by the cells, roofed by the polygons, 11-20)
 				job.ceilingPast[e] = host::AutoPlotGrid_RoofOver(past, host::kAutoPlotCeilingLook, &over, &why) ? 1 : 0;
 
-				// and this side's (Drake's gate: a lane can't start under open sky, so a doorway with none on this side is no lane end)
+				// and this side's (the gate: a lane can't start under open sky, so a doorway with none on this side is no lane end)
 				int32_t here[3] = { job.exitsWorld[e][0], job.exitsWorld[e][1], job.exitsWorld[e][2] };
 
 				if (job.doors[e].throughFound)
@@ -861,7 +861,7 @@ namespace
 						std::string(" (the most of the 10,770 stock AI modules is 2,212,533)")) +
 						// HOW TO PLOT IT IN FULL (the owner, 11-23: "Don't decrease map precision because it would take longer"): the user's own setting raises it
 						// (the second words are a GUARD no run reaches: at the most, 16000000, a module's 40 pairs x 2 searches of at most 200000 cells each can't
-						// pass it, the static_assert below at AutoPlotCommand_SetModuleBudget keeping the three equal; Drake's nit on 6774ce25. Kept so a change of one of
+						// pass it, the static_assert below at AutoPlotCommand_SetModuleBudget keeping the three equal; the nit on 6774ce25. Kept so a change of one of
 						// them still reads right)
 						(runBudget < host::kAutoPlotMostModuleLooksSet ? "; raise AutoPlotMostModuleLooks= under [Editor] in AVP_OpenInteng.ini (up to " +
 							std::to_string((unsigned long long)host::kAutoPlotMostModuleLooksSet) + ") to plot it in full" :
@@ -876,8 +876,8 @@ namespace
 					continue;
 				}
 
-				// THE CLIMB STATIONS (Drake's AutoPlotGrid_ClimbStation): at each exit with a doorway's ceiling, where an alien coming from that neighbour lands (its exit point
-				// back, inside this AI module: a far alien lands there upright, Vasquez's drop audit S3), its way across the floor on this side to the nearest side wall, up it,
+				// THE CLIMB STATIONS (the AutoPlotGrid_ClimbStation): at each exit with a doorway's ceiling, where an alien coming from that neighbour lands (its exit point
+				// back, inside this AI module: a far alien lands there upright, the drop audit S3), its way across the floor on this side to the nearest side wall, up it,
 				// onto the ceiling; its top is where the door box's centre goes, so an alien there heads for that wall and climbs
 				for (size_t e = 0; e < job.exitsWorld.size() && e < job.doors.size() && e < job.backs.size() && !stopAsked; e++)
 				{
@@ -931,7 +931,7 @@ namespace
 
 				auto const planFrom = std::chrono::steady_clock::now();
 
-				// the floor a marine stands on: every cell of the AI module's game modules (Drake's FloorCells), the plan tiles it
+				// the floor a marine stands on: every cell of the AI module's game modules (the FloorCells), the plan tiles it
 				host::AutoPlotFloor floorCells;
 
 				for (int32_t const module : job.gameModules)
@@ -951,17 +951,17 @@ namespace
 								floorCells.cells.push_back(std::vector<int32_t>{ cell.place[0], cell.place[1], cell.place[2] });
 							}
 
-							// THE CEILING over it (the plan tiles it: Drake's rule, autoplot_plan.h AutoPlotFloor), when it is this AI module's own
+							// THE CEILING over it (the plan tiles it: The rule, autoplot_plan.h AutoPlotFloor), when it is this AI module's own
 							host::AutoPlotPoint over;
 							std::string none;
 
-							// at any height (Bishop 11-20: "a tall ceiling is still a ceiling"; the grid holds the look to its own most)
+							// at any height (11-20: "a tall ceiling is still a ceiling"; the grid holds the look to its own most)
 							job.floorCellsSeen++;
 
-							// where no cell an alien clings to is over it, the roof's own polygon (Drake's AutoPlotGrid_RoofOver, the lane gate's open-sky test: a door's polygons get
+							// where no cell an alien clings to is over it, the roof's own polygon (the AutoPlotGrid_RoofOver, the lane gate's open-sky test: a door's polygons get
 							// no cells but their floor, and a roof with no room to cling none; 28 of Genshd1's AI modules were open sky by the cells and roofed by the polygons, 11-20)
-							// (the roof of its OWN modules only, Drake's onlyModules: a cling cell of another module over a door's floor, MAIN03's over medoor01, kept the || from asking)
-							// and last ANY module's down-facing roof whose hanging alien would be in this AI module's own space (Bishop's ruling 11-20, Drake's RoofHungIn: the
+							// (the roof of its OWN modules only, the onlyModules: a cling cell of another module over a door's floor, MAIN03's over medoor01, kept the || from asking)
+							// and last ANY module's down-facing roof whose hanging alien would be in this AI module's own space (the ruling 11-20, the RoofHungIn: the
 							// game runs an alien on the network of the module its position is in): office under new03's ceiling at doormp06's doorway, and not water under top's
 							if (!stopAsked && floorCells.ceilings.size() < host::kAutoPlotMostCells &&
 								((host::AutoPlotGrid_CeilingOver(cell.place, host::kAutoPlotCeilingLook, &over, &none) &&
@@ -976,7 +976,7 @@ namespace
 					}
 				}
 
-				// every floor a marine stands on in the AI module's floor-to-ceiling extent, of ANY module or still object (Drake's AutoPlotGrid_FloorsIn): a platform under its
+				// every floor a marine stands on in the AI module's floor-to-ceiling extent, of ANY module or still object (the AutoPlotGrid_FloorsIn): a platform under its
 				// lane boxes that isn't its own polygons (Object11's at y -581, 11-20) keeps them over its standing heads too
 				if (!stopAsked && !floorCells.cells.empty())
 				{
@@ -1014,8 +1014,8 @@ namespace
 					}
 				}
 
-				// NO CELL A MARINE STANDS ON in any of its game modules: the cells a crouched alien stands on (Drake's CrawlCells: a duct), a crawl floor for the levels' rule
-				// (Frost 11-20, autoplot_levels.h)
+				// NO CELL A MARINE STANDS ON in any of its game modules: the cells a crouched alien stands on (the CrawlCells: a duct), a crawl floor for the levels' rule
+				// (11-20, autoplot_levels.h)
 				if (floorCells.cells.empty())
 				{
 					for (int32_t const module : job.gameModules)
@@ -1059,11 +1059,11 @@ namespace
 				}
 
 				job.plan = host::AutoPlot_PlanVolumes(ways, job.exitsWorld, floorCells, job.doors, plotScale, job.counts);   // the owner's counts (the run's, taken at Begin)
-				host::AutoPlot_RepairVolumes(&job.plan, job.exitsFile, plotScale);   // Drake's volume repair (autoplot_volume_repair.h): a scrap box out, a centre in another box moved flat
+				host::AutoPlot_RepairVolumes(&job.plan, job.exitsFile, plotScale);   // The volume repair (autoplot_volume_repair.h): a scrap box out, a centre in another box moved flat
 				host::AutoPlot_CloserClearAims(&job.plan, plotScale);   // then no closer reaches into the body at a final aim point (autoplot_closers.h)
 				job.planMs = MsSince(planFrom);
 
-				// a kind it has no rule for yet: NO network (Bishop's ruling 11-20: the way Rebellion left most modules, never the old small boxes), named in the summary
+				// a kind it has no rule for yet: NO network (the ruling 11-20: the way Rebellion left most modules, never the old small boxes), named in the summary
 				job.notShaped = !job.plan.volumes;
 				job.planned = !stopAsked;
 				job.pairLines = PairLines(job);
@@ -1088,7 +1088,7 @@ namespace
 	// click's dialog is gone on the next frame, and the jobs are made on the frames after it (BeginOne), then the grid (BeginEnd)
 	void Begin(OpenLevelFile *open, std::vector<int32_t> const &heads, std::map<int32_t, std::vector<int32_t> > const &groups)
 	{
-		// A RUN GOING IS NEVER STARTED AGAIN (Bishop 2, 11-22, from Vasquez's review of item 1): everything below makes the run's state new, and the jobs it clears may
+		// A RUN GOING IS NEVER STARTED AGAIN (Bishop 2, 11-22, from the review of item 1): everything below makes the run's state new, and the jobs it clears may
 		// be in the worker thread's hands. The Run checks the stage before it asks anything, but the replace question's Yes calls here later, so the guard is Begin's own,
 		// before anything is touched: refused, said, nothing changed (tests/host_autoplot_begin_guard_test.cpp)
 		if (stage != Stage::Idle)
@@ -1117,7 +1117,7 @@ namespace
 		previewSeen = false;
 		prepareAt = 0;
 		prepareOf = 0;
-		// THE HAND-OVER STARTS WITH THE RUN (Drake 2026-11-23, the owner's "are we clearing the previous level"): the run is busy from here, and the preview's window
+		// THE HAND-OVER STARTS WITH THE RUN (2026-11-23, the owner's "are we clearing the previous level"): the run is busy from here, and the preview's window
 		// takes the newest copy every frame, so a hand-over started only with the worker (below) still offered the LAST run's copy through the grid's whole stage
 		// (All stock maps: derelict's head 384 drawn over genshd1's start). Start lets go of it and counts this run (autoplot_handoff.h Run)
 		handOff.Start();
@@ -1247,7 +1247,7 @@ namespace
 	}
 
 	// the networks the worker made: each checked as the stock game would take it, the good ones written over their AI module's alien list
-	// THE WRITING (Drake 11-21): on the writing's first frame every network is checked (ToWrite) and every one that passed goes into the level in ONE write
+	// THE WRITING (11-21): on the writing's first frame every network is checked (ToWrite) and every one that passed goes into the level in ONE write
 	// (WaypointMode::AutoPlotWriteMany). Each AI module's own write had read the whole level three times and loaded it again once, about 70 ms whatever the module:
 	// a whole Genshd1 plot spent 14 s of its 80 there, at 6 frames a second (the timed run of 6fd81100). Then each module's report, in order, kAutoPlotWriteSliceMs a
 	// frame (FinishOne, its sums kept here across the frames), then FinishEnd once
@@ -1311,7 +1311,7 @@ namespace
 		job.problems = host::Waypoints_Check(job.plan.list, job.exitsFile, plotScale, 50);
 		job.excepted.clear();
 
-		// the checker's exceptions by rule 6 (a) (Bishop 11-20; Frost's checker unchanged): the exits the repair left out, no alien way to them (printed when written)
+		// the checker's exceptions by rule 6 (a) (11-20; the checker unchanged): the exits the repair left out, no alien way to them (printed when written)
 		host::AutoPlot_RepairExceptions(&job.problems, job.plan.exitsLeftOut, &job.excepted);
 		job.checkMs = MsSince(checkFrom);
 		return job.problems.empty();
@@ -1391,7 +1391,7 @@ namespace
 
 			for (size_t e = 0; e < job.plan.doorWords.size(); e++)
 			{
-				// Vasquez's drop audit D4 (bh_waypoint.cpp:118-124): the target, this exit's point, is looked for only in THIS AI module's boxes; the game takes the last box
+				// The drop audit D4 (bh_waypoint.cpp:118-124): the target, this exit's point, is looked for only in THIS AI module's boxes; the game takes the last box
 				// that holds it (SweepWaypoints): none, and every alien heading through this doorway drops out
 				int target = -1;
 
@@ -1423,12 +1423,12 @@ namespace
 					kind += e < job.plan.exitBox.size() && job.plan.exitBox[e] == (int32_t)i ? " exit" + Number((long long)e) : std::string();
 				}
 
-				// the volume planner's own word for the box last (LOW, HIGH, entry, get-out, ...; Dietrich 11-20: after the old words, so "floor exit0" / "climb doorN" still read)
+				// the volume planner's own word for the box last (LOW, HIGH, entry, get-out, ...; 11-20: after the old words, so "floor exit0" / "climb doorN" still read)
 				kind += i < job.plan.volumeRoles.size() && !job.plan.volumeRoles[i].empty() ? " " + job.plan.volumeRoles[i] : std::string();
 
 				for (host::WaypointLinkRec const &l : w.links)
 				{
-					// "o" after it: one-way (inteng's Add Link "only W to V"; the stock search never takes it this way: Vasquez's floor-shortcut pass stops steps so)
+					// "o" after it: one-way (inteng's Add Link "only W to V"; the stock search never takes it this way: The floor-shortcut pass stops steps so)
 					links += " " + Number(l.index) + ((l.flags & host::kLinkAlien) ? "a" : "p") + ((l.flags & host::kLinkOneWay) ? "o" : "");
 				}
 
@@ -1444,7 +1444,7 @@ namespace
 				fflush(stdout);
 			};
 
-			// NO EXITS (no entry points, ADJMDLEP): no route goes through it, so it needs no list. Bishop 11-20: "no exits, nothing to plot", counted and named, not refused
+			// NO EXITS (no entry points, ADJMDLEP): no route goes through it, so it needs no list. 11-20: "no exits, nothing to plot", counted and named, not refused
 			if (job.planned && job.why.empty() && job.exitsFile.empty() && job.plan.list.empty())
 			{
 				noExits++;
@@ -1490,7 +1490,7 @@ namespace
 				return;
 			}
 
-			for (host::WaypointProblem const &p : excepted)   // Frost's words for the finding
+			for (host::WaypointProblem const &p : excepted)   // The words for the finding
 			{
 				exceptions++;
 				tell(named + ": checker exception by rule 6(a): " + p.words + "; exit " + Number((long long)p.other) + ": no alien route to this exit: an alien heading there walks the floor way (D4)");
@@ -1514,7 +1514,7 @@ namespace
 			written++;
 			job.written = true;
 
-			// AIRDUCT on every module of an AI module the planner SHAPED (Bishop 11-20, Drake's read-back of 435ff6c7: hand6g, the gold standard, has it on all its shaped
+			// AIRDUCT on every module of an AI module the planner SHAPED (11-20, the read-back of 435ff6c7: hand6g, the gold standard, has it on all its shaped
 			// modules, and it is the owner's force-crawl: "the flag worked and they are trying to climb"), through Strategy mode's own Add Flag > Airduct; only when asked (counts.airduct, the dialog's
 			// box: off by default since the owner's 19:06)
 			if (job.plan.volumes && job.counts.airduct)
@@ -1617,7 +1617,7 @@ namespace
 					continue;   // no lane on B's side of this doorway: its own line says why
 				}
 
-				// A ROOFED DEAD END (Bishop's ruling 11-20 under the owner's rule: the lane goes INTO it and ends inside, at its far side; only stopping at its doorway is a fault):
+				// A ROOFED DEAD END (the ruling 11-20 under the owner's rule: the lane goes INTO it and ends inside, at its far side; only stopping at its doorway is a fault):
 				// the crossing toward the centre of B's box farthest from the doorway
 				if (onward == 0 && !b.plan.list.empty())
 				{
@@ -1735,13 +1735,13 @@ namespace
 			}
 		}
 
-		// THE RUN'S TIME (Bishop 11-21, after the owner's 112 s whole-level plot): each AI module's searches, plan and check-and-write, for the report (the slowest found by
+		// THE RUN'S TIME (11-21, after the owner's 112 s whole-level plot): each AI module's searches, plan and check-and-write, for the report (the slowest found by
 		// reading these lines); the AI modules not written that keep Rebellion's own waypoints, for the end line
 		size_t kept = 0;
 
 		for (Job const &job : jobs)
 		{
-			// ("check and write N ms" first, as Frost's timing-report.cjs reads it; then its two parts: the checker's, and the level's own write)
+			// ("check and write N ms" first, as the timing-report.cjs reads it; then its two parts: the checker's, and the level's own write)
 			// (and its WORK after: its way searches, the cells they looked at, the most one looked at: the numbers its budget is set from)
 			printf("AVP_OpenInteng: auto-plot: AI module %d (%s) took: search %.0f ms, plan %.0f ms, check and write %.0f ms (the check %.0f ms, the level's write %.0f ms); "
 				"work: %zu searches, %zu cells looked at, the most in one %zu\n",
@@ -1755,9 +1755,9 @@ namespace
 		{
 			LoadTheObjectListAgain();
 
-			// THE MODULES' COLOURS AFTER A PLOT (the beta's last piece, from Dietrich's find 11-21): Waypoint mode 0 paints a module green when its AI module holds waypoints,
+			// THE MODULES' COLOURS AFTER A PLOT (the beta's last piece, from the find 11-21): Waypoint mode 0 paints a module green when its AI module holds waypoints,
 			// white when not, and nothing painted them again after the plot's write, so the plotted modules stayed white until each was picked. The AI modules written are
-			// painted from the file now, by Dietrich's WaypointMode::PaintFromFile (the one his Delete Waypoints uses; the pick, the current module and the Ctrl set keep theirs)
+			// painted from the file now, by the WaypointMode::PaintFromFile (the one his Delete Waypoints uses; the pick, the current module and the Ctrl set keep theirs)
 			std::vector<int32_t> paintAgain;
 
 			for (Job const &job : jobs)
@@ -1772,17 +1772,17 @@ namespace
 		}
 
 		// the end line's last words: the run's time, then the counts and sizes it plotted with (Tao 2: the words, and the log, say how the networks were made; the owner's
-		// dialog sizes, Bishop 11-21: "the values used go into the plot notes and the status line's end line")
+		// dialog sizes, 11-21: "the values used go into the plot notes and the status line's end line")
 		std::string const values = host::AutoPlot_ValuesWords(runCounts);
 		std::string const tail = host::AutoPlot_TimeWords(MsSince(runStart) / 1000.0) + values;
 
 		printf("AVP_OpenInteng: auto-plot: plotted%s\n", values.substr(values.empty() ? 0 : 1).c_str());   // ("; with ..." without its ";": "plotted with climb-ins 1, ...")
 
-		// THE WHOLE PLOT'S TIME (Frost's timing of the preview, 11-21), printed always: from Ok to the last module written, its frames, and the preview's own drawing
+		// THE WHOLE PLOT'S TIME (the timing of the preview, 11-21), printed always: from Ok to the last module written, its frames, and the preview's own drawing
 		printf("AVP_OpenInteng: auto-plot: the whole plot took %.0f ms (from Ok to the last module written), %zu frames, preview %s, preview drawing %.0f ms\n", MsSince(runStart),
 			plotFrames, host::PlotPreview_On() ? "on" : "off", previewDrawMs);
 
-		// IN STEP (autoplot_handoff.h): what waiting for the window cost the plot (the owner's lockstep, measured: Bishop 11-21)
+		// IN STEP (autoplot_handoff.h): what waiting for the window cost the plot (the owner's lockstep, measured: 11-21)
 		// (and how many waits ended because the window had stopped drawing, kAutoPlotHandOffStaleMs with no frame: those modules went on unseen)
 		printf("AVP_OpenInteng: auto-plot: in step with the preview: the plot waited for the window %zu times, %.0f ms in all; %zu ended on a window that had stopped "
 			"drawing\n", handOff.Waits(), handOff.WaitedMs(), handOff.StaleWaits());
@@ -1790,7 +1790,7 @@ namespace
 		Say(everyOne ? "Auto-plot: " + Number((long long)written) + " AI modules written, " + Number((long long)refused) + " refused" + host::AutoPlot_KeptWords(kept) + host::AlienAutoWaypoint_LinkedKeptWords(runLinkedKept) + (notShaped ? ", " + Number((long long)notShaped) +
 			" not shaped (no network written: " + notShapedNames + ")" : std::string()) + (noExits ? ", " + Number((long long)noExits) +
 			" with no exits (nothing to plot: " + noExitNames + ")" : std::string()) + (exceptions ? ", " + Number((long long)exceptions) + " checker exception(s) by rule 6(a)" :
-			// (Bishop 11-20: the lane numbers are the editor's own rough count, not the lane gate's; the gate, Drake's lanes.exe, is the measure until the shared lane rules
+			// (11-20: the lane numbers are the editor's own rough count, not the lane gate's; the gate, the lanes.exe, is the measure until the shared lane rules
 			// replace this table: on the stock copy this said 34 ends under a ceiling where the gate says 0)
 			std::string()) + "; " + Number((long long)boxes) + " boxes; lanes (the editor's rough count; the measure is the lane gate) " +
 			Number((long long)continuous) + " of " + Number((long long)lanes) + " continuous, ends under a ceiling " + Number((long long)endsUnderCeiling) + ", at open sky " +
@@ -1799,7 +1799,7 @@ namespace
 	}
 }
 
-// AutoPlotCommand_Run's list (Vasquez's "Alien auto waypoint" menu), taken in place of the Ctrl+click set while that call runs
+// AutoPlotCommand_Run's list (the "Alien auto waypoint" menu), taken in place of the Ctrl+click set while that call runs
 static std::vector<int32_t> const *gRunModules = nullptr;
 
 // the owner's counts: the next run's (AutoPlotCommand_Run's), taken as the run's when it starts; any other start takes the defaults
@@ -1886,7 +1886,7 @@ bool AutoPlotCommand(int32_t command, int32_t pickedModule)
 	}
 	else if (selected)
 	{
-		// the selected set, as AI module heads: Waypoint mode 0's Ctrl+click set in the order added, else the pick alone (waypoint_mode.h WaypointMode_SelectedModules; Vasquez 11-19),
+		// the selected set, as AI module heads: Waypoint mode 0's Ctrl+click set in the order added, else the pick alone (waypoint_mode.h WaypointMode_SelectedModules; 11-19),
 		// or AutoPlotCommand_Run's list; each module named is taken to the head of the AI module that holds it, once
 		for (int32_t const module : gRunModules ? *gRunModules : host::WaypointMode_SelectedModules())
 		{
@@ -2142,7 +2142,7 @@ void AutoPlotCommand_Frame()
 		finishing.open = levelNow;
 		stage = Stage::Writing;
 
-		// THE LAST MODULE SHOWN (Frost 11-21: a one-room plot never showed its module in the preview): the writing starts on the NEXT frame. Before, this frame
+		// THE LAST MODULE SHOWN (11-21: a one-room plot never showed its module in the preview): the writing starts on the NEXT frame. Before, this frame
 		// went on to write, and a plot whose last module was planned and written within one frame went Idle before the preview's turn in the frame
 		// (plot_preview_view.h), so that module was never drawn. One frame more for every plot
 		Say(host::AutoPlot_WritingWords(0, jobs.size(), jobs.empty() ? std::string() : jobs[0].name));

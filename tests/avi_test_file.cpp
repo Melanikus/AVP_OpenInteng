@@ -1,5 +1,5 @@
 // avi_test_file.cpp: a small AVI file made in memory (avi_test_file.h). The layout is AVI's own (RIFF "AVI ": the hdrl list with avih, a strl list for each
-// stream with its strh and strf, the movi list with each frame's chunk, then idx1, the index). Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng.
+// stream with its strh and strf, the movi list with each frame's chunk, then idx1, the index). Written 2026-11-22 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "avi_test_file.h"
 

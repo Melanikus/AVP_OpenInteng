@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop's order: the proofs of Frost's live panes, SAFETY-CASE-live-panes.md section 8, Drake's hole 1; with
-# Vasquez's fix, her choice (a)): A LEVEL CHANGE WITH THE PICKER OPEN. The panes' picture (the atlas) is made and let go only by the pane module, its kept id set
+# ACCEPTANCE (red first; 2026-11-23, the order: the proofs of the live panes, SAFETY-CASE-live-panes.md section 8, the hole 1; with
+# The fix, her choice (a)): A LEVEL CHANGE WITH THE PICKER OPEN. The panes' picture (the atlas) is made and let go only by the pane module, its kept id set
 # to no-texture the moment it is let go, and checked against the slot's own use and name before every draw: a texture slot freed and taken by the next texture
 # made must never be drawn through an old number (the class of projload.cpp:2955's CloudyImageNumber). And the picker CLOSES on a level change (Vasquez: its
 # "in this level" tiles held the OLD level's shape numbers, so after a reopen a tile could draw, or place, another shape; Frost found it).
@@ -7,8 +7,8 @@
 # drawn; then the picker opened again: the panes drawn, the atlas valid.
 # RED on bishop-int 0abb8dc2: no pickerpanedraw field, and the picker stays open across the reopen.
 #ini DataFolder={datadir}-picker-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -23,7 +23,7 @@ expect-field-has pickerpanedraw live 1
 expect-field-has pickerpanedraw valid 1
 picture 1
 
-# ---- the level opened again with the picker open: it closes (Vasquez), and no pane is drawn
+# ---- the level opened again with the picker open: it closes, and no pane is drawn
 reopen-level
 wait 1000
 expect-field-has picker closed

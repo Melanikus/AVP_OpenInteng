@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, THE LOOKUP ORDER, openinteng/modes/shape-mode/shape_search.h; Tao 3): the game's shape_rifs is a JUNCTION (mklink /J, made by
+# ACCEPTANCE (red first; 2026-11-23, THE LOOKUP ORDER, openinteng/modes/shape-mode/shape_search.h; Tao 3): the game's shape_rifs is a JUNCTION (mklink /J, made by
 # make_shape_game) to a folder holding pulam.rif. A folder of the order that is a link or a junction is refused, and the lookup FAILS CLOSED there: inteng's
 # "Failed to load file", the status naming the folder by its label, and nothing made.
 # RED on f469df90 (it never looked there): "Failed to find the file containing that shape".
 #ini DataFolder={datadir}-shapefind-junction
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-shapefind-junction {datadir} Invasion.RIF Statue.RIF pulam junction
+make-level make_shape_game.exe {datadir}-shapefind-junction {datadir} Invasion.RIF Statue.RIF pulam junction
 level {datadir}-shapefind-junction/avp_rifs/Invasion.RIF
 pictures on
 state

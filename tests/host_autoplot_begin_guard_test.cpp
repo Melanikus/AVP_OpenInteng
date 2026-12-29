@@ -1,4 +1,4 @@
-// The test for the auto-plot's start guard (openinteng/modes/waypoint/autoplot_command.cpp, Begin): A RUN GOING IS NEVER STARTED AGAIN (Bishop 2, 11-22, from Vasquez's review of
+// The test for the auto-plot's start guard (openinteng/modes/waypoint/autoplot_command.cpp, Begin): A RUN GOING IS NEVER STARTED AGAIN (11-22, from the review of
 // alpha.5 item 1, AvP-docs\review\drake-item1-plotstart-review.md). Begin makes the run's state new (its StartingRun, its jobs cleared, its stage set); called while a run
 // goes, it would clear the jobs the worker thread may be reading, a crash. Its callers are the Run (which checks the stage itself) and the replace question's Yes (which
 // relied on the question being modal), so the guard is Begin's own: its FIRST statement, before any of its state is touched, refuses unless the stage is Idle, says so,
@@ -9,7 +9,7 @@
 // stage compares the address of a file it kept.
 // HOW: Begin is in autoplot_command.cpp's own unnamed namespace, and that file needs the game's level, the grid and the worker, which no unit test links. So, as
 // editor_start_test checks the editor's start, this reads the source: Begin's body, its first statement, and the order of what follows. It proves the guard is there
-// and first; the scenarios prove a run still starts from Idle (acceptance-autoplot-start-message). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng.
+// and first; the scenarios prove a run still starts from Idle (acceptance-autoplot-start-message). Written 2026-11-22 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>

@@ -3,7 +3,7 @@
 # with the relativistic beams bent by it)", "Add star is grayed out when I have it selected", "And it has pulsar options i nblackhole...", and
 # then "Pulsar, blackholes, stars are all the same right, just different shaders, there should be no rule preventing any of them single or in
 # pairs". The game's own limit stays: one black hole in a system at most (avpx star_system.h's reader; any number of pulsars since 2026-12-14).
-# His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...): STAR 1 alone at the middle.
+# The level as it was saved at 05:12:50 (Als-dm, sha256 2b978b06...): STAR 1 alone at the middle.
 # 1. STAR 1 made a BLACK HOLE: its form then shows no pulsar rows and no heat (always 0); Ok.
 # 2. The black hole selected, right-click: Add a star is on (it was grey); picked, it asks to push the planets out (Yes), and a second star goes beside the hole, a pair.
 # 3. That star made a PULSAR (its form shows the pulsar's three rows once its type is picked); Ok: a black hole and a pulsar, a pair.

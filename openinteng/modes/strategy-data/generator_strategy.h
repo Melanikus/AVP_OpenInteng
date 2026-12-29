@@ -1,5 +1,5 @@
 // generator_strategy.h: an ENEMY's or a GENERATOR's strategy (Strategy Data's Assign, Delete and the views' list edits on kinds 69 Enemy and 79 Generator), written into the level's bytes.
-// Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE IT LIVES: an enemy or a generator is an AVPGENER chunk in REBENVDT > SPECLOBJ (special_objects_edit.h). Its strategy is not inside it: it is the AVPSTRAT child of an AVPGENEX
 // chunk, also in SPECLOBJ, whose AVPGENNM child holds the same name (avpx avp_chunk.cpp AVP_Generator_Chunk::get_extra_data_chunk: the FIRST AVPGENEX with that name; the game reads it so,

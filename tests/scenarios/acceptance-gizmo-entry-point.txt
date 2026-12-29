@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): THE MOUSE GIZMO ON A WAYPOINT ENTRY POINT MARKER (P2 of Hicks's plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none: it moves a
+# ACCEPTANCE (red first): THE MOUSE GIZMO ON A WAYPOINT ENTRY POINT MARKER (P2 of the plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none: it moves a
 # marker only with Fly and the movement keys). Invasion's module 54, its marker 0 picked (pick-marker), the camera at the 45-degree corner of it (2 m on each axis, Numpad 8 held to look down
 # about 35 degrees). Arrows show and NO rings (an entry point holds no turn); the x arrow moves it, written as the Fly's stop writes it (EntryMarkers_Move: every entry of the pair gets the
 # point, held inside a box of the other AI module), and the saved copy holds the entry moved (verify_movable against the level as opened). The marker stays picked after the write
@@ -25,7 +25,7 @@ expect-status Gizmo: the entry point moved
 expect-field-changed gizmopose
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} entry 54:0 moved-any
+verify verify_movable.exe {orig} {copy} entry 54:0 moved-any
 # still picked after the write: a drag given up with Esc leaves it as it was
 expect-field-has gizmopoints move y
 remember-field gizmopose

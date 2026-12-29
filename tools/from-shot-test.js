@@ -1,6 +1,5 @@
 // from-shot-test.js: the test of the shot reader (openinteng/engine/harness/shot_read.cpp: the editor's -shot and the harness's from-shot), through the harness's --shot-to-scenario mode, which reads a shot with
-// that same code. Each field the shot gives is held to its bounds (the picture is hostile, Tao 3): a picture made wrong in one way each, and one made right. Written 2026-11-18 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// that same code. Each field the shot gives is held to its bounds (the picture is hostile, Tao 3): a picture made wrong in one way each, and one made right. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root, with all three inside it (tree-path.js): node tools/from-shot-test.js <the built drive_scenario.exe> <a folder holding a level> <that level's file name> (the level gives the shot's sha256; the
 // check of a level's sha256 against the shot's is the editor's, acceptance-from-shot-2). It prints "ok" or "FAILED" for each check and gives back 1 if any failed. It writes its pictures into

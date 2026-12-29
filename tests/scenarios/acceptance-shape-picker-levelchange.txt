@@ -1,15 +1,15 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, Frost's lead from reading, Bishop's order for beta.0): THE PLACEMENT PICKER CLOSES WHEN THE LEVEL CHANGES. Only placing
-# or Escape closed it, so it stayed open across a level opened again (the shapes search's reopen, All stock maps, Dietrich's harness step reopen-level), its list
+# ACCEPTANCE (red first; 2026-11-23, the lead from reading, the order for beta.0): THE PLACEMENT PICKER CLOSES WHEN THE LEVEL CHANGES. Only placing
+# or Escape closed it, so it stayed open across a level opened again (the shapes search's reopen, All stock maps, the harness step reopen-level), its list
 # built once at the opening: its "in this level" tiles kept the OLD level's shape numbers, and the drawing and the placing look a number up in the NEW level, so a
 # tile could draw and place a shape other than the one it names (Bishop, at 0abb8dc2: not a memory-safety bug, both lookups refuse a number that isn't there;
 # the wrong shape only when the old number is in the new level). THE RULE: after any level change, no tile shows or places a shape that isn't the one it names:
-# the picker CLOSES (Vasquez's call: opened again, it builds its list from the new level; its kept drawings are by their bytes' SHA-256, never by a number).
+# the picker CLOSES (the call: opened again, it builds its list from the new level; its kept drawings are by their bytes' SHA-256, never by a number).
 # HOW: Invasion with the picker's shape game (a folder of its own), the picker open, the level opened again from its file (reopen-level, a hidden run's own
 # step): the picker is closed. Opened again: the list afresh (23 tiles), and timdesk placed is timdesk (verify_objects on the saved copy).
-# RED on bishop-int 0abb8dc2 with Dietrich's reopen-level (5422d4f3), before the fix: the picker still open after the reopen.
+# RED on bishop-int 0abb8dc2 with the reopen-level (5422d4f3), before the fix: the picker still open after the reopen.
 #ini DataFolder={datadir}-picker-level-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-level-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-level-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-level-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-picker-level-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-level-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -38,11 +38,11 @@ wait-field picker drawn 25 20000
 click-tile timdesk twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach timdesk0 following
 click-win 504 420
 expect-field pickerattach off
 expect-status Object timdesk0 placed
 expect-field picker closed
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_objects.exe {copy} kept timdesk0 shapefile timdesk0|timdesk
+verify verify_objects.exe {copy} kept timdesk0 shapefile timdesk0|timdesk

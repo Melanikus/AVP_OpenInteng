@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): an ENEMY (69)'s lines on his path, the saved copy read back through the game's own loader (Vasquez 11-17; reassess/strategy-data-kinds.md S-K69-1..4, -end:
+# ACCEPTANCE (red first): an ENEMY (69)'s lines on the path, the saved copy read back through the game's own loader (11-17; reassess/strategy-data-kinds.md S-K69-1..4, -end:
 # FUN_005316a0's view, its clicks 0x531989-0x531a63, the end 0x531a94-0x531b42). Stat101's mar7 is a marine on Guard (MissionType 2, request 0, no death target; read 11-17 by switch_survey).
 # The Mission line (y 16): "Select Mission Type", Path follower (5); the path line (y 32): "Select Path", genpath01 (path 1); the request line (y 48): "Turn Death Target Off" -> On (bit 1);
 # Escape ends the view and fixes the path data (a marine path follower: ExtraMissionData &= 0xffff, the path's step module nearest the enemy in the high 16 bits). The copy must hold
@@ -18,7 +18,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# THE FORM (Frost 2026-11-24, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): Edit Strategy on an enemy opens its form
+# THE FORM (2026-11-24, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): Edit Strategy on an enemy opens its form
 # (strategy_forms_paths.cpp EnemyRows): Mission, a drop-down of the window's buttons for its species (a marine's six), Path, a drop-down of the level's paths, shown only for a
 # path follower, the Death Target's on / off (a check box: request bit 0) and the Death Target (a drop-down of the level's objects, "(none)" for none, Pick, Extra data). The
 # same three changes as on the page; Ok ends it as Escape ended the page (StrategyViewEnd: the path fix). RED before the form: Edit Strategy opened the page, no dialog.
@@ -48,4 +48,4 @@ save-copy
 # OI #159: the Death Target line is On on the page, but there is no death target, and Strategy Data's Save (the repair pass, as inteng's own) resets a request whose target
 # no record answers to (the null ID) to 0, so the saved copy reads request 0.
 # On Stat101 the same Save also changes minhard (an enemy, its death target and request reset) and todoor (a multi-switch, a dead entry taken out, 64 -> 52 bytes): listed with "also".
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} mar7 MissionType 5 request 0 ExtraMissionData 1 also minhard also todoor
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} mar7 MissionType 5 request 0 ExtraMissionData 1 also minhard also todoor

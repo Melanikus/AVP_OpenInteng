@@ -1,7 +1,7 @@
-# ACCEPTANCE: inteng's DIALOG LOOK (Drake, 2026-11-16; reassess/dialog-look-drake.md DL-1..9). Melanikus: "The menus are blue and matching original, the animation and hierarchy picker are still old style gray".
-# His path: his model file opened as a double click, Mode > Hierarchy on the bar, the RIGHT button's pop-up, Select Hierarchy: inteng's list dialog (FUN_00475bf0). Every check reads the panels' picture:
+# ACCEPTANCE: inteng's DIALOG LOOK (2026-11-16; reassess/dialog-look-drake.md DL-1..9). Melanikus: "The menus are blue and matching original, the animation and hierarchy picker are still old style gray".
+# The path: the model file opened as a double click, Mode > Hierarchy on the bar, the RIGHT button's pop-up, Select Hierarchy: inteng's list dialog (FUN_00475bf0). Every check reads the panels' picture:
 # the window BLACK with a 1-pixel WHITE frame (FUN_0057cee0), the title a RED band with a white frame (FUN_0057e330), each entry a BUTTON: a white frame filled BLUE (FUN_0057d890) with its words WHITE
-# in inteng's font16 (FUN_0057adb0 / FUN_0057be40), the text field under them framed BLUE (not focused, FUN_0057d970). The words are read from his inteng's Tools folder (read only).
+# in inteng's font16 (FUN_0057adb0 / FUN_0057be40), the text field under them framed BLUE (not focused, FUN_0057d970). The words are read from the inteng's Tools folder (read only).
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> dlook verify_light
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF

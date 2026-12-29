@@ -1,4 +1,4 @@
-// level_save.cpp: Save over the opened file with a backup (level_save.h says the rule and the order). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// level_save.cpp: Save over the opened file with a backup (level_save.h says the rule and the order). Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "level_save.h"
 
@@ -558,7 +558,7 @@ namespace host
 		NoteTemporary(steps, temporary);
 
 		// the Windows error said with the refusal is the save's own: the delete above leaves "file not found" (2) when there was no ".saving", and a refusal that sets
-		// none (the level not held paired, the loader refusing the image) would carry it (Frost 11-17)
+		// none (the level not held paired, the loader refusing the image) would carry it (11-17)
 		SetLastError(0);
 
 		LevelSaveResult const written = open->SaveAs(temporary.c_str());

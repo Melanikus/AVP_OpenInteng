@@ -1,5 +1,5 @@
 // movable.h: ONE way to read and write the place and turn of anything the mouse can move (the owner's mouse gizmo, surface placement and Waypoint by mouse:
-// Hicks's plan .claude/plans/streamed-twirling-spindle.md, section 1). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// The plan .claude/plans/streamed-twirling-spindle.md, section 1). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // The gizmo, placement and the waypoint tools never touch a kind's chunks: they ask Movable_Get for a pose and give one back to Movable_Set, which writes it through
@@ -114,7 +114,7 @@ namespace host
 	bool Movable_TurnShown(OpenLevelFile *file, MovableRef const &ref);
 
 	// Whether the kind's pose lives in the level's bytes, so it changes only with the level (OpenLevelFile's generation): false for the kinds the editor holds in its own
-	// memory while they are edited (a track's section end: Track Editing keeps the track until Stop, Frost 11-18; a waypoint box: Waypoint mode keeps its boxes until it
+	// memory while they are edited (a track's section end: Track Editing keeps the track until Stop, 11-18; a waypoint box: Waypoint mode keeps its boxes until it
 	// writes them), which a reader must read again each time instead of keeping
 	bool Movable_PoseInLevel(MovableKind kind);
 
@@ -129,7 +129,7 @@ namespace host
 	MovableResult Movable_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose);
 
 	// The pose of the FIRST of two refs that reads (Done), else of the second: the gizmo asks the selection's ref first and the screen's own (gizmo_screen.h) when that one
-	// does not read (Strategy Data's virtual object is a selected Object that is no placed object, Frost 11-18). *used and *pose are written only on Done; the answer is the
+	// does not read (Strategy Data's virtual object is a selected Object that is no placed object, 11-18). *used and *pose are written only on Done; the answer is the
 	// second's when neither reads (the first's when the second is kind None).
 	MovableResult Movable_GetFirst(OpenLevelFile *file, MovableRef const &first, MovableRef const &second, MovableRef *used, MovablePose *pose);
 

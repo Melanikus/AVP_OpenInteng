@@ -1,5 +1,5 @@
 // shape_pairs.cpp: a survey for the Copy Texturing > Object scenario: pairs of objects whose shapes differ but have the same number of polygons and, polygon by polygon, the same corner point numbers. Usage: shape_pairs.exe <level>.
-// Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

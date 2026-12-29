@@ -25,7 +25,7 @@ click-button Ok
 expect-no-dialog
 expect-status were shifted
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_align/verify_align.exe {copy} CANSR01 0 1 differ
+verify verify_align.exe {copy} CANSR01 0 1 differ
 key I
 expect-status Select polygon to be altered
 pick-poly 55 0
@@ -33,4 +33,4 @@ expect-status Align with which polygon?
 pick-poly 55 1
 expect-status aligned with polygon 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_align/verify_align.exe {copy} CANSR01 0 1 same
+verify verify_align.exe {copy} CANSR01 0 1 same

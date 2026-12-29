@@ -1,4 +1,4 @@
-// See module_links.h. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// See module_links.h. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "module_links.h"
@@ -364,7 +364,7 @@ namespace host
 
 	namespace
 	{
-		// FUN_004c43d0 (Open Branch; FUN_004c43c0 only calls it) (row ML-V-2, verified on listing-all-2 0x4c43d0-0x4c446d), with the register arguments of FUN_004c4560 from Apone's raw listing (apone-reads-3.md,
+		// FUN_004c43d0 (Open Branch; FUN_004c43c0 only calls it) (row ML-V-2, verified on listing-all-2 0x4c43d0-0x4c446d), with the register arguments of FUN_004c4560 from the raw listing (apone-reads-3.md,
 		// batch 2): at 0x4c4420 it is the node's NEXT, at 0x4c445c the node's BRANCH, at 0x4c43ad (Close) the node itself. The recursive calls: the branch (guard
 		// `[2] != 0 && [4] != 0`) and the next node (guard `[1] != 0`), as for View.
 		// Along the chain it is a loop (a long chain takes no more stack than a short one); it goes deeper only into a branch. The nodes the walk went past are kept, and when the module is met

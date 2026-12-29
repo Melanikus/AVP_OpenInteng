@@ -1,5 +1,5 @@
 // object_type_edit.h: inteng's Construction > Object > Change Object Type, Module (0x12d) and Placed (0x12e), on the open level.
-// Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES. Both items run their handler ONCE FOR EVERY SELECTED OBJECT (the selection list DAT_00631230, out\menu-reads-1-full.txt:6236 and
 // :6249; nothing happens with an empty selection). The handlers read the object's chunk (the one at object + 0x154) and its children by NAME, in the

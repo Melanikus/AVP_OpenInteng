@@ -1,4 +1,4 @@
-// water_gizmo.cpp: see water_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Frost's waypoint_gizmo.cpp. AVP_OpenInteng's own code: see
+// water_gizmo.cpp: see water_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after the waypoint_gizmo.cpp. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". The includes are waypoint_gizmo.cpp's (editor_shared.h needs them).
 
 #include <windows.h>
@@ -94,7 +94,7 @@ namespace
 	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaterGizmo_Frame was given, for WaterGizmo_AfterEyes
 	bool frameCalled = false;
 	// THE LEVEL'S BOX (the owner, 11-29: "have the check in Open Inteng too"; "So I can open and save map and it'll fix it/auto-resize/auto trim"): AvPx cuts a
-	// surface's x and z to the box round every module (Drake's trim, AvPx), so the editor keeps every surface inside it: Create trims a new one, a side's drag stops
+	// surface's x and z to the box round every module (the trim, AvPx), so the editor keeps every surface inside it: Create trims a new one, a side's drag stops
 	// at the edge, a move that would cross it stays where it was, every surface is drawn as AvPx draws it, and a level read with one past the edge has it trimmed IN
 	// THE RECORD (a Save keeps it). trimmedOn: the level and its swap last checked for that
 	LevelIdentity trimmedOn;
@@ -118,7 +118,7 @@ namespace
 	bool pickIsDouble = false;
 	std::string clickWords = "none";
 
-	// A water surface's numbers are the WORLD's millimetres, not the file's units (Frost's AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
+	// A water surface's numbers are the WORLD's millimetres, not the file's units (the AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
 	// game's own water has them), so they are drawn and dragged as they are, whatever the level's scale (local_scale): the sums' scale is 1
 	double Scale()
 	{
@@ -163,7 +163,7 @@ namespace
 		}
 	}
 
-	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
+	// What a surface shows: AvPx's stock water picture by its number (the table, the avpx_water.h), or the level's own texture by its name (hostile
 	// text: PanelPaint_SafeText)
 	std::string Look(host::WaterSurface const &s)
 	{
@@ -287,7 +287,7 @@ namespace
 			return;
 		}
 
-		// another level, or a level swapped by any edit but this file's own (Vasquez's NIT 1 on 5c1b5865): the number would name another surface, so none is current
+		// another level, or a level swapped by any edit but this file's own (the NIT 1 on 5c1b5865): the number would name another surface, so none is current
 		if (!ownWrite && !SameLevel(readOn, open->Identity()))
 		{
 			current = -1;
@@ -382,7 +382,7 @@ namespace
 		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
 	}
 
-	// Object Placement, its 3D view alone, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
+	// Object Placement, its 3D view alone, and none of the modal states the gizmo hides in (gizmo_screen.cpp Usable)
 	bool Usable()
 	{
 		// a window open hides it, but for one whose view stays live (Water Options: its surface's handles are dragged while its numbers are watched; added
@@ -627,7 +627,7 @@ void WaterGizmo_Create()
 	made.zMin = z - half;
 	made.zMax = z + half;
 	made.y = y;
-	// what the owner played and liked (11-29: "Just awesome"; Bishop's order for alpha.10, "default 16 m, Derelict's scale"): AvPx's own stock water 4, Derelict's,
+	// what the owner played and liked (11-29: "Just awesome"; the order for alpha.10, "default 16 m, Derelict's scale"): AvPx's own stock water 4, Derelict's,
 	// every 16 m. A stock picture draws on any level, with no texture of the level's needed; Object > Edit picks another
 	made.textureRepeat = 16000;
 	made.stockWater = 4;
@@ -692,7 +692,7 @@ void WaterGizmo_Create()
 
 namespace
 {
-	char const *const kStockWords[] = { "the fall's stream", "Invasion's pool", "Invasion's shaft", "Derelict's", "Colony's" };   // stock_water 1 to 5 (Frost's table)
+	char const *const kStockWords[] = { "the fall's stream", "Invasion's pool", "Invasion's shaft", "Derelict's", "Colony's" };   // stock_water 1 to 5 (the table)
 	int32_t const kStockRows = (int32_t)(sizeof(kStockWords) / sizeof(kStockWords[0]));
 	static_assert(sizeof(kStockWords) / sizeof(kStockWords[0]) == (size_t)host::kWaterStockPictures, "a name for each of AvPx's stock water pictures");
 
@@ -746,7 +746,7 @@ namespace
 	}
 
 	// The repeat typed in metres (a comma taken as the decimal point, as this PC writes numbers): false when it is no number, or no repeat AVPXWATR holds (0, or
-	// kWaterShortestRepeat to kWaterMostPlace millimetres: Drake's avpx_water.h)
+	// kWaterShortestRepeat to kWaterMostPlace millimetres: The avpx_water.h)
 	bool ReadRepeat(std::string typed, int32_t *mm)
 	{
 		for (char &ch : typed)
@@ -784,7 +784,7 @@ namespace
 
 		int32_t const made = (int32_t)floor(metres * 1000.0 + 0.5);
 
-		// a repeat typed above 0 that rounds to 0 millimetres (below 0.0005 m) is no "stretched once": it is refused, as any other too short (Vasquez's NIT A on 80dd443e)
+		// a repeat typed above 0 that rounds to 0 millimetres (below 0.0005 m) is no "stretched once": it is refused, as any other too short (the NIT A on 80dd443e)
 		if ((metres > 0.0 && made == 0) || (made != 0 && (made < host::kWaterShortestRepeat || made > host::kWaterMostPlace)))
 		{
 			return false;
@@ -794,7 +794,7 @@ namespace
 		return true;
 	}
 
-	// THE SURFACE'S OWN WINDOW (Object > Edit; Bishop's order for alpha.10): its picture in words, with Pick picture..., and its repeat in metres (0: stretched
+	// THE SURFACE'S OWN WINDOW (Object > Edit; the order for alpha.10): its picture in words, with Pick picture..., and its repeat in metres (0: stretched
 	// once). PICK PICTURE... opens the one grid, as Create's and Water Options' do (plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md:
 	// "so there's one way to pick a water's picture"): a pick is written at once, as every pick from the grid is (one step of Ctrl+Z), and the window opens
 	// again with it and the repeat as it was typed. OK writes the repeat (the game's loader checking it), with one step of Ctrl+Z; a repeat AVPXWATR can't hold
@@ -1719,7 +1719,7 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 			wireForSelection = false;
 		}
 
-		return;   // Drake's frame, before this one, has set the overlay's lines
+		return;   // The frame, before this one, has set the overlay's lines
 	}
 
 	Refresh();
@@ -1774,9 +1774,9 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 void WaterGizmo_AfterEyes()
 {
-	// the frame's camera is in now (level_view.h LevelView_SetAfterEyes): Drake's gizmo has just been made again from it (GizmoScreen_AfterEyes), and with
+	// the frame's camera is in now (level_view.h LevelView_SetAfterEyes): The gizmo has just been made again from it (GizmoScreen_AfterEyes), and with
 	// nothing of its own current it sent no lines, which took this gizmo's away (the owner on Derelict, 11-29: "the corner diamonds don't show"). So this one is
-	// made again after it, from the same camera, as Drake's is (and so drawn with the camera the frame is drawn from)
+	// made again after it, from the same camera, as the is (and so drawn with the camera the frame is drawn from)
 	if (frameCalled)
 	{
 		WaterGizmo_Frame(frameWidth, frameHeight);
@@ -1914,7 +1914,7 @@ bool WaterGizmo_Press(int32_t x, int32_t y)
 
 bool WaterGizmo_PressOutline(int32_t x, int32_t y)
 {
-	// AFTER the gizmos (Vasquez's MUST on b4cdb20f): a handle of what is selected always wins over a water line that passes within reach of it
+	// AFTER the gizmos (the MUST on b4cdb20f): a handle of what is selected always wins over a water line that passes within reach of it
 	// (and no pick while a window is open over the view: WaterGizmo_Press says why)
 	if (!OnPlacement() || !Usable() || !haveCamera || dragging || ADialogIsOpen())
 	{
@@ -2345,7 +2345,7 @@ void WaterGizmo_StateLine()
 		}
 	}
 
-	// and each OTHER surface's cross, where a click makes it current: "pick <n> x y" in the window's pixels (Vasquez's SHOULD 2: drag-gizmo pick <n> 0 0 presses it)
+	// and each OTHER surface's cross, where a click makes it current: "pick <n> x y" in the window's pixels (the SHOULD 2: drag-gizmo pick <n> 0 0 presses it)
 	if (haveCamera && OnPlacement() && !dragging)
 	{
 		for (size_t i = 0; i < surfaces.size(); i++)

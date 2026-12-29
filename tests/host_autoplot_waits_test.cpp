@@ -1,7 +1,7 @@
-// host_autoplot_waits_test.cpp: AN EDIT WAITS FOR THE PLOT (openinteng/modes/waypoint/autoplot_waits.h; the owner 11-21, "Full map + inset on top", and Bishop's spec: "Edits that
+// host_autoplot_waits_test.cpp: AN EDIT WAITS FOR THE PLOT (openinteng/modes/waypoint/autoplot_waits.h; the owner 11-21, "Full map + inset on top", and the spec: "Edits that
 // would touch the level being written wait until the plot ends, and the status line says so"). Which menu items wait while Alien auto waypoint plots: the ones
 // that change the level or leave the Waypoint screen wait, the ones that only look are done, Quit is done, and a kind the rule does not know waits.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>
@@ -50,6 +50,12 @@ int main()
 	Check(words.find("Save a copy") != std::string::npos && words.find("waits") != std::string::npos && words.find("auto-plot") != std::string::npos,
 		"the status line names the item and says it waits for the auto-plot: \"" + words + "\"");
 	Check(host::AutoPlot_WaitWords(nullptr).find("waits") != std::string::npos, "an item with no name still gets words");
+
+	// AutoLink and a links delete hold the program as the plot does: the same list of what waits, and words that name the run
+	std::string const runWords = host::Run_WaitWords("Exit", "AutoLink");
+
+	Check(runWords.find("Exit") != std::string::npos && runWords.find("AutoLink") != std::string::npos && runWords.find("right click") != std::string::npos, "an item that waits for AutoLink says its name, the run and the right click: " + runWords);
+	Check(host::Run_WaitWords(nullptr, nullptr).find("waits for a run") != std::string::npos, "and with no names it still says that it waits");
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;

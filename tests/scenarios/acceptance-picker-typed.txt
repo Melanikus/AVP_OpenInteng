@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, TYPED PLACEMENT, HAND 1: the pickups; Bishop's card for beta.0; the owner: "Yes, set the known type", and "Those must
+# ACCEPTANCE (red first; 2026-11-24, TYPED PLACEMENT, HAND 1: the pickups; the card for beta.0; the owner: "Yes, set the known type", and "Those must
 # have a green border around their render pane and when moused over explain that"). A new object of a shape the identity table knows (by the SHA-256 of the very
 # shape placed: shape_identity.h) is made as the game object its kind says, only ever one of the closed list's (ShapeIdentity_PlacedAs: the 18 pickups Steam's
 # levels place). Any other shape is made static, as before. The picker draws a green border round such a tile's picture, and the tile under the pointer
@@ -18,8 +18,8 @@
 # RED on exe-cache/af9c6f5a.exe (bishop-int, the card's base): no pickertyped field, and every object made is Type 0 (static), as every object was.
 # HAND 2's RED on exe-cache/f107d263.exe (HAND 1): timdesk has no green border, and its object is made static (Type 0, mass 50).
 #ini DataFolder={datadir}-typed-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs variants1
+make-level make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Derelict.RIF medbox01 shape_rifs
+make-level make_shape_game.exe {datadir}-typed-game {datadir} Invasion.RIF Statue.RIF pulam shape_rifs variants1
 level {datadir}-typed-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -59,7 +59,7 @@ picture 3
 click-tile pulam twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach pulam0 following
 click-win 504 420
 expect-field pickerattach off
@@ -74,7 +74,7 @@ wait-field pickershown waiting 0 20000
 click-tile Smrtam01 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach Smrtam012 following
 click-win 504 420
 expect-field pickerattach off
@@ -88,7 +88,7 @@ wait-field pickershown waiting 0 20000
 click-tile pulam_var001 twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach pulam_var0010 following
 click-win 504 420
 expect-field pickerattach off
@@ -102,7 +102,7 @@ wait-field pickershown waiting 0 20000
 click-tile timdesk twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click
-# in the view puts it down (Drake's attach to the mouse)
+# in the view puts it down (the attach to the mouse)
 expect-field-has pickerattach timdesk0 following
 click-win 504 420
 expect-field pickerattach off
@@ -111,7 +111,7 @@ expect-status placed as furniture (the game's Type 1, ExtraData 0; stock mass 10
 
 # ---- THE SAVE holds them so (the game's own loader reads the copy)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam0 size 52 Type 3 ExtraData 0 mass 50 also Smrtam012 also pulam_var0010 also timdesk0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} Smrtam012 size 52 Type 3 ExtraData 2 mass 50 also pulam0 also pulam_var0010 also timdesk0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam_var0010 size 52 Type 0 ExtraData 0 also pulam0 also Smrtam012 also timdesk0
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} timdesk0 size 52 Type 1 ExtraData 0 mass 1000 integrity 8 flags 1 also pulam0 also Smrtam012 also pulam_var0010
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam0 size 52 Type 3 ExtraData 0 mass 50 also Smrtam012 also pulam_var0010 also timdesk0
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} Smrtam012 size 52 Type 3 ExtraData 2 mass 50 also pulam0 also pulam_var0010 also timdesk0
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} pulam_var0010 size 52 Type 0 ExtraData 0 also pulam0 also Smrtam012 also timdesk0
+verify verify_strategy.exe {datadir}-typed-game/avp_rifs/Invasion.RIF {copy} timdesk0 size 52 Type 1 ExtraData 0 mass 1000 integrity 8 flags 1 also pulam0 also Smrtam012 also pulam_var0010

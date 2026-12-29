@@ -1,4 +1,4 @@
-// The test for the FILE-shape pick (file_pick.h). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
+// The test for the FILE-shape pick (file_pick.h). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 // No window, none of the game: shapes are built by hand as the shape model's numbers.
 //
 // WHAT IT TESTS: a ray through the centre of each face of a cube gives that face's number and the centre as the hit point (from outside and from inside); a quad is

@@ -1,4 +1,4 @@
-// anim_edit.h: the TEXTANIM chunk of a shape, read from the open level and put back (the Texture Map mode's Anim menu). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// anim_edit.h: the TEXTANIM chunk of a shape, read from the open level and put back (the Texture Map mode's Anim menu). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW (as shape_merge_edit.h and object_edit.h do it): the chunk's size changes with every sequence and frame, which SetPayload can't do, so the level is written out as the next save would write it (BuildLevel), the TEXTANIM chunk of the shape is made again
 // (or put in, or cut out when no polygon is animated any more), the sizes around it are made again, and OpenLevelFile::ReplaceLevel reads the result with the game's own loader and swaps it in only if the loader takes it. After a success every Chunk * the editor held is gone.

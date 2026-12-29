@@ -1,4 +1,4 @@
-// verify_pairs_checked.cpp: the check of acceptance-texture-entry-pair-checks. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng, from verify_pairs_checked.cpp.
+// verify_pairs_checked.cpp: the check of acceptance-texture-entry-pair-checks. Written 2026-11-18 for AVP_OpenInteng, from verify_pairs_checked.cpp.
 // Texture Map's start checks every slot's merged pairs (FUN_00544510 0x5449cc -> FUN_0055d500): a level saved after it holds no pair those checks would part and no polygon
 // they would change. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
@@ -45,6 +45,7 @@
 #include "polygon_items.h"
 #include "shape_edit.h"
 #include "uv_edit.h"
+#include "checker_arguments.h"
 
 // ---- Stand-ins for the parts of the game the chunk code calls (as tests/host_poly_edit_test.cpp has them): files are read by Windows' own
 
@@ -219,6 +220,17 @@ static bool EndsWithRif(std::string const &name)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_pairs_checked", argc, argv, 1, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 2 || !argv[1] || !argv[1][0] || strlen(argv[1]) >= MAX_PATH)
 	{
 		printf("usage: verify_pairs_checked.exe <level file>\n");

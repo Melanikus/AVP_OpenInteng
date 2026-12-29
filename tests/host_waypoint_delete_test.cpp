@@ -2,7 +2,7 @@
 // ReadModuleSnapshots gives them, each AI module's WAYPOINT chunk made by the model's own writer (Waypoints_Serialize):
 //   AI module 2: a master with its two slaves 3 and 4, 5 alien waypoints and 2 ground ones;  AI module 7: a module of none, 3 alien;  AI module 9: ground only (4);
 //   module 11: no WAYPOINT chunk (as most of Rebellion's);  module 13: a WAYPOINT chunk that can't be read;  object 0: not a module.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>

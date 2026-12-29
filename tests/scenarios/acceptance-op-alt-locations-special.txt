@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-17, object-placement.md OP-34..OP-38 and OP-91 for SPECIAL objects, V-28): Alt Locations on a GENERATOR, on his path (Invasion, the file opened as a double click).
+# ACCEPTANCE (red first; 11-17, object-placement.md OP-34..OP-38 and OP-91 for SPECIAL objects, V-28): Alt Locations on a GENERATOR, on the path (Invasion, the file opened as a double click).
 # inteng's alternate locations are every class's (FUN_004df820 Add new, FUN_004df6b0 Delete Current, FUN_004df8c0 Next, FUN_004df990 Prev, FUN_004dfa60 Assign Group Number, FUN_004dfb90
 # Change shown location), kinds 0, 1, 2, 3 and 7; the current object (DAT_008f4f3c) is the special one just made or found first. A generator's list is written into the AVPGENEX named as it
 # (FUN_004dfc70 from its save 0x4e55ca), where the game reads it (avp_chunk.cpp get_alternate_locations_chunk); with no locations the ALTLOCAT is taken out (V-28).
@@ -64,11 +64,11 @@ expect-no-dialog
 wait 300
 expect-field-has hierarchylines Location 0/2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} specialalt altG=2,3
+verify verify_objects.exe {copy} specialalt altG=2,3
 
 # ---- OP-35: Delete Current: the next location put on the object, the current one taken out; a list left with one is emptied (FUN_004df6b0), so the ALTLOCAT is taken out (V-28)
 click-bar Alt Locations > Delete Current
 wait 300
 expect-status Location deleted: 0 locations
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} specialalt altG=0,0
+verify verify_objects.exe {copy} specialalt altG=0,0

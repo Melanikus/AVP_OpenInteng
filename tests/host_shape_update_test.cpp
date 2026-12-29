@@ -1,5 +1,5 @@
 // The test of the outside-shape update (shape_update.h: inteng FUN_00512fc0, AvP-docs\engine\inteng\reassess\object-placement.md section 7, OP-137..OP-141, OP-138a..e).
-// Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It builds small level shapes and shape files of its own, chunk by chunk, so each rule and each refusal is tried on bytes it knows: the scale rule (kept, forced, ENVSDSCL when no object
 // uses the shape), the copy (points scaled and cut toward 0, the box and radius scaled, the centre worked out again, the data and extra chunks replaced, SHPPRPRO gone, the version and rescale

@@ -1,5 +1,5 @@
 // module_link_avp.h: LINK WITH AVP (Module Linking's Misc > Link with AVP, 0x190): inteng's live link with a running DEBUG build of the game, through two files in the game's avp_rifs
-// folder. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// folder. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // INTENG (re-tools\projects\vasquez-inteng\out; AvP-docs reassess/module-linking.md, the four Link with AVP rows):
 // - THE SWITCH: FUN_004c1a90 0x4c36b6-0x4c36da flips DAT_0070436c and ticks the item (the menu object's +0x2c with 400 and the flag), and nothing else; Exit clears it (FUN_004c3b90

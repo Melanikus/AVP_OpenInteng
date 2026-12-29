@@ -1,5 +1,5 @@
 // first_launch_ui.cpp: the first-launch setup form's words and parts, and the ini line it writes (first_launch_ui.h says what and why). Written 2026-11-23 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "first_launch_ui.h"
 
 #include <ctype.h>
@@ -176,7 +176,7 @@ namespace host
 
 		if (facts.shapesToWrite)
 		{
-			// (what Yes does, whole: the owner's rule, 11-23, is that from then on a new map found is searched without asking: Drake's review, SHOULD 1)
+			// (what Yes does, whole: the owner's rule, 11-23, is that from then on a new map found is searched without asking: The review, SHOULD 1)
 			words += "\n\nOpen Inteng can make the object shapes from your game's " + Counted(facts.levels, "level", "levels") + ", into " +
 				Marked(Safe(facts.gameFolder) + "\\shape_rifs") + ", and from any new map it finds later, without asking again. Nothing there is replaced. Make "
 				"them now?";
@@ -345,7 +345,7 @@ namespace host
 
 		for (std::string const &line : lines)
 		{
-			// (a line whose first letter, after spaces, is '[' would be read as another section's header: refused, Vasquez's review)
+			// (a line whose first letter, after spaces, is '[' would be read as another section's header: refused, the review)
 			if (Unwritable(line, "") || Trimmed(line).compare(0, 1, "[") == 0)
 			{
 				return false;

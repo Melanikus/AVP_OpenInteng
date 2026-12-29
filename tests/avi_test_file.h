@@ -1,6 +1,6 @@
 // avi_test_file.h: A SMALL AVI FILE MADE IN MEMORY, for the tests of whose code reads a video (media_parsers.h): Windows' own AVI reader takes it, and the test
 // chooses its picture's format (24-bit RGB frames, or a FOURCC no decoder knows) and its sound's (16-bit PCM, or a format tag no decoder knows, or none), which
-// Media Foundation can't write itself. Written 2026-11-22 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// Media Foundation can't write itself. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
 // own code".
 #pragma once
 

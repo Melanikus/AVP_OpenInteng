@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a DOOR (50) EDITED AS A FORM on his path, the saved copy read back through the game's own loader.
-# Until 11-24 this scenario clicked each line of the Door's page (FUN_0052cbb0, S-K50-3..11, Drake 11-17); the form holds the same fields with the same rules (strategy_forms_modules.cpp
+# ACCEPTANCE (red first; 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a DOOR (50) EDITED AS A FORM on the path, the saved copy read back through the game's own loader.
+# Until 11-24 this scenario clicked each line of the Door's page (FUN_0052cbb0, S-K50-3..11, 11-17); the form holds the same fields with the same rules (strategy_forms_modules.cpp
 # DoorRows): its kind (bits 2 / 8 of DoorFlags), then a proximity door's Locked (bit 1) and Way (bit 0x10) or a switch door's Open / Closed (bit 4), shown by its kind, and the two times typed
 # in seconds and kept in tenths (x 10 + 0.01). Genshd1's medoor01 is a proximity door that starts locked (DoorFlags 0x3, open 1.0 s, close 0.5 s). The drop-downs write as they are picked:
 # horizontal, not locked; the times 2.5 and 0.7 at Ok; then, opened again, the kind made a switch activated door (bit 2 out, bit 8 in) and Open. The copy: DoorFlags 0x1c (0x10 | 8 | 4),
@@ -38,7 +38,7 @@ click-button Ok
 expect-no-dialog
 wait 300
 
-# opened again: what was written, the times as typed (Vasquez's FormNumberWords shows value / factor, cda9b15d); then the kind made a switch activated door shows its Open / Closed in place of
+# opened again: what was written, the times as typed (the FormNumberWords shows value / factor, cda9b15d); then the kind made a switch activated door shows its Open / Closed in place of
 # Locked and Way
 click-win 500 300 right
 click-popup 3
@@ -61,4 +61,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 0x1c TimeToOpen 25 TimeToClose 7 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 0x1c TimeToOpen 25 TimeToClose 7 also area

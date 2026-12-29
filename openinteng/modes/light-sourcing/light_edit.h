@@ -1,7 +1,7 @@
 // light_edit.h: inteng's Light Sourcing keys as functions on the open level, with no screen: drop a light (D), copy (C) and paste (V) one, remove
 // one (R), switch one on (S) or off (X) or all on, and copy a light's numbers over another's (O); and the lookups that let a light's numbers, an
 // object's placed light, the ambience and the light scale be edited through the edit path (field_edit.h, record_edit.h). Written 2026-11-15 by
-// Melanikus (Frost) for AVP_OpenInteng (M-3, H1-H5). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (M-3, H1-H5). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH LIGHTS. A level holds its lights as STDLIGHT chunks inside a light set (LIGHTSET, inside the environment data REBENVDT), and the game
 // uses the set named NORMALLT (the name is the first 8 bytes of the set's LTSETHDR). A light is named here by its place among that set's
@@ -72,7 +72,7 @@ namespace host
 	// R: takes the light out
 	LightEditResult RemoveLight(OpenLevelFile *file, size_t light);
 
-	// (S, X and Switch all on are NOT here: inteng's on / off is the editor's own state and writes nothing to a light's chunk (FUN_004ac240), so it is kept in light_state.h; Bishop's ruling 2026-11-15, replacing the
+	// (S, X and Switch all on are NOT here: inteng's on / off is the editor's own state and writes nothing to a light's chunk (FUN_004ac240), so it is kept in light_state.h; the ruling 2026-11-15, replacing the
 	// earlier SwitchLight / SwitchAllOn, which wrote LOFlag_On.)
 
 	// O: puts the numbers of a copied light over the light at that place, keeping its place and its number

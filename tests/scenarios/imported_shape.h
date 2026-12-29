@@ -1,5 +1,5 @@
 // imported_shape.h: whether a level object's shape is IMPORTED, as the editor's guards ask it, for the lister (verify_list_objects), so a scenario does not pick a subject a guard
-// refuses (Vasquez 11-18: chair1, an imported shape, cost ~20 min). Written 2026-11-19 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// refuses (11-18: chair1, an imported shape, cost ~20 min). Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // AS THE EDITOR ASKS IT:

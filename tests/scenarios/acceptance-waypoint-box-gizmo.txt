@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first): THE WAYPOINT-BOX GIZMO (Bishop's P4 item 4, 11-18; the owner's addition: inteng sizes a box only in Edit Extents' three views). Invasion, module 54's AI module's
-# alien list (Show Alien Waypoints), box 14 clicked (Dietrich's Waypoint by mouse). Module 54 is one hall cut into boxes: box 14 is its upper band along -x, box 13 the band below it.
+# ACCEPTANCE (red first): THE WAYPOINT-BOX GIZMO (the P4 item 4, 11-18; the owner's addition: inteng sizes a box only in Edit Extents' three views). Invasion, module 54's AI module's
+# alien list (Show Alien Waypoints), box 14 clicked (the Waypoint by mouse). Module 54 is one hall cut into boxes: box 14 is its upper band along -x, box 13 the band below it.
 # Box 14's aim point is 46 below its lowest x,
 # inside the wall, the user's and Can Crawl (flags 0x80000001): as inteng's manual has a climbing centre (glossary.txt:220-223), and the checker says so as a fact ("its centre is outside it").
 # The camera is in box 13 (a click takes no box the camera is inside), about 1.5 m to the side and 2.9 m below box 14's middle on each axis, looking up at it (Numpad 2 held), so the click
@@ -19,7 +19,7 @@ hold Numpad2 700
 state
 click-view 0.5 0.5
 wait 400
-# a second click on a box of the AI module just picked opens it (the first is inteng's pick: the waypoint display, Vasquez 11-19)
+# a second click on a box of the AI module just picked opens it (the first is inteng's pick: the waypoint display, 11-19)
 click-view 0.5 0.5
 wait 600
 expect-status alien list of 28
@@ -30,7 +30,7 @@ expect-status Waypoint 14 is the current one
 expect-hierarchy-text Waypoint :14
 expect-field-has waypointbox 14: -15591 -4635 3102 -11537 -28 14862 -15637 -4378 9042 0x80000001
 expect-field-has boxgizmo box
-# and DRAWN (Bishop 11-29: from 11-25 its lines were taken away every frame by Drake's after-eyes frame; boxgizmo still said box)
+# and DRAWN (11-29: from 11-25 its lines were taken away every frame by the after-eyes frame; boxgizmo still said box)
 expect-field-has boxgizmodrawn yes
 expect-field-has boxgizmopoints move x
 expect-field-has boxgizmopoints min x
@@ -53,7 +53,7 @@ expect-status-not its centre is outside it
 expect-field-changed waypointbox
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} 54 network exits connected most links clean
+verify verify_waypoint_nets.exe {copy} 54 network exits connected most links clean
 
 # ---- Ctrl+Z: the edit taken back, the report names box 14's centre again
 key Z ctrl

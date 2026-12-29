@@ -1,6 +1,6 @@
 // verify_level_kind: what a level file is made for, single player or multiplayer, by THE GAME'S OWN RULE (avpx avpx/game/levels/level_kind.h LevelKind_Of: a level with at least
 // one multiplayer start, a type-0 generator with the multiplayer-start flag, is a multiplayer one; the single-player Custom maps page lists only the others,
-// custom_maps.cpp). Written 2026-11-28 by Melanikus (Dietrich) for AVP_OpenInteng, for acceptance-plugin-map.sh: a plugin-made multiplayer map is told apart
+// custom_maps.cpp). Written 2026-11-28 for AVP_OpenInteng, for acceptance-plugin-map.sh: a plugin-made multiplayer map is told apart
 // from one the game refuses before the game's half plays it. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_level_kind.exe <level .rif> [single|multi]
@@ -23,6 +23,7 @@
 
 #include "huffman.hpp"
 #include "level_kind.h"
+#include "checker_arguments.h"
 
 // The game's memory code (our_mem.cpp, which the decoder uses) calls these: they say what it said
 void avp_MessageBox(const char *message, int)
@@ -53,7 +54,7 @@ static int Refused(std::string const &why)
 
 // The level's path from the command line, made whole (GetFullPathNameA) and checked to be an existing file, not a folder, before anything opens it; one that
 // climbs out of a folder ("..") or is longer than a path can be is refused. What is opened is the whole path, not the argument (verify_level_same.cpp's
-// LevelSameWholePath, Drake 11-18, written for the same Snyk Code note: a command line's text carried into the program unchecked).
+// LevelSameWholePath, 11-18, written for the same Snyk Code note: a command line's text carried into the program unchecked).
 static bool WholePath(char const *given, std::string *out)
 {
 	if (!given || !given[0] || strlen(given) >= MAX_PATH || strstr(given, "..") != nullptr)
@@ -82,6 +83,17 @@ static bool WholePath(char const *given, std::string *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_level_kind", argc, argv, 2, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	size_t const mostFile = 16 * 1024 * 1024;
 	size_t const mostUnpacked = 64 * 1024 * 1024;
 

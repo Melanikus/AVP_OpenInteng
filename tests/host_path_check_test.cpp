@@ -1,7 +1,7 @@
 // The check of Path mode's data (Create Path and Delete Path as the menu commands do them: PathMode_Write on the route Add Module makes), made by someone who built none of it (the non-builder's check for the Path MVP).
 // It runs on a REAL level (the program arguments after the folder: the first level that has a path already and a route of three modules): each scenario is done on a freshly opened level, the level is SAVED AS A COPY
 // and loaded again with the game's loader, and what the scenario promises is read back from the COPY. The AVPPATH2 chunks are counted from the unpacked image's bytes, not through the code under test. What must NOT change is
-// checked as hard as what must: every other chunk-name count, every module's adjacency / links / AI chunks / WAYPOINT chunk, every path the level had. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng.
+// checked as hard as what must: every other chunk-name count, every module's adjacency / links / AI chunks / WAYPOINT chunk, every path the level had. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_path_check_test.exe <a folder it may write its copies into> <a level .rif> [more levels]. With fewer arguments it says so and passes. The levels are only read; the copies are the only files written.

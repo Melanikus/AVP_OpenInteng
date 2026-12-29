@@ -1,4 +1,4 @@
-// editor_panels.cpp: THE PANELS OF THE FRAME: PlanThePanels, what each screen draws over the view (its text lines, boxes and titles). Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// editor_panels.cpp: THE PANELS OF THE FRAME: PlanThePanels, what each screen draws over the view (its text lines, boxes and titles). Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -86,7 +86,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -459,7 +459,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	// for a panel that is closed.
 	int32_t const rowHeight = host::MenuPaint_ItemHeight(kPanelPassLineHeight);
 
-	// NO LIST AND NO FIELD PANEL ON THE HUB (ruling 10b, Bishop 2026-11-16): inteng's hub has neither (an object is picked by a click, FUN_004452b0 draws only the view, the bar and its dialogs); both stay on the screens
+	// NO LIST AND NO FIELD PANEL ON THE HUB (ruling 10b, 2026-11-16): inteng's hub has neither (an object is picked by a click, FUN_004452b0 draws only the view, the bar and its dialogs); both stay on the screens
 	// whose own inteng UI does not yet give every use of them (the report to Bishop lists those)
 	if (barScreen == host::kIntengHub)
 	{
@@ -473,7 +473,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	ui::Box listBox = { 0, 0, 0, 0 };
 	ui::Box fieldsBox = { 0, 0, 0, 0 };
 
-	// THE FIELD PANEL AT THE TOP RIGHT (Bishop 2026-11-16, Vasquez's find): inteng prints its own lines at the top LEFT of the view on most screens (Object Placement FUN_004d9af0
+	// THE FIELD PANEL AT THE TOP RIGHT (2026-11-16, the find): inteng prints its own lines at the top LEFT of the view on most screens (Object Placement FUN_004d9af0
 	// 0x4dc74e on, from x 16, y 32: View Distance, Num Objects, Difficulty, the object's name, In Object Control, Visible polygons; Path, Waypoint, Hierarchy, Light Sourcing
 	// and Strategy Data in the same corner), and the panel covered them. It now stands at the top right of the view, as wide as the left column, where no screen prints; the
 	// object list keeps the left column.
@@ -528,7 +528,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	toolPlaced = 0;
 	panelPlaced = 0;
 
-	// NO BUTTONS OF OURS (ruling 10b, Bishop 2026-11-16: inteng has no draw-mode row and no Open / Save copy / Add / Delete buttons: "remove everything our window shows that inteng never had"). The code stays, switched
+	// NO BUTTONS OF OURS (ruling 10b, 2026-11-16: inteng has no draw-mode row and no Open / Save copy / Add / Delete buttons: "remove everything our window shows that inteng never had"). The code stays, switched
 	// off here, until the tool row's tests are retired.
 	bool const kOurButtonsShown = false;
 
@@ -544,7 +544,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 		toolPlaced = host::ToolButtons_LayOut(toolButtons, toolCount, toolRoom, 4, buttonHeight, PanelPass_MenuWidth, toolBoxes);
 
-		// The row is at the RIGHT end of the view's top, clear of the list and field panels, which open at the left (Apone's run 8: the first buttons covered the
+		// The row is at the RIGHT end of the view's top, clear of the list and field panels, which open at the left (the run 8: the first buttons covered the
 		// field panel's title)
 		if (toolPlaced > 0)
 		{
@@ -645,7 +645,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 	// inteng has no status line: the Hierarchy screen draws only its own text (HierarchyTextLines) and the dialogs; the words are still kept (the state line's status) for the harness
 	// The hub draws no status words either (FUN_004452b0 draws only the view, the bar and its dialogs: its strings are all prompts): the words are still kept for the harness' state line
-	// Neither does MODULE LINKING (module-linking-closeout-vasquez.md ML-T2; Vasquez 11-17): FUN_004c1a90 draws only its own rows (the legend, the picks, the counts, the view distance, the follow) and
+	// Neither does MODULE LINKING (module-linking-closeout-vasquez.md ML-T2; 11-17): FUN_004c1a90 draws only its own rows (the legend, the picks, the counts, the view distance, the follow) and
 	// its link commands say nothing (ML-M-27). OURS DRAWS IT THERE since 2026-12-20, a named difference ("Bring the status line back", status_words.h StatusWords_Drawn)
 	// THE OWNER'S CALL (11-19, through Bishop; a named difference): inteng draws none on the Waypoint screen or in Strategy's edit view (FUN_005356b0's own four lines); ours draws
 	// it there WHILE the words are that screen's mouse tool's (status_words.h StatusSayer), and hides it again at the next words of anything else
@@ -912,7 +912,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 		// "View Distance :%d" (0x5c39b0, the distance / 500000) at (16, 0x20): FUN_00522980 0x5229e0 and FUN_00529370 0x52944b draw it every frame, on page 0 and in every loop of the screen (the flag page, Stability,
 		// the volume editor, the collectors, the object pick); a kind's Edit view does not (strategy-data.md S-65). The volume editor and a collector run from an Edit view, with strategyEditFan still
-		// set, and their loops (FUN_005277c0, FUN_00526bf0) draw the row through FUN_00529370 (S-VOL-3, Drake 11-17; a view's collector, S-57, Bishop 11-18: it was skipped there). A view's object pick
+		// set, and their loops (FUN_005277c0, FUN_00526bf0) draw the row through FUN_00529370 (S-VOL-3, 11-17; a view's collector, S-57, 11-18: it was skipped there). A view's object pick
 		// (FUN_00527540) draws it among the pick's own lines below (the view's font, as its other lines), so not here too. The state line's screentext has it
 		bool const viewPickDrawsIt = strategyEditFan && !volume.on && !copyCollecting && !strategyPickField.empty();
 
@@ -945,14 +945,14 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				one.x = 16;
 				one.y = layout.view.y + 16 * row;
 
-				// each row asks for its own room (Frost's NIT 2 on acce9e99, Tao 1): the page's 10 rows filled the room it asked for exactly
+				// each row asks for its own room (the NIT 2 on acce9e99, Tao 1): the page's 10 rows filled the room it asked for exactly
 				if (!host::PanelRows_Put(lines, &lineCount, kPanelPassMostExtras, one, &rowsLeftOut))
 				{
 					return;
 				}
 
 				row++;
-				screenTextNow += (screenTextNow.empty() ? "" : "|") + words;   // the state line's screentext: a test reads the page's rows (Drake 11-29, the Rain (AvPx) row)
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + words;   // the state line's screentext: a test reads the page's rows (11-29, the Rain (AvPx) row)
 			};
 
 			char const *viewed = nullptr;
@@ -1092,7 +1092,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 	// [S-KC-1] the view's lines (FUN_0057bd90(x, y, 1, ...): x, y from the window's top left)
 	strategyViewBox[0] = strategyViewBox[1] = strategyViewBox[2] = strategyViewBox[3] = 0;
-	strategyViewWord.clear();   // this frame's view lines only: no view drawn (the volume editor, a collector, the page), no lines on the state line (Bishop 11-18: it kept the last view's)
+	strategyViewWord.clear();   // this frame's view lines only: no view drawn (the volume editor, a collector, the page), no lines on the state line (11-18: it kept the last view's)
 
 	// a kind's FORM (strategy_forms.h) opened again once what its button opened has ended; while the form is the view, no page is drawn under it (its pick and E's page are drawn as before)
 	StrategyFormFrame();
@@ -1300,6 +1300,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 		LightStateOfThisLevel();
+		StateLine_Add("lightdoors", lightState.DoorsClosed() ? "closed" : "open");   // Doors > Close / Open, as the light state holds it (light_state.h), a light selected or not
+		StateLine_Add("lightnormals", lightState.FlatNormals() ? "flat" : "file");   // the vertex normals the lighting uses: the file's, or made again by a Hierarchy or Sequence pick
 
 		bool const ordinary = SelectedLight(&light) && host::CopyLight(open, light, &data) == host::LightEditResult::Done && data.size() >= 76;
 		Chunk *const placedChunk = (!ordinary && open && open->Level() && SelectedPlacedLight(placedId)) ? host::FindPlacedLightChunk(open->Level(), placedId) : nullptr;
@@ -1786,7 +1788,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	// ADJACENT MODULES' TEXT (FUN_00404a20 every frame, FUN_0057b1b0 at x 10, white; AD-3 of reassess/adjacent-closeout-dietrich.md; inteng's y 0 under our bar band, as Module
 	// Linking's above): the picked module's name at (10, 0x32) ("%s" 0x5c39c4 of its record +0x154, +100) while a module is picked, and "View Distance :%d" (0x5c39b0, the
 	// distance / 500000) at (10, 0x22) while Toggle View Distance is on (0x4055f0-0x405638). Not while Show All's paint is held: inteng's hold returns before the text is drawn
-	// (DAT_00606784, the top of FUN_00404a20). (Added 2026-11-17 by Melanikus (Dietrich).)
+	// (DAT_00606784, the top of FUN_00404a20). (Added 2026-11-17.)
 	// BAR-8: not while inteng's menu loop is up either: FUN_00404a20 calls the command (0x404ae2) before its text
 	if (!adjacentShowAllPaint && OnAdjacentModulesScreen() && LevelObjects_Level() && !MenuLoopUp())
 	{
@@ -1844,7 +1846,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		linkMessageShown = linkMessage;
 	}
 
-	// THE AUTO-PLOT'S START MESSAGE (Drake 11-22, alpha.5 item 1; autoplot_command.h AutoPlotCommand_Message): from the click until the plot preview's first frame.
+	// THE AUTO-PLOT'S START MESSAGE (11-22, alpha.5 item 1; autoplot_command.h AutoPlotCommand_Message): from the click until the plot preview's first frame.
 	// The owner's pick (11-22, through Bishop): BIG LETTERS ON A BLACK BOX, inteng's own letters at 2x, centred on the level's view on a black box as inteng's opaque bar
 	// and menus are, so no line of the wireframe runs through them. The box is as wide as the LONGEST form of the words (AutoPlotCommand_MessageForms), so it stays
 	// still while the % and the stage change; the words are centred in it. Drawn under the bar's menus (the screen's own layer). Said back for the state line: the
@@ -2049,7 +2051,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 	// Move rel. to poly waiting for its click: "Move relative to which poly" at (200, 100) (FUN_00564b60 0x564ba2-0x564bb0, every screen that has the item). After the menu loop's rule
 	// above, as CAM-8's lines below: the command writes it once and then waits in its own loop (FUN_0058b700 until a press), never as the mode's text inside its menu loop, so the bar
-	// being up (Texture Map draws it always) takes nothing away from it (acceptance-texture-map-move-rel-poly; Frost's find, 11-18)
+	// being up (Texture Map draws it always) takes nothing away from it (acceptance-texture-map-move-rel-poly; the find, 11-18)
 	if (moveRelWaiting)
 	{
 		HierarchyTextLine line = { 200, 100 / 16, "Move relative to which poly" };
@@ -2107,7 +2109,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 		host::Dialogs_Draw(&dialogBoxes, &dialogLines, kPanelPassBackground, host::kMenuLitColour);
 
-		// a dialog is over everything (DL-2), the bar too. NEVER SKIPPED WHOLE (Bishop's ruling 2026-11-18): it was, when it had more boxes or lines than the frame's room
+		// a dialog is over everything (DL-2), the bar too. NEVER SKIPPED WHOLE (the ruling 2026-11-18): it was, when it had more boxes or lines than the frame's room
 		// (kPanelPassMostExtras), and the owner would see no window while it took his keys. What fits is drawn, its boxes in their order (the window first, then its parts), and
 		// the state line's dialogdrawn says how much ("<boxes drawn>/<boxes>"); the rest is logged once.
 		size_t drawnBoxes = 0;

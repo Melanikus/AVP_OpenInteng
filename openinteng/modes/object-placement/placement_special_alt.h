@@ -1,6 +1,6 @@
 // placement_special_alt.h: Object Placement's Alt Locations on the CURRENT SPECIAL object (reassess/object-placement.md OP-34..38, OP-91 for specials; V-28): the items and , / . do to a
 // generator, a bad guy, a sound or a particle generator what they do to a placed object (editor_main.cpp AltLocationCommand), on its own ALTLOCAT (special_alt_edit.h). Written 2026-11-17 by
-// Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng: every class's vtable has the alternate locations (FUN_004df820 Add new, FUN_004df6b0 Delete Current, FUN_004df8c0 Next, FUN_004df990 Prev, FUN_004dfa60 Assign Group Number,
 // FUN_004dfb90 Change shown location), kinds 0, 1, 2, 3 and 7 only (FUN_004df820 :8141); the current object (DAT_008f4f3c) is the special object just made or found, a placed hierarchy, else the

@@ -1,6 +1,6 @@
 // verify_shapes.cpp: the check program of the Construction scenarios for Fix tears and Recentre Shape (tests/scenarios/construction-fix-tears.txt, texture-map-recentre.txt): a level edited in the running
 // editor and saved by Save a copy is read back through the game's own loader and compared with the original, object by object, by where the shapes' points are in the WORLD. Written 2026-11-15 by
-// Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_shapes <the original level> <the saved copy> tears|recentre | scaled <object name> bigger|smaller
 //   tears:    the copy loads, and at least one object has a point that is somewhere else in the world (the weld moved it), none by more than the tolerance given as the fourth argument (default 5) on any axis
@@ -25,6 +25,7 @@
 #include "level_file.h"
 #include "file_pick.h"
 #include "shape_model.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -115,6 +116,17 @@ static bool Collect(OpenLevelFile *file, std::map<std::string, Held> *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_shapes", argc, argv, 5, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 4)

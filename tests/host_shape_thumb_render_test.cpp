@@ -1,4 +1,4 @@
-// The test of the placement picker's pictures drawn on the card (openinteng/renderer/shared/shape_thumb_render.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The test of the placement picker's pictures drawn on the card (openinteng/renderer/shared/shape_thumb_render.h). Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It reads no file; like host_autolink_render_test it needs a Direct3D 9 device (a
 // hidden window of its own, never in front), so it runs only where a display is free.
 //   (1) THE MATRICES, pure: the view puts the target straight ahead at its distance, the world's +x to the right and its +y (down) down the picture; the 45-degree
@@ -7,7 +7,7 @@
 //   (3) ON THE CARD: nothing drawn is the background only; a shaded square in front of the camera covers the middle, grey, its corners left as the background;
 //       a textured one shows its picture's left texel on the left and its right one on the right; a see-through texel (alpha 0) leaves the background; a
 //       picture of no size, or past the most, draws its polygons shaded; the picture is 96 x 96, 4 bytes a pixel
-//   (4) "TRY LATER" IN THE RESULT (Drake's SHOULD 1 on df479439): not said for a drawn picture or a refused lens (a lost device, the one case that says it, can't
+//   (4) "TRY LATER" IN THE RESULT (the SHOULD 1 on df479439): not said for a drawn picture or a refused lens (a lost device, the one case that says it, can't
 //       be made here)
 // RED FIRST: on a stand-in renderer that draws nothing (and matrices of zeros), (1), (2) and (3) fail; (4) by mutation (Draw saying "try later" always): both fail.
 #include <math.h>
@@ -190,8 +190,8 @@ int main()
 	Pixel(picture, 24, 48, &r, &g, &b);
 	Check(r == g && g == b, "shaded too");
 
-	// a lens wider than the renderer frames is refused, not drawn wrong (Drake's SHOULD 2 on 66a5284e: its near plane holds only so wide); and it is the
-	// picture's fault, not the card's, so the result doesn't say "try later" (Drake's SHOULD 1 on df479439: the caller reads that, not the words). (The call
+	// a lens wider than the renderer frames is refused, not drawn wrong (the SHOULD 2 on 66a5284e: its near plane holds only so wide); and it is the
+	// picture's fault, not the card's, so the result doesn't say "try later" (the SHOULD 1 on df479439: the caller reads that, not the words). (The call
 	// is made before its Check: MSVC builds a check's words first.)
 	bool tryLater = true;
 	bool const wide = renderer.Draw({ Square(-1) }, {}, eye, at, kShapeThumbMostFieldOfView + 0.5f, background, &picture, &why, &tryLater);

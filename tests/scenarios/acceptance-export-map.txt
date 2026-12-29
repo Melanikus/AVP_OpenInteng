@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-27, EXPORT MAP, the owner: "we'll add a 'export map' option to inteng that will output the structure to be pasted at
+# ACCEPTANCE (red first; 2026-11-27, EXPORT MAP, the owner: "we'll add a 'export map' option to inteng that will output the structure to be pasted at
 # the root of AVP (avp_rifs + sounds, FMVs, textures, extra shape_rifs, etc)"; AvP-docs director/design-dietrich-sound-import-export-map.md section 5). The hub's
 # File menu holds one item of ours, "Export map...", under Save. It writes the open level's tree, to paste at the AvP root, into the editor's folder for exports
 # (<Documents>\AVP_OpenInteng\Export\<level>\, by the rule every export of the editor keeps: save_copy.h; a hidden run's is beside the program, {exedir}):

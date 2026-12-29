@@ -1,6 +1,6 @@
 // host_movable_live_test.cpp: movable_live.h, the gizmo's dragged thing drawn where the drag has it (the owner's "the object doesn't move with it"): which thing each drawing question
 // matches (a special object by its kind and number, the five movable kinds mapped to the four special kinds; a placed hierarchy by its ID, or by its number when the ref has none; a
-// virtual object by its ID), nothing after Clear or for a kind of no icon, and the state line's currenticon. Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng.
+// virtual object by its ID), nothing after Clear or for a kind of no icon, and the state line's currenticon. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <string.h>
@@ -130,6 +130,26 @@ int main()
 	host::MovableLive_Clear();
 	Check(!host::MovableLive_PoseOfTrackEnd(idA, 2, &got), "Clear: drawn as the track holds it again");
 
+	printf("A LIGHT\n");
+	ref = host::MovableRef();
+	ref.kind = host::MovableKind::Light;
+	ref.number = 6;
+	host::MovableLive_Show(ref, PoseAt(300, -40, 900));
+	Check(host::MovableLive_PoseOfLight(6, &got) && got.place[0] == 300 && got.place[1] == -40 && got.place[2] == 900 && got.turn[0] == 0.5f, "light 6: its marker is drawn at the drag's pose, its turn too");
+	Check(!host::MovableLive_PoseOfLight(5, &got) && !host::MovableLive_PoseOfLight(7, &got), "another light: as the level holds it");
+	Check(!host::MovableLive_PoseOfSpecial(host::SpecialKind::BadGuy, 6, &got) && !host::MovableLive_PoseOfVirtual(idA, &got), "a light is no special object nor virtual object");
+	ref.number = -1;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	Check(!host::MovableLive_PoseOfLight((size_t)-1, &got), "a ref with no number: not a light");
+	ref.kind = host::MovableKind::BadGuy;
+	ref.number = 6;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	Check(!host::MovableLive_PoseOfLight(6, &got), "a bad guy with that number: not a light");
+	ref.kind = host::MovableKind::Light;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	host::MovableLive_Clear();
+	Check(!host::MovableLive_PoseOfLight(6, &got), "Clear: drawn as the level holds it again");
+
 	printf("THE STATE LINE\n");
 	{
 		double const at[3] = { 10.4, -20.6, 30.5 };
@@ -159,7 +179,7 @@ int main()
 		Check(turned.find("currenticon \"player start 10 -21 31 facing 600 0 800\"") != std::string::npos, "drawn turned: and its third axis (the way it faces) in thousandths: " + turned);
 	}
 
-	// MovableLive_DrawnAt (Frost 2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
+	// MovableLive_DrawnAt (2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
 	printf("WHERE IT WAS DRAWN\n");
 	{
 		double const at[3] = { 10.4, -20.6, 30.5 };

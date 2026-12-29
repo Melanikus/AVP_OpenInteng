@@ -246,7 +246,7 @@ int main(int argc, char **argv)
 
 	Check(tested > 0 && withLinks > 0, "modules with stored links were tested");
 
-	// THE SAME MODULES DRAWN BY DIRECT3D 9 (autolink_render.h: the pictures the editor will use, Bishop's plan 2026-11-16): the views of every portal (AutoLink_ViewsFor), each picture on the card,
+	// THE SAME MODULES DRAWN BY DIRECT3D 9 (autolink_render.h: the pictures the editor will use, the plan 2026-11-16): the views of every portal (AutoLink_ViewsFor), each picture on the card,
 	// read back by AutoLink_Seen. Reported beside the software rasteriser's: RECALL / EXTRA against the stock links, how many modules both passes see alike, and the time per picture. NOT A CHECK
 	// but the device opening and the pictures reading back (a display held by another program is said, and passes: it is no fault of the code).
 	{

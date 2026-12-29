@@ -1,5 +1,5 @@
 // placed_sounds_game.h: Object Placement's SOUNDS played by the GAME's own sound code (avpx avp/psnd.cpp, avp/win95/openal_audio.cpp, the level's sounds loaded by GetSoundForMainRif, which reads
-// a raw sound folder or the fastfiles): the placed sounds as inteng plays them in its view, and the Sound Edit window's Play. Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng.
+// a raw sound folder or the fastfiles): the placed sounds as inteng plays them in its view, and the Sound Edit window's Play. Written 2026-11-16 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (reassess/object-placement.md OP-133b/c, OP-92a/b; dump-full-3 FUN_004ecd40, FUN_004ed7e0, dump-orphans-3 FUN_004ed060, FUN_004ed770; the formats read in inteng.exe:
@@ -18,7 +18,7 @@
 //   (Global_VDB_Ptr->VDB_World) use them; the distances and their test are the same.
 // - Sound Edit's Play (edobtype 0x10007060) plays the picked wav in 2D through DirectSound: frequency x 2^(pitch / 12), SetVolume(2048 x ln(volume %)), looping when Sound Loops is ticked;
 //   the next Play or the window's closing stops it (0x10007010).
-// NAMED (Bishop's ruling 11-16): the wavs are loaded through the GAME's loader (GetSoundForMainRif: the raw sound folder, else the fastfiles): inteng read only the raw folder; an installed
+// NAMED (the ruling 11-16): the wavs are loaded through the GAME's loader (GetSoundForMainRif: the raw sound folder, else the fastfiles): inteng read only the raw folder; an installed
 // game has its sounds in the fastfiles. Play plays through the game's sound code (its volume 0..127 = volume % x 127 / 100 and its pitch in 128ths of a semitone), not DirectSound's curve.
 // NAMED: a placed sound's place is given to the game every frame it plays (inteng: on each move; the same place either way). A sound list that changed (the level's objects read again) keeps
 // a sound whose name and wav are the same at the same place in the list; any other is let go and made again (inteng's objects keep their own identity). Leaving the screen lets them all go,

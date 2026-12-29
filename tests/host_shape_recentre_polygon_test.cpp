@@ -1,6 +1,6 @@
 // The test of Recentre Shape on a polygon (shape_edit.h, ShapeEdit_RecentreOnPolygon; Texture Map 0xd6) on the game's own levels given on the command line: for objects with shapes that no other object uses, the
 // polygon's centre must be at the origin afterwards (within 1 per axis: the centre is cut toward 0), and every point of the shape must be where it was in the WORLD (within 3: the place is moved by the
-// turned offset); the level must still build. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// turned offset); the level must still build. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_shape_recentre_polygon_test.args builds it; host_snap_vertex_test <level file> [...]. A non-zero result means a check failed.
 
@@ -134,7 +134,7 @@ static void TestFile(std::string const & path)
 
 		FilePick_World(&file, level, id.data(), &after, &worldAfter, &normals);
 
-		// the polygon's centre is at the origin (a merged triangle's: the pair's, FUN_00565bd0; Dietrich 2026-11-18)
+		// the polygon's centre is at the origin (a merged triangle's: the pair's, FUN_00565bd0; 2026-11-18)
 		std::vector<int32_t> merge;
 		bool hasMerge = false;
 		int32_t partner = -1;
@@ -208,7 +208,7 @@ static void TestFile(std::string const & path)
 		}
 	}
 
-	// A MERGED PAIR (Dietrich 2026-11-18, FUN_00565bd0 0x565cef-0x565e98): a triangle with a partner in the shape's merge data is recentred on the pair's centre, its three corners and the
+	// A MERGED PAIR (2026-11-18, FUN_00565bd0 0x565cef-0x565e98): a triangle with a partner in the shape's merge data is recentred on the pair's centre, its three corners and the
 	// partner's other one, over 4; so after it the pair's distinct corners average to the origin
 	int pairs = 0;
 

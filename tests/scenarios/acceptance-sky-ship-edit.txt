@@ -1,7 +1,7 @@
 # A SHIP'S SKY SETTINGS (2026-12-14): Sky Map's Edit a ship... changes its apparent size (kept in the record, read back by the game's
 # reader) and removes it. The level and its ship are made here.
 # changes-data
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipSky.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipSky.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
 level {datadir}/avp_rifs/ShipSky.rif
 start-args {datadir}/avp_rifs/ShipSky.rif
 pictures on

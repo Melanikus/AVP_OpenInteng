@@ -1,6 +1,6 @@
 // The test for openinteng/engine/harness's harness select step (harness_select.h): a normal run ignores it, a row from outside is checked against the list,
 // the row's object is selected as a click does, and the printed lines are the panel's, through the safe text. Written 2026-11-14 by
-// Melanikus (Dietrich) for AVP_OpenInteng (checkpoint 1). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (checkpoint 1). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
 
@@ -94,6 +94,7 @@ static void TestSeveralRows()
 	ObjectList list;
 
 	list.Load(rows, 3);
+	Selection_SetBound(3);   // the level holds these three objects: the set holds as many as the level has
 	Selection_Clear();
 	HarnessSelect_Row(true, &list, 0);
 	Check(Selection_SetCount() == 1, "one row selected");

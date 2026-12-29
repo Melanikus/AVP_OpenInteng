@@ -1,5 +1,5 @@
 // The measuring half of screen_picture.h: plain sums over a picture in memory, with no Windows or Direct3D call, so a test can try it
-// on pictures it makes. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// on pictures it makes. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "screen_picture.h"

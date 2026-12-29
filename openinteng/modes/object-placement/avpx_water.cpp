@@ -1,5 +1,5 @@
 // See avpx_water.h: the water surfaces as BYTES, with no level open (the open level's read and write are avpx_water_level.cpp). Written 2026-11-29 by
-// Melanikus (Drake), from Melanikus (Dietrich)'s water_surface.cpp of the same day (its reader's words and checks), for AVP_OpenInteng. AVP_OpenInteng's own
+// Melanikus, from Melanikus's water_surface.cpp of the same day (its reader's words and checks), for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_water.h"

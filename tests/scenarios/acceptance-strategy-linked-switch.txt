@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Strategy Data's 61 LINKED SWITCH, HIS PATH, now EDITED AS A FORM (Vasquez 2026-11-24; strategy_forms.h; the owner: "no more text that can be clicked, our pretty
+# ACCEPTANCE (red first): Strategy Data's 61 LINKED SWITCH, THE PATH, now EDITED AS A FORM (2026-11-24; strategy_forms.h; the owner: "no more text that can be clicked, our pretty
 # drop downs ... that saves the new picked trigger target when selected or a 'pick' button to click in the world"). Before 11-24 this scenario drove 61's page (code 0x52dfd0 -> FUN_0052d700,
 # S-K61-1) and its P form; the form holds the same fields with the same rules: Rest State (flags bit 0), Mode (Timer 0, Wait 1, Toggle 2, Time Delay (Autoexec) 5: no Time Delay 4 for a
 # Linked Switch, 0x52e967), Seconds (the Time as 16.16, 0 to 30000, for the modes with a time), Security (0 or more), Switch off message (flags bits 1 and 2, for the modes 0 to 2), Target (a
@@ -145,4 +145,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} linktoeverything Mode 5 Time 491520 Security 2 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} linktoeverything Mode 5 Time 491520 Security 2 also area

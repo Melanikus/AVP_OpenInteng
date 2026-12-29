@@ -1,5 +1,5 @@
 // The test of the editor's save path: opening a level to edit, and saving it back (openinteng/engine/files/level_file.cpp, the phase 2 plan's F7).
-// Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on level files it makes itself. No file the game comes with is used.
 // - A save with nothing changed writes the level as inteng writes it (the whole tree prepared, then packed), and makes a .bak of the file as it was. The .bak is made once: a later save never
@@ -1246,7 +1246,7 @@ static void TestFileHeldByAnotherProgram()
 	Check(Read(path + ".bak") == original, "and the .bak made on the way is the file as it was");
 }
 
-// A level the game's loader is reading in another program (it opens with no sharing, avpx mishchnk.cpp:137): the open waits for it, every 100 ms for 2 seconds at most (level_file.cpp, Vasquez 11-16:
+// A level the game's loader is reading in another program (it opens with no sharing, avpx mishchnk.cpp:137): the open waits for it, every 100 ms for 2 seconds at most (level_file.cpp, 11-16:
 // two editors' runs on one stock level broke each other, "the level's file couldn't be read whole")
 static DWORD WINAPI LetGoAfter(void *handle)
 {
@@ -1689,7 +1689,7 @@ static std::vector<unsigned char> MessagePayload(int message)
 }
 
 // A level put back after an edit that's given up (the picker's object attached to the mouse, then a right click or Esc): the same bytes, and changed only
-// when the bytes put back aren't the level of the file it stands for (as opened or as last saved). (Added 2026-11-24 by Melanikus (Drake), Bishop's order
+// when the bytes put back aren't the level of the file it stands for (as opened or as last saved). (Added 2026-11-24, the order
 // for the attach: "Same bytes AND the same changed state".)
 static void TestPutBackLevel()
 {

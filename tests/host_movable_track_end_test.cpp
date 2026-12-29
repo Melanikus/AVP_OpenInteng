@@ -1,7 +1,7 @@
 // host_movable_track_end_test.cpp: movable.h's TRACK SECTION END adapter (openinteng/modes/track-editing/movable_track_end.cpp, with track_editor.h TrackEdit_SectionEnd / TrackEdit_SetSectionEnd) on
 // the stock levels' tracks: in Track Editing, a section end's place and turn read as the end marker shows them, a new place and turn put as Finish End Pos Edit puts them (the
 // next section starts there, turned so), the level's bytes untouched until Stop Track Edit writes the track, a saved copy taken by the game's own loader with it, and no
-// editor, another object or a section past the track refused. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// editor, another object or a section past the track refused. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // No place function is given to the track editor here (as in host_track_editor_test), so a marker is its pivot.
@@ -26,6 +26,9 @@
 #include "movable_track_end.h"
 #include "track_edit.h"
 #include "track_editor.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checks = 0, checksFailed = 0;
 
@@ -246,6 +249,16 @@ static bool TestFile(std::string const &path, std::string const &folder)
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_movable_track_end_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -254,7 +267,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
-	std::string const folder = "movable_track_end_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\movable_track_end_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

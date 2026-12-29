@@ -1,5 +1,5 @@
 // The test for the track import's pool budget (tools/track-import/track_pool_budget.h): whether an import's tracks fit the level's free memory, packed as the game packs
-// them. Written 2026-11-21 by Melanikus (Frost) for AVP_OpenInteng, Bishop's plan for the owner's track import, step 4 ("track-import --pool-free-mib N replaces the
+// them. Written 2026-11-21 for AVP_OpenInteng, the plan for the owner's track import, step 4 ("track-import --pool-free-mib N replaces the
 // fixed 4 MiB"). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY packing and not a sum: the game gives each track's sections as ONE allocation from its level memory (object_setup.cpp:280, PoolAllocateMem), 40 blocks of 1 MiB
@@ -7,7 +7,7 @@
 // (mempool.cpp:92-118). So six tracks of 0.6 MiB need six blocks, though they are only 3.6 MiB: a sum would let them through and, past the 40th block, Rebellion's own game
 // writes past its memory. Each check's words say what it proves.
 //
-// Run from the repository's root through tools/run-unit-tests.ps1 (or Hicks's run-editor-tests.sh). It gives back a non-zero result if any check failed.
+// Run from the repository's root through tools/run-unit-tests.ps1 (or the run-editor-tests.sh). It gives back a non-zero result if any check failed.
 
 #include <stdio.h>
 #include <string.h>
@@ -94,7 +94,7 @@ static void TestThePacking()
 	Check(!TrackPoolBudget_Fits(whole, 180, 0, &blocks, &why), "an import of no track is refused");
 }
 
-// THE RED CASE (Bishop's plan: "red: 10 MiB on Colony"): 20 tracks of 3,000 sections (180 bytes each, 540,000 bytes a track, 10.3 MiB in all), over the old fixed 4 MiB
+// THE RED CASE (the plan: "red: 10 MiB on Colony"): 20 tracks of 3,000 sections (180 bytes each, 540,000 bytes a track, 10.3 MiB in all), over the old fixed 4 MiB
 static void TestColony()
 {
 	std::string why;

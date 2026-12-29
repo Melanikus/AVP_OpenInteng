@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-08, his words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set AvPx
+# ACCEPTANCE (2026-12-08, the words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set AvPx
 # atmospheres there"; sky_map_screen.h): the hub's Mode > Sky Map
 # shows the Sky Map screen, its bar Sky and Mode (its Rain menu gone 2026-12-12: the rain is set on Strategy Data's Module flags only); Sky's Lighting looks are Strategy Data's own (a look picked here is said as there), and L steps
 # through them here too; Mode > Exit goes back to the hub. THE ONE SKY MAP (2026-12-08): the main view shows the orbits (Temple has no star system:

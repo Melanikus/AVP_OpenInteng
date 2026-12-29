@@ -1,11 +1,11 @@
-# ACCEPTANCE (red first; Drake 2026-11-22, THE OWNER'S wishlist item 5: "on alien waypoint mode autolink we'll have a last option "All stock maps"
+# ACCEPTANCE (red first; 2026-11-22, THE OWNER'S wishlist item 5: "on alien waypoint mode autolink we'll have a last option "All stock maps"
 # which will open a disclaimer BIG message explaining what it will do"; "Priority is my waypoint all maps, I want to see it working and I want to use it";
 # on the form, "Give them the full options bellow our disclaimer, make our disclaimer shorter").
 # Waypoint mode, inteng's own letters (IntengTools), the window 1024 x 768, Colony (Genshd1) open, Auto-plot shown (AutoPlot=1):
 #   1. "Alien auto waypoint" ends with "All stock maps" (its last item, after Environment and Modules; tools/make-inteng-menus-test.js checks the order);
 #   2. it opens ONE form of inteng's own look: titled "All stock maps", the short disclaimer on top and Environment's own options under it (its two boxes,
 #      Airduct and Overwrite already linked modules, both off as Environment opens them), every part inside its window as drawn (dialogpast none), Ok and Cancel;
-#   3. Cancel closes it and says nothing changed (no level is opened, saved or backed up: the run is Ok's, Dietrich's engine);
+#   3. Cancel closes it and says nothing changed (no level is opened, saved or backed up: the run is Ok's, the engine);
 #   4. an option out of its range is named as Environment names it, and nothing runs: the form's options are Environment's own, read as Environment reads them.
 # The disclaimer's words, the form's parts one by one and the report are checked by tests/host_all_stock_maps_ui_test.
 # RED on bishop-int d2d2d909 (exe-cache/d2d2d909.exe): the menu has no "All stock maps".

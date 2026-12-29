@@ -1,5 +1,5 @@
 // palette_quantize.cpp: a picture's colours as a RIM's palette, kept exactly or reduced by median cut (palette_quantize.h says what and why). Written 2026-11-23
-// by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code (MIT): see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code (MIT): see License.txt, "AVP_OpenInteng's own code".
 #include "palette_quantize.h"
 
 #include <algorithm>

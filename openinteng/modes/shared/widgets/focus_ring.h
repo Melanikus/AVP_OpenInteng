@@ -1,4 +1,4 @@
-// Which widget has keyboard focus, and the order Tab moves it in. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng.
+// Which widget has keyboard focus, and the order Tab moves it in. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES. The panels add their widgets in the order Tab should visit them: the panels in order, and each panel's widgets in order.

@@ -1,4 +1,4 @@
-// The test for tests/drive_scenario/moving_wait.h, the harness's wait that follows the run (wait-moving). Written 2026-11-23 by Melanikus (Frost) for
+// The test for tests/drive_scenario/moving_wait.h, the harness's wait that follows the run (wait-moving). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no editor, no clock; the times are given.
 
 #include <stdio.h>

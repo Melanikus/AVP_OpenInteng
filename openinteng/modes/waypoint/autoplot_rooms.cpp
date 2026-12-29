@@ -1,4 +1,4 @@
-// autoplot_rooms.cpp: see autoplot_rooms.h. Written 2026-11-20 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// autoplot_rooms.cpp: see autoplot_rooms.h. Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
 #include "autoplot_rooms.h"

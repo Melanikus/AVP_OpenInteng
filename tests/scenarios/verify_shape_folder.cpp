@@ -1,5 +1,5 @@
 // verify_shape_folder: takes a shard's shape_rifs away, as a player who deletes it, and counts the shape files in one (acceptance-shapes-gone-1 and -2).
-// Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_shape_folder.exe away <a shard's data copy>               its shape_rifs is renamed shape_rifs-away: never deleted
 //      verify_shape_folder.exe count <a shard's data copy> <at least>   its shape_rifs holds at least that many shape files
@@ -17,6 +17,7 @@
 #include <string>
 
 #include <windows.h>
+#include "checker_arguments.h"
 
 namespace
 {
@@ -113,6 +114,17 @@ namespace
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_shape_folder", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	std::string const verb = argc >= 3 ? argv[1] : "";
 	std::string const data = argc >= 3 ? ShardDataCopy(argv[2]) : "";
 

@@ -5,7 +5,7 @@
 # THE PICTURES ARE NUMBERED FROM 1 (2026-12-27): the 65535 names take the indexes 1 to 32767 and round again, so no picture is numbered 0 and the editor's picture-0 rule
 # (picture_zero.h) has nothing to move: the update goes on to the compare this scene measures. Numbered from 0 with every number from 1 to 4095 taken, that rule refused the
 # update before any compare ("no number from 1 to 4095 is free"), the shape stayed the stock one, and the scene measured nothing.
-# THE SHARD MADE AFRESH AFTER IT (Dietrich 2026-11-24, Bishop's card): its made Hangar level stays in the data copy's avp_rifs or avp_rifs/OpenedByEditor,
+# THE SHARD MADE AFRESH AFTER IT (2026-11-24, the card): its made Hangar level stays in the data copy's avp_rifs or avp_rifs/OpenedByEditor,
 # and a later scenario of the same shard that searches the maps (ShapesInTests=1) would make its shapes into shape_rifs. So run-shards mirrors the data afresh after it.
 # changes-data
 #ini ShapeFolder={datadir}-outside-hostile-bitmaps-shapes

@@ -1,5 +1,5 @@
 // special_alt_edit.h: a SPECIAL object's alternate locations (Object Placement's Alt Locations and , / ., reassess/object-placement.md OP-34..38, OP-91; V-28), the same rules as a placed
-// object's (alt_locations.h) on the ALTLOCAT where the game reads a special's (special_objects_edit.h SpecialObject_ReadAlt / WriteAlt). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng.
+// object's (alt_locations.h) on the ALTLOCAT where the game reads a special's (special_objects_edit.h SpecialObject_ReadAlt / WriteAlt). Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng's Alt Locations take the object kinds 0, 1, 2, 3 and 7 (FUN_004df820): a placed shape, a generator, a bad guy, a sound, a particle generator; never a player start (BadCall here). A

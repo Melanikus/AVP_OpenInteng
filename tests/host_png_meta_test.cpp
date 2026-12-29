@@ -1,4 +1,4 @@
-// The test of the screenshot's context in its PNG (openinteng/engine/files/png_meta.cpp; GitHub #78). Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// The test of the screenshot's context in its PNG (openinteng/engine/files/png_meta.cpp; GitHub #78). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE CASES: a known 1x1 PNG (its CRCs checked by this test's own bitwise CRC, not the code's table) holds no context; a round trip (UTF-8 text kept byte for byte, the chunk before IEND, the
@@ -16,6 +16,9 @@
 #include <windows.h>
 
 #include "png_meta.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 using namespace host;
 
@@ -115,8 +118,18 @@ static std::string Named(PngMetaResult result, std::string const &why)
 	return std::string(" (") + PngMetaWords(result) + ": " + why + ")";
 }
 
-int main()
+int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_png_meta_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	// ---- a known picture: the 1x1 transparent PNG (67 bytes) found in many references
 	Bytes const png = {
 		0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
@@ -263,7 +276,7 @@ int main()
 		"another program's iTXt is not ours: NotFound");
 
 	// ---- the file helpers, on copies in a folder of the test's own
-	std::string const folder = "png_meta_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\png_meta_test_" + std::to_string(GetCurrentProcessId());
 	std::string const file = folder + "\\shot.png";
 
 	CreateDirectoryA(folder.c_str(), nullptr);

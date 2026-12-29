@@ -1,5 +1,5 @@
 // level_objects.h: the open level's objects, as the game loaded them, for the object list (object_list.h). Written 2026-11-14 by
-// Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Melanikus for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THE LEVEL COMES FROM: the editor's own open of it (OpenLevelFile, level_file.h), which the editor hands these lookups with
 // LevelObjects_Use. That open holds the level file's bytes, and the chunks the game's own loader made from exactly those bytes (the sum
@@ -9,7 +9,7 @@
 // InitNPCs (projload.cpp:2852), and InitNPCs lets go of the level's file chunk ("at this point we no longer need the main level rif
 // file", npcsetup.cpp:657-664, which calls unload_rif, chunk_load.cpp:720-731: delete h->fc; h->fc = 0). So once LevelView_Open is
 // done, the game's env_rif (system.cpp:99) has no file chunk, and the first version of this module, which read it, found no objects in
-// any real level: checkpoint 1's hidden run on 2026-11-14 said "object list: 0 rows". (Changed 2026-11-15 by Melanikus (Dietrich).)
+// any real level: checkpoint 1's hidden run on 2026-11-14 said "object list: 0 rows". (Changed 2026-11-15.)
 //
 // It reads the chunks the way the game's own loader does (projload.cpp:1468): walked in their own order. For each object it gives a
 // pointer to its name's bytes and a copy of its 8-byte ID, which is what the game copies into a strategy's name (object_setup.cpp:
@@ -38,7 +38,7 @@ void LevelObjects_Use(OpenLevelFile const *open);
 
 // THE LEVEL'S GENERATION: a number that steps every time LevelObjects_Use is called (a level given, opened again, or taken away). What was built from one level
 // (the placement picker's list and its shape numbers) compares it with the number it was built under: another number, another level, even when the level was
-// opened again into the same OpenLevelFile at the same address (Vasquez, 2026-11-23, Frost's lead: the picker stayed open across a reopen)
+// opened again into the same OpenLevelFile at the same address (2026-11-23, the lead: the picker stayed open across a reopen)
 uint64_t LevelObjects_Generation();
 
 // Holds the level LevelView has open, as the editor does when it opens a level: opens it in *open, by the path the game loaded it from
@@ -49,7 +49,7 @@ LevelOpenResult LevelObjects_Hold(OpenLevelFile *open);
 
 // The open given to LevelObjects_Hold, to change: the edits that take an object out or add one (object_edit.h) work on it, and swap the
 // level it holds, so everything the editor kept from the old one (the object list's rows, the field panel's record) is made again from the
-// new one afterwards. Null when none was held, and after LevelObjects_Use. (Added 2026-11-15 by Melanikus (Drake), S5.)
+// new one afterwards. Null when none was held, and after LevelObjects_Use. (Added 2026-11-15, S5.)
 OpenLevelFile *LevelObjects_OpenForEdit();
 
 // The open level's objects, into objects (emptied first), at most one more than the list holds, so the list can say it was cut. Gives

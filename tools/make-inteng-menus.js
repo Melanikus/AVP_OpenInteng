@@ -1,6 +1,6 @@
 // make-inteng-menus.js: writes openinteng/engine/core/inteng_menus.cpp, every menu of the old editor (Rebellion's inteng, 2000) as the editor shows
 // them, from docs/inteng/inteng-menus.json (inteng.exe's 16 menu tables) and docs/inteng/menu-status.json (what the editor does of them).
-// Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-15 for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root:
@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-// The menus file's sha256, as Vasquez's read wrote it (docs/inteng/README.md says which read and how to make it again)
+// The menus file's sha256, as the read wrote it (docs/inteng/README.md says which read and how to make it again)
 const kMenusSha256 = 'bf0cdf842d5b52b9a48d9598cb86848e6826d8721ff35bdd84ffe9702d3527ee';
 
 // The menu bar's limits (openinteng/modes/shared/widgets/menu_bar.h): the generated file checks them again with static_assert, so the two can never drift apart
@@ -402,7 +402,7 @@ function readStatus(bytes, menus) {
 		status.additions.forEach((addition, i) => {
 			const at = `status addition ${i}`;
 
-			// "newMenu": true is optional (Frost 2026-12-01, the owner's "Water Options (AvPx)" on Object Placement's bar): the addition is then a NEW MENU of its own,
+			// "newMenu": true is optional (2026-12-01, the owner's "Water Options (AvPx)" on Object Placement's bar): the addition is then a NEW MENU of its own,
 			// titled "title", put on the bar after inteng's menu "after", holding the one item "words"
 			exactKeys(addition, ['table', 'title', 'after', 'words', 'action', 'does', 'note'].concat('newMenu' in addition ? ['newMenu'] : []), at);
 
@@ -452,8 +452,8 @@ function readStatus(bytes, menus) {
 		status.extras.forEach((extra, i) => {
 			const at = `status extra ${i}`;
 
-			// "menu" is optional (Vasquez 11-20, the owner's "Alien auto waypoint" drop-down): extras with the same menu on one page are the items of ONE menu of that title
-			// "into" is optional too (Drake 11-29, the owner's "Rain (AvPx)", a fifth module flag): the extra is an item of INTENG's own menu of that title on the
+			// "menu" is optional (11-20, the owner's "Alien auto waypoint" drop-down): extras with the same menu on one page are the items of ONE menu of that title
+			// "into" is optional too (11-29, the owner's "Rain (AvPx)", a fifth module flag): the extra is an item of INTENG's own menu of that title on the
 			// page (Add Flag), after inteng's items, not a menu of its own. It can't be given with "menu". With "into", "before" (optional) puts it just before
 			// that menu's item of that name (View Flag's Stop Flag View) instead of after them all
 			exactKeys(extra, ['table', 'row', 'page', 'title', 'command', 'does'].concat('menu' in extra ? ['menu'] : [], 'into' in extra ? ['into'] : [],
@@ -703,7 +703,7 @@ function builtPageMenus(screen, page, s, status, screenOf, tag) {
 		}
 
 		if (record.words === '') {
-			return;   // a blank line: the bar has no separators yet
+			return;   // a blank line of a menu inteng builds in code: not a row here (the blank row of the record tables is kept, by the table maker below)
 		}
 
 		// the words of the parents, from the nearest kind below this one up to the kind 1
@@ -906,7 +906,9 @@ function build(menus, status, built) {
 				}
 
 				if (record.words === '') {
-					return;   // a blank line: the bar has no separators yet (ours until run 1), so it's left out
+					// a blank line is a row of the menu (inteng's AutoLink has one): it shows nothing and does nothing, and keeps its place
+					menu.items.push({ name: '', action: (s + 1) * 0x10000 + r, command, tag: 'none', work: 'none', toScreen: -1, access: -1, level: 0, blank: true });
+					return;
 				}
 
 				addItem(menu, shown(itemWords), r, command, itemWords, record.kind === 2 ? 2 : 0, correction);
@@ -1089,7 +1091,7 @@ function emit(screens) {
 					out.push(`\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, ${item.noteList || 'additions'}): ${item.note}`);
 				}
 
-				out.push(`\t\t\t{ ${cpp(item.name)}, 0x${item.action.toString(16)}, 0x${item.command.toString(16)}, IntengTag::${kTagCpp[item.tag]}, IntengWork::${kWorkCpp[item.work]}, ${item.toScreen}, ${'access' in item ? item.access : -1}${item.level ? `, ${item.level}` : ''} },`);
+				out.push(`\t\t\t{ ${cpp(item.name)}, 0x${item.action.toString(16)}, 0x${item.command.toString(16)}, IntengTag::${kTagCpp[item.tag]}, IntengWork::${kWorkCpp[item.work]}, ${item.toScreen}, ${'access' in item ? item.access : -1}${item.blank ? ', 0, true' : item.level ? `, ${item.level}` : ''} },`);
 			}
 
 			out.push('\t\t};');

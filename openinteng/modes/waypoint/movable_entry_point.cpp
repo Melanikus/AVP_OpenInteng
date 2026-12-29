@@ -1,6 +1,6 @@
 // movable_entry_point.cpp: movable.h's adapter for Waypoint mode's ENTRY POINT markers (entry_markers.h): a marker's place read from EntryMarkers_Of and written with
 // EntryMarkers_Move, the writer Entry points > Fly's stop already uses (construction_modes_screen.cpp StopFlyingTheEntryPoint, inteng's FUN_0058a6b0). An entry point holds no
-// turn. The write goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// turn. The write goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH ONE: ref.module is the picked module (its object index, as Waypoint mode counts it) and ref.number the marker's place in EntryMarkers_Of's list for it (inteng's order).

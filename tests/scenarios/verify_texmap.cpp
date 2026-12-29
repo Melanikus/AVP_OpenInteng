@@ -1,9 +1,9 @@
-// verify_texmap.cpp: the Texture Map scenario's check of one step, written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_texmap.cpp: the Texture Map scenario's check of one step, written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Usage: verify_texmap.exe <the level before the step> <the level after it (a saved copy)> <step> [numbers]
 //   texture <picture file name> [one]   Set Texture: the polygons whose picture changed (the selection) all hold ONE picture index, and that index is the BMPNAMES entry of the named
 //                                   file; two polygons or more changed, or with "one" exactly one (the RIM import page's acceptance puts its new texture on one polygon)
-//   bitmap <new name> [<old name>]  Texture Map's Rename / Replace texture... (Vasquez 2026-11-29, bitmap_edit.h): exactly ONE BMPNAMES entry's file name changed, to <new> (and
+//   bitmap <new name> [<old name>]  Texture Map's Rename / Replace texture... (2026-11-29, bitmap_edit.h): exactly ONE BMPNAMES entry's file name changed, to <new> (and
 //                                   from <old> when given; any capitals), its index, flags, version and enum number kept; every other entry as it was; no polygon's picture
 //                                   or coordinates changed
 //   flipx <W> <H> | flipy <W> <H>   X-Flip / Y-Flip: every polygon whose coordinates changed holds exactly FlipU / FlipV (uv_model.h) of what it held before, over the window 0,0,W,H (the lowest picture's size)
@@ -41,6 +41,7 @@
 #include "uv_project.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -173,6 +174,17 @@ static bool DifferingPlaces(OpenLevelFile &a, Chunk *ca, OpenLevelFile &b, Chunk
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_texmap", argc, argv, checker_arguments::kAnyNumber, {"--baseline"});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	// THE BASELINE: "--baseline <copy A> <copy B>" after the step's words: two saves of the same level with NO edit between them (made in the same run). inteng's own save runs prepare_for_output on the
 	// whole tree (every object's version_no goes up, the shape headers rebuild their object-name lists, the shape headers inside SHPEXTFL with them), so every save differs from the one before it in those
 	// chunks. With a baseline the check is: a chunk (and, for a chunk with bytes of its own, the places of the bytes) differs between before and after exactly where it differs between A and B.
@@ -546,7 +558,7 @@ int main(int argc, char **argv)
 	}
 	else if (step == "bitmap" && argc >= 5)
 	{
-		// TEXTURE MAP'S RENAME / REPLACE TEXTURE... (Vasquez 2026-11-29, bitmap_edit.h): only an entry's NAME changes; its index (which the polygons pick by), flags,
+		// TEXTURE MAP'S RENAME / REPLACE TEXTURE... (2026-11-29, bitmap_edit.h): only an entry's NAME changes; its index (which the polygons pick by), flags,
 		// version and enum number are kept, so no polygon or other entry changes
 		std::string const newName = argv[4];
 		std::string const oldName = argc >= 6 ? argv[5] : std::string();
@@ -663,7 +675,7 @@ int main(int argc, char **argv)
 	}
 	else if (step == "uv" && argc >= 10)
 	{
-		// TM-B (Dietrich, 2026-11-18): one polygon's corners are now exactly these whole texels, u v for each corner in order (the texture windows' right drag)
+		// TM-B (2026-11-18): one polygon's corners are now exactly these whole texels, u v for each corner in order (the texture windows' right drag)
 		Check(pictureChanged.empty(), "no polygon's picture changed");
 		Check(uvChanged.size() == 1, "exactly one polygon's coordinates changed (" + std::to_string(uvChanged.size()) + ")");
 
@@ -686,7 +698,7 @@ int main(int argc, char **argv)
 	}
 	else if (step == "order")
 	{
-		// TM-B (Dietrich, 2026-11-18): the texture window's O (FUN_00556df0): one polygon's nodes turned one place, corner k now holds what corner k - 1 held (corner 0 the last one's)
+		// TM-B (2026-11-18): the texture window's O (FUN_00556df0): one polygon's nodes turned one place, corner k now holds what corner k - 1 held (corner 0 the last one's)
 		Check(pictureChanged.empty(), "no polygon's picture changed");
 		Check(uvChanged.size() == 1, "exactly one polygon's coordinates changed (" + std::to_string(uvChanged.size()) + ")");
 
@@ -709,7 +721,7 @@ int main(int argc, char **argv)
 	}
 	else if (step == "corners" && argc >= 8)
 	{
-		// TM-B (Dietrich, 2026-11-18): the texture window's Clockwise / Anti-Clockwise corner commands (FUN_00556e80(direction, start)): one polygon was selected and its node n now holds the corner
+		// TM-B (2026-11-18): the texture window's Clockwise / Anti-Clockwise corner commands (FUN_00556e80(direction, start)): one polygon was selected and its node n now holds the corner
 		// (start + n x direction) & 3 of the texture area 0,0 to W,H: 0 (0, 0), 1 (W - 1, 0), 2 (W - 1, H - 1), 3 (0, H - 1). W and H are the area's (the picture's size, plus 1 with Add 1 on).
 		long width = 0, height = 0, direction = 0, start = 0;
 

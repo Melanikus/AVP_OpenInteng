@@ -1,4 +1,4 @@
-// See waterfall_sheet_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after his own water_surface_gizmo.cpp of the same day (its marker, pull
+// See waterfall_sheet_gizmo.h. Written 2026-11-29 for AVP_OpenInteng, after water_surface_gizmo.cpp of the same day (its marker, pull
 // and outline sums). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "waterfall_sheet_gizmo.h"
@@ -761,7 +761,7 @@ namespace host
 
 		if (haveBox && levelTop >= levelBottom)
 		{
-			return false;   // a level's box with no height, or upside down, holds no fall: it keeps its heights (Dietrich's NIT 1 on b958176a: it made one 0 high)
+			return false;   // a level's box with no height, or upside down, holds no fall: it keeps its heights (the NIT 1 on b958176a: it made one 0 high)
 		}
 
 		// the foot on the floor's point, the lip the fall's own height above it (y is down: the lip is the smaller number). Every sum in 64 bits

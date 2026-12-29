@@ -1,5 +1,5 @@
 // verify_pastedlight: the check of a scenario that pasted a PLACED light in Light Sourcing (C on a placed light, V at the camera: inteng's FUN_004abb00), read back through the game's own loader.
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-create-frost.md.
+// Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-create-frost.md.
 //
 // USE: verify_pastedlight.exe <the level the editor opened> <the copy it saved> <the copied light's object> <the new object's name> <x> <y> <z>
 // CHECKS: both levels are read by the game's loader; the copy has an object of the new name, with:
@@ -25,6 +25,7 @@
 #include "chunk_light.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -114,6 +115,17 @@ static int32_t Word(std::vector<unsigned char> const &bytes, size_t at)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_pastedlight", argc, argv, 7, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 8)
 	{
 		printf("verify_pastedlight: <opened level> <copy> <copied light's object> <new object's name> <x> <y> <z>\n");

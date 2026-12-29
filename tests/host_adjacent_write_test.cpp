@@ -1,6 +1,6 @@
 // The test for Adjacent Modules' WRITE-BACK (openinteng/modes/adjacent-modules/adjacent_write.*, inteng's FUN_00404040): the list of a module's adjacent modules goes into its ADJMDLEP chunk, an entry the old chunk has is
 // kept, a new one gets its entry point worked out, an empty list takes the chunk out. Run on a REAL level (the first argument); the level is saved as a COPY (never the opened file) and loaded again
-// with the game's own loader. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// with the game's own loader. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_adjacent_write_test.exe <a level .rif> <a folder it may write its copy into (made if it isn't there)>. With no arguments it says so and passes.
 //
@@ -126,7 +126,7 @@ static host::ModuleSnapshot const *Find(std::vector<host::ModuleSnapshot> const 
 
 // A list made on the spot is gone when its line ends, and a pointer Find gave into it would be read after it was freed: that was this test's crash
 // (exit 139 after its 31 checks, 11-18 to 11-27; the address sanitizer found it reading freed memory in the INFO block at the end). So such a list
-// can't be given to Find at all: keep it in a list with a name first. (Added 2026-11-27 by Melanikus (Drake).)
+// can't be given to Find at all: keep it in a list with a name first. (Added 2026-11-27.)
 static host::ModuleSnapshot const *Find(std::vector<host::ModuleSnapshot> const &&all, int32_t index) = delete;
 
 static std::vector<int32_t> Members(host::ModuleSnapshot const &one)

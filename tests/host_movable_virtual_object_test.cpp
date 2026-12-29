@@ -1,6 +1,6 @@
 // host_movable_virtual_object_test.cpp: movable.h's VIRTUAL OBJECT adapter (openinteng/modes/strategy-data/movable_virtual_object.cpp, with virtual_object.h VirtualObject_SetPlace) on Vaults: a
 // virtual object's place read (its VOBJPROP's), a new place written through the game's loader and read back, its name, size, ID and strategy kept, the others not moved, a
-// saved copy taken by the loader, no turn, and an unknown ID or a place the loader refuses (past 2^24) changing nothing. Written 2026-11-18 by Melanikus (Frost) for
+// saved copy taken by the loader, no turn, and an unknown ID or a place the loader refuses (past 2^24) changing nothing. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_movable_virtual_object_test.args builds it; host_movable_virtual_object_test <level file> [...]. A non-zero result means a check failed.
@@ -20,6 +20,9 @@
 #include "level_file.h"
 #include "movable.h"
 #include "virtual_object.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checks = 0, checksFailed = 0;
 
@@ -200,6 +203,16 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_movable_virtual_object_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -208,7 +221,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
-	std::string const folder = "movable_virtual_object_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\movable_virtual_object_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

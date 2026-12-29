@@ -1,5 +1,5 @@
-# ACCEPTANCE: Hierarchy mode, EDITING HIERARCHIES (Drake, 2026-11-16; HIERARCHY 100%, AvP-docs\director\hierarchy-100\PLAN.md; rows in AvP-docs\engine\inteng\reassess\hierarchy-edit-drake.md).
-# His path: the model file opened as a double click, Mode > Hierarchy, the right button's pop-up and the bar's items, the dialogs answered by clicking rows and typing in their box. Pictures looked at.
+# ACCEPTANCE: Hierarchy mode, EDITING HIERARCHIES (2026-11-16; HIERARCHY 100%, AvP-docs\director\hierarchy-100\PLAN.md; rows in AvP-docs\engine\inteng\reassess\hierarchy-edit-drake.md).
+# The path: the model file opened as a double click, Mode > Hierarchy, the right button's pop-up and the bar's items, the dialogs answered by clicking rows and typing in their box. Pictures looked at.
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> hedit verify_light
 
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
@@ -12,17 +12,17 @@ picture 1
 # HE-0x49 / HE-F-0047b170: Copy Hierarchy with NO hierarchy chosen does nothing (case 0x49 needs DAT_0063711c): no dialog
 click-bar Hierarchy > Copy Hierarchy
 expect-no-dialog
-# a hierarchy chosen (Frost's open: the right button's pop-up, Select Hierarchy, the list's row M79)
+# a hierarchy chosen (the open: the right button's pop-up, Select Hierarchy, the list's row M79)
 click-win 500 300 right
 click-popup 1
 expect-dialog Select Hierarchy
 click-choice M79
-# the open asks for the sequence at once (Frost's rows): its first row
+# the open asks for the sequence at once (the rows): its first row
 expect-dialog Select Sequence
 click-row 1
 expect-no-dialog
 wait 400
-# the view draws the hierarchy, with inteng's text over it ("Detail level %d", FUN_004889d0): his file, opened by a double click, is named OpenedByEditor/<name>
+# the view draws the hierarchy, with inteng's text over it ("Detail level %d", FUN_004889d0): the file, opened by a double click, is named OpenedByEditor/<name>
 expect-hierarchy-text Detail level
 expect-status-not the model's name is not a plain file name
 picture 6

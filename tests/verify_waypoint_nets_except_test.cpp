@@ -1,6 +1,5 @@
-// Tests VERIFY_WAYPOINT_NETS' "except" OPTION (tests/scenarios/verify_waypoint_nets_except.h; Bishop 2026-11-20, to carry out his rule-6(a) ruling without hiding anything: on Genshd1 two
-// AI modules, air06 (364) and apcend (367), each have an exit whose area has no alien way to the rest, and the auto-plot writes their networks anyway). Written 2026-11-20 by Melanikus
-// (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Tests VERIFY_WAYPOINT_NETS' "except" OPTION (tests/scenarios/verify_waypoint_nets_except.h; 2026-11-20, to carry out the rule-6(a) ruling without hiding anything: on Genshd1 two
+// AI modules, air06 (364) and apcend (367), each have an exit whose area has no alien way to the rest, and the auto-plot writes their networks anyway). Written 2026-11-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT: an exit named "<master>:<exit>" after the word except is an EXCEPTION, not a failure, and only that exit of only that AI module, only for EXIT OUTSIDE; an exit not named still fails
 // as before, in "exits" and in "clean"; an exception that names no such finding of the copy is found as such (the verifier fails it: a named exception must name a real finding); the
@@ -183,7 +182,7 @@ int main()
 	}
 
 	// ---- the words
-	// ---- A MODULE THAT KEEPS STOCK'S NETWORK (Bishop 11-20, Frost's rule for "<master>:*": the whole-level plot leaves its refused and not-shaped AI modules with
+	// ---- A MODULE THAT KEEPS STOCK'S NETWORK (11-20, the rule for "<master>:*": the whole-level plot leaves its refused and not-shaped AI modules with
 	// stock's own network, which the checker faults, strwll01 (149) and shft21 (305) on Genshd1). "<master>:*" names the whole module, and excepts every finding of
 	// it only when the module really keeps stock's network (its master in the stock set: its WAYPOINT the same as the stock file's); one the planner wrote still fails
 	{

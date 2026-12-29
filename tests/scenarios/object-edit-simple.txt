@@ -10,7 +10,7 @@ item 0x18
 expect-dialog Edit object properties
 expect-dialog-kind form
 # a Static object shows its Mass and Integrity (the stock default 50 and 2) and Explosion None (the first radio button); Game mode and Difficulty are hidden, as inteng hides them in this
-# mode (resource 129 style without WS_VISIBLE; Drake 11-17, acceptance-object-simple-edit)
+# mode (resource 129 style without WS_VISIBLE; 11-17, acceptance-object-simple-edit)
 expect-dialog-text Static|50|2
 expect-dialog-checks on,off,off,off
 picture 1

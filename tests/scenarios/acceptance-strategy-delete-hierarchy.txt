@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): DELETE STRATEGY (command 0xc, the pop-up's fifth row) on a PLACED HIERARCHY, on Melanikus's path (reassess/strategy-data.md S-39; strategy-regen-suite-design.md F2 / V3;
-# Bishop 2026-11-17). inteng (FUN_00528790): with a current record whose holder (+0x14) is set, the Yes / No box "Are you sure you want to delete the \nstrategy on this object?" (0x5ee254); Yes
+# 2026-11-17). inteng (FUN_00528790): with a current record whose holder (+0x14) is set, the Yes / No box "Are you sure you want to delete the \nstrategy on this object?" (0x5ee254); Yes
 # destroys the holder and clears +0x14. For a placed hierarchy the record is class 0x5afae0 (FUN_0053b5a0) and its holder is the PLACHIER's first AVPSTRAT child, so Yes takes that chunk alone:
 # the PLACHIER and its PLACHIDT stay. Invasion (a read-only stock copy): its one placed hierarchy "dropship ken" (kind 76, Hierarchy Object).
 # RED before: Delete Strategy looked for the object among the level's objects only (StrategyMode_Has), so a placed hierarchy got "Delete Strategy: no object has that name", and the placed-hierarchy
@@ -33,7 +33,7 @@ expect-no-dialog
 picture 2
 save-copy
 # the copy through the game's loader: the placed hierarchy is still there and holds no strategy; every other strategy as the stock file has it (dropswitch's one target read, the rest byte for byte)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} nostrategy "dropship ken"
+verify verify_objects.exe {copy} nostrategy "dropship ken"
 # OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Invasion that
 # pass changes: light08 (a placed object, its event target no record answers to, so the target is reset to null and its request to 0); lighttimeswitch4 (a multi-switch,
 # with dead entries taken out of its list, 88 -> 64 bytes); swi59 (an area switch, with dead entries taken out of its list, 108 -> 96 bytes); switch5 (a multi-switch,
@@ -41,4 +41,4 @@ verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/veri
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch targets 1 also "dropship ken" also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch targets 1 also "dropship ken" also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

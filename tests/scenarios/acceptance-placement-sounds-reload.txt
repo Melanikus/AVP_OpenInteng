@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-24; the owner, on beta.0's second cut: "Every object I place starts a loop of some sound, looks like gun reload", "Happns to
+# ACCEPTANCE (red first; 2026-11-24; the owner, on beta.0's second cut: "Every object I place starts a loop of some sound, looks like gun reload", "Happns to
 # normal objects and pick up ones"; it held the release): THE LEVEL'S OWN SOUNDS STAY THEIR OWN WHEN AN OBJECT IS PLACED. Each new object reloads the game's view
 # of the level (ShowTheWorkingBytes, OP-26c), whose teardown frees every loaded sound and whose load fills the game's sound table again. Object Placement's
 # placed sounds were kept across it with their old sample numbers, so their loops played whatever sample took those numbers. MEASURED on Derelict (a probe
@@ -11,8 +11,8 @@
 # After each, the game plays Derelict's own samples, and no weapon sample.
 # RED on the probe build (78211c17 with this field, without the fix): from the first placement on, wil_pulse_rifle_ready.wav and Ed_Sadar_reload.wav.
 #ini DataFolder={datadir}-reloadsounds-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Statue.RIF pulam variants1
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Lockdown4.rif sadar shape_rifs
+make-level make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Statue.RIF pulam variants1
+make-level make_shape_game.exe {datadir}-reloadsounds-game {datadir} Derelict.RIF Lockdown4.rif sadar shape_rifs
 level {datadir}-reloadsounds-game/avp_rifs/Derelict.RIF
 pictures on
 state

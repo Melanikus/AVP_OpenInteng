@@ -11,9 +11,9 @@
 #     2026-11-15, A6.)
 #   - The one compiler: every project imports AvPx's msvc-pin.props in its place, and every Windows job installs that MSVC before it builds
 #     (tools/check-msvc-pin.js, its refusals tested by tools/check-msvc-pin-test.js). alpha.3 shipped what a newer runner compiler made, never
-#     what had been scanned. (Added 2026-11-22 by Melanikus (Frost), Bishop's order.)
+#     what had been scanned. (Added 2026-11-22, the order.)
 #     The AvPx pin job also runs the test of the release's gate on the pin's library scan (tools/sca-gate-test.ps1). (Added 2026-11-22
-#     by Melanikus (Vasquez), Bishop 2's order.)
+#, Bishop 2's order.)
 #   - The release's own tools: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
 #     job (tools/release-required-checks-test.js; a check not in the list is never looked at, so a new job must be added to both); and the Linux package's packer and checker
 #     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh), as do the checker of the shipped library (tools/check-shipped-library-test.sh) and the checker of the built program's hardening (tools/check-elf-hardening-test.sh).
@@ -21,7 +21,7 @@
 # A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
 # and what to do if its tool is gone.
 # The build, tests, take-out rows, Snyk, same-flags and coding-standard gates come with the editor's first code (the phase 2 plan, F1-F2).
-# Written 2026-11-14 by Melanikus for AVP_OpenInteng.
+# Written 2026-11-14 for AVP_OpenInteng.
 name: Checks
 
 on:
@@ -327,6 +327,15 @@ jobs:
       # a path it cannot read (a long line, a network path, a ..), or a shell scenario's default folder with no row, turns this check red. "files" and "restore" need the real folders: a by-hand check on the machine that holds them
       - name: Every outside file a scenario names has a row in the list, and nothing a scenario names is left unread
         run: node tools/check-scenario-inputs.js rows --inputs-root "C:/Users/Melanikus/source/AvP-builds-excluded" --game-root "C:/Program Files (x86)/Fox/Aliens versus Predator"
+
+      # The take-outs (tests/takeouts/*.json): each change names the text of a source file that a check of the test must turn red. When the source changes and a change's text is no longer in its file, the
+      # take-out cannot be applied and its check is tried by nothing. The checker (tools/check-takeouts.js) reads the rows as hostile text, from this tree only, and refuses every such change in words; its test
+      # makes its own little tree. No take-out is run by either.
+      - name: The take-outs checker refuses a change whose text is not in its file, a path out of the tree and a file that is not JSON
+        run: node tools/check-takeouts-test.js
+
+      - name: Every change of every take-out names text that is in its file
+        run: node tools/check-takeouts.js
 
       # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
       # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it

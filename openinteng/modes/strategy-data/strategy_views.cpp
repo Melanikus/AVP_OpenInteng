@@ -1,4 +1,4 @@
-// See strategy_views.h. Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See strategy_views.h. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "strategy_views.h"
 
@@ -1285,7 +1285,7 @@ namespace host
 		}
 
 		// ---- 61 Linked Switch: code 0x52dfd0 = FUN_0052dc90 (the Links made again, once, as the view opens: the editor gives them as world->links) then FUN_0052d700 (S-K61-1; re-read 11-16 on
-		// Frost's f52d700.txt 0x52d8f0-0x52d989): 52's lines with " : Linked Switch", then (0x10, 0x78) "Links:" (0x5eecb8); no links: (0x20, 0x88) "None" (0x5d126c); else each link at
+		// The f52d700.txt 0x52d8f0-0x52d989): 52's lines with " : Linked Switch", then (0x10, 0x78) "Links:" (0x5eecb8); no links: (0x20, 0x88) "None" (0x5d126c); else each link at
 		// (0x14, 0x88 + 16 i): "bs\t%s" (0x5eecb0) when its record's strategy is a Binary Switch (FUN_00529820 +4 == 0x34), "ls\t%s" (0x5eeca8) otherwise, the name by FUN_005297f0
 		void LinkedLines(Context const &c, std::vector<StrategyViewLine> *lines)
 		{

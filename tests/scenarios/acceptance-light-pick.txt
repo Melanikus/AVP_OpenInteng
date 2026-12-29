@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): Light Sourcing's two clicks (Frost, 2026-11-17; light-closeout-frost.md TB-L3 / TB-L4).
+# ACCEPTANCE (red first): Light Sourcing's two clicks (2026-11-17; light-closeout-frost.md TB-L3 / TB-L4).
 # Select: Light (0x46, the screen's start; FUN_004ab2c0): the light whose block is under the pointer (a placed light's OBJECT, or an ordinary light's marker), else the light, ordinary OR PLACED, whose
 # centre is nearest the pointer on the screen. Select: Object (0x48; FUN_004ab200): the object whose centre is nearest the pointer on the screen; in that mode there is no current light, so the light
 # keys find none. On Invasion the camera is put 4039 mm in front of the placed light lighth (number 423, at -44359 -19700 44039), looking at it, and the view's middle is clicked:

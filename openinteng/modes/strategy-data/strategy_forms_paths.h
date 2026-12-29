@@ -1,6 +1,6 @@
 // strategy_forms_paths.h: the things the paths' form rows (strategy_forms_paths.cpp) ask of the editor, kept apart so the rows build and test without the editor's window
 // and level: the selected object's species and track sections, and the level's paths. The editor answers in strategy_forms_paths_editor.cpp; tests/host_strategy_forms_test.cpp
-// answers with its own stand-ins (no species, no sections, no paths). Written 2026-11-24 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// answers with its own stand-ins (no species, no sections, no paths). Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>

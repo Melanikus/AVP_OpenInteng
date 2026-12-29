@@ -1,5 +1,4 @@
-// See avpx_data.h: AvPx's own block as BYTES, with no level open (the open level's read and write are avpx_data_level.cpp). Written 2026-11-29 by Melanikus
-// (Drake), from Melanikus (Dietrich)'s water_surface.cpp reader of the same day (its walk, its two checks of the file's own size and of a record's size, and
+// See avpx_data.h: AvPx's own block as BYTES, with no level open (the open level's read and write are avpx_data_level.cpp). Written 2026-11-29, from Melanikus's water_surface.cpp reader of the same day (its walk, its two checks of the file's own size and of a record's size, and
 // its words), for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_data.h"

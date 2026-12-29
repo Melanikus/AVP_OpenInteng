@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): THE MOUSE GIZMO ON PLAYER START (P2 of Hicks's plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none).
+# ACCEPTANCE (red first): THE MOUSE GIZMO ON PLAYER START (P2 of the plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none).
 # Invasion's player start (an AVPSTART: its turn a 3 x 3 of 16.16), made current by Object > Find, the camera at the 45-degree corner of it (2 m from it on each axis, turned to it, Numpad 8 held to look
 # down about 35 degrees: a ring seen level is only a line). Arrows and rings show; the x arrow moves it along x, and the saved copy holds it so (verify_movable against the level
 # as opened: along x only, its turn as it was); a drag given up with Esc leaves it as it was; the y ring with Shift turns it by whole 15-degree steps, and the next copy holds it
@@ -29,7 +29,7 @@ expect-status along x
 expect-field-changed gizmopose
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} start 0 moved x
+verify verify_movable.exe {orig} {copy} start 0 moved x
 # a drag given up with Esc: the pose as it was
 remember-field gizmopose
 drag-gizmo move y 0 40 esc
@@ -43,4 +43,4 @@ expect-field-has gizmolast snapped
 expect-field-changed gizmopose
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {prev} {copy} start 0 turned
+verify verify_movable.exe {prev} {copy} start 0 turned

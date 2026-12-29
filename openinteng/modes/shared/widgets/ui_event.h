@@ -1,4 +1,4 @@
-// One thing a person did, as the editor's widgets are told it. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng.
+// One thing a person did, as the editor's widgets are told it. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY THIS EXISTS. Every widget has a model, which holds its state and its rules, and a view, which draws it. The models never see the

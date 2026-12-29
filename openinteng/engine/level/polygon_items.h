@@ -1,5 +1,5 @@
 // polygon_items.h: which of the game's ITEMS a polygon of the level FILE is, and the other way round. The Texture Map mode selects polygons by the file's own numbers (file_pick.h,
-// uv_edit.h) but the game draws its loaded shape, whose polygons are its items. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OPENINTENG. AVP_OpenInteng's own code: see
+// uv_edit.h) but the game draws its loaded shape, whose polygons are its items. Written 2026-11-15 for AVP_OPENINTENG. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE THE NUMBERS PART. A shape that has a SHPMRGDT chunk is stored as TRIANGLES, and the loader (avpx chunk_load.cpp merge_polygons_in_chunkshape) joins the pairs the chunk names
@@ -52,6 +52,10 @@ namespace host
 	// Whether the shape of the object with the 8-byte ID has its OWN list of pictures (a SHPEXTFL holding a BMPLSTST: the game's setup_tex_conv_array then numbers the picture of every polygon
 	// by THAT list, not by the level's list of pictures). False when the shape has none, or there is no such object.
 	bool PolygonItems_ShapeHasOwnPictureList(File_Chunk *level, uint8_t const *id);
+
+	// Whether the shape of the object with the 8-byte ID has a SHPEXTFL chunk at all (inteng's "imported shape": FUN_00431a00("SHPEXTFL") in its Find functions), with a list of pictures
+	// or without one. False when the shape has none, or there is no such object.
+	bool PolygonItems_ShapeHasExternalFile(File_Chunk *level, uint8_t const *id);
 
 	// The object of the level file that a module of the game is. The game keeps the object's name (MODULE.name) and its world place (MODULE.m_world, the file place times the level's scale),
 	// but names repeat (two rooms called the same), so: the non-placed object with that name whose place gives that world place wins; failing that, a name that only ONE non-placed object has

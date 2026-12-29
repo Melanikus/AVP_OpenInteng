@@ -1,5 +1,5 @@
 // The test for Light Sourcing's keys on the level's data (openinteng/modes/light-sourcing/light_keys.*): the selected light's attributes, invisible, changed, the clipboard over a light, the ambience, and the write-back of Exit and Return.
-// Run on a REAL level (the first argument), saved as a COPY (the second is the folder) and loaded again with the game's own loader. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
+// Run on a REAL level (the first argument), saved as a COPY (the second is the folder) and loaded again with the game's own loader. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_light_keys_test.exe <a level .rif> <a folder for the copy>. With no arguments it says so and passes. The level is only read.
@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -350,6 +351,50 @@ int main(int argc, char **argv)
 
 		Check(found, "a light of the scene has the edited colour (pure red) and the edited brightness");
 		Check((int)((int64_t)scene.ambience * 100 / 0x10000) == percent, "the scene's ambience is the edited one: " + std::to_string(percent) + " percent");
+	}
+
+	// D, V and L put a light WHERE THE CAMERA IS (LS-4): the camera's place is in the WORLD, and a light's place in the file is the world's over the level's scale (the marker, the gizmo and the pick take the
+	// file place times the scale). A scale of 0.8 (Area52, Vaults and Vaults_M of the stock levels have it; nostromo has 0.9): the camera at 8000 -4000 1600 is the file's 10000 -5000 2000
+	{
+		double const camera[3] = { 8000.0, -4000.0, 1600.0 };
+		int32_t place[3] = { 0, 0, 0 };
+
+		host::LightFilePlaceOfWorld(camera, 0.8, place);
+		Check(place[0] == 10000 && place[1] == -5000 && place[2] == 2000, "on a level of scale 0.8 the camera's world place is the file's over 0.8: 10000 -5000 2000");
+
+		host::LightFilePlaceOfWorld(camera, 1.0, place);
+		Check(place[0] == 8000 && place[1] == -4000 && place[2] == 1600, "on a level of scale 1 the file place is the camera's");
+
+		double const odd[3] = { 1001.0, -1001.0, 0.0 };
+
+		host::LightFilePlaceOfWorld(odd, 0.8, place);
+		Check(place[0] == 1251 && place[1] == -1251 && place[2] == 0, "the file place is rounded to the nearest millimetre, not cut: 1001 / 0.8 = 1251.25");
+
+		// a none and an endless number are made from their bits, as the editor holds them (it is built with /fp:fast, where a number is never tested against itself)
+		uint64_t const noneBits = 0x7ff8000000000000ull, endlessBits = 0x7ff0000000000000ull;
+		double noNumber, endless;
+
+		memcpy(&noNumber, &noneBits, sizeof(noNumber));
+		memcpy(&endless, &endlessBits, sizeof(endless));
+
+		double const bad[] = { 0.0, -1.0, noNumber, endless };
+
+		for (double const scale : bad)
+		{
+			host::LightFilePlaceOfWorld(camera, scale, place);
+			Check(place[0] == 8000 && place[1] == -4000 && place[2] == 1600, "a scale that is 0, under 0 or no number counts as 1");
+		}
+
+		// a place that is no number is 0 on its axis (the others are kept), and one that is endless likewise
+		double const noPlace[3] = { noNumber, 7.0, endless };
+
+		host::LightFilePlaceOfWorld(noPlace, 1.0, place);
+		Check(place[0] == 0 && place[1] == 7 && place[2] == 0, "a camera place that is no number, or endless, is 0 on that axis and the others are kept");
+
+		double const faraway[3] = { 1.0e15, -1.0e15, 0.0 };
+
+		host::LightFilePlaceOfWorld(faraway, 0.8, place);
+		Check(place[0] == 1000000000 && place[1] == -1000000000 && place[2] == 0, "a place past a billion millimetres is held to it, never wrapped round");
 	}
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");

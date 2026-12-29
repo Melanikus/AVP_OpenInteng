@@ -49,7 +49,7 @@ click-view 0.50 0.60
 expect-status Selected: Anim: animation
 picture 502
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {orig} {copy} 1 2 1,2 7 props 1 32768 8 1
+verify verify_anim_frames.exe {orig} {copy} 1 2 1,2 7 props 1 32768 8 1
 item 0xa9
 expect-prompt 43
 type y
@@ -58,7 +58,7 @@ wait 600
 expect-status sequence 1 of 1
 picture 503
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {orig} {copy} 1 1 2 7
+verify verify_anim_frames.exe {orig} {copy} 1 1 2 7
 item 0x9f
 expect-prompt 43
 type y
@@ -67,4 +67,4 @@ wait 600
 expect-status no animation is current
 picture 504
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {orig} {copy} 0 0 - -
+verify verify_anim_frames.exe {orig} {copy} 0 0 - -

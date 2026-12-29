@@ -1,5 +1,5 @@
 // verify_journey: the check of THE MAPPER'S JOURNEY (tests/scenarios/acceptance-mapper-journey.txt): a level its one player start was taken out of, then given a start, an object, a texture
-// and a light by his path, read back with the game's own loader. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// and a light as a person does it, read back with the game's own loader. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_journey.exe <the level with no start> <the copy saved at the end> <start x|y|z> <object name> <light x|y|z> <within> [<picture file name>]
 // CHECKS: both are read by the game's loader; the level with no start has none; the copy has exactly ONE player start (the game starts the player at the first, projload.cpp
@@ -31,6 +31,7 @@
 #include "special_objects_edit.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -194,6 +195,17 @@ static std::vector<host::SpecialObject> Starts(OpenLevelFile *level, bool *read)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_journey", argc, argv, 7, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 7)

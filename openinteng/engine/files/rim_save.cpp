@@ -1,5 +1,4 @@
-// rim_save.cpp: an imported texture saved as a new RIM file of the mapper's own (rim_save.h says where, the rules and why). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// rim_save.cpp: an imported texture saved as a new RIM file of the mapper's own (rim_save.h says where, the rules and why). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-14 for the AvP port: RimSave_New notes what it makes on the disk (RimSaveMade), for a caller that has to take it back.
 #include "rim_save.h"
 

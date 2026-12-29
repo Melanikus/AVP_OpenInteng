@@ -1,5 +1,5 @@
 // verify_light: the check of the Light Sourcing scenario (tests/scenarios/light-main-job.txt): the level the hidden editor run saved as a copy, read with the game's own loader and the lighting calculation.
-// Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_light.exe <the level the editor opened> <the copy it saved> <the number of the light the scenario switched off, counting from 1, or 0 for none>
 // CHECKS: both levels are read by the game's loader; every light's chunk in the copy is byte for byte the one in the original (Toggle on/off is the editor's state and writes nothing); the copy holds a SHPVTINT for
@@ -20,6 +20,7 @@
 #include "level_file.h"
 #include "light_edit.h"
 #include "light_scene.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -87,6 +88,17 @@ static std::vector<host::LightData> LightBytes(OpenLevelFile &level)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_light", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("verify_light: give the level, its copy and the number of the light switched off (0 for none)\n");

@@ -1,7 +1,7 @@
 // anim_verify.cpp: the Texture Map Anim menu scenario's check of one step. Usage: anim_verify.exe <the level before> <the level after (a saved copy)> <added> <sequences> <frames per sequence, comma separated, or -> <anim number or -> [removed <n>]
 // Both files are opened with the game's own chunk library. It checks: the polygons that have a TEXTANIM record in the second and none in the first are exactly <added> (all in one group, each holding <sequences> sequences with the given frame counts and
 // the anim number); <removed> polygons (default 0) lost their record; every other record of every shape is exactly as it was; and every frame of an added record holds the picture and the coordinates the polygon itself has in the second file (the
-// scenario makes no other edit, so the frames and the polygon agree). Exit 0 only when every check holds. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// scenario makes no other edit, so the frames and the polygon agree). Exit 0 only when every check holds. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +22,7 @@
 #include "level_file.h"
 #include "shape_edit.h"
 #include "uv_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -114,6 +115,17 @@ static bool Same(Record const &a, Record const &b)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_anim_frames", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 7)
 	{
 		printf("usage: anim_verify <before> <after> <added> <sequences> <frames,comma,separated|-> <anim number|-> [removed <n>]\n");
@@ -160,6 +172,15 @@ int main(int argc, char **argv)
 	if (argc >= 9 && strcmp(argv[7], "removed") == 0)
 	{
 		wantRemoved = atoi(argv[8]);
+	}
+
+	// uvbelow <n> (anywhere from the 8th argument on): every number of every frame of the new record is 0 to n-1, so it is on a picture of that size or less (TM-9: a frame taken
+	// before the polygon was brought back onto its picture held numbers whole pictures off)
+	int wantBelow = 0;
+
+	for (int a = 7; a + 1 < argc; a++)
+	{
+		wantBelow = strcmp(argv[a], "uvbelow") == 0 ? atoi(argv[a + 1]) : wantBelow;
 	}
 
 	// props <sequence index> <speed> <sequence flags> <the polygon's flags>: what Change Properties made of one sequence of the new record
@@ -246,6 +267,20 @@ int main(int argc, char **argv)
 					}
 
 					Check(agree && frames == r.textures.size(), "every frame holds the polygon's own picture and coordinates (" + std::to_string(frames) + " frames)");
+
+					if (wantBelow > 0)
+					{
+						bool inside = !r.uv.empty();
+						int most = 0;
+
+						for (int number : r.uv)
+						{
+							inside = inside && number >= 0 && number < wantBelow;
+							most = number > most ? number : most;
+						}
+
+						Check(inside, "every number of every frame is from 0 to " + std::to_string(wantBelow - 1) + " (the largest is " + std::to_string(most) + ")");
+					}
 				}
 				else
 				{

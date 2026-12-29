@@ -1,4 +1,4 @@
-// autoplot_merge.cpp: see autoplot_merge.h. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// autoplot_merge.cpp: see autoplot_merge.h. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "autoplot_merge.h"
 

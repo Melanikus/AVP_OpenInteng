@@ -1,5 +1,5 @@
 // module_links.h: a module's links as inteng keeps them while Module Linking edits them (a tree of nodes), loaded from the module's VMDARRAY
-// items and written back as items, EXACTLY as inteng does. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng (P5, links). AVP_OpenInteng's
+// items and written back as items, EXACTLY as inteng does. Written 2026-11-15 for AVP_OpenInteng (P5, links). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHERE EACH PART COMES FROM (re-tools\projects\vasquez-inteng\out; every step below is the decompile's, not a guess):

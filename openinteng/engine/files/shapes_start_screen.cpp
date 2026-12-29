@@ -1,4 +1,4 @@
-// shapes_start_screen.cpp: shapes part 3 in the editor (shapes_start_screen.h says what and why). Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng.
+// shapes_start_screen.cpp: shapes part 3 in the editor (shapes_start_screen.h says what and why). Written 2026-11-23 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shapes_start_screen.h"
 
@@ -36,6 +36,8 @@ namespace
 		bool consented = false;                          // a list is kept (Yes was said once) or Yes was said now: only then is any map searched
 		bool firstSearch = false;                        // Yes was said in this run: the first search's end opens the level again if it wrote a shape
 		bool reopened = false;
+		bool reopenWaiting = false;                      // the first search's reopen was refused by a holder and waits for it (setting.reopenHeld), then runs by itself
+		std::string reopenedWords;                       // said with the next end words: the level that waited was opened again (the level opened joins the search, whose end says its own words at once)
 		host::FirstLaunchFacts facts;
 		host::ShapesScannedList kept;                    // the list as the ini held it at the start
 		host::ShapesScannedList declined;                // the maps whose shapes the player declined, as the ini held them ([ShapesDeclined])
@@ -187,7 +189,7 @@ namespace
 			Say("Shapes: the list of maps searched couldn't be written into AVP_OpenInteng.ini (" + why + "), so they are searched again at the next start");
 		}
 
-		// Drake's condition: the level was opened before its shapes were written, so after the first search that wrote any, it is opened again to draw them.
+		// The condition: the level was opened before its shapes were written, so after the first search that wrote any, it is opened again to draw them.
 		// FIRST, then the words: the open says its own words on the status line, and said before it the search's would be gone at once (acceptance-shapes-found-1,
 		// 11-23: the status read the level's picture words, never "Shapes: ...")
 		// A reopen that did not happen gives its words back (shapes_start_screen.h): they go with the end words below, or the person would never see them.
@@ -196,7 +198,19 @@ namespace
 		if (run.firstSearch && !run.reopened && run.trigger.Written() > 0 && run.setting.reopen)
 		{
 			run.reopened = true;
-			notOpenedAgain = run.setting.reopen();
+
+			std::string what;
+
+			if (run.setting.reopenHeld && run.setting.reopenHeld(&what))
+			{
+				// held by a screen: not given up, it waits and runs by itself when nothing holds (D2), and the status line says on what
+				run.reopenWaiting = true;
+				notOpenedAgain = "the level is opened again by itself once nothing holds it (now: " + what + ")";
+			}
+			else
+			{
+				notOpenedAgain = run.setting.reopen();
+			}
 		}
 
 		run.firstSearch = false;
@@ -212,6 +226,12 @@ namespace
 		if (!notOpenedAgain.empty())
 		{
 			words += (words.empty() ? std::string("Shapes: ") : std::string("; ")) + notOpenedAgain;
+		}
+
+		if (!run.reopenedWords.empty())
+		{
+			words += (words.empty() ? std::string("Shapes: ") : std::string("; ")) + run.reopenedWords;
+			run.reopenedWords.clear();
 		}
 
 		if (!words.empty() && words != run.said)
@@ -309,7 +329,7 @@ void host::ShapesStartScreen_Begin(ShapesStartSetting const &setting)
 		Say("Shapes: " + folders[0] + (folders.size() > 1 ? " (and " + std::to_string((unsigned long long)(folders.size() - 1)) + " more in the log)" : std::string()));
 	}
 
-	// THE LIST WITH NOTHING BEHIND IT (Drake 2026-11-23, Bishop's card for beta.0, the owner testing "like a fresh player would"): the list says which maps
+	// THE LIST WITH NOTHING BEHIND IT (2026-11-23, the card for beta.0, the owner testing "like a fresh player would"): the list says which maps
 	// were searched, but what they gave lives in shape_rifs. With no shape file there (the player deleted the folder, or every write was refused), the list
 	// stands for nothing, and trusted it would keep every map from ever being searched again: the placement picker empty for good. So it is let go for this
 	// start: every map is searched again, still on the player's Yes (a list was kept), as a first search is (the level opened again at its end if it wrote
@@ -347,6 +367,29 @@ void host::ShapesStartScreen_Begin(ShapesStartSetting const &setting)
 
 void host::ShapesStartScreen_Frame()
 {
+	// THE REOPEN THAT WAITS (D2): refused at the search's end by a holder, it is asked again every frame; at the first frame nothing holds and no key, button or menu is up, it runs by itself,
+	// and the status line says so (or why it still did not: changes not saved, or a run on the level, are the editor's own reasons and are said, not waited for)
+	if (run.reopenWaiting && run.setting.reopen)
+	{
+		std::string what;
+		bool const held = run.setting.reopenHeld && run.setting.reopenHeld(&what);
+		bool const busy = run.setting.inputBusy && run.setting.inputBusy();
+
+		if (!held && !busy)
+		{
+			run.reopenWaiting = false;
+
+			std::string const notOpened = run.setting.reopen();
+
+			if (notOpened.empty())
+			{
+				run.reopenedWords = "the level was opened again to show its new shapes";   // kept for the end words of the search the new level starts: they would put this line out of sight
+			}
+
+			Say(notOpened.empty() ? "Shapes: " + run.reopenedWords : "Shapes: " + notOpened);
+		}
+	}
+
 	// THE QUESTIONS ARE THE HUB'S: the FOUND form and the disclaimer open only while the Construction hub is the screen and quiet; on any other screen they wait, and open at the
 	// first frame the hub is up (a map opened meanwhile queues as always). No window of ours may be open, as before.
 	bool const hubQuiet = !run.setting.hubIsQuiet || run.setting.hubIsQuiet();
@@ -375,7 +418,7 @@ void host::ShapesStartScreen_Frame()
 		run.taken++;
 	}
 
-	// an opened map's scan in memory, timed, in the log (Vasquez's NIT 3 on 5fcbb844: is hashing every shape_rifs file at each open worth keeping per run?)
+	// an opened map's scan in memory, timed, in the log (the NIT 3 on 5fcbb844: is hashing every shape_rifs file at each open worth keeping per run?)
 	std::string const scanWords = run.search ? run.search->LastScanWords() : std::string();
 
 	if (!scanWords.empty())
@@ -419,6 +462,8 @@ void host::ShapesStartScreen_LevelOpened(std::string const &path)
 	{
 		return;
 	}
+
+	run.reopenWaiting = false;   // a level opened by any other way ends the wait: the new shapes are drawn in it
 
 	if (run.stage == Stage::Asking || run.stage == Stage::FormOpen)
 	{

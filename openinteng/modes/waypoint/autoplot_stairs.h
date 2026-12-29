@@ -1,10 +1,10 @@
-// autoplot_stairs.h: THE STAIR BETWEEN TWO FLOORS, for the volume planner (autoplot_volumes.h). Pure: no level, no game. Written 2026-11-21 by Melanikus (Dietrich) for
+// autoplot_stairs.h: THE STAIR BETWEEN TWO FLOORS, for the volume planner (autoplot_volumes.h). Pure: no level, no game. Written 2026-11-21 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: Genshd1's opscen03 and opscen02, the owner's own ceiling-lane POC (chain A: opscen03 - Ops01 - opscen02), were refused by the auto-plot, "box 0 cannot reach box 1".
 // Each is a room on two floors 1.95 m apart, one doorway on each floor, joined by four treads 390 mm high and 780 mm deep. The volume planner makes one floor box for each
 // flat patch big enough to be a floor; a tread is a flat patch of its own, too small (2 rows of cells: a "fitting") or too narrow (3 rows, 900 mm: a "sliver") to be one,
-// so its cells got no box, and the plan was two networks that never meet, one at each doorway. Drake's hand-built chain (hand4, make-spec4.js; the owner's in-game PASS)
+// so its cells got no box, and the plan was two networks that never meet, one at each doorway. The hand-built chain (hand4, make-spec4.js; the owner's in-game PASS)
 // joins the two halves with floor boxes over the treads, linked to both floors, and one ceiling box over them, linked to the upper ceiling and the lower one.
 //
 // THE RULE: the floor cells no floor rectangle holds are grouped, neighbours (4 ways) whose floors step at most kAutoPlotLevelStep (450, a tread the grid walks: the levels'

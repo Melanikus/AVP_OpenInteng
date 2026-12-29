@@ -1,8 +1,7 @@
-// autolink_rules.h: EVERY number of inteng's AutoLink, in ONE place, each with the address it is read from (Bishop's ruling 2026-11-16, for Melanikus: "we might want to tune their algorithm soon
-// after seeing the results, otherwise (the position of the shots/etc) should stay loyal to code"). PHASE 1 is 1:1: the cameras (Drake), the meet test (Vasquez), the read-back and the
-// driver (Dietrich) use THESE constants, never their own copies; tuning comes later, only on his word, measured against his inteng-saved oracle. Rows: reassess/module-linking-map-dietrich.md
-// ML-A-*, reassess/autolink-pictures-drake.md AP-*. Units: inteng's memory units (the file's numbers x 100 x the level scale, row ML-E-7). Written 2026-11-16 by Melanikus (Dietrich, the
-// AutoLink lead) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// autolink_rules.h: EVERY number of inteng's AutoLink, in ONE place, each with the address it is read from (the ruling 2026-11-16, for Melanikus: "we might want to tune their algorithm soon
+// after seeing the results, otherwise (the position of the shots/etc) should stay loyal to code"). PHASE 1 is 1:1: the cameras, the meet test, the read-back and the
+// driver use THESE constants, never their own copies; tuning comes later, only on his word, measured against his inteng-saved oracle. Rows: reassess/module-linking-map-dietrich.md
+// ML-A-*, reassess/autolink-pictures-drake.md AP-*. Units: inteng's memory units (the file's numbers x 100 x the level scale, row ML-E-7). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>
@@ -24,7 +23,7 @@ namespace host
 		int32_t const kSeenBlock = 3;             // a module is SEEN when a 3 x 3 block holds its ID (0x4c70c7-0x4c70ed, 0x4c7178-0x4c7194)
 		int32_t const kIdOfNumber = 1;            // a module's ID = its number + 1 (FUN_004c6380 0x4c6bb1); 0 = nothing drawn (inteng's 16-bit mode: 0x7fff, 0x4c70a3)
 
-		// ---- the views (FUN_004c7ab0; reassess/autolink-pictures-drake.md AP-1..AP-6, read on dump-full-2 and listing-all-2; added 2026-11-16 by Melanikus (Drake))
+		// ---- the views (FUN_004c7ab0; reassess/autolink-pictures-drake.md AP-1..AP-6, read on dump-full-2 and listing-all-2; added 2026-11-16)
 		int32_t const kStepBack = 10000;          // the camera on the contact axis: (planeA + planeB) / 2 - direction x 10000 (0x4c7e56); off the axis the overlap's middle (lo + hi) / 2 (0x4c7db3)
 		int32_t const kOne = 0x10000;             // 1.0 in 16.16
 		int32_t const kTurnA = 0x5798;            // 0.342 = cos 70 degrees: the four turns are about 70 degrees (their entries set at 0x4c7c64-0x4c7d54; the products at 0x4c7f64 / 0x4c8046 / 0x4c8128 / 0x4c81fc)

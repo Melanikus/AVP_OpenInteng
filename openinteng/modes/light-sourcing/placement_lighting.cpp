@@ -1,11 +1,11 @@
-// See placement_lighting.h. Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See placement_lighting.h. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "placement_lighting.h"
 
 #include <string.h>
 
 #include "level_view.h"   // LevelView_PlacementLighting
-#include "state_line.h"   // StateLine_Add: the look's own field (Bishop's D12)
+#include "state_line.h"   // StateLine_Add: the look's own field (the D12)
 
 extern int DrawFullBright;   // the game's own switch for drawing everything fully lit (kshape.cpp; ViewToggles_Apply sets it each frame from the Gouraud switch, before this)
 
@@ -61,7 +61,7 @@ void PlacementLighting_Frame(char const *screen)
 	LevelView_PlacementLighting(placementLook, placementLighting);
 
 	// DECIDED OP-3: inteng's Object Placement draws by ITEM: the modules plain (flag 2), the objects with baked colours lit or plain by Lighting (FUN_004d67f0 swaps their types). The
-	// editor's whole-view full bright (the Gouraud switch off, the hub's plain look: Frost 11-15) would draw every item fully lit and hide the objects' light, so while the look is on the game
+	// editor's whole-view full bright (the Gouraud switch off, the hub's plain look: 11-15) would draw every item fully lit and hide the objects' light, so while the look is on the game
 	// lights by item: a plain item (iflag_nolight) is still drawn at its textures' full colours (kshape.cpp, static_level.cpp), so the modules look as in the hub
 	// The Shape Chooser shows the chosen shape ALONE: its preview block stands 1 km out with no light near it (hierarchy_view.cpp kPreviewZ), so lighting by item drew a shape without baked
 	// colours black (found 11-18 by Vasquez: acceptance-shape-chooser-spin's pictures all black since the look came in, d2bdf61f; the box was drawn before it). There the whole view's full

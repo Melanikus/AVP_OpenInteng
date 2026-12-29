@@ -1,6 +1,6 @@
 // The test of sha256_hex.h (Sha256Hex: the SHA-256 the editor names files by, with the game's own SHA-256): the standard's own examples (FIPS 180-4), the four that
 // tests/host_inteng_exe_test checked for IntengExe_Sha256 before the inteng.exe reader went (2026-11-24). Needs nothing; runs everywhere.
-// Written 2026-11-24 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>
 #include <string.h>

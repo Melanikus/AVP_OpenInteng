@@ -2,7 +2,7 @@
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): inteng takes the first shape's SHPPCINF list and deletes its FIRST entry only (FUN_00449cf0: EBP = the first entry,
 // 0x44a5f0, destroyed at 0x44a769-0x44a774); the second's list is read (0x44a5f3-0x44a601) and nothing is done with it. On a REAL level (the first program argument) it merges a
 // pair whose first shape has SHPPCINF, saves a COPY, reloads it with the game's own loader and counts the merged shape's SHPPCINF chunks: one fewer than the first had.
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (made from host_shape_merge_data_test.cpp). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-17 for AVP_OpenInteng (made from host_shape_merge_data_test.cpp). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_shape_merge_pcinf_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes, so the test list can hold it.
 

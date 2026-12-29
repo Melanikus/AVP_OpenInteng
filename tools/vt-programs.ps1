@@ -1,5 +1,5 @@
 <#
-vt-programs.ps1: which files of the release package go to VirusTotal on their own. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng,
+vt-programs.ps1: which files of the release package go to VirusTotal on their own. Written 2026-11-22 for AVP_OpenInteng,
 the owner's ruling for alpha.5 through Bishop 2: "can we not scan the txts on virus total... just the binaries?", which is his written rule: a
 release ships only at ZERO findings on the zip AND on every program inside it. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 

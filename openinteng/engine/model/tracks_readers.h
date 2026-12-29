@@ -1,4 +1,4 @@
-// Reading the numbers of a track out of a payload, to show them. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's
+// Reading the numbers of a track out of a payload, to show them. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // tracks_fields.h says where each of a track's fields is (the ...Place functions) and refuses a payload the game's reader would refuse.

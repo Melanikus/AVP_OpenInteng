@@ -1,4 +1,4 @@
-// nobody_watching.h: whether anyone is at the screen while the editor runs. Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng.
+// nobody_watching.h: whether anyone is at the screen while the editor runs. Written 2026-11-14 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A run that only saves a picture or proves something (editor_main.cpp's -picture, the stock proof) has nobody at the screen, and maybe

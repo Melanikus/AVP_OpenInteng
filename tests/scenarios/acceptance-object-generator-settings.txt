@@ -57,4 +57,4 @@ click-button Cancel
 expect-no-dialog
 # the copy through the game's loader: the weights, the rate, Max NPCs, the flags (0x8000000 advanced, 0x2000000 own max, 0x200000 NOT Medium on; 0x4000000 own rate, NOT Easy / Hard, inactive, multiplayer off)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "generator|genV|weight0=5|weight11=7|rate=29|increase=0|limit=200|flagson=a203800|flagsoff=c4500000"
+verify verify_special.exe {copy} "generator|genV|weight0=5|weight11=7|rate=29|increase=0|limit=200|flagson=a203800|flagsoff=c4500000"

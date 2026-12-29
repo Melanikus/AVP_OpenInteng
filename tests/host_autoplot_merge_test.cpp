@@ -1,7 +1,7 @@
-// host_autoplot_merge_test.cpp: THE FLOOR MERGE (openinteng/modes/waypoint/autoplot_merge.h AutoPlot_MergeTiles) on made grids: Dietrich's cases (an 8 x 39 m corridor of 600 mm squares,
+// host_autoplot_merge_test.cpp: THE FLOOR MERGE (openinteng/modes/waypoint/autoplot_merge.h AutoPlot_MergeTiles) on made grids: The cases (an 8 x 39 m corridor of 600 mm squares,
 // an L-shaped room, a step of 400 not merged across, two floors in one square never merged, a single tile), and every result checked whole: each tile in exactly one
 // group, each group one full rectangle of distinct squares no longer a side than mostSide, its members within `rise` of its seed. Then the hostile inputs (too many tiles,
-// edges and sides that are not numbers, a height that is not a number) and the work on the planner's most tiles. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng.
+// edges and sides that are not numbers, a height that is not a number) and the work on the planner's most tiles. Written 2026-11-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>
@@ -113,7 +113,7 @@ static std::string Wrong(std::vector<host::AutoPlotTileRect> const &tiles, std::
 
 int main()
 {
-	// 1. Dietrich's corridor: 39 m by 8 m of 600 mm squares (65 x 13), mostSide 4000 (6 squares, 3600 mm), rise 300
+	// 1. The corridor: 39 m by 8 m of 600 mm squares (65 x 13), mostSide 4000 (6 squares, 3600 mm), rise 300
 	{
 		std::vector<host::AutoPlotTileRect> tiles;
 
@@ -234,7 +234,7 @@ int main()
 		Check(host::AutoPlot_MergeTiles(tiles, 2300.0, 4000.0, 300.0).size() == 8, "edge 2300, mostSide 4000: one square a side, every tile alone");
 		Check(host::AutoPlot_MergeTiles(tiles, kEdge, 1300.0, 300.0).size() == 4, "edge 600, mostSide 1300: two squares a side, 8 in a row = 4 boxes");
 		Check(host::AutoPlot_MergeTiles(tiles, kEdge, 1.0e12, 300.0).size() == 1, "a huge mostSide: 8 in a row = 1 box");
-		// THE SIDE IS mostSide's (Dietrich 11-20: opscen03's 17 m floor and Ops01's 39 m were 2 and 5 boxes along at 16 squares, 9.6 m): Ops01's 39 m of 600 mm squares
+		// THE SIDE IS mostSide's (11-20: opscen03's 17 m floor and Ops01's 39 m were 2 and 5 boxes along at 16 squares, 9.6 m): Ops01's 39 m of 600 mm squares
 		// (65) in a row is one box when mostSide allows it; kAutoPlotMergeMostSquares only keeps the numbers whole
 		std::vector<host::AutoPlotTileRect> long_(65, Tile(0, 0));
 		for (int64_t x = 0; x < 65; x++)

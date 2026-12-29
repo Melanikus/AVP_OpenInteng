@@ -1,5 +1,5 @@
 // The enum dropdown's model: a field that takes one of a fixed list of values, such as a light's type or a sound's kind. Written
-// 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES.
 // - The list and its words come from the field spec, written in the editor's own code, never from a level.

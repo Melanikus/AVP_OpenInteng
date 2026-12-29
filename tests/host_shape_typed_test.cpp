@@ -1,6 +1,6 @@
-// The test for TYPED PLACEMENT (Dietrich 2026-11-23, Bishop's card for beta.0; the owner: "Yes, set the known type"): a new object of a shape the identity table
+// The test for TYPED PLACEMENT (2026-11-23, the card for beta.0; the owner: "Yes, set the known type"): a new object of a shape the identity table
 // knows is made as the game object its kind says, only ever one of the closed list's (openinteng/engine/files/shape_identity.h ShapeIdentity_PlacedAs), and a tile of the
-// level's own shape is known by the file that shape makes (openinteng/engine/files/shape_extract.h ShapeExtract_FileSums). Written 2026-11-23 by Melanikus (Dietrich) for
+// level's own shape is known by the file that shape makes (openinteng/engine/files/shape_extract.h ShapeExtract_FileSums). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-09 for the AvP port: (6) the old tools' package's own files known too, and the special pickup on the closed list.
 // USE: host_shape_typed_test.exe <Invasion.RIF> (only read; nothing is saved). Stock Invasion holds smrtam01 (ammo: smartgun) and pistol (weapon: marine pistol)
@@ -301,7 +301,7 @@ int main(int argc, char **argv)
 	Check(madePlain == host::ObjectMakeResult::Done && plainStrategy.size() == 52 && IntIn(plainStrategy, 20) == 0 && IntIn(plainStrategy, 24) == 0,
 		"(4) made with no type: static, Type " + std::to_string(IntIn(plainStrategy, 20)) + " ExtraData " + std::to_string(IntIn(plainStrategy, 24)) + " (" + plainName + ")");
 
-	// ---- (5) FURNITURE (HAND 2, Dietrich 2026-11-24): its own commonest stock placement, from the table, each field checked first
+	// ---- (5) FURNITURE (HAND 2, 2026-11-24): its own commonest stock placement, from the table, each field checked first
 	host::ShapePlacedWith deskWith;
 	bool const deskTyped = host::ShapeIdentity_PlacedWith(deskRow, &deskWith);
 
@@ -390,7 +390,7 @@ int main(int argc, char **argv)
 	// <game>\Tools\shape_rifs, the placement picker shows the package's file of a name, not Steam's (the lookup order), so a pickup with no row of its own was
 	// unknown, sorted last and had no green border. Each package file that stands for a row with a green border (a closed-list pickup, the special pickup, or
 	// furniture with a usable stock placement) is now its own row, by the SHA-256 of its exact bytes: that row's kind and stock placement, from Tools/shape_rifs.
-	// The 35 files (cabinet.rif stands for the stock row cabinet_elevator.rif, by its geometry), measured 2026-12-09 on the package copy AvP-downloads avptools-shape_rifs-20261122 (byte for byte the files of his Tools folder).
+	// The 35 files (cabinet.rif stands for the stock row cabinet_elevator.rif, by its geometry), measured 2026-12-09 on the package copy AvP-downloads avptools-shape_rifs-20261122 (byte for byte the files of the Tools folder).
 	struct PackageFile
 	{
 		char const *sha256, *fileName, *kind;

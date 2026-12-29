@@ -1,11 +1,12 @@
-// texture_shared.h: the Texture Map's SHARED calls, for every part of the mode that edits polygons (TM-A, texture-map-closeout-frost.md: Frost's; Dietrich's sub-mode
+// texture_shared.h: the Texture Map's SHARED calls, for every part of the mode that edits polygons (TM-A, texture-map-closeout-frost.md: Frost's; the sub-mode
 // frames, corners and Merge call them where inteng does). The pure maths they use, the merged pair as one quad (FUN_0055cdf0) and the wrap's move, are in
-// openinteng/engine/model/texture_quad.h; the undo ring itself is openinteng/engine/model/undo_ring.h. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// openinteng/engine/model/texture_quad.h; the undo ring itself is openinteng/engine/model/undo_ring.h. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 
 #include <stdint.h>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,13 @@ void TextureUndo_BeginStep();
 // users are told). False when there was nothing to undo or redo.
 bool TextureUndo_Undo();
 bool TextureUndo_Redo();
+
+// How many steps the polygon screen's edits ring holds (for the state line: the texture window's own ring must not push into it)
+int32_t TextureUndo_Steps();
+
+// The state line's "texturerings" words (texture_map_screen.cpp): the edits ring's steps, the texture window's own ring (steps back open / steps forward open), the current texture and the texture area
+std::string TextureRings_Words();
+std::string TextureWindow_Words();   // what a record of the window's ring holds ("texture=T area=l,t,r,b nodes=u,v;u,v"), or "off": its own state field, so a scene can remember it and compare it after a step
 
 // The edits ring emptied and made again (FUN_0057e630, at the mode's entry 0x54bcbe)
 void TextureUndo_Reset();
@@ -83,7 +91,14 @@ TextureWrapResult TextureWrapPolygon(uint8_t const id[8], bool isModule, int32_t
 
 // FUN_0056dfa0 for every shape (FUN_0056e0a0, "Clearing list"): TextureWrapPolygon on each of `polygons` (and the partner still with it), each shape read once and
 // written once (a list another polygon shares refuses a shape's whole write, so then each polygon is written alone). Gives back how many polygons were moved.
-size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons);
+size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons, bool onlyCount = false);
+// onlyCount: writes nothing and changes nothing (the pairing is not parted, no fake pair is set); gives back how many polygons the wrap would move or part. The close asks it (TM-2)
+
+// THE CLOSE'S ROW FOR THIS SCREEN (TM-2; TheLevelHolders in editor_main.cpp). The window's close used to skip what the screen's own Exit does first: the selected polygons brought onto their
+// picture, and (its Yes) the polygons marked to be taken out. HOLDS: on the screen with either to do (a dry run of the wrap, or a polygon marked), with the words for the question
+// (close_work.h). WRITE: the Exit's own work in its order (the wrap, then its Yes: the save with its shared-shape questions, the splits and the removals), then `then` exactly once.
+bool TextureMap_CloseHolds(std::string *what);
+void TextureMap_CloseWrite(std::function<void(bool ok, std::string const &words)> const &then);
 
 // Texture Alignment (I, 0x34, FUN_0055eeb0) waiting for a click: Esc stops it (inteng: the right button). True when it was waiting.
 bool TextureAlignCancel();

@@ -1,5 +1,5 @@
-// host_media_parsers_test: WHOSE CODE READS A VIDEO (openinteng/platform/windows/media_parsers.h, its use in video_import.cpp). Written 2026-11-22 by Melanikus (Vasquez) for
-// AVP_OpenInteng, on Bishop 2's order (Vasquez's Video mode review (a)). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// host_media_parsers_test: WHOSE CODE READS A VIDEO (openinteng/platform/windows/media_parsers.h, its use in video_import.cpp). Written 2026-11-22 for
+// AVP_OpenInteng, on Bishop 2's order (the Video mode review (a)). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Part 1 asks media_parsers itself: the signer names, files (Windows' own, another publisher's, a changed copy, this test), the module an object's code is in,
 // the list of formats, and the check refusing a decoder of this test's own that a reader asked to decode made. Part 2 reads videos through video_import, as
@@ -241,7 +241,7 @@ int main()
 		std::wstring signer;
 		std::string why;
 		Check(host::MediaParsers_FileIsMicrosoft(mfplat, &signer, &why) && signer == L"Microsoft Windows", "Windows' own mfplat.dll: Microsoft's (signed in Windows' catalogs)");
-		// ITS ROOT (Dietrich's S1, 11-22): the chain ends at one of Microsoft's own roots, and the root is named. (A Microsoft name over another root is refused, in
+		// ITS ROOT (the S1, 11-22): the chain ends at one of Microsoft's own roots, and the root is named. (A Microsoft name over another root is refused, in
 		// words; that can't be shown here without adding a root to this PC's trust store, which a test never does)
 		std::wstring root;
 		bool const rooted = host::MediaParsers_FileIsMicrosoft(mfplat, &signer, &why, &root);
@@ -298,7 +298,7 @@ int main()
 			Check(registeredCounts && !host::MediaParsers_CountsAsParser(driver, false), "a registered parser's file counts; a graphics driver's, registered as none, doesn't");
 		}
 
-		// THE ORDER DECODERS ARE TRIED IN (the AC-3 refusal of 12-01: Dietrich's option, Bishop's ruling): every one whose module is judged by its file first, in Windows'
+		// THE ORDER DECODERS ARE TRIED IN (the AC-3 refusal of 12-01: The option, the ruling): every one whose module is judged by its file first, in Windows'
 		// order, then the ones judged only once made (a Store decoder: no CLSID), so where a registered Microsoft decoder takes the stream no Store decoder's code is
 		// ever loaded. Windows offers Dolby's unsigned Store decoder first for AC-3 on the team's PC, then two registered ones (roots-2026-11-22.txt): no, yes, yes
 		{
@@ -311,7 +311,7 @@ int main()
 				"all registered, or all Store ones (HEVC, AV1, VP9 come only from the Store): Windows' own order; none offered: none tried");
 		}
 
-		// (Dietrich's M1 of 11-22, MediaParsers_OfferIsChosen, is gone with the reader's decoder factory it held: card 2c, the editor drives the decoder itself,
+		// (the M1 of 11-22, MediaParsers_OfferIsChosen, is gone with the reader's decoder factory it held: card 2c, the editor drives the decoder itself,
 		// so no decoder is registered for the reader to make.)
 
 		// THE CHECK STILL REFUSES A DECODER OF THE READER'S CHOOSING, by name, before a sample: a reader made here the OLD way, asked to decode (RGB32), with
@@ -370,7 +370,7 @@ int main()
 			(throughOurs ? "the picture read through the editor's own choice" : "the read refused by name: " + why));
 		FakeDecoder_Unregister(&own);
 
-		// CARD 2c (Dietrich 2026-11-23, Bishop 2: alpha.6's first security job; cards-after-alpha5.md 2c, "the one window left" closed): THE DECODERS ARE
+		// CARD 2c (2026-11-23, Bishop 2: alpha.6's first security job; cards-after-alpha5.md 2c, "the one window left" closed): THE DECODERS ARE
 		// DRIVEN BY THE EDITOR ITSELF. The reader hands out the streams' compressed samples, and the editor feeds them to the decoders MediaParsers_ChooseDecoder
 		// made and typed, so the reader makes NO decoder at all and none of Media Foundation's choosing is ever made. Planted for this process: a decoder that
 		// refuses every type (as our decoder refusing the reader's type would: Media Foundation then goes on to the next), the next one, which would take the

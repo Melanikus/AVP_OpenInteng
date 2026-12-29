@@ -1,9 +1,9 @@
-# ACCEPTANCE: the switch kinds' Edit views, HIS PATH (Frost; strategy-data.md section K S-K52-1 .. S-K52-8, reassess/strategy-data-verify-frost.md S-37, MAPPING-ORDERS section 14).
+# ACCEPTANCE: the switch kinds' Edit views, THE PATH (Frost; strategy-data.md section K S-K52-1 .. S-K52-8, reassess/strategy-data-verify-frost.md S-37, MAPPING-ORDERS section 14).
 # 52 BINARY SWITCH, FUN_0052d700 (vtable +0x14; dump-full-3:64723, the words at listing-all-3 0x52d7d5-0x52d8aa): (200, 0) "%s : Binary Switch"; the editable foot "E : Edit extra message data for
 # target" (h - 0x3c), "P : Change Properties" (h - 0x28), "T : Change Target (+Ctrl to choose environment)" (h - 0x14); (16, 0x20) Rest State (+0x14 & 1); (16, 0x30) the mode (+0x18; 1 "Mode : Wait");
 # modes 0-2 (16, 0x40) the switch-off line (& 2 Same, & 4 None, else "Reversed (default)"); (16, 0x50) "Target : %s", the name by FUN_00529eb0 (S-KC-12: "<name> - <its kind's word>").
-# The stock levels hold 4 Binary Switches, all in Genshd1 (opslev01..04; their targets are the virtual objects tolink01..04, Multi Switches): read 11-16 with Drake's decoder.
-# By his path: open Genshd1, bar to Strategy Data, the camera facing +z (turn 0, look 0), Find Object > opslev01, E.
+# The stock levels hold 4 Binary Switches, all in Genshd1 (opslev01..04; their targets are the virtual objects tolink01..04, Multi Switches): read 11-16 with the decoder.
+# As a person does it: open Genshd1, bar to Strategy Data, the camera facing +z (turn 0, look 0), Find Object > opslev01, E.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 pictures on
 state
@@ -39,7 +39,7 @@ picture 5
 expect-screen Strategy Data
 expect-not-empty
 
-# THE "Switch Properties" FORM (Vasquez 11-16, from Frost's hand-over; strategy-data.md S-K52-3 / S-K52-6; FUN_0052e1a0 builds it, FUN_0052e7f0 fills it and keeps what Ok gave, the form's own
+# THE "Switch Properties" FORM (11-16, from the hand-over; strategy-data.md S-K52-3 / S-K52-6; FUN_0052e1a0 builds it, FUN_0052e7f0 fills it and keeps what Ok gave, the form's own
 # method FUN_0052ece0 (vtable 0x5af930) answers; re-read on f52e1a0.txt). opslev01 holds flags 0, Mode 1 (Wait), Time 0, Security 0 (read by the game's loader, verify_strategy).
 # P (slot 0xd87a90, 0x52da56): the form filled from the switch: Wait ticked; Rest off; Reversed ticked (neither & 2 nor & 4); the boxes in their order Timer, Wait, Toggle, Rest, Time Delay,
 # Time Delay (Autoexec), Reversed, Same, None; the seconds "%.3f" of Time / 65536 with the zeros and the point cut ("0"), then Security ("0")
@@ -117,7 +117,7 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 Mode 0 also area
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 Security 3 also area
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 flags 3 also area
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 Time 163840 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 Mode 0 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 Security 3 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 flags 3 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslev01 Time 163840 also area

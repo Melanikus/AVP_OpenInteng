@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- libsmackerenc_static: the Smacker film encoder made from Barry Duncan's libsmackerdec for Open Inteng (avpx\dependencies\libsmackerenc, GNU LGPL 2.1: its
-     COPYING) built as a STATIC LIBRARY, which the editor links in (through videomake_static). Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng, on the owner's order through
+     COPYING) built as a STATIC LIBRARY, which the editor links in (through videomake_static). Written 2026-11-21 for AVP_OpenInteng, on the owner's order through
      Bishop: "GET MY DECODER OUT, WORKING", "STATIC LINK, SEPARATE BARRY'S LIBS, TEST IT".
      WHY A LIBRARY OF ITS OWN: the library's code stays apart from ours. Its sources are compiled here as they are in AvPx (not one line changed, not copied:
      the project reads them from the pinned avpx), with ITS OWN compiler settings, the Release block of its DLL's project

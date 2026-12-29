@@ -1,4 +1,4 @@
-// verify_align: the Texture Alignment scenario's check (acceptance-texture-align.txt). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own
+// verify_align: the Texture Alignment scenario's check (acceptance-texture-align.txt). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_align.exe <level> <object name> <polygon a> <polygon b> <same|differ>
@@ -24,6 +24,7 @@
 #include "uv_edit.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -42,6 +43,17 @@ static void Check(bool good, std::string const &what)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_align", argc, argv, 5, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 6)
 	{
 		printf("usage: verify_align <level> <object name> <polygon a> <polygon b> <same|differ>\n");

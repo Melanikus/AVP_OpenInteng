@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (472; the project names 468, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (482; the project names 478, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -11,6 +11,7 @@ set(OI_SOURCES_OWN
 	openinteng/engine/core/click_mode.cpp
 	openinteng/engine/core/editor_actions.cpp
 	openinteng/engine/core/editor_bar.cpp
+	openinteng/engine/core/editor_commands.cpp
 	openinteng/engine/core/editor_icons.cpp
 	openinteng/engine/core/editor_main.cpp
 	openinteng/engine/core/editor_options.cpp
@@ -227,6 +228,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/module-linking/pick_centre.cpp
 	openinteng/modes/module-linking/poly_counts.cpp
 	openinteng/modes/module-linking/reverse_links.cpp
+	openinteng/modes/object-placement/avpx_flood.cpp
+	openinteng/modes/object-placement/avpx_flood_level.cpp
 	openinteng/modes/object-placement/avpx_rain.cpp
 	openinteng/modes/object-placement/avpx_rain_level.cpp
 	openinteng/modes/object-placement/avpx_rain_preview.cpp
@@ -362,10 +365,15 @@ set(OI_SOURCES_OWN
 	openinteng/modes/strategy-data/strategy_mode.cpp
 	openinteng/modes/strategy-data/strategy_repair.cpp
 	openinteng/modes/strategy-data/strategy_screen.cpp
+	openinteng/modes/strategy-data/strategy_tab.cpp
+	openinteng/modes/strategy-data/strategy_tab_screen.cpp
 	openinteng/modes/strategy-data/strategy_views.cpp
 	openinteng/modes/strategy-data/virtual_object.cpp
+	openinteng/modes/texture-map/anim_front.cpp
 	openinteng/modes/texture-map/bitmap_edit.cpp
 	openinteng/modes/texture-map/bitmap_edit_screen.cpp
+	openinteng/modes/texture-map/close_work.cpp
+	openinteng/modes/texture-map/find_rules.cpp
 	openinteng/modes/texture-map/merge_numbers.cpp
 	openinteng/modes/texture-map/texture_add.cpp
 	openinteng/modes/texture-map/texture_colour_pick.cpp
@@ -380,6 +388,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/texture-map/texture_submodes.cpp
 	openinteng/modes/texture-map/texture_window_paint.cpp
 	openinteng/modes/texture-map/uv_edit.cpp
+	openinteng/modes/texture-map/window_ring.cpp
+	openinteng/modes/texture-map/window_turn.cpp
 	openinteng/modes/track-editing/movable_track_end.cpp
 	openinteng/modes/track-editing/track_edit.cpp
 	openinteng/modes/track-editing/track_edit_screen.cpp
@@ -475,7 +485,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (300 of the project's 324)
+# The game's compile units the editor takes that the game's Linux build compiles too (301 of the project's 325)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
@@ -491,6 +501,7 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_rain_roofs.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs_level.cpp
 	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
+	avpx/avpx/game/weather-water/water_map.cpp
 	avpx/avpx/game/weather-water/flood_snow_source.cpp
 	avpx/avpx/renderer/shared/flood_snow_draw.cpp
 	avpx/avpx/renderer/shared/height_fog_draw.cpp

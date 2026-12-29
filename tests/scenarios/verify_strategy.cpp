@@ -1,13 +1,12 @@
-// verify_strategy: the check of a Strategy Data scenario's saved copy, read back through the game's own loader (Bishop 11-16: "read the copy back through the loader"). Written 2026-11-16 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_strategy: the check of a Strategy Data scenario's saved copy, read back through the game's own loader (11-16: "read the copy back through the loader"). Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_strategy.exe <the level the editor opened> <the copy it saved> <an object's name> <field> <value> [<field> <value> | holds <another object's name> | also <another object's name>] ...
 // A <field> is a field of its strategy as the model names it, <value> what the copy must hold there; "holds <name>" checks that its strategy holds that object's 8-byte ID (a target in a list).
 // "also <name>": that object was changed by the scenario too (checked by its own verify line), so it is left out of the check that every other strategy is the original's.
 // "size <n>": the strategy is n bytes long; "nullid <field>": that object field holds the null ID (both added 2026-11-17 by Drake for the Find Errors repairs' read-back).
-// A Multiple Target / Area Switch's list (66 / 68 only, read as the view reads it: host::StrategyView_MultiTargets; added 2026-11-17 for Vasquez's read-backs): "targets <n>": it holds n targets;
+// A Multiple Target / Area Switch's list (66 / 68 only, read as the view reads it: host::StrategyView_MultiTargets; added 2026-11-17 for the read-backs): "targets <n>": it holds n targets;
 // "target.<i> <name>": target i (from 0) is that object ("none": the null ID); "target_request.<i> <n>": target i's request word is n.
-// A point-effect list (72 / 80 a track's points, 76 a placed hierarchy's key frame flags; host::StrategyView_TrackEffects; added 2026-11-17 for Vasquez's 76 read-back): "effect.<i>.flag <n>"
+// A point-effect list (72 / 80 a track's points, 76 a placed hierarchy's key frame flags; host::StrategyView_TrackEffects; added 2026-11-17 for the 76 read-back): "effect.<i>.flag <n>"
 // (or .point), "effect.<i>.targets <n>", "effect.<i>.target.<j> <name|none>", "effect.<i>.target_request.<j> <n>", "effect.<i>.target_direction.<j> <n>".
 // The object is looked for among the level's objects (modules and placed objects), its virtual objects, its enemies / generators, its placed hierarchies (added 2026-11-17) and its sounds and particle generators (added 2026-11-17 by Drake: a switch may name a sound), by its exact name; a value may be decimal or 0x hex.
 // CHECKS: both levels are read by the game's loader; the object holds a strategy in both; in the copy the field holds the value; every OTHER object's strategy is byte for byte the original's (the
@@ -32,6 +31,7 @@
 #include "special_objects_edit.h"
 #include "strategy_lookup.h"
 #include "strategy_views.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -165,6 +165,17 @@ static void Strategies(OpenLevelFile &level, std::map<std::string, Held> *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_strategy", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 6 || (argc - 4) % 2 != 0)
 	{
 		printf("verify_strategy: <original> <copy> <object name> <field> <value> [<field> <value> | holds <name>] ...\n");
@@ -284,7 +295,7 @@ int main(int argc, char **argv)
 		}
 
 		// A point-effect list (72 / 80 a track's points, 76 a placed hierarchy's key frame flags; read as the views read it: host::StrategyView_TrackEffects; added 2026-11-17 by
-		// Drake for Vasquez's 76 read-back): "effect.<i>.flag <n>" (or .point: the effect's flag / point number), "effect.<i>.targets <n>", "effect.<i>.target.<j> <name|none>",
+		// Drake for the 76 read-back): "effect.<i>.flag <n>" (or .point: the effect's flag / point number), "effect.<i>.targets <n>", "effect.<i>.target.<j> <name|none>",
 		// "effect.<i>.target_request.<j> <n>" (the on / off word), "effect.<i>.target_direction.<j> <n>" (bit 1 forward, 2 backward, 4 opposite back)
 		if (field.compare(0, 7, "effect.") == 0)
 		{
@@ -379,7 +390,7 @@ int main(int argc, char **argv)
 		}
 
 		// the wanted value: a number in any base strtoll takes, from -2147483648 to 4294967295, so a flags word with its top bit set can be given in hex ("0x80000002" is the
-		// field's -2147483646; strtol held it at 2147483647: Vasquez, 2026-11-17). A word that isn't such a number is a failed check, never a 0 or a clamped value.
+		// field's -2147483646; strtol held it at 2147483647: 2026-11-17). A word that isn't such a number is a failed check, never a 0 or a clamped value.
 		char *wantedEnd = nullptr;
 
 		errno = 0;

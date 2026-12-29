@@ -1,4 +1,4 @@
-// strategy_data_screen.cpp: STRATEGY DATA'S SELECTION and the screens' picks and tints: the icon and list clicks, select by texture, the hidden modules, the placement pick, poly counts, hide objects, the module links' edits, the overlaps, the tints, Write Asc File. Moved here whole from editor_main.cpp on 2026-11-17 by Melanikus (Dietrich), so that each file stays
+// strategy_data_screen.cpp: STRATEGY DATA'S SELECTION and the screens' picks and tints: the icon and list clicks, select by texture, the hidden modules, the placement pick, poly counts, hide objects, the module links' edits, the overlaps, the tints, Write Asc File. Moved here whole from editor_main.cpp on 2026-11-17, so that each file stays
 // within what Snyk Code reads (editor_shared.h says why); nothing in it changed. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 
@@ -56,7 +56,7 @@
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "avpx_rain.h"
-#include "avpx_rain_preview.h"   // the rain's roof preview on the flag page (Drake 11-29)
+#include "avpx_rain_preview.h"   // the rain's roof preview on the flag page (11-29)
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -85,7 +85,7 @@
 #include "click_mode.h"
 #include "screenshot_name.h"
 #include "shot_context.h"       // #78: what a screenshot says about itself
-#include "png_meta.h"           // #78: ... inside its PNG (Dietrich)
+#include "png_meta.h"           // #78: ... inside its PNG
 #include "log_files.h"          // #78: the log's own way of leaving the player out
 #include "place_at_view.h"
 #include "tool_buttons.h"
@@ -133,7 +133,7 @@
 #include "adjacency_generate.h"
 #include "waypoint_mode.h"
 #include "waypoint_view.h"
-#include "waypoint_all.h"   // THE WAYPOINT DISPLAY: every AI module's alien list (Dietrich)
+#include "waypoint_all.h"   // THE WAYPOINT DISPLAY: every AI module's alien list
 #include "track_pages.h"
 #include "editor_options.h"
 #include "shape_chooser.h"
@@ -436,7 +436,7 @@ void StrategySelectByTexture(host::PickReport const &report)
 		return;
 	}
 
-	// GUARD (Bishop 11-15): a shape with its OWN list of pictures (an imported one, 16 of Invasion's 381) numbers its pictures by that list, not the level's: its texture number is not comparable here
+	// GUARD (11-15): a shape with its OWN list of pictures (an imported one, 16 of Invasion's 381) numbers its pictures by that list, not the level's: its texture number is not comparable here
 	if (host::PolygonItems_ShapeHasOwnPictureList(open->Level(), target))
 	{
 		statusWords = "S + click: that object is an imported shape (its pictures are numbered by its own list)";
@@ -1364,9 +1364,9 @@ void LinkEdit(int32_t what)
 // Module Linking's colours, inteng's (P5): FUN_004c17a0 (menu-reads-2.txt:5779-5891) draws every module white and then the tree by FUN_004c0720
 // (menu-reads-4.txt:1891-1970; link_tree Tints): the current module blue, a link yellow, a link with an open branch green and with a closed branch red.
 // The picked modules are drawn 0x7F007F there (the selection set's own colour is the view's). The view takes the game's module numbers, worked out
-// from the level only when it changes. Called each frame. (Added 2026-11-15 by Melanikus (Drake).)
+// from the level only when it changes. Called each frame. (Added 2026-11-15.)
 // MODULE OVERLAPS (Construction, Miscellaneous 0x56; module_overlaps.h): a switch. On, the boxes of the level's modules are compared (inteng: FUN_00444c80) and the overlapping modules are tinted red (a big overlap), purple,
-// orange or yellow (they only touch); off, the normal view is back. The tints are worked out when it is switched on and when the level changes (a later edit of a shape or place moves a box). (Added 2026-11-15 by Melanikus (Hicks).)
+// orange or yellow (they only touch); off, the normal view is back. The tints are worked out when it is switched on and when the level changes (a later edit of a shape or place moves a box). (Added 2026-11-15.)
 bool moduleOverlapsOn = false;
 static std::vector<int32_t> overlapObjects;     // the object index of each overlapping module
 static std::vector<uint32_t> overlapColours;    // its colour, ARGB
@@ -1709,7 +1709,7 @@ static void FlagViewTints(OpenLevelFile *open)
 	static std::vector<uint8_t> objectIds;
 	static std::vector<uint32_t> objectColours;
 
-	// the harness's flagtints field: the last remake's rows and milliseconds (the owner's "3 second lock" after a Create Virtual Object was this remake; Vasquez 2026-11-24)
+	// the harness's flagtints field: the last remake's rows and milliseconds (the owner's "3 second lock" after a Create Virtual Object was this remake; 2026-11-24)
 	static std::string remadeWords = "none yet";
 
 	if (!SameLevel(tintsOn, open->Identity()) || tintsBit != strategyViewBit)
@@ -1726,7 +1726,7 @@ static void FlagViewTints(OpenLevelFile *open)
 		LevelObjects_Read(&rows);
 
 		// whether each row holds a strategy, the level's image walked once for all of them (StrategyMode_HasEach): asked one by one, each answer built the whole level again,
-		// about 6 ms a row, 3 s and more on Derelict after every Create Virtual Object (the owner's 3 s lock, Vasquez's probe 2026-11-24)
+		// about 6 ms a row, 3 s and more on Derelict after every Create Virtual Object (the owner's 3 s lock, the probe 2026-11-24)
 		std::vector<uint8_t> rowIds;
 		std::vector<host::StrategyModeResult> hasOne;
 
@@ -1781,7 +1781,7 @@ static void FlagViewTints(OpenLevelFile *open)
 		tintsBit = strategyViewBit;
 		remadeWords = std::to_string((unsigned long long)rows.size()) + " rows, " +
 			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms, " +
-			std::to_string((unsigned long long)orange) + " orange";   // the flag view's modules (Drake 11-29: a test reads how many the rain's view tints)
+			std::to_string((unsigned long long)orange) + " orange";   // the flag view's modules (11-29: a test reads how many the rain's view tints)
 	}
 
 	StateLine_Add("flagtints", remadeWords);
@@ -1881,7 +1881,7 @@ static void FlagViewTints(OpenLevelFile *open)
 	flagViewTintCount = modules.size();
 }
 
-// THE WAYPOINT DISPLAY (Vasquez 2026-11-19, the owner's ask through Bishop: "as I enter inteng to see ... all alien paths and volumes across all modules", "POC, I just need to vizualize it";
+// THE WAYPOINT DISPLAY (2026-11-19, the owner's ask through Bishop: "as I enter inteng to see ... all alien paths and volumes across all modules", "POC, I just need to vizualize it";
 // a named difference): on the AI modules page (Waypoint mode 0) the 3D view draws EVERY AI module's alien network (waypoint_all.h reads them, waypoint_view.h WaypointView_AllLines
 // draws them), no module hidden (mode 0 hides none). The view holds one list of world lines, so the picked module's entry-point markers go in front of them in the same list. The
 // list is made again only when the level was read again (WaypointAll_Reads), the markers changed, or the scale; between those it is the same list, so the overlay need not convert it.
@@ -1943,7 +1943,7 @@ bool WaypointAllPass()
 	return true;
 }
 
-// EDIT ACROSS MODULES (Vasquez 11-19; a NAMED DIFFERENCE: inteng shows one AI module's network and hides every other module): in Waypoint's modes 1 to 3 every OTHER AI module's
+// EDIT ACROSS MODULES (11-19; a NAMED DIFFERENCE: inteng shows one AI module's network and hides every other module): in Waypoint's modes 1 to 3 every OTHER AI module's
 // alien network is drawn DIMMED behind the current one (world_overlay.h WorldOverlay_Background, its own layer: the gizmo, the background, then the current network bright),
 // so the owner always sees which network an edit lands in. Made again, and sent under a new change number, only when the networks are read again, the level's scale, the
 // current AI module or the Ctrl set change. The Ctrl set's networks are left out of it (WaypointView_WorldLines draws them in inteng's plain colours with the current one).
@@ -2018,9 +2018,9 @@ static bool WaypointOthersPass(OpenLevelFile *open)
 
 // Waypoint's modes 1 to 3: only the AI module's modules are drawn (FUN_00583b40 0x583b69-0x583b8d sets +0x5c bit 4 on every module, then FUN_005890c0 clears it on the master and its slaves;
 // mode 1's Exit shows them all again, FUN_00583c10 -> FUN_004d41f0). The view rule's own hidden set carries it (Module Linking and Adjacent Modules set that set only on their screens).
-// MULTI-MODULE SELECTION (Vasquez 11-19, named; waypoint_mode.h): every other AI module of the set is kept with it (ShownGroup), and the state line says the set and the networks drawn.
-// EDIT ACROSS MODULES (Vasquez 11-19, named): while the other networks are drawn dimmed (WaypointOthersPass) NO module is hidden, so the dim networks have their rooms around them.
-// The harness's "waypointtints" (Vasquez 11-20, Drake's catch: 13 selected, 5 painted red): how many of Waypoint's painted modules the view was given a tint for, "<n> of <n> red, <n> of
+// MULTI-MODULE SELECTION (11-19, named; waypoint_mode.h): every other AI module of the set is kept with it (ShownGroup), and the state line says the set and the networks drawn.
+// EDIT ACROSS MODULES (11-19, named): while the other networks are drawn dimmed (WaypointOthersPass) NO module is hidden, so the dim networks have their rooms around them.
+// The harness's "waypointtints" (11-20, the catch: 13 selected, 5 painted red): how many of Waypoint's painted modules the view was given a tint for, "<n> of <n> red, <n> of
 // <n> in all" (UpdateModuleTints below). A module the paint names that the view is not given (its game module number not found) shows white
 static std::string waypointTintWords;
 
@@ -2156,7 +2156,7 @@ void UpdateModuleTints(bool onAdjacent)
 			}
 		}
 
-		// (and how many of those given are GREEN, a module whose AI module holds waypoints: Drake 11-21, so a scenario sees the paint follow a plot's writes)
+		// (and how many of those given are GREEN, a module whose AI module holds waypoints: 11-21, so a scenario sees the paint follow a plot's writes)
 		waypointTintWords = std::to_string((unsigned long long)redsGiven) + " of " + std::to_string((unsigned long long)reds) + " red, " + std::to_string((unsigned long long)games.size()) + " of " +
 			std::to_string((unsigned long long)paint.size()) + " in all, " + std::to_string((unsigned long long)greensGiven) + " green";
 		LevelView_SetObjectTints(nullptr, nullptr, 0);
@@ -2290,7 +2290,7 @@ void UpdateModuleTints(bool onAdjacent)
 
 // Write Asc File (P7, FUN_00506f90): the level's shapes as a .asc. inteng asks "Type filename (without .asc extension)" and writes <name>.asc beside
 // itself; here the file goes to <Documents>\AVP_OpenInteng\edited\<name>.asc and NEVER inside the game's folder (save_copy.h's rules). The numbers are
-// asc_level.h's, the text asc_text.h's. (Added 2026-11-15 by Melanikus (Drake), P7.)
+// asc_level.h's, the text asc_text.h's. (Added 2026-11-15, P7.)
 void WriteTheAsc(std::string const &typed, bool doorsClosed)
 {
 	char opened[MAX_PATH] = "";
@@ -2377,7 +2377,7 @@ void WriteTheAsc(std::string const &typed, bool doorsClosed)
 // RAIN (AvPx)'S ROOF PREVIEW (avpx_rain_preview.h; the owner, 11-29: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"): on the
 // Module flags page, while View Flag > Rain (AvPx) is on, the 3D view's owner lines are where each ticked module's rain lands. Made again only when the level changes
 // (its loaded level or its Generation), and sent under a change number so an unchanged list isn't read again (world_overlay.h). The state line's rainpreview: its words,
-// or "off". Added 2026-11-29 by Melanikus (Drake)
+// or "off". Added 2026-11-29
 bool RainPreviewWanted()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

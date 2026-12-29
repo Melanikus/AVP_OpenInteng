@@ -1,9 +1,9 @@
-# ACCEPTANCE (red first): Object Placement's SOUND EDIT window 1:1 (A-10; reassess/object-placement.md OP-133a..c), by Melanikus's path: a sound made by Create > Sound, E, the window's fields typed.
+# ACCEPTANCE (red first): Object Placement's SOUND EDIT window 1:1 (A-10; reassess/object-placement.md OP-133a..c), as a person does it: a sound made by Create > Sound, E, the window's fields typed.
 # inteng 0x4ed060 -> edobtype's edit_sound (resource 132): the wav name an EDITABLE combo (the sound folder's wavs; this run's game folder has none, so it is typed), the four numbers as MFC
 # shows floats ("%.6g": 5, 10, 0, and the volume rounded: 100), a field that is no number refused with MFC's "Please enter a number." and the window kept with what was typed; OK writes
 # inner = ftol(7.5 x 100000) and volume = ftol((50 + 50/127) x 0.01 x 127) = 63 (shown again as 50), Playing at Start off sets the flag bit 0. The sound's text line (OP-102,
 # "%s i_r %f o_r %f") shows the new range. Invasion, read-only, opened as by a double click. Red before the 1:1 window: ours was a form of its own (2 decimals, the volume a whole number).
-# His Tools folder's inteng.exe gives the editor's icons (without it the run draws the fallback boxes, and the new sound's box round the camera fills the picture with its red)
+# The Tools folder's inteng.exe gives the editor's icons (without it the run draws the fallback boxes, and the new sound's box round the camera fills the picture with its red)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
@@ -51,4 +51,4 @@ expect-no-dialog
 expect-hierarchy-text sndE i_r 7.500000 o_r 10.000000
 # the saved copy: the wav and the pitch as stored (2 shown = 256 in the file)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_special/verify_special.exe {copy} "sound|sndE|wav=drip.wav|pitch=256"
+verify verify_special.exe {copy} "sound|sndE|wav=drip.wav|pitch=256"

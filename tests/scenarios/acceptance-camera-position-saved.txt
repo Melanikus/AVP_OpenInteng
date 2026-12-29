@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first): "Camera position saved" wherever inteng's FUN_004704d0 runs (Bishop's ruling 11-16 on OX-SC (4): "1:1, everywhere FUN_004704d0 runs"; reassess/camera-saved-vasquez.md CS-1 .. CS-18).
+# ACCEPTANCE (red first): "Camera position saved" wherever inteng's FUN_004704d0 runs (the ruling 11-16 on OX-SC (4): "1:1, everywhere FUN_004704d0 runs"; reassess/camera-saved-vasquez.md CS-1 .. CS-18).
 # FUN_004704d0(slot) saves the camera in the slot and writes "Camera position saved" (0x5d3d54) at once at (200, 100) of the window (FUN_0057bd40, straight onto the screen: gone with the next frame). The state
-# line's camerasaved counts how many times it ran (the words are on the screen for one frame only, so a picture cannot catch them: camerasaveddrawn counts the frames that drew them, one per save). His path, on Invasion opened as by a double click:
+# line's camerasaved counts how many times it ran (the words are on the screen for one frame only, so a picture cannot catch them: camerasaveddrawn counts the frames that drew them, one per save). The path, on Invasion opened as by a double click:
 # Shift + F1 (FUN_004705a0 0x4705ca, CS-1); Construction left for Object Placement (the hub's leave FUN_004476d0 0x447804, CS-2); Create > With shape > Choose (the chooser's start FUN_004dd910 0x4dd913, CS-4); its
 # Escape (no save: FUN_004ddad0 / FUN_004d68e0 do not call it); Object Placement's Exit (FUN_004d9820 0x4d9925, CS-5); Module Overlaps on and off (FUN_00445110 0x445115 / FUN_00445270 -> FUN_004476d0, CS-3);
 # F1 restores (FUN_00470550: no save).

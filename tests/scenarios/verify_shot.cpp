@@ -1,4 +1,4 @@
-// verify_shot: the check of a screenshot the editor took with Print Screen or Shift+F12 (GitHub #78), for an acceptance. Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng.
+// verify_shot: the check of a screenshot the editor took with Print Screen or Shift+F12 (GitHub #78), for an acceptance. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_shot.exe <the shot .png, or a name with a * in it: the newest file that matches> [<check> ...]
@@ -23,6 +23,7 @@
 #include <wincodec.h>
 
 #include "png_meta.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -187,6 +188,17 @@ static std::string NewestMatching(std::string const &pattern)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_shot", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 2)
 	{
 		printf("verify_shot: <shot.png, or a name with * for the newest that matches> [is <field> <words> | number <field> <n> | in <field> <words> | pos <x> <y> <z> | no <text> | same-box <png> <x> <y> <w> <h>] ...\n");

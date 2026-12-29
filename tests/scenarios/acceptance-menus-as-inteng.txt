@@ -1,4 +1,4 @@
-# ACCEPTANCE: the menus look as inteng's (Bishop, 2026-11-18; the owner: "I dont think the color gray is in inteng at all", "So some text we're validating is based on wrong UI").
+# ACCEPTANCE: the menus look as inteng's (2026-11-18; the owner: "I dont think the color gray is in inteng at all", "So some text we're validating is based on wrong UI").
 # Inteng draws every row of a drop-down the same way: the item's words and nothing more (FUN_004b6f70). Ours put a tag after the name of an item we have not built (" [wip]",
 # " [unfinished in inteng]", " [no AvP]", " [Blender]"). Each row must read exactly the item's name, and a not-built item still says why on the status line when it is clicked
 # (IntengMenus_Why). Read from the state line's droprows (the words each shown row draws), no picture.
@@ -7,8 +7,8 @@ screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 state
 expect-screen Construction
-# ---- the hub's File: Write C File is built (Frost 11-18): with no object selected nothing happens, as inteng (0x445870: DAT_00631234 == 1 only); the hub has no item
-# left that is not built, so Adjacent Modules' Copy from VModules below is the one whose click says why (Module Linking's Link with AVP is built: Vasquez 11-18)
+# ---- the hub's File: Write C File is built (11-18): with no object selected nothing happens, as inteng (0x445870: DAT_00631234 == 1 only); the hub has no item
+# left that is not built, so Adjacent Modules' Copy from VModules below is the one whose click says why (Module Linking's Link with AVP is built: 11-18)
 # (changed 2026-12-21, kept here 2026-12-27: with no object selected a message box says why, as the hub's own rows refuse, since the hub draws no status line;
 # acceptance-hub-write-c-file reads its words. Its Ok closes it, and the rest of this scene reads the menus as before)
 click-bar File

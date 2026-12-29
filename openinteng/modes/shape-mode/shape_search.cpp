@@ -1,4 +1,4 @@
-// shape_search.cpp: the lookup order for a shape's file (shape_search.h says the order, the checks and why). Written 2026-11-23 by Melanikus (Vasquez) for
+// shape_search.cpp: the lookup order for a shape's file (shape_search.h says the order, the checks and why). Written 2026-11-23 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "shape_search.h"
 

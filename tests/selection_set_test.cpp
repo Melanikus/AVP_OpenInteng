@@ -1,5 +1,5 @@
 // The test for the set of selected objects (selection.h): Shift+click adds or takes out, a plain pick makes one, "L" clears. Written 2026-11-15
-// by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt. No window, none of the game.
 
 #include <stdint.h>
 #include <stdio.h>
@@ -39,6 +39,10 @@ int main()
 {
 	puts("The set of selected objects:");
 
+	// no level has been counted yet: the bound is the number of objects the open level holds, so nothing is added until it is told
+	Check(!Selection_Toggle(Obj(1)) && Selection_SetCount() == 0 && Selection_Bound() == 0, "before a level is counted nothing can be added");
+
+	Selection_SetBound(100);
 	Selection_Clear();
 	Check(Selection_SetCount() == 0, "empty at the start");
 	Check(Selection_Toggle(Obj(1)) && Selection_Toggle(Obj(2)) && Selection_Toggle(Obj(3)) && Selection_SetCount() == 3 && LastIs(3),
@@ -63,14 +67,33 @@ int main()
 	Selected none = { SelectedKind::Object, 0, { 0 } };
 	Check(!Selection_Toggle(none) && !Selection_Toggle(module) && Selection_SetCount() == 0, "a nameless object or a module can't be toggled in");
 
-	for (int i = 0; i < (int)kSelectionSetMost; i++)
+	// THE SET HOLDS AS MANY OBJECTS AS THE LEVEL HAS (S-19): the bound is the level's own count, told at each open and swap, and no number of ours. A level of 300 objects: 300 are held, the 301st is refused
+	Selection_SetBound(300);
+	for (int i = 0; i < 300; i++)
 	{
 		Selected s = { SelectedKind::Object, 0, { (uint8_t)(i & 255), (uint8_t)(i >> 8), 1, 0, 0, 0, 0, 0 } };
 		Selection_Toggle(s);
 	}
 
 	Selected extra = { SelectedKind::Object, 0, { 0xAA, 0xBB, 1, 0, 0, 0, 0, 0 } };
-	Check(Selection_SetCount() == kSelectionSetMost && !Selection_Toggle(extra) && Selection_SetCount() == kSelectionSetMost, "a full set refuses one more");
+	Check(Selection_SetCount() == 300 && Selection_Bound() == 300, "a level of 300 objects: all 300 are selected (no cap of 256)");
+	Check(!Selection_Toggle(extra) && Selection_SetCount() == 300, "the 301st distinct object is refused: the level has none");
+	Selected again = { SelectedKind::Object, 0, { 5, 0, 1, 0, 0, 0, 0, 0 } };
+	Check(Selection_Add(again) && Selection_SetCount() == 300, "an object already in the full set stays (Add changes nothing)");
+	Check(Selection_Toggle(again) && Selection_SetCount() == 299 && Selection_Toggle(extra) && Selection_SetCount() == 300, "one taken out from a full set makes room for one more");
+
+	// a smaller level swapped in: the bound is its count, and the set it had is let go of by the swap (Selection_Clear) before the next pick
+	Selection_Clear();
+	Selection_SetBound(5);
+	for (int i = 0; i < 9; i++)
+	{
+		Selected s = { SelectedKind::Object, 0, { (uint8_t)(i + 10), 0, 1, 0, 0, 0, 0, 0 } };
+		Selection_Toggle(s);
+	}
+
+	Check(Selection_SetCount() == 5 && Selection_Bound() == 5, "a level of 5 objects: 5 are held and the rest are refused");
+	Selection_Clear();
+	Selection_SetBound(100);
 
 	PickReport report;
 	memset(&report, 0, sizeof(report));

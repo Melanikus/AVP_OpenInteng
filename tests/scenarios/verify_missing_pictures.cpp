@@ -1,5 +1,5 @@
 // verify_missing_pictures: the scenario harness's tool for levels whose PICTURES ARE MISSING (the owner's release check, 2026-11-17: "if someone gives you a map it is very likely
-// it won't have a texture"; acceptance-missing-pictures.txt, acceptance-missing-picture-list.txt). Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng.
+// it won't have a texture"; acceptance-missing-pictures.txt, acceptance-missing-picture-list.txt). Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE:
@@ -28,6 +28,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "plain_write.h"   // PlainWrite_FOpen: the out file is named on the command line, so it is opened as itself (never through a link, never a second name of another file)
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -292,6 +293,17 @@ static int Same(char const *made, char const *saved)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_missing_pictures", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc >= 4 && strcmp(argv[1], "make") == 0)

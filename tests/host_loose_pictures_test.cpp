@@ -1,7 +1,7 @@
 // host_loose_pictures_test.cpp: THE LOOSE PICTURES BELOW A FOLDER (openinteng/engine/files/loose_pictures.h): every file, by its path with '/', in the game's code page; a
-// name with a letter that code page hasn't got is left out and never thrown over (Dietrich's MUST 1 on 64e91478: the library's own narrow form threw, and the
+// name with a letter that code page hasn't got is left out and never thrown over (the MUST 1 on 64e91478: the library's own narrow form threw, and the
 // editor ended when a water picker opened); a folder that isn't there gives none; the walk is bounded. The files are made in a folder of its own under the
-// user's temp folder, and taken away after. Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// user's temp folder, and taken away after. Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include <stdio.h>
 

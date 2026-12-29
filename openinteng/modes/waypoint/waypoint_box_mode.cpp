@@ -1,5 +1,5 @@
 // waypoint_box_mode.cpp: WaypointMode's two calls for the waypoint-box gizmo (waypoint_mode.h MouseShowBox, MouseSetBox; waypoint_box_gizmo.h), in a file of their own so the gizmo's
-// work never edits waypoint_mode.cpp. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// work never edits waypoint_mode.cpp. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "waypoint_mode.h"
 

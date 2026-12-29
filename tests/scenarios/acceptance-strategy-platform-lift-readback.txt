@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a PLATFORM LIFT (54) EDITED AS A FORM on his path, the saved copy read back through the game's
+# ACCEPTANCE (red first; 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a PLATFORM LIFT (54) EDITED AS A FORM on the path, the saved copy read back through the game's
 # own loader. Until 11-24 this scenario clicked the page's two lines; the form holds the same two bits of its flags as drop-downs of the page's own words (strategy_forms_modules.cpp
 # PlatformRows), each written as it is picked. Colony's liftplt holds flags 0 (Starts enabled; continues working). Picked: Starts disabled (bit 1), Becomes disabled after one use (bit 2): flags 3.
 # RED on exe-cache/7432743d.exe (the forms' builder with no module kind switched on): the Platform Lift opens its page, no form.
@@ -35,4 +35,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} liftplt flags 3 also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} liftplt flags 3 also area

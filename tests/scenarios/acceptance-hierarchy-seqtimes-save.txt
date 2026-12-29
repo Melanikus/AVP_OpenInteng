@@ -2,7 +2,7 @@
 # Run acceptance-hierarchy-seqtimes-restore.txt right after this one: it reopens the copy saved here, so both scenarios name the same `level` and land in the same editor folder.
 # With the switch on, the chosen sequence's player starts at 1000 ms (FUN_0047d6f0 0x47d80c). Each + (0xd) adds 100 ms and writes the time to the sequence's OBASEQTM (FUN_0047da50): 1.2 s,
 # shown with the saved time in brackets. File > Save a copy writes AVP_OpenInteng/edited/MelPyth_MarHUD-edited.rif beside the editor.
-# MelPyth_MarHUD (his HUD file): the Shotgun hierarchy, sequence MarineHUD_Standard_Reload.
+# MelPyth_MarHUD (the HUD file): the Shotgun hierarchy, sequence MarineHUD_Standard_Reload.
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
 pictures on

@@ -1,6 +1,6 @@
 // The test for openinteng/modes/module-linking/module_link_avp: LINK WITH AVP's two files (Module Linking's Misc > Link with AVP, 0x190): module.aaa as inteng writes it when the program loses the focus
 // (FUN_004c0f00) and the game's reader reads it (avpx projload.cpp LoadModuleData), and module.bbb, the game's camera, read as HOSTILE input when the program gets the focus back
-// (FUN_004c19a0, with the size and number checks inteng never made). Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// (FUN_004c19a0, with the size and number checks inteng never made). Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Each check's words say what it proves. The program gives back a non-zero result if any check failed.

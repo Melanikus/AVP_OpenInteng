@@ -1,5 +1,5 @@
-// make_strategy_level: MAKES a level for an acceptance whose strategy no stock level holds (reassess/strategy-closeout-drake.md E-5; Bishop 11-16: "a copy of a stock level with the strategy
-// bytes written by a TEST TOOL, never by hand"). Written 2026-11-17 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// make_strategy_level: MAKES a level for an acceptance whose strategy no stock level holds (reassess/strategy-closeout-drake.md E-5; 11-16: "a copy of a stock level with the strategy
+// bytes written by a TEST TOOL, never by hand"). Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: make_strategy_level.exe <a stock level> <the level to make, ending ".made.rif"> <an object's name> <step> ... [then <another object's name> <step> ...] ...
 // The stock level is only read. Each object's strategy is changed by its steps, in order, starting from the strategy it holds:
@@ -38,6 +38,7 @@
 #include "placed_hierarchy_strategy.h"
 #include "strategy_lookup.h"
 #include "virtual_object.h"
+#include "checker_arguments.h"
 
 // what the game's chunk code calls
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
@@ -481,6 +482,17 @@ static bool EndsWith(std::string const &text, std::string const &end)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("make_strategy_level", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 5)
 	{
 		printf("make_strategy_level: <stock level> <new level, ending .made.rif> <object name> <step> ... [then <object name> <step> ...] ...\n");

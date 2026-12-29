@@ -1,4 +1,4 @@
-// The oracle for the first step of AutoLink: host::AutoLink_ModulesMeet (openinteng/modes/module-linking/autolink_portal.cpp, inteng's FUN_004c4750) on REAL levels. Written 2026-11-15 by Melanikus (Drake) for
+// The oracle for the first step of AutoLink: host::AutoLink_ModulesMeet (openinteng/modes/module-linking/autolink_portal.cpp, inteng's FUN_004c4750) on REAL levels. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_autolink_portal_test.exe <a level .rif>. With no argument it says so and passes. The level is only read.
@@ -87,7 +87,7 @@ static double LevelScale(OpenLevelFile const &open)
 }
 
 // A room-like box for the boundary checks: its 8 corners from the extents (maxX, minX, maxY, minY, maxZ, minZ), its faces turned INWARD (a module is seen from inside), the face on
-// (openAxis, openSide) left out: the doorway. Added 2026-11-16 by Melanikus (Vasquez).
+// (openAxis, openSide) left out: the doorway. Added 2026-11-16.
 static void OpenBox(int32_t const extents[6], int openAxis, int openSide, host::PortalShape *shape)
 {
 	for (int i = 0; i < 8; i++)

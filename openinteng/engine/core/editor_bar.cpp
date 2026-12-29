@@ -1,4 +1,4 @@
-// See editor_bar.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
+// See editor_bar.h. Written 2026-11-15 for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 
 #include "editor_bar.h"
@@ -74,7 +74,7 @@ void EditorBar_SetPage(int32_t page)
 
 // The page of the right-click pop-up alone (inteng's menu method +0x1c: the placed hierarchy's select FUN_004e9b20 calls it with 6, its unselect FUN_004e9b40 with 0, reassess/object-placement.md
 // PH-1); 0: the screen's own pop-up. Object Placement and Track Editing are one menu object in inteng (DAT_008f4cdc, FUN_004d68e0), and the pages FUN_004d68e0 builds are kept with Track Editing's
-// table here (0x5e6e98), so a pop-up page is looked for there. Added 2026-11-16 by Melanikus (Vasquez).
+// table here (0x5e6e98), so a pop-up page is looked for there. Added 2026-11-16.
 static int32_t shownPopupPage = 0;
 
 void EditorBar_SetPopupPage(int32_t page)
@@ -210,6 +210,15 @@ static bool AddIntengItems(EditorBarRoom *room, const host::IntengItem *items, s
 
 		ui::MenuItem shown = { item.name, nullptr, item.action, nullptr, item.access };
 
+		if (item.blank)
+		{
+			// a blank row of inteng's table: a row of the bar's own kind, with no words and no action (the bar draws it empty and never picks it)
+			shown.name = "";
+			shown.action = 0;
+			shown.access = -1;
+			shown.blank = true;
+		}
+
 		if (item.level == 1)
 		{
 			size_t const from = *subUsed;
@@ -301,7 +310,7 @@ bool EditorBar_MakePopupLevel(size_t screen, int32_t group, EditorBarRoom *room)
 
 				shown.subMenu = true;
 
-				// THE SUB-MENU BESIDE THE POP-UP (Drake 2026-11-24, the owner on alpha.6: "place above/below etc is a sub menu, right now the main menu where you were
+				// THE SUB-MENU BESIDE THE POP-UP (2026-11-24, the owner on alpha.6: "place above/below etc is a sub menu, right now the main menu where you were
 				// disappears and only the 'here, above...etc' show"): inteng's pop-up opens a sub-level to the side and keeps itself (FUN_004b8350), so a group of plain
 				// rows is this row's CASCADE, shown beside the pop-up as the pointer comes on the row, the pop-up staying (ui/menu_bar.h's subItems, as the bar's own
 				// cascades). Before, picking the row put its rows in the pop-up's place. A group with a sub-level of its own inside (a level-1 row: two levels deep,
@@ -395,7 +404,7 @@ bool EditorBar_Make(size_t screen, EditorBarRoom *room)
 		kept += menu.count > 0 || inteng.menus[m].count == 0 ? 1 : 0;
 	}
 
-	// NO MENUS OF OURS ON THE BAR (ruling 10b, Bishop 2026-11-16: "remove everything our window shows that inteng never had"): the "View (ours)" menu and the hub's "Screens (ours)" menu are gone, and with them "Back to
+	// NO MENUS OF OURS ON THE BAR (ruling 10b, 2026-11-16: "remove everything our window shows that inteng never had"): the "View (ours)" menu and the hub's "Screens (ours)" menu are gone, and with them "Back to
 	// Construction". The bar is inteng's own tables and nothing else. The actions of the editor's table (editor_actions.cpp) are still done by their keys (Ctrl+O, Ctrl+E, 7, 8, 9, B, Ctrl+B).
 
 	(void)menuCount;

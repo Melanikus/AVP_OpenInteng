@@ -1,5 +1,5 @@
 // menu_paint.h: what the menu bar shows, and where, worked out as plain sums: its titles along the toolbar, and the open menu's
-// drop-down. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
+// drop-down. Written 2026-11-14 for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // The menu bar's model (openinteng/modes/shared/widgets/menu_bar.h) says where things are; this turns that into what the panel pass draws (panel_pass.h): plain

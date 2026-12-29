@@ -1,4 +1,4 @@
-// light_pick.h: which light a click on the level's view means, as plain sums a test can drive. Written 2026-11-15 by Melanikus (Frost) for
+// light_pick.h: which light a click on the level's view means, as plain sums a test can drive. Written 2026-11-15 for
 // AVP_OpenInteng (M-3, Light Sourcing: inteng's "use the mouse to select a light"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

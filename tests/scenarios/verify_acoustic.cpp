@@ -1,5 +1,5 @@
 // verify_acoustic: the check of an Acoustic Mode scenario's saved copy, read back through the game's own loader and its own chunk classes
-// (Module_Acoustics_Chunk, Environment_Acoustics_Chunk), not through the code under test. Written 2026-11-17 by Melanikus (Vasquez) for AVP_OpenInteng.
+// (Module_Acoustics_Chunk, Environment_Acoustics_Chunk), not through the code under test. Written 2026-11-17 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_acoustic.exe <the level the editor opened> <the copy it saved> [module <an object's name> <type> <reverb>] ... [level <type> <reverb>]
@@ -23,6 +23,7 @@
 #include "environment_chunk.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -144,6 +145,17 @@ static void Records(File_Chunk *level, std::vector<std::string> *names, std::vec
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_acoustic", argc, argv, checker_arguments::kAnyNumber, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3)
 	{
 		printf("  FAILED  usage: verify_acoustic <original> <copy> [module <name> <type> <reverb>] ... [level <type> <reverb>]\n");

@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (pictures off; red first; Vasquez 2026-11-21): THE PLOT'S PREVIEW'S SWITCH. With [Editor] PlotPreview=0 (autoplot_preview.h, read at start; Frost's
+# ACCEPTANCE, HIDDEN (pictures off; red first; 2026-11-21): THE PLOT'S PREVIEW'S SWITCH. With [Editor] PlotPreview=0 (autoplot_preview.h, read at start; Frost's
 # timing with and without) the plot runs and ends as ever, and the inset is never shown: the "plotpreview" field stays exactly "off" (no redraw counted).
 # One room plotted (PROC11), as acceptance-plot-preview-wide.txt.
 # RED on exe-cache/7b2f9624.exe (no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed to Frost with the branch).

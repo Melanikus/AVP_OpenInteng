@@ -1,5 +1,5 @@
-# ACCEPTANCE (red first; Drake 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a FAN (75) EDITED AS A FORM on his path, the saved copy read back through the game's own loader.
-# Until 11-24 this scenario drove the Fan's page (FUN_005356b0's view, Vasquez 11-17); the form holds its three numbers with the page's own rules (strategy_forms_modules.cpp FanRows: the two
+# ACCEPTANCE (red first; 2026-11-24, the owner's forms for alpha.7, strategy_forms.h): a FAN (75) EDITED AS A FORM on the path, the saved copy read back through the game's own loader.
+# Until 11-24 this scenario drove the Fan's page (FUN_005356b0's view, 11-17); the form holds its three numbers with the page's own rules (strategy_forms_modules.cpp FanRows: the two
 # times in whole seconds 1 to 999, kept as seconds << 16; the wind -1000 to 1000 percent). Invasion's Fan1 holds the creation values (10 s, 10 s, wind 100). The boxes write at Ok: 5, 7, -250;
 # a time of 0 (out of its range) is refused with its range and the form comes back as it was left. The copy, read by the game's loader: speed_up_time 5, slow_down_time 7,
 # fan_wind_strength -250, every other byte as the stock file has it.
@@ -49,4 +49,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} Fan1 speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} Fan1 speed_up_time 5 slow_down_time 7 fan_wind_strength -250 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

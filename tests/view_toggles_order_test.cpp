@@ -1,11 +1,11 @@
-// The order test of the View menu's draw modes and switches (openinteng/engine/core/view_toggles.h). Written 2026-11-14 by Melanikus (Apone) for
+// The order test of the View menu's draw modes and switches (openinteng/engine/core/view_toggles.h). Written 2026-11-14 for
 // AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: Melanikus, 2026-11-14 21:35: "clicking polyline first time didn't change anything, i had to siwtch modes and come back". Each mode
-// had been tried alone, from a clean start, and nothing tried the moves between them. Bishop's rule since then: every order is tested,
+// had been tried alone, from a clean start, and nothing tried the moves between them. The rule since then: every order is tested,
 // from a table of what each item does. The table is AvP-docs\engine\inteng\view-state-table.md, and since Melanikus's 21:44 ("I want a
 // copy right, it just needs to work now as it did then") it's the old inteng's own: one draw mode (7 Polygon, 8 Polyline, 9 Filled
-// polyline, and the textured wireframe he asked for on top) and a Gouraud switch kept across every mode (inteng's DAT_00914d6c), whose
+// polyline, and the textured wireframe asked for on top) and a Gouraud switch kept across every mode (inteng's DAT_00914d6c), whose
 // Off is the textures at 100% with no light. It's written as code below (TableNext and TableSwitches), and the test walks every state
 // there is (each mode, each Gouraud value, every mix of the toggles, the brightness at its ends and in the middle, and each of what the
 // game can and can't show yet) through every item, and checks that the editor's model gives exactly the table's next state and exactly

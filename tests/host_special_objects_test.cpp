@@ -1,6 +1,6 @@
 // The test of Object Placement's special objects (openinteng/modes/object-placement/special_objects_edit.cpp) on the game's own levels given on the command line: every AVPGENER, AVPSTART, SOUNDOB2 and PARGENER is read
 // and written over itself (the fields must read back the same), then one object of each kind is made, written, read back and deleted, the level is saved and taken by the game's own loader.
-// Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_special_objects_test.args builds it; host_special_objects_test <level file> [...]. A non-zero result means a check failed.
 
@@ -20,6 +20,9 @@
 #include "chunk_sound.hpp"
 #include "crash_guard.h"
 #include "level_image.h"   // the chunk walk the editor's edits share: the second start below is put in with it
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checksFailed = 0;
 static int checksRun = 0;
@@ -378,7 +381,7 @@ static void TestFile(std::string const & path, std::string const & folder)
 }
 
 // A placed hierarchy's sequences (PLHISEQU) are written as inteng's save writes them (reassess/object-placement.md PH-4..PH-7, PH-16; FUN_004e96d0 with FUN_004eb9b0): every one replaced, in the
-// order given, the PLACHIER's other children kept, and refused outside what the game's reader takes (index 0..4095). Added 2026-11-16 by Melanikus (Vasquez).
+// order given, the PLACHIER's other children kept, and refused outside what the game's reader takes (index 0..4095). Added 2026-11-16.
 static void TestPlacedHierarchySequences(std::string const & path, std::string const & folder)
 {
 	OpenLevelFile file;
@@ -470,7 +473,7 @@ static void TestPlacedHierarchySequences(std::string const & path, std::string c
 	}
 }
 
-// OP-135 (Drake 11-17): a particle generator's sound, read whole (Indexed_Sound_Chunk's fields), taken away (Remove Sound), made new (Sound on a generator with none: inteng's record
+// OP-135 (11-17): a particle generator's sound, read whole (Indexed_Sound_Chunk's fields), taken away (Remove Sound), made new (Sound on a generator with none: inteng's record
 // "Not Set") and written back: each reads back as written, and the level with it is taken by the game's own loader
 static void TestParticleSound(std::string const & path, std::string const & folder)
 {
@@ -584,7 +587,7 @@ static void TestParticleSound(std::string const & path, std::string const & fold
 	}
 }
 
-// D14 (Bishop 11-17): a placed hierarchy's PLACHIDT written again. Its place and turn (a flown hierarchy, V-6) read back as written, with its name, hierarchy, ID, sequences and the other
+// D14 (11-17): a placed hierarchy's PLACHIDT written again. Its place and turn (a flown hierarchy, V-6) read back as written, with its name, hierarchy, ID, sequences and the other
 // special objects as they were; a new name reads back too; the refusals (past the end, a place past 2^24, a NaN turn, a bad name); and a saved copy is taken by the game's own loader.
 static void TestPlacedHierarchyData(std::string const & path, std::string const & folder)
 {
@@ -839,7 +842,7 @@ static bool AddASecondStart(OpenLevelFile *file, int32_t const place[3])
 	return file->ReplaceLevel(image) == LevelOpenResult::Opened;
 }
 
-// A NEW PLAYER START AND THE LEVEL'S OWN (the owner, 2026-11-29: "deletes the other player 'official' start position"; Drake's NIT on 30ee332d: the two cases the test
+// A NEW PLAYER START AND THE LEVEL'S OWN (the owner, 2026-11-29: "deletes the other player 'official' start position"; the NIT on 30ee332d: the two cases the test
 // above leaves out). The game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position), so:
 //   - a level with NO start: the new one is added, start 0, the only one;
 //   - a level with TWO: the new one is written over the FIRST, and the second stays exactly as it was.
@@ -992,8 +995,18 @@ static void TestStartFacesTheView()
 		"a new particle generator still takes the view's matrix as it is");
 }
 
-int main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_special_objects_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -1002,7 +1015,7 @@ int main(int argc, char ** argv)
 		return 2;
 	}
 
-	std::string const folder = "special_objects_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\special_objects_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

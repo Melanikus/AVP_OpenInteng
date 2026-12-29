@@ -1,14 +1,14 @@
 // check-rain.js <how many rain modules>, run IN a folder holding saved.rif (the copy the editor saved): what acceptance-rain-flag.txt's save wrote of the rain,
-// read from the file itself (Drake, 2026-11-29, the owner's fifth module flag, Rain (AvPx); avpx_rain.h). IT TAKES NO PATH (Snyk Code's path rule, as
+// read from the file itself (2026-11-29, the owner's fifth module flag, Rain (AvPx); avpx_rain.h). IT TAKES NO PATH (Snyk Code's path rule, as
 // water-surface/check-water.js): the scenario copies the file into the editor's edited folder and runs it there. It passes (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
 //   - with rain modules: exactly ONE top chunk is AVPXDATA, it is the LAST, and it holds that many AVPXRAIN records, each version 1 (84) or 2 (88, with an intensity of 1 to 10000), a
 //     module number from 0 to 65535 and a name of 1 to 63 printable letters, a NUL, then zeros; with none: no AVPXRAIN record at all.
 //   - version 3 (96: version 2's, then the wind's direction and lean; AvP #329's wind per room, which the editor keeps byte for byte unread) is taken too,
-//     its intensity checked as version 2's and its wind printed (Frost, 2026-12-01, acceptance-rain-wind-kept).
+//     its intensity checked as version 2's and its wind printed (2026-12-01, acceptance-rain-wind-kept).
 // Records of other kinds (the water's) are counted and named, not checked. It prints each rain module. Read only: it writes nothing.
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
-// must lie inside its parent. The unpacker and the chunk walk are Dietrich's check-water.js's (the game's own huffman.cpp, Vasquez's port), copied here so
+// must lie inside its parent. The unpacker and the chunk walk are the check-water.js's (the game's own huffman.cpp, the port), copied here so
 // the check travels with its scenario ({scenariodir}).
 'use strict';
 
@@ -110,19 +110,19 @@ function chunks(data, start, end, what, four) {
 }
 
 // check-rain.js <how many rain modules, 0 to 1024> [i=<hundredths>] [rest=<hundredths>] [numbers=<n,n,...>] [<number> <name>]: with a number, a rain module of
-// that number and that name must be there (Vasquez's NIT 1 on 95d5c33a: checked, not only printed); the name is the rest of the words, joined by single
+// that number and that name must be there (the NIT 1 on 95d5c33a: checked, not only printed); the name is the rest of the words, joined by single
 // spaces (a module's name may hold one: "canyon 18"). i= its intensity, rest= every other rain module's, in hundredths of a drop per 100 square metres,
 // each of them then version 2 (the owner's rain intensity, 2026-11-30: what the editor writes). numbers= the rain modules' numbers, every one and no other
 // (the owner's one-click auto rain, on every room since 2026-11-30: the rooms one click ticked)
 const countText = process.argv[2];
-// w= the named module's wind, restw= every other rain module's, as the editor wrote them (Vasquez, 2026-12-01, each room's wind): <toward>/<lean> in whole
+// w= the named module's wind, restw= every other rain module's, as the editor wrote them (2026-12-01, each room's wind): <toward>/<lean> in whole
 // degrees (then version 3, exactly that wind), or none (no wind of its own: version 1 or 2, AvPx's own drift). With them, i= and rest= take version 3 too.
 // Only these hold a wind to 0-359 and 0-30: a record read from a file may hold anything (Frost: AvPx rains it straight down), so v3= and wind= don't
 let wantI = null, wantRest = null, wantNumbers = null, wantV3 = null, wantW = null, wantRestW = null;
 const wantWind = [];
 const plain = [];
 for (const word of process.argv.slice(3)) {
-	// an intensity is 1 to 100000 hundredths (1000 drops per 100 square metres, avpx_rain.h kRainMostIntensity): up to 6 digits (Vasquez 12-01: it took 5, and
+	// an intensity is 1 to 100000 hundredths (1000 drops per 100 square metres, avpx_rain.h kRainMostIntensity): up to 6 digits (12-01: it took 5, and
 	// i=100000 read as a module's number, so the call was refused as a wrong one)
 	if (/^(i|rest)=[0-9]{1,6}$/.test(word)) {
 		const [key, value] = word.split('=');

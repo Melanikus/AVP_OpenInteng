@@ -1,7 +1,7 @@
-# ACCEPTANCE (red first; Drake 2026-11-25, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): a SWITCH DOOR (59) edits in a FORM
+# ACCEPTANCE (red first; 2026-11-25, the owner's forms for alpha.7: "no more text that can be clicked, our pretty drop downs"): a SWITCH DOOR (59) edits in a FORM
 # (strategy_forms_modules.cpp SwitchDoorRows; its page was strategy_views.cpp SwitchDoorLinesAvp, FUN_0052d490): one row, the Associated door, a drop-down of the level's objects
 # with Pick. The drop-down's choice is written as the page's pick writes it (kPickSwitchDoor): the door named, and an object with no strategy given a Switch Door naming this one.
-# His path (Invasion, the file opened as a double click): gARAGDOR (no strategy in stock Invasion) given a Switch Door, Edit Strategy, APCmod chosen, Ok; the saved copy is read
+# The path (Invasion, the file opened as a double click): gARAGDOR (no strategy in stock Invasion) given a Switch Door, Edit Strategy, APCmod chosen, Ok; the saved copy is read
 # back through the game's loader: gARAGDOR names APCmod, and APCmod names gARAGDOR.
 # RED before the form: Edit Strategy opened the page, no dialog.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
@@ -38,5 +38,5 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} gARAGDOR holds APCmod also APCmod also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} APCmod holds gARAGDOR also gARAGDOR also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} gARAGDOR holds APCmod also APCmod also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} APCmod holds gARAGDOR also gARAGDOR also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

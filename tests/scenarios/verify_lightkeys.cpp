@@ -1,5 +1,4 @@
-// verify_lightkeys: the check of the Light Sourcing keys scenario (tests/scenarios/light-keys.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by Melanikus
-// (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// verify_lightkeys: the check of the Light Sourcing keys scenario (tests/scenarios/light-keys.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_lightkeys.exe <the level the editor opened> <the copy it saved> <the light (from 0) that was copied, changed and pasted> <how many lights were made>
 // CHECKS: both levels are read by the game's loader; the copy has that many lights more; every light but the chosen one is as it was; the chosen light's spread is larger (the + key held on Spread), its range, brightness,
@@ -21,6 +20,7 @@
 #include "light_edit.h"
 
 #include "arg_number.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -85,6 +85,17 @@ static host::LightData Light(OpenLevelFile *open, size_t index)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_lightkeys", argc, argv, 10, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 5)

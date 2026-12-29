@@ -1,5 +1,4 @@
-// The test for a picture made a texture of the open level, end to end (openinteng/modes/texture-map/texture_import.h: the RIM import, Stage 1). Written 2026-11-23 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for a picture made a texture of the open level, end to end (openinteng/modes/texture-map/texture_import.h: the RIM import, Stage 1). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // It runs on a stock level, opened read-only (it is never saved), with a scratch folder as the game's folder:   <the level> <a scratch folder>
 //   (1) a BMP of 64 x 32, red on the left and blue on the right, imported as Wall01 at 128, Fit: Imported, the name Custom\<level>\Wall01.RIM, the file in
 //       the scratch folder's graphics\Custom\<level>\, the index the list's largest + 1, and the level swapped (Generation one more)
@@ -359,7 +358,7 @@ int main(int argc, char **argv)
 
 	Check(device == TextureImportResult::BadName, std::string("(6) a device's name: refused (") + TextureImportResultWords(device) + ": " + why + ")");
 
-	// (6) a side that isn't 128, 256 or 512: refused BEFORE the picture is read (Dietrich's review of 246a4502, SHOULD 1). The picture's bound is 4 x side x side,
+	// (6) a side that isn't 128, 256 or 512: refused BEFORE the picture is read (the review of 246a4502, SHOULD 1). The picture's bound is 4 x side x side,
 	// and a side of 2^31 would wrap it to 0, which the reader takes as "no bound"; side 0 was refused with no words. The picture given is the text file, so a
 	// side checked only after the picture is read would show the picture's words here, not the side's.
 	choice.picture = std::wstring(notPicture.begin(), notPicture.end());

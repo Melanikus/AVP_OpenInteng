@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; Frost 2026-11-29, THE OWNER'S RETEST: "the middle diamond does not work on player start (and because of it I cannot use G/F)", "Move and rotate work"):
-# THE GIZMO'S CENTRE BALL ON A PLAYER START, on his path (kens-co-op, the file opened as a double click).
+# ACCEPTANCE (red first; 2026-11-29, THE OWNER'S RETEST: "the middle diamond does not work on player start (and because of it I cannot use G/F)", "Move and rotate work"):
+# THE GIZMO'S CENTRE BALL ON A PLAYER START, on the path (kens-co-op, the file opened as a double click).
 # The centre ball starts P3 PLACEMENT MODE (editor_main.cpp SurfaceLiveStart): the object slides over the wall or floor under the pointer, G aligns it up to the surface, F flips
 # it a quarter turn a press (acceptance-gizmo-place-flip), Esc puts it back, the release keeps it. It was built for placed objects only (SnapLiveStart needs a selected placed
 # object), so on a start the press fell through to a plain pick and nothing slid; the arrows and rings worked, as they go through Movable (movable_special.cpp).
 # Now a current player start slides too, drawn live as the gizmo's drag draws it (MovableLive_Show) and kept through Movable (SpecialObject_Write: its place and its turn: a
-# crooked start is his to make, "crooked maps"). Checked on the file: the saved copy's start moved, and turned by the flip (verify_movable).
+# crooked start is the mapper's to make, "crooked maps"). Checked on the file: the saved copy's start moved, and turned by the flip (verify_movable).
 # RED on 30ee332d (the player start's replace, REVIEWED OK by Drake): no slide on the start's centre ball.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
 pictures on
@@ -46,8 +46,8 @@ expect-status Placement: the object stands on the surface
 expect-field-empty surfacelive
 save-copy
 # moved, and turned the flip's quarter turn about up (its place anything: "turned" alone asks for the place kept, which a slide never does)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {save1} {copy} start 0 moved-any turn-apart 85 95
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1
+verify verify_movable.exe {save1} {copy} start 0 moved-any turn-apart 85 95
+verify verify_objects.exe {copy} starts 1
 
 # ---- 4. Esc while held puts it back: nothing changes
 remember-field gizmopose

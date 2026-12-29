@@ -1,5 +1,5 @@
 // level_view.cpp: opening a level and drawing it, the game's own way (level_view.h says why each part is as it is). Written 2026-11-14
-// by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every call below is the game's own, in the game's own order, from avpx/avpx/game/main/winmain.cpp at the pin (c8a5fc16). Each step
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
@@ -48,7 +48,7 @@
 
 #include "level_view.h"
 #include "hierarchy_view.h"   // HierarchyView_GiveBackCopiedRifs: the model files the editor copied in, given back at the close
-#include "mempool.h"   // the level memory's use: what an opened level takes of its 40 blocks (LevelMemoryPool_Use; Frost 2026-11-21)
+#include "mempool.h"   // the level memory's use: what an opened level takes of its 40 blocks (LevelMemoryPool_Use; 2026-11-21)
 #include "tap_places.h"   // TapPlaces::RoomUnder: a room under a water source (the rule of Create's places)
 
 // Declared in no header: the game declares them itself where it calls them, as here
@@ -265,7 +265,7 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 	// InitPlayer takes from the level's own start (player.cpp:340). The player's display block, Player->ObWorld, only follows the body once
 	// the game's own frame moves the player, which the editor never runs, so it may be anywhere: on 2026-11-14 it was still at 0,0,0, so
 	// Genshd1's view was black and Invasion's drew only because its origin is inside a room. A missing piece is never read: the camera
-	// then starts at the level's own start, and the run's report says which piece. (Modified 2026-11-14 by Melanikus (Dietrich), F3: the
+	// then starts at the level's own start, and the run's report says which piece. (Modified 2026-11-14, F3: the
 	// camera used to start at the display block.)
 	bool const hasPlayer = Player != 0;
 	bool const hasStrategy = hasPlayer && Player->ObStrategyBlock != 0;
@@ -342,7 +342,7 @@ static bool SaveThePicture(const char *path)
 extern DISPLAYBLOCK *ActiveBlockList[];             // the game's display blocks in play (d3d_render.cpp declares it the same way)
 extern int NumActiveBlocks;                        // the game's count of display blocks in play (bh_death_volume.cpp:16 declares it the same way)
 
-// The object with this ID drawn in green (L-1 and Bishop's 01:5x: "selecting a thing shouldn't change its color to green?", as inteng drew it): its
+// The object with this ID drawn in green (L-1 and the 01:5x: "selecting a thing shouldn't change its color to green?", as inteng drew it): its
 // display block is the one whose strategy has this ID as its name, found among the active blocks; none for no ID or no such object.
 static bool selectedBlockInPlay = false;   // whether the last frame found the selected object among the active blocks
 static uint8_t selectedIds[kLevelViewMostSelected][8];
@@ -928,7 +928,7 @@ bool LevelView_SetItemFlagBits(const LevelViewShapeOf &shape, int32_t item, int3
 	return true;
 }
 
-// ---- OBJECT PLACEMENT'S LIGHTING (level_view.h: OP-3, OP-44; Drake 2026-11-17) ----
+// ---- OBJECT PLACEMENT'S LIGHTING (level_view.h: OP-3, OP-44; 2026-11-17) ----
 extern int maxshapes;   // compiled_shapes.cpp:65: how many places mainshapelist has (system.h:98 declares it the same way)
 
 static bool placementLightOn = false;           // the mode's look is on the open level
@@ -2704,7 +2704,7 @@ static void PutTheEyes(const FlyCamera &camera)
 
 	// The game puts its eyes ABOVE the player: UpdateCamera/InteriorType_Body (view.cpp:448-501) adds the marine's eye height (CollisionExtents StandingTop, about 1750 mm up, plus 200 and the vertical speed over 16, which is 0 for
 	// a player who is not moving) turned by the player's matrix to the player's place. inteng's camera IS the eye (its camera files, its Camera Root), so the player is put where that offset leaves the eyes AT the camera:
-	// the view then starts from the camera's own x y z, as inteng's does, and the hierarchy's HUD view (the Camera Root) is seen from where inteng sees it. (Frost, 2026-11-16: found because the HUD gun view was 1750 mm too high.)
+	// the view then starts from the camera's own x y z, as inteng's does, and the hierarchy's HUD view (the Camera Root) is seen from where inteng sees it. (2026-11-16: found because the HUD gun view was 1750 mm too high.)
 	VECTORCH eyeOffset;
 	COLLISION_EXTENTS const *const extents = &CollisionExtents[AvP.PlayerType == I_Alien ? CE_ALIEN : (AvP.PlayerType == I_Predator ? CE_PREDATOR : CE_MARINE)];
 
@@ -2720,7 +2720,7 @@ static void PutTheEyes(const FlyCamera &camera)
 }
 
 // The objects the editor hides, their blocks found now (an ID of no object in play is left out), and the view distance's rule measured from camera's place.
-// The split screen calls it for each view with that view's own camera, as inteng draws each view from its own place (Drake 11-19: with the main camera 25 m
+// The split screen calls it for each view with that view's own camera, as inteng draws each view from its own place (11-19: with the main camera 25 m
 // away, the objects round the hierarchy the three views looked at were hidden in them).
 static void PutTheHiddenBlocks(const FlyCamera &camera)
 {
@@ -3040,8 +3040,8 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 	bool const inset = insetOn && Global_VDB_Ptr;
 
 	// AvPx's WATER SURFACES AND WATERFALLS, once a frame, now that the main view's world is in (renderer.h R_EditorWaterFrame): the game makes them in its HUD pass,
-	// which the editor doesn't run, so without this none was ever drawn here (Vasquez, 2026-12-01, measured: 0 tiles on every frame). None in a frame with the
-	// plot preview's inset, which draws its own camera last (the frame's last drawing would put the water there: Drake's grey square, 11-23). And none but
+	// which the editor doesn't run, so without this none was ever drawn here (2026-12-01, measured: 0 tiles on every frame). None in a frame with the
+	// plot preview's inset, which draws its own camera last (the frame's last drawing would put the water there: The grey square, 11-23). And none but
 	// on Object Placement, Track Editing or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; his words, 2026-12-01, and Track Editing since OI #169)
 	R_EditorWaterFrame(!inset && avpxWaterDrawn);
 
@@ -3163,7 +3163,7 @@ bool LevelView_CameraAxes(int forward[3], int right[3], int *down)
 	// the view with it (view.cpp:681, RotateVector, a row times the matrix: maths.cpp:730-749). So the direction the camera looks along,
 	// the one that becomes the view's (0, 0, 1), is the matrix's third COLUMN, and its right, the view's (1, 0, 0), the first. (The first
 	// try build of 18:47 read the rows: those are the camera's turn the other way round, so W went the mirror way once the camera turned.
-	// Found by reading Frost's click-picking, which uses the same matrix the right way.)
+	// Found by reading the click-picking, which uses the same matrix the right way.)
 	MATRIXCH const &view = Global_VDB_Ptr->VDB_Mat;
 	forward[0] = view.mat13;
 	forward[1] = view.mat23;
@@ -3870,7 +3870,7 @@ size_t LevelView_SetDoorsClosed(bool closed)
 	return exchanged;
 }
 
-// ---- THE ENGINE'S OWN DYNAMICS ON CHOSEN BLOCKS (level_view.h: Gravity OP-47, a flight's collisions OP-117 / OP-118; Drake 2026-11-17, Bishop's ruling: the game's code, no physics of ours) ----
+// ---- THE ENGINE'S OWN DYNAMICS ON CHOSEN BLOCKS (level_view.h: Gravity OP-47, a flight's collisions OP-117 / OP-118; 2026-11-17, the ruling: the game's code, no physics of ours) ----
 extern int NormalFrameTime;          // io.cpp:74: how long the last frame took, 65536 = one second (FrameCounterHandler sets it each frame)
 extern void ObjectDynamics(void);   // dynamics.cpp:293: every strategy block with a dynamics block that is not static is moved by gravity and collided with the level
 

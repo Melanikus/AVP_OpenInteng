@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-24, Bishop's LEAD A, its second holder): the level is opened again while Object Placement's placed hierarchy shows its model,
+# ACCEPTANCE (red first; 2026-11-24, the LEAD A, its second holder): the level is opened again while Object Placement's placed hierarchy shows its model,
 # and the editor lives through it; the model is shown again when its object is found again.
 # The placed hierarchy (dropship ken on Invasion, as acceptance-gizmo-live-hierarchy finds it) shows its model in the same hierarchy view as the Hierarchy screen
 # (placed_hierarchy_screen.cpp PlacedHierarchySelect -> HierarchyView_ShowPlaced), so the game's close emptied its block and its hierarchy under it, as in

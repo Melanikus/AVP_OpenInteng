@@ -1,6 +1,6 @@
 // movable_light.cpp: movable.h's adapter for a Light Sourcing LIGHT (a STDLIGHT of the light set NORMALLT): its place and its turn read with LightPose_Get and
 // written in one write with the new LightPose_Set (light_keys.h), beside L's LightPlace_Set: the changed flag put in as L does, every other number kept. The write
-// goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// goes through the game's loader, which checks the changed level; nothing is changed if it refuses. Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHICH ONE: ref.number is the light's place in NORMALLT's list, in the file's order (light_edit.h: the number every Light Sourcing key takes).

@@ -1,5 +1,5 @@
 // special_mode.h: Object Placement's commands for the five special objects as the editor runs them: Create AVP generator (0x34), AVP Bad Guy (0x35), Player starting position (0x3a), Sound (0x37),
-// Particle Generator (0x39), Edit (0x18), Delete (0x16) and, on the sounds screen, Find (0x19) of the CURRENT special object. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng.
+// Particle Generator (0x39), Edit (0x18), Delete (0x16) and, on the sounds screen, Find (0x19) of the CURRENT special object. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng makes a new object at the view and makes it the current one (FUN_004d64a0); Edit calls the current object's own dialog (vtable +0x38); Delete takes it away. The special objects are not

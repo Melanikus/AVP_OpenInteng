@@ -1,5 +1,5 @@
 // shape_soften_edit.h: Light Sourcing's Edge > Soft (command 0x50) on the open level: the selected object's shape gets its vertex normals made again from a typed angle (model::SoftenShape, shape_soften.h). Written
-// 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (FUN_004af810): it works only on a shape whose header flag 0x1000 is clear (a shape with it set is left alone and nothing is asked); it asks "Type in the maximum angle for soft edges (flat is 0)."
 // (FUN_004b0270, an OK / Cancel dialog), reads a whole number from the text (a text of 256 letters or more is refused) and takes it when it is 0 to 180; the vertex normals are made again, the shape's chunks are made again

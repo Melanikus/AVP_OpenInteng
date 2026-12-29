@@ -1,7 +1,7 @@
-# THE AURORA'S CALM OVALS (2026-12-14, a proof; avpx avpx/game/weather-water/aurora_sums.h, avpx/shaders/hlsl/lightSkyAurora.psh). His words, of the pulsar air: "this was
+# THE AURORA'S CALM OVALS (2026-12-14, a proof; avpx avpx/game/weather-water/aurora_sums.h, avpx/shaders/hlsl/lightSkyAurora.psh). The words, of the pulsar air: "this was
 # not supposed to be "pulsar" specifically it was supposed to be a magnetic shield, I was going to ask you for a shader with an electrical
 # atmosphere effect throwing aurora borealist", and of the pictures made for it: "I liked the auroras". This first piece is the calm ovals
-# round the poles of a world with a field (one that spins and has an air), by night. His level as he saved it at 05:12:50 (Als-dm, sha256
+# round the poles of a world with a field (one that spins and has an air), by night. The level as it was saved at 05:12:50 (Als-dm, sha256
 # 2b978b06...): its home, PLANET 2, spins and has the air N2-AURORA (violet-blue, with a pink lower edge).
 # 1. At latitude 60, longitude 116.5 (its night side, the star 28 degrees under the horizon, the ground view looking north at it): the oval
 #    is low over the northern horizon, so the ground view's strip of sky is violet: at least a twentieth of it within 16 of 30243f (measured
@@ -15,7 +15,7 @@
 #    (the light at three heights, bands): 0.45 to 0.60. The first curtains (d4a36e20): 1.23 to 1.36, but cut into spikes; the long
 #    ribbons that replaced them (relayed 2026-12-14: "They should have a bit more continuity like gadot's shader", then of their stills
 #    "Stack.png looks awesome"): 0.80 to 0.91, so 0.7, between the two.
-#    And no fine hatch over the smooth glow (his still of d4a36e20, boxed): on the strip's left half, the change from a pixel to the next is
+#    And no fine hatch over the smooth glow (the still of d4a36e20, boxed): on the strip's left half, the change from a pixel to the next is
 #    at most 0.55 of the change 3 pixels apart (expect-hatch; a hatch of one-pixel lines changes almost as much either way). RED on d4a36e20
 #    (24 steps) where the arc and its hatch are in the box: 0.65 to 0.85; at moments with no arc there 0.47 to 0.50. GREEN with 40 steps:
 #    0.36 to 0.44 (dev 03c95868 0.36). It was the plain change from a pixel to the next, at most 2, but that moves with how bright and busy

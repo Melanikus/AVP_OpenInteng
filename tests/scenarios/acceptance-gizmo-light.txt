@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): THE MOUSE GIZMO ON A LIGHT SOURCING LIGHT (P2 of Hicks's plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none).
+# ACCEPTANCE (red first): THE MOUSE GIZMO ON A LIGHT SOURCING LIGHT (P2 of the plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none).
 # Invasion's light 7, selected and faced (face-light): its gizmo shows with arrows and rings (a light turns: its third row is its direction). Dragging the x arrow moves it along x and the
 # release writes it (LightPose_Set): the saved copy holds it moved along x only (verify_movable, against the level as opened). A drag given up with Esc leaves it where it was; the y ring
 # with Shift turns it by whole 15-degree steps, and the next copy holds it turned, its place kept. Red on the gizmo without Light Sourcing's source (drake-gizmo efbeb081): no gizmo there.
@@ -22,7 +22,7 @@ expect-field-has gizmolast move x
 expect-field-changed gizmopose
 picture 2
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {orig} {copy} light 6 moved x
+verify verify_movable.exe {orig} {copy} light 6 moved x
 # a drag given up with Esc: the pose as it was
 remember-field gizmopose
 drag-gizmo move y 0 40 esc
@@ -36,4 +36,4 @@ expect-field-has gizmolast snapped
 expect-field-changed gizmopose
 picture 3
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_movable.exe {prev} {copy} light 6 turned
+verify verify_movable.exe {prev} {copy} light 6 turned

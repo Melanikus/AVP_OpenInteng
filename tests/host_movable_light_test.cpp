@@ -2,7 +2,7 @@
 // stock level's Light Sourcing lights: a light's place and turn read (its matrix, through the turn and back, to 2 / 65536), a new place and a quarter turn
 // written in one write through the game's loader (the matrix the game's QuatToMat of the turn, its third row the new direction), the changed flag put in and
 // every other number kept, the other lights not moved, a saved copy taken by the loader, and a light that is none or a place past 2^24 refused with nothing
-// changed. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// changed. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_movable_light_test.args builds it; host_movable_light_test <level file> [...]. A non-zero result means a check failed.
 
@@ -24,6 +24,9 @@
 #include "light_keys.h"
 #include "movable.h"
 #include "movable_matrix.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checks = 0, checksFailed = 0;
 
@@ -274,6 +277,16 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_movable_light_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -282,7 +295,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
-	std::string const folder = "movable_light_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\movable_light_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

@@ -1,4 +1,4 @@
-// bar_letter.h: M-3 of reassess/bible-check.md (the Bible's MN-3: "Ctrl + the underlined letter opens the menu"). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
+// bar_letter.h: M-3 of reassess/bible-check.md (the Bible's MN-3: "Ctrl + the underlined letter opens the menu"). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT INTENG DOES. While its bar is up and waiting (FUN_004b7dd0: the pointer at the top, kept while Control is held, reassess/dialog-look-drake.md BAR-3), every key pressed is

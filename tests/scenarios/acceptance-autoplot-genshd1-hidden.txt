@@ -1,11 +1,11 @@
-# VARIANT of acceptance-autoplot-genshd1, HIDDEN (the pure-auto WHOLE-LEVEL plot for Hudson's full Genshd1 run, Bishop 11-20 ~20:35; committed 11-21 so every tree has it,
-# Bishop's "tools that cost time": AvP-docs/tools/drake/plots/plot-three.sh plots it with the path and stretch 2): pictures off, the Airduct box as it opens (unticked:
+# VARIANT of acceptance-autoplot-genshd1, HIDDEN (the pure-auto WHOLE-LEVEL plot for Hudson's full Genshd1 run, 11-20 ~20:35; committed 11-21 so every tree has it,
+# The "tools that cost time": AvP-docs/tools/drake/plots/plot-three.sh plots it with the path and stretch 2): pictures off, the Airduct box as it opens (unticked:
 # Airduct off), straight out of the planner.
-# ACCEPTANCE (Dietrich 2026-11-19, Bishop for the owner, alpha.3: AUTO-PLOT v2, CONTINUOUS CEILING LANES on GENSHD1, his Colony: "an alien finishing a module on the ceiling and the
+# ACCEPTANCE (2026-11-19, Bishop for the owner, alpha.3: AUTO-PLOT v2, CONTINUOUS CEILING LANES on GENSHD1, the Colony: "an alien finishing a module on the ceiling and the
 # next module has a ceiling box connecting to it so it never chooses to drop down"). Genshd1.RIF as Steam ships it (sha256 19f00eae), Waypoint mode 0, Auto-plot all AI modules; stock
 # Genshd1 has alien waypoints, so the question comes, answered Yes. The editor's output keeps the report's lines: one an exit's doorway (lane or why not), one a lane through a doorway
 # (CONTINUOUS or BREAKS, by the stock game's own route choice on the lists as written: autoplot_lane.h). The saved copy read back by the game's own loader: every AI module written has
-# a network the checker finds nothing in (verify_waypoint_nets all), and against the copy saved before it nothing but the waypoint chunks changed. The in-game proof is Frost's lane
+# a network the checker finds nothing in (verify_waypoint_nets all), and against the copy saved before it nothing but the waypoint chunks changed. The in-game proof is the lane
 # probe on the saved copy (aliens staying up across every lane reported CONTINUOUS).
 #ini AutoPlot=1
 screen Waypoint
@@ -16,13 +16,13 @@ expect-screen Waypoint
 save-copy
 click-bar Alien auto waypoint > Environment
 expect-dialog Alien auto waypoint
-# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: Vasquez 11-21)
+# (the Overwrite already linked modules box ticked, so its modules with alien waypoints are replaced after the question, as before the box: 11-21)
 click-check 2
 click-button Ok
 expect-dialog-kind confirm
 expect-dialog replace
 click-button Yes
-# THE MAIN VIEW'S LIVE MODULES (the owner 11-21: "I want to see the modules updating on the map as they are build"; Drake's live plot, part 2): while the plot still
+# THE MAIN VIEW'S LIVE MODULES (the owner 11-21: "I want to see the modules updating on the map as they are build"; the live plot, part 2): while the plot still
 # runs (the inset still up), the first module is on the main view, then fifty; after it, every module the plot gave boxes (209 of the 273 on this base). RED on
 # exe-cache/2ab3ad64.exe (part 1: the main view had no line of the plot's until it ended, and the field no "landed" word)
 wait-field plotpreview landed_ 1 600000
@@ -31,7 +31,7 @@ wait-field plotpreview landed_ 50 600000
 expect-field-has plotpreview on left
 wait-status 1800000 AI modules written
 # EVERY MODULE SHOWN, IN ORDER (the owner 11-21, through Bishop: "On the bottom left I see modules updating with no image update sometimes", "Show every module in order";
-# Drake's live plot, autoplot_handoff.h): the preview framed each of the 273 AI modules of the run in turn, its last one the 273rd (job 272). RED on exe-cache/3caac751.exe
+# The live plot, autoplot_handoff.h): the preview framed each of the 273 AI modules of the run in turn, its last one the 273rd (job 272). RED on exe-cache/3caac751.exe
 # (bishop-int before the step: the inset took the newest planned module each frame and skipped the ones planned between two frames; 6fd81100's run showed 213 of 273)
 wait 600
 expect-field-has plotpreview off job
@@ -42,8 +42,8 @@ expect-number plotpreview landed_ 209 209
 allow-fail the refused count is the report's: refused modules keep stock's network | expect-status , 0 refused
 expect-status lanes
 save-copy
-# THE CHECKER'S EXCEPTIONS (Bishop 11-20; Frost's rule for "<master>:*"): the AI modules the auto-plot refused or did not shape keep STOCK'S own network, which the checker
+# THE CHECKER'S EXCEPTIONS (11-20; the rule for "<master>:*"): the AI modules the auto-plot refused or did not shape keep STOCK'S own network, which the checker
 # faults (the stock survey: 309 of 332 fail it). Named here, stock-checked against the copy saved before the plot ({save1}): shft21 (305, not
-# shaped), printed as an EXCEPTION; a name on a network the planner wrote fails, and so does a name no longer needed. (air06 364:3 and apcend 367:3 are fixed: out. strwll01 149:* is fixed, Dietrich 11-21, Bishop's spec (a): its tall entry no longer swallows exit 12's aim, so the planner writes it: out.)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers/verify_waypoint_nets.exe {copy} all stock {save1} except 305:* network exits connected most links clean
+# shaped), printed as an EXCEPTION; a name on a network the planner wrote fails, and so does a name no longer needed. (air06 364:3 and apcend 367:3 are fixed: out. strwll01 149:* is fixed, 11-21, the spec (a): its tall entry no longer swallows exit 12's aim, so the planner writes it: out.)
+verify verify_waypoint_nets.exe {copy} all stock {save1} except 305:* network exits connected most links clean
 allow-fail verify_level_same cannot skip an ADDED chunk (modules that had no alien list get one); the save-to-save proof is the report's | verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {copy} --ignore WAYPOINT

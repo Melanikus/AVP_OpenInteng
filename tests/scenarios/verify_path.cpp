@@ -16,6 +16,7 @@
 #include "level_chunks.h"
 #include "object_edit.h"
 #include "path_mode.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -157,11 +158,22 @@ static bool SamePath(host::PathInfo const &a, host::PathInfo const &b)
 }
 
 // The check of the Path scenario's copy (tests/scenarios/path-main-job.txt): what a hidden editor run did through clicks and menu items (Create Path with a name, a click on a module and Add Module, the camera
-// moved, another click and Add Module) read back from the COPY it saved, with the library and not through the editor's own code, against the level it opened. Written 2026-11-15 by Melanikus (Apone)
+// moved, another click and Add Module) read back from the COPY it saved, with the library and not through the editor's own code, against the level it opened. Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: verify_path <the opened level .rif> <the copy .rif> <the new path's name> [the flags the path should hold]. Gives back 0 when every check passed.
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_path", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4)

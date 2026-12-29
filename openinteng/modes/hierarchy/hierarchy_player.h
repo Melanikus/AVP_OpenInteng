@@ -1,5 +1,4 @@
-// hierarchy_player.h: plays a model's hierarchy with the GAME'S OWN code (avpx hmodel.cpp and projload.cpp), for Hierarchy mode's view. Written 2026-11-15 by Melanikus
-// (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// hierarchy_player.h: plays a model's hierarchy with the GAME'S OWN code (avpx hmodel.cpp and projload.cpp), for Hierarchy mode's view. Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY THE GAME'S OWN CODE. inteng's frame maths (the sine-table Slerp, NormaliseQuat, QuatToMat of FUN_004809e0 and its neighbours) is the engine's own, the very maths of
 // avpx hmodel.cpp (Slerp, QuatToMat, Handle_Section_Timer), and inteng's hierarchy.cpp is only a wrapper around frame lists (AvP-docs\engine\inteng\hierarchy-data-model.md,

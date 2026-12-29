@@ -1,10 +1,10 @@
-# ACCEPTANCE (red first; 2026-12-12, his answer on the scale report: after a moon's type change "Everything moved", the whole system, not only the
+# ACCEPTANCE (red first; 2026-12-12, the answer on the scale report: after a moon's type change "Everything moved", the whole system, not only the
 # moon). The lead tried here: a record written puts Sky Map's own clock back to the system's start, because the view reads the record again on the
 # level's new generation (star_proof_view.cpp ReadTheRecord: eighths, clockAdded and clockPlaying all set to 0). A star, a planet and a moon (the
 # system written into the level, so the game has it on its sky), then the clock set three ways, and after each the moon's type changed with Ok:
 # 1) the clock held by the harness's own step (sky-clock-eighths 12: 12 eighths of the first body's turn, and the first body here is the star,
 #    which doesn't go round, so the clock is held at the system's start, 0);
-# 2) the clock played 1.5 seconds with P and stopped with O, as he steps it;
+# 2) the clock played 1.5 seconds with P and stopped with O, as a person steps it;
 # 3) the clock playing with P through the Ok: it must play on after the Ok.
 # RED on exe-cache/06f199d4.exe: 1) and 2) green (2) at 2.2 system hours on); 3) the clock stopped at the Ok, 1000 before and after the wait.
 # In 1) and 2) every body's place on the screen (starmarks, the whole line; the squeezed view the scene was written for is gone since 2026-12-14, the true scale only), the clock
@@ -64,7 +64,7 @@ expect-field-same starmarks
 expect-field-same camera
 expect-field-same groundinset
 picture 2
-# 2) the clock played 1.5 seconds and stopped, as he steps it: then the moon's type changed again
+# 2) the clock played 1.5 seconds and stopped, as a person steps it: then the moon's type changed again
 key P
 wait 150
 key P

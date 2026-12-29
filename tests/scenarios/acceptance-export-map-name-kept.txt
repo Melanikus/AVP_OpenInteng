@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP KEEPS THE LEVEL'S OWN NAME when the
+# ACCEPTANCE (red first; 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP KEEPS THE LEVEL'S OWN NAME when the
 # game's custom maps take it (custom_map_name.h: 1-39 letters, digits, spaces, _ - ( ), no space at either end, not a device name), and REFUSES one they
 # don't, saying why. This one: "Kens Co-Op v2", kept letter for letter: a space and a '-' are the game's own letters. A copy of stock Invasion under that
 # name is opened by a double-click (start-args), then exported.

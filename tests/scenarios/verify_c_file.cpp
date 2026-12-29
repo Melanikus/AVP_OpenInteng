@@ -1,4 +1,4 @@
-// verify_c_file: the check of acceptance-hub-write-c-file (Construction > File > Write C File, 0xc). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// verify_c_file: the check of acceptance-hub-write-c-file (Construction > File > Write C File, 0xc). Written 2026-11-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_c_file.exe <level> <object name> <the .c file> <the typed name>
@@ -24,6 +24,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "shape_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -47,7 +48,7 @@ static bool Textured(int32_t type)
 
 // The .c file's path from the command line, made whole (GetFullPathNameA) and checked to be an existing file, not a folder, before anything opens it; one that
 // climbs out of a folder ("..") or is longer than a path can be is refused. What is opened is the whole path, not the argument. (Added 2026-11-18 by
-// Melanikus (Drake): Snyk Code, a command line's path read unchecked.)
+// Melanikus: Snyk Code, a command line's path read unchecked.)
 static bool CFileWholePath(char const *given, std::string *out)
 {
 	if (!given || !given[0] || strlen(given) >= MAX_PATH || strstr(given, "..") != nullptr)
@@ -76,6 +77,17 @@ static bool CFileWholePath(char const *given, std::string *out)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_c_file", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 5 || strlen(argv[2]) > 200 || strlen(argv[4]) > 200)
 	{
 		printf("usage: verify_c_file <level> <object name> <the .c file> <the typed name>\n");

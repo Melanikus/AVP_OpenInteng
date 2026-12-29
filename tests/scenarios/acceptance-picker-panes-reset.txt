@@ -1,13 +1,13 @@
-# ACCEPTANCE (red first; Dietrich 2026-11-23, Bishop's order: the proofs of Frost's live panes, his safety case AvP-docs/tools/frost/pickertime/
-# SAFETY-CASE-live-panes.md sections 5 and 8, Drake's hole 2): A LOST DEVICE WHILE THE PANES ARE LIVE. The game keeps one device and Resets it (d3_func.cpp
+# ACCEPTANCE (red first; 2026-11-23, the order: the proofs of the live panes, the safety case AvP-docs/tools/frost/pickertime/
+# SAFETY-CASE-live-panes.md sections 5 and 8, the hole 2): A LOST DEVICE WHILE THE PANES ARE LIVE. The game keeps one device and Resets it (d3_func.cpp
 # R_BeginScene); the panes' atlas and depth are made again after it, empty, and drawn into every frame, so nothing is lost; the state block is let go BEFORE the
 # Reset (held, the Reset fails INVALIDCALL and the game would loop). The harness's resize-win Resets the device as dragging the window's edge does.
 # HERE: the picker open with live panes, resize-win, then the panes still drawn, the atlas valid, and a pane still turning (its pixels change).
 # The state line's words are agreed with Frost: pickerpanedraw "live <0|1> drawn <n> frame <k> atlas <id> valid <0|1>", pickerpanetime "cpu <us> gpu <us|unknown> most <us>".
 # RED on bishop-int 0abb8dc2 (no live panes yet): no pickerpanedraw field.
 #ini DataFolder={datadir}-picker-game
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Statue.RIF pulam tools shape_rifs cut
+make-level make_shape_game.exe {datadir}-picker-game {datadir} Invasion.RIF Invasion.RIF timdesk shape_rifs
 level {datadir}-picker-game/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -34,5 +34,5 @@ expect-number pickerpanetime cpu 1 100000000
 picture 2
 wait 500
 picture 3
-# the first tile turning: its box at 132,76 inside the owner's 10% padding (28,70 before it, Dietrich 2026-11-24)
+# the first tile turning: its box at 132,76 inside the owner's 10% padding (28,70 before it, 2026-11-24)
 expect-pixels-changed panels 132 76 96 96 0.02

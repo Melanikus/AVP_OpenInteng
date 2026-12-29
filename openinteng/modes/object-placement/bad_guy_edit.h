@@ -1,6 +1,6 @@
 // bad_guy_edit.h: edobtype.dll's "Edit object properties" window for a BAD GUY (resource 129 in the AvP mode, DAT_10022638 = 1; export edit_avp_bad_guy 0x10001280, class 0x10003cd0) as numbers:
 // what its controls show for each type, and what OK makes of them. The window itself is drawn by the editor (editor_main.cpp BadGuyWindowShow).
-// Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng (A-8, reassess/object-placement.md OP-132; edobtype-dialogs.md section 3). AVP_OpenInteng's own code: see License.txt.
+// Written 2026-11-16 for AVP_OpenInteng (A-8, reassess/object-placement.md OP-132; edobtype-dialogs.md section 3). AVP_OpenInteng's own code: see License.txt.
 //
 // WHAT THE DLL SHOWS (OnInitDialog 0x10003de0, the type's controls FUN_10005400; the tables read from his edobtype.dll):
 // - "Type of Object" (1016) over the type combo 1002 (table 0x1001fc28, item data = the type): Alien 1, Marine 7, Predator 2, Facehugger 3, Alien Queen 6, Xenoborg 4, Predator-Alien 5, Pretorian 8,
@@ -11,7 +11,7 @@
 // - "Texturing ID" (1019) over combo 1022: "Random" 0 alone and disabled, except for a Marine: "Random" 0, "Original" 1 and the lines of hnpcmarine.txt / hnpc_civvie.txt (FUN_100063d0, read where the exe's
 //   string says; no install holds those files, NAMED: the two entries); the texture picked.
 // - "Starts Inactive" (1008, FUN_100059f0) ticked by 0x80000000. OK and Cancel.
-// - HIDDEN AS inteng (Bishop's ruling 11-16, a choice): the Game mode boxes 1005-1007 and the Difficulty boxes 1009-1011 (resource style 0x48010003, OnInitDialog 0x10003de0 never shows them); their
+// - HIDDEN AS inteng (the ruling 11-16, a choice): the Game mode boxes 1005-1007 and the Difficulty boxes 1009-1011 (resource style 0x48010003, OnInitDialog 0x10003de0 never shows them); their
 //   values pass through DoDataExchange 0x10003d20 unchanged. The explosion buttons, Mass, Integrity, Female, Child: hidden (the simple object's).
 // - A pick in the type combo shows that type's controls at once (FUN_10005400 with the new type; the subtype keeps its number, picked when the new list has it).
 // WHAT OK DOES (FUN_10005de0, DDX 0x10003d20, the exe's copy back 0x4e5db0): the texture = the picked row's number (none picked: kept); Predator: subtype = (secondary & 7) << 3 | (primary & 7) (none picked:

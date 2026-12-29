@@ -1,5 +1,5 @@
 // The test for where the editor's camera starts in a level just opened (camera_start.h), and that level_view.cpp uses it. Written 2026-11-14
-// by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the camera started at the player's display block, which the editor never moves from 0,0,0; Genshd1's view was black. The camera now
 // starts at the player's body, at the level's own start, and a missing piece on the way there is refused, never read. The choice is tried

@@ -1,5 +1,5 @@
 // verify_survey_merge_pairs.cpp: SURVEY_MERGE_PAIRS, a survey and not a check (the "verify_" in the file name is only so that the scenario tools'
-// verifier build, AvP-docs\tools\po\build-verifier.sh, builds it). Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng, after a dev lost
+// verifier build, AvP-docs\tools\po\build-verifier.sh, builds it). Written 2026-11-17 for AVP_OpenInteng, after a dev lost
 // ~40 minutes clicking about for a shape whose triangles Merge can join. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_survey_merge_pairs.exe <a folder of level files>
@@ -10,7 +10,7 @@
 //     as the editor's click (and pick-poly) selects only the polygon itself, not its partner.
 //     imported=yes: the shape has its own picture list (SHPEXTFL with BMPLSTST: host::PolygonItems_ShapeHasOwnPictureList), and a command that
 //     writes takes such polygons out of the selection first (TextureDropImported), so a test of a write wants imported=no. (Added 2026-11-18 by
-//     Melanikus (Frost).)
+//     Melanikus.)
 //     state=free: neither triangle is paired yet, so Merge selected polygons (0x119) joins them ("1 pairs made").
 //     state=paired: they are already each other's partners in the merge data, so Unmerge selected polygons (0x11a) parts them.
 //     state=taken: one of them is paired with some other triangle, so Merge leaves them (unmerge that pair first).
@@ -56,6 +56,7 @@
 #include "poly_edit.h"
 #include "polygon_items.h"
 #include "shape_edit.h"
+#include "checker_arguments.h"
 
 // ---- Stand-ins for the parts of the game the chunk code calls (as tests/host_poly_edit_test.cpp has them): files are read by Windows' own
 
@@ -385,6 +386,17 @@ static bool EndsWithRif(std::string const &name)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_survey_merge_pairs", argc, argv, 1, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 2 || !argv[1] || !argv[1][0])
 	{
 		printf("usage: verify_survey_merge_pairs.exe <a folder of level files>\n");

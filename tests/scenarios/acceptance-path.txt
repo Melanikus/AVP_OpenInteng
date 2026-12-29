@@ -1,4 +1,4 @@
-# ACCEPTANCE: Path mode on a stock level (Drake, 2026-11-16, from reassess/path.md; inteng code in path-mode-facts.md and path-menu-pairs.md). This file says what FINISHED is for this screen.
+# ACCEPTANCE: Path mode on a stock level (2026-11-16, from reassess/path.md; inteng code in path-mode-facts.md and path-menu-pairs.md). This file says what FINISHED is for this screen.
 # UNTRACED / OWED marks a read still owed (the cycling node colour FUN_004fa5a0; a colour-reading verb; F-PATH-ROOT: the route search's root depth from the raw 0x4f89f0). Level: Invasion, read-only. Finished = every line ok.
 # Run: AvP-docs/tools/drake/drive-scenario-t6.sh <tree> <this file> pacc verify_path   (the name pacc: the scenario reads the verifier the run builds under drake-proofs/pacc)
 
@@ -124,4 +124,4 @@ item 2
 expect-screen Construction
 save-copy
 # the verifier (tests/scenarios/verify_path.cpp, built from drake-path) reads the copy with the library: the new path's name, its flags (2: go back and forth, from Properties), every node a module, each next to the one before it, and the route a shortest one by a breadth-first walk of its own
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_path/verify_path.exe {orig} {copy} AcceptPath 2
+verify verify_path.exe {orig} {copy} AcceptPath 2

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Drake 11-18, TM-C H6): on his path (Invasion opened as a double click, Mode > Texture Map, the polygon in the middle of the view):
+# ACCEPTANCE (red first; 11-18, TM-C H6): on the path (Invasion opened as a double click, Mode > Texture Map, the polygon in the middle of the view):
 # 1. Scale UV Coords (0x134) with the factor 0 changes NOTHING: inteng's case 0x134 (0x54fdf9-0x54fe40) runs FUN_00572200 only when the typed factor is not DAT_005ab2ac, which is 0.0 (read
 #    from inteng.exe's .rdata); ours skipped 1.0 and scaled by 0, putting every node of the polygon on 0, 0. With 2 it does scale (the status says so).
 # 2. Fake Merge Data (0x143) shows inteng's message box, "Fake merge data turned on", then "Fake merge data turned off" (0x54feb7 / 0x54fe7b: FUN_00474030 and FUN_0057c800).
@@ -30,7 +30,7 @@ expect-no-dialog
 wait 300
 expect-status the coordinates stay as they are
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2}
+verify verify_level_same.exe {save1} {save2}
 item 0x134
 expect-dialog-kind text
 key Back

@@ -19,7 +19,7 @@ with (only those that do). GitHub runs "without" in its Unit tests job, beside t
 (GitHub runs 4 parts side by side). Every test is in exactly one part.
 
 Usage: tools/run-unit-tests.ps1 [-OutFolder <folder>] [-Only <test name>] [-Libraries all|without|with] [-Part <n> -Parts <count>]
-Written 2026-11-17 by Melanikus for AVP_OpenInteng.
+Written 2026-11-17 for AVP_OpenInteng.
 #>
 param(
     [string]$OutFolder = (Join-Path ([IO.Path]::GetTempPath()) 'avp-openinteng-tests'),
@@ -111,7 +111,7 @@ foreach ($test in $tests) {
     if ($outs -gt 0) {
         $scratch = Join-Path $folder 'scratch'
         # Emptied by .NET's own delete, never Remove-Item: under Windows PowerShell 5.1, Remove-Item -Recurse can follow a junction inside the
-        # folder and empty what it points at, and a test killed part way can leave one there (Dietrich's review, 11-23). Directory.Delete takes a
+        # folder and empty what it points at, and a test killed part way can leave one there (the review, 11-23). Directory.Delete takes a
         # junction away without going through it. A folder that can't be emptied fails this test, in words, and the run goes on.
         try {
             if (Test-Path -LiteralPath $scratch) { [System.IO.Directory]::Delete($scratch, $true) }

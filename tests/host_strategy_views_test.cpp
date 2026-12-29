@@ -1,5 +1,5 @@
 // The test of the strategy views' clicks (openinteng/modes/strategy-data/strategy_views.cpp, StrategyView_Click): what a left click on a line of a kind's Edit view does, for the rows of
-// AvP-docs\engine\inteng\reassess\strategy-data-kinds.md a picture can't show (a door with both kind bits only a hand-made file has, the bounds of a row, a number's limits). Written 2026-11-16 by Melanikus (Drake)
+// AvP-docs\engine\inteng\reassess\strategy-data-kinds.md a picture can't show (a door with both kind bits only a hand-made file has, the bounds of a row, a number's limits). Written 2026-11-16
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It reads no file: each strategy is made by the model's own creation (model::MakeNewStrategy, a new strategy as the old editor made it) and a field set in its bytes.
@@ -302,7 +302,7 @@ int main()
 		Check(!host::StrategyView_Click(52, New(52), 300, 0x1f, &click) && !host::StrategyView_Click(52, New(52), 300, 0x60, &click), "above 0x20 or below 0x5f: nothing");
 	}
 
-	// S-K52-2 (OI #118, Vasquez 2026-11-27): the Binary Switch view's lines, every branch, as strategy-data.md's row and FUN_0052d700 0x52d7d5-0x52d8e8 give them:
+	// S-K52-2 (OI #118, 2026-11-27): the Binary Switch view's lines, every branch, as strategy-data.md's row and FUN_0052d700 0x52d7d5-0x52d8e8 give them:
 	// Rest State by flags bit 0; the mode line at 0x30 (none for mode 3); the switch-off line at 0x40 for modes 0-2 only (& 2 Same first, then & 4 None, else Reversed);
 	// the target line at 0x50 with "(Has extra message data)" when the request holds a bit other than 1. The payload: flags +20, Mode +24, Time +28 (16.16 s), request +44
 	puts("52 Binary Switch's lines (FUN_0052d700 0x52d7d5-0x52d8e8; S-K52-2):");

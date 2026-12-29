@@ -1,6 +1,6 @@
 // host_movable_entry_point_test.cpp: movable.h's ENTRY POINT adapter (openinteng/modes/waypoint/movable_entry_point.cpp) on a stock level: a marker's place read (the same as EntryMarkers_Of's), a new
 // place written through EntryMarkers_Move (the Fly's stop, FUN_0058a6b0) and read back as the level now holds it, the place it already has written as nothing, no turn,
-// a saved copy taken by the game's own loader, and a marker or module that is none refused. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own
+// a saved copy taken by the game's own loader, and a marker or module that is none refused. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_movable_entry_point_test.args builds it; host_movable_entry_point_test <level file> [...]. A non-zero result means a check failed.
@@ -21,6 +21,9 @@
 #include "movable.h"
 #include "entry_markers.h"
 #include "object_edit.h"
+#include "given_paths.h"   // GivenScratchFolder: the scratch folder the runner gives, made whole and checked
+
+static std::string scratchFolder;   // the runner's scratch folder ({OUT}): every file this test makes goes under it
 
 static int checks = 0, checksFailed = 0;
 
@@ -198,6 +201,16 @@ static void TestFile(std::string const &path, std::string const &folder, int *wi
 
 int main(int argc, char **argv)
 {
+	// the first word is the scratch folder ({OUT}), made whole and checked; the levels (when the test is given any) follow it, so the words are taken from the next one on
+	if (argc < 2 || !GivenScratchFolder(argv[1], &scratchFolder))
+	{
+		printf("  FAILED  usage: host_movable_entry_point_test <a scratch folder> <levels...>: nothing was tested\n");
+		return 1;
+	}
+
+	argv++;   // (argv[0] is now the scratch folder's word; argv[1] is the first level, as it was)
+	argc--;
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 2)
@@ -206,7 +219,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
-	std::string const folder = "movable_entry_point_test_" + std::to_string(GetCurrentProcessId());
+	std::string const folder = scratchFolder + "\\movable_entry_point_test_" + std::to_string(GetCurrentProcessId());
 
 	if (!CreateDirectoryA(folder.c_str(), 0))
 	{

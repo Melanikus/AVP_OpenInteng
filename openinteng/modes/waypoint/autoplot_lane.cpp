@@ -1,4 +1,4 @@
-// See autoplot_lane.h. Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// See autoplot_lane.h. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "autoplot_lane.h"
 
 #include <math.h>
@@ -452,7 +452,7 @@ namespace host
 						broken.insert("L " + std::to_string((unsigned long long)i) + " " + std::to_string((unsigned long long)j));
 					}
 
-					// the climb from each doorway floor box: only when asked (a floor alien that walks is no stall and no back place, the gate's measure; Bishop 11-20)
+					// the climb from each doorway floor box: only when asked (a floor alien that walks is no stall and no back place, the gate's measure; 11-20)
 					for (size_t n = 0; climbs && i < plan.doorFloors.size() && n < plan.doorFloors[i].size(); n++)
 					{
 						int32_t const f = plan.doorFloors[i][n];

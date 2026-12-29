@@ -1,6 +1,6 @@
-// verify_jpeg: MAKES the JPEG picture acceptance-texture-import-jpeg drops on the editor (Drake 2026-11-24, the owner's "Add JPEG in beta.0"). The repository
+// verify_jpeg: MAKES the JPEG picture acceptance-texture-import-jpeg drops on the editor (2026-11-24, the owner's "Add JPEG in beta.0"). The repository
 // holds no picture; Node, which makes the PNG of acceptance-texture-import, has no JPEG encoder; so this asks Windows' own (WIC's JPEG encoder) for one.
-// Written 2026-11-24 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_jpeg.exe make <a new .jpg file> <side>
 //   a <side> x <side> JPEG (8 to 2048) of a smooth blue-green ramp, 24-bit, baseline, written as a NEW file: a file already there is never written over
@@ -16,6 +16,7 @@
 
 #include <windows.h>
 #include <wincodec.h>
+#include "checker_arguments.h"
 
 namespace
 {
@@ -57,6 +58,17 @@ namespace
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_jpeg", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 4 || strcmp(argv[1], "make") != 0)
 	{
 		return Failed("use: make <a new .jpg file> <side>");

@@ -1,4 +1,4 @@
-// verify_chooser.cpp: the check program of acceptance-shape-chooser.txt (Vasquez, 2026-11-16): the level saved by Save a copy after Create > With shape > Choose is read back through the game's own loader. The copy has
+// verify_chooser.cpp: the check program of acceptance-shape-chooser.txt (2026-11-16): the level saved by Save a copy after Create > With shape > Choose is read back through the game's own loader. The copy has
 // exactly one object more than the original, that object is named as the scenario typed, and its shape is the one the chooser showed (the outside file's name, as the chooser lists it).
 // USAGE: verify_chooser <original> <copy> <object name> <shape name>
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -17,6 +17,7 @@
 #include "chunk_object.hpp"
 #include "level_file.h"
 #include "shape_chooser.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -72,6 +73,17 @@ static size_t CountObjects(OpenLevelFile *file)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_chooser", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 5)

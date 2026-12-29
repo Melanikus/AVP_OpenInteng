@@ -1,9 +1,8 @@
-// The modules' forms (strategy_forms.h): 51 Lift, 50 Door, 57 Airlock, 59 Switch Door, 54 Platform Lift, 75 Fan, 64 Lighting Effects. Written 2026-11-24 by Melanikus
-// (Vasquez, the empty start; Drake writes the rows) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The modules' forms (strategy_forms.h): 51 Lift, 50 Door, 57 Airlock, 59 Switch Door, 54 Platform Lift, 75 Fan, 64 Lighting Effects. Written 2026-11-24 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each kind's rows say what its page said (strategy_views.cpp), in inteng's own words, with the same fields, limits and writers: a kind answers true here only once its form is
-// complete and tested (its acceptance), and any other kind keeps inteng's page. Switched on so far: 75 Fan, 54 Platform Lift, 50 Door (Drake 2026-11-24), 59 Switch Door
-// (Drake 2026-11-25).
+// complete and tested (its acceptance), and any other kind keeps inteng's page. Switched on so far: 75 Fan, 54 Platform Lift, 50 Door (2026-11-24), 59 Switch Door
+// (2026-11-25).
 
 #include "strategy_forms.h"
 
@@ -39,7 +38,7 @@ namespace
 	// (the model keeps them x 65536), the wind -1000 to 1000 percent
 	void FanRows(std::vector<host::StrategyFormRow> *rows)
 	{
-		// the labels short enough for the form's label column (about 19 letters, Dietrich's MUST on 679b0594): the range words beside each box give the limits
+		// the labels short enough for the form's label column (about 19 letters, the MUST on 679b0594): the range words beside each box give the limits
 		rows->push_back(NumberRow("Speed up time", "speed_up_time", 1, 999));
 		rows->push_back(NumberRow("Slow down time", "slow_down_time", 1, 999));
 		rows->push_back(NumberRow("Wind strength", "fan_wind_strength", -1000, 1000));
@@ -75,7 +74,7 @@ namespace
 
 	void DoorRows(std::vector<host::StrategyFormRow> *rows)
 	{
-		// DEBT: a door holding both bits 2 and 8 (drawn by the page as a proximity door) shows the first row whose bits are set, as the builder picks one; a door holding NEITHER (the page said "Proximity door") shows an empty box until one is picked (Frost's NIT on 97838ed8)
+		// DEBT: a door holding both bits 2 and 8 (drawn by the page as a proximity door) shows the first row whose bits are set, as the builder picks one; a door holding NEITHER (the page said "Proximity door") shows an empty box until one is picked (the NIT on 97838ed8)
 		rows->push_back(BitsRow("Door", "DoorFlags", 0xA, { { "Proximity door", 0x2 }, { "Switch activated door ('lift door')", 0x8 } }));
 
 		host::StrategyFormRow locked = BitsRow("Lock", "DoorFlags", 0x1, { { "Door is not locked", 0 }, { "Door is locked", 0x1 } });
@@ -88,7 +87,7 @@ namespace
 		rows->push_back(locked);
 		rows->push_back(way);
 		rows->push_back(open);
-		// labels that fit the form's label column (as the Fan's: Dietrich's MUST on 679b0594); the range words beside each box give the limits in seconds
+		// labels that fit the form's label column (as the Fan's: The MUST on 679b0594); the range words beside each box give the limits in seconds
 		rows->push_back(DoorTimeRow("Time take to open", "TimeToOpen"));
 		rows->push_back(DoorTimeRow("Time take to close", "TimeToClose"));
 	}

@@ -1,8 +1,8 @@
-// host_autoplot_entry_reach_test.cpp: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (autoplot_entry_reach.h; Bishop's spec (a) 11-21).
+// host_autoplot_entry_reach_test.cpp: AN ENTRY'S REACH TOWARD ITS DOORWAY'S TOP NEVER HOLDS ANOTHER BOX'S AIM (autoplot_entry_reach.h; the spec (a) 11-21).
 // The three refused Genshd1 modules whose tall entry swallowed another box's aim, from their own plot (dietrich-proof/floor-trenchb-closers-whole-on, dc953952):
 // each entry's box (the plot's max minus 1: the loader's), every other box's aim, and the entry's ceiling band from the real roofs (lanes33 cells on the stock
 // level: the flat roof over all its floor cells, the band from 200 into it to 450 under it). And strwll01's door0 entry, 16.2 m tall, which holds no aim: untouched.
-// Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Written 2026-11-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 
 #include <string>
@@ -80,7 +80,7 @@ static void Entry(char const *name, double const lo0[3], double const hi0[3], do
 	Check(none, std::string(name) + ": no other box's aim held by the entry but in its band");
 }
 
-// ONLY WHERE THE REPAIR CAN'T (Bishop's (a') 11-21): the boxes of a module as the planner has them when the stretch is cut (the entries whole, each aim the planner's
+// ONLY WHERE THE REPAIR CAN'T (the (a') 11-21): the boxes of a module as the planner has them when the stretch is cut (the entries whole, each aim the planner's
 // own: dc953952's plot, an aim the repair moved there put back where the planner had it)
 struct Row
 {

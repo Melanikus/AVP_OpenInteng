@@ -1,4 +1,4 @@
-// message_numbers.cpp: see message_numbers.h. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// message_numbers.cpp: see message_numbers.h. Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 #include "message_numbers.h"
 

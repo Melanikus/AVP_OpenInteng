@@ -1,5 +1,5 @@
 // verify_copyover: the check of a scenario that used Light Sourcing's O with PLACED lights (inteng's FUN_004acf30 0x4ad34e-0x4ad3f5; light-closeout-frost.md TB-L1), read back through the game's own
-// loader. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: openinteng/modes/light-sourcing/light_keys.h LightCopyOver.
+// loader. Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: openinteng/modes/light-sourcing/light_keys.h LightCopyOver.
 //
 // USE: verify_copyover.exe <opened level> <copy> <set light A (from 1)> <lamp A> <set light B (from 1)> <lamp B> <lamp C>
 // The scenario: C on lamp A, O on set light A (a placed light over a light of the set); C on set light B, O on lamp B (a light of the set over a placed light); C on lamp A, O on lamp C (placed over
@@ -25,6 +25,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "light_edit.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -120,6 +121,17 @@ static uint32_t const NoPreLight = 0x300;
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_copyover", argc, argv, 7, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 8)
 	{
 		printf("verify_copyover: <opened level> <copy> <set light A> <lamp A> <set light B> <lamp B> <lamp C>\n");

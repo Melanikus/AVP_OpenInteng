@@ -1,6 +1,6 @@
 // verify_colour.cpp: the Texture Map colour scenarios' check (Shift+K / Ctrl+K, TM-B). Usage: verify_colour.exe <copy before> <copy after> <count> <colour word, hex>: the game's own loader
 // takes both; every shape has the same points and polygons in both; EXACTLY <count> polygons differ, and each of them is now a plain polygon (engine type 2) of that colour word with its
-// corners, normal and flags as they were; every other polygon is number for number the same. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// corners, normal and flags as they were; every other polygon is number for number the same. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,6 +18,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "shape_edit.h"
+#include "checker_arguments.h"
 
 HANDLE avp_CreateFile(const char *n, DWORD a, DWORD s, LPSECURITY_ATTRIBUTES sa, DWORD c, DWORD f, HANDLE m) { return CreateFileA(n, a, s, sa, c, f, m); }
 DWORD avp_GetFileAttributes(const char *n) { return GetFileAttributesA(n); }
@@ -65,6 +66,17 @@ static bool ReadShapes(char const *path, std::map<int32_t, model::ShapeModel> *s
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_colour", argc, argv, 4, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 5)
 	{
 		printf("usage: verify_colour.exe <copy before> <copy after> <count> <colour word, hex>\n");

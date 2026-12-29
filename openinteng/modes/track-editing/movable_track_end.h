@@ -1,4 +1,4 @@
-// movable_track_end.h: where movable.h's TRACK SECTION END adapter (movable_track_end.cpp) finds the track being edited. Written 2026-11-18 by Melanikus (Frost) for
+// movable_track_end.h: where movable.h's TRACK SECTION END adapter (movable_track_end.cpp) finds the track being edited. Written 2026-11-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Track Editing keeps the track in memory while it is edited (track_editor.h TrackEditor::working) and writes it to the level only at Stop Track Edit, so a section end is

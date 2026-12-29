@@ -1,7 +1,7 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-25, my review of Frost's a077bbe4): A NUMBER BOX ON SOME BITS SHOWS ITS OWN BITS. An E page's Integrity row (strategy_forms_paths.cpp,
+# ACCEPTANCE (red first; 2026-11-25, my review of the a077bbe4): A NUMBER BOX ON SOME BITS SHOWS ITS OWN BITS. An E page's Integrity row (strategy_forms_paths.cpp,
 # the Placed object page) is a Number on bits 7 to 14 of the page's data (mask 0x7f80, shift 7: StrategyView_RequestIntegrity's rule). The form wrote it right, but its box showed
 # the WHOLE data: with Integrity 7, "Set integrity" (bit 0) and "Change type to standard" (bit 1), the data is 7 << 7 | 1 | 2 = 899, and the box said "899" where the page says 7.
-# Frost's setup (acceptance-strategy-eform-message-light): Derelict's "V fan off tank01" (a Multiple Target Switch), the light LIGHTcomm01c appended as its target, Extra data...:
+# The setup (acceptance-strategy-eform-message-light): Derelict's "V fan off tank01" (a Multiple Target Switch), the light LIGHTcomm01c appended as its target, Extra data...:
 # Integrity 7, type standard, Ok; then Extra data... again: the box must read 7, and Ok with nothing changed writes nothing (the words are the ones it opened with).
 # RED before the fix: "899|Change type to standard".
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF

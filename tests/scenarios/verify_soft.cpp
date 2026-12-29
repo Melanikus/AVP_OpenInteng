@@ -1,4 +1,4 @@
-// verify_soft: the check of the Edge > Soft scenario (tests/scenarios/light-soft.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15 by Melanikus (Drake)
+// verify_soft: the check of the Edge > Soft scenario (tests/scenarios/light-soft.txt): the level the hidden editor run saved as a copy, read with the game's own loader. Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_soft.exe <the level the editor opened> <the copy it saved> <the angle typed>
@@ -24,6 +24,7 @@
 #include "level_chunks.h"
 #include "shape_edit.h"
 #include "shape_soften.h"
+#include "checker_arguments.h"
 
 static int checksFailed = 0;
 
@@ -107,6 +108,17 @@ static double ScaleOf(OpenLevelFile &level)
 
 int main(int argc, char **argv)
 {
+	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
+	{
+		std::string const refused = checker_arguments::Refusal("verify_soft", argc, argv, 3, {});
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("verify_soft: give the level, its copy and the angle typed\n");

@@ -1,7 +1,7 @@
-# ACCEPTANCE (red first): the collector's members are drawn RED while it runs (Frost, 2026-11-17; strategy-data.md S-62). inteng's collector FUN_00526bf0 marks every object it adds
+# ACCEPTANCE (red first): the collector's members are drawn RED while it runs (2026-11-17; strategy-data.md S-62). inteng's collector FUN_00526bf0 marks every object it adds
 # with FUN_00529470 (the block's 0x40000000, drawn 0xff0000 by FUN_004a7cd0 0x4a7eca), and takes the mark off each at its end; Copy Strategy took the SOURCE's red off before it
 # (FUN_00528340 0x5283a5) and gives it back after (0x5285bd). Ours drew the members in their strategy's green, and the source stayed red.
-# His path: Fall, Strategy Data, Find Object pulse0, the pop-up's Copy Strategy, a click on screen1 (1.5 m in front of it, it fills the view's middle): screen1 is RED, not green.
+# The path: Fall, Strategy Data, Find Object pulse0, the pop-up's Copy Strategy, a click on screen1 (1.5 m in front of it, it fills the view's middle): screen1 is RED, not green.
 #ini ViewDistance=100000000
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
 pictures on

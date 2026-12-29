@@ -1,7 +1,6 @@
 // autolink_run.h: AutoLink's DRIVER, the work behind Module Linking's AutoLink > Module / Environment (inteng's FUN_004c8930), split as the team agreed
 // (AvP-docs\director\autolink-interfaces-2026-11-16.md sections 4, 5 and 5b): the WORKER part says which pictures are made, with which records drawn, and what
-// each picture puts in the tree (no tree, no file, no device: any thread); the FRAME part is the one writer of the link trees. Written 2026-11-16 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// each picture puts in the tree (no tree, no file, no device: any thread); the FRAME part is the one writer of the link trees. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (rows ML-A-1 and ML-A-7 of AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md, read on listing-all-2):
 // - FUN_004c8930, for module a (made current by FUN_004c10c0(a, deleteOld, 0)): when a stand-in s stands for a (DAT_00704330[s] == a, the first such s from 0),

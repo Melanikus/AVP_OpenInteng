@@ -1,5 +1,5 @@
-# ACCEPTANCE: the OBJECT PLACEMENT close-out's Platform Lift chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; Drake 2026-11-17): a PLATFORM LIFT (54) given
-# its settings and a SWITCH placed beside it that targets it, saved and read back, on his path on Genshd1 (a read-only stock copy, the file opened as a double click):
+# ACCEPTANCE: the OBJECT PLACEMENT close-out's Platform Lift chain (AvP-docs/director/strategy-100/PLAN.md THEN, "switch / door / lift objects"; 2026-11-17): a PLATFORM LIFT (54) given
+# its settings and a SWITCH placed beside it that targets it, saved and read back, on the path on Genshd1 (a read-only stock copy, the file opened as a double click):
 # 1. Object Placement: Object > Find opslev01 (a Binary Switch), the view put 3 m to the side of the lift liftplt (Strategy Data's Find Object > liftplt puts the camera at -72772 2325 102559,
 #    turn 0, 6553 back from the lift along z), P: "chainLs" made at the view, a copy of the whole switch. Mode > Exit (saves).
 # 2. Strategy Data: Find Object liftplt (a Platform Lift, flags 0), the right button's Edit Strategy, line 1 clicked (S-K54-1): "Starts disabled".
@@ -43,7 +43,7 @@ expect-field camera -72772 2325 102559 0 0
 click-win 500 300 right
 click-popup 3
 wait 400
-# (Drake 2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
+# (2026-11-24: the Platform Lift edits in a FORM now, strategy_forms_modules.cpp PlatformRows: its two bits are drop-downs, written as they are picked)
 expect-dialog liftplt : Platform Lift
 expect-dialog-text Starts enabled|Once enabled , continues working until switched off
 click-combo 1
@@ -95,5 +95,5 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} liftplt flags 1 also chainLs also area
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainLs targets 1 target.0 liftplt target_request.0 1 also liftplt also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} liftplt flags 1 also chainLs also area
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainLs targets 1 target.0 liftplt target_request.0 1 also liftplt also area

@@ -1,6 +1,6 @@
 // shape_model.h: a shape's points, polygons, normals and extents, read from the bytes of its chunks and put back into bytes. P11, the base of
 // the shape-editing items (Merge Objects, Fix tears, Recalculate Normals and Extents, Recentre Shape, Replace shape, Rescale, the Texture Map
-// mode's face selection). Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// mode's face selection). Written 2026-11-15 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. A shape (a REBSHAPE chunk) holds, among others, these chunks (avpx avpx/engine/files/chunk_shape.cpp):

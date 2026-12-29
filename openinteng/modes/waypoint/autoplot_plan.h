@@ -1,6 +1,6 @@
-// autoplot_plan.h: AUTO-PLOT ALIEN WAYS, the generator (Bishop's design 11-18, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md; the owner's addition, to honour the artists who
+// autoplot_plan.h: AUTO-PLOT ALIEN WAYS, the generator (the design 11-18, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md; the owner's addition, to honour the artists who
 // set the paths by hand): the ways AvPx's own pathfinder found through one AI module (autoplot_grid.h, Drake's) made into STOCK alien waypoints, boxes and links, that the Steam game routes
-// on as they are. Pure: ways in, a waypoint list out, a test can drive it with made-up ways. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// on as they are. Pure: ways in, a waypoint list out, a test can drive it with made-up ways. Written 2026-11-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES (the design's, from the stock game's own code):
@@ -10,7 +10,7 @@
 //   - each centre (the place an NPC steers to) inside ITS OWN box only, and clear of the faces it shares with others (the straddle stall);
 //   - links written both ways, their numbers inside the list; 0x4 (aliens only) on every link that touches a wall or a ceiling stretch, including the step back down to the floor; the floor
 //     route's links plain, so marines, predators and praetorians (who skip 0x4) still go; no 0x8 (a large-target link into a box with no room crashes the stock game).
-// THE STOCK PRICE (Bishop 11-18, from the game's code): every box weighs 5 on load whatever its size and the search adds each next box's weight (projload.cpp:2395, bh_waypoint.cpp:780),
+// THE STOCK PRICE (11-18, from the game's code): every box weighs 5 on load whatever its size and the search adds each next box's weight (projload.cpp:2395, bh_waypoint.cpp:780),
 // so a route costs its BOX COUNT. "Floor is lava" in stock: the floor is many small boxes and the climbing route a few LONG ones (the owner's "highways"), floor and climbing never made
 // one box. And an NPC or its target in no box drops the waypoints and runs straight (bh_waypoint.cpp:110-131), so the floor a marine walks on is COVERED: given the grid's floor cells
 // (AutoPlotFloor), the floor is tiles of them (kAutoPlotFloorTile across at least, larger only to stay under 99), the ways' floor stretches are not used, each climbing stretch is a
@@ -45,8 +45,8 @@ namespace host
 	int32_t const kAutoPlotReach = 1500;       // off the floor: the alien's body, a marine's (his test corners: the floor and 1200 up) and the player's chest (the target)
 	int32_t const kAutoPlotClimbReach = 450;   // off a wall or a ceiling: a climbing alien's test corner that touches it is all a box needs to hold (THE LANES, below)
 	int32_t const kAutoPlotInto = 200;         // into the surface
-	// THE LANES (Bishop 11-19, the owner's "continuous lanes across modules": an alien on a module's ceiling stays up through the doorway into the next one's ceiling). The
-	// stock code's rules (Drake's and Dietrich's readings, the same): more than 8 m from the player an approaching alien has gravity on every frame unless the route's FIRST
+	// THE LANES (11-19, the owner's "continuous lanes across modules": an alien on a module's ceiling stays up through the doorway into the next one's ceiling). The
+	// stock code's rules (the and the readings, the same): more than 8 m from the player an approaching alien has gravity on every frame unless the route's FIRST
 	// link is aliens-only (bh_near.cpp:904-906, 1036-1042; AlienIsEncouragedToCrawl, bh_waypoint.cpp:877-900); no link at all when its box also holds its target
 	// (start == last, bh_waypoint.cpp:154) or when no box holds it; which boxes hold it: its 8 test corners, +-450 in x and z, y at its position and 900 above (WaypointContainsNPC;
 	// CE_ALIEN), and its collision box never turns (dynamics.cpp:5568-5613), so on a ceiling it hangs with its position 900 under it: corners AT the ceiling and 900 below.
@@ -54,33 +54,33 @@ namespace host
 	// kAutoPlotLaneBack inside this AI module to kAutoPlotLaneOver past the doorway's middle (more than the corners' 450: the next module's door box holds the alien the moment
 	// its module changes; Drake), down kAutoPlotLaneDrop under the soffit, its centre inside it, linked aliens only; the exit point's own box under it with its top at least
 	// kAutoPlotHangClear under the soffit, so a crawling alien is never in the box of its target; and every floor box under a ceiling box cut to kAutoPlotHangClear under it
-	int32_t const kAutoPlotExitPast = 100;       // an exit point lies about this far past its doorway's middle (Frost's measures: about 100 inside the next module)
+	int32_t const kAutoPlotExitPast = 100;       // an exit point lies about this far past its doorway's middle (the measures: about 100 inside the next module)
 	int32_t const kAutoPlotSkyPast = 1500;       // OPEN SKY PER DOORWAY: the floor this far past a doorway's middle is where the lane would go on (past a soffit's depth)
-	int32_t const kAutoPlotSoffitLower = 100;    // THE DOORWAY'S TOP IS THE LOWER CEILING (Drake's gate 11-20): a roof polygon over the exit point or the point back more than this
+	int32_t const kAutoPlotSoffitLower = 100;    // THE DOORWAY'S TOP IS THE LOWER CEILING (the gate 11-20): a roof polygon over the exit point or the point back more than this
 	                                             // under the ceiling cell found for the soffit is the doorway's top (medoor02: a 3.9 m lintel with no cell, a 5.8 m cell further back)
 	int32_t const kAutoPlotCeilingLook = 64000;  // the ceiling over a floor cell looked for this far up (any height: the grid holds it to its own most; OPEN SKY is no ceiling at all)
-	int32_t const kAutoPlotSoffitLook = 6500;   // Genshd1's exit points are at floor level, under ceilings of 3.9 m (chain A) and 5.8 m (chain B): Vasquez's corridor map
+	int32_t const kAutoPlotSoffitLook = 6500;   // Genshd1's exit points are at floor level, under ceilings of 3.9 m (chain A) and 5.8 m (chain B): The corridor map
 	int32_t const kAutoPlotLaneBack = 1200;
 	int32_t const kAutoPlotLaneOver = 600;
 	int32_t const kAutoPlotLaneDrop = 450;
 	int32_t const kAutoPlotHangClear = 1000;
-	int32_t const kAutoPlotHangLeast = 920;   // A PURE TARGET (Drake's gate 11-20, office01's exit 0, 981 under its doorway's top): an exit point at least this far under the
+	int32_t const kAutoPlotHangLeast = 920;   // A PURE TARGET (the gate 11-20, office01's exit 0, 981 under its doorway's top): an exit point at least this far under the
 	                                          // doorway's top (a hanging alien's low corners are 900 under it, CE_ALIEN's CrouchingTop; 20 more for the file's rounding)
 	                                          // keeps its lane: its own box's top at the exit point itself, where kAutoPlotHangClear would leave the point out
-	int32_t const kAutoPlotBandEdge = 20;     // A PURE TARGET IN THE HANGING BAND (Drake's gate 11-20: Object11 exit 1 874 under its doorway's top, BLOCK-10 exit 3 841, start
+	int32_t const kAutoPlotBandEdge = 20;     // A PURE TARGET IN THE HANGING BAND (the gate 11-20: Object11 exit 1 874 under its doorway's top, BLOCK-10 exit 3 841, start
 	                                          // and tolift 779): an exit point this far inside the band between a hanging alien's two corner heights (the doorway's top and
 	                                          // kAutoPlotCornerHeight under it) keeps its lane, its own box held inside that band, clear of both corners by this much
 	int32_t const kAutoPlotAimPast = 1000;    // the exit point's own box's centre this far past the doorway's middle (Drake: an aim straight under the alien stops it)
-	// THE DOORWAY START (Drake's hand2, Bishop 11-19 "fold it into v2"). The stock heading (bh_waypoint.cpp after FindBestRoute): held by one box an alien heads for the
+	// THE DOORWAY START (the hand2, 11-19 "fold it into v2"). The stock heading (bh_waypoint.cpp after FindBestRoute): held by one box an alien heads for the
 	// route's second box's centre, by two or more for its start's own centre until it holds that place. At a doorway a floor alien is in the exit box too (Genshd1's exit
-	// points about 310 over the floor), and v2d's exit box was the route's start, its centre past the doorway: the alien headed back out (Drake's lanes up on v2d: Ops01's
+	// points about 310 over the floor), and v2d's exit box was the route's start, its centre past the doorway: the alien headed back out (the lanes up on v2d: Ops01's
 	// boxes 81 and 78, opscen03's 72). So: the door box's centre kAutoPlotDoorAimPast past the doorway's middle; the ceiling's box over the doorway's floor its centre in
 	// the wall-ceiling corner just inside (kAutoPlotCornerIn in, beside the door box), so an alien heading for it walks into a wall and climbs; each floor box at the
 	// doorway (its near face within kAutoPlotDoorFloorReach of the middle) linked aliens only to the ceiling's box over it, and not to the exit box, which links the floor
 	// boxes past them instead and the ceiling only through the door box: the floor box at the doorway is the route's start, one box fewer than the exit box's
 	int32_t const kAutoPlotDoorAimPast = 300;
 	int32_t const kAutoPlotCornerIn = 300;
-	int32_t const kAutoPlotCornerInWall = 100;   // the corner centre this far into the side wall past the station's cell (Drake's hand2: 100 into the -z wall)
+	int32_t const kAutoPlotCornerInWall = 100;   // the corner centre this far into the side wall past the station's cell (the hand2: 100 into the -z wall)
 	int32_t const kAutoPlotDoorFloorReach = 900;
 	int32_t const kAutoPlotCornerHeight = 900;   // a standing alien's two test corner heights: its feet and this over them (WaypointContainsNPC; the pure target box is between them)
 	double const kAutoPlotFloorLook = 1500.0;     // the floor under an exit point looked for this far round it (x and z)
@@ -148,7 +148,7 @@ namespace host
 		bool throughFound = false;
 		int32_t middle[3] = { 0, 0, 0 };
 		double through[2] = { 0.0, 0.0 };   // x, z: 1 long
-		// THE CLIMB STATION (a far alien lands upright on the floor at the exit point, Vasquez's drop audit S3): an alien way from the exit point to a side wall, up it, onto the
+		// THE CLIMB STATION (a far alien lands upright on the floor at the exit point, the drop audit S3): an alien way from the exit point to a side wall, up it, onto the
 		// ceiling (given among the ways); its top, the first ceiling point. The door box reaches across to it and its centre is over it: an alien in the exit box heads for
 		// the door box's centre, so it walks to that wall and climbs (a centre straight overhead would stall it: NPCSetVelocity drops the part along its up axis)
 		bool stationFound = false;
@@ -156,7 +156,7 @@ namespace host
 	};
 
 	// The floor a marine stands on in the AI module, as the grid has it: every cell's floor point (the world's mm, y down) and the cells' edge (mm). And THE CEILING over it
-	// (THE LANES, Drake's rule from his hand-built Ops01, 11-19: the route with the fewest boxes wins, so a lane holds where the ceiling is a few long boxes edge to edge and
+	// (THE LANES, the rule from a hand-built Ops01, 11-19: the route with the fewest boxes wins, so a lane holds where the ceiling is a few long boxes edge to edge and
 	// the floor under it many): the grid's ceiling cell straight over each floor cell where there is one (AutoPlotGrid_CeilingOver, the world's mm, y down). With these the
 	// ceiling is tiled too, in squares from kAutoPlotCeilingTile across, and the ways give only the walls
 	struct AutoPlotFloor
@@ -168,11 +168,11 @@ namespace host
 		std::vector<std::vector<int32_t> > standFloors;   // every floor a marine stands on under the AI module's ceiling, of ANY module or still object (a platform): the lane boxes keep over their standing heads too
 		bool boxFound = false;                // THE VOLUME SHAPE: the AI module's own box (its modules' boxes together, the world's mm): how far its sides reach past the floor
 		int32_t boxLo[3] = { 0, 0, 0 }, boxHi[3] = { 0, 0, 0 };
-		bool crawl = false;                   // CRAWL CELLS (Frost 11-20): the cells are Drake's AutoPlotGrid_CrawlCells (no cell a marine stands on: a duct): the levels' rule shapes it
+		bool crawl = false;                   // CRAWL CELLS (11-20): the cells are the AutoPlotGrid_CrawlCells (no cell a marine stands on: a duct): the levels' rule shapes it
 	};
 
 	// CONSOLIDATED (the owner 11-20: "the game is not dealing well with discreet squares"): the ceiling in lanes of up to two highway stretches, the floor's tiles merged into rectangles
-	// of at most kAutoPlotFloorMost a side, a third of it: the route with the fewest boxes is still the ceiling's (Drake's floor price, kept), with far fewer boxes
+	// of at most kAutoPlotFloorMost a side, a third of it: the route with the fewest boxes is still the ceiling's (the floor price, kept), with far fewer boxes
 	int32_t const kAutoPlotCeilingTile = 60000;   // THE LONG PATHS (the owner 11-20: "an auto planner to generate the long paths"): a flat ceiling one lane its whole length
 	int32_t const kAutoPlotTallClimb = 6000;     // a corner centre higher than this over the doorway floor: a wall within reach is climbed first (a tall room)
 	int32_t const kAutoPlotLaneRise = 3000;      // a lane box's ceiling may rise this much in all (a ramp), its heights never further apart than a climbing alien's reach

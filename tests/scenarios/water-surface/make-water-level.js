@@ -4,15 +4,20 @@
 // decades from now has the game's levels and this file, nothing else). It runs fresh before every run of the scenario (make-level). Written 2026-12-06 for
 // the AvP port, for the 18 water scenarios that opened copies made by hand in a developer's folder.
 //
-// IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as check-water.js): the recipe is one of the four names below, and each has its own fixed file names,
+// IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as check-water.js): the recipe is one of the six names below, and each has its own fixed file names,
 // read and written inside the folder it is run in.
 //   plain-derelict   avp_rifs/Derelict.RIF as it is, into water-made/plain/Derelict.RIF: the scenario's own copy, opened by its whole path from outside
-//                    avp_rifs as a player opens his own map, so a Save written over the opened file lands on it, never on the data folder's level
+//                    avp_rifs as a player opens their own map, so a Save written over the opened file lands on it, never on the data folder's level
 //   plain-genshd1    avp_rifs/Genshd1.RIF the same way, into water-made/plain/Genshd1.RIF
 //   pool-derelict    Derelict unpacked, with one water surface added at its end (x -7750 to 70672, z -142670 to 3708, at y 1014, the stock picture 4
 //                    repeated every 16 m), into water-made/pool/Derelict.RIF
 //   pool-genshd1     Genshd1 unpacked, with one water surface added at its end (x -57755 to -17755, z 108424 to 128424, at y -16758, the stock picture
 //                    4 repeated every 16 m), into water-made/pool/Genshd1.rif. Its edge at z 108424 runs through the sound shftrn2
+//   flood-layout2-derelict   Derelict unpacked, with one AVPXFLOD record (the level's look and play: avpx/game/weather-water/flood_settings.h) at its end in a LAYOUT
+//                    NEWER than the game and the editor write (2): water, every field of the table -1, the four reserved numbers 0, and two numbers more as a later
+//                    layout would hold them; into water-made/flood-layout2/Derelict.RIF. The editor's look and play form must refuse to write over it (avpx_flood.h)
+//   flood-fog-derelict   Derelict unpacked, with one AVPXFLOD record of layout 1 at its end: water, the height fog ON (the field at body byte 12), every other field -1;
+//                    into water-made/flood-fog/Derelict.RIF. The game's load puts the fog on, and the editor's form must still call the fog's "game's own" OFF
 // The two surfaces are byte for byte the ones in the copies made by hand (an AVPXWATR version 1 record each, in one AVPXDATA chunk, the layout
 // openinteng/modes/object-placement/avpx_water.h reads; tests/scenarios/water-surface/check-water.js reads it back the same way). The plain levels are byte for byte the copies
 // made by hand. The pool levels are the game's own levels unpacked (REBINFF2), as AvPx and the editor read them, every chunk but the new one byte for byte
@@ -44,7 +49,14 @@ const kRecipes = {
 	'plain-genshd1': { from: kGenshd1, folder: 'water-made/plain', name: 'Genshd1.RIF', water: null },
 	'pool-derelict': { from: kDerelict, folder: 'water-made/pool', name: 'Derelict.RIF', water: [-7750, -142670, 70672, 3708, 1014, 16000, 4] },
 	'pool-genshd1': { from: kGenshd1, folder: 'water-made/pool', name: 'Genshd1.rif', water: [-57755, 108424, -17755, 128424, -16758, 16000, 4] },
+	'flood-layout2-derelict': { from: kDerelict, folder: 'water-made/flood-layout2', name: 'Derelict.RIF', water: null, floodLayout: 2 },
+	'flood-fog-derelict': { from: kDerelict, folder: 'water-made/flood-fog', name: 'Derelict.RIF', water: null, floodLayout: 1, floodSet: { at: 12, value: 1 } },
 };
+
+// AVPXFLOD's layout 1 (flood_settings.h THE LAYOUT): after the version and the material, the table's eleven fields, then four reserved numbers
+const kFloodFields = 11;
+const kFloodReserved = 4;
+
 
 function refuse(why) {
 	console.log('make-water-level: REFUSED: ' + why);
@@ -151,6 +163,21 @@ function waterChunk(numbers) {
 	return Buffer.concat([heading, record]);
 }
 
+// One AVPXDATA chunk holding one AVPXFLOD record of that layout (breaking number 0): water, every field -1 (the game's own) but the one set (its byte in the body, flood_settings.h
+// THE LAYOUT, and its value), the reserved numbers 0, and for a layout past 1 two numbers more, 0, as a later layout's new fields would sit there
+function floodChunk(layout, set) {
+	const numbers = [layout, 1].concat(new Array(kFloodFields).fill(-1), new Array(kFloodReserved).fill(0), layout > 1 ? [0, 0] : []);
+	if (set) numbers[set.at / 4] = set.value;
+	const record = Buffer.alloc(12 + 4 * numbers.length);
+	record.write('AVPXFLOD', 0, 'latin1');
+	record.writeInt32LE(record.length, 8);
+	numbers.forEach((number, i) => record.writeInt32LE(number, 12 + 4 * i));
+	const heading = Buffer.alloc(12);
+	heading.write('AVPXDATA', 0, 'latin1');
+	heading.writeInt32LE(12 + record.length, 8);
+	return Buffer.concat([heading, record]);
+}
+
 // the recipe asked for, found among the table's own names, so every file name used below is the table's and none comes from the command line
 const asked = process.argv[2];
 let recipeName = null;
@@ -163,13 +190,13 @@ const recipe = kRecipes[recipeName];
 const raw = levelFile(recipe.from);
 let made = raw;
 
-if (recipe.water) {
+if (recipe.water || recipe.floodLayout) {
 	const data = plainLevel(raw, recipe.from.file);
-	made = Buffer.concat([data, waterChunk(recipe.water)]);
+	made = Buffer.concat([data, recipe.water ? waterChunk(recipe.water) : floodChunk(recipe.floodLayout, recipe.floodSet)]);
 	made.writeInt32LE(made.length, 8);
 }
 
 fs.mkdirSync(recipe.folder, { recursive: true });
 fs.writeFileSync(recipe.folder + '/' + recipe.name, made);
 console.log('make-water-level: ' + recipeName + ': ' + recipe.folder + '/' + recipe.name + ', ' + made.length + ' bytes, from ' + recipe.from.file +
-	(recipe.water ? ', with one water surface' : ', as it is'));
+	(recipe.water ? ', with one water surface' : recipe.floodLayout ? ', with one look and play record of layout ' + recipe.floodLayout : ', as it is'));

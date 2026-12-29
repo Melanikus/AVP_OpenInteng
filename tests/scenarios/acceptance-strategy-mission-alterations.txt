@@ -1,4 +1,4 @@
-# ACCEPTANCE: a Mission Objective's alterations on Melanikus's path, the saved copy read back by the game's loader (Drake, 2026-11-16; reassess/strategy-data-kinds.md S-K70-7, S-K70-8).
+# ACCEPTANCE: a Mission Objective's alterations on Melanikus's path, the saved copy read back by the game's loader (2026-11-16; reassess/strategy-data-kinds.md S-K70-7, S-K70-8).
 # Breakout (a read-only stock copy) has one Mission Objective, "end", a VIRTUAL object, as every stock level's is, with no alterations. A second one, MO2, is made (Create Virtual Object > Here:
 # the camera's place) and given a Mission Objective (Assign Strategy); "end"'s alterations block is clicked (the collector, foot "Select mission objectives"), MO2's V is clicked into it, Return
 # ends it (MO2 added with the word 3: make visible and make possible), and P over MO2's row flips bit 2 (S-K70-8). Until 2026-11-16 every write of a whole strategy went to SetStrategyBytes,
@@ -46,7 +46,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# THE FORM (Dietrich 2026-11-24, the owner's forms; strategy_forms_objects.cpp): the alterations are a list (Vasquez's List row), empty here; its "+" line's Pick picks in the world
+# THE FORM (2026-11-24, the owner's forms; strategy_forms_objects.cpp): the alterations are a list (the List row), empty here; its "+" line's Pick picks in the world
 # as the page's collector did (its foot "Select mission objectives"), the camera 3 m behind MO2, MO2's V clicked, Return: MO2 APPENDED with both bits (Visible, Possible), the form back
 expect-dialog end : Mission Objective
 expect-dialog-text 0|0|0|Shown at start|Possible at start|Complete level
@@ -91,4 +91,4 @@ save-copy
 # 148 bytes); multidoors (a multi-switch, with dead entries taken out of its list, 88 -> 76 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Breakout.RIF {copy} end num_mission_targets 1 holds MO2 also scientist also firetrouble also waittoalarm also multifanoff also multidoors also firstpred
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Breakout.RIF {copy} end num_mission_targets 1 holds MO2 also scientist also firetrouble also waittoalarm also multifanoff also multidoors also firstpred

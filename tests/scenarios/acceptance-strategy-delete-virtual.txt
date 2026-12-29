@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): DELETE STRATEGY (command 0xc, the pop-up's fifth row) on a VIRTUAL object, on Melanikus's path (reassess/strategy-data.md S-39; strategy-regen-suite-design.md F2 / V3;
-# Bishop 2026-11-17). inteng (FUN_00528790, 0x528790-0x52882a): with a current record whose holder (+0x14) is set, the Yes / No box "Are you sure you want to delete the \nstrategy on this object?"
+# 2026-11-17). inteng (FUN_00528790, 0x528790-0x52882a): with a current record whose holder (+0x14) is set, the Yes / No box "Are you sure you want to delete the \nstrategy on this object?"
 # (0x5ee254) at (200, 100); the answer 3 (Yes) sets the changed mark, destroys the holder (its destructor, flag 1) and clears +0x14; No changes nothing; no message either way. For a virtual object
 # the record is class 0x5af9e0 (FUN_005393c0) and its holder is the FIRST AVPSTRAT child of its VIOBJECT, so Yes takes that chunk alone: the VIOBJECT and its VOBJPROP stay (Destroy Virtual Object,
 # 0x40, is the command that takes the object). Vaults (a read-only stock copy): Vmessage077, a virtual Message (73).
@@ -49,5 +49,5 @@ expect-no-dialog
 picture 2
 save-copy
 # the copy through the game's loader: the virtual object is still there and holds no strategy; every other strategy as the stock file has it (Vmessagedest194's timer read, the rest byte for byte)
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} virtualkept Vmessage077 nostrategy Vmessage077
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 0 also Vmessage077
+verify verify_objects.exe {copy} virtualkept Vmessage077 nostrategy Vmessage077
+verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 0 also Vmessage077

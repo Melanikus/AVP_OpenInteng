@@ -1,5 +1,4 @@
-// dialog_box.h: inteng's MESSAGE, CONFIRM and TEXT dialogs (the small windows its screens put up with FUN_0057c800): what each shows, where its parts are, and what each way of leaving it answers. Written 2026-11-16 by Melanikus
-// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// dialog_box.h: inteng's MESSAGE, CONFIRM and TEXT dialogs (the small windows its screens put up with FUN_0057c800): what each shows, where its parts are, and what each way of leaving it answers. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT inteng DOES (read 2026-11-16 in dump-all-1/2/4.txt and listing-all-1b/2/4.txt; the list dialog, FUN_00475bf0, is list_picker.h):
 // - FUN_0057c800 is the run of every such window (modal): it puts the window in the MIDDLE of the screen, ((screen width - window width) / 2, (screen height - window height) / 2) at 0x57c80e-0x57c82d (the "(10, 10)" the callers show is
@@ -47,7 +46,7 @@ namespace host
 		Check,
 		Button,
 		Combo,   // a drop-down list (a combo box of the DLL's dialogs): the box shows the picked item's words; a press opens the list under it, a press on a row picks it
-		Group,   // a group box of the DLL's dialogs (BS_GROUPBOX): a 1-pixel frame with its words over its top edge; it takes no press (Vasquez 11-16, "Generator Settings")
+		Group,   // a group box of the DLL's dialogs (BS_GROUPBOX): a 1-pixel frame with its words over its top edge; it takes no press (11-16, "Generator Settings")
 		Picture, // a picture (added 2026-12-18 for the AvP port: the Fast Files window's two pictures): a framed box showing the game's texture "picture"; it takes no press and no focus
 		Tab,     // a tab's head, a box with its words (added 2026-12-06 for the AvP port: the pages of Environment Settings). checked: its page is the one shown. A press
 		         // picks it among the tabs of its group, as a check box of a radio group is picked, and the window's onCheck shows its page; the window stays open
@@ -71,7 +70,7 @@ namespace host
 		size_t listTop = 0;             // a combo whose list scrolls: the first row in view
 		int32_t listLit = -1;           // a combo whose list is open: the row the keys are on, the one Return picks (the picked row as the list opens)
 		bool editable = false;          // a combo whose box takes letters (MFC's CBS_DROPDOWN, e.g. edobtype's Sound Edit wav name): a press on its arrow (the right 16 pixels) opens the
-		                                // list, a press elsewhere puts the letters there; typing makes no row picked (selected -1) (Vasquez 11-16)
+		                                // list, a press elsewhere puts the letters there; typing makes no row picked (selected -1) (11-16)
 		bool visible = true;            // a part that is not visible is not drawn, not pressed and not given to the harness
 		bool enabled = true;            // a part that is off (a greyed MFC control, EnableWindow FALSE) is drawn darker and a press on it does nothing
 		bool wholePaths = false;        // a label whose full paths are shown WHOLE, not cut to their last part as every other dialog's words are: only the
@@ -96,7 +95,7 @@ namespace host
 		std::function<void(std::vector<DialogWidget> &, size_t)> onChange;
 
 		// Called after a check box was ticked or unticked, with the form's parts and the box's number: the parts may be changed in place (inteng's windows tick one box from another's, as the
-		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16 by Melanikus (Vasquez).
+		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16.
 		std::function<void(std::vector<DialogWidget> &, size_t)> onCheck;
 
 		// Called when a press lands on a part that is OFF (enabled false: a button, a box, a tick box or a drop-down list; not a label), with the form's parts
@@ -111,7 +110,7 @@ namespace host
 		bool viewStaysLive = false;
 	};
 
-	// A COMBO'S OPEN LIST THAT SCROLLS (Vasquez 2026-11-21, the owner's "We can't scroll down to see message 1001..."). The DLL dialogs' combos are Windows' own drop-down lists. One
+	// A COMBO'S OPEN LIST THAT SCROLLS (2026-11-21, the owner's "We can't scroll down to see message 1001..."). The DLL dialogs' combos are Windows' own drop-down lists. One
 	// shows as many whole rows as fit the height its dialog resource gives it (the box and the list under it together); a longer list scrolls, with a scroll bar on its right, the mouse
 	// wheel and the keys. The rows that fit, worked out as Windows does for an 8-point MS Sans Serif dialog: a row is the font's 13 pixels, the closed box 21 (13 x 13 / 8, as Wine's
 	// combo.c CBGetTextAreaHeight writes Windows' rule down), and the list has a pixel of frame above and below: (the height x 13 / 8 - 21 - 2) / 13 rows, at least 1.

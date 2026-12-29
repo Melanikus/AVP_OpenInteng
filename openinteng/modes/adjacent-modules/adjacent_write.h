@@ -1,4 +1,4 @@
-// adjacent_write.h: Adjacent Modules' WRITE-BACK (FUN_00404040): the list of the current module's adjacent modules is put into the module's ADJMDLEP chunk. Written 2026-11-15 by Melanikus (Drake) for
+// adjacent_write.h: Adjacent Modules' WRITE-BACK (FUN_00404040): the list of the current module's adjacent modules is put into the module's ADJMDLEP chunk. Written 2026-11-15 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The facts: AvP-docs\engine\inteng\drake-autolink-facts.md section 11.
 //
 // WHAT inteng DOES (FUN_00404040, dump-all-1.txt:2900-3300; called at Exit, at Find Not Done (0x68) and, for the module that WAS current, at Set Current (FUN_004025d0)): when there is a current module, the list
@@ -10,7 +10,7 @@
 //    hand-set bit keeps its point; an entry naming no object is deleted without a call, 0x404393). FUN_00402ae0 asks "Warning adjacent modules don't touch" for a pair that doesn't touch; a Yes gives 0, which
 //    sets a flag (EBP, 0x404465) cleared only ONCE before the loop (0x404366), so that entry AND EVERY LATER ONE is deleted (FUN_0044d280, 0x40448f-0x4044a6), the later ones still worked out and asked;
 //  - on both the empty and the non-empty path: FUN_004bd8e0(obj, file, 1) (marks the chunk updated; writes nothing) and the level FILE is written (FUN_004719e0(DAT_0060801c, 5) at 0x404511).
-//    (Corrected 2026-11-17 by Melanikus (Dietrich) from the ad6-verify workflow, reassess/adjacent-closeout-dietrich.md AD-6: the rest IS worked out, then taken out.)
+//    (Corrected 2026-11-17 from the ad6-verify workflow, reassess/adjacent-closeout-dietrich.md AD-6: the rest IS worked out, then taken out.)
 //
 // WHAT THIS DOES: the chunk is made in one new image and read by the game's own loader (object_edit.h SetModuleAdjacencyMany), then the entry points of THAT module's entries are worked out with the plan of
 // Recalculate Entry Points (entry_recalc.h) restricted to the module: no other module's entry is touched. A module with no MODULEDT is not made one (a current module is a module). With

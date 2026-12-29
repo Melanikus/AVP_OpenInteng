@@ -1,6 +1,6 @@
 // The test for openinteng/engine/model/texture_quad.cpp: the Texture Map's shared maths, inteng's FUN_0055cdf0 (a polygon and its partner as one quad), FUN_00558d30 (which way a
 // polygon's corners turn about its normal), FUN_004fd750 (a vector made 65536 long) and FUN_00566b90 (a polygon's texture coordinates brought onto the picture).
-// Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (TM-A's shared APIs, texture-map-closeout-frost.md). AVP_OpenInteng's own code: see License.txt,
+// Written 2026-11-17 for AVP_OpenInteng (TM-A's shared APIs, texture-map-closeout-frost.md). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Every expected number below is worked out by hand from inteng's code (dump-full-4.txt FUN_0055cdf0 0x55ce05-0x55cf9d, FUN_00558d30 0x558d3d-0x558ddc,

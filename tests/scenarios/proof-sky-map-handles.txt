@@ -24,7 +24,7 @@ expect-field-has skyhandles orbit body 503 204
 expect-field-has skyhandles orbit periapsis 682 382
 expect-field-has skyhandles orbit apoapsis 325 382
 picture 1
-# THE PLANET DRAGGED ALONG ITS ORBIT (the one test from his path: drag a planet, read its new place): from where it is onto its apoapsis's grip, the
+# THE PLANET DRAGGED ALONG ITS ORBIT (the one test from the path: drag a planet, read its new place): from where it is onto its apoapsis's grip, the
 # far end of its orbit, so its new place is known before the run: half a turn past its closest point, which is at its node here (closest angle 0),
 # so it starts 180 degrees past its node (18000), its mean anomaly at the held clock 18000 too (a circle: the two are the same). The pointer's pixel
 # is within half a pixel of the grip's middle, 0.16 of a degree at this orbit's 178 pixels, so 0.5 of a degree either way is allowed.
