@@ -1,0 +1,4 @@
+/std:c++17 /EHsc /MD /J /we4834 /W3 /sdl /FC /O2 /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
+/DNDEBUG /D_CRT_SECURE_NO_DEPRECATE /D_WIN32_WINNT=0x0602
+tests/unit_runner_link_test.cpp
+/link /STACK:2097152 /HEAP:4194304
