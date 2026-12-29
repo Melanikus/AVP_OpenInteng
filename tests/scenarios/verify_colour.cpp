@@ -77,6 +77,19 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::WholeNumber("verify_colour", argc, argv, 3, 0, 1000000),
+		checker_arguments::HexWord("verify_colour", argc, argv, 4, 8)
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 5)
 	{
 		printf("usage: verify_colour.exe <copy before> <copy after> <count> <colour word, hex>\n");

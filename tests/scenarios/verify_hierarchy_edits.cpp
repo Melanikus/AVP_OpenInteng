@@ -247,6 +247,24 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 4, 0, 1000000),
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 5, 0, 1000000),
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 7, 0, 2147483647L),
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 8, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 9, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 10, 0, 1000),
+		checker_arguments::WholeNumber("verify_hierarchy_edits", argc, argv, 11, -2, 2147483647L)
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 1)
 	{
 		printf("usage: verify_hierarchy_edits <baseline copy> <edited copy> <hierarchy> <sequence> <sub> <wav name> <sequence ms> <delta place> <delta ms> <detail level> <detail distance> [<original model>]: no files were named, so nothing was checked here\n");

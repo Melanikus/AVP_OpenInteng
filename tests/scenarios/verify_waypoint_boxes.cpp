@@ -147,6 +147,18 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): each word after the two levels is a module's whole number (a loop, before anything is opened; checker_arguments.h)
+	for (int a = 3; a < argc; a++)
+	{
+		std::string const refused = checker_arguments::WholeNumber("verify_waypoint_boxes", argc, argv, a, -2147483647L, 2147483647L);
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4)

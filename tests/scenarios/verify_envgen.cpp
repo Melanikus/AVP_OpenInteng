@@ -146,6 +146,18 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): each value after a field is a whole number (a loop over the pairs, before anything is opened; checker_arguments.h)
+	for (int a = 3; a + 1 < argc; a += 2)
+	{
+		std::string const refused = checker_arguments::WholeNumber("verify_envgen", argc, argv, a + 1, -2147483647L, 2147483647L);
+
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 3 || (argc - 3) % 2 != 0)
 	{
 		printf("  FAILED  usage: verify_envgen <original> <copy> [<field> <value>] ...\n");

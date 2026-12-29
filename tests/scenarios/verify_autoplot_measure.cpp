@@ -207,8 +207,9 @@ int main(int argc, char **argv)
 
 		if (open.Open(argv[a]) != LevelOpenResult::Opened)
 		{
-			printf("  %s: the game's loader refused it\n", argv[a]);
-			continue;
+			// a word that is no level the loader takes ends the measure with a refusal, not a 0 (2026-12-29)
+			printf("  FAILED  %s: the game's loader refused it, so this is not a level (nothing is measured)\n", argv[a]);
+			return 2;
 		}
 
 		levels++;

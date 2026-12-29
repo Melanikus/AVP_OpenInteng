@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <regex>
@@ -104,6 +105,12 @@ static std::vector<std::string> Quoted(std::string const &text)
 	return words;
 }
 
+// A place in a call: a number, or "argc - N" (the N-th word from the end of the line)
+static int Place(std::string const &text, int argc)
+{
+	return text.compare(0, 4, "argc") == 0 ? argc - atoi(text.c_str() + 7) : atoi(text.c_str());
+}
+
 // What a call's own source line says about the line it runs for: the text in front of the call on its source line holds conditions of the forms
 //   argc > N,  strcmp(argv[N], "w") == 0 / != 0,  strncmp(argv[N], "w", k) == 0 / != 0.
 // A line meets them when it is longer than N words, its word N is one of the "== 0" words (as many as are given for that N, joined by ||), is none of the "!= 0" words, and begins
@@ -115,7 +122,7 @@ static bool Met(std::string const &conditions, std::vector<std::string> const &g
 	std::map<int, std::vector<std::string>> equals, differs;
 	std::map<int, std::vector<std::pair<std::string, size_t>>> begins, notBegins;
 	std::smatch m;
-	std::regex const more("argc > (\\d+)"), same("strcmp\\(argv\\[(\\d+)\\], \"([^\"]*)\"\\) (==|!=) 0"), prefix("strncmp\\(argv\\[(\\d+)\\], \"([^\"]*)\", (\\d+)\\) (==|!=) 0");
+	std::regex const more("argc > (\\d+)"), same("strcmp\\(argv\\[(\\d+|argc - \\d+)\\], \"([^\"]*)\"\\) (==|!=) 0"), prefix("strncmp\\(argv\\[(\\d+|argc - \\d+)\\], \"([^\"]*)\", (\\d+)\\) (==|!=) 0");
 	std::string rest = conditions;
 
 	while (std::regex_search(rest, m, more))
@@ -132,7 +139,7 @@ static bool Met(std::string const &conditions, std::vector<std::string> const &g
 
 	while (std::regex_search(rest, m, same))
 	{
-		(m[3].str() == "==" ? equals : differs)[atoi(m[1].str().c_str())].push_back(m[2].str());
+		(m[3].str() == "==" ? equals : differs)[Place(m[1].str(), argc)].push_back(m[2].str());
 		rest = m.suffix().str();
 	}
 
@@ -140,7 +147,7 @@ static bool Met(std::string const &conditions, std::vector<std::string> const &g
 
 	while (std::regex_search(rest, m, prefix))
 	{
-		(m[4].str() == "==" ? begins : notBegins)[atoi(m[1].str().c_str())].push_back({m[2].str(), (size_t)atoi(m[3].str().c_str())});
+		(m[4].str() == "==" ? begins : notBegins)[Place(m[1].str(), argc)].push_back({m[2].str(), (size_t)atoi(m[3].str().c_str())});
 		rest = m.suffix().str();
 	}
 
@@ -218,7 +225,7 @@ static std::vector<std::string> Refusals(std::string const &source, std::string 
 
 		if (Met(conditions, given))
 		{
-			if (function == "OneOf" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+), \\{([^}]*)\\}\\)")))
+			if (function == "OneOf" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+|argc - \\d+), \\{([^}]*)\\}\\)")))
 			{
 				std::vector<std::string> const words = Quoted(m[2].str());
 				std::vector<char const *> list;
@@ -228,9 +235,9 @@ static std::vector<std::string> Refusals(std::string const &source, std::string 
 					list.push_back(word.c_str());
 				}
 
-				refusals.push_back(checker_arguments::OneOf(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), list));
+				refusals.push_back(checker_arguments::OneOf(program.c_str(), argc, argv.data(), Place(m[1].str(), argc), list));
 			}
-			else if (function == "CountFor" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+), \\{(.*)\\}\\)")))
+			else if (function == "CountFor" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+|argc - \\d+), \\{(.*)\\}\\)")))
 			{
 				std::vector<checker_arguments::WordCount> counts;
 				std::string const entries = m[2].str();
@@ -249,15 +256,23 @@ static std::vector<std::string> Refusals(std::string const &source, std::string 
 					counts.push_back({words[index].c_str(), numbers[index].first, numbers[index].second});
 				}
 
-				refusals.push_back(checker_arguments::CountFor(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), counts));
+				refusals.push_back(checker_arguments::CountFor(program.c_str(), argc, argv.data(), Place(m[1].str(), argc), counts));
 			}
-			else if (function == "WholeNumber" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+), (-?\\d+)L?, (-?\\d+)L?\\)")))
+			else if (function == "WholeNumber" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+|argc - \\d+), (-?\\d+)L?, (-?\\d+)L?\\)")))
 			{
-				refusals.push_back(checker_arguments::WholeNumber(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), atol(m[2].str().c_str()), atol(m[3].str().c_str())));
+				refusals.push_back(checker_arguments::WholeNumber(program.c_str(), argc, argv.data(), Place(m[1].str(), argc), atol(m[2].str().c_str()), atol(m[3].str().c_str())));
 			}
-			else if (function == "WholeNumberAfter" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+), (\\d+), (-?\\d+), (-?\\d+)\\)")))
+			else if (function == "WholeNumberAfter" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+|argc - \\d+), (\\d+), (-?\\d+)L?, (-?\\d+)L?\\)")))
 			{
-				refusals.push_back(checker_arguments::WholeNumberAfter(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), atoi(m[2].str().c_str()), atol(m[3].str().c_str()), atol(m[4].str().c_str())));
+				refusals.push_back(checker_arguments::WholeNumberAfter(program.c_str(), argc, argv.data(), Place(m[1].str(), argc), atoi(m[2].str().c_str()), atol(m[3].str().c_str()), atol(m[4].str().c_str())));
+			}
+			else if (function == "DecimalNumber" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+|argc - \\d+), (-?\\d+), (-?\\d+)\\)")))
+			{
+				refusals.push_back(checker_arguments::DecimalNumber(program.c_str(), argc, argv.data(), Place(m[1].str(), argc), atof(m[2].str().c_str()), atof(m[3].str().c_str())));
+			}
+			else if (function == "HexWord" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+|argc - \\d+), (\\d+)\\)")))
+			{
+				refusals.push_back(checker_arguments::HexWord(program.c_str(), argc, argv.data(), Place(m[1].str(), argc), atoi(m[2].str().c_str())));
 			}
 			else if (function == "GroupWhole" && std::regex_search(call, m, std::regex("^argc, (\\d+), (\\d+)\\)")))
 			{
@@ -314,7 +329,15 @@ int main()
 			continue;
 		}
 
-		std::string const checker = Trim(fields[0]), function = Trim(fields[1]), words = Trim(fields[3]);
+		std::string const checker = Trim(fields[0]), words = Trim(fields[3]);
+		std::string function = Trim(fields[1]);
+		bool const loop = function.size() > 5 && function.compare(function.size() - 5, 5, "+loop") == 0;
+
+		if (loop)
+		{
+			function.resize(function.size() - 5);
+		}
+
 		bool const accepted = words == "(accepted)";
 		std::vector<std::string> given;
 
@@ -329,13 +352,25 @@ int main()
 		std::string const name = checker + " " + function + " " + Trim(fields[2]);
 		std::string const source = ReadSourceFile("tests/scenarios/" + checker + ".cpp");
 
-		Check(!source.empty() && (function == "OneOf" || function == "CountFor" || function == "WholeNumber" || function == "WholeNumberAfter" || function == "GroupWhole"), name + ": the checker's source is read and the function is one of the header's");
+		Check(!source.empty() && (function == "LoaderRefusal" || function == "OneOf" || function == "CountFor" || function == "WholeNumber" || function == "WholeNumberAfter" || function == "DecimalNumber" || function == "HexWord" || function == "GroupWhole"), name + ": the checker's source is read and the function is one of the header's");
 
-		if (accepted)
+		if (function == "LoaderRefusal")
+		{
+			// a word that is no level ends the checker with a refusal and exit 2, not a skip and a 0 (verify_autoplot_measure)
+			std::string::size_type const said = source.find(words.substr(words.find(": ") + 2));
+
+			Check(said != std::string::npos && source.find("return 2;", said) != std::string::npos && source.find("return 2;", said) - said < 160, name + ": the checker's source refuses a word the loader does not take with exit 2");
+		}
+		else if (loop)
+		{
+			// a loop over the line's words: its call is read (a place of a loop variable cannot be run on a line here), the checker's own runs prove the line
+			Check(source.find("checker_arguments::" + function + "(\"" + checker + "\", argc, argv, a") != std::string::npos, name + ": the checker's guard has a loop that calls " + function);
+		}
+		else if (accepted)
 		{
 			bool refused = false;
 
-			for (char const *each : {"OneOf", "CountFor", "WholeNumber", "WholeNumberAfter", "GroupWhole"})
+			for (char const *each : {"OneOf", "CountFor", "WholeNumber", "WholeNumberAfter", "DecimalNumber", "HexWord", "GroupWhole"})
 			{
 				for (std::string const &refusal : Refusals(source, each, checker, given))
 				{
@@ -347,7 +382,7 @@ int main()
 		}
 		else
 		{
-			Check(words.compare(0, checker.size() + 2, checker + ": ") == 0, name + ": the words begin with the checker's name");
+			Check(function == "LoaderRefusal" || words.compare(0, checker.size() + 2, checker + ": ") == 0, name + ": the words begin with the checker's name");
 
 			bool said = false;
 
@@ -362,7 +397,7 @@ int main()
 		std::string::size_type const mainAt = source.find("int main(") != std::string::npos ? source.find("int main(") : source.find("int wmain(");
 		std::string::size_type const guardAt = source.find("// words it reads by meaning (2026-12-29)");
 
-		Check(mainAt != std::string::npos && guardAt != std::string::npos && guardAt > mainAt, name + ": the checker has the guard block in main");
+		Check(function == "LoaderRefusal" || (mainAt != std::string::npos && guardAt != std::string::npos && guardAt > mainAt), name + ": the checker has the guard block in main");
 
 		std::string::size_type const cutAt = source.find("argc = at;");
 
@@ -377,10 +412,39 @@ int main()
 			opensFirst = opensFirst || (at != std::string::npos && guardAt != std::string::npos && at < guardAt);
 		}
 
-		Check(!opensFirst, name + ": nothing in main opens a file before the guard block");
+		Check(function == "LoaderRefusal" || !opensFirst, name + ": nothing in main opens a file before the guard block");
 	}
 
 	Check(rows >= 1, "the table holds rows");
+
+	// every checker that reads a word of its line with atoi, atol, atoll, atof or strtol/strtoll/strtoul with no end check has the guard block
+	{
+		std::string path = __FILE__;
+		std::string::size_type const tests = path.rfind("tests");
+		std::regex const lenient("\\b(atoi|atol|atoll|atof)\\((argv|args)|\\bstrto(l|ll|ul)\\(argv\\[[^\\]]*\\], *(nullptr|0|NULL)|atoi\\(words");
+		int seen = 0;
+
+		for (std::filesystem::directory_entry const &file : std::filesystem::directory_iterator(path.substr(0, tests) + "tests/scenarios"))
+		{
+			std::string const name = file.path().filename().string();
+
+			if (file.path().extension() != ".cpp" || (name.compare(0, 7, "verify_") != 0 && name.compare(0, 5, "make_") != 0))
+			{
+				continue;
+			}
+
+			seen++;
+
+			std::string const source = ReadSourceFile("tests/scenarios/" + name);
+
+			if (std::regex_search(source, lenient))
+			{
+				Check(source.find("// words it reads by meaning (2026-12-29)") != std::string::npos, name + ": reads a number of its line with a reader that takes \"x\" for 0, and has the guard block");
+			}
+		}
+
+		Check(seen >= 70, "the scan saw the checkers (" + std::to_string(seen) + " files)");
+	}
 
 	printf("%d checks, %d failed\n", checks, failed);
 

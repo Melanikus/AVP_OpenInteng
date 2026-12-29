@@ -78,6 +78,19 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::WholeNumber("verify_hierarchy", argc, argv, 4, 0, 1000000),
+		checker_arguments::WholeNumber("verify_hierarchy", argc, argv, 5, 0, 1000000)
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc == 1)
 	{
 		// no arguments (the suite runs every .args with none): nothing to check, and it says so, as the other check programs do

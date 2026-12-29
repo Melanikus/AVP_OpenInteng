@@ -127,6 +127,66 @@ int main()
 		Check(after("splitx", 5, 1, 1000).find("from 1 to 1000") != std::string::npos, "and says the range");
 	}
 
+	puts("a decimal number (2026-12-29)");
+	{
+		auto const dec = [](char const *word) {
+			char const *argv[] = {"verify_x", "a", "b", "c", word};
+
+			return DecimalNumber("verify_x", 5, argv, 4, -100, 100);
+		};
+
+		Check(dec("0.5").empty(), "a decimal with a point: accepted");
+		Check(dec("-1.25").empty(), "a negative decimal: accepted");
+		Check(dec("7").empty(), "a whole number: accepted");
+		Check(dec(".5").empty(), "a decimal with no zero before the point: accepted");
+		Check(dec("-0").empty(), "minus zero: accepted");
+		Check(!dec("x").empty(), "a word: refused (atof would read it as 0)");
+		Check(!dec("1.5abc").empty(), "a tail: refused (atof would read 1.5)");
+		Check(!dec("").empty(), "nothing: refused");
+		Check(!dec(".").empty(), "a point alone: refused");
+		Check(!dec("1.2.3").empty(), "two points: refused");
+		Check(!dec("+1").empty(), "a plus: refused");
+		Check(!dec(" 1").empty(), "a space: refused");
+		Check(!dec("1e2").empty(), "an exponent: refused");
+		Check(!dec("nan").empty(), "nan: refused");
+		Check(!dec("inf").empty(), "inf: refused");
+		Check(!dec("100.5").empty(), "above the most: refused");
+		Check(!dec("-100.5").empty(), "under the least: refused");
+		Check(dec("x").find("verify_x: x is not a number from -100 to 100") == 0, "the refusal begins with the program and the word and says the range");
+
+		// bounds that are not whole numbers are said as they are, not cut to whole numbers
+		{
+			char const *argv[] = {"verify_x", "a", "b", "c", "3"};
+
+			Check(DecimalNumber("verify_x", 5, argv, 4, 0.5, 2.5).find("verify_x: 3 is not a number from 0.5 to 2.5") == 0, "bounds with a point: said with their point");
+		}
+	}
+
+	puts("a hexadecimal word (2026-12-29)");
+	{
+		auto const hex = [](char const *word) {
+			char const *argv[] = {"verify_x", "a", "b", "c", word};
+
+			return HexWord("verify_x", 5, argv, 4, 8);
+		};
+
+		Check(hex("00000000").empty(), "eight digits: accepted");
+		Check(hex("95540000").empty(), "another eight: accepted");
+		Check(hex("fF0a").empty(), "fewer digits, either case: accepted");
+		Check(hex("0").empty(), "one digit: accepted");
+		Check(!hex("").empty(), "no digit: refused");
+		Check(!hex("123456789").empty(), "nine digits: refused");
+		Check(!hex("xyz").empty(), "letters that are no digits: refused (strtoul would read 0)");
+		Check(!hex("12g4").empty(), "a tail that is none: refused");
+		Check(!hex("0x10").empty(), "a 0x: refused");
+		Check(!hex("-1").empty(), "a sign: refused");
+		Check(!hex(" 10").empty(), "a space: refused");
+		Check(hex("zz").find("verify_x: zz is not a hexadecimal number of 1 to 8 digits") == 0, "the refusal begins with the program and the word and says the digits");
+		char const *none[] = {"verify_x", "a"};
+
+		Check(HexWord("verify_x", 2, none, 4, 8).empty(), "no word at that place: accepted");
+	}
+
 	puts("how many words a mode word takes (2026-12-29)");
 	{
 		auto const count = [](std::vector<char const *> words) {

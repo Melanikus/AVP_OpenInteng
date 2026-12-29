@@ -64,3 +64,45 @@ verify_pastedlight | WholeNumber | a.rif b.rif light Light0 5000 -300 9000 | (ac
 verify_copyover | WholeNumber | a.rif b.rif x light20 7 lighth light21 | verify_copyover: x is not a whole number from 0 to 1000000
 verify_copyover | WholeNumber | a.rif b.rif 5 light20 y lighth light21 | verify_copyover: y is not a whole number from 0 to 1000000
 verify_copyover | WholeNumber | a.rif b.rif 5 light20 7 lighth light21 | (accepted)
+verify_hierarchy | WholeNumber | a.rif b.rif alien x 9 step.wav | verify_hierarchy: x is not a whole number from 0 to 1000000
+verify_hierarchy | WholeNumber | a.rif b.rif alien 2 y step.wav | verify_hierarchy: y is not a whole number from 0 to 1000000
+verify_hierarchy | WholeNumber | a.rif b.rif alien 2 9 step.wav | (accepted)
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien x 9 step.wav 1300 18 1200 1 -2 c.rif | verify_hierarchy_edits: x is not a whole number from 0 to 1000000
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav ms 18 1200 1 -2 c.rif | verify_hierarchy_edits: ms is not a whole number from 0 to 2147483647
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav 1300 18 1200 1 far c.rif | verify_hierarchy_edits: far is not a whole number from -2 to 2147483647
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav 1300 18 1200 1 -2 c.rif | (accepted)
+verify_soft | WholeNumber | a.rif b.rif x | verify_soft: x is not a whole number from -1000000 to 1000000
+verify_soft | WholeNumber | a.rif b.rif 0 | (accepted)
+verify_colour | WholeNumber | a.rif b.rif x 00000000 | verify_colour: x is not a whole number from 0 to 1000000
+verify_colour | HexWord | a.rif b.rif 1 95zz0000 | verify_colour: 95zz0000 is not a hexadecimal number of 1 to 8 digits
+verify_colour | HexWord | a.rif b.rif 1 95540000 | (accepted)
+verify_cage | WholeNumber | a.rif caged x | verify_cage: x is not a whole number from 0 to 1000000
+verify_cage | WholeNumber | a.rif uncaged | (accepted)
+verify_cage | WholeNumber | a.rif caged 4 | (accepted)
+verify_path | WholeNumber | a.rif b.rif AcceptPath x | verify_path: x is not a whole number from 0 to 2147483647
+verify_path | WholeNumber | a.rif b.rif AcceptPath 2 | (accepted)
+verify_star_system | WholeNumber | level.rif x | verify_star_system: x is not a whole number from 0 to 1000
+verify_star_system | WholeNumber | level.rif 3 x | verify_star_system: x is not a whole number from -2147483647 to 2147483647
+verify_star_system | WholeNumber | level.rif 3 - 1 y | verify_star_system: y is not a whole number from -2147483647 to 2147483647
+verify_star_system | WholeNumberAfter | level.rif 3 pace=x | verify_star_system: pace=x is not a word this checker reads
+verify_star_system | WholeNumber | level.rif 3 - 1 0 | (accepted)
+verify_star_system | WholeNumber | level.rif 3 - - - 1 1000 | (accepted)
+verify_texmap | WholeNumber | a.rif b.rif nodemove x 1 1 | verify_texmap: x is not a whole number from 1 to 100000
+verify_texmap | DecimalNumber | a.rif b.rif nodemove 1 x 1 | verify_texmap: x is not a number from -1000000 to 1000000
+verify_texmap | DecimalNumber | a.rif b.rif wrap 128 128 big | verify_texmap: big is not a number from 0 to 1000000
+verify_texmap | DecimalNumber | a.rif b.rif uv 0 0 1 1 2 2 q 3 | verify_texmap: q is not a number from -1000000 to 1000000
+verify_texmap | DecimalNumber | a.rif b.rif nodemove 1 0.5 -2 | (accepted)
+verify_texmap | DecimalNumber | a.rif b.rif tile 128 128 1 xy | (accepted)
+verify_texmap | DecimalNumber | a.rif b.rif uv 0 0 1 1 2 2 3 3 | (accepted)
+verify_envgen | WholeNumber+loop | a.rif b.rif max 5 hive x | verify_envgen: x is not a whole number from -2147483647 to 2147483647
+verify_envgen | WholeNumber+loop | a.rif b.rif max 5 hive 32000 | (accepted)
+verify_waypoint_boxes | WholeNumber+loop | a.rif b.rif 153 x | verify_waypoint_boxes: x is not a whole number from -2147483647 to 2147483647
+verify_waypoint_boxes | WholeNumber+loop | a.rif b.rif 153 158 | (accepted)
+verify_acoustic | WholeNumber+loop | a.rif b.rif module gARAGDOR x 0.5 | verify_acoustic: x is not a whole number from -2147483647 to 2147483647
+verify_acoustic | DecimalNumber+loop | a.rif b.rif module gARAGDOR 7 y | verify_acoustic: y is not a number from -1000000 to 1000000
+verify_acoustic | DecimalNumber+loop | a.rif b.rif level 7 z | verify_acoustic: z is not a number from -1000000 to 1000000
+verify_acoustic | DecimalNumber+loop | a.rif b.rif module gARAGDOR 7 0.5 level 3 1.5 | (accepted)
+verify_movable | DecimalNumber+loop | a.rif b.rif placed Fan1 faces 0 x 1 | verify_movable: x is not a number from -1000000 to 1000000
+verify_movable | DecimalNumber+loop | a.rif b.rif placed Fan1 turn-apart 1 q | verify_movable: q is not a number from -1000000 to 1000000
+verify_movable | DecimalNumber+loop | a.rif b.rif placed Fan1 moved x faces 0 1 0 turn-apart 1.5 90 | (accepted)
+verify_autoplot_measure | LoaderRefusal | missing.rif | missing.rif: the game's loader refused it

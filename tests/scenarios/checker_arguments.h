@@ -11,6 +11,7 @@
 
 #include <errno.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -193,6 +194,77 @@ inline std::string WholeNumberAfter(char const *program, int argc, char const *c
 	std::string const refused = WholeNumber(program, 2, rest, 1, least, most);
 
 	return refused.empty() ? "" : std::string(program) + ": " + argv[at] + " is not a word this checker reads: what follows its first " + std::to_string(skip) + " letters is not a whole number from " + std::to_string(least) + " to " + std::to_string(most) + " (word " + std::to_string(at) + ")";
+}
+
+// The word at argv[at], when there is one, must be a hexadecimal number of 1 to mostDigits digits, as written: no sign, no 0x, no space (strtoul(..., 16) takes all three and reads a letter as 0)
+inline std::string HexWord(char const *program, int argc, char const *const *argv, int at, int mostDigits)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	size_t const length = strlen(argv[at]);
+	bool whole = length >= 1 && length <= (size_t)mostDigits;
+
+	for (size_t place = 0; whole && place < length; place++)
+	{
+		char const letter = argv[at][place];
+
+		whole = (letter >= '0' && letter <= '9') || (letter >= 'a' && letter <= 'f') || (letter >= 'A' && letter <= 'F');
+	}
+
+	return whole ? "" : std::string(program) + ": " + argv[at] + " is not a hexadecimal number of 1 to " + std::to_string(mostDigits) + " digits (word " + std::to_string(at) + ")";
+}
+
+// The word at argv[at], when there is one, must be a decimal number, whole or with a point, from least to most, as written (atof reads "x" as 0 and "1.5abc" as 1.5)
+inline std::string DecimalNumber(char const *program, int argc, char const *const *argv, int at, double least, double most)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	// the word as written: an optional minus, then digits with at most one point ("0.5", "-1.25", "2", ".5"); no plus, no space, no exponent, no "nan" or "inf" (strtod and atof take them)
+	char const *letter = argv[at][0] == '-' ? argv[at] + 1 : argv[at];
+	bool whole = *letter != 0;
+	bool anyDigit = false;
+	bool point = false;
+
+	for (; whole && *letter != 0; letter++)
+	{
+		if (*letter >= '0' && *letter <= '9')
+		{
+			anyDigit = true;
+		}
+		else if (*letter == '.' && !point)
+		{
+			point = true;
+		}
+		else
+		{
+			whole = false;
+		}
+	}
+
+	char *end = nullptr;
+	errno = 0;
+
+	double const value = whole && anyDigit ? strtod(argv[at], &end) : 0.0;
+	// the bounds said as they are given: a whole number as one ("-1000000"), one with a point with it ("0.5"), never cut to a whole number
+	auto const bound = [](double number) {
+		char text[40];
+
+		snprintf(text, sizeof(text), "%.15g", number);
+		return std::string(text);
+	};
+
+	if (whole && anyDigit && errno != ERANGE && value >= least && value <= most)
+	{
+		return "";
+	}
+
+	return std::string(program) + ": " + argv[at] + " is not a number from " + bound(least) + " to " + bound(most) + " (word " + std::to_string(at) + ")";
 }
 
 // The words from argv[from] on, count of them: given all together or none (a group read only when whole would let a part of it pass unread). argc is the one main gets

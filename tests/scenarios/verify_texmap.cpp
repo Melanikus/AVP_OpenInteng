@@ -203,7 +203,19 @@ int main(int argc, char **argv)
 
 	// words it reads by meaning (2026-12-29), after the baseline words are off the line: a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
 	for (std::string const &refused : {
-		(argc > 3 && (strcmp(argv[3], "texture") == 0) ? checker_arguments::OneOf("verify_texmap", argc, argv, 5, {"one"}) : std::string())
+		(argc > 3 && (strcmp(argv[3], "texture") == 0) ? checker_arguments::OneOf("verify_texmap", argc, argv, 5, {"one"}) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "nodemove") == 0) ? checker_arguments::WholeNumber("verify_texmap", argc, argv, 4, 1, 100000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "nodemove") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 5, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "nodemove") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 6, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "wrap") == 0 || strcmp(argv[3], "tile") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 6, 0, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 4, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 5, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 6, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 7, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 8, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 9, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 10, -1000000, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "uv") == 0) ? checker_arguments::DecimalNumber("verify_texmap", argc, argv, 11, -1000000, 1000000) : std::string())
 	})
 	{
 		if (!refused.empty())
