@@ -16,11 +16,14 @@
 //       #elif, a condition with more in it than the sanitizer) is refused, in words. A row of the list that no branch prints is refused too: it would let a skip in
 //       unseen later. And a row left out ANYWHERE ELSE, printed in every build or on a branch's plain side, is refused: a plain run would leave it out.
 //   --list <file> and --tests <folder> read another list or tests folder (tools/check-sanitizer-skips-test.js gives them its own); run from the repository's root.
+//   Every path named (the log, the list, the tests) must lie inside the folder this is run from, each part a plain name (tools/tree-path.js): one that does not
+//   stops the run, in words, with nothing read.
 //
 // It exits 0 when everything holds, 1 (and why, line by line) when not, 2 when it is asked wrongly. It reads files as text and runs nothing.
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { insideTree } = require('./tree-path.js');   // every path named on the command line is held inside the tree's root, the folder this is run from
 
 const kWords = 'SKIPPED UNDER THE SANITIZER ';
 const kMostFileBytes = 4 * 1024 * 1024;   // a test's source or ctest's log past this is refused, not read (Tao 3)
@@ -209,13 +212,18 @@ function Branches(listFile, testsFolder) {
 // ---- the command --------------------------------------------------------------------------------------------------------------------------------------------
 function Main(argv) {
 	const mode = argv[0];
-	let list = 'tests/sanitizer-skips.txt', tests = 'tests', log = null;
+	let list = 'tests/sanitizer-skips.txt', tests = 'tests', log = null;   // (each held inside the tree below: tree-path.js says how)
 	for (let i = 1; i < argv.length; i++) {
 		if (argv[i] === '--list' && i + 1 < argv.length) { list = argv[++i]; }
 		else if (argv[i] === '--tests' && i + 1 < argv.length) { tests = argv[++i]; }
 		else if (mode === 'linux' && log === null && !argv[i].startsWith('--')) { log = argv[i]; }
 		else { Usage('what is ' + argv[i] + '?'); }
 	}
+
+	// (a path from the command line is outside input: held inside the folder this is run from, each part a plain name, or the run stops, in words)
+	list = insideTree(list, '--list');
+	tests = insideTree(tests, '--tests');
+	if (log !== null) { log = insideTree(log, "ctest's log"); }
 
 	let result;
 	if (mode === 'linux') { if (log === null) { Usage('linux needs ctest\'s log'); } result = Linux(log, list); }

@@ -8,13 +8,14 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const tool = path.join(__dirname, 'check-sanitizer-skips.js');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sanitizer-skips-'));
+// (its made-up files lie in a folder of its own inside the tree's root, the folder it is run from, as the tool reads only paths inside it; let go at the end)
+const tmp = fs.mkdtempSync(path.join(process.cwd(), 'check-sanitizer-skips-test-'));
 let cases = 0, failures = 0;
 
 // Runs the tool with these words; gives its exit code and words
 function Run(args, env) {
 	try {
-		const out = execFileSync(process.execPath, [tool, ...args], { encoding: 'latin1', env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: '' }, env || {}) });
+		const out = execFileSync(process.execPath, [tool, ...args], { encoding: 'latin1', stdio: 'pipe', env: Object.assign({}, process.env, { GITHUB_STEP_SUMMARY: '' }, env || {}) });
 		return { code: 0, out };
 	} catch (e) {
 		return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') };
@@ -110,6 +111,11 @@ const badList = path.join(tmp, 'bad.txt'); Write(badList, 'windows | win_test | 
 Expect('a list row that is not <system> | <test> | <row> | <why>: refused', Run(Tests(all, badList)), 1, 'a row that is not');
 const badSystem = path.join(tmp, 'bad2.txt'); Write(badSystem, 'mac | win_test | (17) | why\n');
 Expect('a list row of a system that is none of ours: refused', Run(Tests(all, badSystem)), 1, 'a row that is not');
+
+console.log('A path outside the tree:');
+Expect('a tests folder up and out of the tree: refused whole, in words, nothing read', Run(['branches', '--tests', path.join(tmp, '..', '..', 'elsewhere')]), 2, 'must be a path inside the folder this is run from');
+Expect('a list in the system\'s own temporary folder: refused', Run(['branches', '--list', path.join(os.tmpdir(), 'skips.txt')]), 2, 'must be a path inside the folder this is run from');
+Expect('a log named with .. in it: refused', Run(['linux', 'build-sanitizers/../../x.log']), 2, 'must be a path inside the folder this is run from');
 
 console.log('The repository\'s own list and tests:');
 Expect('every branch on the sanitizer in tests/ prints a row tests/sanitizer-skips.txt names, and every row of it is printed', Run(['branches']), 0, 'each branch prints a row the list names, and each row is printed');
