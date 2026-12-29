@@ -195,6 +195,27 @@ inline std::string WholeNumberAfter(char const *program, int argc, char const *c
 	return refused.empty() ? "" : std::string(program) + ": " + argv[at] + " is not a word this checker reads: what follows its first " + std::to_string(skip) + " letters is not a whole number from " + std::to_string(least) + " to " + std::to_string(most) + " (word " + std::to_string(at) + ")";
 }
 
+// The word at argv[at], when there is one, must be a hexadecimal number of 1 to mostDigits digits, as written: no sign, no 0x, no space (strtoul(..., 16) takes all three and reads a letter as 0)
+inline std::string HexWord(char const *program, int argc, char const *const *argv, int at, int mostDigits)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	size_t const length = strlen(argv[at]);
+	bool whole = length >= 1 && length <= (size_t)mostDigits;
+
+	for (size_t place = 0; whole && place < length; place++)
+	{
+		char const letter = argv[at][place];
+
+		whole = (letter >= '0' && letter <= '9') || (letter >= 'a' && letter <= 'f') || (letter >= 'A' && letter <= 'F');
+	}
+
+	return whole ? "" : std::string(program) + ": " + argv[at] + " is not a hexadecimal number of 1 to " + std::to_string(mostDigits) + " digits (word " + std::to_string(at) + ")";
+}
+
 // The words from argv[from] on, count of them: given all together or none (a group read only when whole would let a part of it pass unread). argc is the one main gets
 inline std::string GroupWhole(char const *program, int argc, int from, int count)
 {

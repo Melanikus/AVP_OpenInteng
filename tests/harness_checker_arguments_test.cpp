@@ -127,6 +127,31 @@ int main()
 		Check(after("splitx", 5, 1, 1000).find("from 1 to 1000") != std::string::npos, "and says the range");
 	}
 
+	puts("a hexadecimal word (2026-12-29)");
+	{
+		auto const hex = [](char const *word) {
+			char const *argv[] = {"verify_x", "a", "b", "c", word};
+
+			return HexWord("verify_x", 5, argv, 4, 8);
+		};
+
+		Check(hex("00000000").empty(), "eight digits: accepted");
+		Check(hex("95540000").empty(), "another eight: accepted");
+		Check(hex("fF0a").empty(), "fewer digits, either case: accepted");
+		Check(hex("0").empty(), "one digit: accepted");
+		Check(!hex("").empty(), "no digit: refused");
+		Check(!hex("123456789").empty(), "nine digits: refused");
+		Check(!hex("xyz").empty(), "letters that are no digits: refused (strtoul would read 0)");
+		Check(!hex("12g4").empty(), "a tail that is none: refused");
+		Check(!hex("0x10").empty(), "a 0x: refused");
+		Check(!hex("-1").empty(), "a sign: refused");
+		Check(!hex(" 10").empty(), "a space: refused");
+		Check(hex("zz").find("verify_x: zz is not a hexadecimal number of 1 to 8 digits") == 0, "the refusal begins with the program and the word and says the digits");
+		char const *none[] = {"verify_x", "a"};
+
+		Check(HexWord("verify_x", 2, none, 4, 8).empty(), "no word at that place: accepted");
+	}
+
 	puts("how many words a mode word takes (2026-12-29)");
 	{
 		auto const count = [](std::vector<char const *> words) {

@@ -259,6 +259,10 @@ static std::vector<std::string> Refusals(std::string const &source, std::string 
 			{
 				refusals.push_back(checker_arguments::WholeNumberAfter(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), atoi(m[2].str().c_str()), atol(m[3].str().c_str()), atol(m[4].str().c_str())));
 			}
+			else if (function == "HexWord" && std::regex_search(call, m, std::regex("^argc, argv, (\\d+), (\\d+)\\)")))
+			{
+				refusals.push_back(checker_arguments::HexWord(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), atoi(m[2].str().c_str())));
+			}
 			else if (function == "GroupWhole" && std::regex_search(call, m, std::regex("^argc, (\\d+), (\\d+)\\)")))
 			{
 				refusals.push_back(checker_arguments::GroupWhole(program.c_str(), argc, atoi(m[1].str().c_str()), atoi(m[2].str().c_str())));
@@ -329,13 +333,13 @@ int main()
 		std::string const name = checker + " " + function + " " + Trim(fields[2]);
 		std::string const source = ReadSourceFile("tests/scenarios/" + checker + ".cpp");
 
-		Check(!source.empty() && (function == "OneOf" || function == "CountFor" || function == "WholeNumber" || function == "WholeNumberAfter" || function == "GroupWhole"), name + ": the checker's source is read and the function is one of the header's");
+		Check(!source.empty() && (function == "OneOf" || function == "CountFor" || function == "WholeNumber" || function == "WholeNumberAfter" || function == "HexWord" || function == "GroupWhole"), name + ": the checker's source is read and the function is one of the header's");
 
 		if (accepted)
 		{
 			bool refused = false;
 
-			for (char const *each : {"OneOf", "CountFor", "WholeNumber", "WholeNumberAfter", "GroupWhole"})
+			for (char const *each : {"OneOf", "CountFor", "WholeNumber", "WholeNumberAfter", "HexWord", "GroupWhole"})
 			{
 				for (std::string const &refusal : Refusals(source, each, checker, given))
 				{

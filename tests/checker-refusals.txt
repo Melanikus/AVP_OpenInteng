@@ -64,3 +64,20 @@ verify_pastedlight | WholeNumber | a.rif b.rif light Light0 5000 -300 9000 | (ac
 verify_copyover | WholeNumber | a.rif b.rif x light20 7 lighth light21 | verify_copyover: x is not a whole number from 0 to 1000000
 verify_copyover | WholeNumber | a.rif b.rif 5 light20 y lighth light21 | verify_copyover: y is not a whole number from 0 to 1000000
 verify_copyover | WholeNumber | a.rif b.rif 5 light20 7 lighth light21 | (accepted)
+verify_hierarchy | WholeNumber | a.rif b.rif alien x 9 step.wav | verify_hierarchy: x is not a whole number from 0 to 1000000
+verify_hierarchy | WholeNumber | a.rif b.rif alien 2 y step.wav | verify_hierarchy: y is not a whole number from 0 to 1000000
+verify_hierarchy | WholeNumber | a.rif b.rif alien 2 9 step.wav | (accepted)
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien x 9 step.wav 1300 18 1200 1 -2 c.rif | verify_hierarchy_edits: x is not a whole number from 0 to 1000000
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav ms 18 1200 1 -2 c.rif | verify_hierarchy_edits: ms is not a whole number from 0 to 2147483647
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav 1300 18 1200 1 far c.rif | verify_hierarchy_edits: far is not a whole number from -2 to 2147483647
+verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav 1300 18 1200 1 -2 c.rif | (accepted)
+verify_soft | WholeNumber | a.rif b.rif x | verify_soft: x is not a whole number from -1000000 to 1000000
+verify_soft | WholeNumber | a.rif b.rif 0 | (accepted)
+verify_colour | WholeNumber | a.rif b.rif x 00000000 | verify_colour: x is not a whole number from 0 to 1000000
+verify_colour | HexWord | a.rif b.rif 1 95zz0000 | verify_colour: 95zz0000 is not a hexadecimal number of 1 to 8 digits
+verify_colour | HexWord | a.rif b.rif 1 95540000 | (accepted)
+verify_cage | WholeNumber | a.rif caged x | verify_cage: x is not a whole number from 0 to 1000000
+verify_cage | WholeNumber | a.rif uncaged | (accepted)
+verify_cage | WholeNumber | a.rif caged 4 | (accepted)
+verify_path | WholeNumber | a.rif b.rif AcceptPath x | verify_path: x is not a whole number from 0 to 2147483647
+verify_path | WholeNumber | a.rif b.rif AcceptPath 2 | (accepted)
