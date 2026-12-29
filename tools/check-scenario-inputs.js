@@ -38,8 +38,15 @@ const kMostLineChars = 20000;
 const kMostFilesInTree = 20000;
 const kMostBytesInTree = 4 * 1024 * 1024 * 1024;
 const kMostDepth = 32;
-const kKinds = ['release-file', 'saved-by-editor', 'copy', 'made', 'remade', 'install', 'kept'];
-const kKeys = ['input', 'what', 'kind', 'sha256', 'tree-sha256', 'from', 'copy-from', 'remade', 'used-by', 'absent', 'why'];
+const kKinds = ['release-file', 'saved-by-editor', 'copy', 'made', 'remade', 'install', 'kept', 'pack', 'pc-only'];
+const kKeys = ['input', 'what', 'kind', 'sha256', 'tree-sha256', 'from', 'copy-from', 'remade', 'used-by', 'absent', 'why', 'maker', 'reason'];
+
+// THE TWO CEILINGS (A2 of the inputs' tooling). Each is a number a review sees: raising one is a line in this file, never a quiet change of a scene or of the list.
+//  kMostAbsolutePaths: how many absolute paths (a drive letter and a folder) the scenarios and the shell scenarios name, counted by this tool on the day the rule landed. One more fails "rows". Every folder
+//    that is moved to {datadir}, {inputs}, {pack} or pc-only:<n> lowers it in the same commit by what it took out; at 0 the refusal is whole, and --inputs-root goes.
+//  kMostPcOnlyRows: how many rows of kind pc-only the list may hold (an input only one PC has, named by a number, never by a path or a name). One more fails every command; each row that goes lowers it.
+const kMostAbsolutePaths = 0;
+const kMostPcOnlyRows = 46;
 const kSafeSegment = /^[A-Za-z0-9._()+ -]+$/;
 const kDeviceName = /^(con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$|clock\$)(\..*)?$/i;
 
@@ -154,12 +161,22 @@ function Guard(candidate) {
 
 // ---- THE LIST --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-// A row's name "inputs:a/b" or "game:a/b" taken apart, or null and why
+// A row's name "inputs:a/b", "game:a/b", "pack:a/b" (or "pack:" alone, the community pack's zip) or "pc-only:<n>" taken apart, or null and why
 function SplitName(name) {
-	const m = /^(inputs|game):(.+)$/.exec(name);
+	const pc = /^pc-only:([1-9][0-9]{0,5})$/.exec(name);
 
-	if (!m) {
-		return { why: 'a name is inputs:<path> or game:<path>' };
+	if (pc) {
+		return { root: 'pc-only', rel: pc[1] };
+	}
+
+	const m = /^(inputs|game|pack):(.*)$/.exec(name);
+
+	if (!m || (m[2] === '' && m[1] !== 'pack')) {
+		return { why: 'a name is inputs:<path>, game:<path>, pack:<path> (pack: alone is the pack\'s zip) or pc-only:<n> (a whole number from 1, never a path or a name)' };
+	}
+
+	if (m[2] === '') {
+		return { root: 'pack', rel: '', zip: true };
 	}
 
 	const parts = m[2].split('/');
@@ -175,6 +192,35 @@ function SplitName(name) {
 	}
 
 	return { root: m[1], rel: parts.join('/') };
+}
+
+// A MAKER ROW'S WORDS (kind made, "maker:"): the tool and its words, run from the repository by tools/make-inputs.js. They are HOSTILE TEXT, so they are narrow: "node", a script of tools/ or tests/ (.js, no
+// ".."), then words of plain letters, digits and . _ - / : = , +, where a word may start with the one placeholder {inputs} (the inputs root); no quote, no space inside a word, no ; & | < > $ ` or backslash, no
+// drive path. They are cut at single spaces and handed to the program as separate words (never to a shell). { argv } or { why }.
+function MakerWords(text) {
+	if (typeof text !== 'string' || text.length === 0 || text.length > 500) {
+		return { why: 'is empty or longer than 500 letters' };
+	}
+
+	const words = text.split(' ');
+
+	if (words[0] !== 'node') {
+		return { why: 'does not start with "node" (the tool is run by node: "node tools/<script>.js <words>")' };
+	}
+
+	if (words.length < 2 || !/^(tools|tests)\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\.js$/.test(words[1]) || words[1].split('/').includes('..') || words[1].split('/').includes('.')) {
+		return { why: 'has to name a .js script under tools/ or tests/ after "node" (no ".." part)' };
+	}
+
+	for (const word of words.slice(2)) {
+		const plain = word.replace(/^\{inputs\}/, '');
+
+		if (word === '' || !/^[A-Za-z0-9._\/:=,+-]*$/.test(plain) || /^[A-Za-z]:/.test(plain) || plain.split('/').includes('..')) {
+			return { why: 'has a word it does not take (' + Plain(word) + '): words are letters, digits and . _ - / : = , + , one {inputs} at the start of a word, no drive path, no ".."' };
+		}
+	}
+
+	return { argv: words.slice(1) };
 }
 
 // the list's text taken apart: { rows, absent, errors }. The text is hostile: bounded, and every field checked.
@@ -266,8 +312,9 @@ function ParseList(text) {
 			result.errors.push(label + ': kind is one of ' + kKinds.join(', '));
 		}
 
-		if ((one.sha256 === undefined) === (one['tree-sha256'] === undefined)) {
-			result.errors.push(label + ' has to have exactly one of sha256 (a file) and tree-sha256 (a folder)');
+		// a pc-only row may give a hash (files checks it where the PC's map has the path) or none; every other row has exactly one
+		if (one.kind === 'pc-only' ? (one.sha256 !== undefined && one['tree-sha256'] !== undefined) : ((one.sha256 === undefined) === (one['tree-sha256'] === undefined))) {
+			result.errors.push(label + (one.kind === 'pc-only' ? ' has both sha256 and tree-sha256: at most one' : ' has to have exactly one of sha256 (a file) and tree-sha256 (a folder)'));
 		}
 
 		const hash = one.sha256 !== undefined ? one.sha256 : one['tree-sha256'];
@@ -288,6 +335,63 @@ function ParseList(text) {
 			}
 		}
 
+		// THE NEW KINDS AND FIELDS (A1). A name and a kind go together: a pack:<path> row is of kind pack, a pc-only:<n> row of kind pc-only, and no other row is either.
+		if ((one.kind === 'pack') !== (one.root === 'pack')) {
+			result.errors.push(label + ': kind pack goes with a pack:<path> name (pack: alone is the pack\'s zip), and only with that');
+		}
+
+		if ((one.kind === 'pc-only') !== (one.root === 'pc-only')) {
+			result.errors.push(label + ': a pc-only:<n> name goes with kind pc-only, and only with that');
+		}
+
+		if (one.reason !== undefined && one.kind !== 'pc-only') {
+			result.errors.push(label + ': a "reason:" is for a pc-only row only');
+		}
+
+		if (one.kind === 'pc-only' && !one.reason) {
+			result.errors.push(label + ' is a pc-only row and has no "reason:" (why no maker can make it from stock or the pack, and what would let it go)');
+		}
+
+		if (one.maker !== undefined) {
+			if (one.kind !== 'made') {
+				result.errors.push(label + ': a "maker:" is for a row of kind made only');
+			} else {
+				const words = MakerWords(one.maker);
+
+				if (words.why) {
+					result.errors.push(label + ': the maker ' + words.why);
+				}
+			}
+		}
+
+		if (one.kind === 'pack' && one.sha256 === undefined) {
+			result.errors.push(label + ' is a pack row and has no sha256 (the pack\'s file, or its zip)');
+		}
+
+		// A PACK ROW AND A PC-ONLY ROW HOLD NO PATH OF THIS PC. A pack row's fields may not hold a drive path or a backslash; a pc-only row's fields (and copy-from) hold no path at all, no "/" and no "\\":
+		// its name is a number, so that neither a folder nor a person's name is in the repository.
+		if (one.kind === 'pack' || one.kind === 'pc-only') {
+			for (const key of Object.keys(one)) {
+				if (!kKeys.includes(key) || key === 'input' || key === 'copyFrom') {
+					continue;
+				}
+
+				const value = String(one[key]);
+				const thisPc = /[A-Za-z]:[\\/]|\\/.test(value);
+				const anySlash = /[\\/]/.test(value);
+
+				if (thisPc || (one.kind === 'pc-only' && anySlash)) {
+					result.errors.push(label + ' has a path in the field "' + key + '": a ' + one.kind + ' row ' + (one.kind === 'pc-only' ? 'holds no path at all' : 'holds no path of this PC'));
+				}
+			}
+
+			for (const source of one.copyFrom) {
+				if (one.kind === 'pc-only' || /[A-Za-z]:[\\/]|\\/.test(source)) {
+					result.errors.push(label + ' has a path in a copy-from: a ' + one.kind + ' row ' + (one.kind === 'pc-only' ? 'copies from nothing' : 'holds no path of this PC'));
+				}
+			}
+		}
+
 		one.isTree = one['tree-sha256'] !== undefined;
 		one.hash = hash;
 		result.rows.push(one);
@@ -295,6 +399,12 @@ function ParseList(text) {
 
 	if (result.rows.length > kMostRows) {
 		result.errors.push('more than ' + kMostRows + ' rows');
+	}
+
+	const pcOnlyRows = result.rows.filter((row) => row.kind === 'pc-only').length;
+
+	if (pcOnlyRows > kMostPcOnlyRows) {
+		result.errors.push(pcOnlyRows + ' pc-only rows is over the ceiling of ' + kMostPcOnlyRows + ' (kMostPcOnlyRows in this tool): a row that goes lowers the ceiling, a row that comes is a change a review sees');
 	}
 
 	return result;
@@ -336,6 +446,34 @@ function PathsNamedIn(text) {
 		if (/(^|[^A-Za-z0-9.])\.\.[\\/]/.test(line)) {
 			found.push({ refuse: 'has a word with ..\\ or ../ in it (a relative path that goes up a folder): no root places it, so it is refused', line: n + 1 });
 		}
+
+		// THE PLACEHOLDERS A SCENE NAMES AN INPUT BY (A2): {datadir}/<path> (the game's data copy), {inputs}/<path>, {pack}/<path> and pc-only:<n>. A backslash after the placeholder is the same (cmd's own copy
+		// needs it); a path with another { in it, or none after the placeholder, is made for each run and is no input. A quoted path keeps its spaces.
+		const holders = (words) => {
+			for (const m of words.matchAll(/"\{(datadir|inputs|pack)\}[\\/]([^"]*)"/g)) {
+				const rel = m[2].replace(/\\/g, '/').replace(/[/]+$/, '');
+
+				if (rel !== '' && !rel.includes('{')) {
+					found.push({ placeholder: m[1], rel, line: n + 1 });
+				}
+			}
+
+			const bare = words.replace(/"[^"]*"/g, ' ');
+
+			for (const m of bare.matchAll(/(^|[\s"'=(,;|<>])\{(datadir|inputs|pack)\}[\\/]([^\s"'|<>,;)]*)/g)) {
+				const rel = m[3].replace(/\\/g, '/').replace(/[/]+$/, '');
+
+				if (rel !== '' && !rel.includes('{')) {
+					found.push({ placeholder: m[2], rel, line: n + 1 });
+				}
+			}
+
+			for (const m of bare.matchAll(/(^|[\s"'=(,;|<>])pc-only:([0-9]+)(?![A-Za-z0-9_.\\/-])/g)) {
+				found.push({ pcOnly: m[2], line: n + 1 });
+			}
+		};
+
+		holders(line);
 
 		const add = (raw, followedBy) => {
 			if (followedBy === '{' || raw.includes('{')) {
@@ -500,6 +638,8 @@ function CheckRows(list, scenarioFiles, roots) {
 	const refusals = [];
 	const have = new Map();
 	const named = new Set();
+	const datadirNoRow = new Set();
+	let absolute = 0;
 
 	for (const row of list.rows) {
 		have.set(row.input.toLowerCase(), row);
@@ -513,6 +653,63 @@ function CheckRows(list, scenarioFiles, roots) {
 				refusals.push(file.name + ':' + hit.line + ': ' + hit.refuse);
 				continue;
 			}
+
+			// THE PLACEHOLDERS (A2): {inputs}, {pack} and pc-only:<n> always need their row; {datadir} is a row when there is one ("game:<path>") and is only counted when there is none (a file a scene writes
+			// into the data copy is no input), and a {datadir} path whose row is made, remade or pc-only is refused: a made file lives under {inputs}
+			if (hit.placeholder || hit.pcOnly !== undefined) {
+				let name;
+
+				if (hit.pcOnly !== undefined) {
+					name = 'pc-only:' + hit.pcOnly;
+				} else {
+					name = { datadir: 'game:', inputs: 'inputs:', pack: 'pack:' }[hit.placeholder] + hit.rel;
+				}
+
+				const split = SplitName(name);
+				const shown = hit.pcOnly !== undefined ? 'pc-only:' + Plain(hit.pcOnly) : '{' + hit.placeholder + '}/' + Plain(hit.rel);
+				const key = name.toLowerCase();
+
+				if (!split.root) {
+					if (!refusedHere.has(key)) {
+						refusedHere.add(key);
+						refusals.push(file.name + ':' + hit.line + ': the path "' + shown + '" ' + split.why);
+					}
+
+					continue;
+				}
+
+				const row = have.get(key);
+
+				if (hit.placeholder === 'datadir') {
+					if (!row) {
+						datadirNoRow.add(key);
+						continue;
+					}
+
+					if (row.kind === 'made' || row.kind === 'remade') {
+						if (!refusedHere.has(key)) {
+							refusedHere.add(key);
+							refusals.push(file.name + ':' + hit.line + ': {datadir}/' + Plain(hit.rel) + ' names ' + Plain(name) + ', a row of kind ' + row.kind + ': a made file lives under {inputs}, never in the data copy');
+						}
+
+						continue;
+					}
+
+					named.add(key);
+					continue;
+				}
+
+				named.add(key);
+
+				if (!row && !refusedHere.has(key)) {
+					refusedHere.add(key);
+					refusals.push(file.name + ':' + hit.line + ': it names ' + Plain(name) + ' and the list has no row for it (tests/scenario-inputs.txt): add one with what it is, its SHA-256 and where it comes from');
+				}
+
+				continue;
+			}
+
+			absolute++;
 
 			const c = Classify(hit.path, roots, list.absent);
 
@@ -544,9 +741,20 @@ function CheckRows(list, scenarioFiles, roots) {
 		}
 	}
 
-	const unused = list.rows.filter((row) => !named.has(row.input.toLowerCase())).map((row) => row.input);
+	const unusedRows = list.rows.filter((row) => !named.has(row.input.toLowerCase()));
 
-	return { refusals, unused };
+	// a pc-only row that no scene names any more is refused, not noted: each one is a place in the ceiling, and a row nobody uses holds it for nothing
+	for (const row of unusedRows.filter((one) => one.kind === 'pc-only')) {
+		refusals.push(row.input + ': a pc-only row no scenario names is unused: delete it (the ceiling kMostPcOnlyRows goes down by one in the same commit)');
+	}
+
+	const unused = unusedRows.filter((row) => row.kind !== 'pc-only').map((row) => row.input);
+
+	if (absolute > kMostAbsolutePaths) {
+		refusals.push('absolute paths: ' + absolute + ' is over the ceiling of ' + kMostAbsolutePaths + ' (kMostAbsolutePaths in this tool): name an input by {datadir}, {inputs}, {pack} or pc-only:<n>; the ceiling goes down, never up');
+	}
+
+	return { refusals, unused, absolute, datadirNoRow: datadirNoRow.size, pcOnlyRows: list.rows.filter((row) => row.kind === 'pc-only').length };
 }
 
 // ---- THE FILES -------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -953,6 +1161,13 @@ function Main(argv) {
 			console.log('note: no scenario names ' + name + ' (a row nobody uses)');
 		}
 
+		console.log('absolute paths: ' + result.absolute + ' (at most ' + kMostAbsolutePaths + ')');
+		console.log('pc-only rows: ' + result.pcOnlyRows + ' (at most ' + kMostPcOnlyRows + ')');
+
+		if (result.datadirNoRow > 0) {
+			console.log(result.datadirNoRow + (result.datadirNoRow === 1 ? ' {datadir} path' : ' {datadir} paths') + ' without a row: scene outputs, or stock files not yet listed');
+		}
+
 		console.log('check-scenario-inputs rows: ' + (result.refusals.length === 0 ? 'every outside file a scenario names has a row (' + list.rows.length + ' rows)' : result.refusals.length + ' paths without a row or not allowed: REFUSED'));
 		return result.refusals.length === 0 ? 0 : 1;
 	}
@@ -1007,7 +1222,7 @@ function Main(argv) {
 	return bad === 0 ? 0 : 1;
 }
 
-module.exports = { ParseList, PathsNamedIn, ShellPathsNamedIn, ReadScenarios, CheckedPath, Trust, Guard, Classify, CheckRows, CheckRow, RestoreRow, HashOfFile, WalkTree, SplitName };
+module.exports = { kMostAbsolutePaths, kMostPcOnlyRows, MakerWords, ParseList, PathsNamedIn, ShellPathsNamedIn, ReadScenarios, CheckedPath, Trust, Guard, Classify, CheckRows, CheckRow, RestoreRow, HashOfFile, WalkTree, SplitName };
 
 if (require.main === module) {
 	try {

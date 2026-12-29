@@ -240,7 +240,7 @@ Check(!/require\(['"](child_process|http|https|net|dns)['"]\)/.test(source) && !
 fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)));
 let caseNumber = 0;
 
-function RowsOn(files) {
+function RowsOn(files, extra) {
 	const folder = temp + '/s9-' + (++caseNumber);
 
 	fs.mkdirSync(folder, { recursive: true });
@@ -249,7 +249,7 @@ function RowsOn(files) {
 		fs.writeFileSync(folder + '/' + name, text);
 	}
 
-	return Run('rows', ['--scenarios', folder]);
+	return Run('rows', ['--scenarios', folder].concat(extra || []));
 }
 
 const named = 'level ' + textInputs + '/maps/one.rif\n';
@@ -584,6 +584,126 @@ for (const [name, line] of [['cp-redirect', 'cp a.txt . 2>/dev/null'], ['time-pl
 fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/nul\nwhy: a test\n\n');
 r = Run('files');
 Check(r.code === 1 && r.text.includes('1 of 1 rows are as the list says, 1 absent path REFUSED') && !/\b-\d+ of/.test(r.text), '(16) a refused absent path is counted as itself, not against the rows ("1 of 1 rows ..., 1 absent path REFUSED")');
+
+// ---- (17) THE NEW KINDS: pack, pc-only; the new fields: maker, reason (A1). RED FIRST: each of these was a refusal or an acceptance the old tool did not know
+const hex = (s) => sha(Buffer.from(s));
+const packRow = (name, extra) => 'input: ' + name + '\nwhat: a file of the community map pack\nkind: pack\nsha256: ' + hex('pack-' + name) + '\nfrom: the public zip of the community map pack\n' + (extra || '') + '\n';
+const pcRow = (n, extra) => 'input: pc-only:' + n + '\nwhat: a hand-built level of a mapper\nkind: pc-only\nreason: no maker can make it from stock or the pack; a writer from its numbers would let it go\nfrom: a mapper\'s saved level, kept on one PC\n' + (extra || '') + '\n';
+const madeRow = (name, maker) => 'input: ' + name + '\nwhat: a level made by a tool\nkind: made\nsha256: ' + hex('made-' + name) + '\nfrom: made by tools/make-x.js from the stock level\n' + (maker === undefined ? '' : 'maker: ' + maker + '\n') + '\n';
+
+function ListIs(text, what, wantRefusal) {
+	fs.writeFileSync(listFile, text);
+
+	const got = Run('rows', ['--scenarios', temp + '/empty-scenarios']);
+
+	Check(wantRefusal ? (got.code === 1 && got.text.includes('LIST') && got.text.includes(wantRefusal)) : (got.code === 0 && !got.text.includes('LIST')), '(17) ' + what + (wantRefusal ? ' is refused in words (' + wantRefusal + ')' : ' is accepted'));
+}
+
+fs.mkdirSync(temp + '/empty-scenarios', { recursive: true });
+ListIs(packRow('maps/a.rif'), 'a pack row (pack:<path>, kind pack, a sha256)', null);
+ListIs('input: pack:\nwhat: the community map pack itself, the public zip\nkind: pack\nsha256: ' + hex('the-zip') + '\nfrom: the public zip of the community map pack\n', 'the pack row of the zip itself (input pack:)', null);
+ListIs(packRow('maps/a.rif', 'copy-from: C:/Users/x/pack/maps/a.rif\n'), 'a pack row with a path of this PC in a field', 'path');
+ListIs(packRow('maps/a.rif').replace('kind: pack', 'kind: kept'), 'a pack:<path> name on a row that is not of kind pack', 'kind pack');
+ListIs(packRow('maps/a.rif').replace('input: pack:maps/a.rif', 'input: inputs:maps/a.rif'), 'kind pack on a name that is not pack:<path>', 'kind pack');
+ListIs(packRow('maps/../a.rif'), 'a pack name with ..', 'LIST');
+ListIs(pcRow(7), 'a pc-only row (a number, a reason, no path, no hash needed)', null);
+ListIs(pcRow(7, 'sha256: ' + hex('x') + '\n'), 'a pc-only row that gives its sha256', null);
+ListIs(pcRow(7).replace(/reason: .*\n/, ''), 'a pc-only row with no reason', 'reason');
+ListIs(pcRow(7, 'used-by: tests/scenarios/acceptance-x.txt\n'), 'a pc-only row with a path in a field (used-by)', 'path');
+ListIs(pcRow(7).replace('from: a mapper', 'from: C:/Users/x/maps a mapper'), 'a pc-only row with a drive path in from', 'path');
+ListIs(pcRow(7).replace('input: pc-only:7', 'input: pc-only:seven'), 'a pc-only name that is not a number', 'pc-only');
+ListIs(pcRow(7).replace('input: pc-only:7', 'input: pc-only:a/b'), 'a pc-only name that is a path', 'pc-only');
+ListIs(pcRow(7).replace('kind: pc-only', 'kind: kept'), 'a pc-only:<n> name on a row of another kind', 'pc-only');
+ListIs(Row('inputs:maps/one.rif', sha(levelBytes), { lines: 'reason: because\n' }), 'a reason on a row that is not pc-only', 'reason');
+ListIs(pcRow(7) + pcRow(7), 'a pc-only row twice', 'twice');
+
+// the maker field
+ListIs(madeRow('inputs:made/x.rif', 'node tools/make-x.js {inputs}/made/x.rif --from stock'), 'a made row with a maker (node, a script of tools/, {inputs})', null);
+ListIs(madeRow('inputs:made/x.rif', 'node tests/make-x.js {inputs}/made/x.rif'), 'a maker in tests/', null);
+ListIs(Row('inputs:maps/one.rif', sha(levelBytes), { lines: 'maker: node tools/make-x.js\n' }), 'a maker on a row that is not made', 'maker');
+for (const [what, words] of [['a program other than node', 'cmd tools/make-x.js'], ['a script outside tools/ and tests/', 'node openinteng/make-x.js'], ['a script with ..', 'node tools/../x.js'], ['a ; in the words', 'node tools/make-x.js {inputs}/a; calc'], ['an & in the words', 'node tools/make-x.js a&b'], ['a placeholder that is not {inputs}', 'node tools/make-x.js {datadir}/a'], ['a drive path', 'node tools/make-x.js C:/a/b'], ['a quote', 'node tools/make-x.js "a b"'], ['a pipe', 'node tools/make-x.js a|b'], ['a backslash', 'node tools\\make-x.js'], ['no script', 'node'], ['a script that is not .js', 'node tools/make-x.txt']]) {
+	ListIs(madeRow('inputs:made/x.rif', words), 'a maker with ' + what, 'maker');
+}
+
+// ---- (18) WHAT A SCENE MAY NAME (A2): {inputs}, {pack}, pc-only:<n> need their row; {datadir} is a row when there is one
+function RowsWith(listText, sceneText, extra) {
+	fs.writeFileSync(listFile, listText);
+	return RowsOn({ 'n.txt': sceneText }, extra);
+}
+
+const ownRows = Row('inputs:maps/one.rif', sha(levelBytes));
+r = RowsWith(ownRows, 'level {inputs}/maps/one.rif\n');
+Check(r.code === 0, '(18) a scene naming {inputs}/<path> with its row passes');
+r = RowsWith(ownRows, 'level {inputs}/maps/two.rif\n');
+Check(r.code === 1 && r.text.includes('n.txt:1') && r.text.includes('inputs:maps/two.rif') && r.text.includes('no row'), '(18) {inputs}/<path> with no row is refused, in words');
+r = RowsWith(ownRows + packRow('maps/a.rif'), 'level {pack}/maps/a.rif\n');
+Check(r.code === 0, '(18) a scene naming {pack}/<path> with its row passes');
+r = RowsWith(ownRows, 'level {pack}/maps/a.rif\n');
+Check(r.code === 1 && r.text.includes('pack:maps/a.rif') && r.text.includes('no row'), '(18) {pack}/<path> with no row is refused');
+r = RowsWith(ownRows + pcRow(7), 'level pc-only:7\n');
+Check(r.code === 0, '(18) a scene naming pc-only:<n> with its row passes');
+r = RowsWith(ownRows + pcRow(7), 'level pc-only:8\n');
+Check(r.code === 1 && r.text.includes('pc-only:8') && r.text.includes('no row'), '(18) pc-only:<n> with no row is refused');
+r = RowsWith(ownRows, 'level {inputs}/maps/{name}.rif\nlevel {datadir}-outside-x/y\n');
+Check(r.code === 0, '(18) a name with a {placeholder} inside it, and a sibling of {datadir}, are made for each run: no input');
+r = RowsWith(ownRows, '# level {inputs}/maps/two.rif\nlevel {inputs}/maps/one.rif\n');
+Check(r.code === 0, '(18) a comment naming an input is not read');
+r = RowsWith(ownRows, 'make-level cmd /c copy /y "{inputs}\\maps\\one.rif" {exedir}x.rif\n');
+Check(r.code === 0, '(18) a backslash after the placeholder (cmd\'s copy) names the same input');
+r = RowsWith(ownRows, 'level {inputs}/maps/../../x.rif\n');
+Check(r.code === 1 && r.text.includes('..'), '(18) a placeholder path with .. is refused');
+
+const gameRow = Row('game:avp_rifs/One.RIF', sha(levelBytes));
+r = RowsWith(ownRows + gameRow, 'level {datadir}/avp_rifs/One.RIF\n');
+Check(r.code === 0 && !r.text.includes('without a row'), '(18) {datadir}/<path> with a game: row is used, and not counted as one without');
+r = RowsWith(ownRows + gameRow, 'level {datadir}/avp_rifs/One.RIF\nmake-level node x.js {datadir}/avp_rifs/Made-by-the-scene.rif\nlevel {datadir}/avp_rifs/Made-by-the-scene.rif\n');
+Check(r.code === 0 && /1 \{datadir\} path without a row/.test(r.text), '(18) {datadir}/<path> with no row is NOT refused; it is counted, said once for the path ("1 {datadir} path without a row")');
+r = RowsWith(ownRows + Row('game:avp_rifs/Made.rif', sha(levelBytes)).replace('kind: kept', 'kind: made'), 'level {datadir}/avp_rifs/Made.rif\n');
+Check(r.code === 1 && r.text.includes('game:avp_rifs/Made.rif') && r.text.includes('made'), '(18) a {datadir}/<path> whose row is made is refused: a made file lives under {inputs}');
+r = RowsWith(ownRows + gameRow, 'level {datadir}/avp_rifs/../x.rif\n');
+Check(r.code === 1 && r.text.includes('..'), '(18) a {datadir} path with .. is refused');
+
+// an unused pc-only row is refused, an unused row of another kind is a note
+r = RowsWith(ownRows + pcRow(7), 'level {inputs}/maps/one.rif\n');
+Check(r.code === 1 && r.text.includes('pc-only:7') && r.text.includes('unused'), '(18) a pc-only row no scene names is refused as unused');
+r = RowsWith(ownRows + Row('inputs:maps/zzz.rif', sha(levelBytes)), 'level {inputs}/maps/one.rif\n');
+Check(r.code === 0 && r.text.includes('note: no scenario names inputs:maps/zzz.rif'), '(18) an unused row of another kind stays a note');
+
+// ---- (19) THE CEILINGS (A2): both are constants in the tool a review sees
+const toolModule = require(tool);
+Check(Number.isInteger(toolModule.kMostAbsolutePaths) && toolModule.kMostAbsolutePaths > 0, '(19) the tool holds kMostAbsolutePaths, a whole number');
+Check(Number.isInteger(toolModule.kMostPcOnlyRows) && toolModule.kMostPcOnlyRows === 46, '(19) the tool holds kMostPcOnlyRows, 46 on the day the rows\' tooling lands');
+
+const absLine = 'level ' + textInputs + '/maps/one.rif\n';
+r = RowsWith(ownRows, absLine.repeat(3));
+Check(r.code === 0 && /absolute paths: 3 /.test(r.text) && r.text.includes('at most ' + toolModule.kMostAbsolutePaths), '(19) the count of absolute paths is printed each run, with its ceiling');
+r = RowsWith(ownRows, absLine.repeat(toolModule.kMostAbsolutePaths));
+Check(r.code === 0, '(19) exactly the ceiling of absolute paths passes');
+r = RowsWith(ownRows, absLine.repeat(toolModule.kMostAbsolutePaths + 1));
+Check(r.code === 1 && r.text.includes('absolute paths: ' + (toolModule.kMostAbsolutePaths + 1)) && r.text.includes('over the ceiling'), '(19) one absolute path more than the ceiling FAILS rows, in words');
+r = RowsWith(ownRows, 'level C:/Scenario-inputs-test/inputs/maps/one.rif\nverify C:/Elsewhere/tools/verify_x.exe {copy}\n');
+Check(/absolute paths: 2 /.test(r.text), '(19) a program\'s absolute path is an absolute path too');
+
+let manyPc = '';
+
+for (let n = 1; n <= toolModule.kMostPcOnlyRows; n++) {
+	manyPc += pcRow(n);
+}
+
+fs.writeFileSync(listFile, ownRows + manyPc);
+{
+	const sceneNames = [];
+
+	for (let n = 1; n <= toolModule.kMostPcOnlyRows + 1; n++) {
+		sceneNames.push('level pc-only:' + n);
+	}
+
+	r = RowsOn({ 'n.txt': sceneNames.slice(0, toolModule.kMostPcOnlyRows).join('\n') + '\n' });
+	Check(r.code === 0 && r.text.includes('pc-only rows: ' + toolModule.kMostPcOnlyRows), '(19) exactly the pc-only ceiling passes, and the count is printed');
+	fs.writeFileSync(listFile, ownRows + manyPc + pcRow(toolModule.kMostPcOnlyRows + 1));
+	r = RowsOn({ 'n.txt': sceneNames.join('\n') + '\n' });
+	Check(r.code === 1 && r.text.includes('over the ceiling') && r.text.includes('pc-only'), '(19) one pc-only row more than the ceiling FAILS rows');
+}
 
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
