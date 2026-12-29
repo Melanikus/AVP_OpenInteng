@@ -121,8 +121,10 @@ inline std::string WholeNumber(char const *program, int argc, char const *const 
 
 	errno = 0;
 
+	// strtol skips spaces before a number and takes a plus: neither is a decimal number as written, so the first letter is a digit, or a minus and then a digit
+	char const *const first = argv[at][0] == '-' ? argv[at] + 1 : argv[at];
 	long const value = strtol(argv[at], &end, 10);
-	bool const whole = end != argv[at] && *end == 0 && errno != ERANGE;
+	bool const whole = *first >= '0' && *first <= '9' && end != argv[at] && *end == 0 && errno != ERANGE;
 
 	if (whole && value >= least && value <= most)
 	{
@@ -173,7 +175,8 @@ inline std::string CountFor(char const *program, int argc, char const *const *ar
 	return CountFor(program, argc, argv, at, std::vector<WordCount>(counts));
 }
 
-// The word at argv[at], when there is one: its first skip letters are the word's own ("split" of "split2"), and what follows them must be a whole decimal number from least to most
+// The word at argv[at], when there is one: what follows its first skip letters must be a whole decimal number from least to most. The CALLER has matched those letters (verify_poly's strncmp for "split" of "split2"):
+// this function reads only what follows
 inline std::string WholeNumberAfter(char const *program, int argc, char const *const *argv, int at, int skip, long least, long most)
 {
 	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)

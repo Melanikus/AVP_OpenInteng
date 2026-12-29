@@ -97,6 +97,11 @@ int main()
 		Check(!number({"a", "2abc"}, 2, 0, 100).empty(), "a number with a tail: refused (atoi would read it as 2)");
 		Check(!number({"a", ""}, 2, 0, 100).empty(), "an empty word: refused");
 		Check(!number({"a", "1.5"}, 2, 0, 100).empty(), "a decimal where a whole number is read: refused");
+		Check(!number({"a", "+5"}, 2, 0, 100).empty(), "a plus sign: refused (strtol would take it; the word is not a decimal number as written)");
+		Check(!number({"a", " 5"}, 2, 0, 100).empty(), "a space before the number: refused (strtol would skip it)");
+		Check(!number({"a", "-"}, 2, -10, 10).empty(), "a lone minus: refused");
+		Check(!number({"a", "- 5"}, 2, -10, 10).empty(), "a minus and a space: refused");
+		Check(number({"a", "-0"}, 2, -10, 10).empty(), "minus zero: accepted");
 		Check(!number({"a", "101"}, 2, 0, 100).empty(), "above the most: refused");
 		Check(!number({"a", "-1"}, 2, 0, 100).empty(), "under the least: refused");
 		Check(!number({"a", "99999999999999999999"}, 2, 0, 100).empty(), "a number too large to read: refused");
