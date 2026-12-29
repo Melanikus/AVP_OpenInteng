@@ -8657,7 +8657,7 @@ static std::vector<host::LevelHolder> TheLevelHolders()
 	};
 	rows.push_back(textureMap);
 
-	// Texture Map's work for the close (TM-2): what the screen's own Exit does first, the selected polygons brought onto their picture and (its Yes) the polygons marked to be taken out. After the row
+	// Texture Map's work for the close (TM-2): what the screen's own Exit does first, the selected polygons brought onto their picture and (its Yes) the polygons marked to be taken out and those marked to become a new object (Split Object). After the row
 	// above, so a reopen still says the screen is open (the reopen asks the first row that holds); the close lists this one, for it has a write
 	host::LevelHolder textureWork;
 

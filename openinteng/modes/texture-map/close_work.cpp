@@ -2,31 +2,50 @@
 
 #include "close_work.h"
 
+#include <vector>
+
 namespace host
 {
-	std::string TextureMap_CloseWords(bool wrapMoves, bool flagged)
+	std::string TextureMap_CloseWords(bool wrapMoves, bool removed, bool splitModule, bool splitPlaced)
 	{
-		if (!wrapMoves && !flagged)
+		// one line, each piece in the order the leave does it
+		std::vector<char const *> pieces;
+
+		if (wrapMoves)
+		{
+			pieces.push_back("the selected polygons brought onto their picture");
+		}
+
+		if (removed)
+		{
+			pieces.push_back("the polygons marked to be taken out");
+		}
+
+		if (splitModule)
+		{
+			pieces.push_back("the polygons marked to become a new module");
+		}
+
+		if (splitPlaced)
+		{
+			pieces.push_back("the polygons marked to become a new placed object");
+		}
+
+		if (pieces.empty())
 		{
 			return std::string();
 		}
 
-		// one line, the wrap first as the leave does it first
 		std::string words = "Texture Map: ";
 
-		if (wrapMoves)
+		for (size_t i = 0; i < pieces.size(); i++)
 		{
-			words += "the selected polygons brought onto their picture";
-		}
+			if (i > 0)
+			{
+				words += i + 1 == pieces.size() ? ", and " : ", ";
+			}
 
-		if (wrapMoves && flagged)
-		{
-			words += ", and ";
-		}
-
-		if (flagged)
-		{
-			words += "the polygons marked to be taken out";
+			words += pieces[i];
 		}
 
 		return words;
