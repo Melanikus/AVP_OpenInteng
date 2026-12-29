@@ -70,6 +70,26 @@ int main()
 	Same(OutsideShapes_ShortReason(std::string(150, 'x'), "f"), std::string(100, 'x') + "...", "at most 100 letters");
 	Same(OutsideShapes_ShortReason("", nullptr), "", "no words and no fallback: nothing");
 
+	// A shape's name is the level's own text (its SHPEXTFN), and a refused one is any bytes the level holds; the reasons can quote what the level holds too. So each is
+	// shown made safe by the one rule every status answer has (each letter 32 to 126, any other a '?', ending at a 0), and held to a most of letters
+	puts("6. the names and the reasons are the level's own text: shown made safe, and held to a most");
+	std::string const refusedHead = "Outside shapes not brought up to date, the level's own copies are kept (the log says why): ";
+	Same(OutsideShapes_Words(none, std::string(), { { "cr\x1b[2Jate\x07", "r" } }), refusedHead + "cr?[2Jate? (r)", "a refused name's control bytes are each a '?'");
+	Same(OutsideShapes_Words(none, std::string(), { { "\xff\x80name", "r" } }), refusedHead + "??name (r)", "and so is every byte past 126");
+	Same(OutsideShapes_Words(none, std::string(), { { std::string("door\0hidden", 11), "r" } }), refusedHead + "door (r)", "a name ends at its first 0, as every answer does");
+	Same(OutsideShapes_Words(none, std::string(), { { std::string(5000, 'n'), "r" } }), refusedHead + std::string(63, 'n') + "... (r)", "a long name: its first 63 letters, then \"...\"");
+	Same(OutsideShapes_Words(none, std::string(), { { "crate", "bad\nreason\r" } }), refusedHead + "crate (bad?reason?)", "a reason is made safe too");
+	Same(OutsideShapes_Words(none, std::string(), { { "crate", std::string(300, 'r') } }), refusedHead + "crate (" + std::string(128, 'r') + "...)", "and held to 128 letters");
+	Same(OutsideShapes_Words(none, std::string(), { { std::string(), "too\tbig" } }),
+		"Outside shapes not brought up to date, the level's own outside shapes are all kept: too?big (the log says more)", "the whole update's reason is made safe too");
+	Same(OutsideShapes_Words({ std::string(70, 'a'), "do\x01or" }, std::string(), noRefusal),
+		"Outside shapes brought up to date from their own files: " + std::string(63, 'a') + "..., do?or", "the names brought up to date are shown the same way");
+	Same(OutsideShapes_Words({ std::string(70, 'a'), std::string(70, 'a') + "b" }, std::string(), noRefusal),
+		"Outside shapes brought up to date from their own files: " + std::string(63, 'a') + "..., " + std::string(63, 'a') + "...",
+		"two names that show the same are still two files: counted by their own bytes");
+	Same(OutsideShapes_Words({ "crate" }, "; cr\x02" "ate.rif: picture 0 moved to 7", noRefusal),
+		"Outside shapes brought up to date from their own files: crate; cr?ate.rif: picture 0 moved to 7", "the picture notes, which name the files, are made safe too");
+
 	printf("%d checks, %d failed\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

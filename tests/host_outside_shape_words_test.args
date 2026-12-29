@@ -1,4 +1,5 @@
 /std:c++17 /EHsc /MD /J /we4834 /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE
-/Iopeninteng/modes/shape-mode
+/Iopeninteng/modes/shape-mode /Iavpx/avpx/game/menus /Iavpx/avpx/engine/network /Iavpx/avpx/platform/shared
 tests/host_outside_shape_words_test.cpp
+avpx/avpx/game/menus/online_screens.cpp

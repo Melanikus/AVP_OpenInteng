@@ -7,6 +7,11 @@
 // is right (Tao 3: reject whole what fails), and it must be SAID where the mapper looks, not only in the log: else the mapper takes the level as brought up to date when
 // it is not. The status line names each refused shape with a short reason; the log keeps the whole of it.
 //
+// THE NAMES AND THE REASONS ARE THE LEVEL'S OWN TEXT, so they are hostile (Tao 3): a shape's name is its SHPEXTFN as the level holds it (shape_update.cpp
+// ShapeUpdate_FileName checks no letter of it), and a refused one is any bytes at all. Each is shown made safe by the one rule every status answer goes through
+// (OnlineScreens_SafeName, as panel_paint.cpp PanelPaint_SafeText uses it: each letter 32 to 126, any other a '?', ending at a 0), and held to a most of letters, here,
+// where the words are made: so the status line, the harness's state line and every other reader of the words get them safe, not only the panel that draws them.
+//
 // No editor state and nothing of Windows: tests/host_outside_shape_words_test.cpp runs it on its own.
 #pragma once
 
@@ -16,6 +21,27 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "online_screens.h"   // OnlineScreens_SafeName: the one making-safe of text from outside
+
+// The most letters a name, and a reason, is shown with (ours, 2026-12-28): a name past 63 letters is no file name a mapper reads at a glance, and a reason is
+// already the first clause of the update's words, at most 100 letters and "..." (OutsideShapes_ShortReason)
+size_t const kOutsideShapesMostNameLetters = 63;
+size_t const kOutsideShapesMostReasonLetters = 128;
+
+// Text of the level's as the line shows it: made safe, at most mostLetters letters, then "..." when there were more before its first 0
+inline std::string OutsideShapes_Shown(std::string const &text, size_t mostLetters)
+{
+	std::vector<char> safe(mostLetters + 1u, '\0');
+
+	OnlineScreens_SafeName(text.data(), text.size(), safe.data(), safe.size());
+
+	std::string const shown(safe.data());
+	size_t const zero = text.find('\0');
+	size_t const letters = zero == std::string::npos ? text.size() : zero;
+
+	return letters > shown.size() ? shown + "..." : shown;
+}
 
 // One refusal of an update: the shape's file name and a short reason. A refusal with no name is the WHOLE update's (the level as it would be is refused: then no shape
 // of it was brought up to date, whatever was made before)
@@ -86,7 +112,7 @@ inline std::string OutsideShapes_Words(std::vector<std::string> const &refreshed
 
 		for (size_t i = 0; i < named.size() && i < 8; i++)
 		{
-			words += (i ? ", " : " ") + named[i].first + (named[i].second > 1 ? " (" + std::to_string(named[i].second) + " shapes)" : std::string());
+			words += (i ? ", " : " ") + OutsideShapes_Shown(named[i].first, kOutsideShapesMostNameLetters) + (named[i].second > 1 ? " (" + std::to_string(named[i].second) + " shapes)" : std::string());
 		}
 
 		if (named.size() > 8)
@@ -94,12 +120,12 @@ inline std::string OutsideShapes_Words(std::vector<std::string> const &refreshed
 			words += " and " + std::to_string(named.size() - 8) + " more files";
 		}
 
-		words += pictureNotes;
+		words += OutsideShapes_Shown(pictureNotes, pictureNotes.size());   // made safe too, as they name the files (at most four notes: OutsidePictureNotesWords)
 	}
 
 	if (!whole.empty())
 	{
-		return "Outside shapes not brought up to date, the level's own outside shapes are all kept: " + whole + " (the log says more)";
+		return "Outside shapes not brought up to date, the level's own outside shapes are all kept: " + OutsideShapes_Shown(whole, kOutsideShapesMostReasonLetters) + " (the log says more)";
 	}
 
 	size_t said = 0, more = 0;
@@ -109,7 +135,8 @@ inline std::string OutsideShapes_Words(std::vector<std::string> const &refreshed
 	{
 		if (said < 4)
 		{
-			refusedWords += (said ? ", " : " ") + one.name + (one.reason.empty() ? std::string() : " (" + one.reason + ")");
+			refusedWords += (said ? ", " : " ") + OutsideShapes_Shown(one.name, kOutsideShapesMostNameLetters)
+				+ (one.reason.empty() ? std::string() : " (" + OutsideShapes_Shown(one.reason, kOutsideShapesMostReasonLetters) + ")");
 			said++;
 		}
 		else
