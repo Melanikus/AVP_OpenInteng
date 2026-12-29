@@ -1455,6 +1455,7 @@ static void TextureUndoSinceSave()
 static bool textureLeaveAsking = false;   // the question is open: the save point and the flagged polygons wait for its answer
 void TexturePolyDropFlags();
 bool TexturePolyAnyWaiting();
+void TexturePolyWaitingKinds(bool *removed, bool *splitModule, bool *splitPlaced);
 
 // THE LEAVE QUESTION'S YES: Return's save, then the splits and the deletions. `after` (may be empty) is called when they are done: the window's close writes this screen's work with it (TM-2)
 static void TextureLeaveYes(std::function<void(bool ok, std::string const &words)> const &after)
@@ -1508,7 +1509,7 @@ static void TextureLeaveAnswer(bool yes)
 	std::vector<char>().swap(textureSavePoint);   // the mode is gone: its save point with it
 }
 
-// THE CLOSE'S ROW (TM-2, texture_shared.h): the leave's work for the window's close. It holds when the wrap would move a selected polygon or a polygon is marked to be taken out
+// THE CLOSE'S ROW (TM-2, texture_shared.h): the leave's work for the window's close. It holds when the wrap would move a selected polygon, a polygon is marked to be taken out, or Split Object marked polygons to become a new object
 bool TextureMap_CloseHolds(std::string *what)
 {
 	if (!onTextureMap)
@@ -1516,7 +1517,11 @@ bool TextureMap_CloseHolds(std::string *what)
 		return false;
 	}
 
-	std::string const words = host::TextureMap_CloseWords(TextureWrapPolygons(texturePolygons, true) > 0, TexturePolyAnyWaiting());
+	bool removed = false, splitModule = false, splitPlaced = false;
+
+	TexturePolyWaitingKinds(&removed, &splitModule, &splitPlaced);
+
+	std::string const words = host::TextureMap_CloseWords(TextureWrapPolygons(texturePolygons, true) > 0, removed, splitModule, splitPlaced);
 
 	if (words.empty())
 	{
@@ -8727,6 +8732,26 @@ static void TexturePolyShowHide(bool hide)
 bool TexturePolyAnyWaiting()
 {
 	return !polyRemoved.empty() || !polySplit.empty();
+}
+
+// What is waiting, by kind, for the words of the close's question: polygons marked to be taken out, and polygons marked by Split Object As Module / As Placed Obj (a split is never said to be a removal)
+void TexturePolyWaitingKinds(bool *removed, bool *splitModule, bool *splitPlaced)
+{
+	*removed = !polyRemoved.empty();
+	*splitModule = false;
+	*splitPlaced = false;
+
+	for (SplitWaiting const &one : polySplit)
+	{
+		if (one.asPlaced)
+		{
+			*splitPlaced = true;
+		}
+		else
+		{
+			*splitModule = true;
+		}
+	}
 }
 
 // CAM-9: a wait of Texture Map's that inteng runs as a loop of its own (FUN_0058b700 waits for the press), so its WinMain never gets round to Home and Insert (0x58cfe8 / 0x58cff6)

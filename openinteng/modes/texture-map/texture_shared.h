@@ -95,7 +95,7 @@ size_t TextureWrapPolygons(std::vector<TexturePolygon> const &polygons, bool onl
 // onlyCount: writes nothing and changes nothing (the pairing is not parted, no fake pair is set); gives back how many polygons the wrap would move or part. The close asks it (TM-2)
 
 // THE CLOSE'S ROW FOR THIS SCREEN (TM-2; TheLevelHolders in editor_main.cpp). The window's close used to skip what the screen's own Exit does first: the selected polygons brought onto their
-// picture, and (its Yes) the polygons marked to be taken out. HOLDS: on the screen with either to do (a dry run of the wrap, or a polygon marked), with the words for the question
+// picture, and (its Yes) the polygons marked to be taken out and the polygons marked by Split Object made into a new object. HOLDS: on the screen with any of them to do (a dry run of the wrap, or a polygon marked), with the words for the question
 // (close_work.h). WRITE: the Exit's own work in its order (the wrap, then its Yes: the save with its shared-shape questions, the splits and the removals), then `then` exactly once.
 bool TextureMap_CloseHolds(std::string *what);
 void TextureMap_CloseWrite(std::function<void(bool ok, std::string const &words)> const &then);
