@@ -5,7 +5,7 @@
 # Invasion, as acceptance-adjacent-add: module 54 made current, module 80 taken off its list and put on again (it goes on the END of the list: 81 82 55 80).
 # RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
 screen Adjacent Modules
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 # a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save

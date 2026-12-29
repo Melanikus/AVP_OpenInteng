@@ -6,7 +6,7 @@
 # The state line's rotcentre: the centre, the camera's distance to it, its bearing round it, where the camera sees it (seenx / seeny / seenz along its own axes), waiting.
 # (remember-number keeps ONE number: each quantity is kept and checked round a hold of its own.)
 # RED on bishop-int (no rotcentre field; '/' does nothing: numpad 4 turns the camera where it is, so it sees the centre elsewhere and its bearing stays).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

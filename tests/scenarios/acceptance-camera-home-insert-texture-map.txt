@@ -5,7 +5,7 @@
 # Copy Texturing > Object's pick is not one (0xb5 only sets DAT_00914d80; the frame goes on): Insert starts the zoom there.
 # Invasion, Texture Map from the start's camera: Insert, a press in the middle and one near it zoom in (the scale over 1000), Home puts it back (1000).
 # Red on exe-cache/67c7def4.exe (Insert and Home did nothing in Texture Map), green with it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -4,7 +4,7 @@
 # then the hub's entry FUN_00447550 reloads the level: nothing Texture Map picked is drawn in the hub, and a click there is the hub's own. Entry (FUN_00544510 0x544551): the selection mode
 # DAT_00914d9c = 0 (by Polygon) every time.
 # As a person does it: open Hangar, bar to Mode > Texture Map, a click on a polygon in the middle of the view (yellow), Mode > Exit (the hub: no yellow).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+start-args {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 expect-screen Construction

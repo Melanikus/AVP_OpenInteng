@@ -5,7 +5,7 @@
 # R-12 OBJECT PLACEMENT (FUN_004d68e0 0x4d83c0 0x6017), R-13 TEXTURE MAP (FUN_00544510 0x22007), R-14 LIGHT SOURCING (FUN_004aa440 0x8253): TEXTURED.
 # A wire picture is mostly black between pure white lines; a textured one has next to no pure black when unlit (Object Placement, Texture Map: their bright metal can be pure
 # white), next to no pure white when lit (Light Sourcing, dark). The path: the file opened by a double click (start-args), the bar clicked. Pictures looked at (el-2): the hub's wire, the textured hangar room.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

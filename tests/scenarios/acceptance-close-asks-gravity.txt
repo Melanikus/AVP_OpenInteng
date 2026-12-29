@@ -5,7 +5,7 @@
 # Invasion: smart1, a pickup the level places in the air, falls 3.8 m to the floor (acceptance-op-gravity: y from 8806 to about 12600).
 # Opened as acceptance-op-gravity opens it (a double click, pictures on), which drops smart1 in that time.
 # RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 # a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save

@@ -2,8 +2,8 @@
 # keeps a mark that it is up. A window asked for while it is up used to be put up OVER it: the question was gone with its answer, the mark stayed set, and every later close did
 # nothing. Now the window waits behind the question. The steps up to the slice are acceptance-shapemode-unapplied-close's (Sulaco_a's missile01, 6 pieces).
 # On the build before the fix the question is no longer the open window after window-over, and the second close asks nothing.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 state
 click-bar Mode > Object Placement

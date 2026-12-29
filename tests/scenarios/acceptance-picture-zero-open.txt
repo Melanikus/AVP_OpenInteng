@@ -5,7 +5,7 @@
 # polygons that named it naming 0 (8 of them are missile3's own). The repository holds no level.
 # THE POSITIVE CONTROL: the maker stops when it changed nothing, and the numbers here (619, 8) are the ones it prints. The same level as stock says none of these words (acceptance-picture-zero-repair,
 # which opens the repaired level: byte for byte the stock one in every picture name).
-make-level cmd /c copy /y "C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-alienways\avp_rifs\Sulaco_a.RIF" "{exedir}Sulaco_a.RIF" >nul && cd /d "{exedir}" && node "{scenariodir}picture-zero\make-picture-zero-level.js" open
+make-level cmd /c copy /y "{datadir}\avp_rifs\Sulaco_a.RIF" "{exedir}Sulaco_a.RIF" >nul && cd /d "{exedir}" && node "{scenariodir}picture-zero\make-picture-zero-level.js" open
 start-args {exedir}Sulaco-picture-zero.made.rif
 state
 expect-status Picture 0: 619 polygons and 0 animation frames of this level name a picture numbered 0, in 1 picture list

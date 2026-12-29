@@ -4,7 +4,7 @@
 # draws it as a line (its kind 0xe, FUN_004ff010 0x4ffb2a-0x4ffc62), so the editor does (R_SetEditorDrawPolylines), and the status line says how many pictures are missing (the
 # owner: users are told everything), each name in the log.
 # Red on bishop-int (nothing said; the missing picture's polygons not drawn), green on the hash with the missing pictures' handling.
-make-level verify_missing_pictures.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}HangarMissingPicture.rif
+make-level verify_missing_pictures.exe make {datadir}/avp_rifs/Hangar.RIF {exedir}HangarMissingPicture.rif
 start-args {exedir}HangarMissingPicture.rif
 pictures on
 state

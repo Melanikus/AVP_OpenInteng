@@ -5,8 +5,8 @@
 # that falls is no leak). The measure is proven by tests/host_process_counters_test.cpp: a leak planted in each of the four numbers it can plant one in reads as the leak, and reads gone when given back.
 # MEASURED 2026-12-18 (leak runs of 100 to 300 rounds): handles, GDI and USER objects flat; the private bytes climb 4 to 7 MB in the first rounds and then move up AND down inside a band of about 7 MB, never steadily up
 # (a 120-round trial run fell back by 3 MB more than once), so the limit for the second half is 10 MB: it sees a leak of about 200 KB a round or more, and a leaked handle, GDI or USER object in about 1 round of 10.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Hangar.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
+start-args {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 click-bar Mode > Object Placement

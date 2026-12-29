@@ -2,7 +2,7 @@
 # is registered with method +0x14: AvP-docs\engine\inteng\reassess\popups-trace.md). A right click in the view shows the pop-up's pixels at the pointer; Esc closes it; a click on its first entry runs
 # that item (its prompt or answer shows). Every check looks at the screen.
 screen Path
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 picture 1

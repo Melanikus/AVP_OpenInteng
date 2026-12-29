@@ -4,7 +4,7 @@
 # 512 / (half the width x the zoom) of it. The camturn has the rule with half the width only (the zoom left out).
 # The same hold of numpad 4 before and after the zoom: the second turns the camera (camangles turn) clearly less (measured on drake-camera: 444 and 402 unzoomed, 40 at the zoom's 854%).
 # RED on bishop-int a9ad2b4c: the zoomed hold turns as far as the unzoomed one.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -4,7 +4,7 @@
 # and the window stays up. Once it is answered, the close asks as usual. (A close with nothing to ask still closes, a window open or not.)
 # Invasion: a change (Change Object Type on a module, as acceptance-answer-once-save-changes), then Object > Find's list left open.
 # RED on the build before: the close's question waits behind the list, so the close neither closes nor shows its question.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction

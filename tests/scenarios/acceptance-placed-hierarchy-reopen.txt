@@ -6,7 +6,7 @@
 # THE STATE LINE: currenticon "hierarchy model <x y z>" while the view shows the placed hierarchy's model.
 # RED on exe-cache/25cdade7.exe: CRASHED after step reopen-level (C0000005). GREEN: every line ok.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

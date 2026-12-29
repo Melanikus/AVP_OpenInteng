@@ -7,7 +7,7 @@
 # Editing starts on it); then the level is saved as a COPY. Read back: both objects, both with a track, switch 1's Multiple Target strategy as it was (its two doors, request 1).
 # Opened as by a double click, read-only.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+start-args {datadir}/avp_rifs/kens-co-op.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -97,4 +97,4 @@ picture 8
 # ---- 5 saved as a copy; read back by the game's loader
 save-copy
 verify verify_objects.exe {copy} kept "switch 1" kept switchcopy track "switch 1" track switchcopy kept "Door 01" kept "Door 02"
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF {copy} "switch 1" size 76 targets 2 target.0 "Door 01" target.1 "Door 02" target_request.0 1 target_request.1 1
+verify verify_strategy.exe {datadir}/avp_rifs/kens-co-op.RIF {copy} "switch 1" size 76 targets 2 target.0 "Door 01" target.1 "Door 02" target_request.0 1 target_request.1 1

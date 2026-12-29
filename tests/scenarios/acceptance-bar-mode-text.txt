@@ -6,7 +6,7 @@
 # so it stays; the current object's name and "ID - 0x%x %x" are drawn after it (0x52525a-0x5252bf), so they go. THE SHAPE CHOOSER (FUN_004ddb60, command 0x4ddb69, its lines from 0x4ddedd):
 # its lines go. TRACK EDITING is Object Placement's frame too (FUN_004d9af0): a track's states 2-4 reach its command step 0x4d9d1b before their text (0x4dc742-0x4dc79f), so it
 # goes (Pivot Edit, state 5, returns before the step at 0x4d9b51 and draws no text). Red on bishop-int's exe (each kept its text under the bar), green with it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0xce

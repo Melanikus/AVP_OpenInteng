@@ -5,7 +5,7 @@
 # once the question is answered. Nothing is left after. (The wait of a window asked for by a frame is the turns' own rule, held by host_dialog_turns_test.)
 # The level is a READ-ONLY COPY of Invasion that make-level makes in the editor's folder (its read-only mark taken off first, so the next run can copy over it).
 # On the build before the fix a window was put up over the question.
-make-level cmd /c "attrib -r {exedir}ReadOnlyInvasionTurns.rif >nul 2>nul & copy /y C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-release\avp_rifs\Invasion.RIF {exedir}ReadOnlyInvasionTurns.rif >nul && attrib +r {exedir}ReadOnlyInvasionTurns.rif"
+make-level cmd /c "attrib -r {exedir}ReadOnlyInvasionTurns.rif >nul 2>nul & copy /y "{datadir}\avp_rifs\Invasion.RIF" {exedir}ReadOnlyInvasionTurns.rif >nul && attrib +r {exedir}ReadOnlyInvasionTurns.rif"
 start-args -viewmode headlight
 start-args {exedir}ReadOnlyInvasionTurns.rif
 pictures off

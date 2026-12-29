@@ -6,7 +6,7 @@
 # The path: Fall, Object Placement, Pboost0 picked (row 243 of the object list), Object > Delete, Save; pulse0 picked (row 266, 265 once Pboost0 is out), Object > Delete (it must
 # delete), Save again; the copy read back through the game's loader has neither. RED on aaf69b1 (the second Delete: "the level could not be put together"; the second save: "Not saved");
 # GREEN with the fix.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+start-args {datadir}/avp_rifs/Fall.RIF
 pictures on
 state
 click-bar Mode > Object Placement

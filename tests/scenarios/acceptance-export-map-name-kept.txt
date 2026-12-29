@@ -3,7 +3,7 @@
 # don't, saying why. This one: "Kens Co-Op v2", kept letter for letter: a space and a '-' are the game's own letters. A copy of stock Invasion under that
 # name is opened by a double-click (start-args), then exported.
 # RED on exe-cache/d73b6153.exe (bishop-int: Export map cut a name to 25 letters and made every letter but A-Z a-z 0-9 _ into _: "Kens_Co_Op_v2").
-make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF "{exedir}maps" "Kens Co-Op v2"
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" {datadir}/avp_rifs/Invasion.RIF "{exedir}maps" "Kens Co-Op v2"
 start-args "{exedir}maps\Kens Co-Op v2.rif"
 pictures off
 state
