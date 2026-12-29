@@ -1,12 +1,19 @@
 # Builds the editor and runs its unit tests on a clean machine, and scans its code with Snyk, for every pull request into main and every
 # push to it. A failing job stops the merge, for everyone (Tao 1: security is paramount).
 #
-# Seven jobs, side by side:
+# These jobs, side by side:
 #   - Build the editor: AvPx's libraries by vcpkg, at the commit AvPx's vcpkg.json names (as AvPx's own build does), then the editor
-#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries.
+#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries, and those unit tests again
+#     under the address sanitizer (they take only the libraries' headers, so no library is built again for it).
 #   - Unit tests (1 of 4 .. 4 of 4), and the one result job named "Unit tests" after them (it is the only name anything reads): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
 #     needs the game's own levels or models can't run here (Rebellion's files never go on a public machine): it is listed by name and never
 #     counted as passed, and the team runs it where the game is installed.
+#   - Unit tests under the address sanitizer (1 of 4 .. 4 of 4): the same tests, each built and run with the sanitizer (run-unit-tests.ps1
+#     -Sanitize), which stops a test at its first read or write outside what it was given, a report that fails it (2026-11-24: a looping
+#     "gun reload" was a heap-use-after-free that every test passed). OI #133. The result job "Unit tests under the address sanitizer" after
+#     them answers for all four, under a name that is the same every time.
+#     The Linux tests under ASan and UBSan (-DOI_SANITIZE=ON, CMakeLists.txt) are not a job yet: the game's save maps do not build under the
+#     undefined-behaviour sanitizer until the game's fix and the pin's move, and the step that runs them comes with those.
 #   - Build the editor on Linux (64-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
 #     It takes the pinned sources and headers the first job fetched (the artifact), so it needs no network of its own but the distribution's package archive.
 #   - Build the editor on Linux (32-bit): the same build with -DOI_32BIT=ON (the Windows editor's word size), every target, then ctest: the tests that carry numbers that differ at 32 bits run in CI, not only by hand.
@@ -84,7 +91,7 @@ jobs:
           proven=false
           answer="not proven: this is not a push to main"
           if [ "$EVENT" = "push" ]; then
-            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
+            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Unit tests under the address sanitizer' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
               proven=true
               set -- $answer
               answer="proven by PR #$3, head $2: every check below that this run skips was a success there"
@@ -210,6 +217,18 @@ jobs:
         shell: pwsh
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries with
 
+      # UNDER THE ADDRESS SANITIZER, the tests above take vcpkg's HEADERS only: no test here links one of its libraries or loads its DLLs (measured
+      # 2026-12-22: edge_asleep_test, the one of them a public machine runs, builds and passes under the sanitizer with the headers alone). A header's
+      # code is compiled into the test with the sanitizer, so run-unit-tests.ps1 -Sanitize takes the headers from the ordinary folder, and no
+      # library is built again with the sanitizer: built so, its code would go into no test. (Until 2026-12-22 all six of the game's ports were
+      # built again here with AvPx's x86-windows-asan triplet, and watched nothing.) AvPx's own sanitizer job differs because its network tests
+      # LINK enet, mldsa-native and mlkem-native: it builds those three with x86-windows-asan, and takes Microsoft's D3DX as Microsoft makes it.
+      # A test of the editor's that starts to link a vcpkg library fails under -Sanitize, saying it needs their copy built with the sanitizer;
+      # the step that builds it (AvPx's x86-windows-asan triplet, as AvPx's job does) is then added back here, for the ports that test links.
+      - name: The unit tests that need the libraries, under the address sanitizer
+        shell: pwsh
+        run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests-asan" -Libraries with -Sanitize
+
   unit-tests:
     name: Unit tests (${{ matrix.part }} of 4)
     needs: proven
@@ -257,6 +276,55 @@ jobs:
           if [ "$PROVEN" = "true" ] && [ "$PARTS" = "skipped" ]; then echo "Every unit test passed on the pull request this code came from, and this run did not repeat them (the first job's line says which pull request)"; exit 0; fi
           if [ "$PARTS" != "success" ]; then echo "At least one part of the unit tests failed, didn't run or was cancelled. The part's own job says which, and why."; exit 1; fi
           echo "Every unit test passed"
+
+  # The same quarters of the unit tests, each built and run with the address sanitizer (run-unit-tests.ps1 -Sanitize says how: every object must
+  # carry the sanitizer's mark, /LARGEADDRESSAWARE, three times the seconds). A report from it fails the test, with its summary in the job's words.
+  # The tests that need vcpkg's libraries run under it in the build job, with their copy built with the sanitizer. A test this stops is a finding,
+  # fixed in the code, never taken off the list.
+  unit-tests-sanitizer:
+    name: Unit tests under the address sanitizer (${{ matrix.part }} of 4)
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}   # skipped only when the pull request proved this code (the first job); a failed first job runs it
+    runs-on: windows-2025-vs2026   # pinned, as above
+    timeout-minutes: 60            # MEASURED (2026-11-24, the team's PC): 52 tests under the sanitizer, one after another, in 10.7 min; a quarter of 2026-12-21's 367 is about 92, about 19 min
+    strategy:
+      fail-fast: false             # every part reports, so one red part doesn't hide another
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Check out the repository and AvPx at its pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      # The part's number comes in as a value the script reads, never as text written into the script
+      - name: Build and run this part's unit tests under the address sanitizer
+        shell: pwsh
+        env:
+          PART: ${{ matrix.part }}
+        run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4 -Sanitize
+
+  # THE ONE NAME THE SANITIZER'S PARTS ANSWER TO (2026-12-21), as "Unit tests" is for the plain parts: a SKIPPED matrix job never expands its name, so the
+  # release and the proof read this job, whose name is the same every time, never the parts' names. "if: always()": it is never skipped (a skipped required
+  # check counts as passed); it passes when every part did, and a skip is a pass ONLY when the first job proved this exact code. tools/unit-tests-result-test.sh tries it as it tries "Unit tests".
+  unit-tests-sanitizer-result:
+    name: Unit tests under the address sanitizer
+    needs: [proven, unit-tests-sanitizer]
+    if: always()
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
+    timeout-minutes: 5
+    steps:
+      - name: Say how it went
+        env:
+          PARTS: ${{ needs.unit-tests-sanitizer.result }}
+          PROVEN: ${{ needs.proven.outputs.proven }}
+        run: |
+          echo "The four parts of the unit tests under the address sanitizer: $PARTS. Proven by the pull request: ${PROVEN:-no}."
+          # Skipped is a pass ONLY when the first job proved this exact code (tools/ci-proven.sh): every part was a success on the pull request. Skipped any other way is a failure.
+          if [ "$PROVEN" = "true" ] && [ "$PARTS" = "skipped" ]; then echo "Every unit test passed under the address sanitizer on the pull request this code came from, and this run did not repeat them (the first job's line says which pull request)"; exit 0; fi
+          if [ "$PARTS" != "success" ]; then echo "At least one part under the address sanitizer failed, didn't run or was cancelled. The part's own job says which, and why."; exit 1; fi
+          echo "Every unit test passed under the address sanitizer"
 
   # THE EDITOR ON LINUX, 64-bit only (the project's decision of 2026-12-20, "64-bit only": the Linux editor and its package are 64-bit; the 32-bit build, the Windows editor's own word size, stays a check a developer
   # makes on a machine with gcc's multilib), from projects/linux's CMake as the team builds it: the pinned

@@ -186,8 +186,20 @@ int main()
 
 		host::ProcessCounters const after = Now();
 
-		Check(abs(Difference(after.handles, before.handles)) <= 2 && abs(Difference(after.gdi, before.gdi)) <= 2 && abs(Difference(after.user, before.user)) <= 2 && abs(Difference(after.privateBytes, before.privateBytes)) <= 1024 * 1024,
-			"reading the counters 200 times leaves nothing behind (handles " + std::to_string(Difference(after.handles, before.handles)) + ", private " + std::to_string(Difference(after.privateBytes, before.privateBytes) / 1024) + " KB)");
+		Check(abs(Difference(after.handles, before.handles)) <= 2 && abs(Difference(after.gdi, before.gdi)) <= 2 && abs(Difference(after.user, before.user)) <= 2,
+			"reading the counters 200 times leaves no handle, GDI or USER object behind (handles " + std::to_string(Difference(after.handles, before.handles)) + ", gdi " +
+			std::to_string(Difference(after.gdi, before.gdi)) + ", user " + std::to_string(Difference(after.user, before.user)) + ")");
+#if defined(__SANITIZE_ADDRESS__)
+		// UNDER THE ADDRESS SANITIZER the private bytes are no measure of a leak: the sanitizer keeps freed blocks back on purpose (its quarantine, so that a use after
+		// free is seen), and they read as private bytes with nothing leaked (measured 2026-12-29: 1024 to 1028 KB over these 200 reads, against a limit of 1024 KB; 0 KB
+		// with the quarantine turned off, which is never done here: the sanitizer is not weakened to pass a test). The plain build checks this row, where it stays a gate;
+		// here the row is said left out, in the words the runner reads and counts (tools/run-unit-tests.ps1)
+		printf("  SKIPPED UNDER THE SANITIZER the private bytes after reading the counters 200 times: the sanitizer keeps freed blocks back, so they grow with nothing leaked (%lld KB here); the plain build checks it\n",
+			(long long)(Difference(after.privateBytes, before.privateBytes) / 1024));
+#else
+		Check(abs(Difference(after.privateBytes, before.privateBytes)) <= 1024 * 1024,
+			"the private bytes after reading the counters 200 times are as they were, give or take 1 MiB (" + std::to_string(Difference(after.privateBytes, before.privateBytes) / 1024) + " KB)");
+#endif
 	}
 
 	// THE WORDS: the harness reads the number after each word

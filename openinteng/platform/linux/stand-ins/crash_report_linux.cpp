@@ -757,6 +757,18 @@ namespace host
 		volatile char *volatile nothingForTheTest = nullptr;
 		volatile int endlessRecursionStops = 0;
 
+		// The crashes made on purpose (-crashnow, test builds only), each in a function the undefined-behaviour sanitizer leaves alone (added 2026-12-21, for the tests'
+		// sanitizer build, CMakeLists.txt OI_SANITIZE): it would stop the program at them, before the signal the crash record is there to catch. Only these lines are unwatched.
+		__attribute__((noinline, no_sanitize("undefined"))) void CrashByANullWrite()
+		{
+			*nothingForTheTest = 1;
+		}
+
+		__attribute__((noinline, no_sanitize("undefined"))) int CrashByADivisionByZero()
+		{
+			return 100 / zeroForTheTest;
+		}
+
 		int RecurseForTheTest(int depth)
 		{
 			volatile char pad[512];
@@ -801,20 +813,20 @@ namespace host
 			case 1:
 				abort();
 			case 2:
-				zeroForTheTest = 100 / zeroForTheTest;
+				zeroForTheTest = CrashByADivisionByZero();
 				break;
 			case 3:
 				zeroForTheTest = RecurseForTheTest(0);
 				break;
 			case 4:
 			{
-				std::thread crasher([]() { *nothingForTheTest = 1; });
+				std::thread crasher([]() { CrashByANullWrite(); });
 
 				crasher.join();
 				break;
 			}
 			default:
-				*nothingForTheTest = 1;
+				CrashByANullWrite();
 				break;
 		}
 	}
