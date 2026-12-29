@@ -27,13 +27,13 @@ namespace host
 		extern unsigned char const kText16[8969];   // floodSnowCurtain.vsh, in shader_text_data_1.cpp
 		extern unsigned char const kText17[5437];   // floodSnowFlood.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText18[4930];   // floodSnowFog.psh, in shader_text_data_1.cpp
-		extern unsigned char const kText19[14930];   // floodSnowGround.vsh, in shader_text_data_1.cpp
+		extern unsigned char const kText19[15771];   // floodSnowGround.vsh, in shader_text_data_1.cpp
 		extern unsigned char const kText20[8830];   // floodSnowRings.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText21[13344];   // floodSnowSink.psh, in shader_text_data_1.cpp
-		extern unsigned char const kText22[6531];   // floodSnowSink.vsh, in shader_text_data_1.cpp
-		extern unsigned char const kText23[6634];   // floodSnowSinkSpray.vsh, in shader_text_data_2.cpp
+		extern unsigned char const kText22[6599];   // floodSnowSink.vsh, in shader_text_data_1.cpp
+		extern unsigned char const kText23[6702];   // floodSnowSinkSpray.vsh, in shader_text_data_2.cpp
 		extern unsigned char const kText24[6842];   // floodSnowSinkState.fxh, in shader_text_data_2.cpp
-		extern unsigned char const kText25[53812];   // floodSnowSnow.psh, in shader_text_data_2.cpp
+		extern unsigned char const kText25[53979];   // floodSnowSnow.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText26[1414];   // floodSnowSpray.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText27[4777];   // floodSnowSpray.vsh, in shader_text_data_2.cpp
 		extern unsigned char const kText28[3607];   // floodSnowSprayStreak.fxh, in shader_text_data_2.cpp
@@ -106,13 +106,13 @@ namespace host
 		extern unsigned char const kText95[2523];   // snowCardShed.psh, in shader_text_data_5.cpp
 		extern unsigned char const kText96[3485];   // snowCardTaps.psh, in shader_text_data_5.cpp
 		extern unsigned char const kText97[4921];   // snowCardTrail.psh, in shader_text_data_5.cpp
-		extern unsigned char const kText98[8604];   // snowCardWaves.psh, in shader_text_data_5.cpp
+		extern unsigned char const kText98[10794];   // snowCardWaves.psh, in shader_text_data_5.cpp
 		extern unsigned char const kText99[5322];   // snowLight.fxh, in shader_text_data_5.cpp
-		extern unsigned char const kText100[49300];   // snowPools.fxh, in shader_text_data_5.cpp
+		extern unsigned char const kText100[52427];   // snowPools.fxh, in shader_text_data_5.cpp
 		extern unsigned char const kText101[3963];   // snowSound.fxh, in shader_text_data_5.cpp
 		extern unsigned char const kText102[6284];   // snowStream.fxh, in shader_text_data_5.cpp
-		extern unsigned char const kText103[10930];   // starGlobe.psh, in shader_text_data_5.cpp
-		extern unsigned char const kText104[1538];   // starGlobe.vsh, in shader_text_data_5.cpp
+		extern unsigned char const kText103[10930];   // starGlobe.psh, in shader_text_data_6.cpp
+		extern unsigned char const kText104[1538];   // starGlobe.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText105[1553];   // sunDepth.psh, in shader_text_data_6.cpp
 		extern unsigned char const kText106[1897];   // sunDepth.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText107[9725];   // sunLook.fxh, in shader_text_data_6.cpp
@@ -139,9 +139,9 @@ namespace host
 		extern unsigned char const kText128[3376];   // volumeCut.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText129[5728];   // water.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText130[6109];   // waterFaces.fxh, in shader_text_data_6.cpp
-		extern unsigned char const kText131[7998];   // waterSurface.fxh, in shader_text_data_6.cpp
-		extern unsigned char const kText132[53533];   // waterSurface.psh, in shader_text_data_7.cpp
-		extern unsigned char const kText133[13149];   // waterSurface.vsh, in shader_text_data_7.cpp
+		extern unsigned char const kText131[9964];   // waterSurface.fxh, in shader_text_data_6.cpp
+		extern unsigned char const kText132[53704];   // waterSurface.psh, in shader_text_data_7.cpp
+		extern unsigned char const kText133[14056];   // waterSurface.vsh, in shader_text_data_7.cpp
 		extern unsigned char const kText134[18654];   // waterWaves.fxh, in shader_text_data_7.cpp
 		extern unsigned char const kText135[3330];   // waterfall.vsh, in shader_text_data_7.cpp
 	}
