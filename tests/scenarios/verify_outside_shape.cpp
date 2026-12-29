@@ -1,16 +1,19 @@
 // verify_outside_shape: MAKES the level and the outside shape file of acceptance-outside-shapes-open (OP-137a, OP-140; reassess/object-placement.md section 7), and CHECKS a saved copy.
 // Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// USE: verify_outside_shape.exe make <a stock level> <the level to make, ending ".made.rif"> <the shape folder> [counts | many | bitmaps]
-//      verify_outside_shape.exe check <the same stock level> <a saved copy> [counts | many | bitmaps]
+// USE: verify_outside_shape.exe make <a stock level> <the level to make, ending ".made.rif"> <the shape folder> [counts | many | bitmaps | bitmaps-zero]
+//      verify_outside_shape.exe check <the same stock level> <a saved copy> [counts | many | bitmaps | bitmaps-zero | unchanged]
 // THE HOSTILE VARIANTS (the 11-17 review of the update, hostile-input-1..4; each is a file a level can name, and the update must stay safe):
 //   counts:  the outside header's point count is the real one + 2^30 (x 12 it wraps a 32-bit size_t onto the SHPRAWVT's size) and its polygon count 12345. check: the copy's shape is
 //            twice as big and its header holds the counts of its own chunks (SHPRAWVT / 12, SHPPOLYS / 36), never the file's.
 //   many:    the level holds 650 more copies of the shape (numbers above every other), all naming the file, whose SHPRAWVT is the doubled points repeated to just under 4 MB: made
 //            all at once they would pass the 32-bit editor's memory. check: the update was refused (the level would pass what the game's loader takes): the shape is the stock one.
 //   unchanged (check only): the file named is the stock shape, point for point: never written (a data-folder original, OP-137b)
-//   bitmaps: the shape's SHPEXTFL holds a BMPLSTST of 65535 names and the file a REBENVDT > BMPNAMES of the same 65535: compared each against each they took minutes. check:
+//   bitmaps: the shape's SHPEXTFL holds a BMPLSTST of 65535 names (indexes 1 to 32767, no picture 0: BitmapList says why) and the file a REBENVDT > BMPNAMES of the same
+//            65535: compared each against each they took minutes. check:
 //            the copy's shape is twice as big (the open did not hang).
+//   bitmaps-zero: the same files with the pictures numbered from 0 (a picture 0, and every number from 1 to 4095 taken): the editor's picture-0 rule (picture_zero.h) has
+//            no free number to give the 0, so the update is refused whole. check: the copy's shape is the stock shape.
 // THE SHAPE, chosen the same way by both: the stock level's first OUTSIDE shape (a REBSHAPE whose SHPEXTFL holds a SHPEXTFN) that is used by an object (its
 // header's count is above 0, so inteng keeps the shape's own rescale, FUN_00512fc0 0x51346c), has a rescale of exactly 1, and has points, each still inside the game's 2^24 when twice as far.
 // make: the stock level is copied to the new name with that shape's SHPEXTFN naming the file "OpenOutsideTest.rif" (a name no stock level uses, so the shape file this writes can't change
@@ -80,10 +83,18 @@ static size_t const kManyCopies = 650;                // the many variant's extr
                                                       // 3.9 MB each (2.5 GB) passed the 2 GB the editor had before /LARGEADDRESSAWARE (2026-12-12; 4 GB since): the refusal is the 32 MB check's either way
 static size_t const kBigFileBytes = 3900000;          // the many variant's SHPRAWVT: just under the update's 4 MB cap on a file (kShapeImportMostBytes)
 static int32_t const kBitmapCount = 65535;            // the most a list's head word counts
-static std::string variant;                           // "", "counts", "many" or "bitmaps"
+static std::string variant;                           // "", "counts", "many", "bitmaps" or "bitmaps-zero"
+
+// The two bitmaps variants make the same files; bitmaps-zero numbers its pictures from 0 (BitmapList)
+static bool Bitmaps()
+{
+	return variant == "bitmaps" || variant == "bitmaps-zero";
+}
 
 // The bitmaps variant's list (avpx bitmap_names.cpp, as shape_update.cpp ReadBitmaps reads it): the head word (the count), then each name: flags, index, version, priority, transparency,
-// the name ended by a 0 and padded to four
+// the name ended by a 0 and padded to four. The indexes run from 1 to 32767 and round again: inside the game's own bounds, and no picture numbered 0, so the editor's
+// picture-0 rule (picture_zero.h) has nothing to move and lets the update through to the names' compare, the thing this variant measures. (With a 0 among them and every
+// number from 1 to 4095 taken, that rule refuses the update before any compare, and the variant would measure nothing.)
 static Bytes BitmapList()
 {
 	Bytes list;
@@ -96,7 +107,7 @@ static Bytes BitmapList()
 
 		snprintf(name, sizeof(name), "t%05d", (int)i);
 		AddInt(&list, 0);
-		AddInt(&list, i % 32768);
+		AddInt(&list, variant == "bitmaps-zero" ? i % 32768 : i % 32767 + 1);
 		AddInt(&list, 0);
 		AddInt(&list, 0);
 		AddInt(&list, 0);
@@ -374,7 +385,7 @@ static Bytes OutsideFile(Bytes const &b, Span const &shape, Chosen const &chosen
 
 	Bytes body;
 
-	if (variant == "bitmaps")
+	if (Bitmaps())
 	{
 		Bytes envBody = MakeChunk("BMPNAMES", BitmapList());
 		Bytes riffPayload(kTestFile, kTestFile + strlen(kTestFile));
@@ -428,13 +439,13 @@ static Bytes Renamed(Bytes const &b, std::vector<Span> const &top, Chosen const 
 			Bytes const made = MakeChunk("SHPEXTFN", fnPayload);
 			ext.insert(ext.end(), made.begin(), made.end());
 		}
-		else if (!(variant == "bitmaps" && NameIs(b, extParts[i].at, "BMPLSTST")))
+		else if (!(Bitmaps() && NameIs(b, extParts[i].at, "BMPLSTST")))
 		{
 			AddCopy(&ext, b, extParts[i]);
 		}
 	}
 
-	if (variant == "bitmaps")
+	if (Bitmaps())
 	{
 		Bytes const list = MakeChunk("BMPLSTST", BitmapList());
 
@@ -758,7 +769,7 @@ static int Check(char const *stock, char const *copy)
 	size_t const raw = FirstNamed(saved, parts, "SHPRAWVT");
 	size_t const hp = parts[head].at + kHeadingBytes;
 
-	if (variant == "many" || variant == "unchanged")
+	if (variant == "many" || variant == "unchanged" || variant == "bitmaps-zero")
 	{
 		// the update must have been refused (many), or the file must never have been written (unchanged: the data-folder original of a level opened by its name): the shape is the
 		// stock shape, point for point
@@ -777,6 +788,10 @@ static int Check(char const *stock, char const *copy)
 		if (variant == "many")
 		{
 			printf("ok the copy's shape %d is the stock shape: %d shapes naming one big file were refused, not made at once\n", chosen.number, (int)kManyCopies + 1);
+		}
+		else if (variant == "bitmaps-zero")
+		{
+			printf("ok the copy's shape %d is the stock shape: a list with a picture 0 and every number from 1 to 4095 taken was refused whole, nothing of it taken in\n", chosen.number);
 		}
 		else
 		{
@@ -965,7 +980,7 @@ int main(int argc, char **argv)
 	{
 		variant = argc == 6 ? argv[5] : "";
 
-		if (!variant.empty() && variant != "counts" && variant != "many" && variant != "bitmaps")
+		if (!variant.empty() && variant != "counts" && variant != "many" && variant != "bitmaps" && variant != "bitmaps-zero")
 		{
 			return Stop("no variant " + variant);
 		}
@@ -982,7 +997,7 @@ int main(int argc, char **argv)
 	{
 		variant = argc == 5 ? argv[4] : "";
 
-		if (!variant.empty() && variant != "counts" && variant != "many" && variant != "bitmaps" && variant != "unchanged")
+		if (!variant.empty() && variant != "counts" && variant != "many" && variant != "bitmaps" && variant != "bitmaps-zero" && variant != "unchanged")
 		{
 			return Stop("no variant " + variant);
 		}
@@ -990,6 +1005,6 @@ int main(int argc, char **argv)
 		return Check(argv[2], argv[3]);
 	}
 
-	printf("verify_outside_shape: make <stock level> <new level, ending .made.rif> <shape folder> [counts|many|bitmaps] | check <stock level> <saved copy> [counts|many|bitmaps]\n");
+	printf("verify_outside_shape: make <stock level> <new level, ending .made.rif> <shape folder> [counts|many|bitmaps|bitmaps-zero] | check <stock level> <saved copy> [counts|many|bitmaps|bitmaps-zero|unchanged]\n");
 	return 2;
 }

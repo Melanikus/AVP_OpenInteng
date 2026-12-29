@@ -40,6 +40,7 @@ namespace
 		std::string screen;
 		GizmoRefSource source;
 		bool first;   // the source before the selection
+		bool only;    // the source ALONE: the selection is never read on this screen (GizmoScreen_UseOnlyRefSource)
 	};
 
 	std::vector<SourceRow> &Sources()
@@ -74,6 +75,20 @@ namespace
 			if (screen && row.screen == screen)
 			{
 				return row.first;
+			}
+		}
+
+		return false;
+	}
+
+	// whether the screen's own thing is the gizmo's ALONE there: then nothing selected (on this screen or carried in from another) is the gizmo's on it
+	bool SourceOnly(char const *screen)
+	{
+		for (SourceRow const &row : Sources())
+		{
+			if (screen && row.screen == screen)
+			{
+				return row.only;
 			}
 		}
 
@@ -148,6 +163,7 @@ namespace
 	bool undoReady = false;
 	host::MovableRef undoRef;
 	host::MovablePose undoPose;
+	bool undoOnSourceOnly = false;   // the drag was made on a screen whose own thing is the gizmo's alone (SourceOnly): taken back only on such a screen, and the others' only on theirs
 	// WHEN THE TAKE-BACK IS GOOD: only while the level is the same open with the same swap (level_file.h SameLevel) and its count of changes is as it was right after the drag's own write (a thing named by a number
 	// would otherwise be written over by whichever thing has that number later); a kind whose pose the editor holds, not the level (movable.h Movable_PoseInLevel), only while
 	// it is still the gizmo's current thing on the same screen
@@ -447,7 +463,8 @@ namespace
 	}
 }
 
-void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool sourceFirst)
+// (the one registration both ways below make: a later one for the same screen replaces it)
+static void UseTheSource(char const *screen, GizmoRefSource source, bool sourceFirst, bool sourceOnly)
 {
 	if (!screen || !source)
 	{
@@ -460,11 +477,22 @@ void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool so
 		{
 			row.source = source;
 			row.first = sourceFirst;
+			row.only = sourceOnly;
 			return;
 		}
 	}
 
-	Sources().push_back(SourceRow{ screen, source, sourceFirst });
+	Sources().push_back(SourceRow{ screen, source, sourceFirst, sourceOnly });
+}
+
+void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool sourceFirst)
+{
+	UseTheSource(screen, source, sourceFirst, false);
+}
+
+void GizmoScreen_UseOnlyRefSource(char const *screen, GizmoRefSource source)
+{
+	UseTheSource(screen, source, true, true);
 }
 
 void GizmoScreen_AfterEyes()
@@ -539,7 +567,8 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	GizmoRefSource const source = SourceOf(screen);
-	host::MovableRef const fromSelection = dragging ? dragRef : host::Movable_FromSelection(host::Selection_Get());
+	// (on a screen whose own thing is the gizmo's alone, the selection is not read: an object selected there, or carried in from another screen, is not the gizmo's on it)
+	host::MovableRef const fromSelection = dragging ? dragRef : (SourceOnly(screen) ? host::MovableRef() : host::Movable_FromSelection(host::Selection_Get()));
 	host::MovableRef const fromScreen = !dragging && source ? source() : host::MovableRef();
 	host::MovableRef selected = fromSelection;
 
@@ -795,6 +824,7 @@ bool GizmoScreen_Release()
 		undoReady = true;
 		undoRef = dragRef;
 		undoPose = start;
+		undoOnSourceOnly = SourceOnly(frameScreen);
 		PutTheRealObject(dragRef, now);   // the real block where the level now has it (11-18: the level's bytes alone never move it)
 		undoFor = open ? open->Identity() : LevelIdentity();
 		undoChanges = open ? open->Changes() : 0;
@@ -836,7 +866,9 @@ bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl)
 		return true;
 	}
 
-	if (key == 'Z' && ctrl && undoReady)
+	// (a drag made on a screen whose own thing is the gizmo's alone is taken back only on such a screen, and another's only off them: Ctrl+Z on the Weather screen never moves an
+	// object dragged on Object Placement)
+	if (key == 'Z' && ctrl && undoReady && undoOnSourceOnly == SourceOnly(frameScreen))
 	{
 		OpenLevelFile *const now = LevelObjects_OpenForEdit();
 		bool const good = host::Movable_PoseInLevel(undoRef.kind) ? (now != nullptr && SameLevel(undoFor, now->Identity()) && now->Changes() == undoChanges) :

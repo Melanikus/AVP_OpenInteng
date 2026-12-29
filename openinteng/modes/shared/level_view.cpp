@@ -2479,6 +2479,16 @@ void LevelView_HideModules(const int32_t *moduleIndex, size_t count, bool everyM
 	}
 }
 
+size_t LevelView_HiddenModuleCount(bool *everyModule)
+{
+	if (everyModule)
+	{
+		*everyModule = hideEveryModule;
+	}
+
+	return hiddenModules.size();
+}
+
 static std::vector<const DISPLAYBLOCK *> hiddenBlocksAsGiven;   // LevelView_HideBlocks
 
 void LevelView_HideBlocks(const struct displayblock *const *blocks, size_t count)

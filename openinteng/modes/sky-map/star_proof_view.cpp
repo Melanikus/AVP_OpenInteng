@@ -69,6 +69,7 @@
 bool SunLight_SkyBodiesUp();
 int64_t SunLight_SystemClockNow();
 void SunLight_SystemClockSet(int64_t clock);
+void HiddenModules_ShowAgain();   // strategy_data_screen.cpp (editor_shared.h): the modules Module Linking hid are handed to the view again
 void SunLight_SystemClockHold(bool held);
 bool SunLight_SystemClockHeld();
 void SunLight_SetSystem(const StarSystem::System *system);
@@ -736,7 +737,7 @@ namespace
 
 		if (hidden)
 		{
-			LevelView_HideModules(nullptr, 0, false);
+			HiddenModules_ShowAgain();
 			LevelView_HideObjects(nullptr, 0, false);
 			host::WorldOverlay_Lines(nullptr, 0);
 			LevelView_WorldTriangles(nullptr, 0);

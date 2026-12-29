@@ -529,7 +529,7 @@ void StrategySelectByTexture(host::PickReport const &report)
 
 // The hidden modules (hidden_objects.h) handed to the view (LevelView_HideModules, which takes the GAME's module numbers): worked out again only when the set or the level
 // changes. Called each frame. The set is kept by 8-byte ID; an ID that is no module any more is left out.
-bool hiddenModulesStale = false;   // set when a pass that hid every module ends (the hierarchy player's): the set is handed to the view again
+bool hiddenModulesStale = false;   // set by HiddenModules_ShowAgain at the end of any pass that hid every module: the set is handed to the view again
 
 void UpdateHiddenModules()
 {
@@ -576,6 +576,15 @@ void UpdateHiddenModules()
 	}
 
 	LevelView_HideModules(modules.data(), modules.size(), false);
+}
+
+// A PASS THAT HID EVERY MODULE HAS ENDED (the Shape Chooser's preview, Shape Mode, Sky Map's orbit view, Texture Map's merged look, the hierarchy player): the view's own
+// list is emptied now, so every module is drawn again, and the hidden set (hidden_objects.h: the truth, by ID) is handed to the view again on the next frame
+// (UpdateHiddenModules), so the modules Module Linking hid stay hidden. The one way such a pass ends: never LevelView_HideModules(nullptr, 0, false) on its own.
+void HiddenModules_ShowAgain()
+{
+	LevelView_HideModules(nullptr, 0, false);
+	hiddenModulesStale = true;
 }
 
 // Module Linking's Object > Hide (0x96), Un-hide last (0x9a) and Un-hide all (0x98), FUN_004c1a90 0x4c2159-0x4c227f (menu-reads-1-full.txt:8362-8396), as
@@ -1221,16 +1230,16 @@ void HideObjectsCommand(int32_t what)
 		return;
 	}
 
-	// Hide: the picked modules' IDs, in pick order
+	// Hide: the picked modules' IDs, in pick order. The picked modules: on Module Linking the screen's own pick list, elsewhere the selection set (PickedModules)
 	std::vector<uint8_t> ids;
 	size_t count = 0;
+	std::vector<int32_t> const picked = PickedModules();
 
-	for (size_t i = 0; i < host::Selection_SetCount(); i++)
+	for (int32_t const index : picked)
 	{
 		uint8_t id[host::kSelectionIdBytes];
-		int32_t index = 0;
 
-		if (host::Selection_SetMember(i, id) && host::ModuleIndexOfId(LevelObjects_Level(), id, &index))
+		if (host::ModuleIdOfIndex(LevelObjects_Level(), index, id))
 		{
 			ids.insert(ids.end(), id, id + host::kSelectionIdBytes);
 			count++;
