@@ -103,8 +103,8 @@
 //   focus-lost                  the editor's window is told it lost the keyboard (WM_KILLFOCUS): keys and mouse buttons held count as let go
 //   app-active <0|1>            the editor's window is told the program lost (0) or got (1) the focus, as Windows tells it on an Alt+Tab (WM_ACTIVATEAPP: Link with AVP reads it)
 //   kill-editor                 the editor is ended at once, as a crash or Task Manager ends it (TerminateProcess): nothing it does when it closes happens; only verify steps make sense after it
-//   click-button-closes <button> [ms]   a click on the open window's button that must END the editor within ms (20000 if not given; 1 to 600000): the close's Yes, which
-//                               saves and then closes. Its end is on purpose, as kill-editor's: the verify steps after it read what it left on disk
+//   click-button-closes <button> [ms]   a click on the open window's button that must END the editor within ms (20000 if not given; 1 to 600000): the close's Yes, which saves and then closes, or its No, which
+//                               closes without writing. Its end is on purpose, as kill-editor's: the verify steps after it read what it left on disk
 //   expect-pixels-changed-since <n> <kind> <x> <y> <w> <h> [share]   the same, the newest picture against picture n (one taken with picture <n>),
 //                               not the one before: dialog steps between them take their own pictures; expect-pixels-same-since likewise
 //   expect-colour <kind> <x> <y> <w> <h> <rrggbb> [share] [tolerance]   that share of the box is that colour (channels within the tolerance)

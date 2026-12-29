@@ -1,4 +1,4 @@
-# VIEW: NON-PLANAR QUADS after Split Object (NOT RUN YET: Split Object 0xc7 is not built (IntengWork::None) until it is flipped, so a click on the menu item says "Not in the editor yet"). Polygons 0 and 5 of RndSwitch1 (row 148) are picked, Split Object > As Module marks them (flag 0x80000000), the view must then find exactly 2.
+# VIEW: NON-PLANAR QUADS after Split Object. Polygons 0 and 5 of RndSwitch1 (row 148) are picked, Split Object > As Module marks them (flag 0x80000000), the view must then find exactly 2. The scene ends on Texture Map with those 2 polygons still marked, so the editor's close asks "Save changes?" and names them; the scene answers No, which closes without writing.
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
 pictures on
@@ -17,8 +17,21 @@ expect-dialog Are you sure that you want to make these polys into
 click-button Yes
 expect-no-dialog
 expect-status marked to become
+# inteng asks the new object's name next, a typed answer (prompt 43); Enter keeps the default, as texture-map-poly-split-module does. Left open, the editor's close would not ask anything
+expect-prompt 43
+key Enter
+expect-status the new object will be called
 item 0x11c
 expect-status 2 found
 picture 940
 item 0x4c
 expect-status no flag is viewed
+
+# ---- the close asks, and names the polygons marked to become a new module (Split Object left them waiting)
+close-editor
+expect-dialog Save changes?
+# (the question wraps its line between "new" and "module", so the phrase is checked in two pieces)
+expect-field-has dialoglabels the polygons marked to become a new
+expect-field-has dialoglabels module
+expect-field-not-has dialoglabels taken out
+click-button-closes No
