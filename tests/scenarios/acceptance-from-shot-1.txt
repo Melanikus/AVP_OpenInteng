@@ -1,4 +1,4 @@
-# ACCEPTANCE (11-18, Bishop from the owner: "the point of my printscreen with location is ... also to help you testing"): FROM-SHOT, part 1 of 2: the shot. On the path (Invasion
+# ACCEPTANCE (11-18, from the owner: "the point of my printscreen with location is ... also to help you testing"): FROM-SHOT, part 1 of 2: the shot. On the path (Invasion
 # opened as a double click): Object Placement, the camera put, switch3 clicked and selected, the camera turned to 512, then Shift+F12, the editor's own screenshot key (#78): its PNG carries the
 # map and its sha256, the screen, the camera and the selection. Part 2 (acceptance-from-shot-2, #ini-keep: the same run folder, right after) starts the editor FROM THAT SHOT.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

@@ -14,10 +14,10 @@
 //
 // THE LOADER'S LOG: a level the game's loader refuses, or loads with something left out, gets <name>_errorlog.txt beside it (avpx/avpx/
 // level_log.h). One that this run's open made is moved into the editor's own folder, logs/all-stock-maps (never over a file there) and named in the
-// level's why; one there before the run is left alone (Bishop 2: never left in avp_rifs).
+// level's why; one there before the run is left alone (never left in avp_rifs).
 //
 // WHO DOES WHAT: this engine is the (openinteng/engine/core/all_stock_maps_host.cpp, and the close and open of a level in the same sitting,
-// src/host/level_reopen.cpp). The menu item, the owner's disclaimer, the progress line and the end report are Drake's; he calls these.
+// src/host/level_reopen.cpp). The menu item, the owner's disclaimer, the progress line and the end report are not in this file; their code calls these.
 #pragma once
 
 #include <stddef.h>

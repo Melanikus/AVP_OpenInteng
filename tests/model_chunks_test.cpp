@@ -573,7 +573,7 @@ static void LevelSettingsAreTheGames()
 	Check(hive->offset == 16 && hive->unit == Unit::Seconds && strcmp(hive->label, "Hive State Change Time (seconds)") == 0,
 	      "the hive's state change time is in seconds, at +16");
 
-	// THE RANGES THE FORMS KEEP TO (2026-11-27, Vasquez; design-vasquez-oi-envgen.md, the read at the avpx pin): each refused value gives
+	// THE RANGES THE FORMS KEEP TO (2026-11-27; design-vasquez-oi-envgen.md, the read at the avpx pin): each refused value gives
 	// its own field's reason, and each reason is a different one, so a mapper reads why THIS number can't be that
 	Field const *const most = FindChunkField(*generators, "MaxNPCSOnLevel");
 	Field const *const perMinute = FindChunkField(*generators, "NPCSPerMinute");

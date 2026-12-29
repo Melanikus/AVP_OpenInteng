@@ -39,7 +39,7 @@ namespace host
 	std::vector<AutoPlotEntryReachCut> AutoPlot_EntryReachClear(double lo[3], double hi[3], double bandLo, double bandHi, std::vector<std::vector<double> > const &aims);
 
 	// ONLY WHERE THE REPAIR CAN'T (the (a') 11-21): whether box b of the list has a place for its centre that the volume repair's V2 would find, at its centre's
-	// height, inside b and in no other box (autoplot_volume_repair.cpp, Drake's: the places it tries on each axis are b's own two ends and just outside every other box's
+	// height, inside b and in no other box (autoplot_volume_repair.cpp: the places it tries on each axis are b's own two ends and just outside every other box's
 	// ends, 1 and 2 past them, inside b; one axis at a time from the centre, then both; the game's test on the loaded numbers, the file's times the scale, the loader
 	// taking 1 off each max). An aim whose box has such a place is the repair's to move: the planner leaves its entry whole (STEPS04 and genstrs, a get-out 1 mm inside
 	// their entry; yard19's HIGHs, past its end). Only an aim with none cuts a stretch

@@ -2,8 +2,8 @@
 // shapes which we already place/move/load/save into their own rifs"). Written 2026-11-23 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY: Quick-create (shape_import.h) makes a level's outside shape from <name>.rif in a shape folder, and Steam ships no shape folder (Bishop 2 read all 4
-// depots' manifests); the old tools' package can't be passed on (their EULA). But every stock level already holds a copy of each outside shape it places:
+// WHY: Quick-create (shape_import.h) makes a level's outside shape from <name>.rif in a shape folder, and Steam ships no shape folder (all 4
+// depots' manifests were read); the old tools' package can't be passed on (their EULA). But every stock level already holds a copy of each outside shape it places:
 // the very bytes shape_import makes from the file (shape_import.h's proof: points, normals and centre equal in all 192 such shapes; polygons and UVs in
 // 162). This is the way back: a level's outside shape made into the shape file it came from, so Quick-create can place it in any level.
 //

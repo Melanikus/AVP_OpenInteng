@@ -1,4 +1,4 @@
-// autoplot_merge.h: THE FLOOR MERGE of the consolidated auto-plot (the owner 2026-11-19 after playing v2d: "the game is not dealing well with discreet squares"; Dietrich's
+// autoplot_merge.h: THE FLOOR MERGE of the consolidated auto-plot (the owner 2026-11-19 after playing v2d: "the game is not dealing well with discreet squares"; the
 // planner calls it from Tiles(), the chain-A test): the planner's floor tiles made into fewer, bigger boxes, each one whole rectangle of the grid's squares. Pure: no
 // level, no game. Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

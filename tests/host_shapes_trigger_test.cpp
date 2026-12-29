@@ -552,7 +552,7 @@ static void TheDisclaimer()
 	}
 }
 
-// VASQUEZ'S NITs ON 5fcbb844 (2026-11-29): (1) a scan that fails for want of the editor's memory is NOT listed, so the map is scanned again when it is
+// THE NITs ON 5fcbb844 (2026-11-29): (1) a scan that fails for want of the editor's memory is NOT listed, so the map is scanned again when it is
 // next opened (a map whose bytes can't be scanned still is listed); (2) the bytes of the map just read are let go whenever its turn ends without a question,
 // and after every answer: never left held until the next read, which may be the next open
 static void TheBytesAndAgain()

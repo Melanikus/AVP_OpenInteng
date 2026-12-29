@@ -1,6 +1,6 @@
-# ACCEPTANCE (red first; 2026-11-23, found writing the picture cache's acceptance, Vasquez confirmed by reading, THE OWNER HIT IT on the alpha.6 cut: "I
+# ACCEPTANCE (red first; 2026-11-23, found writing the picture cache's acceptance, confirmed by reading, THE OWNER HIT IT on the alpha.6 cut: "I
 # cannot see it and it's poluted with a bunch of "no picture" entries", AvP-builds-excluded/owner-pictures/picker-no-picture-tiles-20261123.png, the window 2329
-# x 1148, about 22 x 9 tiles, the upper five rows "no picture"; Bishop 2: it holds the alpha.6 release): A TILE WHOSE DRAWING WAS LET GO IS DRAWN AGAIN WHEN IT
+# x 1148, about 22 x 9 tiles, the upper five rows "no picture"; it holds the alpha.6 release): A TILE WHOSE DRAWING WAS LET GO IS DRAWN AGAIN WHEN IT
 # COMES BACK INTO VIEW, never left as words. The picker keeps at most kShapePickerMostKept (256) drawings; past it, the least recently shown are let go.
 # The path, at the window's size: the FOUND form's Yes extracts every stock shape into the shard's data copy's shape_rifs, as the first start did
 # (acceptance-shapes-found-1 proves the extraction itself); Colony (Genshd1), the window made the size, Object Placement, Choose: 352 tiles, about 198 a screen.

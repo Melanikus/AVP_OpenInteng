@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- libsmackerdec_static: Barry Duncan's Smacker film decoder (avpx\dependencies\libsmackerdec, GNU LGPL 2.1: its COPYING) built as a STATIC LIBRARY, which
      the editor links in for its FMV preview (and the game's own film player, which the editor compiles, calls). Written 2026-11-21 for
-     AVP_OpenInteng, on the owner's order through Bishop: "GET MY DECODER OUT, WORKING", "STATIC LINK, SEPARATE BARRY'S LIBS, TEST IT".
+     AVP_OpenInteng, on the owner's order: "GET MY DECODER OUT, WORKING", "STATIC LINK, SEPARATE BARRY'S LIBS, TEST IT".
      WHY A LIBRARY OF ITS OWN: Barry's code stays apart from ours. Its sources are compiled here as they are in AvPx (not one line changed, not copied: the
      project reads them from the pinned avpx), with ITS OWN compiler settings, the Release block of its DLL's project
      (avpx\dependencies\libsmackerdec\win32\VS2026\smackerdec_dynamic.vcxproj), never the editor's: /Ox, /Ob2, /GF, /Gy, /arch:SSE, /sdl, Control Flow Guard,

@@ -1,4 +1,4 @@
-# ACCEPTANCE: Strategy Data, THE PATH (2026-11-16, the order: "map a single mode with ALL functionality"; started by Drake from reassess/strategy-data.md). This file says what FINISHED is for this screen.
+# ACCEPTANCE: Strategy Data, THE PATH (2026-11-16, the order: "map a single mode with ALL functionality"; started from reassess/strategy-data.md). This file says what FINISHED is for this screen.
 # THE PATH means what Melanikus does with the mouse, nothing else: the file is OPENED (start-args, as a double click), the BAR is clicked to reach the screen (click-bar: the pointer goes to the top edge, a title and an item are
 # clicked where the editor draws them), an object is CLICKED in the 3D view, the RIGHT button opens the pop-up (inteng's second menu table: FUN_004b7c50 -> FUN_004b8350) and an entry of it is clicked, the window that opens is
 # answered by clicking its buttons or typing in its box. No select-row, no "item 0x..", no typed answers where inteng shows buttons. Every block names the inteng code it is traced from (dump-all-3.txt).
@@ -103,7 +103,7 @@ click-button No
 expect-no-dialog
 
 # ---- S6 FIND ERRORS (FUN_0053bf00): none found: the message dialog "No Errors Found" (0x5f04a0, FUN_00473f90), button Ok
-# Find Errors is a bar TITLE with no items (kind 0, command 0x44): ONE press runs it (FUN_004b7dd0 0x4b7fe1-0x4b7ff8: a title with no items returns its command at once; Dietrich, row M-HELP)
+# Find Errors is a bar TITLE with no items (kind 0, command 0x44): ONE press runs it (FUN_004b7dd0 0x4b7fe1-0x4b7ff8: a title with no items returns its command at once; row M-HELP)
 click-bar Find Errors
 expect-dialog-kind message
 expect-dialog No Errors Found

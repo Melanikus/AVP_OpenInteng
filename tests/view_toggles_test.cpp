@@ -1,7 +1,7 @@
 // The test for openinteng/engine/core's view toggles, built to AvP-docs\engine\inteng\view-state-table.md (the old inteng's own draw modes and Gouraud
 // switch): the clean start, each mode and the Gouraud switch, the game's switches they set, brightness, the View menu's lines that use
 // them, and the proof runs' -viewmode words. Written 2026-11-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
-// License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-14: reshaped to inteng's. Apone's
+// License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-14: reshaped to inteng's. The
 // view_toggles_order_test checks every move from every state against the table; this one checks each rule plainly, one at a time.)
 // (Modified 2026-12-06 for AVP_OpenInteng: AvPx lighting and its rules; then its three looks, L stepping through them.)
 //

@@ -468,7 +468,7 @@ int main()
 		CHECK(vp.parts == 1, "one network (" + std::to_string((long long)vp.parts) + " parts)");
 	}
 
-	// 10. OPSCEN03 (Genshd1's AI module 153; Drake for 11-20: "does AutoPlot_LevelsVolumes handle a room with only TWO floors at two heights?"), as levels.exe reads
+	// 10. OPSCEN03 (Genshd1's AI module 153; for 11-20: "does AutoPlot_LevelsVolumes handle a room with only TWO floors at two heights?"), as levels.exe reads
 	// the stock file: an upper floor at y -15586 (z 81050..85726, with the first tread at its height), four treads 780 mm deep, 390 mm each, down to the lower floor at
 	// y -13638 (z 88844..97416), 6 m across (20 cells of 300); its exits: Ops02 at the upper end (-60684 -15596 80950), Ops01 at the lower floor's side (-57076 -13648 93520)
 	for (int withTreads = 1; withTreads >= 0; withTreads--)
@@ -600,7 +600,7 @@ int main()
 			"floor box: no centre in another box, both exits held (shared " + std::to_string((long long)lv.centresShared) + ", exits " + std::to_string((long long)lv.exitsCovered) + ")");
 	}
 
-	// ---- AN EXIT POINT IN ITS OWN FLOOR BOX (SHED04, AI 225, in Hudson's whole-map runs 220016 and 221129, Vasquez: the levels' floor box ran 107 past the doorway's middle
+	// ---- AN EXIT POINT IN ITS OWN FLOOR BOX (SHED04, AI 225, in Hudson's whole-map runs 220016 and 221129: the levels' floor box ran 107 past the doorway's middle
 	// and held the entry point, so the route was 0>0..0, one box with no aliens-only link: AlienShouldBeCrawling said no and the hunter stood, why=HUNT-STANDING). A floor that
 	// runs 150 past its east doorway's middle, the exit point there 750 over the floor. (B), 11-21: the cut along the way through is taken out; on the fully covered base it uncovered floor (MOD-01, Genshd1 AI 70: 34 m2, 8,362 standing bodies in no
 	// box), and bishop-int never had it. SHED04's case is queued as "a cut that never uncovers a floor cell". So the floor box keeps its
@@ -634,7 +634,7 @@ int main()
 			std::to_string((unsigned long long)lv.cells) + ", shared " + std::to_string((long long)lv.centresShared) + ")");
 	}
 
-	// ---- AN EXIT INTO A PIT (corr10 into lift03, liftplt's pit, in Hudson's run 220016, Vasquez: its entry point lies on the pit floor 768 under corr10's floor, and on
+	// ---- AN EXIT INTO A PIT (corr10 into lift03, liftplt's pit, in Hudson's run 220016: its entry point lies on the pit floor 768 under corr10's floor, and on
 	// the aliens-only lane the alien crawled with gravity off and flipped at the lip 900 times instead of dropping in). A floor with its west exit level and its east exit
 	// 768 under it: the east exit's link to its floor is a GROUND link (no kLinkAlien: the alien walks with gravity and drops in), the west one stays aliens only
 	{

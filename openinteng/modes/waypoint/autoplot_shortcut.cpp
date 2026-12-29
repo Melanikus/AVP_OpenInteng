@@ -229,7 +229,7 @@ namespace host
 				return 0;   // no lane at this exit, no box holds its point, or a climbing box does (not a floor end)
 			}
 
-			// A HANGING-BAND EXIT (Dietrich's: the exit point less than a hanging alien's height, kStockAlienTop, under its doorway's top; its own box a band between a hanging
+			// A HANGING-BAND EXIT (the exit point less than a hanging alien's height, kStockAlienTop, under its doorway's top; its own box a band between a hanging
 			// alien's two corner heights): no end made there. At Genshd1's start exit 0 -> top (779 under) rules 1 and 2 made 4 back places in the gate. The doorway's top is
 			// its soffit, else the door box's top
 			double const top = doors[k].soffitFound ? (double)doors[k].soffit[1] : trunc((double)(*list)[(size_t)door].min[1] * scale);

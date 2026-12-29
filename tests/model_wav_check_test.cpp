@@ -194,7 +194,7 @@ static void TestRefused()
 	runs[runs.size() - 8 - 4] = 0xFE;   // junk's length made past the end (254: even, so it is the length that's refused, not its oddness)
 	Refused(runs, "it has no sound (no data chunk)", "a chunk past the end before the data");
 
-	// DRAKE'S EDGES (the wav_chunks_test pins the same): tag 0xFFFE, 0 channels, 4 and 0 bits, the rates 99 and 100,001 refused, 100 and 100,000 taken,
+	// THE EDGES (the wav_chunks_test pins the same): tag 0xFFFE, 0 channels, 4 and 0 bits, the rates 99 and 100,001 refused, 100 and 100,000 taken,
 	// bytes a second of 0
 	Refused(Riff({ Chunk("fmt ", Format(0xFFFE, 1, 22050, 16)), Chunk("data", Bytes(10, 1)) }), "its format tag isn't 1", "tag 0xFFFE (extensible)");
 	Refused(Riff({ Chunk("fmt ", Format(1, 0, 22050, 16)), Chunk("data", Bytes(10, 1)) }), "it has neither 1 channel nor 2 (this one: 0)", "0 channels");

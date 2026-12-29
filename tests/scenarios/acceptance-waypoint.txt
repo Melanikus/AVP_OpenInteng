@@ -61,7 +61,7 @@ picture 905
 expect-hierarchy-text Highlight Alien Link
 item 0xf
 expect-hierarchy-text Highlight Deviation Link
-# the keys on a REAL press (Drake section 5, the help tables 0x6027f0): Y cycles the highlight (Deviation -> Alien), W toggles Can Crawl, C creates a waypoint
+# the keys on a REAL press (section 5, the help tables 0x6027f0): Y cycles the highlight (Deviation -> Alien), W toggles Can Crawl, C creates a waypoint
 key Y
 expect-hierarchy-text Highlight Alien Link
 key C

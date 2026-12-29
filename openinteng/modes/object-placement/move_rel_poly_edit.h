@@ -64,7 +64,7 @@ namespace host
 	MoveRelPolyEditResult MoveRelPolyEdit_Pose(OpenLevelFile *store, File_Chunk *level, uint8_t const *targetId, int32_t polygon, int32_t distance, int32_t const *hitFile, double scale,
 		int32_t place[3], int32_t matrix[9], std::string *why);
 
-	// SNAP TO VERTEX (Object Placement, 0x4e2; FUN_004f7000, read by Vasquez 2026-11-15, AvP-docs/engine/inteng/object-placement-reads.md): the vertex of the object targetId's shape
+	// SNAP TO VERTEX (Object Placement, 0x4e2; FUN_004f7000, read 2026-11-15, AvP-docs/engine/inteng/object-placement-reads.md): the vertex of the object targetId's shape
 	// (in the world: its points turned by its turn and moved by its place) NEAREST to point (file units) is the target T. The moving object's own vertex nearest T is found the same way,
 	// and the object is moved by T minus that vertex. Gives T in *vertex (file units). Nothing is changed unless the answer is Done.
 	MoveRelPolyEditResult SnapToVertex_Target(OpenLevelFile *store, File_Chunk *level, uint8_t const *targetId, double const point[3], int32_t vertex[3]);

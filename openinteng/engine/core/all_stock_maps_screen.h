@@ -5,7 +5,7 @@
 // THE FORM (all_stock_maps_ui.h): the short disclaimer and Environment's full options in one form of inteng's own look. Ok reads the options as Environment
 // reads them (AlienAutoWaypoint_ReadPlotForm, AlienAutoWaypoint_PlotCounts) and starts the run (all_stock_maps.h AllStockMaps_Start); its refusal
 // (unsaved changes, a plot running, AutoPlot off, no data folder) goes on the status line and nothing runs. Cancel changes nothing, and says so.
-// WHILE IT RUNS (RECORDABLE, Bishop 2 for the owner): no pop-up or form of ours; each frame the engine's step, then the progress line, drawn on the Waypoint
+// WHILE IT RUNS (RECORDABLE, for the owner): no pop-up or form of ours; each frame the engine's step, then the progress line, drawn on the Waypoint
 // screen as the plot's own line is (status_words.h StatusSayer::WaypointPlot): "All stock maps: level 7 of 22, genshd1.RIF: <the plot's own words>". A menu
 // item, or a click in the view, that would change the level waits as it waits for a plot (autoplot_waits.h); Esc stops the run after the level it is on.
 // AFTER ITS LAST LEVEL: the report, as inteng's text pages (one after another, a press for the next), and its count on the status line.

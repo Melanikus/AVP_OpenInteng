@@ -81,7 +81,7 @@ namespace host
 	// placed object (inteng's modules are the objects it keeps in its module list, and a placed object is kept in another) and has no MODULEDT, or
 	// a MODULEDT with no ADJMDLEP chunk in it, or with one that lists no module (count 0: inteng counted that one done; we list it, as Show All counts
 	// it white). Otherwise this is what inteng's Adjacent Modules, Find Not Done lists (FUN_00404a20, command 0x68,
-	// menu-reads-1-full.txt:7332-7420, as Vasquez read it in wip-items.md). Gives back how many modules there are in all, 0 for no level.
+	// menu-reads-1-full.txt:7332-7420, as read in wip-items.md). Gives back how many modules there are in all, 0 for no level.
 	// Changes nothing.
 	size_t FindModulesWithoutAdjacency(File_Chunk *level, std::vector<ModuleWithoutAdjacency> *out);
 

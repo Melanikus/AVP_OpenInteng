@@ -2,7 +2,7 @@
 // and the view's brightness that says whether it's black. Written 2026-11-14 for AVP_OpenInteng (F3).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY: first-screen.png is the proof Apone checks that the level reached the screen. A self-check that passed on a blank or wrong picture
+// WHY: first-screen.png is the proof that the level reached the screen. A self-check that passed on a blank or wrong picture
 // would make it a proof that can pass on a broken picture. So every way the check could be fooled is tried here on pictures the test
 // makes: all black, the panels' colour off in one channel, just inside and just outside the slack, a patch of no size or off the picture,
 // and a picture whose rows are longer than its width. It takes no picture of any window.

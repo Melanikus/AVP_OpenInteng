@@ -1166,7 +1166,7 @@ void HierarchyView_MoveTo(const int32_t place[3])
 	}
 }
 
-// ---- THE TURRET (inteng's Add 'turret delta' 0x7, the keys K L R Y; Vasquez, hierarchy-data-model.md): the sections UNDER the section named "dum turret" play a second sequence, the section itself is turned by an elevation
+// ---- THE TURRET (inteng's Add 'turret delta' 0x7, the keys K L R Y; hierarchy-data-model.md): the sections UNDER the section named "dum turret" play a second sequence, the section itself is turned by an elevation
 // ---- (K / L: 10 degrees either way), R puts every position back to 0, and Y makes the play / stop commands act on the turret sequence too. NAMED: the turret's position is advanced by the view's own clock here
 // ---- (the game's controller has no such second sequence); with Y off it stands still.
 static SECTION_DATA *TurretSection()

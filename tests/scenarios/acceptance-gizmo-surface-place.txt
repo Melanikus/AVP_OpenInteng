@@ -36,7 +36,7 @@ drag-gizmo centre ball 60 0 esc
 expect-status Placement: given up, the object is where it was
 expect-field-same gizmopose
 # the ball dragged up and right, onto the rock wall behind it (its face looks along -z), G pressed while it is held ("up to surface", the 11-18 rule; since 11-19 the default is the
-# closest axis, Frost: acceptance-placement-closest-*): the object stands out of the wall, its up along the wall's normal, its base on the wall
+# closest axis: acceptance-placement-closest-*): the object stands out of the wall, its up along the wall's normal, its base on the wall
 drag-gizmo centre ball 300 -320 hold
 key G
 expect-status Align: up to surface

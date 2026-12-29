@@ -40,7 +40,7 @@
 #include "hidden_objects.h"
 
 static int checksFailed = 0;
-static bool gFlagsMayDisagree = false;   // no operation is allowed to leave a module with links and no flag any more (Drake 4f9ea67)
+static bool gFlagsMayDisagree = false;   // no operation is allowed to leave a module with links and no flag any more (4f9ea67)
 
 static void Check(bool good, std::string const &what)
 {

@@ -14,7 +14,7 @@
 # written line. The game's files come from $GAME_FROM (default AvP-builds-excluded\AvP-play-release, the game as Steam ships it): its folders but FMVs, obj, bin and the
 # levels, and Genshd1.RIF, made once in the work folder (about 105 MB: in a run-shards sweep, once a sweep, in the shard's own folder). No DLL is copied (AvP-builds-excluded holds only our builds and the game's files, the owner 11-22):
 # Microsoft's D3DX9 and C++ runtime are Windows' own (SysWOW64), and the OpenAL32.dll the zip puts beside the editor is found on the program's PATH, in $DLLS_FROM
-# (default AvP-builds-excluded\libs-31c9b73c\bin: our own vcpkg build of it, the one the editor is built against; Bishop 2 checked its Rich header against the
+# (default AvP-builds-excluded\libs-31c9b73c\bin: our own vcpkg build of it, the one the editor is built against; its Rich header was checked against the
 # CI-built one alpha.4 shipped, 11-22). Written 2026-11-22.
 #  6. and 7. AN avp_rifs THAT IS A JUNCTION (the find F-b, 2026-11-22; the order, Tao 1): a folder "junction game" whose avp_rifs is a junction to the fake game's
 #     own, named by a written DataFolder= (6), and the editor in "junction game\Tools" with the zip's ini (7, the game's folder found above the editor's). Each stops, saying its
@@ -143,7 +143,7 @@ echo "$out" | tail -2 | sed 's/^/    /'
 [ "$code" != 0 ] && ok "it stopped (exit $code)" || bad "it ended with 0 with no data folder"
 echo "$out" | grep -q "the editor can't find the game's files. Put it in the game's own Tools folder" && echo "$out" | grep -q "as DataFolder= under \[Editor\]" \
 	&& ok "saying: put it in the game's Tools folder, or name the game's folder as DataFolder=" || bad "not saying how to fix it"
-# THE FIRST-LAUNCH SETUP (2026-11-23; the owner via Bishop 2: "say 'Open inteng is in <...> expected to reside in ..steamapps or ...\Tools or Program
+# THE FIRST-LAUNCH SETUP (2026-11-23; the owner: "say 'Open inteng is in <...> expected to reside in ..steamapps or ...\Tools or Program
 # files..\Fox\AVP..' and note if it has or has not found maps around it", "ask the user if the user wants to set DataFolder="; first_launch_screen.h). Its words go to
 # the error output too ("first launch: ..."); with nobody at the screen its answer is Not now, and the editor closes as before.
 # RED on exe-cache/59d8e78c.exe (the start as it was): the five checks of the setup's words FAILED, only the stop's words were there; "nothing written" holds

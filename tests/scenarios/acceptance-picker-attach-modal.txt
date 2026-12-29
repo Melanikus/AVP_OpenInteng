@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; 2026-11-24, the SHOULD 1 on 4bd46a3c): WHILE THE PICKER'S OBJECT FOLLOWS THE MOUSE, NOTHING ELSE RUNS. The owner: "it gets
-# "attached" to my mouse ... until I either click it (place it somewhere) or right click it (cancel)". Frost found the menu half-working while it followed: a press on
+# "attached" to my mouse ... until I either click it (place it somewhere) or right click it (cancel)". The menu was found half-working while it followed: a press on
 # the bar opened a menu whose release was swallowed, and a menu item could still be run. A command run then (Exit, Save) would have seen the level with the new
 # object in it, where it was made, before the give-up put the level back. So while it follows: a press on the menu bar opens nothing and says how to finish; a
 # command (a menu item or a key's) runs nothing and says the same; the object still follows; and Esc then gives it up with the level as it was (not changed).

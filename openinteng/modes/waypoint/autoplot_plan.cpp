@@ -2455,7 +2455,7 @@ namespace host
 				// what it climbs to: the ceiling's box with its centre in the station's corner (the review); without a station, a wall's box within reach (a climb by a
 				// wall). Nothing else (the gate on the chain 11-20: the ceiling's box over it, its centre over the open floor, and the alien stands under it, its speed 0;
 				// 24 such places in Ops01): with neither it does not climb, and walks
-				// (the corner's tile only when its centre came out in the corner: Drake, the chain gate 11-20: a long lane's one centre mid-room, 22 stalls in opscen02); with neither,
+				// (the corner's tile only when its centre came out in the corner: the chain gate 11-20: a long lane's one centre mid-room, 22 stalls in opscen02); with neither,
 				// A WALL BOX MADE beside the doorway's opening (the rule: Ops01's side doorways had no wall within 3 m, their strips walked, the exit box was the start)
 				size_t corner = boxes.size(), wallBox = boxes.size();
 				double nearestWall = kAutoPlotDoorWallReach;

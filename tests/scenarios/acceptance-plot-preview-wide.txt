@@ -3,7 +3,7 @@
 # Three rooms plotted (PROC11, MOD-03, MOD-11): while they plot the inset's four numbers; after them, off with three redraws (one a module).
 # (11-21, the reading: PROC11 alone plans, and on the next frame AutoPlotCommand_Frame writes it in one slice and goes idle before the preview's hook sees a
 # running plot, so one small room shows no inset at all: a named difference in the HAND. The two slowest rooms to plan, as acceptance-plot-preview, so the plot outlasts the fly.)
-# RED on exe-cache/7b2f9624.exe (no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed to Frost with the branch).
+# RED on exe-cache/7b2f9624.exe (no plotpreview field). NOT RUN YET (tests held 11-21 05:0x; handed over with the branch).
 #ini AutoPlot=1
 screen Waypoint
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF

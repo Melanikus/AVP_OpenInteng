@@ -8,7 +8,7 @@
 // after the "modules don't touch" warning) and the run stops there.
 //
 // AI GROUPS: a module stands for a list of modules (FUN_004038a0: a slave for its master and all its slaves, a master for itself and its slaves),
-// and the two lists of a pair are merged through the modules' ADJMDLEP (FUN_004039d0), as Vasquez read them (runs 31, 33, 36; that the merge
+// and the two lists of a pair are merged through the modules' ADJMDLEP (FUN_004039d0), as read (runs 31, 33, 36; that the merge
 // writes back into the first list is inferred from the two copy loops, not shown by an instruction).
 // A pair whose two modules are in one group (the main's list holds the adjacent module) is worked on as the two modules alone (FUN_00402ae0 at
 // 0x402c46, menu-reads-4.txt:3647-3727).

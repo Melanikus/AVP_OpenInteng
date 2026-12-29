@@ -11,7 +11,7 @@
 //   - then the header's flags (the first number of OBJHEAD1: FUN_004d0fc0 looks "OBJHEAD1" up): bit 0x400 (placed) cleared, bit 0x200 (module) set.
 //   It does NOT make a MODULEDT.
 //
-// Placed, 0x12e = FUN_00448530 (out\menu-reads-5.txt:484-670; apone-reads-2.md "For Frost"):
+// Placed, 0x12e = FUN_00448530 (out\menu-reads-5.txt:484-670; apone-reads-2.md):
 //   - the object has a MODULEDT: a question "%s has module linking data. Do you want to delete it?" (the object's name); the answer 3 (yes) destroys the
 //     FIRST MODULEDT and goes on; any other answer leaves THIS object as it was (the loop goes on to the next selected object);
 //   - the OBJPRJDT: the first the object has, or (the compare at 0x448734 is the count of the list the lookup just filled: raw-listing-apone-2.txt:2-3)

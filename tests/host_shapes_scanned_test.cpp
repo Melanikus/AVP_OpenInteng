@@ -134,7 +134,7 @@ static void TheWriting()
 		"a name with a new line in it can't make a line of its own: written as '?'");
 }
 
-// THE BOUNDS (the review of the list, taken by Frost in shapes part 3, 11-23): a name kept to 64 bytes, read or written; the lines not taken named
+// THE BOUNDS (the review of the list, taken in shapes part 3, 11-23): a name kept to 64 bytes, read or written; the lines not taken named
 // to a most and the rest counted; a line that would start a section refused by the section writer
 static void TheBounds()
 {

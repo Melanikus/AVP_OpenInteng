@@ -2,7 +2,7 @@
 // the game's folder. Written 2026-11-15 for AVP_OpenInteng (S3d, the edit path's save). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-16: the copies go to <Documents>\AVP_OpenInteng\.)
 //
-// THE OWNER'S RULING (owner-intent 7, through Bishop, 2026-11-15): a save NEVER overwrites the file that was opened, or anything in the
+// THE OWNER'S RULING (owner-intent 7, 2026-11-15): a save NEVER overwrites the file that was opened, or anything in the
 // player's game folder. It writes "<name>-edited.rif" in a folder of the editor's own, and the status line says where.
 // REPLACED FOR THE LEVEL'S SAVE (Melanikus 2026-11-16 23:1x: "Overwrite, with backup"): Save writes over the file the level was opened from and keeps the one before
 // as "<file>.bak" (level_save.h). This file's place is still the EXPORTS' (Write Asc File, the hierarchy's collections text, the screenshots) and a HIDDEN TEST RUN's stand-in for the

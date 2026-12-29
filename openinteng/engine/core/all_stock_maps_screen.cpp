@@ -113,7 +113,7 @@ void host::AllStockMaps_Open()
 			return;
 		}
 
-		// CHANGES NOT SAVED: "Save your level first?" Yes / No / Cancel (all_stock_maps_ui.h), never a dead end (Bishop 2, 2026-11-23). Yes is
+		// CHANGES NOT SAVED: "Save your level first?" Yes / No / Cancel (all_stock_maps_ui.h), never a dead end (2026-11-23). Yes is
 		// the editor's own Save (SaveAtIntengsPoint: where his level really is, an Open-with level's own file too); a save that didn't go through
 		// runs nothing and says why
 		bool const overwrite = answers.overwrite;
