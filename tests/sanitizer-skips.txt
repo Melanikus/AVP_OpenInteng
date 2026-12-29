@@ -1,0 +1,24 @@
+# tests/sanitizer-skips.txt: THE ROWS A UNIT TEST MAY LEAVE OUT UNDER A SANITIZER, the one list for both systems. Written 2026-12-29 for AVP_OpenInteng.
+#
+# A few rows cannot be run under a sanitizer, by their own design. They are proven by the plain build of the same tests, where they stay a gate. A test says so
+# itself, told by the build's own sanitizer macro (__SANITIZE_ADDRESS__), never by a word of the job a job could forget, in one line of its output:
+#
+#     SKIPPED UNDER THE SANITIZER <the row's own words>: <why>
+#
+# Each row that may be left out is named below. Three things read this list, and refuse what it does not name:
+#   - on Windows, tools/run-unit-tests.ps1 -Sanitize: a row left out that is not named for windows fails its test;
+#   - on Linux, build.yml's step after the tests under ASan and UBSan (tools/check-sanitizer-skips.js linux): the same for linux, from ctest's log;
+#   - in the source, tools/check-sanitizer-skips.js branches (checks.yml): every branch a test makes on the sanitizer must print the line for a row named here, so a
+#     test cannot leave a case out without a word.
+# A row left out that is not named, the same row twice, a line that only looks like that one (other letters, other spaces) and ANY row left out in a plain run are
+# refused, and each run says how many it took.
+#
+# One row a line: <system> | <test> | <row> | <why>
+#   system  windows (tools/run-unit-tests.ps1 -Sanitize: the address sanitizer) or linux (the 64-bit Linux job: ASan and UBSan)
+#   test    the test's name: tests/<name>.args on Windows, its ctest name on Linux
+#   row     how the row's own words start, after "SKIPPED UNDER THE SANITIZER " (a number in brackets, as "(17)", ends itself: (170) is another row)
+#   why     why it cannot run under the sanitizer
+windows | host_oom_guard_test | (17) | the case takes every address there is, and the sanitizer then has none for its own memory: it stops with "Failed to mmap"
+windows | host_oom_guard_test | (18) | the same case, its red control
+windows | host_process_counters_test | the private bytes after reading the counters 200 times | the sanitizer keeps freed blocks back on purpose (its quarantine), so the private bytes grow with nothing leaked
+linux | crash_report_linux_test | (nomemory) | the case limits the address space to 1 MiB, and the address sanitizer's own shadow needs far more: it stops before the case can run

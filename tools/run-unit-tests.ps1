@@ -55,19 +55,19 @@ Set-StrictMode -Version Latest
 $repository = Split-Path -Parent $PSScriptRoot
 
 # THE ROWS A TEST MAY LEAVE OUT UNDER THE SANITIZER, and the rule that refuses every other. A few rows cannot be run under the sanitizer, by their own
-# design, and are proven by the plain parts of the same tests, where they stay a gate. The test itself says so, told by the build's own sanitizer macro
-# (__SANITIZE_ADDRESS__), never by a word of the job a job could forget, in one line of its output:
-#
-#     SKIPPED UNDER THE SANITIZER <the row's own words>: <why>
-#
-# Each row that may be left out is named below, by its test and the start of its words, with why. A row left out that is not named, the same row left
-# out twice, a line that only looks like that one (other letters, other spaces) and ANY row left out in a plain run are refused: the runner fails that
-# test. So a skip can never come in silently, and the run's last lines count the ones taken. -SelfTest tries the rule (below).
-$UnitTestSanitizerSkips = @(
-    @{ Test = 'host_oom_guard_test'; Row = '(17) '; Why = 'the case takes every address there is, and the sanitizer then has none for its own memory: it stops with "Failed to mmap"' }
-    @{ Test = 'host_oom_guard_test'; Row = '(18) '; Why = 'the same case, its red control' }
-    @{ Test = 'host_process_counters_test'; Row = 'the private bytes after reading the counters 200 times'; Why = 'the sanitizer keeps freed blocks back on purpose (its quarantine), so the private bytes grow with nothing leaked' }
-)
+# design, and are proven by the plain parts of the same tests, where they stay a gate. The test itself says so, in one line of its output, and the list of the
+# rows that may be left out is tests/sanitizer-skips.txt, the one list of both systems (it says how a row is written, and what else reads it): its windows rows
+# are read here. A row left out that is not named, the same row left out twice, a line that only looks like that one (other letters, other spaces) and ANY
+# row left out in a plain run are refused: the runner fails that test. So a skip can never come in silently, and the run's last lines count the ones taken.
+# -SelfTest tries the rule (below). A row of the list that is not <system> | <test> | <row> | <why> stops the run, in words
+$skipList = Join-Path $repository 'tests/sanitizer-skips.txt'
+$UnitTestSanitizerSkips = @(Get-Content -LiteralPath $skipList | Where-Object { $_ -notmatch '^\s*(#|$)' } | ForEach-Object {
+    $field = @($_ -split ' \| ', 4)
+    if ($field.Count -ne 4 -or @('windows', 'linux') -cnotcontains $field[0] -or -not $field[1] -or -not $field[2] -or -not $field[3]) {
+        throw "tests/sanitizer-skips.txt: a row that is not <system> | <test> | <row> | <why>: $_"
+    }
+    if ($field[0] -ceq 'windows') { @{ Test = $field[1]; Row = $field[2]; Why = $field[3] } }
+})
 
 # The rows one test's output leaves out: Taken, each named by the list ("<test> <row>"), and Refused, each with why it is refused
 function UnitTestSkips_Judge([string]$Test, [string[]]$Output, [bool]$Sanitize) {
@@ -80,7 +80,7 @@ function UnitTestSkips_Judge([string]$Test, [string[]]$Output, [bool]$Sanitize) 
         $row = $Matches[1]
         if (-not $Sanitize) { $refused.Add("a row left out in a plain run, where it is proven: $row"); continue }
         $named = @($UnitTestSanitizerSkips | Where-Object { $_.Test -ceq $Test -and $row.StartsWith($_.Row, [System.StringComparison]::Ordinal) })
-        if ($named.Count -ne 1) { $refused.Add("a row left out that the list of skips (tools/run-unit-tests.ps1) does not name: $row"); continue }
+        if ($named.Count -ne 1) { $refused.Add("a row left out that the list of skips (tests/sanitizer-skips.txt) does not name: $row"); continue }
         $key = "$Test $($named[0].Row.Trim())"   # the row as the list names it: one key for each row named
         if (-not $seen.Add($key)) { $refused.Add("the same row left out twice: $row"); continue }
         $taken.Add($key)
@@ -482,7 +482,7 @@ foreach ($test in $tests) {
     $oks = @($output | Where-Object { $_ -match '^\s*ok\s' }).Count
     $bads = @($output | Where-Object { $_ -match '^\s*FAILED\s' })
 
-    # A ROW LEFT OUT is taken only under the sanitizer, and only when the list names it (above); any other fails the test, so none comes in silently
+    # A ROW LEFT OUT is taken only under the sanitizer, and only when the list names it (tests/sanitizer-skips.txt); any other fails the test, so none comes in silently
     $skips = UnitTestSkips_Judge $name $output ([bool]$Sanitize)
     if ($skips.Refused.Count -gt 0) {
         $failed.Add("$name ($($skips.Refused[0]))")
@@ -512,7 +512,7 @@ if ($Libraries -ceq 'without') { "Run where the libraries are built (-Libraries 
 "Objects: $compiledCount compiled, $reusedCount taken from an earlier test of this run"
 if ($Sanitize) {
     # the rows left out, counted where the job's summary says it, so the count can never grow unseen
-    $leftOutLine = "Rows left out under the address sanitizer: $($leftOut.Count), each named in tools/run-unit-tests.ps1 and run by the plain parts$(if ($leftOut.Count -gt 0) { ': ' + ($leftOut -join '; ') })"
+    $leftOutLine = "Rows left out under the address sanitizer: $($leftOut.Count), each named in tests/sanitizer-skips.txt and run by the plain parts$(if ($leftOut.Count -gt 0) { ': ' + ($leftOut -join '; ') })"
     $leftOutLine
     if ($env:GITHUB_STEP_SUMMARY) { Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $leftOutLine }
 }
