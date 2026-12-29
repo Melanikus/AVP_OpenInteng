@@ -3,7 +3,7 @@
 # highlight is gone, the polygon still selected; I: back; I: gone; Tab (the window left): back. Then M, Tab (the multiple node mode), I: gone; Tab: back. State line (textureoutline:
 # how many selected polygons are hidden) and pictures (the quad's middle, 445..500 x 370..440, inside its highlight).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

@@ -5,7 +5,7 @@
 # (the state line's screentext). Ours had Merge as WIP: nothing. The path: Invasion, Mode > Texture Map, Mode > Merge, a click on the room (a shape picked), then flam014 (the object list's first
 # row, 72 merged pairs) picked by its polygon (pick-poly), M, its polygon 0 (with its partner 1), B (parted), 0 and 1 again, B (paired), X, Tab.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

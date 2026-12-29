@@ -3,7 +3,7 @@
 # front of the polygon, looking along its normal, that far back (FUN_005633e0; the OP-42 read, 11-17). The path: Invasion, Mode > Texture Map, Misc > Move rel. to poly, the quad at
 # 0.50 0.60, 2 metres, Ok: the camera moved. State line.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

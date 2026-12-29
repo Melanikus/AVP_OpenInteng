@@ -6,7 +6,7 @@
 # shifted 7 3, then Return. Checked on the state line and the saved file only (uv_verify: object A's polygons against object B's).
 # Red on exe-cache/0daadb65.exe (Return writes the shared shape for every user, no question), green on the hash with the question.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
 pictures off
 state
 item 0x46

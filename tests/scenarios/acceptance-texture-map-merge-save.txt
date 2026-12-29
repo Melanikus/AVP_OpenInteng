@@ -4,7 +4,7 @@
 # flam014 (the object list's first row: polygons 0 and 1 a pair), M, 0 picked (its pair with it), B (parted), X: the question, Yes: the saved copy has 0 and 1 parted, every other number as it
 # was; then M again (71 pairs, read from the level), 0 and 1 picked, B (paired again), Tab: the question, No: M again still shows 71 (nothing written).
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif" "{exedir}AVP_OpenInteng\edited\Invasion-edited.rif.bak" 2>nul & exit 0
 state

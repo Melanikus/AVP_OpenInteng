@@ -5,7 +5,7 @@
 # (pick-poly does what a click on them does).
 # Red on bishop-rc2's build of 3dac4c74 (11-18 03:51: 1 selected after the first pick, the partner left), green on the hash that takes the partner.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
 pictures off
 state
 item 0x46

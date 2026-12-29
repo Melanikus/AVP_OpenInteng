@@ -5,7 +5,7 @@
 # 99,32; then Ctrl+right drag from 66,61 to 111,69 (1.567 times as far from the middle, 63.75,95.5): 14,-4 / 14,195 / 108,195 / 119,-4. Places chosen so no corner lands within 0.24 of a
 # half texel (dietrich-proofs/right-drag-expect.js). (TM-B T, 11-18: the window moved to inteng's layout; at x4 in the middle of the screen before.) State line and saved file only.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

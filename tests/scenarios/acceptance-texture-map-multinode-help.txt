@@ -2,7 +2,7 @@
 # Controls ... In node selection mode (S) ...", 0x5ff788), then after a click the keys' ("Keyboard Controls ... L Deselect all nodes ...", 0x5ff434). Ours: Help did nothing in the mode.
 # The path: Invasion, Mode > Texture Map, the quad at 0.50 0.60, M, Tab, Help: the mouse's page, a click: the keys' page, a click: back to the mode. State line only.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

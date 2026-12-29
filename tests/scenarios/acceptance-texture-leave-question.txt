@@ -6,7 +6,7 @@
 # selection cleared (its wrap done), saved, Exit, Yes: the Yes save is that level. 4. Flagged for deletion only, Exit: asked; No: the polygon is still there.
 # Red on exe-cache/ac714841.exe (bishop-int with frost-tma's last HAND: no question when the mode is left, the edits kept), green on the hash with the question.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 item 0x46

@@ -3,7 +3,7 @@
 # FUN_00571910 (V 0xc1: nodes 1 and 2 swap; a pair's corners 0 <-> 3 and 1 <-> 2), each first recording the selection's undo step (FUN_00573570), so , takes each back. Checked on the file:
 # verify_nodes (each changed polygon holds exactly the turn of what it held, alone or as a pair; nothing else of any polygon changed), and verify_level_same (both undone = as before).
 # RED on drake-tmc 7ec0fd5a: O and V are keys inteng's table gives (0xbf / 0xc1) but "that item is not built yet".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 click-bar Mode > Texture Map

@@ -3,7 +3,7 @@
 # Invasion, Mode > Texture Map, Misc > Find: Invalid PSX UV coords: the status counts the polygons brought onto their pictures, then the ones found; Find and select: the same, selected.
 # State line only.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 item 0x46
 expect-screen Texture Map

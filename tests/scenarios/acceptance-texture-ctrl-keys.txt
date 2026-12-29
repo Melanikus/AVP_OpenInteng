@@ -4,7 +4,7 @@
 # Red on bishop-int (the editor read no Ctrl key in the Texture Map but its own Ctrl+B), green on the hash that reads them.
 # The path: the level opened, Mode > Texture Map, the keys pressed.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

@@ -6,7 +6,7 @@
 # shift (verify_level_same); a Backspace with nothing changed leaves it so; then a shift, Return, another shift, Backspace: the level is the one Return saved.
 # Red on exe-cache/ac714841.exe (bishop-int with frost-tma's last HAND: Return and Backspace "not built", no question), green on the hash with them.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 item 0x46

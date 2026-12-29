@@ -4,7 +4,7 @@
 # itself isn't driven: no scenario drives Windows' Open dialog, and a hidden run must never show one on the owner's screen.
 # RED on exe-cache/74dab373.exe (the page's piece 1: no Import menu on Texture Map's bar).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 state
 item 0x46
 expect-screen Texture Map

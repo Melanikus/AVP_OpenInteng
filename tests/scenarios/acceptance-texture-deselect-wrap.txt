@@ -5,7 +5,7 @@
 # saved before the shift (verify_level_same).
 # Red on bishop-rc2's build of 3dac4c74 (11-18 03:51, before the deselect's wrap: SHPUVCRD 512 where it was 0), green on the hash with the deselect's wrap.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 item 0x46
