@@ -576,6 +576,7 @@ void LevelView_HideObjects(const uint8_t (*ids)[8], size_t count, bool everyObje
 
 // The same for MODULES of the level (the game's module numbers, MODULE.m_index): these are not drawn, and with everyModule none is. Replaces what modules were hidden before.
 void LevelView_HideModules(const int32_t *moduleIndex, size_t count, bool everyModule);
+size_t LevelView_HiddenModuleCount(bool *everyModule);   // how many modules the view hides now, and (everyModule) whether it hides every one
 
 // And these display blocks themselves (up to kLevelViewMostHidden), for blocks no strategy block or module names: the ones the editor made for the objects of a file with no modules
 // (hierarchy_view.h ModelObjects). Replaces the earlier list; count 0 hides none.

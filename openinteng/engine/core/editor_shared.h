@@ -1030,6 +1030,7 @@ bool StrategyIconBox(uint8_t const id[8], int32_t mins[3], int32_t maxs[3]);   /
 void StrategyListClick(host::PickReport const &report, bool shift, int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
 void StrategySelectByTexture(host::PickReport const &report);
 extern bool hiddenModulesStale;
+void HiddenModules_ShowAgain();   // the end of a pass that hid every module: the view's list is emptied and the hidden set is handed to it again (strategy_data_screen.cpp)
 void ShotFinish(bool drawn, FlyCamera const &camera, bool levelDrawn, int windowWidth, int windowHeight);
 
 // OBJECT PLACEMENT'S CLICK (reassess/object-placement.md OP-120; FUN_004d9af0 0x4da83b-0x4da957 calls FUN_004d6520 on a left press in state 0 when not snapping): every object of the PLACEMENT LIST that has a
@@ -1168,7 +1169,7 @@ void TrackEditCommand(int32_t command);
 host::LevelHolder TrackEditing_Holder();   // the window's close: a track being edited, written as Stop Track Edit writes it (level_holders.h)
 void UpdateTrackPositions();
 bool TrackEditEnter(bool followTheObject = true);
-void TrackEditLeftByOtherWay();
+bool TrackEditLeftByOtherWay();   // the track edited is written before a screen change; false: the write was refused, the editing goes on and the change is given up (track_edit_screen.cpp)
 void RunTrackPrompt(int32_t kind, std::string const &typed);
 host::TrackEditResult TrackClipNow(OpenLevelFile *open, uint8_t const *id, host::TrackClip *clip);
 void TrackWorldLines();
@@ -1219,6 +1220,7 @@ void DialogLine(std::string const &title, std::string const &label, std::string 
 int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onlyObject, double *before, double *after, std::vector<std::string> *names = nullptr);
 extern std::string outsideShapesWords;
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed);
+bool OutsideShapes_RefusedSome();   // the last update refused a shape, or the whole update (editor_prompts.cpp): its words say so even when nothing was brought up to date
 // The status line's words for the pictures numbered 0 a level just opened still holds ("" when none): counted, never changed (editor_prompts.cpp; picture_zero.h)
 std::string PictureZeroWordsAtOpen(OpenLevelFile *open);
 OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why);

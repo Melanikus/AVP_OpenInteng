@@ -1,0 +1,31 @@
+# ACCEPTANCE (red first; SK-3): the modules Module Linking hid stay hidden after Sky Map's orbit view. Sky Map's main view hides every module while the orbits are shown and, when the screen is left, hands the view its
+# own list back empty: the view must then be given the hidden set again (HiddenModules_ShowAgain), as the Shape Chooser's pass (acceptance-shape-chooser-hidden-modules). The state field viewhiddenmodules is how many
+# modules the level view hides now ("all" while a pass hides every module). Steps: Module Linking, one module picked and hidden (the positive control: 1); to Sky Map (through the hub): "all" while the orbits are up;
+# Mode > Exit to the hub: 1 again; back on Module Linking, Un-hide all: 0 (the second control). RED on the build before the fix (the commit before 2440b7ccb): after the exit the field reads 0.
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-view 0.5 0.5
+click-bar Object > Hide
+wait 300
+expect-field viewhiddenmodules 1
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1000
+state
+expect-field viewhiddenmodules all
+click-bar Mode > Exit
+expect-screen Construction
+wait 400
+state
+expect-field viewhiddenmodules 1
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-bar Object > Un-hide all
+wait 300
+expect-field viewhiddenmodules 0

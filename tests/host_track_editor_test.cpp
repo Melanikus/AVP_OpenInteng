@@ -554,6 +554,61 @@ static void AnotherOpen(char const *path, std::string const &where)
 	Check(act.changed && !after.empty() && after[0] == changed && after[0] != beforeControl[0], where + ": the control: with no reopen the same Stop writes the changed track (" + act.words + ")");
 }
 
+// A WRITE THE GAME'S LOADER REFUSES keeps the editing (TE-F6, the unit's own contract: Stop Track Edit goes on editing when the track can't be written). The object the track is for is taken from the
+// editor (its ID names no object of the level), so the write is refused: the state is still the one it was, the track in memory is kept, nothing is written into the level, the command does not leave,
+// and the words say the editing goes on. The control: with the ID back, the same Stop writes and leaves.
+static void RefusedWrite(char const *path, std::string const &where)
+{
+	OpenLevelFile f;
+
+	if (f.Open(path) != LevelOpenResult::Opened)
+	{
+		Check(false, where + ": the level opens for the refused write");
+		return;
+	}
+
+	std::vector<host::TrackObjectId> const tracked = host::TrackObjectsWithTracks(&f);
+
+	if (tracked.empty())
+	{
+		return;   // (a level with no track)
+	}
+
+	host::TrackEditor ed;
+	host::TrackAction act;
+	int32_t const place[3] = { 0, 0, 0 };
+
+	if (!host::TrackEdit_Enter(&f, tracked[0].bytes, &ed, &act, false) || !ed.working || ed.working->track.sections.empty())
+	{
+		Check(false, where + ": Edit Track on the first object with a track, for the refused write");
+		return;
+	}
+
+	ed.working->track.sections[0].time += 65536;   // one second more, in memory only
+
+	host::TrackState const before = ed.state;
+	std::vector<std::vector<uint8_t> > const level = TracksOf(&f, tracked);
+	uint8_t real[8];
+
+	memcpy(real, ed.id, sizeof(real));
+
+	for (int i = 0; i < 8; i++)
+	{
+		ed.id[i] = (uint8_t)(real[i] ^ 0xFF);   // an ID no object of the level has
+	}
+
+	act = host::TrackAction();
+	host::TrackEdit_Command(&f, &ed, 0x51c, place, &act);
+	Check(ed.state == before && ed.working && !act.leave && !act.changed, where + ": a refused write keeps the state and the track in memory, and does not leave");
+	Check(TracksOf(&f, tracked) == level, where + ": and writes nothing into the level");
+	Check(act.words.find("the editing goes on") != std::string::npos, where + ": and the words say the editing goes on (" + act.words + ")");
+
+	memcpy(ed.id, real, sizeof(real));
+	act = host::TrackAction();
+	host::TrackEdit_Command(&f, &ed, 0x51c, place, &act);
+	Check(ed.state == host::TrackState::Off && !ed.working && act.leave && act.changed, where + ": the control: with the object back the same Stop writes and leaves (" + act.words + ")");
+}
+
 // SHIFT+T, "Updating track positions" (T-2, FUN_004efd50), on a level opened afresh. This test passes no re-base and no pose function (the game's track code is the editor's), so every track
 // is written back as it was read: the same objects hold tracks, in the same order, with the same numbers. And TB-T2: a track being edited is written first, in whatever state its editing is
 // (an end position being placed is not taken), and the editing is over.
@@ -635,7 +690,7 @@ static void ShiftT(char const *path, std::string const &where)
 
 int main(int argc, char **argv)
 {
-	int levels = 0, tracks = 0, edited = 0, offsets = 0, anotherOpens = 0;
+	int levels = 0, tracks = 0, edited = 0, offsets = 0, anotherOpens = 0, refusedWrites = 0;
 
 	// The folder of a level's loose sounds: every separator the system's own, the level's directory's ("env\kens-co-op", as the file keeps it) too
 #ifdef _WIN32
@@ -728,6 +783,12 @@ int main(int argc, char **argv)
 		edited += doneHere;
 		ShiftT(argv[a], name.substr(name.find_last_of("\\/") + 1));
 		JumpTurn(argv[a], name.substr(name.find_last_of("\\/") + 1));
+
+		if (refusedWrites < 1 && !host::TrackObjectsWithTracks(&f).empty())
+		{
+			refusedWrites++;
+			RefusedWrite(argv[a], name.substr(name.find_last_of("\\/") + 1));
+		}
 
 		if (anotherOpens < 2 && !host::TrackObjectsWithTracks(&f).empty())
 		{
