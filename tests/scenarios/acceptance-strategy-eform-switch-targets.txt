@@ -4,7 +4,7 @@
 # each one's E page used in turn: crane (72, the Track page): "Start track forward" (data 1); mar7 (69, a marine: the Enemy page): "Change to Guard" (data 0x101: bit 0, change 2);
 # area042 (68, the Switch page): "Part of link switch set" (data 1). Each new target is on (word bit 0), so the words read back are 3, 0x203 (515) and 3.
 # RED before the E forms: Extra data... opened inteng's page (no dialog "Target  -  ...").
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -79,4 +79,4 @@ save-copy
 # multi-switch, with dead entries taken out of its list, 64 -> 52 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 4 target.0 generator02 target.1 crane target.2 mar7 target.3 area042 target_request.1 3 target_request.2 515 target_request.3 3 also area042 also minhard also todoor
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 4 target.0 generator02 target.1 crane target.2 mar7 target.3 area042 target_request.1 3 target_request.2 515 target_request.3 3 also area042 also minhard also todoor

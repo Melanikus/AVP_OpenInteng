@@ -5,7 +5,7 @@
 # new target makes the request 0, FUN_0052db10), Extra data... (the page's E: the target's page, S-K52-5), and the Links (the switches that target it, made again as the view opens).
 # Genshd1 (read 11-16 by the game's loader): linktoeverything (61, Wait, Rest off, Reversed, target the Multi Switch immediatesrt) is targeted by genlev02, genlev01, genlev03, genlev04 (66s,
 # the records' order); opslevo5 (61) by none; opslev01 (52, a Binary Switch: still its page) targets the Multi Switch tolink04.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Construction
@@ -145,4 +145,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} linktoeverything Mode 5 Time 491520 Security 2 also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} linktoeverything Mode 5 Time 491520 Security 2 also area

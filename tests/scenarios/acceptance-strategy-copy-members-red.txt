@@ -3,7 +3,7 @@
 # (FUN_00528340 0x5283a5) and gives it back after (0x5285bd). Ours drew the members in their strategy's green, and the source stayed red.
 # The path: Fall, Strategy Data, Find Object pulse0, the pop-up's Copy Strategy, a click on screen1 (1.5 m in front of it, it fills the view's middle): screen1 is RED, not green.
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+start-args {datadir}/avp_rifs/Fall.RIF
 pictures on
 state
 expect-screen Construction

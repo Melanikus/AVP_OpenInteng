@@ -5,7 +5,7 @@
 # RED before S-87: ours ran Obsolete Switches FIRST, so a virtual switch whose only target was a virtual object the same Ok deleted kept going (its target was still there when it was looked at).
 # Genshd1, read from a copy: the virtual Link Switches linktomessage09 and newlink target the virtual Messages message09 and message08 (kind 73). Messages + Obsolete Switches ticked: the
 # messages go, and so do the two switches; a Link Switch whose target is a Multi Switch (accessmedlab -> opendoors, kind 66) stays.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 item 0x39

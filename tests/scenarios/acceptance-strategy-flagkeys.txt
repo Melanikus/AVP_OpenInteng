@@ -4,7 +4,7 @@
 # 0x5257f9 DAT_0091494c = 0xf; case 0xe (0x5257b1 PUSH 1) = FUN_0052f360(list, 0x80000000, ADD), case 0xf (0x5257ca PUSH 0) = REMOVE. So F ADDS the viewed flag to the picked modules, Shift + F REMOVES it;
 # with no flag viewed (Stop Flag View: both 0, 0x525c58 / 0x525c5e) F does nothing.
 # As a person does it: open the file, bar to Strategy Data, Mode > Module flags, click the room, right-click > View Flag > Airduct, F (the room turns orange), Shift + F (the orange goes).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

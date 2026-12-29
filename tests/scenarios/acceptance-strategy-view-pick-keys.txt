@@ -6,7 +6,7 @@
 # SINCE 11-25 the Lift edits in a FORM (strategy_forms.h): its Door row's Pick is the same object pick, and its positions are picked one at a time, so the collector is reached through
 # Copy Strategy (dropswitch, an Area Switch, can be copied): the same loop, the same keys.
 # RED on bishop-int e378833e: the collector has no "View Distance" line; in the collector and in the pick H / N move nothing (the pick's line stays at 2), Insert starts no zoom, Home says nothing.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

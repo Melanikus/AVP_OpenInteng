@@ -4,7 +4,7 @@
 # record (DAT_0091496c), whatever it is, a placed object, a module or a virtual object, its place (+0x10..+0x18) and its extents (+0x104..+0x118), and make the new one beside it
 # (FUN_005396d0). Here no inteng.exe is next to the editor nor named (no IntengTools line), as on the fresh copy: the level's markers are our plain boxes.
 # RED on 3aa15c5d.exe (= alpha.6's code): with a level's own virtual object selected, no name is asked and nothing is made.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

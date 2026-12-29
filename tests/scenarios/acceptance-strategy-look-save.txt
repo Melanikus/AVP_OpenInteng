@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): the same rule when Exit asks "Would you like to save first?" and is answered Yes: No Textures, a change, Exit, Yes, then Strategy Data: Normal shows the textures.
 # The change is Edit Strategy opened and closed on a picked object (acceptance-strategy-edit.txt: opening a view counts as a change). Counts as in acceptance-strategy-look.txt.
 # RED on the unchanged build at the last two rows.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

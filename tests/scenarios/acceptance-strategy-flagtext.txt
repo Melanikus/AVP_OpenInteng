@@ -2,7 +2,7 @@
 # FUN_00525700 0x526245-0x5266c5, rows of 16 from row 3 (y 48): no flag viewed "Flag View - None" (0x5ede30); View Flag > Airduct: "Flag View - Airduct" (0x5ede80), "F : Add flag" (0x5ede5c),
 # "Shift + F : Remove flag" (0x5ede44) on rows 3-5; with a module in the list: one row empty, "Flags for %s :" (0x5ede20) on row 7, then one row per flag it has ("Airduct" 0x5edc38 on row 8).
 # As a person does it: open the file, bar to Strategy Data, Mode > Module flags, right-click > View Flag > Airduct, click the room, F.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

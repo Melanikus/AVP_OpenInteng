@@ -3,7 +3,7 @@
 # mode's own edits set it (its 30 writers are all in 0x5286b0-0x53b7a9) and Save (FUN_005282d0 0x52831b) clears it. Exit / Tab (case 5, FUN_00524d80 -> FUN_00524d00): the question
 # "Would you like to save first?" ONLY when it is set; Yes saves, No does not; no silent write either way.
 # As a person does it: open the file, bar to Object Placement, click an object, F (fly), A held, F (the object written where it flew: a Placement change), Tab (Strategy Data), Tab.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -2,7 +2,7 @@
 # 0x100 and 0x80 and FUN_004980f0 into the colours 0x00ff00 (GREEN, has a strategy) and 0xff0000 (RED, the current object). The flag view's orange is 0xff7f00 (item flag 0x200). By clicks: Construction > Mode > Strategy Data,
 # the view in front of switch3 (Invasion): the switch and its neighbours are green; a click on one makes it the current object and it is red.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

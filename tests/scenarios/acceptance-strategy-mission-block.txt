@@ -1,7 +1,7 @@
 # ACCEPTANCE: a Mission Objective's alterations block ENDS where inteng's does (2026-11-16; row SKD-70-4 of AvP-docs/engine/inteng/reassess/strategy-kinds-dietrich.md). The path: the bar,
 # the view, the pop-up, clicks on the view's lines (window y = inteng's y + 8, as acceptance-strategy-kinds.txt says). FUN_00532820 0x532b69: a click acts on the block only for
 # label <= y < 16 x (the row after its last row; "None" is one row): a click lower down (by the P / V lines at the foot) does NOTHING, and the view stays as it was.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

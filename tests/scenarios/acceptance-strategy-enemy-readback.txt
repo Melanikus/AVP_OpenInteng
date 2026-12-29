@@ -4,7 +4,7 @@
 # Escape ends the view and fixes the path data (a marine path follower: ExtraMissionData &= 0xffff, the path's step module nearest the enemy in the high 16 bits). The copy must hold
 # MissionType 5, request 0 (the page's On is reset by Save's repair pass: no death target; OI #159), ExtraMissionData 1 (path 1; the high 16 bits the end's fix found are 0: read 11-17 from the green run of this build, so pinned, not derived from inteng),
 # every other strategy byte for byte. RED on the stock file read as the copy: 2, 0, 0.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -48,4 +48,4 @@ save-copy
 # OI #159: the Death Target line is On on the page, but there is no death target, and Strategy Data's Save (the repair pass, as inteng's own) resets a request whose target
 # no record answers to (the null ID) to 0, so the saved copy reads request 0.
 # On Stat101 the same Save also changes minhard (an enemy, its death target and request reset) and todoor (a multi-switch, a dead entry taken out, 64 -> 52 bytes): listed with "also".
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} mar7 MissionType 5 request 0 ExtraMissionData 1 also minhard also todoor
+verify verify_strategy.exe {datadir}/avp_rifs/Stat101.RIF {copy} mar7 MissionType 5 request 0 ExtraMissionData 1 also minhard also todoor

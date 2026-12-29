@@ -8,7 +8,7 @@
 #   Mission page: data 0, three boxes, all clear (NAMED: inteng drew the third ticked when its bit was clear; the form shows the bit); "Make objective possible" (bit 2) and
 #   "Complete mission" (bit 4) ticked make data 6; the word becomes 1 | 6 << 1 = 13.
 # RED on the made level: both words 1.
-make-level make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Breakout.RIF {exedir}Breakout-epages.made.rif storelit targetID id train1 target_request 1 then fanlit07 targetID id end target_request 1
+make-level make_strategy_level.exe {datadir}/avp_rifs/Breakout.RIF {exedir}Breakout-epages.made.rif storelit targetID id train1 target_request 1 then fanlit07 targetID id end target_request 1
 start-args {exedir}Breakout-epages.made.rif
 pictures on
 state

@@ -5,7 +5,7 @@
 # Strategy Data is entered with Object Placement's Tab, the only way its Tab does anything (strategyFromPlacement).
 # RED on bishop-int f9d3b628 + drake-svolfix e5de6cd0 (the build wt3c, without this fix): after E there is no "Press return when finished"; Tab in the pick asks the save question.
 # (2026-11-25: a Switch Door edits in a FORM now, strategy_forms_modules.cpp: the pick is its Associated door row's Pick button, the same pick (StrategyPickEnd); Return ends it and the form opens again.)
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

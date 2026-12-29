@@ -3,7 +3,7 @@
 # (0.01 s as a 16.16 number; kind-survey). The path: the file opened as a double click, the bar, Find Object, the right button's Edit Strategy (edobtype.dll's "Light FX" dialog), Flicky Switch and Up
 # checked, the four times typed, OK, the "Radio num" box's Ok; Edit Strategy again shows what was stored; File > Save a copy. Each time is stored as (int)(seconds x 65536): 2.5 -> 163840, 4 -> 262144,
 # 0.5 -> 32768, 7.25 -> 475136. The copy must hold type 3, init_state 0, those four words, and every other strategy byte for byte. RED without the edits: the stock values fail all six.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -54,4 +54,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} med01 type 3 init_state 0 fade_up_speed 163840 post_fade_up_delay 262144 fade_down_speed 32768 post_fade_down_delay 475136 also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} med01 type 3 init_state 0 fade_up_speed 163840 post_fade_up_delay 262144 fade_down_speed 32768 post_fade_down_delay 475136 also area

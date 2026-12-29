@@ -9,7 +9,7 @@
 #   picture 3, after a click: the level again (0.059 black).
 # The path: Invasion, Mode > Strategy Data: Normal, Mode > Module flags, the bar's Help, a click.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 camera -27851 -14055 85500 0 0

@@ -5,7 +5,7 @@
 # THE FORMS (2026-11-24, the owner's "no more text that can be clicked, our pretty drop downs"; strategy_forms_objects.cpp): Edit Strategy opens each kind's form, where the page
 # was; its drop-downs write as they are picked, its boxes at Ok, and Ok ends the view. Each form is opened again after, and shows what was written.
 # RED on exe-cache/e8382ab1.exe (bishop-int before the forms of these kinds): Edit Strategy opens the page, not "<name> : <kind>" (the first expect-dialog fails).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF
+start-args {datadir}/avp_rifs/Vaults.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -125,6 +125,6 @@ wait 400
 
 save-copy
 # the copy through the game's loader: each object's fields; every strategy but these three as it was
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessage077 message_string 120 flags 1 also Vdeathduct also Vmessagedest194
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vdeathduct flags 2 damage 40 also Vmessage077 also Vmessagedest194
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 90 also Vmessage077 also Vdeathduct
+verify verify_strategy.exe {datadir}/avp_rifs/Vaults.RIF {copy} Vmessage077 message_string 120 flags 1 also Vdeathduct also Vmessagedest194
+verify verify_strategy.exe {datadir}/avp_rifs/Vaults.RIF {copy} Vdeathduct flags 2 damage 40 also Vmessage077 also Vmessagedest194
+verify verify_strategy.exe {datadir}/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 90 also Vmessage077 also Vdeathduct

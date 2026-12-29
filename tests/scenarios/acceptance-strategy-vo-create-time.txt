@@ -3,7 +3,7 @@
 # the level changes: it asked StrategyMode_Has for each of the level's ~495 objects, and each answer built and walked the whole level again (about 6 ms each). The state line's
 # flagtints field gives the last remake's rows and milliseconds. The fix walks the level once for all of them (StrategyMode_HasEach): tens of milliseconds.
 # RED on the editor before the fix: the remake on entering Strategy Data and the one after the create each take thousands of ms. 500 ms leaves room for a busy machine.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

@@ -7,7 +7,7 @@
 # File > Save a copy. The modules under the points of Invasion's start view were read from a probe run's pictures (2026-11-17): Base 900 300, Bend 560 320, Door 640 300, APCmod
 # 120 500, gARAGDOR 504 364. The copy must hold LiftFlags 0xb (1 | 2 | 8), two positions, Floor 2 and Facing 3, and the IDs of APCmod, Door, Base and Bend. The four picked modules are
 # changed too (the other position an agreeing Lift, the door a Door, the switches a Binary Switch: S-K51-6 / -8 / -9 / -10), so they are left out of the byte-for-byte check ("also").
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -102,4 +102,4 @@ save-copy
 # bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} gARAGDOR LiftFlags 0xb NumAssocLifts 2 Floor 2 Facing 3 holds APCmod holds Door holds Base holds Bend also APCmod also Door also Base also Bend also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} gARAGDOR LiftFlags 0xb NumAssocLifts 2 Floor 2 Facing 3 holds APCmod holds Door holds Base holds Bend also APCmod also Door also Base also Bend also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

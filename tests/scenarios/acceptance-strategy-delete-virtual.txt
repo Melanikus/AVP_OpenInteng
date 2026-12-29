@@ -4,7 +4,7 @@
 # the record is class 0x5af9e0 (FUN_005393c0) and its holder is the FIRST AVPSTRAT child of its VIOBJECT, so Yes takes that chunk alone: the VIOBJECT and its VOBJPROP stay (Destroy Virtual Object,
 # 0x40, is the command that takes the object). Vaults (a read-only stock copy): Vmessage077, a virtual Message (73).
 # RED before: Delete Strategy looked for the object among the level's objects only (StrategyMode_Has), so a virtual object got "Delete Strategy: no object has that name" and no question.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF
+start-args {datadir}/avp_rifs/Vaults.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -50,4 +50,4 @@ picture 2
 save-copy
 # the copy through the game's loader: the virtual object is still there and holds no strategy; every other strategy as the stock file has it (Vmessagedest194's timer read, the rest byte for byte)
 verify verify_objects.exe {copy} virtualkept Vmessage077 nostrategy Vmessage077
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 0 also Vmessage077
+verify verify_strategy.exe {datadir}/avp_rifs/Vaults.RIF {copy} Vmessagedest194 timer 0 also Vmessage077

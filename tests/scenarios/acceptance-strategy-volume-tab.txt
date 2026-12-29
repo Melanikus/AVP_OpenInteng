@@ -2,7 +2,7 @@
 # mode-switch sweep). There, Tab goes back to Object Placement (inteng's mode key reader FUN_00524e90, 0x524eca). The volume editor (FUN_005277c0) is a loop of its own
 # that reads S, X, Return and the mouse (S-VOL-11), never that reader, so its Tab does nothing. Before, Tab reached the mode's Tab: it asked to save first and left the
 # screen with the volume editor still on.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

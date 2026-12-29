@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): Strategy Data says so at once when a track point's effect has no target. Added 2026-12-18 for AVP_OpenInteng, from the finding of the harness's own-Save change (#159): the Save
 # (the repair pass, as inteng's own: FUN_005354a0) deletes an effect with no targets, so the effect made with the form's "+" was kept in the form and dropped by the Save with nothing said.
 # Stat101's vid10 (a Track (Destructable), as acceptance-strategy-form-track80): "+", track point 0, and the point's effect is there with no target.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+start-args {datadir}/avp_rifs/Stat101.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

@@ -8,7 +8,7 @@
 # The entry (11-16): V is read inside the kind's own Edit view only, as inteng (Area Switch: FUN_0052f700 "V : Change Trigger Volume" -> FUN_00530900; Volume of Death: FUN_00535970 slot
 # 0xd87a96 "V : Edit Volume"); the editor ends back in that view. The editor itself (FUN_005277c0) is inteng's. E (entrance side) never shows for an AvP kind: both AvP
 # callers pass a null third argument (0x5309a1, 0x535bc6); only kind 2006 (NOT AVP, 0x4cf4f0) passes one.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

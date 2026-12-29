@@ -5,7 +5,7 @@
 # A: a MODULE picked (APCmod): the modules' path (FlagViewTints). B: a PLACED OBJECT picked (switch3): the selected colour's path.
 # RED on bishop-int a4450aa8: steps A and B find no red.
 # (2026-11-25: a Switch Door edits in a FORM now, strategy_forms_modules.cpp: the pick is its Associated door row's Pick button, the same pick (StrategyPickEnd); Return ends it and the form opens again.)
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

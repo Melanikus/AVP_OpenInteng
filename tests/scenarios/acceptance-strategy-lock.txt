@@ -3,7 +3,7 @@
 # locked" (y 32, S-K50-7: bit 1 flips) makes it start UNLOCKED; the game then reads DoorFlags & 1 as its starting lock (avpx object_setup.cpp add_prox_door: door_is_locked) and a switch's request
 # bit 0 unlocks (1) or locks (0) it (bh_types.cpp RequestState, LK-1). The path: the file opened as a double click, the bar, Find Object, the right button's Edit Strategy, the line clicked, Escape,
 # File > Save a copy; the copy is read back by the game's own loader (verify_strategy: DoorFlags 0x2, every other strategy unchanged).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
@@ -35,4 +35,4 @@ save-copy
 # changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
 # Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
 # (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 0x2 also area
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} medoor01 DoorFlags 0x2 also area

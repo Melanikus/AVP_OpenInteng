@@ -3,7 +3,7 @@
 # AvP-docs\tools\drake\e-survey): glass (62) -> "V In emergency break glass message 113" (73, request 2), keeb01 (62) -> LIGHTcomm01c (62, request 17), TANK01 (62) -> "V fan off tank01" (66).
 # The path: the file opened as a double click, the bar clicked, Find Object, the right button's Edit Strategy, the E key, the page's lines clicked, a dialog answered by typing and Ok, Escape / the right button.
 # A view's line drawn at y = Y is clicked at window y = Y + 8.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

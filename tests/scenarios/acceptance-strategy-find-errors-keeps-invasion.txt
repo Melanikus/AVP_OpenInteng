@@ -6,7 +6,7 @@
 # Invasion: the changes inteng makes too: light08's target (an ID no record has: reset to the null ID), and four switches' dead targets; every other strategy the original's.
 # The 66 / 68 list repair (FUN_00530820, 4d2c410) takes out the targets no record answers to; inteng does the same (its vtables 0x5af520 / 0x5af554 +0x1c), so those switches are named
 # below with their new counts (read 11-17 by repair_survey: every target they lose is an ID no record has).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
@@ -22,8 +22,8 @@ expect-no-dialog
 picture 1
 # the copy, read back by the game's loader
 save-copy
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch Mode 4 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} lighttimeswitch4 NumTargets 1 also light08 also swi59 also switch5 also "area switch to turn the lights on."
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} swi59 NumTargets 1 also light08 also lighttimeswitch4 also switch5 also "area switch to turn the lights on."
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} switch5 NumTargets 8 also light08 also lighttimeswitch4 also swi59 also "area switch to turn the lights on."
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} "area switch to turn the lights on." NumTargets 4 also light08 also lighttimeswitch4 also swi59 also switch5
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} dropswitch Mode 4 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} lighttimeswitch4 NumTargets 1 also light08 also swi59 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} swi59 NumTargets 1 also light08 also lighttimeswitch4 also switch5 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} switch5 NumTargets 8 also light08 also lighttimeswitch4 also swi59 also "area switch to turn the lights on."
+verify verify_strategy.exe {datadir}/avp_rifs/Invasion.RIF {copy} "area switch to turn the lights on." NumTargets 4 also light08 also lighttimeswitch4 also swi59 also switch5

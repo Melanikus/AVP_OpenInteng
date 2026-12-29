@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first): Delete Multiple Strategies' Ok lets the current object go FIRST (inteng's FUN_005380d0 0x53810a-0x53811d, S-18), so an object a box deletes is never left selected.
 # Fall: Pboost0 is made current by Find Object (1 object selected), then Delete Multiple > Predator Pickups (Pboost0 is one of the eight it deletes), Ok: the status says 8 more deleted
 # and nothing is selected. RED on a build that does not let go first: "1 objects are selected" after the Ok has deleted Pboost0 (expect-selected 0 fails).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+start-args {datadir}/avp_rifs/Fall.RIF
 pictures off
 state
 click-bar Mode > Strategy Data: Normal

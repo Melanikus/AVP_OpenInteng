@@ -7,7 +7,7 @@
 # The wire look is read as acceptance-strategy-notextures.txt reads it (black at least half the picture, white at least 0.01); the textured look is its opposite (expect-colour-at-most).
 # The white look STAYS while the screen stays (a pick on Strategy Data that stays on it, its flag page and that page's Exit), and the hub after Exit from No Textures is drawn as the fresh hub (the same picture as at the start). These rows are green before and after.
 # RED on the unchanged build at the Normal pick after No Textures and Exit.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

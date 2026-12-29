@@ -4,7 +4,7 @@
 # file opened as a double click, the bar, Find Object, the right button's Edit Strategy: "Teleport to :not selected", "Teleports all"; the Type line twice ((Type + 1) % 4: marine, then alien);
 # "Teleport to" (y 16): the object pick ("Select teleport position"), a click at 700 350 on med09 (the object there, read from a first run), Return: the target is med09, and med09, which
 # held no strategy, gets a new Teleport naming med02J with med02J's Type (FUN_00530ce0 0x530df6). Escape; File > Save a copy. RED on the made level: Type 0 and no target.
-make-level make_strategy_level.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {exedir}Genshd1-teleport.made.rif med02J kind 67
+make-level make_strategy_level.exe {datadir}/avp_rifs/Genshd1.RIF {exedir}Genshd1-teleport.made.rif med02J kind 67
 start-args {exedir}Genshd1-teleport.made.rif
 pictures on
 state
