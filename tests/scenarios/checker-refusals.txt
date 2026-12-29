@@ -1,0 +1,32 @@
+# The lines a scene checker REFUSES by the meaning of a word, one row each (added 2026-12-29 for AVP_OpenInteng): checker | the checker_arguments.h function | the words after the program | what the refusal starts with.
+# A row is true when the checker's source, which is read by tests/checker_refusals_test.cpp, calls that function so that this line is refused with those words, before the checker opens anything. The
+# same rows are run on the built checkers by whoever hands a change in (the checker is started with the words, and it must exit 2 and say them): files named here need not be there.
+# Fields are separated by " | ". A word of the line is a plain word with no space.
+verify_adjacent | OneOf | a.rif b.rif sane | verify_adjacent: sane is not a word this checker reads
+verify_adjacent | CountFor | a.rif b.rif touch n1 n2 n3 | verify_adjacent: touch takes 7 to 8 words after the program
+verify_adjacent | CountFor | a.rif b.rif delete 1 | verify_adjacent: delete takes 5 words after the program
+verify_adjacent | WholeNumber | a.rif b.rif delete x 3 | verify_adjacent: x is not a whole number from 0 to 1000000
+verify_adjacent | OneOf | a.rif b.rif touch n1 n2 n3 n4 others | verify_adjacent: others is not a word this checker reads
+verify_align | OneOf | a.rif name 0 1 sane | verify_align: sane is not a word this checker reads
+verify_merge | OneOf | a.rif b.rif name 0 1 paird | verify_merge: paird is not a word this checker reads
+verify_merge | WholeNumber | a.rif b.rif name x 1 same | verify_merge: x is not a whole number from 0 to 1000000
+make_ship_level | WholeNumber | out.rif level.rif x | make_ship_level: x is not a whole number from 0 to 1000
+make_ship_level | OneOf | out.rif level.rif 1 hom | make_ship_level: hom is not a word this checker reads
+verify_missing_pictures | OneOf | mak a.rif b.rif | verify_missing_pictures: mak is not a word this checker reads
+verify_missing_pictures | CountFor | make a.rif | verify_missing_pictures: make takes 3 to 4 words after the program
+verify_missing_pictures | OneOf | make a.rif b.rif dropp | verify_missing_pictures: dropp is not a word this checker reads
+verify_poly | WholeNumber | a.rif b.rif x | verify_poly: x is not a whole number from -1000000 to 1000000
+verify_poly | WholeNumberAfter | a.rif b.rif splitx | verify_poly: splitx is not a word this checker reads
+verify_shapes | OneOf | a.rif b.rif tear | verify_shapes: tear is not a word this checker reads
+verify_shapes | CountFor | a.rif b.rif scaled smart1 | verify_shapes: scaled takes 5 words after the program
+verify_shapes | WholeNumber | a.rif b.rif tears x | verify_shapes: x is not a whole number from 0 to 1000000
+verify_shapes | OneOf | a.rif b.rif scaled smart1 bigge | verify_shapes: bigge is not a word this checker reads
+verify_snap | OneOf | a.rif b.rif name placed 1 2 3 | verify_snap: placed is not a word this checker reads
+verify_snap | CountFor | a.rif b.rif name place 1 2 | verify_snap: place takes 7 to 8 words after the program
+verify_snap | WholeNumber | a.rif b.rif name place 1 x 3 | verify_snap: x is not a whole number from -2147483647 to 2147483647
+verify_snap | OneOf | a.rif b.rif name place 1 2 3 turnd | verify_snap: turnd is not a word this checker reads
+verify_texmap | OneOf | a.rif b.rif texture NAME on | verify_texmap: on is not a word this checker reads
+verify_typelight | WholeNumber | a.rif b.rif obj x | verify_typelight: x is not a whole number from 0 to 100000000
+verify_waypoint | OneOf | a.rif b.rif drag | verify_waypoint: drag is not a word this checker reads
+verify_waypoint | CountFor | a.rif b.rif dragged x | verify_waypoint: dragged takes 3 words after the program
+verify_waypoint | WholeNumber | a.rif b.rif mouse x | verify_waypoint: x is not a whole number from 0 to 100000

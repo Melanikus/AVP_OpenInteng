@@ -126,6 +126,22 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::OneOf("verify_adjacent", argc, argv, 3, {"add", "delete", "reorder", "marker", "touch", "pairs", "names", "same"}),
+		checker_arguments::CountFor("verify_adjacent", argc, argv, 3, {{"add", 4, 4}, {"marker", 4, 4}, {"pairs", 4, 4}, {"same", 4, 4}, {"delete", 6, 6}, {"reorder", 6, 6}, {"touch", 8, 9}}),
+		(argc > 3 && (strcmp(argv[3], "delete") == 0 || strcmp(argv[3], "reorder") == 0) ? checker_arguments::WholeNumber("verify_adjacent", argc, argv, 4, 0, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "delete") == 0 || strcmp(argv[3], "reorder") == 0) ? checker_arguments::WholeNumber("verify_adjacent", argc, argv, 5, 0, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "touch") == 0) ? checker_arguments::OneOf("verify_adjacent", argc, argv, 8, {"others-may-change"}) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 4)
