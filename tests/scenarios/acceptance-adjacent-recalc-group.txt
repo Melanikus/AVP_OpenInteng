@@ -3,7 +3,7 @@
 # No (0x403456). Ours collapsed the pair but asked all the same. The path: Hangar (its four pairs that don't touch are all such pairs: Hangar05 / hang n01 bot, Outside 01 / airlock, both ways),
 # Mode > Adjacent Modules, Misc > Recalculate Entry Points: no question, straight to "Entry points calculated".
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 expect-screen Construction

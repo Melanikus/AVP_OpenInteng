@@ -4,7 +4,7 @@
 # ("%d" of (max - min) / 100 of inteng's units). A drag in the top view sizes x and y, one in the side view z; then Finish Extent Edit is mode 1 again ("Alien Mode", "Waypoint :"). RED before:
 # Create stayed in mode 1 ("Alien Mode" at once) with a box of our own size. Invasion, read only.
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

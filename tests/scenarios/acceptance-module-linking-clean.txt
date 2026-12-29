@@ -4,7 +4,7 @@
 # counts them; no other stock level has any). Open it, enter Module Linking, leave, save a copy; verify_autolink "* clean" reads the copy back through the game's loader.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns_A.RIF
+level {datadir}/avp_rifs/Caverns_A.RIF
 pictures on
 state
 expect-screen Construction

@@ -5,7 +5,7 @@
 # Pictures: 401 module 54 current (blue) with its list (yellow), 402 after the Delete, 403 Show All, 404 View Distance on.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/adjacent-delete.txt
 screen Adjacent Modules
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Adjacent Modules

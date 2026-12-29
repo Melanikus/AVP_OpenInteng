@@ -13,7 +13,7 @@
 # (-trackproof step 33: "the object stays at the marker's place"), so it leaves the view.
 # The path: kens-co-op (opened as by a double click), Object Placement, Find switch 1 (its own track), Edit Track, the pop-up's Edit Section End
 # Position, F.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+start-args {datadir}/avp_rifs/kens-co-op.RIF
 pictures on
 state
 click-bar Mode > Object Placement

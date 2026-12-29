@@ -3,7 +3,7 @@
 # questions Yes, so both entries are taken out (as two Yes answers in inteng's windows would), no question window follows, and the run ends as before with "Entry points
 # calculated" and the save.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+level {datadir}/avp_rifs/Caverns.RIF
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif" "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif.bak" 2>nul & exit 0
 state

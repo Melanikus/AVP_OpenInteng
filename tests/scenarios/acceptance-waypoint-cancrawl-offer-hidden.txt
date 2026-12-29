@@ -5,8 +5,8 @@
 # takes it); W off: no offer; W on: the offer again; Apply Module Flag: PROC11 Airduct (verify_objects modflags, read back by the game's loader).
 # RED on exe-cache/992d2b38.exe (bishop-int): Add Can Crawl opens no window.
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 expect-screen Waypoint

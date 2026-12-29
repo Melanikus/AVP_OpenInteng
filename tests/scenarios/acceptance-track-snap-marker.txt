@@ -4,7 +4,7 @@
 # it back. Finish End Pos Edit then takes the marker as the section's end. RED before T-3b: V did nothing in Track Editing (the marker stayed at the end, the section ended where it did).
 # Invasion, read from a copy: switch3 (in front of the camera, as acceptance-object-snap-vertex has it), whose one-section track ends at -27851 -14055 88656; the pointer over the left window
 # frame (300, 300), where the snap puts the switch on the frame's vertex in acceptance-object-snap-vertex.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

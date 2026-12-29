@@ -4,7 +4,7 @@
 # pass; ours counted it and showed nothing. The path: Fall (one such pair: openwat04A to openwat04, which touches, so no question), Mode > Adjacent Modules, Misc > Recalculate Entry Points:
 # the Failed box, Ok; then the run's "Entry points calculated", Ok.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+level {datadir}/avp_rifs/Fall.RIF
 pictures on
 state
 expect-screen Construction

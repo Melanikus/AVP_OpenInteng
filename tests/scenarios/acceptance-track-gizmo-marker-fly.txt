@@ -6,7 +6,7 @@
 # moved": the move undone; steps 46 and 56 the same, the place 0) and step 45 (the turn doubled: its first number 702 held, 1394 let go). GREEN on the fix: 61 ok, twice.
 # gizmopose "x y z tx ty tz tw" is the pose the gizmo shows: in the end edit the marker's (its place, and its turn x y z w in ten-thousandths).
 # kens-co-op's switch 1 (its own track, 1 section), as acceptance-track-gizmo-drag-live.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+start-args {datadir}/avp_rifs/kens-co-op.RIF
 pictures on
 state
 click-bar Mode > Object Placement

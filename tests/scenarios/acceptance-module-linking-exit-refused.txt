@@ -2,7 +2,7 @@
 # write KEEPS THE SCREEN, with the refusal's words on the status line, as the screen's own questions keep it: before, the links stayed in a tree that nothing could write while the screen went to Construction, and
 # every later save met the refusal. base-gone (the harness) makes the current module a module the level has not, with its links changed: no step of the screen can do that.
 # RED on a build that leaves the screen: expect-screen Module Linking fails at each Exit.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction

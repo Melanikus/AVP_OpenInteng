@@ -9,7 +9,7 @@
 # middle one (TURNSWITCH.wav, 5000 / 10000, not looping).
 # Bar 2's items (Sound > Edit and the others) are reached by their numbers, as acceptance-track-dialogs does: the state line's barboxes holds only bar 1.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

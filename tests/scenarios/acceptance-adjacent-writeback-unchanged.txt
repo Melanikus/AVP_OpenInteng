@@ -6,7 +6,7 @@
 # (986,878 bytes from offset 8 on Caverns, tried 2026-11-17), so the bytes are no oracle here. What this does not cover: a list changed and changed back (Delete then Add of the same last member) is a CHANGE for inteng too: it is written and its
 # entries worked out again.
 screen Adjacent Modules
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+level {datadir}/avp_rifs/Caverns.RIF
 pictures on
 state
 expect-screen Adjacent Modules

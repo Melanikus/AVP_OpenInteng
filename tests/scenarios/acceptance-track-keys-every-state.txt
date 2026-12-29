@@ -3,7 +3,7 @@
 # and T did nothing. Invasion: switch6 (row 6) has a track. In each state H raises the view distance (the field viewdistance), S turns the split screen on and off (splitscreen), T turns the text off (placementtext 0, no "View
 # Distance :" line) and on. RED on the build before the fix: nothing changes.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Object Placement

@@ -5,7 +5,7 @@
 # nothing is taken out, the pass writes the rest and the level is saved, as inteng saves it after Exit + New. RED before: the first window is inteng's Failed box (a
 # message), not the form.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif" "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif.bak" 2>nul & exit 0
 state

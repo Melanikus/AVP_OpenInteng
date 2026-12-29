@@ -6,7 +6,7 @@
 #   3. C on light20 again, O on the placed light light21 (number 410).
 # RED before (78c815fb): 1 says "a placed light's numbers over a light of the set is not built yet", 2 says "pick a light" (a placed light could not be the one O works on); nothing changes.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

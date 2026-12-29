@@ -4,7 +4,7 @@
 # on the status line only). The path: Invasion, Mode > Adjacent Modules, a click on a module, then Misc > Toggle View Distance: both lines are on the screen; the
 # toggle again: the distance line is gone, the name stays.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

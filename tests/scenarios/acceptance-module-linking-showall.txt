@@ -4,7 +4,7 @@
 # the frame ends before the command is read: no item or key does anything. Escape (slot 0x45) or a mouse button lets it go: the modules are drawn as before (the tree's colours), and the button is
 # then read as a click (0x4c36a8).
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

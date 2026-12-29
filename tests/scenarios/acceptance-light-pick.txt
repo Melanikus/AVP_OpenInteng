@@ -7,7 +7,7 @@
 # RED before (77737ed9): ours picked only ordinary lights in Light mode (nearest the click's line), so P said "pick an object that has a placed light"; Object mode took the general click and the keys
 # worked on the object as a light.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

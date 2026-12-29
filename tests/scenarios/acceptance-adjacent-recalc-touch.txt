@@ -5,7 +5,7 @@
 # then each module's list in order: DR-CAVERNC to CAVERNC-04 first, then CAVERNA-02 to TUNNELA-01), Mode > Adjacent Modules, Misc > Recalculate Entry Points: the first question,
 # Yes; the second, No; the box "Entry points calculated", Ok: the level is saved, and the saved copy has the first pair's entry gone and the second's kept.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+level {datadir}/avp_rifs/Caverns.RIF
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif" "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif.bak" 2>nul & exit 0
 state

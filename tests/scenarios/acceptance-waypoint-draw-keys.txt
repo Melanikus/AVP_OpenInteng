@@ -4,7 +4,7 @@
 # Polyline, Filled polyline: tool_buttons.cpp) run the same three commands, so they change the look the same way. This screen's bar has no View menu.
 # RED on main b97ff68c5: 7 on a fresh screen changed 0.000 of the picture (step 9), and 8 after it 0.000 (step 14).
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

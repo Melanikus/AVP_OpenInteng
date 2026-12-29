@@ -3,7 +3,7 @@
 # Distance is on, "Draw Linked Modules Only" instead while that switch is on (key V); at (10, 90) "Setting base to current module" while Shift+S's follow is on. The checks read the screen's
 # top-left text (the state's screentext) and the picture.
 #ini ViewDistance=100000000
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

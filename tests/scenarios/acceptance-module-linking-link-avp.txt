@@ -8,7 +8,7 @@
 # RED before the build: the item said "The old editor never finished this item" and was no switch (linkavp never on the state line).
 # The path: Invasion, Module Linking, the Misc menu; APCmod made current and linked to module 21 by clicks (module-linking-main-job.txt's), then the program leaves and comes back (app-active).
 screen Module Linking
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Module Linking

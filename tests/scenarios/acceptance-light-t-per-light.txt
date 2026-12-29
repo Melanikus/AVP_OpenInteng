@@ -4,7 +4,7 @@
 # back by the game's loader (verify_placedcolour).
 # RED before (822ab201): one T for every placed light, so light21's DOWN colour changed and its up colour did not.
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)
