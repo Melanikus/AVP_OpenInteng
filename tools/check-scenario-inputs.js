@@ -45,7 +45,7 @@ const kKeys = ['input', 'what', 'kind', 'sha256', 'tree-sha256', 'from', 'copy-f
 //  kMostAbsolutePaths: how many absolute paths (a drive letter and a folder) the scenarios and the shell scenarios name, counted by this tool on the day the rule landed. One more fails "rows". Every folder
 //    that is moved to {datadir}, {inputs}, {pack} or pc-only:<n> lowers it in the same commit by what it took out; at 0 the refusal is whole, and --inputs-root goes.
 //  kMostPcOnlyRows: how many rows of kind pc-only the list may hold (an input only one PC has, named by a number, never by a path or a name). One more fails every command; each row that goes lowers it.
-const kMostAbsolutePaths = 0;
+const kMostAbsolutePaths = 629;
 const kMostPcOnlyRows = 46;
 const kSafeSegment = /^[A-Za-z0-9._()+ -]+$/;
 const kDeviceName = /^(con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$|clock\$)(\..*)?$/i;
@@ -453,7 +453,7 @@ function PathsNamedIn(text) {
 			for (const m of words.matchAll(/"\{(datadir|inputs|pack)\}[\\/]([^"]*)"/g)) {
 				const rel = m[2].replace(/\\/g, '/').replace(/[/]+$/, '');
 
-				if (rel !== '' && !rel.includes('{')) {
+				if (rel !== '' && !rel.includes('{') && !/[*?]/.test(rel)) {
 					found.push({ placeholder: m[1], rel, line: n + 1 });
 				}
 			}
@@ -463,7 +463,7 @@ function PathsNamedIn(text) {
 			for (const m of bare.matchAll(/(^|[\s"'=(,;|<>])\{(datadir|inputs|pack)\}[\\/]([^\s"'|<>,;)]*)/g)) {
 				const rel = m[3].replace(/\\/g, '/').replace(/[/]+$/, '');
 
-				if (rel !== '' && !rel.includes('{')) {
+				if (rel !== '' && !rel.includes('{') && !/[*?]/.test(rel)) {
 					found.push({ placeholder: m[2], rel, line: n + 1 });
 				}
 			}

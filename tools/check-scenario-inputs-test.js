@@ -587,16 +587,27 @@ Check(r.code === 1 && r.text.includes('1 of 1 rows are as the list says, 1 absen
 
 // ---- (17) THE NEW KINDS: pack, pc-only; the new fields: maker, reason (A1). RED FIRST: each of these was a refusal or an acceptance the old tool did not know
 const hex = (s) => sha(Buffer.from(s));
-const packRow = (name, extra) => 'input: ' + name + '\nwhat: a file of the community map pack\nkind: pack\nsha256: ' + hex('pack-' + name) + '\nfrom: the public zip of the community map pack\n' + (extra || '') + '\n';
+const packRow = (path, extra) => 'input: pack:' + path + '\nwhat: a file of the community map pack\nkind: pack\nsha256: ' + hex('pack-' + path) + '\nfrom: the public zip of the community map pack\n' + (extra || '') + '\n';
 const pcRow = (n, extra) => 'input: pc-only:' + n + '\nwhat: a hand-built level of a mapper\nkind: pc-only\nreason: no maker can make it from stock or the pack; a writer from its numbers would let it go\nfrom: a mapper\'s saved level, kept on one PC\n' + (extra || '') + '\n';
 const madeRow = (name, maker) => 'input: ' + name + '\nwhat: a level made by a tool\nkind: made\nsha256: ' + hex('made-' + name) + '\nfrom: made by tools/make-x.js from the stock level\n' + (maker === undefined ? '' : 'maker: ' + maker + '\n') + '\n';
 
-function ListIs(text, what, wantRefusal) {
+// sceneText: what one scene names, for a row that is refused when no scene names it (an unused pc-only row); none = a folder with no scenes
+function ListIs(text, what, wantRefusal, sceneText) {
 	fs.writeFileSync(listFile, text);
 
-	const got = Run('rows', ['--scenarios', temp + '/empty-scenarios']);
+	let scenes = temp + '/empty-scenarios';
 
-	Check(wantRefusal ? (got.code === 1 && got.text.includes('LIST') && got.text.includes(wantRefusal)) : (got.code === 0 && !got.text.includes('LIST')), '(17) ' + what + (wantRefusal ? ' is refused in words (' + wantRefusal + ')' : ' is accepted'));
+	if (sceneText !== undefined) {
+		scenes = temp + '/one-scene';
+		fs.mkdirSync(scenes, { recursive: true });
+		fs.writeFileSync(scenes + '/n.txt', sceneText);
+	}
+
+	const got = Run('rows', ['--scenarios', scenes]);
+
+	const good = wantRefusal ? (got.code === 1 && got.text.includes('LIST') && got.text.includes(wantRefusal)) : (got.code === 0 && !got.text.includes('LIST'));
+
+	Check(good, '(17) ' + what + (wantRefusal ? ' is refused in words (' + wantRefusal + ')' : ' is accepted') + (good ? '' : ' [the tool said: ' + got.text.split('\n').slice(0, 2).join(' | ').slice(0, 200) + ']'));
 }
 
 fs.mkdirSync(temp + '/empty-scenarios', { recursive: true });
@@ -606,8 +617,8 @@ ListIs(packRow('maps/a.rif', 'copy-from: C:/Users/x/pack/maps/a.rif\n'), 'a pack
 ListIs(packRow('maps/a.rif').replace('kind: pack', 'kind: kept'), 'a pack:<path> name on a row that is not of kind pack', 'kind pack');
 ListIs(packRow('maps/a.rif').replace('input: pack:maps/a.rif', 'input: inputs:maps/a.rif'), 'kind pack on a name that is not pack:<path>', 'kind pack');
 ListIs(packRow('maps/../a.rif'), 'a pack name with ..', 'LIST');
-ListIs(pcRow(7), 'a pc-only row (a number, a reason, no path, no hash needed)', null);
-ListIs(pcRow(7, 'sha256: ' + hex('x') + '\n'), 'a pc-only row that gives its sha256', null);
+ListIs(pcRow(7), 'a pc-only row (a number, a reason, no path, no hash needed)', null, 'level pc-only:7\n');
+ListIs(pcRow(7, 'sha256: ' + hex('x') + '\n'), 'a pc-only row that gives its sha256', null, 'level pc-only:7\n');
 ListIs(pcRow(7).replace(/reason: .*\n/, ''), 'a pc-only row with no reason', 'reason');
 ListIs(pcRow(7, 'used-by: tests/scenarios/acceptance-x.txt\n'), 'a pc-only row with a path in a field (used-by)', 'path');
 ListIs(pcRow(7).replace('from: a mapper', 'from: C:/Users/x/maps a mapper'), 'a pc-only row with a drive path in from', 'path');
