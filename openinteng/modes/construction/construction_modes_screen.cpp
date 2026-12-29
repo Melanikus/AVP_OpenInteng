@@ -360,8 +360,8 @@ static void MergeTheSelectedObjectsNow()
 // ---- THE SHAPE CHOOSER (inteng's screen state 5, FUN_004dd910 enter / FUN_004ddb60 per frame; shape_chooser.h) ----
 // Replace shape (0x1d) opens it for the selected placed object: one shape at a time ("Shape '%s'", "Polys %d, Verts %d"), Previous / Next through the list, S for a list pick,
 // Return (Exit with shape: the object is given the shape, FUN_004e2e10) and Escape (Exit without shape). The screen's menu (table 0x5e78c8) has the same two exits. OUR LOOK:
-// text lines over the level, no 3D preview of the shape (inteng's FUN_0053c4f0 draws it turning), no Show items (All Shapes / Sprites / Dynamic Objects: not read). (Added
-// 2026-11-15.)
+// the shape alone in the view, turning as inteng's FUN_0053c4f0 turns it (ShapePreview_Show and its spin, hierarchy_view.cpp), with its text lines; no Show items (All Shapes /
+// Sprites / Dynamic Objects: not read). (Added 2026-11-15.)
 std::vector<host::ShapeChoice> chooserList;
 size_t chooserAt = 0;
 static uint8_t chooserObject[host::kSelectionIdBytes];
@@ -417,6 +417,9 @@ static void ShapeChooserShow()
 
 // Leaves the chooser. With the shape: the selected object is given the chosen shape (host::ShapeReplace_ByNumber, FUN_004e2e10). screen: where the new screen number goes (when
 // a menu pick asked), null for a key (the screen is changed here).
+// A DIFFERENCE FROM inteng, on purpose: after Replace shape and Escape, inteng's start still calls its replace. Its test (0x4d94e0-0x4d94fd) asks only for the flag, the kept
+// object and its kind, and 0x4d9517 hands FUN_004e2e10 the shape DAT_008f4f34, which the Escape set to 0 (0x4de045); FUN_004ff010 then asks that null shape for its SHPEXTFL
+// (0x4ff092-0x4ff0ab). Read as an inteng fault (what follows it is not read). Ours replaces nothing on Escape, which is what the row says
 static void ShapeChooserLeave(bool withShape, size_t *screen)
 {
 	std::string words = "Shape Chooser: left without a shape";

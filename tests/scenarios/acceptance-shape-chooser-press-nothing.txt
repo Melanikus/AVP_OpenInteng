@@ -1,0 +1,52 @@
+# ACCEPTANCE (red first, SC-F2): THE SHAPE CHOOSER TAKES NO MOUSE PRESS IN THE VIEW. inteng's chooser frame (FUN_004ddb60) reads its keys and its menu's two rows, and no mouse word, so a left
+# press in the view while the chooser is up does nothing. On Invasion, Fan1 is made current on Object Placement and the camera orbits it, so the view's middle is on it. Replace shape opens the
+# chooser, which drops the current object (0 selected). A left press in the view's middle, and one elsewhere, then make no pick: viewpicks stays, still 0 selected, still the chooser. Escape
+# leaves it with nothing current, and back on Object Placement a press is answered by the view's pick again (viewpicks grows: the count works, so its stillness in the chooser means something).
+# RED on the editor before the change: each press went down the common chain to the view's pick (viewpicks grew), which hits what the chooser does not draw.
+screen Object Placement
+level {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+camera-orbit Fan1
+wait 600
+state
+expect-selected 1
+# the chooser drops the current object
+item 0x1d
+wait 400
+state
+expect-screen Shape Chooser
+expect-selected 0
+picture 1
+# a left press in the view's middle, where Fan1 is: no pick
+remember-field viewpicks
+click-view 0.5 0.5
+wait 600
+state
+expect-screen Shape Chooser
+expect-field-same viewpicks
+expect-selected 0
+picture 2
+# and a second press elsewhere in the view: none either
+click-view 0.3 0.6
+wait 600
+state
+expect-field-same viewpicks
+expect-selected 0
+# Escape leaves the chooser with nothing current
+key Esc
+wait 300
+state
+expect-screen Object Placement
+expect-selected 0
+# the count works: back on Object Placement a press in the view is answered by its pick
+remember-field viewpicks
+click-view 0.5 0.5
+wait 600
+state
+expect-field-changed viewpicks
