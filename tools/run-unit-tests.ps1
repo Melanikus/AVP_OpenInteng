@@ -48,6 +48,9 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repository = Split-Path -Parent $PSScriptRoot
 
+# THE ROWS A TEST MAY LEAVE OUT UNDER THE SANITIZER, and the rule that refuses every other (tools/unit-test-skips.ps1 says which, and why)
+. (Join-Path $PSScriptRoot 'unit-test-skips.ps1')
+
 # The compiler isn't on the path until Visual Studio has been set up, so find Visual Studio. Its own PowerShell module sets the compiler up
 # in this window (nothing is written to disk to run it). vswhere goes on the path first, because the setup looks for it there.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -127,6 +130,7 @@ $passed = New-Object System.Collections.Generic.List[string]
 $failed = New-Object System.Collections.Generic.List[string]
 $needsGame = New-Object System.Collections.Generic.List[string]
 $elsewhere = New-Object System.Collections.Generic.List[string]
+$leftOut = New-Object System.Collections.Generic.List[string]   # the rows left out under the sanitizer, each one the list names
 $tests = @(Get-ChildItem -LiteralPath (Join-Path $repository 'tests') -Filter '*.args' | Where-Object { $Only.Count -eq 0 -or $Only -ccontains $_.BaseName } | Sort-Object Name)
 if ($tests.Count -eq 0) { throw "No test found in tests/ (named $($Only -join ', '))" }
 $tests = @(for ($i = 0; $i -lt $tests.Count; $i++) { if ($i % $Parts -eq $Part - 1) { $tests[$i] } })
@@ -396,6 +400,16 @@ foreach ($test in $tests) {
     $output = @(Get-Content -LiteralPath $says)
     $oks = @($output | Where-Object { $_ -match '^\s*ok\s' }).Count
     $bads = @($output | Where-Object { $_ -match '^\s*FAILED\s' })
+
+    # A ROW LEFT OUT is taken only under the sanitizer, and only when the list names it (tools/unit-test-skips.ps1); any other fails the test, so none comes in silently
+    $skips = UnitTestSkips_Judge $name $output ([bool]$Sanitize)
+    if ($skips.Refused.Count -gt 0) {
+        $failed.Add("$name ($($skips.Refused[0]))")
+        "FAILED        $name (it left out $($skips.Refused.Count) row(s) the runner does not let it leave out)"
+        $skips.Refused | ForEach-Object { "    $_" }
+        continue
+    }
+    foreach ($one in $skips.Taken) { $leftOut.Add($one) }
     if (@($output | Where-Object { $_ -match 'nothing was tested|nothing was checked|nothing to run|nothing to check|^usage:|no level was named' }).Count -gt 0) {
         $failed.Add("$name (it tested nothing)")
         "FAILED        $name (it says it was given nothing to test)"
@@ -415,6 +429,12 @@ foreach ($test in $tests) {
 "Run on a machine with the game's own files ($($needsGame.Count), not counted as passed): $($needsGame -join ', ')"
 if ($Libraries -ceq 'without') { "Run where the libraries are built (-Libraries with; $($elsewhere.Count), not counted here): $($elsewhere -join ', ')" }
 "Objects: $compiledCount compiled, $reusedCount taken from an earlier test of this run"
+if ($Sanitize) {
+    # the rows left out, counted where the job's summary says it, so the count can never grow unseen
+    $leftOutLine = "Rows left out under the address sanitizer: $($leftOut.Count), each named in tools/unit-test-skips.ps1 and run by the plain parts$(if ($leftOut.Count -gt 0) { ': ' + ($leftOut -join '; ') })"
+    $leftOutLine
+    if ($env:GITHUB_STEP_SUMMARY) { Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $leftOutLine }
+}
 [System.IO.Directory]::Delete($objectCache, $true)   # this run's cache goes with it (above)
 "$($passed.Count) passed, $($failed.Count) failed$(if ($Sanitize) { ', under the address sanitizer' })"
 foreach ($line in $failed) { "::error::$line" }
