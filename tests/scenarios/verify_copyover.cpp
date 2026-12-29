@@ -132,6 +132,19 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::WholeNumber("verify_copyover", argc, argv, 3, 0, 1000000),
+		checker_arguments::WholeNumber("verify_copyover", argc, argv, 5, 0, 1000000)
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc != 8)
 	{
 		printf("verify_copyover: <opened level> <copy> <set light A> <lamp A> <set light B> <lamp B> <lamp C>\n");

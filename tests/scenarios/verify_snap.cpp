@@ -113,6 +113,23 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::OneOf("verify_snap", argc, argv, 4, {"place"}),
+		checker_arguments::CountFor("verify_snap", argc, argv, 4, {{"place", 8, 9}}),
+		(argc > 4 && (strcmp(argv[4], "place") == 0) ? checker_arguments::WholeNumber("verify_snap", argc, argv, 5, -2147483647L, 2147483647L) : std::string()),
+		(argc > 4 && (strcmp(argv[4], "place") == 0) ? checker_arguments::WholeNumber("verify_snap", argc, argv, 6, -2147483647L, 2147483647L) : std::string()),
+		(argc > 4 && (strcmp(argv[4], "place") == 0) ? checker_arguments::WholeNumber("verify_snap", argc, argv, 7, -2147483647L, 2147483647L) : std::string()),
+		(argc > 4 && (strcmp(argv[4], "place") == 0) ? checker_arguments::OneOf("verify_snap", argc, argv, 8, {"turned"}) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("  FAILED  usage: verify_snap <original> <copy> <the moved object's name>\n");

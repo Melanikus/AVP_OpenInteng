@@ -96,6 +96,24 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::GroupWhole("verify_lightkeys", argc, 5, 6),
+		checker_arguments::WholeNumber("verify_lightkeys", argc, argv, 5, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_lightkeys", argc, argv, 6, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_lightkeys", argc, argv, 7, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_lightkeys", argc, argv, 8, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_lightkeys", argc, argv, 9, -2147483647L, 2147483647L),
+		checker_arguments::WholeNumber("verify_lightkeys", argc, argv, 10, -2147483647L, 2147483647L)
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 5)

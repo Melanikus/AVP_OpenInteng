@@ -211,6 +211,20 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::OneOf("verify_waypoint", argc, argv, 3, {"dragged", "mouse"}),
+		checker_arguments::CountFor("verify_waypoint", argc, argv, 3, {{"dragged", 4, 4}, {"mouse", 5, 1000}}),
+		(argc > 3 && (strcmp(argv[3], "mouse") == 0) ? checker_arguments::WholeNumber("verify_waypoint", argc, argv, 4, 0, 100000) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	if (argc < 3)
