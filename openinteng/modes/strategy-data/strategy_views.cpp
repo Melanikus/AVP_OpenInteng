@@ -1039,7 +1039,7 @@ namespace host
 			}
 		}
 
-		// ---- 76 Hierarchy Object: FUN_00533a40 (vtable 0x5af6f4 +0x14; S-K76-1..6, read on dump-orphans-3 11241-11498 by Vasquez 11-16). Its flag effects are kind 72's point effects in the file
+		// ---- 76 Hierarchy Object: FUN_00533a40 (vtable 0x5af6f4 +0x14; S-K76-1..6, read on dump-orphans-3 11241-11498, 11-16). Its flag effects are kind 72's point effects in the file
 		// (TrackEffectsOf), each "point" a flag number (0 to 31). The title, E and P lines on both pages; the pages one row higher than kind 72's.
 		void HierarchyLines(Context const &c, std::vector<StrategyViewLine> *lines)
 		{

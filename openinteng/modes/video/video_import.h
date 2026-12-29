@@ -77,7 +77,7 @@ namespace host
 
 	char const *VideoImport_Words(VideoImportResult result);
 
-	// THE ONE LIST of the endings taken (the owner's ruling 11-22, through Bishop 2: "widen the accepted video types to Windows Media Foundation's common ones"), in words:
+	// THE ONE LIST of the endings taken (the owner's ruling 11-22: "widen the accepted video types to Windows Media Foundation's common ones"), in words:
 	// ".mp4, .m4v, .mov, .mkv, .webm, .avi, .wmv, .mpg, .mpeg, .vob, .ts, .m2ts, .3gp". Which ones decode depends on the codecs each Windows has (VideoImport_CodecWords)
 	char const *VideoImport_EndingsWords();
 

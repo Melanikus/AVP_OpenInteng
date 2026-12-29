@@ -1,4 +1,4 @@
-# ACCEPTANCE: Object Placement's creates ask for the NAME first (AvP-docs/engine/inteng/reassess/object-placement.md OP-24, OP-27..OP-31; Bishop checked the rows 11-16).
+# ACCEPTANCE: Object Placement's creates ask for the NAME first (AvP-docs/engine/inteng/reassess/object-placement.md OP-24, OP-27..OP-31; the rows checked 11-16).
 # inteng: Create > AVP generator / AVP Bad Guy / Sound / Particle Generator each call FUN_004d53d0 (FUN_004d9af0 0x4daa1b, 0x4dab31, 0x4dad35, 0x4dac43): the "Name Object" window FUN_004d4c70
 # (400 x 200, "Type in the name of the object.", an edit of up to 200 letters, OK and Cancel). OK with a name no object has makes the object with that name (FUN_004dd4d0 -> FUN_004e4ae0 copies it);
 # a used name gives FUN_004d4e00 ("The name of the object has already been used.", Re-enter / Cancel); Re-enter shows the name window again holding the typed name; Cancel makes nothing.

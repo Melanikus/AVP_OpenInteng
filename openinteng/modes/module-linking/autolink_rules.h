@@ -58,7 +58,7 @@ namespace host
 		// (read from the stack offsets: [ESP+0x94] = local_150 at 0x4c82df / 0x4c84de, then local_174 at 0x4c83fe / 0x4c85aa)
 		int const kShiftedTurn[2] = { 1, 0 };     // kTurn index of view 6, of view 7
 
-		// ---- the meet test (FUN_004c4750; every one CHECKED line by line on dump-full-2 61547-62369 by Vasquez 2026-11-16 ~20:00, reassess/autolink-meet-vasquez.md AM-*)
+		// ---- the meet test (FUN_004c4750; every one CHECKED line by line on dump-full-2 61547-62369 2026-11-16 ~20:00, reassess/autolink-meet-vasquez.md AM-*)
 		int32_t const kMeetWide = 29999;          // an axis whose overlap is above this counts as wide (`29999 < overlap`, 0x4c48c1)
 		int32_t const kMeetWideAxes = 2;          // fewer wide axes than this: no meet (`wide < 2`, 0x4c48e6)
 		int32_t const kMeetGap = -1000;           // the contact axis's overlap must be at least this (the boxes may be 1 m apart, `least < -1000`: no meet, 0x4c4907)

@@ -436,7 +436,7 @@ int main()
 			std::to_string(degrees[1]) + " " + std::to_string(degrees[2]) + " " + std::to_string(degrees[3]));
 	}
 
-	// ---- (10) NO GEOMETRY, NO TILE; COPIES FOLDED (the owner 11-23, through Bishop 2: "No picture means no geometry? if yes don't show!", and copies with the
+	// ---- (10) NO GEOMETRY, NO TILE; COPIES FOLDED (the owner 11-23: "No picture means no geometry? if yes don't show!", and copies with the
 	// same points and textures folded into one tile under the plain name). Looks given as the screen would have learned them at the opening
 	{
 		ShapePickerList list = ShapePicker_List({ Folder("C:\\Game\\shape_rifs", "the game's shape_rifs", { "broken.rif", "cratese.rif", "cratese_fcra.rif",

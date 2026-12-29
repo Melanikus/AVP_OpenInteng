@@ -9,7 +9,7 @@ state
 click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 wait 400
-# ---- the MARINE marine20 (no strategy yet): Find Object, chosen by its NAME (click-choice-is pages on until the row shows: the list sorts byte-wise, uppercase first, and lists each record once since Frost 3ddc33e, so a page number moves)
+# ---- the MARINE marine20 (no strategy yet): Find Object, chosen by its NAME (click-choice-is pages on until the row shows: the list sorts byte-wise, uppercase first, and lists each record once since 3ddc33e, so a page number moves)
 click-bar Find Object
 expect-dialog Select Object
 click-choice-is marine20

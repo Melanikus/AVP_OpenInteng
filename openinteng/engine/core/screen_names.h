@@ -1,4 +1,4 @@
-// screen_names.h: what the editor DRAWS never shows a full path. Written 2026-11-18 for AVP_OpenInteng (alpha.1, the privacy item: Hicks found
+// screen_names.h: what the editor DRAWS never shows a full path. Written 2026-11-18 for AVP_OpenInteng (alpha.1, the privacy item: found
 // Sound Edit's title "Sound Edit - C:\Users\<name>\..." and "Saved a copy: C:\Users\..." in pictures for the wiki, so the user's name was in every screenshot of them).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

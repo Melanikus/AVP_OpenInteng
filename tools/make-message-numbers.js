@@ -22,7 +22,7 @@
 //   node <tree>\tools\make-message-numbers.js --check   writes nothing: says whether the table is what the data makes, byte for byte,
 //                                                       and gives back 1 when it isn't
 // NO PATH IS TYPED: a path on the command line is outside input (Tao 3), and until 2026-11-22 the tool took the game's folder that way, so Snyk
-// Code's path rule (javascript/PT) found the typed path reaching three file calls (Bishop 2 and Drake, bishop-int's gate). So the tool opens only
+// Code's path rule (javascript/PT) found the typed path reaching three file calls (bishop-int's gate). So the tool opens only
 // its own fixed names (language.txt, FMVs, avp_rifs) in the folder it is run from, the names that folder lists, and its own tree's files. The
 // only word it takes is --check.
 // THE --check CAN ONLY RUN WHERE THE GAME'S FILES ARE (the owner's PC): Rebellion's files never go on a public machine, so GitHub can't run it.
@@ -33,7 +33,7 @@
 // its header says, every chunk's size must lie inside its parent, and a level that can't be read stops the whole run (no level is skipped,
 // or its numbers would wrongly show as free). The numbers the game's own code fixes (the first level message's string, how many there are)
 // are read from AvPx's sources here (avpx/avpx), never typed in; the decoder is the game's own (avpx/engine/files/huffman.cpp: MakeHuffmanDecodeTable
-// :433, HuffmanDecode :491), ported line for line by Vasquez (2026-11-21, AvP-docs tools/vasquez lang-decode.js and stock-structure-survey.js).
+// :433, HuffmanDecode :491), ported line for line (2026-11-21, AvP-docs tools/vasquez lang-decode.js and stock-structure-survey.js).
 'use strict';
 
 const crypto = require('crypto');

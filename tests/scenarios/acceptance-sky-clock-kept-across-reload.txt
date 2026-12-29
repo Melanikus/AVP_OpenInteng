@@ -1,0 +1,41 @@
+# ACCEPTANCE (red first): THE EDITOR'S RELOADS KEEP THE STAR SYSTEM'S CLOCK (SK-5).
+# SunLight_SetSystem zeroes the system's clock, its added steps and its hold (sun_light.cpp), and the editor's reload of the level's view (LevelView_ShowFile, "view: the level as edited is shown") puts the
+# level's star system on again through the game's own load (projload.cpp PutOnTheLevelsSystem), which reads no clock before and sets none after. So an edit that reloads the view sent the clock back to the
+# system's start, and a clock the mapper had set and held was let go. Sky Map's own edits keep it (star_edit.cpp, star_home.cpp: read the clock, set the system, set the clock). Now the one place the editor
+# reloads the view keeps it too.
+# The steps: the pulsar and black hole map the proof scenes use (a frozen copy), Sky Map, Home (the clock back at the system's start, held), the pulsar selected, the clock moved two eighths of an hour,
+# the clock read (the state field skyclock); a drag of the pulsar's beam axis (an edit: Sky Map keeps the clock through it itself); Sky Map left by Mode > Exit, whose screen change shows the working bytes
+# again: the view's reload. The clock read again: the same (the difference 0), and still held.
+# RED with the field alone: after Exit the clock is not the one before. GREEN with LevelView_ShowFile keeping it.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+pictures on
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 800
+key O
+wait 300
+double-view 0.5268 0.5007
+wait 800
+state
+expect-field starselected 1
+sky-clock-eighths 2
+wait 400
+state
+expect-field-has skyclock held
+remember-number skyclock clock
+drag-gizmo orbit axis 0 40
+wait 600
+state
+expect-status Sky Map: axis dragged: beam axis tilt
+expect-number-moved skyclock clock 0 0
+click-bar Mode > Exit
+expect-dialog Save changes?
+click-button Yes
+wait 1500
+state
+expect-screen Construction
+expect-number-moved skyclock clock 0 0
+expect-field-has skyclock held

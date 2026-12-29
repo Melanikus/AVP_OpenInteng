@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-19, THE OWNER'S ASK through Bishop, all hands: "as I enter inteng to see and be able to edit all alien paths and volumes across all modules",
+# ACCEPTANCE (red first; 2026-11-19, THE OWNER'S ASK, all hands: "as I enter inteng to see and be able to edit all alien paths and volumes across all modules",
 # "POC, I just need to vizualize it"): THE WAYPOINT DISPLAY, a named difference. On entering Waypoint mode (the AI modules mode, 0) the 3D view draws EVERY AI module's alien network at
 # once, no module hidden: each box white, each linked pair one line of two halves, green, YELLOW when only aliens use it (inteng's highlighted colour: the lanes), red on the half a one-way
 # link may not be gone along from (waypoint_view.h WaypointView_AllLines). inteng shows one AI module's list, in mode 1 only. Modes 1 to 3 stay inteng's (and the multi-module set's).

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-23, Bishop 2, the owner's "check for Z order of menus"): A DROP NEVER OPENS A WINDOW WHILE A MENU IS OPEN. A picture
+# ACCEPTANCE (red first; 2026-11-23, the owner's "check for Z order of menus"): A DROP NEVER OPENS A WINDOW WHILE A MENU IS OPEN. A picture
 # dropped while a drop-down of the bar (or the pop-up) was open opened the RIM import page's form beside it: two windows that each take the keys at once (Esc
 # closed the form first, then the menu), and the panels draw the form after the bar (editor_panels.cpp), so where a long drop-down crosses the form, the form
 # covers the open menu. Our bar is not inteng's modal menu loop, so a real drop from Explorer reaches the window with a menu open. Now such a drop is refused, in

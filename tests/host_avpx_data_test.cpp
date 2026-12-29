@@ -649,7 +649,7 @@ static Bytes RainV3(int32_t index, char const *name, int32_t intensity, int32_t 
 }
 
 // A RECORD THE EDITOR DOESN'T READ (the TheRainsWind of 12-01, written when version 3 was such a record; 12-01: version 3 is read now, so a
-// version 4, newer than this editor reads, stands for it, as Frost asked): the editor never writes a second record for its module, nor drops or changes it
+// version 4, newer than this editor reads, stands for it, as was asked): the editor never writes a second record for its module, nor drops or changes it
 // without a word. The reader notes the module such a record names (RainRead::newer); the pick (Every room..., Add Flag, Remove Flag) leaves that module as it is
 static Bytes RainV4(int32_t index, char const *name)
 {

@@ -84,7 +84,7 @@ namespace host
 		int32_t getOuts = -1;    // at most this many get-outs an AI module; -1: kAutoPlotDefaultGetOuts
 		bool airduct = false;    // AIRDUCT (MODULEFLAG_AIRDUCT) on every module of each AI module the planner shapes: the owner's force-crawl (11-20, the read-back
 		                         // of 435ff6c7: hand6g, the gold standard, has it on all its shaped modules; "the flag worked and they are trying to climb"). OFF by default, set only
-		                         // when the dialog's box is ticked (the owner 11-20 19:06 through Bishop, after playing his gold path with it off ("It was perfect"): "Let's not auto set it anymore")
+		                         // when the dialog's box is ticked (the owner 11-20 19:06, after playing his gold path with it off ("It was perfect"): "Let's not auto set it anymore")
 		int32_t highAlong = -1;  // THE OWNER'S SIZES below: the climb-side HIGH aim this far along the corridor from the climb's middle; -1: kAutoPlotVolumeHighAlong
 		int32_t highUp = -1;     // that aim this far up the upper face from the crease; -1: kAutoPlotVolumeHighUp
 		int32_t highUnder = -1;  // and this far under the face; -1: kAutoPlotVolumeHighUnder

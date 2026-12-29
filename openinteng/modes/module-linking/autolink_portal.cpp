@@ -3,7 +3,7 @@
 // (A's "upper" slot, starts as A's maximum), S10 = local_98[10..12] (A's "lower" slot, starts as A's minimum), S13 = local_98[13..15] (B's upper, starts as B's maximum), S7 =
 // local_98[7..9] (B's lower, starts as B's minimum).
 
-// CHECKED line by line on dump-full-2 (61547-62369) by Vasquez 2026-11-16: every step matches (reassess/autolink-meet-vasquez.md AM-1..AM-9); its numbers are autolink_rules.h's.
+// CHECKED line by line on dump-full-2 (61547-62369) 2026-11-16: every step matches (reassess/autolink-meet-vasquez.md AM-1..AM-9); its numbers are autolink_rules.h's.
 
 #include "autolink_portal.h"
 #include "autolink_rules.h"

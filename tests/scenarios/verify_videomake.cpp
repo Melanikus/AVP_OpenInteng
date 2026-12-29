@@ -122,7 +122,7 @@ static int Make(wchar_t const *out, wchar_t const *secondsText, MakeOptions cons
 	// With sound or without, 1 to 3600 s: past the editor's own bound (600 s since 2026-11-29), so a scenario can make the clip one second too long that it
 	// must refuse; the 9000 frames keep every clip small (601 s at 2 a second is 1202). (Until 2026-11-22 a clip with sound was at most 8 s:
 	// tests/video_test_clip.cpp wrote every picture first and the sound after, and Media Foundation's writer, waiting for the sound to catch up, never ended a
-	// clip of 9 s or more, as Frost measured: 9, 10, 20, 30, 45 and 60 s at 30 a second each stayed a 79-byte file until stopped. It now writes the two in
+	// clip of 9 s or more, as measured: 9, 10, 20, 30, 45 and 60 s at 30 a second each stayed a 79-byte file until stopped. It now writes the two in
 	// time order.)
 	if (!WholeNumber(secondsText, 1, 3600, &seconds) || (uint64_t)seconds * options.fps > 9000)
 	{

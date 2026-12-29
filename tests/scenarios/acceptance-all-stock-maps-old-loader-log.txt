@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; 2026-11-23, from the alpha.6 final round on f881cc47: acceptance-all-stock-maps-all ran its 22 levels to the end and FAILED only at
-# step 129, "nothing else under avp_rifs changed (1: breakout_p_errorlog.txt (changed))"; Bishop 2: the fix is in alpha.6). A LEVEL'S OLD ERRORLOG KEEPS ITS BYTES. The
+# step 129, "nothing else under avp_rifs changed (1: breakout_p_errorlog.txt (changed))"; the fix is in alpha.6). A LEVEL'S OLD ERRORLOG KEEPS ITS BYTES. The
 # game's loader writes <level>_errorlog.txt beside a level that loads with something refused (stock Breakout_P: its spaceship.RIM is in no fast file), over whatever
 # log of that name was there. The batch used to leave a log that was there before "alone", but by then the loader had written over it: on the owner's PC an old log
 # (the game's, or an earlier editor's) came out holding the batch's log. Now the batch keeps the old log's bytes before the open and puts them back after it, and
@@ -11,7 +11,7 @@
 # f881cc47, which so showed no red; the 22-level run's refusal depends on what the levels before it left in the fast-file lookup).
 # HOW: its Breakout_P_errorlog.txt is replaced by a known old log (make-level), with a copy kept outside avp_rifs to compare, and the verifier's prepare keep=breakout_p
 # leaves breakout_p alone of the 22 (prepare restores the 32 campaign levels first, then takes the other 21 out, so the run says them SKIPPED; the first try, with the
-# 21 taken out by make-level before prepare, plotted them all). verify_all_stock_maps (Frost's) then checks everything under avp_rifs as the 22-level
+# 21 taken out by make-level before prepare, plotted them all). verify_all_stock_maps then checks everything under avp_rifs as the 22-level
 # run does: breakout_p changed behind its .rif.bak, nothing else changed, came or went.
 # RED on exe-cache/f881cc47.exe (the alpha.6 cut): the old log holds the loader's new log, and the verifier says breakout_p_errorlog.txt (changed).
 # timeout 1200

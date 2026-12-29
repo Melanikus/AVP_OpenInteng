@@ -141,7 +141,7 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 	}
 
 	// THE PICTURES AND THE SOUND IN TIME ORDER: each turn writes whichever stream is behind, so neither is ever far ahead of the other. Media Foundation's writer
-	// stops and waits for a stream that falls far behind (Frost measured it 2026-11-22: with every picture written first, a clip with sound of 9 s or more never
+	// stops and waits for a stream that falls far behind (measured 2026-11-22: with every picture written first, a clip with sound of 9 s or more never
 	// ended), as a real recorder never does
 	LONGLONG const frameTime = 10000000LL / fps;
 	uint32_t const soundTotal = tone ? (uint32_t)((uint64_t)frames * rate / fps) : 0;   // the sound's samples, rate a second

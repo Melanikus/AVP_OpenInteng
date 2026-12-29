@@ -1,4 +1,4 @@
-# ACCEPTANCE: THE VIEW GAP (2026-11-17; Bishop for Melanikus: "on every screen entry the game view must load OUR working bytes, never the opened file"). inteng draws the level it
+# ACCEPTANCE: THE VIEW GAP (2026-11-17; for Melanikus: "on every screen entry the game view must load OUR working bytes, never the opened file"). inteng draws the level it
 # holds in memory, so what a mode changed is in the next screen's picture. Ours draws through the game's renderer, loaded from the opened file once: a flown object is a copy, let go of when
 # the mode is left, and the object was drawn where it was opened when the mode came back (proven on f3d5f62: Invasion's switch3 back at its first place). Now, at a screen change with the
 # level changed, the working bytes go to the editor's own copy avp_rifs\OpenedByEditor\<name>.rif and the view loads it (editor_main.cpp ShowTheWorkingBytes).

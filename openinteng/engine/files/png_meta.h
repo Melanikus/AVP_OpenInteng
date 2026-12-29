@@ -1,4 +1,4 @@
-// png_meta.h: a screenshot's context carried INSIDE its PNG file (GitHub #78: the screenshot key; Drake makes the key and the context's JSON, this file puts it in the picture and reads it back).
+// png_meta.h: a screenshot's context carried INSIDE its PNG file (GitHub #78: the screenshot key; the key and the context's JSON are made elsewhere, this file puts it in the picture and reads it back).
 // Written 2026-11-17 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IS WRITTEN: one iTXt chunk (the PNG standard's international text) with the keyword "AVP_OpenInteng", compression flag 0 and method 0 (not compressed), an empty language tag and an empty

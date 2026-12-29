@@ -58,7 +58,7 @@ namespace host
 	// The same check for one object the editor made itself (the resampler): its module must be Microsoft's
 	bool MediaParsers_CheckObject(void const *object, char const *what, std::string *why);
 
-	// THE CONTAINER'S READER, chosen by the editor, never by the source resolver (Bishop 2, 11-22): the byte-stream handlers registered for contentType
+	// THE CONTAINER'S READER, chosen by the editor, never by the source resolver (11-22): the byte-stream handlers registered for contentType
 	// ("video/mp4"), the first whose module is Microsoft's, made and checked on its object, then asked for the media source of `stream`. Nothing of the video is
 	// parsed before that module is known to be Microsoft's. *why says why not
 	HRESULT MediaParsers_CreateSource(IMFByteStream *stream, wchar_t const *contentType, IMFMediaSource **source, std::string *why);
@@ -84,7 +84,7 @@ namespace host
 	// code is loaded only when no decoder judged by its file was kept. Indexes into the offered list
 	std::vector<size_t> MediaParsers_DecoderOrder(std::vector<bool> const &moduleKnown);
 
-	// THE DECODER, chosen by the editor, never by Media Foundation (Bishop 2, 11-22: a codec pack's decoder of higher merit would otherwise parse the codec's
+	// THE DECODER, chosen by the editor, never by Media Foundation (11-22: a codec pack's decoder of higher merit would otherwise parse the codec's
 	// headers in SetInputType before any check): every decoder Windows offers for `native` (MFTEnumEx: synchronous, sorted, no hardware, no process-local ones),
 	// in that order; one whose registered module isn't Microsoft's is passed over unmade; one made is kept only if its code and everything its making and its
 	// SetInputType(native) loaded are Microsoft's, and is otherwise shut down. The first kept is in *decoder, its input type set. False, with the reason in

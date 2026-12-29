@@ -1088,7 +1088,7 @@ namespace
 	// click's dialog is gone on the next frame, and the jobs are made on the frames after it (BeginOne), then the grid (BeginEnd)
 	void Begin(OpenLevelFile *open, std::vector<int32_t> const &heads, std::map<int32_t, std::vector<int32_t> > const &groups)
 	{
-		// A RUN GOING IS NEVER STARTED AGAIN (Bishop 2, 11-22, from the review of item 1): everything below makes the run's state new, and the jobs it clears may
+		// A RUN GOING IS NEVER STARTED AGAIN (11-22, from the review of item 1): everything below makes the run's state new, and the jobs it clears may
 		// be in the worker thread's hands. The Run checks the stage before it asks anything, but the replace question's Yes calls here later, so the guard is Begin's own,
 		// before anything is touched: refused, said, nothing changed (tests/host_autoplot_begin_guard_test.cpp)
 		if (stage != Stage::Idle)

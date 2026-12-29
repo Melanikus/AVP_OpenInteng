@@ -33,7 +33,7 @@ click-popup 1
 expect-pixels-changed panels 254 164 500 400
 expect-prompt 0
 expect-dialog Select Hierarchy
-# inteng SORTS the rows (FUN_00475bf0 at 0x47640e, byte order FUN_0053ed50: Dietrich, checked)
+# inteng SORTS the rows (FUN_00475bf0 at 0x47640e, byte order FUN_0053ed50: checked)
 expect-dialog-rows AutoShotgun|GSS50|M79|RailGun|ScopeRifle|Shotgun|Sniper|Taurus
 # B3: a CLICK on the second row opens the Shotgun, and inteng goes straight on to its "Select Sequence" list (FUN_0048b550's last call).
 # (Shotgun, not M79: every MarHUD gun has a "Camera Root" section at 0 0 0, and M79's sequences start behind it, z -581..0, so through
@@ -44,12 +44,12 @@ expect-dialog-rows MarineHUD_Left_out|MarineHUD_Right_out|MarineHUD_Standard_Fir
 # B3: a click on the reload row: the dialog goes and the sequence is chosen FROZEN at its start (FUN_004784e0 -> FUN_0047d6f0 writes
 # running [+0x28] = 0 at 0x47d816, loop [+0x2c] = 1; FUN_0047dbc0 advances only a running player): two pictures half a second apart are
 # the SAME. Then P (case 5 of FUN_004889d0 -> FUN_0047b8b0, running = 1) makes the gun PLAY: two pictures half a second apart DIFFER.
-# Then O (case 6 -> FUN_0047b940, running = 0) stops it again. (Traced by Vasquez, checked by Bishop in listing-all-2.txt 0x47d7eb..0x47d819.)
+# Then O (case 6 -> FUN_0047b940, running = 0) stops it again. (Traced and checked in listing-all-2.txt 0x47d7eb..0x47d819.)
 click-row 4
 expect-no-dialog
 # the hierarchy is drawn at the world origin (the hierarchy-view-trace.md), and a HUD gun is modelled for the HUD camera: inteng's
 # C, "Toggle use of camera root (for hud weapons)" (FUN_004889d0 at 0x48a05d: DAT_006370f0 puts the camera root's matrix in the camera)
-# shows it as the player sees it. Melanikus: "HIERARCHY TO SEE HUD AND WEAPONS ANIMS". (Red until Frost builds the camera root.)
+# shows it as the player sees it. Melanikus: "HIERARCHY TO SEE HUD AND WEAPONS ANIMS". (Red until the camera root is built.)
 # the bar is hidden unless the pointer is at the top edge (FUN_004b7c50): the pointer goes to the middle of the view first and the bar has a moment to go, so picture 10 and 11 are the same pixels (the earlier run kept the bar drawn in one of them once in a while)
 move-win 500 300
 wait 300

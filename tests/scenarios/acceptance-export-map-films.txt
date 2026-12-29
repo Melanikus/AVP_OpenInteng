@@ -4,7 +4,7 @@
 #     each has a valid Smacker header and other bytes: message50.smk lies OVER Rebellion's film 50 (Invasion plays 50); 53 has no stock film;
 #   message54.smk: plain words, no film (Invasion plays 54).
 # Every other film Invasion plays is Rebellion's own, as the stock data copy holds it. The hub's File > Export map... writes the tree with exactly the two
-# films, byte for byte (Rebellion's own left out; message54.smk NOT exported, as the players' film decoder would get a file our own reader refuses: Dietrich's
+# films, byte for byte (Rebellion's own left out; message54.smk NOT exported, as the players' film decoder would get a file our own reader refuses: the
 # review MUST; no video screen film, which would freeze Invasion's screen in AvPx). The README lists them, WARNS that message50.smk replaces Rebellion's film 50
 # and that message54.smk isn't exported, names the video screen and the numbers that play no film. Checked by export-films\check-export-films.js (in the tree)
 # and a byte compare with the data copy's films.

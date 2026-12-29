@@ -287,7 +287,7 @@ int main()
 			host::MediaParsers_FormatWords(xxxx) == "\"XXXX\"" && !host::MediaParsers_FormatTaken(MFMediaType_Audio, MFVideoFormat_H264),
 			"Vorbis, a FOURCC no decoder knows, and a picture's format given as a sound are not, each named");
 
-		// DIETRICH'S S4 (11-22): a module that loads while the reader is set up is a parser when its file is registered as one, and ALSO when it is a Store package's:
+		// S4 (11-22): a module that loads while the reader is set up is a parser when its file is registered as one, and ALSO when it is a Store package's:
 		// a Store codec extension (HEVC, VP9, AV1, MPEG-2, Dolby's here) is registered under none of the parsers' keys and has no class. A graphics driver is
 		// neither, and is only said. Names only: nothing is opened
 		{
@@ -370,7 +370,7 @@ int main()
 			(throughOurs ? "the picture read through the editor's own choice" : "the read refused by name: " + why));
 		FakeDecoder_Unregister(&own);
 
-		// CARD 2c (2026-11-23, Bishop 2: alpha.6's first security job; cards-after-alpha5.md 2c, "the one window left" closed): THE DECODERS ARE
+		// CARD 2c (2026-11-23: alpha.6's first security job; cards-after-alpha5.md 2c, "the one window left" closed): THE DECODERS ARE
 		// DRIVEN BY THE EDITOR ITSELF. The reader hands out the streams' compressed samples, and the editor feeds them to the decoders MediaParsers_ChooseDecoder
 		// made and typed, so the reader makes NO decoder at all and none of Media Foundation's choosing is ever made. Planted for this process: a decoder that
 		// refuses every type (as our decoder refusing the reader's type would: Media Foundation then goes on to the next), the next one, which would take the

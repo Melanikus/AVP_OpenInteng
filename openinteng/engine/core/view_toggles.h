@@ -165,13 +165,13 @@ namespace host
 	// the texture view's own and not yet paired, so that switch uses this colour too.
 	uint32_t const kUntexturedColour = 0xFFFFFFFFu;
 
-	// Filled polyline with the textures off (owner, 2026-11-15, through Bishop, owner-intent item 16: "filled becomes filled black polygons with no shading and hard white
+	// Filled polyline with the textures off (owner, 2026-11-15, owner-intent item 16: "filled becomes filled black polygons with no shading and hard white
 	// edges"): the polygons are flat black, so the light can do nothing to them (black times any light is black), and the white outlines over them are hard white, depth-tested,
 	// so the black faces hide every edge behind them. Every other mode and combination keeps the plain white above.
 	uint32_t const kHiddenLineFill = 0xFF000000u;
 
 	// The outlines' pull toward the camera (avpx DrawFilledOutlinesDepthBias): the outlines' own, unchanged for every look but the hidden-line one, which pulls them harder so a
-	// faint fight with the black faces under them (a dashed edge, Bishop 15:3x) can't cut them. Chosen on hidden pictures of Invasion and Genshd1: from -0.00002 on no edge is
+	// faint fight with the black faces under them (a dashed edge, seen 15:3x) can't cut them. Chosen on hidden pictures of Invasion and Genshd1: from -0.00002 on no edge is
 	// dashed any more; a slope-scaled bias let hidden edges through, so only the constant one is used, and -0.0001 is the middle of the range that showed no leak.
 	float const kOutlineDepthBias = -0.00001f;
 	float const kHiddenLineDepthBias = -0.0001f;

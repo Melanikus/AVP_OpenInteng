@@ -444,7 +444,7 @@ void ExitCleanup(size_t screen)
 	else if (IsALightScreen(screen))
 	{
 		// Light Sourcing's Exit comes here (LeaveTheMode), not through the bar's change of screen, so what leaving the screen undoes runs here too: the Gouraud switch its entry turned on
-		// (EnterLightSourcing / LeaveLightSourcing), as when the bar leaves it. (the queue 11-16, after Frost found the same in Hierarchy.)
+		// (EnterLightSourcing / LeaveLightSourcing), as when the bar leaves it. (the queue 11-16, after the same was found in Hierarchy.)
 		LeaveLightSourcing();
 	}
 	else if (IsTheTextureMapScreen(screen))

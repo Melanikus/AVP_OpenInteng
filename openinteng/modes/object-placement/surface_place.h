@@ -17,7 +17,7 @@
 //   UP ("up to surface", the 11-18 rule): the SMALLEST turn that brings the object's up (R (0, -1, 0)) onto the surface's normal (the way out of the surface), applied after the object's
 //     own, so its heading about the normal is kept as far as it can be: on a floor an upright object keeps its turn (to length 1). Up exactly opposite the normal (an upright object onto
 //     a ceiling): half a turn about the object's own x axis (R (1, 0, 0)).
-// - the place: the hit point, pushed out along the normal by the box's extent on the side that meets the surface, so that side rests ON it, not half inside it nor off it (Bishop's
+// - the place: the hit point, pushed out along the normal by the box's extent on the side that meets the surface, so that side rests ON it, not half inside it nor off it (the
 //   order 11-19, the owner's): the snapped axis points out of the surface and the box's face on its other side meets it (+x out: the box's least x, -x out: its most x, and so on). UP's
 //   -y gives the base, the local box's largest y (y is down), as the 11-18 rule did.
 // - a kind that holds no turn (a sound, a generator, a bad guy, a virtual object): the hit point alone, its turn copied as it came.

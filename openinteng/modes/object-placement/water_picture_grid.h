@@ -1,5 +1,5 @@
-// water_picture_grid.h: THE PICTURE GRID, every picture of the game's to pick a Water Surface's or a Waterfall's picture by (the owner, 2026-12-01, through
-// Bishop: "I want to see the textures", "show texture also when creating it", then "I wanted all textures in the game (with the ones used on water/waterfalls
+// water_picture_grid.h: THE PICTURE GRID, every picture of the game's to pick a Water Surface's or a Waterfall's picture by (the owner, 2026-12-01:
+// "I want to see the textures", "show texture also when creating it", then "I wanted all textures in the game (with the ones used on water/waterfalls
 // at the top)", "Every texture picker on open inteng should show every texture we have availible", "One long scroll grid, for water, starting with all water
 // texture"). Written 2026-12-01 for AVP_OpenInteng; made one long scrolled grid of every picture, 2026-12-01.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

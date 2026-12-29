@@ -106,7 +106,7 @@ namespace model
 		char const CenconGenerators[] = "cencon's dialog 139, \"Global AvP generator properties\" (vasquez-tools.md)";
 		char const EnemyWhy[] = "the game's loader refuses a level whose generators make anything but aliens (0) or marines (1)";
 
-		// The ranges the level's settings forms keep to (2026-11-27, Vasquez, design-vasquez-oi-envgen.md; the read of the game at the avpx
+		// The ranges the level's settings forms keep to (2026-11-27, design-vasquez-oi-envgen.md; the read of the game at the avpx
 		// pin). The game reads any number here; these are the numbers it can work with. A map that already holds a number outside them keeps it
 		// (the forms show it, flagged): only a newly typed one is refused.
 		char const SpearsWhy[] = "the game multiplies the spear count by 65,536 into a signed number (inventory.cpp:621): more than 32,767 overflows, "

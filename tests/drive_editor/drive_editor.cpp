@@ -8,7 +8,7 @@
 // So whoever is at the computer keeps it. At the end it checks that the cursor and the foreground window are where they were.
 //
 // HOW: it starts the editor with -picture, in the editor's own folder, with the editor's output caught in a file, and finds its windows.
-// Two answers the editor gives only in a -picture run (editor_main.cpp; the contract is Dietrich's, 2026-11-14) let it ask questions:
+// Two answers the editor gives only in a -picture run (editor_main.cpp; the contract of 2026-11-14) let it ask questions:
 //   WM_APP + 1, wParam n (1 to 999): on its next drawn frame the editor saves picture-<n>.png (the view's back buffer), panels-<n>.png
 //     (the panels' back buffer) and screen-<n>.png (the window as Windows shows it) beside the program, then writes exactly one line,
 //     "AVP_OpenInteng: picture <n> saved; the screen <n> ok" (or "...NOT THE EDITOR'S WINDOW");
@@ -33,7 +33,7 @@
 
 static int checksFailed = 0;
 
-// ALLOW-FAIL (drive_scenario's "allow-fail <reason> | <check line>", Bishop / 2026-11-18): while checkAllowedReason holds a reason, a check that fails is logged ALLOWED with the
+// ALLOW-FAIL (drive_scenario's "allow-fail <reason> | <check line>", 2026-11-18): while checkAllowedReason holds a reason, a check that fails is logged ALLOWED with the
 // reason and not counted as failed (checksAllowed counts it); one that passes counts in checkAllowedPassed, so the step can say the prefix may go
 static std::string checkAllowedReason;
 static int checksAllowed = 0, checkAllowedPassed = 0, checkAllowedFailed = 0;

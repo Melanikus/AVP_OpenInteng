@@ -1,11 +1,11 @@
 # RAIN WITH AvPx'S WIND IS KEPT, AND CAN BE CHANGED IN WORDS (the order, 2026-12-01: the owner's own Stranded and StrandedWeather are AVPXRAIN version 3
-# levels, AvP #329's wind per room). Frost wrote it for alpha.10, when the editor kept a version 3 record unread and left its module as it was; since the editor
+# levels, AvP #329's wind per room). It was written for alpha.10, when the editor kept a version 3 record unread and left its module as it was; since the editor
 # reads version 3 (12-01, the wind per room) it keeps each room's wind as it is unless asked, and every change says so. On StrandedWeather (a private
 # copy of the Custom\StrandedWeather.rif, 7b42ad0c: 66 rooms, each an AVPXRAIN version 3 at 1000 drops per 100 square metres, wind toward 135 leaning 30):
 # (c) saved without touching the rain, every record as it was; (a) Rain (AvPx) > Every room...: its window starts at the first raining room's rain (1000.00,
 # 135, 30), so OK changes no room; (b) base1b (number 74, where the player starts) by hand: Add Flag opens at its own wind, OK changes nothing; its wind turned to 90
 # leaning 10, said and saved; Remove Flag takes its rain away, said; then Rain (AvPx) > Wind on every rain room..., both fields emptied, gives the other 65 AvPx's
-# own drift, said, and they are saved as version 2. Each save is read back from the copy itself (rain/check-rain.js). The (c), (a) and (b) kept; Vasquez's
+# own drift, said, and they are saved as version 2. Each save is read back from the copy itself (rain/check-rain.js). The (c), (a) and (b) kept; the
 # words and the changes, 12-01.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/frost-rain-level/StrandedWeather.rif
 pictures on

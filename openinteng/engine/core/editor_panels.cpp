@@ -460,7 +460,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	int32_t const rowHeight = host::MenuPaint_ItemHeight(kPanelPassLineHeight);
 
 	// NO LIST AND NO FIELD PANEL ON THE HUB (ruling 10b, 2026-11-16): inteng's hub has neither (an object is picked by a click, FUN_004452b0 draws only the view, the bar and its dialogs); both stay on the screens
-	// whose own inteng UI does not yet give every use of them (the report to Bishop lists those)
+	// whose own inteng UI does not yet give every use of them (the report lists those)
 	if (barScreen == host::kIntengHub)
 	{
 		listOpenedAt = 0;
@@ -596,7 +596,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		}
 
 		// The field panel (the object's card) in INTENG'S LOOK: white letters straight on the view, no box behind them, as inteng's own info lines in Object Placement
-		// (FUN_004d9af0 0x4dc74e: View Distance, Num Objects, the object's name ...). The owner's choice, 2026-11-23 (through Bishop 2, option (a)), after the card's grey box
+		// (FUN_004d9af0 0x4dc74e: View Distance, Num Objects, the object's name ...). The owner's choice, 2026-11-23 (option (a)), after the card's grey box
 		// (kPanelPassBackground) was seen over the placement picker. Its place still takes clicks
 		if (fieldsShown && fieldsBox.height > 0 && fieldsBox.width > 0)
 		{
@@ -647,7 +647,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	// The hub draws no status words either (FUN_004452b0 draws only the view, the bar and its dialogs: its strings are all prompts): the words are still kept for the harness' state line
 	// Neither does MODULE LINKING (module-linking-closeout-vasquez.md ML-T2; 11-17): FUN_004c1a90 draws only its own rows (the legend, the picks, the counts, the view distance, the follow) and
 	// its link commands say nothing (ML-M-27). OURS DRAWS IT THERE since 2026-12-20, a named difference ("Bring the status line back", status_words.h StatusWords_Drawn)
-	// THE OWNER'S CALL (11-19, through Bishop; a named difference): inteng draws none on the Waypoint screen or in Strategy's edit view (FUN_005356b0's own four lines); ours draws
+	// THE OWNER'S CALL (11-19; a named difference): inteng draws none on the Waypoint screen or in Strategy's edit view (FUN_005356b0's own four lines); ours draws
 	// it there WHILE the words are that screen's mouse tool's (status_words.h StatusSayer), and hides it again at the next words of anything else
 	bool const onWaypointScreen = barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Waypoint") == 0;
 	bool const inStrategyEditView = strategyEditFan && OnStrategyScreen();

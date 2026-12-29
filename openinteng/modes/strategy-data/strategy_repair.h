@@ -6,7 +6,7 @@
 // 9 / 10 the other games'), +0x14 its object data and +0x30 its strategy. "A record exists" for a target (FUN_005219f0 on an object ID, FUN_00529570 finding the FIRST record with it): the ID is not null, a
 // record has it, and that record is not an object's (type not 0), or is an object that has a strategy, or is an object with none whose OWN shape has SHPMORPH (FUN_005219f0 0x521a28-0x521a43:
 // ECX = the record's +0x28, its object, into FUN_004d0fd0, a thiscall giving its OBJHEAD1's shape, +0x4c; then FUN_00431a00 "SHPMORPH". Read before 11-17 as the SELECTED object's, from the
-// decompile, which hides ECX: OUR BUG, FIXED by Vasquez 11-17; 343 stock objects, mostly doors, are such targets). The cut-scene heads (CUTSHEAD, 9) and traps (MUMMTRAP, 10), and MUMSOUND
+// decompile, which hides ECX: OUR BUG, FIXED 11-17; 343 stock objects, mostly doors, are such targets). The cut-scene heads (CUTSHEAD, 9) and traps (MUMMTRAP, 10), and MUMSOUND
 // (game number 4 only, FUN_0057aa00), are in no stock level (spec_survey 11-17: 0 of 63): not read here, named.
 //
 // THE REPAIR (method +0x1c of each strategy class; every other class has the base class's, which does nothing: vtable +0x1c is 0x401b30). A target that no record answers to is reset to the null ID and its "turn on / off" number to 0:

@@ -1,4 +1,4 @@
-# HIERARCHY's RIGHT-CLICK POP-UP (Vasquez; inteng's menu object keeps a second table per page and shows it on the right button: FUN_004b7c50 -> FUN_004b8350; FUN_00485580 0x488723 registers it):
+# HIERARCHY's RIGHT-CLICK POP-UP (inteng's menu object keeps a second table per page and shows it on the right button: FUN_004b7c50 -> FUN_004b8350; FUN_00485580 0x488723 registers it):
 # right-click in the view, the pop-up lists Select Hierarchy, Select Sequence, Add delta, Remove delta, Flag delta, Add keyframe flag, Remove keyframe flag; Select Sequence is clicked (the opened file is hnpcalien: one
 # hierarchy), the sequence is picked by clicking its name in the list dialog, P plays it, and a cascade entry (Add keyframe flag) opens its items as the next pop-up, where the first item is clicked.
 screen Construction

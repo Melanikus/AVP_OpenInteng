@@ -1,5 +1,5 @@
 // waypoint_all.h: every AI module's alien waypoint list at once, as the level holds it, for THE WAYPOINT DISPLAY (the owner 11-19: "as I enter inteng to see and be able to
-// edit all alien paths and volumes across all modules"; Vasquez draws it in waypoint_view.cpp). Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's
+// edit all alien paths and volumes across all modules"; it is drawn in waypoint_view.cpp). Written 2026-11-19 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // AS THE GAME'S LOADER TAKES THEM (avpx/avpx/game/levels/projload.cpp 2497; the waypoint_net_level.h reads them the same way): an AI module's list is its master's WAYPOINT chunk

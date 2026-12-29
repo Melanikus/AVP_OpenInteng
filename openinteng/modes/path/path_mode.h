@@ -1,7 +1,7 @@
 // path_mode.h: inteng's Path mode (Construction > Mode > Path, command 0xce) data effects on the level, as plain functions. Written 2026-11-15
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT inteng DOES is in AvP-docs\engine\inteng\path-mode-facts.md (every line cited from dump-all-3.txt). The menu of the mode is not wired: Vasquez pairs it.
+// WHAT inteng DOES is in AvP-docs\engine\inteng\path-mode-facts.md (every line cited from dump-all-3.txt). The menu of the mode is not wired yet.
 //
 // WRITE A PATH (FUN_004fab40, dump-all-3.txt:25699-25912): in REBENVDT > SPECLOBJ (SPECLOBJ is made, last in REBENVDT, when it is missing: FUN_00404560 at 0x4fab9e),
 // the FIRST AVPPATH2 whose number is the path's is destroyed; with no node that is all; else a new AVPPATH2 goes LAST in SPECLOBJ holding the name, the number, the flags,
