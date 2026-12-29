@@ -1,7 +1,7 @@
 // See shape_update.h. Written 2026-11-16 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "shape_update.h"
-#include "shape_import.h"   // the chunk helpers (Frost's, one hardened walker for hostile bytes)
+#include "shape_import.h"   // the chunk helpers (one hardened walker for hostile bytes)
 #include "../../engine/model/textured_types.h"   // model::TexturedType: which polygons name a picture
 
 #include <math.h>

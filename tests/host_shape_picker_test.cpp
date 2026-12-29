@@ -381,7 +381,7 @@ int main()
 			words.find("above~") == std::string::npos && none.column[2] == 0 && ShapePicker_BarWords(none).empty(), "(8) the words: " + words);
 	}
 
-	// ---- (9) THE LEVEL'S OWN SHAPES (Bishop 2's decision on the owner's "items from shape_rifs + level"): a folder holds pulam and offbits; the level holds pulam
+	// ---- (9) THE LEVEL'S OWN SHAPES (the decision on the owner's "items from shape_rifs + level"): a folder holds pulam and offbits; the level holds pulam
 	// once, Smrtam01 and Medbox01 (no folder has them), and offbits' parts Aerosol and Game (a fragment file: the level holds it twice)
 	{
 		std::vector<ShapePickerFolder> folders = { Folder("C:\\game\\shape_rifs", "the game's shape_rifs", { "pulam.rif", "offbits.rif" }) };

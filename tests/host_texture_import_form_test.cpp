@@ -114,7 +114,7 @@ int main()
 	Check(!TextureImportScreen_Read(shorter, &answers), "a list of parts that isn't the form's is refused (then nothing is imported)");
 	Check(TextureImportScreen_Read(spec.widgets, &answers) && answers.width == 128 && answers.height == 128, "the import's answers carry its side as the width and the height");
 
-	// THE SIZE LOCK (2026-11-29, Texture Map's Replace texture...: design-vasquez-bitmaps-rename-replace.md, edge 1 agreed with Dietrich): a texture that
+	// THE SIZE LOCK (2026-11-29, Texture Map's Replace texture...: design-vasquez-bitmaps-rename-replace.md, edge 1 agreed): a texture that
 	// replaces one is made at that one's own size, here the one stock texture that isn't square, 128 x 121
 	puts("the form locked to a size, for Replace texture");
 

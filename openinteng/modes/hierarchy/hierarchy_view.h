@@ -1,7 +1,7 @@
 // hierarchy_view.h: the Hierarchy mode's view, a model drawn and played with the GAME'S OWN code. Written 2026-11-15 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// inteng's playback maths is the engine's (Vasquez, p11 section 66: FUN_004809e0 = the game's Slerp / New_Analyse_Keyframe_Data), and the editor project already compiles the game's hmodel.cpp
+// inteng's playback maths is the engine's (p11 section 66: FUN_004809e0 = the game's Slerp / New_Analyse_Keyframe_Data), and the editor project already compiles the game's hmodel.cpp
 // and projload.cpp, so nothing here is a model of the animation: the model file is loaded as the game loads an NPC's (avp_load_rif_non_env, copy_rif_data with
 // CCF_LOAD_AS_HIERARCHY_IF_EXISTS: projload.cpp LoadedPlacedHierarchy::load_rif), its template is found in the game's hierarchy library, a controller is made with Create_HModel and a
 // sequence started with InitHModelSequence, a display block carries the controller (bh_placed_hierarchy.cpp MakePlacedHierarchyNear), and ProveHModel puts every section where the sequence

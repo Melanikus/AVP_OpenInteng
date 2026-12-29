@@ -1,6 +1,6 @@
 // The test for openinteng/modes/video/video_drop (a video file handed to the editor by a drop or by Browse..., checked before anything opens it). Written 2026-11-22 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHY: a dropped path is hostile (Tao 3; Bishop 2's brief for the owner's Video mode). Opening \\server\share\... makes Windows contact that computer and can hand it the
+// WHY: a dropped path is hostile (Tao 3; the brief for the owner's Video mode). Opening \\server\share\... makes Windows contact that computer and can hand it the
 // user's login hash, so every name that could reach another computer must be refused FROM ITS LETTERS, before any call: the test never names a computer that exists (its
 // names are *.invalid, which no name server answers), and a wrong answer here would still only be a refusal missed, never a file opened (nothing here opens a path).
 // It checks: the UNC and \\?\ and \\.\ and \??\ forms, GLOBALROOT, forward slashes, a name with no drive, a drive-relative name, a stream, control characters, the

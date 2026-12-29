@@ -2,7 +2,7 @@
 //
 // WHY: a key is one action in a layout (2026-11-15). Arrow selection first took S, which is Modern WASD's camera Back: pressing it in the mode did both. The mode's keys win in the mode, so the camera must not hear them; this test pins which camera keys
 // each layout loses, so a new Texture Map key that lands on a camera key is seen at once, and a camera key moved onto a Texture Map key too. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
-// (2026-11-25, Frost: the Modern WASD layout is removed, the owner: "WASD mode is off". Its camera's W, S, R and arrows were what the mode cost; inteng's camera, on A,
+// (2026-11-25: the Modern WASD layout is removed, the owner: "WASD mode is off". Its camera's W, S, R and arrows were what the mode cost; inteng's camera, on A,
 // Z and the keypad, costs nothing, and these checks say so.)
 #include <windows.h>
 #include <stdio.h>

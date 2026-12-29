@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-23, Bishop 2's order for alpha.6, its (c)): THE PLOT'S BUDGET. An AI module whose way searches look at more cells than
+# ACCEPTANCE (red first; 2026-11-23, the order for alpha.6, its (c)): THE PLOT'S BUDGET. An AI module whose way searches look at more cells than
 # the budget (autoplot_command.h kAutoPlotMostModuleLooks, 4,000,000: 1.8 times the most of the 10,770 stock AI modules, measured on the 63 stock levels) is
 # stopped there, refused and NAMED with its numbers, and nothing of it is written. Before it the caps alone let one module look at 16,000,000 cells, and a
 # hostile map's plot ended only after a very long time.

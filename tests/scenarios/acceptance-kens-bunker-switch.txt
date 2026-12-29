@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): the kens-co-op BUNKER SWITCH on THE path (the owner's question 11-18, through Bishop: "does Object Placement handle a switch with a linear animation?").
+# ACCEPTANCE (red first): the kens-co-op BUNKER SWITCH on THE path (the owner's question 11-18: "does Object Placement handle a switch with a linear animation?").
 # The level (survey 11-18, read-only, the game's own loader): "switch 1" is a placed object (flags 0x3fc00) whose strategy is a MULTIPLE TARGET SWITCH (kind 66, 76 bytes: two targets,
 # Door 01 66e3ef76 43b11300 and Door 02 e2ea808b b8b25600, request 1 each) and which holds a track of its own (OBJTRAK2: its linear animation, as AvP's switches play one: bs_track /
 # ls_track). Door 01 and Door 02 are Track objects (kind 72) with tracks; switch 2 is a simple object (kind 62) with none.

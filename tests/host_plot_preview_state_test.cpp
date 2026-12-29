@@ -98,7 +98,7 @@ int main()
 		Check(NumberAfter(words, "ms ") == 41, "expect-number ms_ reads 41");
 	}
 
-	// ---- THE FULL MAP UNDER IT (the owner 11-21: "Full map + inset on top"; Frost): "main 1" when the last frame drew the inset OVER the whole main view
+	// ---- THE FULL MAP UNDER IT (the owner 11-21: "Full map + inset on top"): "main 1" when the last frame drew the inset OVER the whole main view
 	// (PlotPreviewShown.over, level_view.h LevelView_InsetDrawn), "main 0" when not; it ends the "on" words, and never comes while off
 	{
 		PlotPreviewShown s = Showing(614, 461, 410, 307, 235, 2, 3, 40.6);

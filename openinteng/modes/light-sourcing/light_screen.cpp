@@ -305,7 +305,7 @@ static size_t GiveTheViewTheseColours(std::vector<host::LitObject> const &lit)
 
 // inteng's view is lit live by the lights that are on (FUN_004ac240 adds or takes away one light's part of every colour), so after a light is switched the view is lit again the
 // same way, from the lights as the state holds them. Nothing is written to the level (Save Intensities does that).
-// Its words go to relitWords, NEVER to lightWords: the status line may point at lightWords, and giving lightWords new words frees what it pointed at. OUR BUG, FIXED 2026-11-18 (Dietrich, the
+// Its words go to relitWords, NEVER to lightWords: the status line may point at lightWords, and giving lightWords new words frees what it pointed at. OUR BUG, FIXED 2026-11-18 (the
 // owner-path walk on his Genshd1): a pick that changed the selected light re-lit the view in the next frame (LightKeysEveryFrame), so the status line read freed memory ("Atten: y", "?????").
 // Only the key F (lighting again) shows them.
 static std::string relitWords;
@@ -506,7 +506,7 @@ void HarnessFaceLight(size_t light)
 // ---- LIGHT SOURCING's KEYS (light_keys.h, screen_keys.h): the selected light's attributes, copy / paste / drop / remove, invisible, the ambience, the write-back ----
 // C: the light copied (DAT_00703e50). inteng keeps a POINTER to the light's record, so V and O take its numbers as they are when THEY run (FUN_004ac080, 0x4ad364), and R lets it go when it removes
 // that light (0x4ac301). Here: a light of the set by its place in it (a remove before it moves it down one), or a placed light by its object's ID (V makes a new object of it: light_paste.h).
-// (Changed 2026-11-17 by Frost: it held the light's bytes as they were at C, and a placed light couldn't be copied.)
+// (Changed 2026-11-17: it held the light's bytes as they were at C, and a placed light couldn't be copied.)
 struct LightClipboard
 {
 	bool have = false;
@@ -777,7 +777,7 @@ bool SelectedLight(size_t *index)
 
 // V with a PLACED light copied (FUN_004ac080 -> FUN_004abb00, light_paste.h): the Name Object box with Light<n> as its text (FUN_004ab980: the first number no object's name has, capitals not
 // mattering); Cancel makes nothing; a name an object has gives "The name of the object has already been used." (Re-enter / Cancel, FUN_004d4e00); then the new placed object at the camera's
-// place (ViewFilePlace: the camera divided by the level's scale, cut toward 0) turned as the camera is, and it is the one selected. (Added 2026-11-17 by Frost.)
+// place (ViewFilePlace: the camera divided by the level's scale, cut toward 0) turned as the camera is, and it is the one selected. (Added 2026-11-17.)
 void NameInUseBox(std::string const &typed, std::function<void(std::string const &)> const &named);
 
 static void PasteNamedPlacedLight(std::string const &typed)

@@ -4,7 +4,7 @@
 // and that module must be Windows' own or Microsoft's: a valid signature (in the file, or in Windows' own catalogs, as System32's files are signed) whose signer
 // is "Microsoft Windows", "Microsoft Windows Publisher" or "Microsoft Corporation". "Microsoft Windows Hardware Compatibility Publisher" is NOT one: it is
 // Microsoft's stamp over a hardware maker's driver code (an Intel or NVIDIA decoder), not Microsoft's code. A folder proves nothing (System32 holds DriverStore,
-// and old codec installers wrote there). Written 2026-11-22 for AVP_OpenInteng, on Bishop 2's order (the Video mode review, (a)), from
+// and old codec installers wrote there). Written 2026-11-22 for AVP_OpenInteng, on the order (the Video mode review, (a)), from
 // the owner's PC's own registrations (AvP-docs tools/vasquez/mf/mf-survey-2026-11-22-x86.tsv). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The check asks nothing of the network: a signature is checked from what is on the PC (no revocation list is fetched).
@@ -89,7 +89,7 @@ namespace host
 	// in that order; one whose registered module isn't Microsoft's is passed over unmade; one made is kept only if its code and everything its making and its
 	// SetInputType(native) loaded are Microsoft's, and is otherwise shut down. The first kept is in *decoder, its input type set. False, with the reason in
 	// *why, when none is. *said (when given) gets a line for each decoder looked at; *chosen (when given) names the chosen one
-	// THE DECODER IS DRIVEN BY THE EDITOR ITSELF (card 2c, 2026-11-23, Bishop 2's order for alpha.6: "the one window left" closed): the one chosen here is
+	// THE DECODER IS DRIVEN BY THE EDITOR ITSELF (card 2c, 2026-11-23, the order for alpha.6: "the one window left" closed): the one chosen here is
 	// fed the stream's compressed samples by video_import.cpp (ProcessInput / ProcessOutput, then Windows' own Video Processor MFT or Audio Resampler), and the
 	// source reader reads each stream at its own native type, so it makes no decoder at all and Media Foundation never picks one. (Before, the chosen decoder was
 	// registered for this process for the reader to make, and had the reader's SetInputType on it ever failed, Media Foundation would have gone on to the next

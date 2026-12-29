@@ -156,7 +156,7 @@ int main(int argc, char **argv)
 		host::LightData const dropped = Light(&after, now - 2);
 
 		// inteng's clipboard is the light itself (DAT_00703e50 = its record, 0x4ad4b4): V pastes its numbers as they are when V is pressed, the spread made larger after C too
-		// (changed 2026-11-17 by Frost, with the clipboard: it compared with the light as it was at C)
+		// (changed 2026-11-17, with the clipboard: it compared with the light as it was at C)
 		Check(At(pasted, 52) == At(now1, 52) && At(pasted, 56) == At(now1, 56) && At(pasted, 60) == At(now1, 60) && At(pasted, 64) == At(now1, 64) && At(pasted, 68) == At(now1, 68),
 			"the last light made is a paste of the chosen light as it is when V is pressed (its spread the larger one)");
 

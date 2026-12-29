@@ -1,4 +1,4 @@
-// See shape_thumb_render.h. Written 2026-12-19 by Vasquez for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam). AVP_OpenInteng's own
+// See shape_thumb_render.h. Written 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE OPENGL SIDE (Linux; Windows builds shape_thumb_render_d3d.cpp). The same picture: the shape's batches drawn twice as large (192 x 192) with a depth buffer, both

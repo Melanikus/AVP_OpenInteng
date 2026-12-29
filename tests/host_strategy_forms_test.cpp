@@ -58,7 +58,7 @@ static bool ShownAt(host::StrategyFormRow const &row, int32_t kind, std::vector<
 	return !row.shown || row.shown(kind, payload);
 }
 
-// THE OBJECTS' ROWS (Dietrich, strategy_forms_objects.cpp): each kind's rows in their order, with the fields, bits, ranges and page actions of its page (strategy_views.cpp), and
+// THE OBJECTS' ROWS (strategy_forms_objects.cpp): each kind's rows in their order, with the fields, bits, ranges and page actions of its page (strategy_views.cpp), and
 // every field one the model knows for that kind (so a misspelt name can't make a row that writes nothing)
 static void ObjectsRows()
 {
@@ -208,7 +208,7 @@ int main()
 	hasForm[61] = true;
 	hasForm[66] = true;
 	hasForm[68] = true;
-	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): The since 11-25 (the split with Drake)
+	hasForm[51] = true;   // 51 Lift (and 57 Airlock, which is a 51): a form since 11-25 (the split)
 	// modules: 51, 50, 57, 59, 54, 75, 64
 	hasForm[75] = true;   // Fan (2026-11-24)
 	hasForm[54] = true;   // Platform Lift (2026-11-24)

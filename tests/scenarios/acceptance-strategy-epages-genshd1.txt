@@ -14,7 +14,7 @@ wait 400
 click-win 500 300 right
 click-popup 3
 wait 400
-# (2026-11-24, Dietrich: 62 edits in a form, the owner's; its Extra data... button is the page's E, and the form comes back after the E page or its message)
+# (2026-11-24: 62 edits in a form, the owner's; its Extra data... button is the page's E, and the form comes back after the E page or its message)
 expect-dialog med02L : Placed Object
 click-button Extra_data...
 wait 300

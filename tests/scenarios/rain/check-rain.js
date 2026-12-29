@@ -17,7 +17,7 @@ const fs = require('fs');
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
 const kRainNameBytes = 64;                           // AVPXRAIN's name field: the name, a NUL, then zeros
-const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes; // AVPXRAIN version 1, 84 bytes (openinteng/modes/object-placement/avpx_rain.h, agreed with Frost)
+const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes; // AVPXRAIN version 1, 84 bytes (openinteng/modes/object-placement/avpx_rain.h, agreed)
 
 function refuse(why) {
 	console.log('check-rain: FAILED: ' + why);
@@ -117,7 +117,7 @@ function chunks(data, start, end, what, four) {
 const countText = process.argv[2];
 // w= the named module's wind, restw= every other rain module's, as the editor wrote them (2026-12-01, each room's wind): <toward>/<lean> in whole
 // degrees (then version 3, exactly that wind), or none (no wind of its own: version 1 or 2, AvPx's own drift). With them, i= and rest= take version 3 too.
-// Only these hold a wind to 0-359 and 0-30: a record read from a file may hold anything (Frost: AvPx rains it straight down), so v3= and wind= don't
+// Only these hold a wind to 0-359 and 0-30: a record read from a file may hold anything (AvPx rains it straight down), so v3= and wind= don't
 let wantI = null, wantRest = null, wantNumbers = null, wantV3 = null, wantW = null, wantRestW = null;
 const wantWind = [];
 const plain = [];

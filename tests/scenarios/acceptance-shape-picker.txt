@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first; 2026-11-23, THE PLACEMENT PICKER: the owner's wishlist item 8, "placeables ... will show in a AxB column little 3d thumbnails to pick
 # and place"; "The little 3d view picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; the answers 11-23: "Grid replaces it", "With
-# textures now"; Bishop 2's spec v1 with the changes a-h, AvP-docs director/alpha6-wishlist.md item 8).
+# textures now"; the spec v1 with the changes a-h, AvP-docs director/alpha6-wishlist.md item 8).
 # Object Placement > Create > With shape > Choose (0x32) opens the picker in place of inteng's one-at-a-time Shape Chooser (Replace shape keeps that one): a grid of
 # every shape file the editor's lookup order finds (ShapeFolder=, <game>\Tools\shape_rifs, <game>\shape_rifs: openinteng/modes/shape-mode/shape_search.h), only the first folder's file
 # of a name, each drawn small and textured from the 45-degree corner with its name under it. A file that can't be drawn shows its name and why, never skipped. A click

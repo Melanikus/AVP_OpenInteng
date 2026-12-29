@@ -1,4 +1,4 @@
-// avpx_rain.h: THE RAIN (AvPx) a level's modules hold, the owner's addition (2026-11-29, through Bishop: "So rain would be really a module flag, not a global
+// avpx_rain.h: THE RAIN (AvPx) a level's modules hold, the owner's addition (2026-11-29: "So rain would be really a module flag, not a global
 // flag like stars", "In the module's own properties", "Inside each ticked module", "Yes, a fifth module flag"). Strategy Data's Module flags page ticks it, as a
 // fifth flag after Fogged: "Rain (AvPx)" in Add Flag and Remove Flag, and a row under "Flags for <name> :". Written 2026-11-29 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -7,13 +7,13 @@
 // WHERE IT LIVES: one AVPXRAIN record for each ticked module, in AvPx's own block, AVPXDATA (avpx_data.h), beside the water's records. Only AvPx reads it;
 // Steam's AvP never looks inside, and the module's own flags (MODFLAGS) are never touched: that word has no bit free (AvPx refuses its low bits, and retail
 // copies it into the module's flags as the level runs).
-//   AVPXRAIN version 1 (agreed with Frost, 2026-11-29; AvP-docs review/rain-module-flag-drake.md section 3; AvP-docs tools/frost/ghost/ghost-append.js
+//   AVPXRAIN version 1 (agreed, 2026-11-29; AvP-docs review/rain-module-flag-drake.md section 3; AvP-docs tools/frost/ghost/ghost-append.js
 //   "rain <index> <name>" writes it): 84 bytes, its 12-byte heading included:
 //     version (1), the module's object number (its OBJHEAD1 index_num, 0 to 65535), then 64 bytes: the module's name (1 to 63 printable letters), a NUL, zeros
 //   The number alone could point at another module once a module is deleted and its number used again, so AvPx takes a record only when the object with that
 //   number is a module and its name is the record's, byte for byte; a renamed or deleted module's rain is left out, in words.
 //   AVPXRAIN version 2 (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per raining room";
-//   agreed with Frost and Dietrich): 88 bytes, version 1's fields at their places, then the module's INTENSITY:
+//   agreed): 88 bytes, version 1's fields at their places, then the module's INTENSITY:
 //     version (2), the object number, the 64-byte name, then intensity: drops per 100 square metres, in hundredths (a whole number, no float in the file),
 //     from kRainLeastIntensity (0.01) to kRainMostIntensity (1000); kRainDefaultIntensity (2.44) is the light rain AvPx has always made, Colony's 1 drop per
 //     41 square metres (2.439), to the nearest hundredth.
@@ -185,7 +185,7 @@ namespace host
 	std::vector<RainModule> RainModules_Pick(RainRead const &read, std::map<int32_t, std::string> const &liveNames, std::vector<RainModule> const &picked, bool add,
 	                                         RainAsk const &asked, size_t *changed, size_t *leftAsTheyAre);
 
-	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01; Bishop: "the preview shows exactly what the game rains"): of the records AvPx
+	// THE RECORD THE GAME TAKES, for each room (the rule from the pin, 12-01: the preview shows exactly what the game rains): of the records AvPx
 	// keeps (RainRead::asAvPx), in file order, the first of each number whose name is its module's now (liveNames: object number to name). A room with no such
 	// record rains nothing. In the order the game takes them; a held-back one is as AvPx rains it, straight down
 	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames);

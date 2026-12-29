@@ -1,4 +1,4 @@
-// water_look.h: THE LEVEL EDITOR'S WATER, AS IT LOOKS AND AS IT MOVES (the owner, 2026-12-01, through Bishop: "how hard is it to toggle water visibility in object
+// water_look.h: THE LEVEL EDITOR'S WATER, AS IT LOOKS AND AS IT MOVES (the owner, 2026-12-01: "how hard is it to toggle water visibility in object
 // mode? We don't want deformable water, just animated smoothly, same for waterfall"; "make it so the water is not deformable by map, but double clicking anywhere in
 // the water surface in inteng makes a dip/starts ripples like a marine had jumped into the water"; "And if you drag it should deform too"; "Anywhere in the volume,
 // when it's selected, right, not all the time"). Written 2026-12-01 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,

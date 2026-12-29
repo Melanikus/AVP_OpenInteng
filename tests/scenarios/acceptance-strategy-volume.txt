@@ -109,7 +109,7 @@ expect-dialog-kind confirm
 click-button Yes
 expect-dialog Select Strategy
 click-button Volume_of_Death
-# (2026-11-24, Dietrich: a Volume of Death edits in a form, the owner's: it opens after the assign, where the view did; its Edit Volume button is the page's V, and the
+# (2026-11-24: a Volume of Death edits in a form, the owner's: it opens after the assign, where the view did; its Edit Volume button is the page's V, and the
 # form comes back when the editor ends)
 expect-dialog ZoneVO : Volume of Death
 expect-status The object has a new strategy

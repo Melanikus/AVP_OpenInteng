@@ -368,7 +368,7 @@ namespace host
 		}
 
 		// A name longer than the old one is taken, as inteng takes it: the header is written at the size the library writes it for the new name (below). Until 2026-11-17
-		// (Drake, after cefa2e9c; Bishop / Dietrich) a name had to fit the room the old one left, a limit of ours only.
+		// (after cefa2e9c) a name had to fit the room the old one left, a limit of ours only.
 
 		// No other object has the name already, in capitals or not
 		List<Object_Chunk *> all;
@@ -389,7 +389,7 @@ namespace host
 		// The level made again with the object's header at the size the game's library writes it for the new name (object_edit.h RenameObject, a structural edit through
 		// ReplaceLevel: every Chunk * handed out before is gone, so the caller builds its lists again). Until 2026-11-17 the name was written into the old header's room
 		// (SetPayload) and the library's copy renamed: the header's bytes and the library's chunk were then of different sizes, and after a save the level paired with
-		// neither the prepared bytes nor its own image, so every later save was refused (strategy-data.md S-35a; Drake).
+		// neither the prepared bytes nor its own image, so every later save was refused (strategy-data.md S-35a).
 		ObjectEditResult const result = RenameObject(store, id, name, newId);
 
 		if (result != ObjectEditResult::Done)

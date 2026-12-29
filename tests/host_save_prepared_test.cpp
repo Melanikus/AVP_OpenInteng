@@ -322,7 +322,7 @@ static void HeldIsTheFileWritten(OpenLevelFile &level, std::string const &path, 
 
 // An object taken out of the level, a save, a second object taken out, a save again: both edits and both saves are made, and the second copy has neither object. Until
 // 2026-11-17 the save paired the editor's tree with the prepared bytes only; once an object was taken out they no longer paired, the level was left unpaired, and the second
-// delete and the second save were refused. The info lines say where the prepared level's chunks differ from the level as held. (Added 2026-11-17 by Frost, the report
+// delete and the second save were refused. The info lines say where the prepared level's chunks differ from the level as held. (Added 2026-11-17, the report
 // from close-out F-1.)
 static void DeletedThenSaved(char const *levelPath, char const *first, char const *second)
 {

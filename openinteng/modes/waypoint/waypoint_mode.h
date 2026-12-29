@@ -94,7 +94,7 @@ namespace host
 		// Mode 0: the picked module (inteng's DAT_0091bed4: a module of the current AI module, or another AI module's master), or -1
 		int32_t PickedModule() const { return picked; }
 
-		// MULTI-MODULE SELECTION (2026-11-19, the owner's ask through Bishop: "select multiple modules and apply to them", "Inteng hides unselected modules"; a named difference):
+		// MULTI-MODULE SELECTION (2026-11-19, the owner's ask: "select multiple modules and apply to them", "Inteng hides unselected modules"; a named difference):
 		// - mode 0's Ctrl+click (SelectToggle) adds the clicked module's AI module (its master) to the SET, or takes it out; the first one starts the set from the pick's AI module. A plain
 		//   click (Click) clears the set, and so does the screen's entry; Shift is not touched. The set's AI modules are painted RED, as inteng paints its pick.
 		// - Show Alien / Ground Waypoints (3 / 4) opens the picked AI module as inteng's, and SHOWS every other AI module of the set with it: its modules are not hidden (ShownGroup) and its

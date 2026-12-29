@@ -87,7 +87,7 @@ foreach ($test in $tests) {
         $words = @($lines | Where-Object { $_ -notmatch '^#' } | Select-Object -First 1)
         if ($words.Count -gt 0 -and "$($words[0])" -match '\{LEVELS\}|\{MODELS\}|\{LEVEL:') { $needsGame.Add($name); continue }
         # {OUT} is a scratch folder of the test's own, made afresh for each run (as the team's tools/hicks/run-editor-tests.sh gives it: Frost,
-        # 2026-11-23, Bishop 2's card, CI run 45216374248 failed host_shape_import_read_test and host_shape_search_test, whose runargs is "{OUT}"
+        # 2026-11-23, the card, CI run 45216374248 failed host_shape_import_read_test and host_shape_search_test, whose runargs is "{OUT}"
         # alone). Any other argument isn't known here, and a test run without what it asks for would test nothing, so it fails.
         $unknown = @()
         if ($words.Count -gt 0) {

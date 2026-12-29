@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first; 2026-11-22) for the owner's "Priority is my waypoint all maps, I want to see it working and I want to use it and I want to finish a few maps to look
-# for bugs" (Bishop 2's relay): Waypoint mode > Alien auto waypoint > All stock maps (AvP-docs director/plan-all-stock-maps.md, the revision of 22:20; its red-first host case,
-# R6 and R8; Bishop 2's screen checks for the owner's recording). Run on THREE of the 22 Marine and Predator levels: the shard's private data copy holds only those three, so the
+# for bugs" (the relay): Waypoint mode > Alien auto waypoint > All stock maps (AvP-docs director/plan-all-stock-maps.md, the revision of 22:20; its red-first host case,
+# R6 and R8; the screen checks for the owner's recording). Run on THREE of the 22 Marine and Predator levels: the shard's private data copy holds only those three, so the
 # run finds the other 19 missing (Skipped, named):
 #   Hangar, stock: CHANGED (alien waypoints in AI modules that had none, Rebellion's own networks kept), with a new .rif.bak of its stock bytes;
 #   Derelict, holding stock Derelict_A's bytes (not Steam's own Derelict, as the owner's edited one or a stranger's is: R6, R8): CHANGED, behind a .rif.bak of THOSE bytes;

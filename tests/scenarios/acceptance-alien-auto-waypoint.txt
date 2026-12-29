@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-20, THE OWNER'S WORD through Bishop: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with environment or modules and
+# ACCEPTANCE (red first; 2026-11-20, THE OWNER'S WORD: "I want the auto waypoint to say "Alien auto waypoint" and be a drop down with environment or modules and
 # accept a string of multiple modules"; alien_auto_waypoint.h): with AutoPlot=1, Waypoint mode's first bar has ONE menu of ours, "Alien auto waypoint", a drop-down with Environment
 # (every AI module of the level) and Modules (a line dialog, inteng's own TEXT kind, that takes several module names, started with the Ctrl+click set's names or the picked module's), in
 # place of the three Auto-plot items. A typed name the level has no module for is NAMED on the status line and NOTHING is plotted; Ok on the picked module's name plots its AI module, as

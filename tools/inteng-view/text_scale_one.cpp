@@ -1,5 +1,5 @@
 // text_scale_one.cpp: the editor's text scale fixed at 1.0 (openinteng/engine/core/text_scale.h), for the viewer's panel test: the real text_scale.cpp reads the settings file with Windows calls the viewer does not have.
-// The places the panel pass asks for are the same in the editor's pixels and the window's. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
+// The places the panel pass asks for are the same in the editor's pixels and the window's. Written 2026-12-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 #include "text_scale.h"
 
 namespace host

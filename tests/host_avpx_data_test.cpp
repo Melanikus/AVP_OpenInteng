@@ -1,5 +1,5 @@
 // host_avpx_data_test.cpp: AvPx's own block (avpx_data.h) and its water surfaces (avpx_water.h) as BYTES, with no level open and no window: levels made here, byte
-// by byte. The owner, 11-29, through Bishop: "code only and necessary unit tests so we can validate" and, for this block, "the reader on bad bytes". It holds:
+// by byte. The owner, 11-29: "code only and necessary unit tests so we can validate" and, for this block, "the reader on bad bytes". It holds:
 //   THE BLOCK: a level with no AvPx data reads none and is written back byte for byte; a block is read record by record and written back byte for byte; it moves
 //   to the end of the level and the file's size is put right; an empty one goes away; every size that can't be real (0, 11, not a multiple of 4, past AVPXDATA's
 //   end) and two AVPXDATA make the editor refuse to change it; a record to be written that isn't whole is refused; a swap fills the places in order.
@@ -529,7 +529,7 @@ static void TheWater()
 		host::WaterSurfaces_ToImage(two, read.surfaces, &made, &why) == host::WaterResult::TwoContainers, "two AVPXDATA: the first's surface shown, a write refused");
 }
 
-// An AVPXRAIN version 2 (the owner's rain intensity, 11-30; agreed with Frost and Dietrich): version 1's fields at their places, then the intensity in hundredths
+// An AVPXRAIN version 2 (the owner's rain intensity, 11-30; agreed): version 1's fields at their places, then the intensity in hundredths
 // of a drop per 100 square metres. size: the body's own, or another to make a record of the wrong size
 static Bytes RainV2(int32_t index, char const *name, int32_t intensity, int32_t version = 2)
 {
@@ -887,7 +887,7 @@ static void TheWind()
 
 // THE RECORD THE GAME TAKES, AND THE WIND GIVEN ONLY TO IT (the NIT 1 on acce9e99, the order 12-01: "make it change the record the game reads (the
 // first), and leave the other as it is, with words"). AvPx takes, for each number, the first record in file order that passes every check, its name its
-// module's included (Frost, from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
+// module's included (from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
 // wind AvPx rains straight down is such a record (held back by the editor), a version 4 isn't. Two records for one module are hand-made or hostile (Tao 3).
 // Added 2026-12-01
 static void TheRecordTheGameTakes()
@@ -939,7 +939,7 @@ static void TheRecordTheGameTakes()
 	Check(changed == 2 && rooms == 2 && left == 0, "the wind to every rain room: both rooms changed (2 of 2), none left (" + std::to_string(changed) + " of " +
 		std::to_string(rooms) + ", " + std::to_string(left) + " left)");
 
-	// C. A NAME THAT ISN'T ITS MODULE'S FIRST: the game leaves that record out and takes the next of its number (Frost: only a record that passed every
+	// C. A NAME THAT ISN'T ITS MODULE'S FIRST: the game leaves that record out and takes the next of its number (only a record that passed every
 	// check counts as its number's)
 	Bytes const staleHeld = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ RainV3(8, "old_room", 244, 400, 10), second })) });
 

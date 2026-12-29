@@ -5,7 +5,7 @@
 // stand spot), but B's plan had no door box where A's aliens come in, so the lane stopped there. Pure: no level, no game. Written 2026-11-20 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE RULE (agreed with Dietrich 11-20): B gets an ARRIVAL for each such exit of A, an exit of B's plan after B's own (the level's), so B's plan makes a door box where A's
+// THE RULE (agreed 11-20): B gets an ARRIVAL for each such exit of A, an exit of B's plan after B's own (the level's), so B's plan makes a door box where A's
 // aliens arrive and its lanes run on from there. NOT where B names A at no doorway at all (a one-way doorway): arrivals there measured worse twice on the whole level
 // (08552b37 on 3b38b0ca; on b6eac9c3 BLOCK-05 refused over the 99-box cap and 35 more stall or back places), the gate takes those doorways from A's side, and the planner's
 // own rules since hold most of them. The arrival:

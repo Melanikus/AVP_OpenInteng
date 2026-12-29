@@ -5,27 +5,27 @@
 //      ... tracksound <name>|<index>|<wav>|<inner>|<outer>|<volume>|<pitch>|<flags>   ... notracksound <name>|<index>   ... trackpivot <name>|<section>|<sx>|<sy>|<sz>|<ex>|<ey>|<ez>   ... at <name>|<x>|<y>|<z>   ... near <name>|<x>|<y>|<z>|<within>   ... up <name>|<ux>|<uy>|<uz>|<within>
 //      ... touching <name>|<px>|<py>|<pz>|<nx>|<ny>|<nz>|<within> (the object's box meets the surface through that point: see CheckTouching)
 // CHECKS: the copy is read by the game's loader; for "gone <name>" no object of the copy (module or placed object) has that exact name; for "kept <name>" one has; for
-// "track <name>" the object of that name holds a track of its own (OBJTRAK2), for "notrack <name>" it holds none (added 2026-11-17 by Frost, OP-20 / OP-21).
+// "track <name>" the object of that name holds a track of its own (OBJTRAK2), for "notrack <name>" it holds none (added 2026-11-17, OP-20 / OP-21).
 // For "alt <name>=<count>,<group>" the object's alternate locations (its ALTLOCAT, read by alt_locations_edit.cpp's loader from the copy the game's loader took) are that many, in that group
-// (added 2026-11-17 by Drake, OP-34..38).
+// (added 2026-11-17, OP-34..38).
 // For "tracksound" the object of that name holds the track sound with that index (TRAKSOUN: 0 the sound, 1 the start sound, 2 the end sound) and it has exactly that wav name
-// and those numbers, as the file holds them (the ranges in the file's units). Added 2026-11-17 by Vasquez (Track Editing T-1: the Sound Edit window's OK reaches the save).
+// and those numbers, as the file holds them (the ranges in the file's units). Added 2026-11-17 (Track Editing T-1: the Sound Edit window's OK reaches the save).
 // For "notracksound <name>|<index>" the object of that name exists and holds no track sound with that index (TB-T1: Cancel on a sound Edit made adds none).
 // For "trackpivot <name>|<section>|<sx>|<sy>|<sz>|<ex>|<ey>|<ez>" the object's track has that section, its pivot from (sx sy sz) to (ex ey ez) (T-2: Shift+T moves a track onto its object).
 // For "at <name>|<x>|<y>|<z>" the object's place is exactly (x y z).
 // For "near <name>|<x>|<y>|<z>|<within>" each of the object's three numbers is at most <within> from (x y z), for a place the engine's dynamics chose: they step by the frame's own
-// time (NormalFrameTime), so where a dropped object lands varies a little from run to run (added 2026-11-17 by Drake, OP-47: Gravity's landing place reaches the save).
+// time (NormalFrameTime), so where a dropped object lands varies a little from run to run (added 2026-11-17, OP-47: Gravity's landing place reaches the save).
 // For "nostrategy <name>" the copy has a holder of that exact name (a module or placed object, a virtual object, an enemy or generator, or a placed hierarchy: the first in that order, as the
-// strategy lookup finds them) and it holds no strategy: Delete Strategy took its AVPSTRAT and kept the holder (added 2026-11-17 by Bishop, S-39 on virtual objects and placed hierarchies).
-// For "starts <count>" the copy holds that many player starts; for "startnear <n>|<x>|<y>|<z>|<within>" the n-th (from 1, the file's order) is within <within> of (x y z) (added 2026-11-18 by
-// Drake, OP-29); for "startmatrix <n>|<m11>|...|<m33>" the n-th holds exactly that 3 x 3 of 16.16 numbers, row by row (added 2026-11-29 by Frost).
+// strategy lookup finds them) and it holds no strategy: Delete Strategy took its AVPSTRAT and kept the holder (added 2026-11-17, S-39 on virtual objects and placed hierarchies).
+// For "starts <count>" the copy holds that many player starts; for "startnear <n>|<x>|<y>|<z>|<within>" the n-th (from 1, the file's order) is within <within> of (x y z) (added 2026-11-18,
+// OP-29); for "startmatrix <n>|<m11>|...|<m33>" the n-th holds exactly that 3 x 3 of 16.16 numbers, row by row (added 2026-11-29).
 // For "modflags <name>|<mask>|<word>" (two hex numbers, 1 to 8 digits) the module of that exact name has a MODFLAGS (in its MODULEDT) whose flag word, ANDed with the mask, is the word: what Strategy
-// Data's flag page sets (Airduct 80000000, Stair 40000000, Sky Visible 20000000, Fogged 10000000) reached the save (added 2026-11-18 by Bishop, strategy-data.md S-28 / S-29 / S-30).
+// Data's flag page sets (Airduct 80000000, Stair 40000000, Sky Visible 20000000, Fogged 10000000) reached the save (added 2026-11-18, strategy-data.md S-28 / S-29 / S-30).
 // For "sameshape <a>|<b>" both objects are in the copy and the game's loader gives them the SAME shape (Object_Chunk::get_assoc_shape: one shape chunk, its SHPHEAD1 number said in the
-// words): a copy made of an object's own shape is that shape, not another part of its file (added 2026-11-23 by Vasquez: Create Duplicate made office's gamebox, the offbits part "Game",
+// words): a copy made of an object's own shape is that shape, not another part of its file (added 2026-11-23: Create Duplicate made office's gamebox, the offbits part "Game",
 // into a copy of "Aerosol", the file's first part, by the file's name; inteng makes it by the shape's number).
 // For "shapefile <object>|<file>" the object's shape is an outside shape of that file (the Shape Chooser's name for it: the SHPEXTFN's stem, any capitals); for
-// "shapefiles <file>|<count>" the copy holds exactly that many outside shapes of that file (added 2026-11-23 by Vasquez, the placement picker: a file it brings in
+// "shapefiles <file>|<count>" the copy holds exactly that many outside shapes of that file (added 2026-11-23, the placement picker: a file it brings in
 // is the one placed, and a shape the level held is placed by its number, with no second copy).
 // Gives back 0 only if every check passed.
 
@@ -214,7 +214,7 @@ static void CheckAt(OpenLevelFile &level, std::string const &asked)
 
 // "up <name>|<ux>|<uy>|<uz>|<within>": the object's UP as the game draws it is (ux uy uz) thousandths, each within <within> thousandths: its local (0, -1, 0) (the world is y down)
 // turned by its OBJHEAD1 turn (x y z w) with the turn's own matrix R, which is what the game's loader (QuatToMat of (-x, -y, -z, w)) and _RotateVector give (openinteng/modes/object-placement/surface_place.h).
-// For placement mode's turn (P3: the base flat on a wall or floor). Added 2026-11-18 by Vasquez.
+// For placement mode's turn (P3: the base flat on a wall or floor). Added 2026-11-18.
 static void CheckUp(OpenLevelFile &level, std::string const &asked)
 {
 	std::vector<std::string> const fields = BarFields(asked, 5);
@@ -739,7 +739,7 @@ int main(int argc, char **argv)
 		else if (what == "shapefile" || what == "shapefiles")
 		{
 			// shapefile <object>|<file>: the object's shape is an outside shape OF THAT FILE; shapefiles <file>|<count>: the copy holds exactly that many outside
-			// shapes of that file, so a shape placed by its number (the level held it) made no second copy (added 2026-11-23 by Vasquez, the placement picker).
+			// shapes of that file, so a shape placed by its number (the level held it) made no second copy (added 2026-11-23, the placement picker).
 			// The file as the Shape Chooser names it (shape_chooser.h: the SHPEXTFN cut to its stem, without folder or ending), any capitals.
 			std::vector<std::string> const words = BarFields(argv[a + 1], 2);
 			std::vector<host::ShapeChoice> outside;
@@ -825,7 +825,7 @@ int main(int argc, char **argv)
 		else if (what == "specialalt")
 		{
 			// <name>=<count>,<group>: a SPECIAL object of that name (a generator, a bad guy, a sound, a particle generator), its ALTLOCAT where the game reads a special's (special_alt_edit.h;
-			// added 2026-11-17 by Drake, OP-34..38 for specials)
+			// added 2026-11-17, OP-34..38 for specials)
 			std::string const words = argv[a + 1];
 			size_t const equals = words.rfind('=');
 			int count = -1, group = -1;
@@ -852,7 +852,7 @@ int main(int argc, char **argv)
 		else if (what == "starts" || what == "startnear")
 		{
 			// "starts <count>": the copy holds that many player starts (AVPSTART); "startnear <n>|<x>|<y>|<z>|<within>": the n-th of them (from 1, in the file's order, the order inteng's
-			// FUN_00422110 numbers them "Player Start %d" in) is within <within> of (x y z) on each axis, the file's units (added 2026-11-18 by Drake, OP-29)
+			// FUN_00422110 numbers them "Player Start %d" in) is within <within> of (x y z) on each axis, the file's units (added 2026-11-18, OP-29)
 			std::vector<host::SpecialObject> specials;
 			std::vector<host::SpecialObject> starts;
 			bool const read = host::SpecialObjects_Read(&copy, &specials) == host::SpecialResult::Done;
@@ -906,7 +906,7 @@ int main(int argc, char **argv)
 		else if (what == "startmatrix")
 		{
 			// "startmatrix <n>|<m11>|<m12>|...|<m33>": the n-th player start (from 1, the file's order) holds exactly that 3 x 3 of 16.16 numbers, row by row, the matrix the game
-			// takes as the player's whole frame (movable_special.cpp). Added 2026-11-29 by Frost: the owner's "it should always spawn aligned to the world regardless of camera position"
+			// takes as the player's whole frame (movable_special.cpp). Added 2026-11-29: the owner's "it should always spawn aligned to the world regardless of camera position"
 			std::vector<host::SpecialObject> specials;
 			std::vector<host::SpecialObject> starts;
 			bool const read = host::SpecialObjects_Read(&copy, &specials) == host::SpecialResult::Done;

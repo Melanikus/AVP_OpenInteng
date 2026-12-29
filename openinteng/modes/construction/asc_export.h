@@ -5,7 +5,7 @@
 // WHAT IS HERE AND WHAT IS NOT. Everything below is the number-making of FUN_00506f90 (Write Asc File) and FUN_00506b00 (one object), as read in
 // re-tools\projects\vasquez-inteng\out (menu-reads-2.txt:11242-11623, menu-reads-5.txt, the object part). It makes numbers, never text: the
 // words and spacing of each line (header, "Tri-mesh, Vertices: %d     Faces: %d", "Vertex %d: ...", "Face %d: ...") are NOT here, because which
-// string each sprintf call uses is still being read (Vasquez: the raw bytes before the calls at 0x507054, 0x506b2a, 0x506b9e, 0x506d42 and the
+// string each sprintf call uses is still being read (the raw bytes before the calls at 0x507054, 0x506b2a, 0x506b9e, 0x506d42 and the
 // face loop). No .asc is written until they are, and the menu items stay [wip].
 //
 // WHAT FUN_00506f90 DOES, as far as it is read:

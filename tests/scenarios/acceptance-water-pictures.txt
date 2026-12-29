@@ -1,4 +1,4 @@
-# THE WATER'S PICTURES, SEEN AS THEY ARE PICKED, AND WATER OPTIONS (AvPx) (the owner, 2026-12-01, through Bishop: "When you create the water there is a dropdown texture
+# THE WATER'S PICTURES, SEEN AS THEY ARE PICKED, AND WATER OPTIONS (AvPx) (the owner, 2026-12-01: "When you create the water there is a dropdown texture
 # picker yes? I want to see the textures", "in object placement put 'Water Options' (AVPx)", "With texture only for now, but show texture also when creating it", the show
 # and hide "Put it in Water Options too"). On a private copy of stock Derelict (acceptance-water-pick's): Create > Water Surface (AvPx) shows the pictures themselves,
 # AvPx's five stock waters and then the level's own, as Texture Map's chooser grid; the pointer over one says its words and size; a click picks stock water 2. Then Object

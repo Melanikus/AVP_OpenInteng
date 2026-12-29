@@ -1,4 +1,4 @@
-// See screen_picture.h. Written 2026-12-19 by Vasquez for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam). AVP_OpenInteng's own
+// See screen_picture.h. Written 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece B: the editor's drawing behind the render seam). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE OPENGL SIDE (Linux; Windows builds screen_picture_d3d.cpp). Windows keeps its own screen composer, so what is shown can differ from what Direct3D drew,

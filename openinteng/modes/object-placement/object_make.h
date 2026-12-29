@@ -118,7 +118,7 @@ namespace host
 
 	// The parts of an object its caller has worked out: Light Sourcing's paste of a placed light (light_paste.h; inteng's FUN_004abb00). shapeNumber: the level's shape with that number (its SHPHEAD1's
 	// own), not a name; headerFlags: the OBJHEAD1's flags; strategy: the AVPSTRAT's bytes after its heading (52: a kind 62); after: one whole chunk, its heading and all, put after the project data
-	// (the PLOBJLIT). The header's other numbers and the notes are a new object's, as CreateObjectFromShape makes them. (Added 2026-11-17 by Frost.)
+	// (the PLOBJLIT). The header's other numbers and the notes are a new object's, as CreateObjectFromShape makes them. (Added 2026-11-17.)
 	struct ObjectParts
 	{
 		int32_t shapeNumber = -1;

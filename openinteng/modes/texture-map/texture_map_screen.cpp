@@ -178,7 +178,7 @@
 #include "window_turn.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
 #include "texture_multi_copy.h"
-#include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
+#include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5)
 #include "bitmap_add.h"          // BitmapList_Entries: the level's own pictures, by the names its list gives them
 #include "panel_paint.h"         // PanelPaint_SafeText: a picture's name is hostile text
 #include "texture_add.h"         // TextureAdd_GamePicture: a picked picture of the game's added to the level's list
@@ -3288,7 +3288,7 @@ void TextureMapTypedAnswer(std::string const &typed)
 
 // The Texture Map commands that act on the whole selection at once: X-Flip (inteng command 6), Y-Flip (7) and the two turns (0x19, 0x1b). inteng (FUN_0054d260, menu-reads-1-full.txt:9685-9770)
 // does nothing at all when nothing is selected, otherwise marks the level changed and runs FUN_00570f40 over every selected polygon with the texture window's numbers; the maths is
-// model::FlipU / FlipV / TurnA / TurnB (Vasquez, 70d4da7), put back through UvEdit_WritePolygons, one atomic write for each shape. THE WINDOW is inteng's own: the texture screen's state keeps a window
+// model::FlipU / FlipV / TurnA / TurnB (70d4da7), put back through UvEdit_WritePolygons, one atomic write for each shape. THE WINDOW is inteng's own: the texture screen's state keeps a window
 // that FUN_00555cd0 + FUN_00555dd0 set at the start to the WHOLE of its current texture, the smallest texture number the level loaded (listing-all-4.txt:20948-21165: +8, +0xc = 0, +0x10 = width + DAT_00914d30,
 // +0x14 = height + DAT_00914d30, +0x48 and +0x4c their differences), and every selected polygon is moved over that one window whatever picture it uses. The editor has no texture screen yet, so
 // the window stays what it is at the start: the whole of the lowest-numbered picture the level's shapes use (named approximation of "the smallest loaded texture number"), DAT_00914d30 (the "Add 1 to
@@ -7196,7 +7196,7 @@ static void TextureCopyObjectClicked(uint8_t const *target)
 
 // THE TEXTURE CHOOSER (Select Texture 0x2a, also the texture window's Texture > Select; FUN_005575a0): inteng's grid of the level's textures over the view; a
 // left click picks one (the same "set this texture" as Next and Prev: every selected polygon takes it and it becomes the current one); Esc cancels.
-// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner, through Bishop: "Every texture picker on open inteng should show every texture we have availible";
+// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner: "Every texture picker on open inteng should show every texture we have availible";
 // "for other texture pickers, starting with map textures followed by the rest"; plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md):
 // the long scrolled picture grid the water pickers use (water_picture_grid.h), this level's own list first, then every environment picture of the game's. A
 // pick of one the level hasn't got is added to its list first (texture_add.h), as Texture Map's import adds one; what a pick does to the polygons is inteng's.
@@ -9911,7 +9911,7 @@ void TextureMapClicked(host::PickReport const &report, bool deselect)
 	}
 
 	// An IMPORTED shape (a SHPEXTFL: 16 of Invasion's 381) is hidden in inteng's Texture Map mode (FUN_0054bdb0 sets object flag 0x800000 on it unless the "Show Imported Shapes" switch is on) and a change to it
-	// is never saved (FUN_00572440 rebuilds only shapes with no SHPEXTFL), so a click on one selects nothing (Vasquez, p11-shape-handlers.md section 68). NAMED: the switch itself is not built.
+	// is never saved (FUN_00572440 rebuilds only shapes with no SHPEXTFL), so a click on one selects nothing (p11-shape-handlers.md section 68). NAMED: the switch itself is not built.
 	if (!textureShowImported && host::PolygonItems_ShapeHasOwnPictureList(open->Level(), target))
 	{
 		statusWords = "Texture Map: that shape is an imported one, which this mode hides and never saves (inteng's Show Imported Shapes switch, Options)";

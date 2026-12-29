@@ -1,5 +1,5 @@
 // host_avpx_ride_test.cpp: A TRACK OBJECT THAT CARRIES ITS RIDERS (avpx_riders.h), as BYTES, with no level open and no window: levels made here, byte by byte.
-// The owner's goal (2026-12-02, through Bishop): a dropship or APC arriving with AvPx players aboard, carried by a track object a mapper flags in Open Inteng.
+// The owner's goal (2026-12-02): a dropship or APC arriving with AvPx players aboard, carried by a track object a mapper flags in Open Inteng.
 // It holds:
 //   THE RECORD: The AVPXRIDE version 1 written exactly as the golden writer (ghost-append.js "ride") writes it, read back, and written back with no byte
 //   changed; a level with none reads none.

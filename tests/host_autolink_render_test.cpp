@@ -51,7 +51,7 @@ int main()
 	host::AutoLinkRenderer renderer;
 	std::string why;
 
-	// the window at the front before the renderer is made (Bishop: ours must never take the front; checked after Open, Load and the pictures)
+	// the window at the front before the renderer is made (ours must never take the front; checked after Open, Load and the pictures)
 	HWND const frontBefore = GetForegroundWindow();
 
 	if (!renderer.Open(&why))

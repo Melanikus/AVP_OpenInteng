@@ -451,7 +451,7 @@ static host::SurfaceLiveInput Live(int32_t const hit[3], int32_t const normal[3]
 	return in;
 }
 
-// THE DEFAULT SINCE 11-19, CLOSEST (the owner: "the 'Closest cardinal axis' ... on the object's local coordinates to be the side that snaps"; Frost): through SurfacePlace_Pose and _Live
+// THE DEFAULT SINCE 11-19, CLOSEST (the owner: "the 'Closest cardinal axis' ... on the object's local coordinates to be the side that snaps"): through SurfacePlace_Pose and _Live
 static void TestClosest()
 {
 	puts("CLOSEST, the default (the owner's order 11-19):");

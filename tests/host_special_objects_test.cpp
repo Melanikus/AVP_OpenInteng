@@ -114,7 +114,7 @@ static void TestFile(std::string const & path, std::string const & folder)
 	Check(SpecialObjects_Read(&file, &all) == SpecialResult::Done, "the special objects are read");
 
 	// Each sound's ID is the one the game's own library works out for it (Sound_Object_Chunk::CalculateID: what a strategy that names the sound holds, S-KC-12), the sounds in the
-	// SPECLOBJ's order. (Added 2026-11-17 by Frost: the reader left a sound's ID 0.)
+	// SPECLOBJ's order. (Added 2026-11-17: the reader left a sound's ID 0.)
 	{
 		Chunk_With_Children *const environment = file.Level() ? (Chunk_With_Children *)file.Level()->lookup_single_child("REBENVDT") : nullptr;
 		Chunk_With_Children *const special = environment ? (Chunk_With_Children *)environment->lookup_single_child("SPECLOBJ") : nullptr;

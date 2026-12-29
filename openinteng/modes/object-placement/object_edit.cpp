@@ -659,7 +659,7 @@ namespace host
 			if (remove)
 			{
 				// inteng's Delete (OP 0x16, the placed object's method +0x24 at 0x4e0480) never asks who names the object, so neither does this: a name another object holds
-				// is left as it is, pointing at nothing (Melanikus's ruling 2026-11-15, relayed by Bishop: copy inteng). Merge Objects keeps its own refusal.
+				// is left as it is, pointing at nothing (Melanikus's ruling 2026-11-15: copy inteng). Merge Objects keeps its own refusal.
 				image.erase(image.begin() + (std::ptrdiff_t)object.whole.at, image.begin() + (std::ptrdiff_t)(object.whole.at + object.whole.size));
 				PutIntAt(image, 8, (int32_t)image.size());
 

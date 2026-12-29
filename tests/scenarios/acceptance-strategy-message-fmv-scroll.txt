@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-11-21, the owner's report through Bishop: "We can't scroll down to see message 1001..."). The Message window's number list holds the
+# ACCEPTANCE (red first; 2026-11-21, the owner's report: "We can't scroll down to see message 1001..."). The Message window's number list holds the
 # game's 53 numbers and one more of a person's own, last: 54 rows. Here the last is message450.smk, the highest number the game's loader lets through (AvPx strategy_chunk.cpp
 # MostLevelMessages; the editor never lists 1001: smk_header.h kMostMessageNumber, said to 11-21). The open list drew EVERY row under the box (dialogs.cpp), so its
 # foot ran off the window and the screen, and no person could reach the last rows. INTENG: the other lists of this kind are the DLL dialogs' Win32 drop-down lists, which show as many rows as
@@ -12,7 +12,7 @@
 # run-shards mirrors the data afresh after it.
 # changes-data
 make-level cmd /c {scenariodir}message-fmv\make-fmvs-long.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
-# THE DECODER IS LINKED IN (libsmackerdec_static, the owner's order 11-21, Drake): no libsmackerdec.dll is copied in and no SmackerDecoderSha256 is written; one left in the
+# THE DECODER IS LINKED IN (libsmackerdec_static, the owner's order 11-21): no libsmackerdec.dll is copied in and no SmackerDecoderSha256 is written; one left in the
 # run folder is deleted first, so the film can play only through the decoder linked into the editor (RED on 57f73907, which loads the DLL: "No FMV preview").
 make-level cmd /c if exist "{exedir}libsmackerdec.dll" del /q "{exedir}libsmackerdec.dll"
 screen Construction

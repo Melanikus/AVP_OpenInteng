@@ -1,4 +1,4 @@
-# ACCEPTANCE, HIDDEN (red first; 2026-11-21, THE OWNER'S WORD through Bishop: "If we could make these boxes sizes as variables on the auto link page with defaults, that
+# ACCEPTANCE, HIDDEN (red first; 2026-11-21, THE OWNER'S WORD: "If we could make these boxes sizes as variables on the auto link page with defaults, that
 # would help me understand a lot"; alien_auto_waypoint.h, autoplot_volumes.h THE OWNER'S SIZES). The plot dialog's three sizes of the climb-side HIGH aim, after the counts
 # and the Airduct box: Corridor aim along (mm) 2500, Upper-face aim, up (mm) 1000 and under (mm) 300, each started with its default. A size out of its range is NAMED on
 # the status line with the reason, and NOTHING is plotted; the run says the values it plotted with at the end of its end line (Tao 2). THE PATH: the Genshd1 copy as

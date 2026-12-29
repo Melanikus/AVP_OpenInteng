@@ -18,20 +18,20 @@
 //                     own               <game>\own-shapes\<shape>.rif   (a folder for ShapeFolder=)
 //                     junction          <game>\shape_rifs made a junction (mklink /J, no privilege needed) to <game>\elsewhere, which holds <shape>.rif
 //                     cut               <game>\shape_rifs\<shape>_cut.rif: a HOSTILE file, the first half of the shape's file only, so its chunks run
-//                                       past its end (added 2026-11-23 by Vasquez: the placement picker must show such a file by its name, with why)
-//                     copies<N>         <game>\shape_rifs\<shape>_copy001.rif .. _copy<N>.rif, N (1 to 200) whole copies (added 2026-11-23 by Vasquez: a picker
+//                                       past its end (added 2026-11-23: the placement picker must show such a file by its name, with why)
+//                     copies<N>         <game>\shape_rifs\<shape>_copy001.rif .. _copy<N>.rif, N (1 to 200) whole copies (added 2026-11-23: a picker
 //                                       grid with more than a page, for its scroll bar)
 //                     empty             <game>\shape_rifs\<shape>_empty.rif: a rif that holds NO SHAPE (its environment chunk only), so no geometry (added
-//                                       2026-11-23 by Vasquez: the picker leaves such a file out, the owner's "No picture means no geometry? if yes don't show!")
+//                                       2026-11-23: the picker leaves such a file out, the owner's "No picture means no geometry? if yes don't show!")
 //                     lookalike         <game>\shape_rifs\<shape>_lookalike.rif: the shape's file with one more top-level chunk ("VASQSAME", 4 bytes of 0)
-//                                       that nothing reads: other bytes, the same look (added 2026-11-23 by Vasquez: the picker folds it into the shape's tile)
+//                                       that nothing reads: other bytes, the same look (added 2026-11-23: the picker folds it into the shape's tile)
 //                     variants<N>       <game>\shape_rifs\<shape>_var001.rif .. _var<N>.rif, N (1 to 200) copies that LOOK DIFFERENT: the k-th with its first
-//                                       point moved k mm along x (added 2026-11-23 by Vasquez: whole copies now fold into one tile, so a grid of more than a
+//                                       point moved k mm along x (added 2026-11-23: whole copies now fold into one tile, so a grid of more than a
 //                                       page needs shapes that look apart)
 //                     named:<name>      <game>\shape_rifs\<name>.rif: the shape's file under another plain name, as the search names a conflict variant
-//                                       ("sadar_stat101_m"; added 2026-11-24 by Vasquez for acceptance-picker-fold)
+//                                       ("sadar_stat101_m"; added 2026-11-24 for acceptance-picker-fold)
 //                     pack:<file>       <game>\Tools\shape_rifs\<the file's own name>: a file of the old tools' package copied whole, only from inside
-//                                       AvP-builds-excluded (added 2026-11-24 by Vasquez for acceptance-picker-resized)
+//                                       AvP-builds-excluded (added 2026-11-24 for acceptance-picker-resized)
 // FRESH EVERY RUN, NOTHING DELETED: each file is made when it is missing, kept when it is there with the same bytes, and the run is refused (exit 1) when
 // it is there with other bytes; so the same scenario run twice in one shard (a re-run) finds its folder as it left it. It prints what it made.
 
@@ -529,7 +529,7 @@ int main(int argc, char **argv)
 		}
 		else if (place.compare(0, 6, "named:") == 0)
 		{
-			// named:<name> (added 2026-11-24 by Vasquez, for acceptance-picker-fold): the shape's file into <game>\shape_rifs as <name>.rif, the name the first
+			// named:<name> (added 2026-11-24, for acceptance-picker-fold): the shape's file into <game>\shape_rifs as <name>.rif, the name the first
 			// start's search gives a conflict variant ("sadar_stat101_m"), so one game holds a stock shape and its variant side by side. Letters, digits, '_'
 			// and '-' only (it becomes part of a path); never over a file
 			std::string const named = place.substr(6);
@@ -548,7 +548,7 @@ int main(int argc, char **argv)
 		}
 		else if (place.compare(0, 5, "pack:") == 0)
 		{
-			// pack:<file> (added 2026-11-24 by Vasquez, for acceptance-picker-resized's pack check): a file of the OLD TOOLS' PACKAGE, copied whole and unchanged
+			// pack:<file> (added 2026-11-24, for acceptance-picker-resized's pack check): a file of the OLD TOOLS' PACKAGE, copied whole and unchanged
 			// into <game>\Tools\shape_rifs under its own name (where an inteng veteran's pack lies). Read only, and only from inside AvP-builds-excluded (a read
 			// copy of the owner's, never the folder); never over a file (PutFile: CREATE_NEW)
 			fs::path const from = fs::path(place.substr(5));

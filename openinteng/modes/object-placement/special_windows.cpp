@@ -1060,7 +1060,7 @@ static void SimpleEditShow()
 
 	// 8 label "Game mode", 9-11 Marine Alien Predator, 12 label "Difficulty", 13-15 Easy Medium Hard: ALL HIDDEN, as inteng hides them (resource 129's style 0x48010003 / 0x48000007 has no
 	// WS_VISIBLE, and the simple object's init FUN_10003de0 never shows them; the ruling for the same boxes of the bad guy, 11-16). Their ticks stay in the widgets, so OK gives the
-	// flags back as they were. (Fixed 11-17 by Drake: they were shown and could be changed.)
+	// flags back as they were. (Fixed 11-17: they were shown and could be changed.)
 	label("Game mode", 165, 95);
 	spec.widgets.back().visible = false;
 	label("Difficulty", 230, 95);

@@ -59,7 +59,7 @@ namespace host
 					std::to_string(height), why);
 			}
 
-			// 2. THE PICTURE, read as hostile input and decoded to at most twice each side, squared (the review of e20ccef6, MUST 1, Bishop 2's ruling: the work
+			// 2. THE PICTURE, read as hostile input and decoded to at most twice each side, squared (the review of e20ccef6, MUST 1, the ruling: the work
 			// bounded from the picture's own size before a pixel is decoded): a larger one is scaled down by WIC's own scaler first, so the fit's planes are at most
 			// (2 x 512)^2 pixels, 4 MB of BGRA and 32 MB of doubles, whatever the picture's size
 			uint64_t const mostPixels = 4ull * width * height;   // in 64 bits: at most 1,048,576 with the size checked

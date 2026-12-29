@@ -23,7 +23,7 @@ namespace host
 	// The six local directions, as numbered here: 0 +x, 1 -x, 2 +y, 3 -y (up: y is down), 4 +z, 5 -z
 	int const kSurfaceAxisCount = 6;
 
-	// The margin by which another axis must be nearer the normal than the kept one before it takes over (the owner's "ties and flicker"; Bishop: "a few degrees")
+	// The margin by which another axis must be nearer the normal than the kept one before it takes over (the owner's "ties and flicker"; the margin is a few degrees)
 	double const kSurfaceAxisMarginDegrees = 3.0;
 
 	// The words of an axis for the status and state lines: "+x" .. "-z"; "none" for one out of range

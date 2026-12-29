@@ -108,7 +108,7 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
 // its HUD: they are over the level, in the picture, and in the frame shown, and their places are in pixels. (Added 2026-11-15, L-1.)
 bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*addToFrame)(void *context) = nullptr, void *context = nullptr);
 
-// LIVE PANES IN THE FRAME (2026-11-23, the placement picker's turning shapes: shape_pane_gpu.h, the interface agreed with Frost): draw, when given, is
+// LIVE PANES IN THE FRAME (2026-11-23, the placement picker's turning shapes: shape_pane_gpu.h, the interface agreed): draw, when given, is
 // called inside LevelView_Draw AFTER the level and its inset are drawn and BEFORE addToFrame's panels, so what it draws is over the level and under the
 // panels (the names, the selection's frame, the scroll bar), in the picture and the frame shown. nullptr takes it away. One at a time: a second replaces the first.
 void LevelView_SetPanes(void (*draw)(void *context), void *context);
@@ -350,10 +350,10 @@ bool LevelView_SetItemUv(const LevelViewShapeOf &shape, int32_t item, const int3
 // The game's item takes (on) or loses (not on) these bits of its flags (iflag_notvis 1, iflag_nolight 2, iflag_transparent 0x10, iflag_no_bfc 0x20, iflag_mirror 0x1000, ...) at once, so the view shows the flag now; the file's polygon is not touched here. (Added 2026-11-15, Texture Map flags.)
 bool LevelView_SetItemFlagBits(const LevelViewShapeOf &shape, int32_t item, int32_t mask, bool on);
 
-// OBJECT PLACEMENT'S LIGHTING (OP-3, OP-44; added 2026-11-17 by Drake). on: the mode's look. Every item of every shape a module draws gets iflag_nolight, so the modules are drawn unlit (inteng's
+// OBJECT PLACEMENT'S LIGHTING (OP-3, OP-44; added 2026-11-17). on: the mode's look. Every item of every shape a module draws gets iflag_nolight, so the modules are drawn unlit (inteng's
 // entry FUN_004d68e0 0x4d84e6-0x4d8526), and the level's other shapes that hold baked colours (ShapeFlag_PreLit; FUN_004d67f0) are lit (objectsLit: the bit cleared) or unlit (set). The
 // other shapes WITHOUT baked colours are unlit too while objectsLit is false, and have their own bit back (lit by the level's lights, as inteng draws them) while it is true: a NAMED
-// DIFFERENCE from inteng, which leaves them alone, by the owner's ruling of 2026-11-23 ("unlit like the level"; Dietrich). Not on: every
+// DIFFERENCE from inteng, which leaves them alone, by the owner's ruling of 2026-11-23 ("unlit like the level"). Not on: every
 // item the look changed has its own bit back (inteng loads the level again when the mode ends). Each call does only what changed since the last, so it can be called every frame; a level opened in
 // between comes in with its own bits and is taken as new. inteng also swaps those items' types (5 <-> 6, 7 <-> 0x18); the game's loader has made every textured item of ours
 // I_ZB_Gouraud3dTexturedPolygon (post_process_shape, projload.cpp:3027-3080), so none holds those types and the bit is the whole of it for our renderer. NAMED: inteng's objects are its shapes from
@@ -419,7 +419,7 @@ void LevelView_BadGuyLiveEnd(bool putBack);
 // The flying copy's display block, for a pick that leaves it out (PickGame_AtClickLeavingOut); null when nothing flies
 void const *LevelView_FlyCopyBlock();
 // The REAL display block of the object whose copy flies (not drawn while it flies, but still on the frame's on-screen list), for a pick that leaves both out; null when nothing
-// flies. (Added 2026-11-18 by Vasquez, P3 placement mode.)
+// flies. (Added 2026-11-18, P3 placement mode.)
 void const *LevelView_FlyOriginalBlock();
 bool LevelView_FlyActive();
 
@@ -561,7 +561,7 @@ bool LevelView_ModuleWorld(int32_t moduleIndex, int32_t world[3]);   // where th
 // The 8-byte IDs of the objects the game has in play that have a strategy block (what the file's objects are found by), for a proof run
 void LevelView_ActiveObjectIds(std::vector<std::vector<uint8_t>> *ids);
 
-// The modules the last frame drew (#78; added 2026-11-17 by Drake): the game's own list of what was on screen (OnScreenBlockList, which AVPGetInViewVolumeList fills as the frame is
+// The modules the last frame drew (#78; added 2026-11-17): the game's own list of what was on screen (OnScreenBlockList, which AVPGetInViewVolumeList fills as the frame is
 // made), each module's index once, in that list's order. A module's own block only (its m_dptr), not the objects inside it.
 void LevelView_DrawnModules(std::vector<int32_t> *moduleIndex);
 
@@ -662,7 +662,7 @@ bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3]);
 // module with a shape
 bool LevelView_RoomLines(uint32_t colour, size_t most, std::vector<host::TrackLine> *lines);
 
-// AVPX'S MODULE RULE FOR A WATERFALL (Frost's, for AVPXFALL, 2026-11-29: the editor holds it too, avpx_waterfall.h): true when at least one of those same modules
+// AVPX'S MODULE RULE FOR A WATERFALL (for AVPXFALL, 2026-11-29: the editor holds it too, avpx_waterfall.h): true when at least one of those same modules
 // has its box (m_world plus m_minx .. m_maxz) overlapping the sheet: on the lip's own axis (along 0: x, 1: z) lipFrom below the module's max and lipTo above its
 // min; on the other axis lipAt from its min to its max, both included; in y topY below its max and bottomY above its min. AvPx draws a waterfall while one of
 // those modules is on screen, and leaves out one that touches none. False too when the game holds no module. (Added 2026-11-29.)
