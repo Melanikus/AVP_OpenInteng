@@ -1004,32 +1004,76 @@ static void TrackEditAfterPaste(char const *what, bool followTheObject)
 	}
 }
 
-// The Track Edit screen is left some other way than Stop Track Edit (Back to Construction, the Screens menu): the editing stops as Stop Track Edit does
-void TrackEditLeftByOtherWay()
+// The Track Edit screen is left some other way than Stop Track Edit (Back to Construction, the Screens menu): the editing stops as Stop Track Edit does, and the screen change asks for this FIRST, before
+// anything of it has run. TRUE when the editing is over (the track written, or nothing to write); FALSE when the game's loader refused the write: the unit's own contract (track_editor.cpp LetTheTrackGo) is that
+// the editing goes on and the track in memory is kept, so the state stays as the unit left it, the words say why, and the screen change is given up. A track held with no level open can be written
+// nowhere: it is let go, and the words say so. Nothing here sets the state to Off: only the unit's own command does
+bool TrackEditLeftByOtherWay()
 {
 	if (trackEd.state == host::TrackState::Off)
 	{
-		return;
+		return true;
 	}
 
 	OpenLevelFile *const open = TrackLevel();
 	host::TrackAction action;
 
-	if (open)
+	if (!open)
 	{
-		host::TrackEdit_Command(open, &trackEd, 0x51c, threeCursor, &action);
+		TrackStopPlaying();
+		trackEd = host::TrackEditor();
+		trackEditWords = "Track Editing was left with no level open: the track being edited could not be written and is let go";
+		statusWords = trackEditWords.c_str();
+		return true;
+	}
+
+	// the pivot point's own edit takes no Stop Track Edit (track_editor.cpp OnPage): it is ended by its own item first, which stores the pivot, then the track is written. A pivot that item refuses (outside the
+	// level, or its store refused) leaves the edit as it was: its words are the answer, and the track's write is not asked (it is not on that page)
+	bool pivotWritten = false;
+
+	if (trackEd.state == host::TrackState::PivotEdit)
+	{
+		host::TrackEdit_Command(open, &trackEd, 0x51e, threeCursor, &action);
+		pivotWritten = action.changed;
+
+		if (trackEd.state == host::TrackState::PivotEdit)
+		{
+			trackEditWords = action.words;
+			statusWords = trackEditWords.c_str();
+			return false;
+		}
+
+		action.changed = false;
+	}
+
+	host::TrackEdit_Command(open, &trackEd, 0x51c, threeCursor, &action);
+
+	// what either write changed in the level stands, a refused track write or not: the list is read again. A refused leave goes on with the play (it is still flying); a leave that ends the editing stops the
+	// play first (its flying copy and riders end in the view), and only then is the list read and the selection shown
+	if (trackEd.state != host::TrackState::Off)
+	{
+		if (pivotWritten || action.changed)
+		{
+			trackDirty = true;
+			LoadTheObjectListAgain();
+			ShowTheSelected(host::Selection_Get());
+		}
+
+		trackEditWords = action.words;
+		statusWords = trackEditWords.c_str();
+		return false;
 	}
 
 	TrackStopPlaying();
-	trackEd.state = host::TrackState::Off;
-	trackEd.working.reset();   // (a track the loader refused is let go too: the level keeps the one it had)
 
-	if (action.changed)
+	if (pivotWritten || action.changed)
 	{
 		trackDirty = true;
 		LoadTheObjectListAgain();
 		ShowTheSelected(host::Selection_Get());
 	}
+
+	return true;
 }
 
 // WHAT TRACK EDITING HOLDS FOR THE WINDOW'S CLOSE (level_holders.h): the track being edited is in memory only (trackEd.working) until Stop Track Edit writes it, so the

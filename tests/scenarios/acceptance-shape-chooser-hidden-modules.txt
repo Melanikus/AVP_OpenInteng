@@ -1,0 +1,41 @@
+# ACCEPTANCE (red first): the modules Module Linking hid stay hidden after the Shape Chooser. The hidden set (hidden_objects.h) is the truth, by ID; the level view is handed it each frame, but only when the set
+# or the level changed. The Shape Chooser's preview hides every module while it is up and, when it ends, empties the view's own list: the view must then be handed the set again. The state field
+# viewhiddenmodules is how many modules the level view hides now ("all" while a pass hides every module).
+# Steps: Module Linking, one module picked and hidden (Object > Hide): the view hides 1 (THE POSITIVE CONTROL); to Object Placement: still 1; the Shape Chooser (Replace shape on a placed object): "all"; Escape back
+# to Object Placement: the view must hide 1 again. Then back on Module Linking, Un-hide all: 0 (the second control).
+# RED on the build of the commit that adds this scene and the field: the step after the Escape reads 0 (both controls and the chooser's "all" read as written).
+start-args {datadir}/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-view 0.5 0.5
+click-bar Object > Hide
+wait 300
+expect-field viewhiddenmodules 1
+# to Object Placement (through the hub)
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 300
+expect-field viewhiddenmodules 1
+select-row 0
+item 0x1d
+expect-screen Shape Chooser
+wait 300
+expect-field viewhiddenmodules all
+key Esc
+expect-screen Object Placement
+wait 400
+state
+expect-field viewhiddenmodules 1
+# the second control: back on Module Linking, Un-hide all gives the modules back
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-bar Object > Un-hide all
+wait 300
+expect-field viewhiddenmodules 0

@@ -381,7 +381,7 @@ namespace
 	{
 		if (mergeHiding)
 		{
-			LevelView_HideModules(nullptr, 0, false);
+			HiddenModules_ShowAgain();
 			LevelView_HideObjects(nullptr, 0, false);
 			mergeHiding = false;
 		}
@@ -920,7 +920,7 @@ bool TextureMergeFrame(std::vector<LevelViewTriangle> *triangles)
 	{
 		if (mergeHiding)
 		{
-			LevelView_HideModules(nullptr, 0, false);
+			HiddenModules_ShowAgain();
 			LevelView_HideObjects(nullptr, 0, false);
 			mergeHiding = false;
 		}
