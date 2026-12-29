@@ -2,7 +2,7 @@
 # list back empty: the view must then be given the hidden set again (HiddenModules_ShowAgain). viewhiddenmodules is how many modules the level view hides now (a number while a pass hides modules, "all" while it hides every one). Steps: Module Linking,
 # one module hidden (the positive control: 1); Texture Map, Merge, the first object's polygon, M: 310 (every module but the shape's); X ends the look: 1 again; back on Module Linking, Un-hide all: 0 (the second control). RED on the build before the fix
 # (the commit before 2440b7ccb): after X the field reads 0.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

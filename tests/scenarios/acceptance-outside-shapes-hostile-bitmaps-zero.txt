@@ -10,7 +10,7 @@
 # THE SHARD MADE AFRESH AFTER IT, as acceptance-outside-shapes-hostile-bitmaps: its made Hangar level stays in the data copy.
 # changes-data
 #ini ShapeFolder={datadir}-outside-hostile-bitmaps-zero-shapes
-make-level verify_outside_shape.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}Hangar-bitmaps-zero.made.rif {datadir}-outside-hostile-bitmaps-zero-shapes bitmaps-zero
+make-level verify_outside_shape.exe make {datadir}/avp_rifs/Hangar.RIF {exedir}Hangar-bitmaps-zero.made.rif {datadir}-outside-hostile-bitmaps-zero-shapes bitmaps-zero
 start-args {exedir}Hangar-bitmaps-zero.made.rif
 pictures on
 state
@@ -21,4 +21,4 @@ expect-status Outside shapes not brought up to date
 expect-status OpenOutsideTest
 picture 1
 save-copy
-verify verify_outside_shape.exe check C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {copy} bitmaps-zero
+verify verify_outside_shape.exe check {datadir}/avp_rifs/Hangar.RIF {copy} bitmaps-zero

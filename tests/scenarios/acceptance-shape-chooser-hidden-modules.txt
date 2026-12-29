@@ -4,7 +4,7 @@
 # Steps: Module Linking, one module picked and hidden (Object > Hide): the view hides 1 (THE POSITIVE CONTROL); to Object Placement: still 1; the Shape Chooser (Replace shape on a placed object): "all"; Escape back
 # to Object Placement: the view must hide 1 again. Then back on Module Linking, Un-hide all: 0 (the second control).
 # RED on the build of the commit that adds this scene and the field: the step after the Escape reads 0 (both controls and the chooser's "all" read as written).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

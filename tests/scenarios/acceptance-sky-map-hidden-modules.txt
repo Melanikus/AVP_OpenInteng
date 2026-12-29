@@ -2,7 +2,7 @@
 # own list back empty: the view must then be given the hidden set again (HiddenModules_ShowAgain), as the Shape Chooser's pass (acceptance-shape-chooser-hidden-modules). The state field viewhiddenmodules is how many
 # modules the level view hides now ("all" while a pass hides every module). Steps: Module Linking, one module picked and hidden (the positive control: 1); to Sky Map (through the hub): "all" while the orbits are up;
 # Mode > Exit to the hub: 1 again; back on Module Linking, Un-hide all: 0 (the second control). RED on the build before the fix (the commit before 2440b7ccb): after the exit the field reads 0.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
