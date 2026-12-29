@@ -11,8 +11,8 @@
 //   in what it holds and the two values, and 1; or "REFUSED <file>: <why>" and 2 for a file it won't read (not a level, a size that doesn't
 //   fit, chunks too deep, more chunks inside one chunk or in all than the game's loader is given, the game's loader refuses it) and for a
 //   call it doesn't take.
-// In a scenario: verify C:/Users/Melanikus/source/AvP-builds-excluded/<folder>/verify_level_same.exe {save1} {save2}
-//   (run-shards.sh builds it from this tree's tests/scenarios/verify_level_same.args, whatever folder the line names).
+// In a scenario: verify verify_level_same.exe {save1} {save2}
+//   (run-shards.sh builds it from this tree's tests/scenarios/verify_level_same.args; the bare name is that build).
 
 #include <stdio.h>
 #include <stdlib.h>

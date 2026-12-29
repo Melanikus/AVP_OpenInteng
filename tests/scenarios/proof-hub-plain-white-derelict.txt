@@ -3,7 +3,7 @@
 # its BACK (polygons 10 and 11, colour word 0x7fff, facing +x: acceptance-strategy-notextures-fill.txt found them), seen here from behind the wall, 0.5 m away, on the hub.
 # Their colour word read as 0xRRGGBB was BLUE, RGB 0 127 255; inteng's hub paints them white with the rest of the shape (FUN_00447550 0x44760f FUN_0046da70).
 # RED on exe-cache/11c77d96.exe: 8 ok, 1 failed: 0.0050 of the picture blue (the back's two triangles); GREEN on 42dd0a8e: 0.0000.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 expect-screen Construction

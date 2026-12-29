@@ -7,7 +7,7 @@
 # RED on exe-cache/d2d2d909's build: no All stock maps in the menu (part 1 never ran); it stops at its first wait (60 s).
 #ini-keep
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 state
 expect-screen Waypoint
 click-bar Alien auto waypoint > All stock maps

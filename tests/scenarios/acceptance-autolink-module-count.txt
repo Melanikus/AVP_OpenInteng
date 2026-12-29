@@ -3,7 +3,7 @@
 # links already hold every module its 47 pictures see. Module (delete old) starts from no links: 16 added, and the tree then holds 16 (the stock file's 4 more were made another way). The words
 # are ours (inteng says nothing at the end): they now say why when nothing was new. SHED06 = object number 216 (AvP-docs/tools/drake/path-graph: its one neighbour is SHDRMP01).
 # RED on bishop-int 056fed50: "0 links added, 1 modules written" with no reason.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Construction

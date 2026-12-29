@@ -2,7 +2,7 @@
 # by Object (0xfa) takes the whole object under a click, by Element (0xfe) the polygons joined to the one clicked, Angle (0xff) asks for an angle, Invert (0x101) toggles an object, L deselects all.
 # Run: LANE=T4 LEVEL=Invasion AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name>
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

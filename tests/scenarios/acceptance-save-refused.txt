@@ -2,7 +2,7 @@
 # ours never writes the opened level, so inteng's "This file is read only" is left out; when the COPY can't be written, Save says so, by name).
 # The run's Documents folder is a FILE (the editor itself: -documents {exedir}AVP_OpenInteng.exe), so the folder for copies, <it>\AVP_OpenInteng\, cannot be made.
 # As a person does it: Invasion, Object Placement, an object flown a little (a change), Mode > Exit: Object Placement's Exit writes its copy (FUN_004719e0 then the hub) and here cannot.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -documents {exedir}AVP_OpenInteng.exe
+start-args {datadir}/avp_rifs/Invasion.RIF -documents {exedir}AVP_OpenInteng.exe
 pictures on
 state
 expect-screen Construction

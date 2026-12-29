@@ -5,7 +5,7 @@
 # noway <w> floorfound <ff> ms <total> max <slowest>".
 # Red on bishop-int's exe (no service: the fields never come), green with it.
 #ini AutoPlotProbe=2
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/colony_c.rif
+start-args {datadir}/avp_rifs/colony_c.rif
 state
 wait-field autoplotgrid done 1 120000
 expect-number autoplotgrid ready 1 1

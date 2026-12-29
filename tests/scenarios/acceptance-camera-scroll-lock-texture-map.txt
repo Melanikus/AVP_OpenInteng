@@ -4,7 +4,7 @@
 # Invasion, Texture Map from the start's camera: Scroll Lock waits with inteng's two lines; Esc alone does nothing; a left press in the middle of the view puts the centre on what it hits
 # (the module the hub's pick takes there too, acceptance-camera-orbit).
 # Red on exe-cache/00cc0d05.exe (Scroll Lock did nothing in Texture Map), green with it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

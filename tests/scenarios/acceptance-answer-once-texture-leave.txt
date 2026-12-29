@@ -4,7 +4,7 @@
 # The steps up to the question are acceptance-texture-leave-question's (Invasion's polygon at the view's middle, shifted 7 3).
 # On the build before the fix the question is no longer the open window after window-over, and nothing is saved.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 save-copy

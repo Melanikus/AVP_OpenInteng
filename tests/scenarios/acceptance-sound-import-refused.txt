@@ -7,7 +7,7 @@
 # RED on exe-cache/77fb1621.exe (bishop-int: no import): each drop says the WAV "is not a picture the editor takes".
 # changes-data
 make-level node -e "const [m,d,...l]=process.argv.slice(1);const fs=require('fs'),p=require('path');for(const x of l){const [to,n]=x.split('=');const f=p.join(d,to);fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,require(m).WavBytes(n));}" "{scenariodir}sound-import\make-wavs.js" {datadir} import/zz24.wav=zz24.wav import/zzadpcm.wav=zzadpcm.wav import/zzlistfirst.wav=zzlistfirst.wav import/zzfmt20.wav=zzfmt20.wav import/zzshort.wav=zzshort.wav import/zznotwav.wav=zznotwav.wav import/zzhuge.wav=zzhuge.wav import/zz..dots.wav=zz..dots.wav
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 click-bar Mode > Object Placement
 expect-screen Object Placement

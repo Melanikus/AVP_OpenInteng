@@ -7,7 +7,7 @@
 # Red on exe-cache/e639a8dd.exe (Write C File not built: no dialog), green on the hash with it.
 # The message boxes (2026-12-21, a review of PR 194 found the refusal words never drawn): RED on c9c852b09: no message box, the words on the state line only (steps 6-9 and 14-17).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF
+level {datadir}/avp_rifs/Area52.RIF
 pictures off
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\cansr.c" 2>nul & exit 0
 state

@@ -3,7 +3,7 @@
 # unpaired, and every later edit that rebuilds the level and every later save was refused.
 # The path: Fall, Object Placement, Pboost0 picked (row 243 of the object list), Object > Delete, Mode > Exit (its exit writes the level); Object Placement again, pulse0 picked (row 265
 # now that Pboost0 is out), Object > Delete (it must delete), Mode > Exit (written again); the copy read back through the game's loader has neither. RED on aaf69b1; GREEN with the fix.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF
+start-args {datadir}/avp_rifs/Fall.RIF
 pictures on
 state
 expect-screen Construction

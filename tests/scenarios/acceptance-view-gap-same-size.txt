@@ -3,7 +3,7 @@
 # a ReplaceLevel moves, so an edit of a chunk at its own size (SetPayload: Object Placement's Rescale, OP-13, among many) was never shown. Now it goes by Changes(), which every edit moves. The path, after
 # The acceptance-save-after-duplicate: Genshd1, Object Placement, Find bypass (its shape an outside file's and no other object's: locker02's Cabinet is shared, so its Rescale is refused), Rescale to 2, Exit to the hub (a screen change), Find bypass there: the game's view
 # holds it at its new size (selectedat: its box's middle and size as the game's view holds it).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement

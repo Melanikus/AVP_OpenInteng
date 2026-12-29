@@ -6,7 +6,7 @@
 # The words stay "Picked: module N (name)".
 # RED on a07358c5a3: expect-selected 1 after the click (0 objects are selected), the words after 0x12d, expect-selected 2 after the Shift + click, and the tolerance window (the message
 # "You need to select two objects for tear fixing" is shown instead).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

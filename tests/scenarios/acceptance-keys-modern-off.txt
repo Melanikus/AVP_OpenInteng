@@ -3,7 +3,7 @@
 # (a setting from outside the code: a mapper's old file) changes nothing: A moves FORWARD, inteng's "A Move forwards", not to the left as WASD's A did.
 # RED before: the .ini's ModernWASD made A a strafe to the left (along x), so the way A went is not along z.
 #ini KeyLayout=ModernWASD
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 camera -7764 1102 10527 0

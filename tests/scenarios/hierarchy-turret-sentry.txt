@@ -2,7 +2,7 @@
 # Add a turret sequence (G, ours for Shift+T), turn the turret with L and K, restart with R. Run: AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name> with AVP_HV_TURRET=pivot
 screen Hierarchy
 env AVP_HV_TURRET pivot
-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/sentry.rif
+level {datadir}/avp_rifs/sentry.rif
 start-args -viewmode headlight
 pictures on
 state

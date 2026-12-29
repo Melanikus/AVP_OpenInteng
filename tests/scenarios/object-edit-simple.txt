@@ -1,7 +1,7 @@
 # OBJECT PLACEMENT, Edit of an ORDINARY object (inteng: FUN_004e3400 -> edobtype.dll edit_simple_object, "Edit object properties"; simple_object_edit.h): the window as the DLL lays it out (combo boxes, radio buttons),
 # what a type shows, the limits, the data written and read back.
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 expect-screen Object Placement

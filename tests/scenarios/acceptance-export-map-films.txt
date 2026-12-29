@@ -14,7 +14,7 @@
 # (Invasion plays both: they must be LEFT OUT, counted), and message144.smk made into the mapper's 50 and 53.
 make-level node -e "const [s,d]=process.argv.slice(1);const fs=require('fs'),p=require('path');const f=p.join(d,'FMVs');fs.mkdirSync(f,{recursive:true});const src=fs.readFileSync(p.join(s,'message144.smk'));for(const [n,k] of [['message50.smk',1],['message53.smk',2]]){const b=Buffer.from(src);b[b.length-k]^=0x5a;fs.writeFileSync(p.join(f,n),b);}for(const n of ['message55.smk','message64.smk'])fs.copyFileSync(p.join(s,n),p.join(f,n));fs.writeFileSync(p.join(f,'message54.smk'),'plain words, no film');" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/FMVs {datadir}
 verify node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" "{exedir}AVP_OpenInteng\Export\Invasion"
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 wait 400
 click-bar File > Export map...

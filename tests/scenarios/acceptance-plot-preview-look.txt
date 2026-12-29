@@ -9,8 +9,8 @@
 # What a picture can't prove (the frame's pixels, the lines' colours) is the owner's to judge: these pictures go to the one who judges. Check them for private text (paths, names) first.
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args -r1024x768 C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args -r1024x768 {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Waypoint

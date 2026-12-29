@@ -13,8 +13,8 @@
 # 5268 before the run, now 3474)
 # RED for the floor on the fine drag with none (its first build, 2026-12-12): the squashed orbit's apoapsis 11 for the 20 pixels
 # Re-placed 2026-12-14: a level with no system opens on a sun held as a draft (9fd886f8), so no star is added first.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Battle.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Battle.RIF
+level {datadir}/avp_rifs/Battle.RIF
+start-args {datadir}/avp_rifs/Battle.RIF
 pictures off
 state
 click-bar Mode > Sky Map

@@ -3,7 +3,7 @@
 # menus' Screenshot rows (Light sourcing 0x66, Texture Map 0xb6: "<level>P<nn>.bmp"), whatever the mode. Here on the hub and in Object Placement.
 # Red on exe-cache/413e6c14.exe (Pause does nothing), green with it.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 expect-screen Construction
 key Pause

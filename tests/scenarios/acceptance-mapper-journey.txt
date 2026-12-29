@@ -13,7 +13,7 @@
 # first frame's he's at is at it, x and z within 100; the second reading's x and z are within 100 of the start too (the player did not slide or fall off), its y within 2000 below it (y
 # points down: the player stands on the floor under it, not out of the level), its room is not (none), and its health is the first frame's (the drop did not hurt the player).
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

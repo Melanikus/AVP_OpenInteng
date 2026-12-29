@@ -2,7 +2,7 @@
 # click and Add Module (the route's modules between come with it), Save a copy, and read the copy back with the library (verify_path).
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/path-main-job.txt
 screen Path
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Path

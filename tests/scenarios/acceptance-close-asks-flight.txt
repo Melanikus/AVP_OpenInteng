@@ -5,8 +5,8 @@
 # Genshd1: chair01, opened at x 17774 y 1364 z -2625 (acceptance-view-gap), flown toward lower x by A (six presses; how far depends on the frame rate, so the check is
 # "moved", not a number).
 # RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 # a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save

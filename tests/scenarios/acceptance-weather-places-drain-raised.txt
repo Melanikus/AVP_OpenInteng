@@ -1,5 +1,5 @@
 # CREATE'S PLACES, THE DRAIN (tap_places.h): a drain made on a floor may be RAISED afterwards (an overflow is a wanted thing): the mouse gizmo moves it up along y and nothing refuses it; the saved copy holds it at the raised height.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

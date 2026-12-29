@@ -4,7 +4,7 @@
 # READ-ONLY COPY of Invasion that make-level makes in the editor's folder (its read-only mark taken off first, so the next run can copy over it): the box is how the first
 # start shows. A level opened again is read from the editor's own copy, which can be written, so no box shows then: that start is counted by the log's line "hub: the hub
 # starts on the level", written since the fix (on the build before it the line is not there, so that row is red there for want of the line).
-make-level cmd /c "attrib -r {exedir}ReadOnlyInvasion.rif >nul 2>nul & copy /y C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-release\avp_rifs\Invasion.RIF {exedir}ReadOnlyInvasion.rif >nul && attrib +r {exedir}ReadOnlyInvasion.rif"
+make-level cmd /c "attrib -r {exedir}ReadOnlyInvasion.rif >nul 2>nul & copy /y "{datadir}\avp_rifs\Invasion.RIF" {exedir}ReadOnlyInvasion.rif >nul && attrib +r {exedir}ReadOnlyInvasion.rif"
 start-args {exedir}ReadOnlyInvasion.rif
 state
 expect-screen Construction

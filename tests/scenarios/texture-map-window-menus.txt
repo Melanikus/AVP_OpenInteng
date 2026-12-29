@@ -1,6 +1,6 @@
 # THE TEXTURE WINDOW'S OWN MENUS (hidden run, Invasion): one polygon selected, Tab opens the texture window and the bars change to its own (Mode, Texture, Help / Rotate Nodes, X-Flip, Y-Flip, Next Texture ...); Rotate Nodes > 90 Node Centre (0x16), X-Flip (0x6), Next Texture (0xa), and Nodes To Corners on its bars (page 1, as inteng; TM-B 2026-11-18: Toggle Node Selection is the multi-node window's); Mode > Polygon (0x2) leaves the window and the bars come back. Pictures 940 to 942.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

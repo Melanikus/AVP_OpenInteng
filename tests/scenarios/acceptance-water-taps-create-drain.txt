@@ -1,6 +1,6 @@
 # WATER SOURCES AND DRAINS, A PROOF: Create > Water Drain (AvPx) makes a round drain of radius 1000 (2 m across) where the view's middle meets the level, through the pick ray surface placement
 # uses. Where nothing is met it is refused and nothing is written. RED on the build before the code: Create has no Water Drain (AvPx).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

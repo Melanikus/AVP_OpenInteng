@@ -4,7 +4,7 @@
 # level's own name for the module (as LevelView_ModuleName and the top left), cut to 48 bytes, every byte outside space to ~ shown as "?".
 # The path: Invasion opened, the start view's middle click picks gARAGDOR (module 16) on Construction, where the status line is drawn.
 # RED on drake-path a9b4ea42 (bishop-int cdd8455e merged): "Picked: module 16 (?), 22.6 m away".
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

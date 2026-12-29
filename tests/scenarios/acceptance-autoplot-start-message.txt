@@ -10,8 +10,8 @@
 # inteng's own letters (Tools\font16.fnt, read at run time from the owner's inteng folder, as the menu-look acceptances read it): the message's 2x is of them
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args -r1024x768 C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args -r1024x768 {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Waypoint

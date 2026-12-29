@@ -2,7 +2,7 @@
 # then every module against every other (FUN_00445070). A click while On selects ONE module and shows only the modules that overlap IT (FUN_00444750 0x44493f-0x4449aa: every module plain,
 # the picked one green, FUN_00444c80(picked)); L works every module against every other again (0x446acc). Red on bishop-int (the selection stayed through the On; a click kept the
 # all-against-all colours), green on the hash with inteng's rules.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

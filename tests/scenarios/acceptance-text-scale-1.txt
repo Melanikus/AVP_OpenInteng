@@ -5,7 +5,7 @@
 # (Not Object > Find's list here: at 2560 x 1440 it has more cells than one frame draws, at every scale; the finding to 11-18.)
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 start-args -r2560x1440
 pictures on
 state

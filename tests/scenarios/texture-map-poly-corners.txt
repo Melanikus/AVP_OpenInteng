@@ -1,6 +1,6 @@
 # VERTEX CORNER SURVEY (hidden run, Invasion): clicks on a grid in Vertex mode; only the log lines "vertex pick" matter (the corners each click chose from and where the view puts them).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

@@ -6,7 +6,7 @@
 # The path, as a new player's: NO IntengTools setting and no font16.fnt beside the program; Invasion in Module Linking: the letters are 16 high (fontpx 16; the game's are
 # 15), and Help (0xd2) shows white letters with nothing grey between black and white, line 2's words at x 128, line 18 at y 288, as acceptance-text-font measures them.
 screen Module Linking
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Module Linking

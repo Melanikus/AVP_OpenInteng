@@ -4,7 +4,7 @@
 # the new one. A box that is open refuses every reopen (level_reopen.h LevelReopen_MayGo), so the reopen waits for the answer; once answered (No: the shift undone), it runs.
 # The steps up to the question are acceptance-answer-once-texture-leave's (Invasion's polygon at the view's middle, shifted 7 3).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 item 0x46

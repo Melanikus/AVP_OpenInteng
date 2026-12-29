@@ -1,7 +1,7 @@
 # ACCEPTANCE (construction-audit.md section 6: "The nearest-centre pick has no test with a real click"): WITH Select by polygons OFF (Options, 0x1f4), A CLICK TAKES THE RECORD WHOSE CENTRE IS NEAREST THE POINTER
 # (FUN_004449f0, not the one under it: FUN_00444aa0), alone, drawn orange. The same click with the option on takes the module under the pointer; with it off, the nearest centre: so the two picks differ
 # in the status words, and the set holds the one the nearest centre named.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

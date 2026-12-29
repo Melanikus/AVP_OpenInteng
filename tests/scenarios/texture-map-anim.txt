@@ -3,7 +3,7 @@
 # coordinates, every other record as it was). Then Sequence > Remove (0xa9, confirmed with y): one sequence of 2 frames left; and Destroy (0x9f, y): no record is left. Each copy is checked against the level as it was opened.
 # Run: LANE=T4 LEVEL=Invasion AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name>   (the verifier: tests\scenarios\anim_verify.args built by hand into apone-harness-out\anim_verify)
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 # the click-view below lands on one polygon from the camera the editor used to start at (Invasion's start place); inteng starts at the origin now (startup-trace.md), so the scenario puts the camera there

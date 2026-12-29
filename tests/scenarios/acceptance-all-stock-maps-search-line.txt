@@ -12,7 +12,7 @@
 #ini AutoPlot=1
 make-level node -e "const fs=require('fs'),p=require('path');const d=process.argv[1],keep=process.argv[2].split(',');const run=['derelict','genshd1','invasion','odobenus','sulaco','hangar','temple_m','vaults_m','nost03_m','stat101_m','fall_m','fall','area52','vaults','furyall','caverns','battle','invasion_p','escape_p','temple_p','breakout_p','sulaco_p'];for(const f of fs.readdirSync(p.join(d,'avp_rifs'))){const n=f.toLowerCase();if(n.endsWith('.rif')&&run.includes(n.slice(0,-4))&&!keep.includes(n.slice(0,-4)))fs.rmSync(p.join(d,'avp_rifs',f))}" {datadir} derelict
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 pictures on
 state
 expect-screen Waypoint

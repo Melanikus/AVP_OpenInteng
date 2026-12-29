@@ -4,7 +4,7 @@
 # too (the menu isn't there either), and must stay green once All stock maps is in. (The engine's own refusal without AutoPlot, AllStockMaps_Start, is its unit test's.)
 # changes-data
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 state
 expect-screen Waypoint
 verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs

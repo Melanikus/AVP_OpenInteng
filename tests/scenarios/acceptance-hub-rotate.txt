@@ -1,7 +1,7 @@
 # ACCEPTANCE (TB-C5, reassess/construction-closeout-frost.md): the hub's R, "Rotate object 90 degrees" (the hub's key list 0x1cf54c; FUN_004452b0 0x4472aa-0x44750c): with an object selected, a
 # press of R turns the FIRST selected object's shape a quarter turn about y, (x, y, z) -> (-z, y, x), and writes it; the view shows the shape turned. The numbers, the extents (INTENG BUG,
 # FIXED) and the users' places are host_shape_turn_test's. Red on bishop-int 056fed50 (R did nothing on the hub), green on the hash with the turn.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

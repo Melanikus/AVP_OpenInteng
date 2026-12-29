@@ -1,7 +1,7 @@
 # HIERARCHY mode's main job, in the running editor (hidden run, Hangar): enter the mode, open a model of avp_huds, pick its hierarchy and a sequence, play it, stop it, step key frames, take another sequence.
 # Run: AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name>
 screen Hierarchy
-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/hnpcalien.rif
+level {datadir}/avp_rifs/hnpcalien.rif
 start-args -viewmode headlight
 pictures on
 state

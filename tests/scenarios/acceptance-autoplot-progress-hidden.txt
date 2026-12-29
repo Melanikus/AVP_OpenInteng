@@ -7,8 +7,8 @@
 # RED on exe-cache/53c29335.exe (bishop-int): statusdrawn is empty after the run (the words kept, not drawn).
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 expect-screen Waypoint

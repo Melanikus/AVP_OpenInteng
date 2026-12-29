@@ -1,6 +1,6 @@
 # ACCEPTANCE (construction-audit.md M3, "Marked: no test"): THE HUB HAS NO RIGHT-CLICK TABLE. inteng's hub registers one table only (0x5ced30, by the bar's method +0x10) and none by +0x14
 # (0x447580, 55473), so a right click on the view opens nothing and picks nothing. A pop-up here would be a menu inteng's hub does not have.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

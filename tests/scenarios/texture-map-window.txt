@@ -2,7 +2,7 @@
 # down (+2), Tab leaves; the saved copy is checked through the game's loader: exactly one polygon changed, its node 2 holds the old coordinates plus (3, 2), the other corners are as they were. Pictures: 400 (the level), 401 (the window), 402 (after the moves), 403 (left).
 # Run: VERIFY=texmap LEVEL=Invasion AvP-docs\tools\dietrich\drive-scenario-hier.sh <tree> <this file> <name>
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

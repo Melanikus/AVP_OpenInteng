@@ -9,7 +9,7 @@
 # probe on the saved copy (aliens staying up across every lane reported CONTINUOUS).
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+level {datadir}/avp_rifs/Genshd1.RIF
 pictures off
 state
 expect-screen Waypoint
