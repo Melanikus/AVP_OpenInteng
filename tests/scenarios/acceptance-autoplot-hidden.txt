@@ -4,7 +4,7 @@
 # (inteng's command number asked straight, as a key would). The code stays (autoplot_switch.h): AutoPlot=1 brings them back (acceptance-autoplot-shown, and the autoplot acceptances
 # set it). Hangar, as acceptance-autoplot-all. RED on exe-cache/202dbe74.exe: both items are on the bar, and the command starts a run ("Auto-plot: building the grid").
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 expect-screen Waypoint

@@ -4,7 +4,7 @@
 # reopen is taken.
 # The harness's own window (window-over) stands for any box asked for on the level.
 # RED on the build before: the reopen is taken under the open box.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Construction

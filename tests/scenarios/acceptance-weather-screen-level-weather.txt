@@ -1,7 +1,7 @@
 # THE WEATHER SCREEN'S LEVEL WEATHER (weather_screen.h, avpx_weather.h): Weather > The level's weather... opens its own form (the weather's kind, how fast it builds up, how thick it falls, and for snow the share of
 # single crystals). Snow with a build-up of 60, a density of 500 and 40 percent crystals, OK: the weather is written ("the weather written: snow"); Cancel changes nothing; OK with nothing changed writes nothing.
 # Mode > Exit saves it, the level opened again from that saved copy (reopen-level), and the form shows snow with the same numbers. RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

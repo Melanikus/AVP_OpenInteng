@@ -3,7 +3,7 @@
 # AI module's nearest box, with the hand-set bit. Save a copy, and the copy is read back with the game's loader (verify_adjacent marker). Pictures: 701 the markers, 702 flying, 703 after.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/waypoint-fly.txt
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Waypoint

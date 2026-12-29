@@ -4,7 +4,7 @@
 # OBJHEAD1 flags (verify_list_objects): row 71 Base 0x300 (base only), row 177 3rdLift05 0xfc00 (placed, not psx, not saturn), row 0 flam014 0x3fc00 (placed only: it is
 # for psx and saturn too).
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

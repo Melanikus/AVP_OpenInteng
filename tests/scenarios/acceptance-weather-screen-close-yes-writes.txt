@@ -1,6 +1,6 @@
 # THE WEATHER SCREEN, THE WINDOW'S CLOSE WITH A TAP, YES (weather_screen.h): a water source made on the Weather screen is written into the level at once, so the screen holds nothing unwritten of its own; the question
 # "Save changes?" comes from the level being changed, as in every other mode. Yes saves the level as a copy and closes the editor, and the saved copy holds the source (read by the game's own loader).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -5,7 +5,7 @@
 # other sequence, sound and time as in the baseline, and every other chunk of the file byte for byte the baseline's (but the version numbers every save counts up).
 # The pictures show the alien playing, the delta, and the lower-detail shape.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/hnpcalien.rif
+level {datadir}/avp_rifs/hnpcalien.rif
 pictures on
 state
 item 0xcf
@@ -92,4 +92,4 @@ expect-status HIDEGDIS; Mode > Exit writes it)
 wait 500
 picture 4
 save-copy
-verify verify_hierarchy_edits.exe {save1} {save2} alien 2 9 step.wav 1300 18 1200 1 -2 C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_huds/hnpcalien.rif
+verify verify_hierarchy_edits.exe {save1} {save2} alien 2 9 step.wav 1300 18 1200 1 -2 {datadir}/avp_huds/hnpcalien.rif

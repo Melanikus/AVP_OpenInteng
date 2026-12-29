@@ -4,7 +4,7 @@
 # Mode row again, and the same place is looked at (picture 2): the two are the same picture, and the switch ("overlaps") reads off. The picture is the RESULT, so the test still fails if a
 # later change clears the field and leaves the colours.
 # RED on a07358c5a3 (with the state field): "overlaps" reads on and picture 2 differs from picture 1.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

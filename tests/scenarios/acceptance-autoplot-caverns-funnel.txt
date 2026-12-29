@@ -10,7 +10,7 @@
 #ini AutoPlot=1
 # timeout 2400
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+level {datadir}/avp_rifs/Caverns.RIF
 pictures off
 state
 expect-screen Waypoint

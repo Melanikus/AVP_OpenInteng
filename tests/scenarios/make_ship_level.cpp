@@ -94,6 +94,19 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::WholeNumber("make_ship_level", argc, argv, 3, 0, 1000),
+		checker_arguments::OneOf("make_ship_level", argc, argv, 4, {"home"})
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	std::vector<char> image, made;
 	host::AvpxBlock block;
 

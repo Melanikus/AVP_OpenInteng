@@ -1,8 +1,8 @@
 # THE SKY BEHIND THE EDITING VIEWS (2026-12-14, "I want to be able to see the sky outside from inside the ship's rif in other modes"): Light
 # Sourcing, Object Placement, Strategy Data and its flag views, and Texture Map draw the sky behind the level; on a level with no star system
 # (stock Sulaco) it is Sky Map's globe. Hierarchy ("Not in heirarchy mode") and the wireframe views stay as they were.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco.RIF
+level {datadir}/avp_rifs/Sulaco.RIF
+start-args {datadir}/avp_rifs/Sulaco.RIF
 pictures on
 wait 3000
 click-bar Mode > Light Sourcing

@@ -2,7 +2,7 @@
 # it is a row of the drop-down that shows nothing and does nothing. dropboxes (the state line) lists the rows of the open drop-down as "<words>~<x> <y> <w> <h>", the blank row with no words ("|~").
 # RED on a build whose table leaves the blank row out: the drop-down has 8 rows, and "Delete Links" follows "Environment (delete old)" at once.
 screen Module Linking
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 expect-screen Module Linking

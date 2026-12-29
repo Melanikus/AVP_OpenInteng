@@ -6,7 +6,7 @@
 # them, and the scenario timed out at its first click (the final sweep of 7caef360, 11-21: "no title 'Alien auto waypoint' on the bar")
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/colony_c.rif
+level {datadir}/avp_rifs/colony_c.rif
 pictures on
 state
 expect-screen Waypoint

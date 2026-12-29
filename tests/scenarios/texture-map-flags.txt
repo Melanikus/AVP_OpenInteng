@@ -1,7 +1,7 @@
 # TEXTURE MAP FLAGS, HIDE AND UV SHIFT (hidden run, Invasion): one polygon is selected by a click; Flags > Add > No Light (0x6e) sets the flag 2 of its flag word; the saved copy is checked by flag_verify (exactly one polygon, exactly bit 2 set, nothing else changed); then Remove (0x6f) clears it again;
 # View (0x70) shows the polygons with the flag; Hide Selection (0x42) hides it and Show All (0x45) shows it; Shift UV Coords (0x133) 3 -2. Pictures 920 to 924.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

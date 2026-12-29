@@ -1,7 +1,7 @@
 # ACCEPTANCE (TB-C4, reassess/construction-closeout-frost.md): Construction > Object > Find Small Modules keeps the small modules in ITS OWN LIST (FUN_0044be50: DAT_00631250, never the selection);
 # the one chosen in "Small Modules : Select one to go to" is selected ALONE (FUN_00444750(module, 0), 0x44c31f) with the view at its place; then the hub's G steps to the list's next one and
 # Shift+G back (FUN_004452b0 0x446b11-0x446c38), each selected alone, the view at its place. Red on bishop-int 056fed50 (every small module was selected; G did nothing), green on the hash with the list.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

@@ -4,8 +4,8 @@
 # names it, and Yes does what Stop Track Edit does, saves and closes.
 # Invasion: smart1 holds no track (a pickup); Edit Track gives it the one-section track it starts with, which only the stop writes.
 # RED on the build before: the close asks nothing and the editor closes (the steps after the first close find no editor).
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures off
 state
 # a saved copy left by an earlier run is taken away first, so the check after the close reads this run's save

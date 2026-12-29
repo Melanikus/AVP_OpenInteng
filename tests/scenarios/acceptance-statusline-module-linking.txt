@@ -3,7 +3,7 @@
 # view what they did. The drawn words are the state line's "statusdrawn" (editor_panels.cpp: what the status line draws this frame, "" for none); "status" keeps every word.
 # Genshd1 (Colony), SHED06 = object number 216 (acceptance-autolink-module-count picks it the same way).
 # RED on exe-cache/fff2ea4f.exe: statusdrawn stays empty on Module Linking (the words kept, not drawn).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 expect-screen Construction

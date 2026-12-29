@@ -9,11 +9,14 @@
 
 #pragma once
 
+#include <errno.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <initializer_list>
 #include <string>
+#include <vector>
 
 namespace checker_arguments
 {
@@ -71,6 +74,138 @@ inline std::string Refusal(char const *program, int argc, char const *const *arg
 	}
 
 	return "";
+}
+
+// THE WORDS A CHECKER READS BY MEANING (2026-12-29). Refusal() above decides counts and dash words. These three decide the rest of a line before the checker opens anything: a mode word that is
+// none of the words it knows, a number that is not a whole number in its range, and an optional group of words given in part. Each gives "" when the line is good, else the line to print (the
+// checker prints it and exits 2). A mode word compared with == and everything else taking a default, or a number read with atoi ("x" is 0, "2abc" is 2), reads a typo as something else and says
+// "ok" about a line it was not asked.
+
+// The word at argv[at], when there is one (at < argc), must be one of words, as it is written
+inline std::string OneOf(char const *program, int argc, char const *const *argv, int at, std::vector<char const *> const &words)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	std::string known;
+
+	for (char const *word : words)
+	{
+		if (strcmp(argv[at], word) == 0)
+		{
+			return "";
+		}
+
+		known += (known.empty() ? "" : ", ") + std::string(word);
+	}
+
+	return std::string(program) + ": " + argv[at] + " is not a word this checker reads (word " + std::to_string(at) + " is one of: " + known + ")";
+}
+
+inline std::string OneOf(char const *program, int argc, char const *const *argv, int at, std::initializer_list<char const *> words)
+{
+	return OneOf(program, argc, argv, at, std::vector<char const *>(words));
+}
+
+// The word at argv[at], when there is one, must be a whole decimal number from least to most (strtol, the whole word read: "x", "2abc", "1.5" and "" are not)
+inline std::string WholeNumber(char const *program, int argc, char const *const *argv, int at, long least, long most)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	char *end = nullptr;
+
+	errno = 0;
+
+	// strtol skips spaces before a number and takes a plus: neither is a decimal number as written, so the first letter is a digit, or a minus and then a digit
+	char const *const first = argv[at][0] == '-' ? argv[at] + 1 : argv[at];
+	long const value = strtol(argv[at], &end, 10);
+	bool const whole = *first >= '0' && *first <= '9' && end != argv[at] && *end == 0 && errno != ERANGE;
+
+	if (whole && value >= least && value <= most)
+	{
+		return "";
+	}
+
+	return std::string(program) + ": " + argv[at] + " is not a whole number from " + std::to_string(least) + " to " + std::to_string(most) + " (word " + std::to_string(at) + ")";
+}
+
+// How many words a mode word takes: one.word at argv[at] means the line holds from least to most words in all (argc, the program counted). A word that is not listed is not asked about here
+// (OneOf says whether it is a word at all)
+struct WordCount
+{
+	char const *word;
+	int least;
+	int most;
+};
+
+inline std::string CountFor(char const *program, int argc, char const *const *argv, int at, std::vector<WordCount> const &counts)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	for (WordCount const &one : counts)
+	{
+		if (strcmp(argv[at], one.word) != 0)
+		{
+			continue;
+		}
+
+		if (argc >= one.least && argc <= one.most)
+		{
+			return "";
+		}
+
+		std::string const words = one.least == one.most ? std::to_string(one.least - 1) : std::to_string(one.least - 1) + " to " + std::to_string(one.most - 1);
+
+		return std::string(program) + ": " + one.word + " takes " + words + " words after the program, the line has " + std::to_string(argc - 1);
+	}
+
+	return "";
+}
+
+inline std::string CountFor(char const *program, int argc, char const *const *argv, int at, std::initializer_list<WordCount> counts)
+{
+	return CountFor(program, argc, argv, at, std::vector<WordCount>(counts));
+}
+
+// The word at argv[at], when there is one: what follows its first skip letters must be a whole decimal number from least to most. The CALLER has matched those letters (verify_poly's strncmp for "split" of "split2"):
+// this function reads only what follows
+inline std::string WholeNumberAfter(char const *program, int argc, char const *const *argv, int at, int skip, long least, long most)
+{
+	if (at < 1 || at >= argc || argv == nullptr || argv[at] == nullptr)
+	{
+		return "";
+	}
+
+	if (strlen(argv[at]) < (size_t)skip)
+	{
+		return std::string(program) + ": " + argv[at] + " is not a word this checker reads (word " + std::to_string(at) + " is at least " + std::to_string(skip) + " letters)";
+	}
+
+	char const *const rest[2] = {program, argv[at] + skip};
+	std::string const refused = WholeNumber(program, 2, rest, 1, least, most);
+
+	return refused.empty() ? "" : std::string(program) + ": " + argv[at] + " is not a word this checker reads: what follows its first " + std::to_string(skip) + " letters is not a whole number from " + std::to_string(least) + " to " + std::to_string(most) + " (word " + std::to_string(at) + ")";
+}
+
+// The words from argv[from] on, count of them: given all together or none (a group read only when whole would let a part of it pass unread). argc is the one main gets
+inline std::string GroupWhole(char const *program, int argc, int from, int count)
+{
+	int const given = argc > from ? argc - from : 0;
+
+	if (given == 0 || given == count)
+	{
+		return "";
+	}
+
+	return std::string(program) + ": words " + std::to_string(from) + " to " + std::to_string(from + count - 1) + " go together, all " + std::to_string(count) + " or none: " + std::to_string(given) + " were given";
 }
 
 } // namespace checker_arguments

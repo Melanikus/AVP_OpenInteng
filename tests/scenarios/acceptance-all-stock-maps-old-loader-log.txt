@@ -20,7 +20,7 @@
 make-level node -e "const fs=require('fs'),p=require('path');const d=process.argv[1],r=p.join(d,'avp_rifs');for(const f of fs.readdirSync(r)){if(f.toLowerCase()==='breakout_p_errorlog.txt')fs.rmSync(p.join(r,f))}const old='Aliens versus Predator: what the game said while loading a level\r\nLevel: Breakout_P\r\nAN OLD LOG, there before the run (acceptance-all-stock-maps-old-loader-log): the run must leave these bytes as they are\r\n';fs.writeFileSync(p.join(r,'Breakout_P_errorlog.txt'),old);fs.writeFileSync(p.join(d,'old-loader-log.txt'),old)" {datadir}
 make-level node -e "const fs=require('fs'),p=require('path');const f=p.join(process.argv[1],'fastfile','ffinfo.txt');const t=fs.readFileSync(f,'latin1');const keep=t.split(/\r?\n/).filter((l)=>!/^graphics\\envrnmts\\breakout;/i.test(l));if(keep.length!==t.split(/\r?\n/).length-1){process.exit(1)}fs.writeFileSync(f,keep.join('\r\n'),'latin1')" {datadir}
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 state
 expect-screen Waypoint
 verify verify_all_stock_maps.exe prepare {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs keep=breakout_p

@@ -2,7 +2,7 @@
 # save a copy, and read the copy back (verify_hierarchy: one frame gained flag 6 and the new sound; the sound list has one more).
 # The picture after each step is the proof; "the model plays" is the status line "playing" and the pictures of the alien at different positions.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-try-run/data/avp_rifs/hnpcalien.rif
+level {datadir}/avp_rifs/hnpcalien.rif
 pictures on
 state
 item 0xcf
@@ -51,4 +51,4 @@ picture 3
 # the sequence the editor picks as Sequence 1 of the list is 2.9 (the file order), which verify_hierarchy is given below
 # the sequence time: item 0xd is not a menu item (the + key), so it is not in this scenario
 save-copy
-verify verify_hierarchy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_huds/hnpcalien.rif {copy} alien 2 9 step.wav
+verify verify_hierarchy.exe {datadir}/avp_huds/hnpcalien.rif {copy} alien 2 9 step.wav

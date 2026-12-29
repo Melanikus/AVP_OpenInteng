@@ -1,7 +1,7 @@
 # ACCEPTANCE (2026-12-18, OI, the careful tests of Shape Mode: LEAK AND HANDLE RUN 6). Sulaco_a's missile01 (19 pieces and the big explosion: the game's particles, its explosion sounds): Play the break to its
 # end, 50 times: nothing may be left behind.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+level {datadir}/avp_rifs/Sulaco_a.RIF
+start-args {datadir}/avp_rifs/Sulaco_a.RIF
 pictures on
 # THE MEASURE: the state line's "process" (openinteng/engine/harness/process_counters.h): private bytes (KB), handles, GDI objects, USER objects, video memory (KB). It is kept after a warm-up (the first rounds make the
 # editor's own caches), the loop runs in two halves, and the SECOND half is judged: a warm-up's growth stops, a leak goes on. Each number may grow no more than the limit in the second half (a number

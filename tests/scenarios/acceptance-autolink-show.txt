@@ -9,7 +9,7 @@
 screen Module Linking
 # (after the screen line: the harness starts its command line again at "screen")
 start-args -autolinkshowfeed
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Module Linking

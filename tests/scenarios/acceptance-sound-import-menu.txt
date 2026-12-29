@@ -3,7 +3,7 @@
 # File > Save). The item opens Windows' own Open dialog for WAVs, and each file picked goes through the drop's own checks (acceptance-sound-import-drop /
 # -refused): the dialog itself isn't driven (no scenario drives Windows' Open dialog, and a hidden run must never show one on the owner's screen).
 # RED on exe-cache/77fb1621.exe (bishop-int: Create has no "Load sound...").
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 click-bar Mode > Object Placement
 expect-screen Object Placement

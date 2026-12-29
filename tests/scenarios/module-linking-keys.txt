@@ -3,7 +3,7 @@
 # Pictures: 601 after S, 602 after N and B, 603 with V on.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/module-linking-keys.txt
 screen Module Linking
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Module Linking

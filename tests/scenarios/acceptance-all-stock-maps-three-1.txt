@@ -18,7 +18,7 @@
 # changes-data
 #ini AutoPlot=1
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 state
 expect-screen Waypoint
 # the menu: All stock maps is its third item, after Environment and Modules (the red on today's build)

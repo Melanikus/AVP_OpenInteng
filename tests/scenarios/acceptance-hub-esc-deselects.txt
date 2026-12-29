@@ -2,7 +2,7 @@
 # window or question, the zoom wait, a help text, Scroll Lock's pick, the field panel's typing and a panel to close (a click wait and Set Parent's pick belong to screens that have them; the hub has none).
 # No panel is open on the hub when something is selected, so in the plain case the first Esc lets go.
 # RED on a07358c5a3 for the plain case (Esc never let go); the cases where something else takes Esc first are GREEN today and must stay so.
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

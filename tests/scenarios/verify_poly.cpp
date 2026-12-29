@@ -95,6 +95,19 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		(argc > 3 && strcmp(argv[3], "any") != 0 && strcmp(argv[3], "many") != 0 && strncmp(argv[3], "split", 5) != 0 ? checker_arguments::WholeNumber("verify_poly", argc, argv, 3, -1000000, 1000000) : std::string()),
+		(argc > 3 && strncmp(argv[3], "split", 5) == 0 ? checker_arguments::WholeNumberAfter("verify_poly", argc, argv, 3, 5, 1, 1000) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("usage: verify_poly.exe <original> <copy> <delta | many>\n");

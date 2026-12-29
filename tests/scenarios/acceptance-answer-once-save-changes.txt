@@ -3,7 +3,7 @@
 # set, and every later close did nothing for the rest of the sitting. Now the window waits its turn behind the question.
 # HERE: a change (Change Object Type on a module), the close's question, a harness window asked for over it (window-over), then Cancel, the window's Ok, and the close again.
 # On the build before the fix the question is no longer the open window after window-over (the first expect-dialog after it fails), and the second close asks nothing.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 state
 expect-screen Construction
 item 0x52

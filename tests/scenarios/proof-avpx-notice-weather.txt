@@ -1,6 +1,6 @@
 # A proof (2026-12-27): the AvPx-only notice for the Weather screen (avpx_only_notice.h), one look: with -avpxnotices (a scene has nobody watching, and shows none without it), the first Mode > Weather (AvPx) shows
 # "AvPx only: Weather" with its two lines and Ok; Ok goes on to the Weather screen; the second Mode > Weather (AvPx) shows none. Pictures, for the eyes.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -avpxnotices
+start-args {datadir}/avp_rifs/Invasion.RIF -avpxnotices
 pictures on
 state
 click-bar Mode > Weather (AvPx)

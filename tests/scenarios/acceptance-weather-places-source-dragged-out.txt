@@ -1,6 +1,6 @@
 # CREATE'S PLACES, THE SOURCE (tap_places.h): a source dragged out over no room is PUT BACK, in the same words. A source made 3 m inside a room's side (the camera at x -31000, looking a little down), dragged left past the side by the mouse gizmo (the move x arrow),
 # is refused at the release (nothing changed: it is where it was), and the saved copy holds it where Create made it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

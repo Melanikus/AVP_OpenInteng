@@ -1,5 +1,5 @@
 # WATER SOURCES AND DRAINS, A PROOF: two taps made, the second is current; Object > Delete takes the current one away and the other stays, unchanged. RED on the build before the code.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

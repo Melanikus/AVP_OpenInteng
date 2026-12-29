@@ -4,7 +4,7 @@
 # rows is its row's cascade (ui/menu_bar.h subItems, as the bar's): the state line's popup is the level shown (the cascade's rows), popupparent the pop-up's own rows, still open.
 # THE PATH: Strategy Data on stock Derelict, the right button, Create Virtual Object, then Here from the sub-menu.
 # RED on e8382ab1.exe: after Create Virtual Object the pop-up's own rows are gone (no popupparent).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+start-args {datadir}/avp_rifs/Derelict.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

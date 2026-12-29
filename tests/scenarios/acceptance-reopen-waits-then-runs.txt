@@ -8,7 +8,7 @@
 #ini ShapesInTests=1
 # changes-data
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 wait-moving 20000 shapes (the form is open)

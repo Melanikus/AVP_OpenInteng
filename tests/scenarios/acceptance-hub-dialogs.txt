@@ -1,6 +1,6 @@
 # ACCEPTANCE: the hub's questions are inteng's dialogs (reassess/MASTER-MAP.md mode 0): Write Asc File x2 (FUN_00447860), Fix tears (FUN_00474170) and its "select two objects" message (FUN_00474030), Find Small Modules (FUN_004747f0 and
 # its list dialog), Find Object (the list dialog "Select Object"). Each is a window drawn over the view, answered by clicks.
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

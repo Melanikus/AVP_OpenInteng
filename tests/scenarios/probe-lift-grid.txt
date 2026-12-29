@@ -1,6 +1,6 @@
 # PROBE (11-17): where liftplt (Genshd1's Platform Lift) is picked from where Strategy Data's Find Object > liftplt puts the camera; each click's pick is the screen text's name
 # (Strategy Data shows the picked object's name and ID at the top left). Not an acceptance.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Strategy Data: Normal

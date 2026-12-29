@@ -1,6 +1,6 @@
 # the texture window opens again after a Save a copy (hv-18 showed it did not): Tab, picture 600, Tab, Save a copy, Tab, picture 601
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

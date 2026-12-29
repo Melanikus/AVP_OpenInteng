@@ -5,7 +5,7 @@
 # RED on exe-cache/77fb1621.exe (bishop-int: no import): the drop says the WAV "is not a picture the editor takes"; the copy has no SOUNDDIR.
 # changes-data
 make-level node -e "const [m,d,...l]=process.argv.slice(1);const fs=require('fs'),p=require('path');for(const x of l){const [to,n]=x.split('=');const f=p.join(d,to);fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,require(m).WavBytes(n));}" "{scenariodir}sound-import\make-wavs.js" {datadir} import/zzboom.wav=zzboom.wav import/zzstereo.wav=zzstereo.wav
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Base.RIF
+level {datadir}/avp_rifs/Base.RIF
 state
 click-bar Mode > Object Placement
 expect-screen Object Placement

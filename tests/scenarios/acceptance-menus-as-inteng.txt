@@ -4,7 +4,7 @@
 # (IntengMenus_Why). Read from the state line's droprows (the words each shown row draws), no picture.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 state
 expect-screen Construction
 # ---- the hub's File: Write C File is built (11-18): with no object selected nothing happens, as inteng (0x445870: DAT_00631234 == 1 only); the hub has no item

@@ -1,6 +1,6 @@
 # TEXTURE MAP TOGGLE FLAG LIST (hidden run, Invasion): Misc > Toggle Flag List (0xb4) on, the pointer moves over a polygon (a click there), and the polygon is described at the top of the view (picture 910); off again (picture 911).
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/hicks-try-run/data/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 item 0x46

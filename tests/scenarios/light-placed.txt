@@ -3,7 +3,7 @@
 # H held makes the view distance larger and N held smaller (the status line says it). Pictures 951 and 952.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/light-placed.txt
 screen Light Sourcing (with Doors)
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Light Sourcing (with Doors)

@@ -5,7 +5,7 @@
 # Save a copy was refused ("the level held is not paired with its bytes"). Now the rename makes the level again with the header at the library's size (object_edit.h RenameObject).
 # The copy holds chainQ with its 62 of 52 bytes, Type 1 (Furniture): P gives the new object the current one's simple-object properties (OP-26).
 # RED on b072410: the Save a copy is refused.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement
@@ -28,4 +28,4 @@ wait 600
 expect-screen Construction
 expect-status Saved a copy:
 save-copy
-verify verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} chainQ size 52 Type 1
+verify verify_strategy.exe {datadir}/avp_rifs/Genshd1.RIF {copy} chainQ size 52 Type 1

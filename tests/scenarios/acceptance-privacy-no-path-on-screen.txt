@@ -3,7 +3,7 @@
 # <the level's sound folder>\" (inteng's "Sound Edit - %s", given the folder whole) and a save's words as "Saved a copy: <the copies folder>\<level>".
 # Invasion, Object Placement: a new sound, E opens Sound Edit (its title names its folder, not the path), Cancel; Mode > Exit saves the copy (its words name the level, not the path).
 # Red on exe-cache/a2d4fac8.exe (the title and the words held C:\Users\...), green with it.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement

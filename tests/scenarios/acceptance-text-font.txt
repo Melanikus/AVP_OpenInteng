@@ -6,7 +6,7 @@
 # inteng's font for any runner (11-16): the installed inteng's Tools folder, read only; the runner appends #ini lines to the clean ini
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
 screen Module Linking
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Module Linking

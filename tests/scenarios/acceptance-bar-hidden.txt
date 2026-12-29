@@ -1,7 +1,7 @@
 # ACCEPTANCE: the BAR is hidden until asked for (inteng's FUN_004b7c50 0x4b7d12: the menu's per-frame input shows the bar, method +8 FUN_004b7dd0, only while the pointer is at the very top of the screen,
 # y < 3, or Control is held; FUN_004b6a00 draws it and is called nowhere else). AvP-docs\engine\inteng\reassess\popups-trace.md, "The bar". Every check looks at the screen.
 screen Construction
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+level {datadir}/avp_rifs/Hangar.RIF
 pictures on
 state
 move-win 500 300

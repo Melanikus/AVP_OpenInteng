@@ -6,7 +6,7 @@
 # level in its avp_rifs\Custom. (acceptance-export-map never saw the bug: a test run's folder for copies is its own program folder, which is always there.)
 # RED on exe-cache/dbfb9a19.exe (bishop-int = alpha.8's export code): "Not exported: couldn't make the folder Export (Windows error 3)".
 make-level node -e "const fs=require('fs');fs.rmSync(process.argv[1],{recursive:true,force:true});fs.mkdirSync(process.argv[1])" "{exedir}new-documents"
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -documents "{exedir}new-documents"
+start-args {datadir}/avp_rifs/Invasion.RIF -documents "{exedir}new-documents"
 pictures off
 state
 verify node -e "const fs=require('fs');process.exit(fs.readdirSync(process.argv[1]).length===0?0:1)" "{exedir}new-documents"

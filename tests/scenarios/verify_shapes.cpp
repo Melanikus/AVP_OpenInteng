@@ -127,6 +127,21 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		checker_arguments::OneOf("verify_shapes", argc, argv, 3, {"tears", "recentre", "scaled"}),
+		checker_arguments::CountFor("verify_shapes", argc, argv, 3, {{"tears", 4, 5}, {"recentre", 4, 5}, {"scaled", 6, 6}}),
+		(argc > 3 && (strcmp(argv[3], "tears") == 0 || strcmp(argv[3], "recentre") == 0) ? checker_arguments::WholeNumber("verify_shapes", argc, argv, 4, 0, 1000000) : std::string()),
+		(argc > 3 && (strcmp(argv[3], "scaled") == 0) ? checker_arguments::OneOf("verify_shapes", argc, argv, 5, {"bigger", "smaller"}) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	setvbuf(stdout, 0, _IONBF, 0);
 
 	if (argc < 4)

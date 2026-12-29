@@ -9,7 +9,7 @@
 #ini AutoPlotMostModuleLooks=1
 # timeout 900
 screen Waypoint
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+level {datadir}/avp_rifs/Statue.RIF
 pictures off
 state
 click-bar Alien auto waypoint > Environment

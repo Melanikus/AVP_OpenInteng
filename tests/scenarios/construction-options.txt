@@ -1,7 +1,7 @@
 # CONSTRUCTION'S OPTIONS SWITCHES in the running editor (hidden run, Invasion): Options > Select by polygons (0x1f4), Prefer .BMP over .RIM (0x1f5), Use Polygon View Distance (0x1f6). Each item flips its switch, says so on
 # the status line and keeps it in AVP_OpenInteng.ini (read back with findstr); Select by polygons OFF makes a click take the object whose centre is nearest the pointer, ON the object under it.
 # Run: drive_scenario <the editor's exe in a copy of the run folder> <out folder> tests/scenarios/construction-options.txt
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

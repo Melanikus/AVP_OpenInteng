@@ -7,7 +7,7 @@
 // PRINTS AND GIVES BACK: "CAGED ..." or "UNCAGED" and 0; "WRONG ..." and 1; "REFUSED <file>: <why>" and 2 for a file it won't read or a call it doesn't take.
 // THE LEVEL MAY BE PACKED (REBCRIF1), as every save of the editor's is: it is unpacked first by the game's own checked unpacker (huffman.cpp), the
 // size its heading gives asked before it (at least a chunk's heading, at most 256 MB).
-// In a scenario: verify C:/Users/Melanikus/source/AvP-builds-excluded/<folder>/verify_cage.exe {copy} caged 4 (run-shards.sh builds it from
+// In a scenario: verify verify_cage.exe {copy} caged 4 (run-shards.sh builds it from
 // tests/scenarios/verify_cage.args).
 
 #include <stddef.h>

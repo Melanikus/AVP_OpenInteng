@@ -201,6 +201,18 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// words it reads by meaning (2026-12-29), after the baseline words are off the line: a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		(argc > 3 && (strcmp(argv[3], "texture") == 0) ? checker_arguments::OneOf("verify_texmap", argc, argv, 5, {"one"}) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
+		}
+	}
+
 	if (argc < 4)
 	{
 		printf("usage: verify_texmap <before> <after> <texture NAME | bitmap NEW [OLD] | flipx W H | flipy W H | wrap W H [scale] | tile W H [scale]>\n");

@@ -3,7 +3,7 @@
 # listing-all-1b..4: 91559 the read, 91564 the write). Ours showed the box at every arrival at the hub, and after Module Overlaps off.
 # The level is a READ-ONLY COPY of Hangar (as acceptance-hub-read-only): the box at the start and its Ok; then a mode and back, and Module Overlaps on and off: no box.
 # RED on a07358c5a3 at the first expect-no-dialog after the way back.
-make-level cmd /c "attrib -r {exedir}ReadOnlyHangar.rif >nul 2>nul & copy /y C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-release\avp_rifs\Hangar.RIF {exedir}ReadOnlyHangar.rif >nul && attrib +r {exedir}ReadOnlyHangar.rif"
+make-level cmd /c "attrib -r {exedir}ReadOnlyHangar.rif >nul 2>nul & copy /y "{datadir}\avp_rifs\Hangar.RIF" {exedir}ReadOnlyHangar.rif >nul && attrib +r {exedir}ReadOnlyHangar.rif"
 start-args {exedir}ReadOnlyHangar.rif
 pictures on
 state

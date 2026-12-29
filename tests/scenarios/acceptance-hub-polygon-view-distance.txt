@@ -5,7 +5,7 @@
 # Invasion's start, looking down its corridors: with the switch on, what is past 10 m goes from the view (the picture changes); off again, it comes back.
 # Red on exe-cache/5369427b.exe (the switch only ticks: the picture stays), green with avpx frost-bible 38b0118f and the frame's call.
 start-args -viewmode headlight
-level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+level {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction

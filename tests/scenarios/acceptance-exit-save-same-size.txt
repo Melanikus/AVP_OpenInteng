@@ -2,7 +2,7 @@
 # mode's Exit writes the level file (FUN_004719e0; editor_main.cpp's exit sweep). Ours writes it when the level changed since the last save (LevelChangedSinceSave), which compared the level's
 # Generation(): only a ReplaceLevel moves it, so an edit of a chunk at its own size (SetPayload: Object Placement's Rescale, OP-13, among many) was not a change and the Exit wrote nothing.
 # Now it compares Changes(), which every edit moves. The path: Genshd1, Object Placement, Find bypass, Rescale to 2, Exit: the level is saved (the Exit's words begin with the save's).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
 click-bar Mode > Object Placement

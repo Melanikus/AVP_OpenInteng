@@ -3,7 +3,7 @@
 # mark (glyph 2), and pointing at it shows the two rows in a box of their own, right of the drop-down, its top on the row (FUN_004b6f70 0x4b7176-0x4b71c5); the row itself picks nothing
 # (FUN_004b7dd0 0x4b821e-0x4b8248); each of the two enters its screen. RED on the build before (the drop-down had two flat rows, "Strategy Data: Normal" and "Strategy Data: No Textures", and no
 # "Strategy Data" row to point at).
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
