@@ -1,6 +1,8 @@
 # The lines a scene checker REFUSES by the meaning of a word, one row each (added 2026-12-29 for AVP_OpenInteng): checker | the checker_arguments.h function | the words after the program | what the refusal starts with.
+# (This file is in tests/, not in tests/scenarios/, because the scene runner takes every .txt of that folder for a scene.)
 # A row is true when the checker's source, which is read by tests/checker_refusals_test.cpp, calls that function so that this line is refused with those words, before the checker opens anything. The
 # same rows are run on the built checkers by whoever hands a change in (the checker is started with the words, and it must exit 2 and say them): files named here need not be there.
+# A line is given as the checker's guard sees it: verify_texmap's "--baseline <copy A> <copy B>" are taken off the line before its guard runs, so its rows leave them out.
 # Fields are separated by " | ". A word of the line is a plain word with no space. A row whose last field is (accepted) is a line the checker must NOT refuse by these rules (the call
 # that would refuse it stands under a word the line does not have): the unit runs the calls whose conditions the line meets, and the built checker must not exit 2 with these words.
 verify_adjacent | OneOf | a.rif b.rif sane | verify_adjacent: sane is not a word this checker reads

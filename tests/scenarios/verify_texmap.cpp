@@ -185,18 +185,6 @@ int main(int argc, char **argv)
 		}
 	}
 
-	// words it reads by meaning (2026-12-29): a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
-	for (std::string const &refused : {
-		(argc > 3 && (strcmp(argv[3], "texture") == 0) ? checker_arguments::OneOf("verify_texmap", argc, argv, 5, {"one"}) : std::string())
-	})
-	{
-		if (!refused.empty())
-		{
-			printf("  FAILED  %s\n", refused.c_str());
-			return 2;
-		}
-	}
-
 	// THE BASELINE: "--baseline <copy A> <copy B>" after the step's words: two saves of the same level with NO edit between them (made in the same run). inteng's own save runs prepare_for_output on the
 	// whole tree (every object's version_no goes up, the shape headers rebuild their object-name lists, the shape headers inside SHPEXTFL with them), so every save differs from the one before it in those
 	// chunks. With a baseline the check is: a chunk (and, for a chunk with bytes of its own, the places of the bytes) differs between before and after exactly where it differs between A and B.
@@ -210,6 +198,18 @@ int main(int argc, char **argv)
 			baselineB = argv[at + 2];
 			argc = at;
 			break;
+		}
+	}
+
+	// words it reads by meaning (2026-12-29), after the baseline words are off the line: a mode word that is none of its words, a number that is none, a group given in part: refused here, before anything is opened (checker_arguments.h)
+	for (std::string const &refused : {
+		(argc > 3 && (strcmp(argv[3], "texture") == 0) ? checker_arguments::OneOf("verify_texmap", argc, argv, 5, {"one"}) : std::string())
+	})
+	{
+		if (!refused.empty())
+		{
+			printf("  FAILED  %s\n", refused.c_str());
+			return 2;
 		}
 	}
 

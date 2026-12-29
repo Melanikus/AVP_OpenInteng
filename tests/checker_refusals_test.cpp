@@ -1,4 +1,4 @@
-// The test for tests/scenarios/checker-refusals.txt: the lines a scene checker refuses by the meaning of a word. Written 2026-12-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// The test for tests/checker-refusals.txt: the lines a scene checker refuses by the meaning of a word. Written 2026-12-29 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". No checker is started: the table and the checkers' SOURCE are read (as text, hostile input), and the rule each checker declares is run on the row's line.
 //
 // Each row names a checker, one of checker_arguments.h's functions, a line (the words after the program) and the words the refusal starts with, or "(accepted)" for a line that must NOT be refused.
@@ -259,7 +259,7 @@ static std::vector<std::string> Refusals(std::string const &source, std::string 
 			{
 				refusals.push_back(checker_arguments::WholeNumberAfter(program.c_str(), argc, argv.data(), atoi(m[1].str().c_str()), atoi(m[2].str().c_str()), atol(m[3].str().c_str()), atol(m[4].str().c_str())));
 			}
-			else if (function == "GroupWhole" && std::regex_search(call, m, std::regex("^(\\d+), (\\d+)\\)")))
+			else if (function == "GroupWhole" && std::regex_search(call, m, std::regex("^argc, (\\d+), (\\d+)\\)")))
 			{
 				refusals.push_back(checker_arguments::GroupWhole(program.c_str(), argc, atoi(m[1].str().c_str()), atoi(m[2].str().c_str())));
 			}
@@ -288,9 +288,9 @@ int main()
 		Check(!Met(notModes, {"verify_x", "a.rif", "b.rif", "split2"}), "and not for a word that begins with one");
 	}
 
-	std::string const table = ReadSourceFile("tests/scenarios/checker-refusals.txt");
+	std::string const table = ReadSourceFile("tests/checker-refusals.txt");
 
-	Check(!table.empty(), "tests/scenarios/checker-refusals.txt is read");
+	Check(!table.empty(), "tests/checker-refusals.txt is read");
 
 	std::vector<std::string> const lines = Split(table, "\n");
 	size_t rows = 0;
@@ -363,6 +363,10 @@ int main()
 		std::string::size_type const guardAt = source.find("// words it reads by meaning (2026-12-29)");
 
 		Check(mainAt != std::string::npos && guardAt != std::string::npos && guardAt > mainAt, name + ": the checker has the guard block in main");
+
+		std::string::size_type const cutAt = source.find("argc = at;");
+
+		Check(cutAt == std::string::npos || (guardAt != std::string::npos && guardAt > cutAt), name + ": the guard stands after the line is cut short (verify_texmap takes --baseline and its two words off first)");
 
 		bool opensFirst = false;
 
