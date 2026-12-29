@@ -102,6 +102,10 @@ bool LevelView_FilePath(char *path, size_t size);
 // was opened from. When the game's loader refuses it, the opened file is loaded again (so a level is always open) and false is given back with why.
 bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize);
 
+// Whether the level last loaded has a list of pictures (its BMPNAMES chunk) at all. LevelView_Pictures lists what the view's textured polygons name, whether or not the level holds the picture;
+// this says whether the level holds any (Texture Map's Anim rows wait for one, as inteng's do)
+bool LevelView_HasPictureList();
+
 // Draws one frame of the open level, as seen from camera. With savePictureTo, the finished frame is also saved there as a PNG picture
 // before it's shown: that's how a run proves what it drew, with nobody watching. Gives back false only if a picture was asked for and
 // couldn't be saved. With addToFrame, the editor's panels are added to the frame after the level and before it is finished, as the game adds

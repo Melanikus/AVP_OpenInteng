@@ -3374,6 +3374,15 @@ bool LevelView_ShowFile(const char *levelName, char *why, size_t whySize)
 	return shown;
 }
 
+bool LevelView_HasPictureList()
+{
+	int missing = 0, lines = 0, pastLimit = 0;
+	bool noList = false;
+
+	R_EditorMissingPictures(&missing, &lines, &noList, &pastLimit);
+	return !noList;
+}
+
 const char *LevelView_SayMissingPictures(const char *otherwise)
 {
 	static std::string words;   // the status line points at it

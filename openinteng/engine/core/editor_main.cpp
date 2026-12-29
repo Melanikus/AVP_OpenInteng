@@ -10365,6 +10365,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// Texture Map's Invert is waiting for the object to invert ("RMB : Cancel", inteng's third line of its wait): the right button ends the wait, as Esc does, and does nothing else (TM-13)
+			if (onTextureMap && textureInvertPending)
+			{
+				textureInvertPending = false;
+				statusWords = "Texture Map: invert cancelled";
+				return 0;
+			}
+
 			// the texture windows take a right press on them: the right drag turns or scales the nodes (FUN_005557a0, texture_map_screen.cpp)
 			if (onTextureMap && textureWindowOn && window == hWndMain) { POINT const pressed = InThePanels(window, lParam); if (TextureWindowRightPress(pressed.x, pressed.y, textureWinFrameW, textureWinFrameH)) { rightButtonDown = false; return 0; } }
 

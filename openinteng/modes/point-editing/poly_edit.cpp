@@ -552,7 +552,8 @@ namespace host
 			}
 		}
 
-		if (mergeData && added == 2)
+		// the two triangles are partners only when the joinable test of Merge passes them (inteng: FUN_0055a360 on the two new polygons, dump-full-4:8184-8187); else they stay two triangles
+		if (mergeData && added == 2 && PolyEdit_Joinable(*shape, (int32_t)now, (int32_t)now + 1, false, nullptr))
 		{
 			(*mergeData)[now] = (int32_t)(now + 1);
 			(*mergeData)[now + 1] = (int32_t)now;
