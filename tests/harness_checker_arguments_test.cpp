@@ -153,6 +153,13 @@ int main()
 		Check(!dec("100.5").empty(), "above the most: refused");
 		Check(!dec("-100.5").empty(), "under the least: refused");
 		Check(dec("x").find("verify_x: x is not a number from -100 to 100") == 0, "the refusal begins with the program and the word and says the range");
+
+		// bounds that are not whole numbers are said as they are, not cut to whole numbers
+		{
+			char const *argv[] = {"verify_x", "a", "b", "c", "3"};
+
+			Check(DecimalNumber("verify_x", 5, argv, 4, 0.5, 2.5).find("verify_x: 3 is not a number from 0.5 to 2.5") == 0, "bounds with a point: said with their point");
+		}
 	}
 
 	puts("a hexadecimal word (2026-12-29)");

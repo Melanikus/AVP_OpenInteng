@@ -11,6 +11,7 @@
 
 #include <errno.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -250,13 +251,20 @@ inline std::string DecimalNumber(char const *program, int argc, char const *cons
 	errno = 0;
 
 	double const value = whole && anyDigit ? strtod(argv[at], &end) : 0.0;
+	// the bounds said as they are given: a whole number as one ("-1000000"), one with a point with it ("0.5"), never cut to a whole number
+	auto const bound = [](double number) {
+		char text[40];
+
+		snprintf(text, sizeof(text), "%.15g", number);
+		return std::string(text);
+	};
 
 	if (whole && anyDigit && errno != ERANGE && value >= least && value <= most)
 	{
 		return "";
 	}
 
-	return std::string(program) + ": " + argv[at] + " is not a number from " + std::to_string((long long)least) + " to " + std::to_string((long long)most) + " (word " + std::to_string(at) + ")";
+	return std::string(program) + ": " + argv[at] + " is not a number from " + bound(least) + " to " + bound(most) + " (word " + std::to_string(at) + ")";
 }
 
 // The words from argv[from] on, count of them: given all together or none (a group read only when whole would let a part of it pass unread). argc is the one main gets

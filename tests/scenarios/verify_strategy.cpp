@@ -163,7 +163,9 @@ static void Strategies(OpenLevelFile &level, std::map<std::string, Held> *out)
 	}
 }
 
-// A whole number as written (decimal, 0x hexadecimal or 0 octal, as strtoll base 0 reads it): the whole word, or the check fails in words (checker_arguments.h has the rule for a guard before opening)
+// A whole number as written (decimal, 0x hexadecimal or 0 octal, as strtoll base 0 reads it): the whole word, or the check fails in words.
+// Checked here, after the field is told apart, and not by a guard before anything is opened: some fields take an object's name and not a number
+// (target.N, an effect's target.N, holds, also), and only the field's own reading below says which (checker_arguments.h has the rule for a guard before opening).
 static long long WholeValue(char const *text, bool *whole)
 {
 	char *end = nullptr;
@@ -237,9 +239,9 @@ int main(int argc, char **argv)
 		{
 			// the strategy's whole size (the AVPSTRAT payload): a list repair that takes items out makes it shorter (added 2026-11-17, strategy-closeout-drake.md E-5)
 			bool valueWhole = true;
-		long long const wanted = WholeValue(argv[a + 1], &valueWhole);
+			long long const wanted = WholeValue(argv[a + 1], &valueWhole);
 
-		Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
+			Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
 
 			Check(now.hasStrategy && (long long)now.payload.size() == wanted, "in the copy its strategy is " + std::to_string(wanted) + " bytes (it is " +
 			      (now.hasStrategy ? std::to_string((unsigned long long)now.payload.size()) : std::string("not there")) + ")");
@@ -270,9 +272,9 @@ int main(int argc, char **argv)
 			if (field == "targets")
 			{
 				bool valueWhole = true;
-		long long const wanted = WholeValue(argv[a + 1], &valueWhole);
+				long long const wanted = WholeValue(argv[a + 1], &valueWhole);
 
-		Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
+				Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
 
 				Check(multi && (long long)list.size() == wanted, "in the copy its list holds " + std::to_string(wanted) + " targets (" + (multi ? std::to_string((unsigned long long)list.size()) :
 				      std::string("no 66 / 68 list read, kind ") + std::to_string((long long)now.kind)) + ")");
@@ -305,9 +307,9 @@ int main(int argc, char **argv)
 			}
 
 			bool valueWhole = true;
-		long long const wanted = WholeValue(argv[a + 1], &valueWhole);
+			long long const wanted = WholeValue(argv[a + 1], &valueWhole);
 
-		Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
+			Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
 
 			Check(there && (long long)list[index].request == wanted, "in the copy its " + which + "'s request is " + std::to_string(wanted) + " (" +
 			      (there ? std::to_string((unsigned long long)list[index].request) : std::string("the list has no such target")) + ")");
@@ -338,9 +340,9 @@ int main(int argc, char **argv)
 			if (rest == "flag" || rest == "point" || rest == "targets")
 			{
 				bool valueWhole = true;
-		long long const wanted = WholeValue(argv[a + 1], &valueWhole);
+				long long const wanted = WholeValue(argv[a + 1], &valueWhole);
 
-		Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
+				Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
 				long long const have = rest == "targets" ? (long long)effect.targets.size() : (long long)effect.point;
 
 				Check(have == wanted, "in the copy its " + whose + "'s " + rest + " is " + std::to_string(wanted) + " (" + std::to_string(have) + ")");
@@ -376,9 +378,9 @@ int main(int argc, char **argv)
 			if (part == "target_request" || part == "target_direction")
 			{
 				bool valueWhole = true;
-		long long const wanted = WholeValue(argv[a + 1], &valueWhole);
+				long long const wanted = WholeValue(argv[a + 1], &valueWhole);
 
-		Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
+				Check(valueWhole, std::string(argv[a + 1]) + " is a whole number (the value of " + field + ", read whole, not as 0)");
 				long long const have = !targetThere ? 0 : part == "target_request" ? (long long)effect.targets[t].request : (long long)effect.targets[t].direction;
 
 				Check(targetThere && have == wanted, "in the copy its " + which + "'s " + part.substr(7) + " is " + std::to_string(wanted) + " (" +
