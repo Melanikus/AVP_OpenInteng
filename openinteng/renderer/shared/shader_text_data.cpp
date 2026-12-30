@@ -32,10 +32,10 @@ namespace host
 		extern unsigned char const kText21[13344];   // floodSnowSink.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText22[6599];   // floodSnowSink.vsh, in shader_text_data_1.cpp
 		extern unsigned char const kText23[6702];   // floodSnowSinkSpray.vsh, in shader_text_data_2.cpp
-		extern unsigned char const kText24[6842];   // floodSnowSinkState.fxh, in shader_text_data_2.cpp
+		extern unsigned char const kText24[7075];   // floodSnowSinkState.fxh, in shader_text_data_2.cpp
 		extern unsigned char const kText25[53979];   // floodSnowSnow.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText26[1414];   // floodSnowSpray.psh, in shader_text_data_2.cpp
-		extern unsigned char const kText27[4777];   // floodSnowSpray.vsh, in shader_text_data_2.cpp
+		extern unsigned char const kText27[6842];   // floodSnowSpray.vsh, in shader_text_data_2.cpp
 		extern unsigned char const kText28[3607];   // floodSnowSprayStreak.fxh, in shader_text_data_2.cpp
 		extern unsigned char const kText29[2459];   // floodSnowStrip.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText30[389];   // floodSnowVolume.psh, in shader_text_data_2.cpp
@@ -94,7 +94,7 @@ namespace host
 		extern unsigned char const kText83[2263];   // snow.psh, in shader_text_data_4.cpp
 		extern unsigned char const kText84[11491];   // snow.vsh, in shader_text_data_4.cpp
 		extern unsigned char const kText85[9047];   // snowCard.fxh, in shader_text_data_4.cpp
-		extern unsigned char const kText86[3683];   // snowCardCheck.psh, in shader_text_data_4.cpp
+		extern unsigned char const kText86[4521];   // snowCardCheck.psh, in shader_text_data_4.cpp
 		extern unsigned char const kText87[4881];   // snowCardDoors.psh, in shader_text_data_4.cpp
 		extern unsigned char const kText88[10166];   // snowCardFall.psh, in shader_text_data_5.cpp
 		extern unsigned char const kText89[3801];   // snowCardFlow.psh, in shader_text_data_5.cpp
@@ -122,7 +122,7 @@ namespace host
 		extern unsigned char const kText111[4378];   // surfaceRelief.psh, in shader_text_data_6.cpp
 		extern unsigned char const kText112[2417];   // surfaceRelief.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText113[1128];   // surfaceScene.psh, in shader_text_data_6.cpp
-		extern unsigned char const kText114[5115];   // surfaceScene.vsh, in shader_text_data_6.cpp
+		extern unsigned char const kText114[5684];   // surfaceScene.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText115[1680];   // surfaceSceneCompare.psh, in shader_text_data_6.cpp
 		extern unsigned char const kText116[1618];   // surfaceSceneReplay.vsh, in shader_text_data_6.cpp
 		extern unsigned char const kText117[3191];   // surfaceStatic.vsh, in shader_text_data_6.cpp

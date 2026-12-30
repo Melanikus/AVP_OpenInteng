@@ -321,6 +321,21 @@ static int RunChild(char const *self, std::string const &which)
 			_exit(125);
 		}
 
+		// THE BARE CONTROL UNDER THE ADDRESS SANITIZER: the sanitizer gives every thread an alternate signal stack of its own (its use_sigaltstack, on by default), so
+		// a thread that gave itself none would still have one, and the control would not be bare. For that one child it is put off, the rest of ASAN_OPTIONS kept
+		// and every other check of the sanitizer still on: it changes only where a signal's handler can run, not what the sanitizer finds. A build without the
+		// sanitizer reads no ASAN_OPTIONS (measured 2026-12-29 under ASan and UBSan: with it the child dies by SIGSEGV with no record, as in the plain build)
+		if (which == "threadoverflow-bare")
+		{
+			char const *const kept = getenv("ASAN_OPTIONS");
+			std::string const options = (kept && *kept) ? std::string(kept) + ":use_sigaltstack=0" : std::string("use_sigaltstack=0");
+
+			if (setenv("ASAN_OPTIONS", options.c_str(), 1) != 0)
+			{
+				_exit(124);
+			}
+		}
+
 		int const quiet = open("/dev/null", O_WRONLY);
 
 		if (quiet >= 0)
@@ -503,11 +518,15 @@ int main(int argc, char **argv)
 	OneCrash(self, folder, "overflow", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "thread", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "threadoverflow", SIGSEGV, "SIGSEGV");   // a stack overflow on a second thread that gave itself an alternate stack: reported as the main thread's is
-#ifndef __SANITIZE_ADDRESS__   // ASan needs a very large address space of its own: a limit would stop it before the case could run
+#ifndef __SANITIZE_ADDRESS__
 	OneCrash(self, folder, "nomemory", SIGSEGV, "SIGSEGV");   // with no memory to be had the handler must still write the whole record: it asks for none
+#else
+	// UNDER THE ADDRESS SANITIZER this case cannot run: it limits the address space to 1 MiB, and the sanitizer's own shadow needs far more, so the child stops
+	// before the case can answer. The plain build runs it, where it stays a gate; here it is said left out, in the words the run's check reads and counts
+	// (tests/sanitizer-skips.txt names it)
+	puts("  SKIPPED UNDER THE SANITIZER (nomemory) a crash with no memory to be had: the address space limited to 1 MiB leaves none for the sanitizer's own shadow; the plain build runs it");
 #endif
 
-#ifndef __SANITIZE_ADDRESS__   // ASan gives every thread an alternate stack of its own, so the control does not apply under it
 	puts("A stack overflow on a thread that did not give itself an alternate stack is not reported (why the call exists):");
 	{
 		std::string const log = folder + "/avp_log_threadoverflow-bare.txt";
@@ -523,7 +542,6 @@ int main(int argc, char **argv)
 
 		Check(ended == SIGSEGV && ReadWhole(log).find("crash:") == std::string::npos, "without the call the child still dies by SIGSEGV, and no record can be made (the handler has no stack to run on): the control for the check above");
 	}
-#endif
 
 	puts("The places still have names when every descriptor is taken (the maps file was opened at start):");
 	{
