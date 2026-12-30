@@ -311,6 +311,65 @@ int main()
 			box.Widgets()[0].text + "\" and \"" + box.Widgets()[1].text + "\")");
 	}
 
+	// THE EDIT HOOK (added 2026-12-30 for the AvP port, a planet's ring following its numbers as they are typed): told once for each letter and each Backspace that
+	// changed a box, with the box's number and its new words in place; not for one that changed nothing (a full box, an empty one); gone when the window closes
+	{
+		host::InDialog box;
+		host::DialogFormSpec spec;
+		host::DialogWidget label, whole, plain;
+		std::vector<std::string> told;
+
+		spec.width = 500;
+		spec.height = 400;
+		label.type = host::DialogWidgetType::Label;
+		label.box = { 0x1e, 0x10, 100, 0x12 };
+		whole.type = plain.type = host::DialogWidgetType::Edit;
+		whole.box = { 0x1e, 0x24, 100, 0x12 };
+		whole.text = "100";
+		whole.takeWhole = true;
+		plain.box = { 0x1e, 0x50, 100, 0x12 };
+		plain.text = "7";
+		plain.most = 2;
+		spec.widgets = { label, whole, plain };
+		spec.onEdit = [&told](std::vector<host::DialogWidget> &widgets, size_t index)
+		{
+			told.push_back(std::to_string(index) + "=" + widgets[index].text);
+			widgets[0].text = "seen " + widgets[index].text;   // a hook may change another part in place
+			widgets[index == 1 ? 2 : 1].text = index == 1 ? "7" : "100";   // and another box: words the program puts in call no hook, so it can't go round and round
+		};
+		box.OpenForm(spec, screen, width);
+
+		box.Type('2');         // the words taken whole: replaced
+		box.Type('5');
+		box.NextField();
+		box.Type('8');
+		box.Type('9');         // the box is full: nothing changes
+		box.Backspace();
+		box.Backspace();
+		box.Backspace();       // empty already
+		box.NextField();
+		box.Backspace();       // taken whole again: emptied
+
+		std::vector<std::string> const want = { "1=2", "1=25", "2=78", "2=7", "2=", "1=" };
+		std::string all;
+
+		for (std::string const &one : told)
+		{
+			all += one + " ";
+		}
+
+		Check(told == want, "the edit hook is told of each change of a box and of nothing else (it was told " + all + ")");
+		Check(box.Widgets()[0].text == "seen ", "and a part it changed is changed");
+		box.Close();
+		spec.onEdit = nullptr;
+		box.OpenForm(spec, screen, width);
+		box.Type('4');
+		Check(told.size() == want.size(), "a window closed keeps no hook for the next one");
+		Check(box.Widgets()[1].text == "4" && box.Widgets()[2].text == "7", "and a window with no hook takes its letters as before");
+		box.Backspace();
+		Check(box.Widgets()[1].text.empty(), "and its Backspace");
+	}
+
 	// a list with no resource of its own never runs past the screen's foot: inteng's own 640 x 480, the box near the foot
 	{
 		host::InDialog box;

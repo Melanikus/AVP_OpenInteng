@@ -1,0 +1,114 @@
+# ACCEPTANCE (2026-12-30): A PLANET'S RING IN ITS SETTINGS FORM (star_edit.cpp, ITS RING; star_ring.h). On the day binary map (BinaryAirNoneDay-bc06e42a.rif), THE
+# GIANT: the form's fourth drop-down, Rings, says None; Cancel after a pick keeps nothing and puts the sky back (pictures 1 and 3 alike, 2 with the ring); a
+# pick and a number tuned, then one Ok, are one change; the form opened again shows them; half a number typed is refused in words by Ok and changes nothing;
+# and one Ctrl+Z takes the whole change back, None again.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+# the clock back at its start, held: the sky stands still between the pictures
+key Home
+wait 1500
+click-win 503 230 twice
+wait 2000
+state
+expect-status THE GIANT selected
+picture 1
+# A PICK, THEN CANCEL
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+expect-field-has dialogtext |None
+click-combo 4
+wait 300
+click-combo-row Saturn's
+wait 600
+state
+expect-field-has dialogtext |Saturn's
+picture 2
+click-button Cancel
+wait 600
+state
+expect-no-dialog
+expect-status THE GIANT: its settings as they were
+picture 3
+expect-pixels-same-since 1 picture 0 60 1008 600 0.01
+# A PICK AND ITS TUNING, ONE OK
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-field-has dialogtext |None
+click-combo 4
+wait 300
+click-combo-row Broad dust
+wait 300
+click-button Tune_the_ring
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's ring
+expect-field-has dialogtext Broad dust|1.4|2.4|0|0|FFFFFF|100|100|7|100
+form-field 2 2.8
+form-field 3 26.7
+wait 300
+state
+expect-field-has dialogtext Broad dust (tuned)|1.4|2.8|26.7|
+picture 4
+# half a number: Ok says why, and the form comes back
+form-field 1 -
+click-button Ok
+wait 400
+state
+expect-dialog the ring not changed: the inner edge is a number from 1.001 to 20
+click-button Ok
+wait 400
+state
+expect-field-has dialogtext |1.4|2.8|26.7|
+click-button Ok
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+expect-field-has dialogtext |Broad dust (tuned)
+click-button Ok
+wait 900
+state
+expect-status Sky Map: THE GIANT: ring None to Broad dust (tuned); save with Mode > Exit, Yes
+# read back from the level
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+click-button Tune_the_ring
+wait 400
+state
+expect-field-has dialogtext Broad dust (tuned)|1.4|2.8|26.7|0|FFFFFF|100|100|7|100
+picture 5
+# the material's own numbers, given up by Cancel
+click-button The_material's_own_numbers
+wait 400
+state
+expect-field-has dialogtext Broad dust|1.4|2.4|0|0|FFFFFF|100|100|7|100
+click-button Cancel
+wait 400
+state
+expect-field-has dialogtext |Broad dust (tuned)
+click-button Cancel
+wait 600
+# ONE STEP BACK
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-field-has dialogtext |None
+click-button Cancel

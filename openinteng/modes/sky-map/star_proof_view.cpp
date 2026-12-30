@@ -1649,6 +1649,11 @@ namespace
 	}
 }
 
+void host::StarProof_ShowOnTheSky(StarSystem::System const &system)
+{
+	SkyFollows(system);
+}
+
 bool host::StarProof_HandlePress(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight, bool twice, std::string *words)
 {
 	PickCamera camera;

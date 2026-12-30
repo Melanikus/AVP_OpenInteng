@@ -121,7 +121,7 @@ static host::AvpxRecord Record(char const *kind, std::vector<unsigned char> cons
 
 static std::vector<unsigned char> Bytes(StarSystem::System const &system)
 {
-	std::vector<unsigned char> bytes((size_t)StarSystem::BytesFor(system.count));
+	std::vector<unsigned char> bytes((size_t)StarSystem::BytesFor(system));
 
 	bytes.resize((size_t)StarSystem::Write(system, bytes.data(), (int)bytes.size()));
 	return bytes;

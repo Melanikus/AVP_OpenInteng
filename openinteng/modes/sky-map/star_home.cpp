@@ -571,7 +571,7 @@ std::string host::StarRecords_UpdateAtOpen(OpenLevelFile *open)
 		}
 
 		// AN OLDER LAYOUT: updated and judged, or cleared
-		std::vector<unsigned char> made((size_t)StarSystem::BytesFor(StarSystem::kMostBodies));
+		std::vector<unsigned char> made((size_t)StarSystem::kMostBytes);
 		StarSystem::Updating const updating = StarSystem::Update(old, oldBytes, made.data(), (int)made.size());
 		StarSystem::System read = {};
 		StarSystem::Reading const reading = updating.done ? StarSystem::Read(made.data(), updating.bytes, &read) : StarSystem::Reading{ false, updating.why, 0 };
@@ -599,7 +599,7 @@ std::string host::StarRecords_UpdateAtOpen(OpenLevelFile *open)
 		std::string why = StarSystem::FoldTheHole(&folded);
 		LevelSky::Plan const gas = LevelSky::PlanFor(sun.settings, std::vector<std::string>(), SunSums::HumanSun(), 0.0f, false);
 		int const hole = StarSystem::SunOf(folded);
-		std::vector<unsigned char> made((size_t)StarSystem::BytesFor(StarSystem::kMostBodies));
+		std::vector<unsigned char> made((size_t)StarSystem::kMostBytes);
 		StarSystem::System checked = {};
 
 		if (why.empty() && gas.starSet && hole >= 0)

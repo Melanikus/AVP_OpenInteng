@@ -25,6 +25,7 @@ The ones other folders include most, each in its own words (the first sentence o
 - `sky_ships` (.cpp, .h): the ships in a level's sky, as the editor shows them
 - `sky_ships_view` (.cpp, .h): ships on Sky Map: "Add a shape..." on the right-click menu, and each ship drawn on its orbit
 - `star_air` (.cpp, .h): A PLANET'S OR A MOON'S AIR, set in Sky Map's settings form for a body
+- `star_ring` (.cpp, .h): A PLANET'S RING, set in Sky Map's settings form for a planet and tuned in a form of its own
 - `star_edit` (.cpp, .h): EDITING THE LEVEL'S STAR SYSTEM ON SKY MAP
 - `star_home` (.cpp, .h): Sky Map's HOME, the body of the level's star system the map stands on and where on it
 - `star_start` (.cpp, .h): THE LEVEL'S CLOCK START put in a star system record, alone, so a test can check it

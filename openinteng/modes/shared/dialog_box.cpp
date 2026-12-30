@@ -312,6 +312,7 @@ namespace host
 		CutPathsShown(&widgets);
 		changeHook = spec.onChange;
 		checkHook = spec.onCheck;
+		editHook = spec.onEdit;
 		offPressHook = spec.onOffPress;
 		viewLive = spec.viewStaysLive;
 		Layout(screen, spec.width, spec.height, textWidth);
@@ -592,6 +593,7 @@ namespace host
 	{
 		changeHook = nullptr;
 		checkHook = nullptr;
+		editHook = nullptr;
 		offPressHook = nullptr;
 		viewLive = false;
 		wheelLeft = 0;
@@ -799,6 +801,14 @@ namespace host
 		return false;
 	}
 
+	void InDialog::Edited()
+	{
+		if (editHook)
+		{
+			editHook(widgets, focus);
+		}
+	}
+
 	void InDialog::Type(char letter)
 	{
 		// a form's box not shown takes no letter: a hook may hide the box in focus, and a number no one can see would be changed (2026-12-06 for the AvP port)
@@ -818,6 +828,7 @@ namespace host
 		if (open && kind == DialogKind::Form && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit && (unsigned char)letter >= 32 && (unsigned char)letter <= 126 && widgets[focus].text.size() < widgets[focus].most)
 		{
 			widgets[focus].text += letter;
+			Edited();
 			return;
 		}
 
@@ -826,6 +837,7 @@ namespace host
 		{
 			widgets[focus].text += letter;
 			widgets[focus].selected = -1;
+			Edited();
 			return;
 		}
 
@@ -848,6 +860,7 @@ namespace host
 		{
 			widgets[focus].text.clear();
 			focusWhole = false;
+			Edited();
 			return;
 		}
 
@@ -861,6 +874,7 @@ namespace host
 				widgets[focus].selected = -1;
 			}
 
+			Edited();
 			return;
 		}
 

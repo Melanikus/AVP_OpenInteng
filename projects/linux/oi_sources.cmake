@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (482; the project names 478, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (484; the project names 480, 15 are Windows' own (projects/linux/windows_only.txt) and 19 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -350,6 +350,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/sky-map/star_home.cpp
 	openinteng/modes/sky-map/star_orbit_sums.cpp
 	openinteng/modes/sky-map/star_proof_view.cpp
+	openinteng/modes/sky-map/star_ring.cpp
 	openinteng/modes/sky-map/star_start.cpp
 	openinteng/modes/strategy-data/generator_strategy.cpp
 	openinteng/modes/strategy-data/movable_virtual_object.cpp
@@ -477,6 +478,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shader_text_data_5.cpp
 	openinteng/renderer/shared/shader_text_data_6.cpp
 	openinteng/renderer/shared/shader_text_data_7.cpp
+	openinteng/renderer/shared/shader_text_data_8.cpp
 	openinteng/renderer/shared/shader_text_glsl_data.cpp
 	openinteng/renderer/shared/shader_text_glsl_data_1.cpp
 	openinteng/renderer/shared/shader_text_glsl_data_2.cpp

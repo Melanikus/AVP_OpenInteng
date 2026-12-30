@@ -300,7 +300,7 @@ int main(int argc, char **argv)
 
 	// ---- a level holding a layout-3 star system, written as an older editor wrote one
 	StarSystem::System const system = SmallSystem();
-	std::vector<char> four((size_t)StarSystem::BytesFor(system.count));
+	std::vector<char> four((size_t)StarSystem::BytesFor(system));
 	bool const written = StarSystem::Write(system, reinterpret_cast<unsigned char *>(four.data()), (int)four.size()) == (int)four.size();
 	std::vector<char> const three = AsLayout3(four);
 
@@ -334,7 +334,7 @@ int main(int argc, char **argv)
 	Check(opened && VersionOf(atOpen) == 3, "the level opens with its record in layout 3");
 	Check(words.find("updated") != std::string::npos && words.find("File > Save keeps it") != std::string::npos,
 	      "the editor says it was updated, and that a save keeps it: \"" + words + "\"");
-	Check(VersionOf(held) == StarSystem::kLayout && held.size() == (size_t)StarSystem::BytesFor(system.count),
+	Check(VersionOf(held) == StarSystem::kLayout && held.size() == (size_t)StarSystem::BytesFor(system),
 	      "the level the editor holds has it in this layout (" + std::to_string(held.size()) + " bytes)");
 
 	// ---- the read is kept while the level stands (AvpxData_Read, added 2026-12-14 for the AvP port): every write is seen by the next read

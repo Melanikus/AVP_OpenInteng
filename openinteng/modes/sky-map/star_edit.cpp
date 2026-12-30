@@ -8,6 +8,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include <functional>
+#include <memory>      // std::shared_ptr: a planet's ring in hand, shared by its two forms
 #include <string>
 #include <vector>
 
@@ -18,8 +20,10 @@
 #include "level_view.h"        // FlyCamera, FlyCamera_Hold
 #include "star_air.h"          // StarAir_Choices, StarAir_Set: a planet's or a moon's air, the settings form's air section
 #include "star_draft.h"        // StarDraft: the draft, and which level it is for
+#include "sky_ring.h"          // SkyRing::kMaterials: which rows of the rings' list are the game's own
 #include "star_orbit_sums.h"   // StarOrbit_TakeRecord: the record the game takes
 #include "star_home.h"         // StarHome_Get: where the map stands, to aim the ground view again after a take-back moves it
+#include "star_ring.h"         // StarRing_...: a planet's ring, the settings form's ring section and its own form
 #include "ground_proof_view.h" // GroundInset_AimAgain
 #include "star_home.h"         // StarHome_ReadDegrees, StarHome_DegreesWords: degrees typed and said as the home's are
 #include "star_proof_view.h"   // the draft drawn, and the selection in it
@@ -580,7 +584,13 @@ namespace
 			return false;
 		}
 
-		int const bytes = StarSystem::BytesFor(a.count);
+		int const bytes = StarSystem::BytesFor(a);
+
+		if (StarSystem::BytesFor(b) != bytes)
+		{
+			return false;   // one holds a ring and the other none
+		}
+
 		std::vector<unsigned char> first((size_t)bytes), second((size_t)bytes);
 
 		return StarSystem::Write(a, first.data(), bytes) == bytes && StarSystem::Write(b, second.data(), bytes) == bytes && first == second;
@@ -647,7 +657,7 @@ namespace
 			return false;
 		}
 
-		std::vector<char> body((size_t)StarSystem::BytesFor(system.count), 0);
+		std::vector<char> body((size_t)StarSystem::BytesFor(system), 0);
 
 		// a tidally locked body's day kept its turn (an orbit's change re-times its turn): what an AvPx reading layout 3 alone spins it by
 		if (system.count < 1 || StarSystem::Write(host::StarEdit_LockedDays(system), reinterpret_cast<unsigned char *>(body.data()), (int)body.size()) != (int)body.size())
@@ -2303,6 +2313,13 @@ namespace
 			{
 				parts.push_back("cloud strength " + std::to_string(was.cloudStrength) + " to " + std::to_string(now.cloudStrength));
 			}
+
+			std::string const ring = host::StarRing_ChangeWords(was.ring, now.ring);
+
+			if (!ring.empty())
+			{
+				parts.push_back(ring);
+			}
 		}
 
 		// the first always, then each that fits, with room kept for "; and N more" while more are to come
@@ -2784,6 +2801,212 @@ host::StarEditDone host::StarEdit_SetSettings(StarSystem::System const &system, 
 
 namespace
 {
+	// A PLANET'S RING WHILE ITS FORMS ARE OPEN (added 2026-12-30): the ring as it is picked and tuned, not in the level until the settings form's Ok, which
+	// keeps it with everything else in one change (so Ctrl+Z takes it back in one step). It is on the game's sky as it changes; leaving the forms puts the
+	// level's own system back on first (PutTheSkyBack), and an Ok then keeps the new one
+	struct RingInHand
+	{
+		StarSystem::Ring ring = {};
+		bool onTheSky = false;   // the sky shows this ring, not the kept system
+	};
+
+	void ShowTheRing(std::shared_ptr<RingInHand> const &hand, int body, StarSystem::Ring const &ring)
+	{
+		bool inLevel = false;
+		StarSystem::System system = Current(&inLevel);
+		std::string words;
+
+		if (!host::StarRing_Set(&system, body, ring, &words))
+		{
+			return;   // gone from the level, or refused: the sky keeps what it shows
+		}
+
+		hand->ring = ring;
+		hand->onTheSky = true;
+		host::StarProof_ShowOnTheSky(system);
+	}
+
+	void PutTheSkyBack(std::shared_ptr<RingInHand> const &hand)
+	{
+		if (hand->onTheSky)
+		{
+			bool inLevel = false;
+
+			host::StarProof_ShowOnTheSky(Current(&inLevel));
+			hand->onTheSky = false;
+		}
+	}
+
+	// THE RING'S OWN FORM (added 2026-12-30), opened by the settings form's "Tune the ring": the material's drop-down, then each number in an edit, its words to
+	// its right (star_ring.h). Picking a material fills them with its own; a whole number typed is on the sky at once. "The material's own numbers"
+	// puts them back; Ok keeps the ring in hand and Cancel gives back the one the form opened with; both go back to the settings form (then)
+	int32_t const kMaterialsOwnAnswer = 12;
+
+	void TuneTheRing(int body, std::shared_ptr<RingInHand> const &hand, StarSystem::Ring const &opened, std::function<void()> const &then)
+	{
+		bool inLevel = false;
+		std::vector<std::string> const labels = host::StarRing_Labels();
+		std::vector<std::string> const numbers = host::StarRing_Numbers(hand->ring);
+		host::DialogFormSpec spec;
+		int32_t y = 0x12;
+
+		spec.title = "Sky Map: " + NameOf(Current(&inLevel), body) + "'s ring";
+		spec.width = 520;
+
+		host::DialogWidget material, materialLabel;
+
+		material.type = host::DialogWidgetType::Combo;
+		material.box = { 0x1e, y, 0x118, 0x12 };
+		material.items = host::StarRing_Choices(hand->ring);
+		material.items.erase(material.items.begin());   // no "None" here: there is a ring to tune
+		material.selected = host::StarRing_ChoiceOf(hand->ring) - 1;
+		material.text = host::StarRing_Words(hand->ring);
+		material.listRows = 10;
+		materialLabel.type = host::DialogWidgetType::Label;
+		materialLabel.box = { 0x13e, y, 0xb4, 0x12 };
+		materialLabel.text = "Material";
+		spec.widgets.push_back(material);
+		spec.widgets.push_back(materialLabel);
+		y += 0x1e;
+
+		for (size_t i = 0; i < labels.size() && i < numbers.size(); i++)
+		{
+			host::DialogWidget edit, label;
+
+			edit.type = host::DialogWidgetType::Edit;
+			edit.box = { 0x1e, y, 0x96, 0x12 };
+			edit.text = numbers[i];
+			edit.most = 10;
+			edit.takeWhole = true;
+			label.type = host::DialogWidgetType::Label;
+			label.box = { 0xbe, y, 0x140, 0x12 };
+			label.text = labels[i];
+			spec.widgets.push_back(edit);
+			spec.widgets.push_back(label);
+			y += 0x18;
+		}
+
+		host::DialogWidget own, ok, cancel;
+
+		own.type = ok.type = cancel.type = host::DialogWidgetType::Button;
+		own.box = { 0x1e, y + 6, 0xd2, 0x10 };
+		own.text = "The material's own numbers";
+		own.answer = kMaterialsOwnAnswer;
+		own.enabled = host::StarRing_ChoiceOf(hand->ring) <= SkyRing::kMaterials;   // a material this editor doesn't know has none here
+		ok.box = { spec.width * 5 / 8, y + 6, 0x32, 0x10 };
+		ok.text = "Ok";
+		ok.answer = host::kDialogOk;
+		cancel.box = { spec.width * 13 / 16, y + 6, 0x32, 0x10 };
+		cancel.text = "Cancel";
+		cancel.answer = host::kDialogEscape;
+		spec.widgets.push_back(own);
+		spec.widgets.push_back(ok);
+		spec.widgets.push_back(cancel);
+		spec.height = y + 6 + 0x3c;
+
+		auto const typedIn = [](std::vector<host::DialogWidget> const &widgets)
+		{
+			std::vector<std::string> typed;
+
+			for (host::DialogWidget const &widget : widgets)
+			{
+				if (widget.type == host::DialogWidgetType::Edit)
+				{
+					typed.push_back(widget.text);
+				}
+			}
+
+			return typed;
+		};
+
+		// a material picked: its own numbers in the boxes, and its ring on the sky
+		spec.onChange = [body, hand](std::vector<host::DialogWidget> &widgets, size_t changed)
+		{
+			if (changed != 0 || widgets.empty())
+			{
+				return;
+			}
+
+			ShowTheRing(hand, body, host::StarRing_Picked(hand->ring, widgets[0].selected + 1));
+
+			std::vector<std::string> const now = host::StarRing_Numbers(hand->ring);
+			size_t at = 0;
+
+			for (host::DialogWidget &widget : widgets)
+			{
+				if (widget.type == host::DialogWidgetType::Edit && at < now.size())
+				{
+					widget.text = now[at++];
+				}
+				else if (widget.type == host::DialogWidgetType::Button && widget.answer == kMaterialsOwnAnswer)
+				{
+					widget.enabled = host::StarRing_ChoiceOf(hand->ring) <= SkyRing::kMaterials;
+				}
+			}
+		};
+
+		// a number typed: on the sky once every box holds a good one (half a number changes nothing yet)
+		spec.onEdit = [body, hand, typedIn](std::vector<host::DialogWidget> &widgets, size_t)
+		{
+			StarSystem::Ring ring = hand->ring;
+			std::string why;
+
+			if (host::StarRing_FromTyped(typedIn(widgets), &ring, &why))
+			{
+				ShowTheRing(hand, body, ring);
+				widgets[0].text = host::StarRing_Words(hand->ring);
+			}
+		};
+
+		host::Dialogs_Form(spec, [body, hand, opened, then, typedIn](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		{
+			if (answer == kMaterialsOwnAnswer)
+			{
+				ShowTheRing(hand, body, host::StarRing_Picked(hand->ring, host::StarRing_ChoiceOf(hand->ring)));
+				TuneTheRing(body, hand, opened, then);
+				return;
+			}
+
+			if (answer != host::kDialogOk)
+			{
+				ShowTheRing(hand, body, opened);
+				then();
+				return;
+			}
+
+			StarSystem::Ring ring = hand->ring;
+			std::string why;
+
+			if (!host::StarRing_FromTyped(typedIn(widgets), &ring, &why))
+			{
+				// said in a box, then the form again with the last good numbers
+				host::Dialogs_Message("Sky Map: the ring not changed: " + why, [body, hand, opened, then]() { TuneTheRing(body, hand, opened, then); });
+				return;
+			}
+
+			ShowTheRing(hand, body, ring);
+			then();
+		});
+	}
+
+	// The ring's row in the settings form as the ring in hand has it: the drop-down's rows, and the button off while there is no ring to tune
+	int32_t const kTuneAnswer = 13;
+
+	void PutTheRingsRow(std::vector<host::DialogWidget> *widgets, size_t ringCombo, StarSystem::Ring const &ring)
+	{
+		if (ringCombo + 1 < widgets->size())
+		{
+			host::DialogWidget &combo = (*widgets)[ringCombo];
+
+			combo.items = host::StarRing_Choices(ring);
+			combo.selected = host::StarRing_ChoiceOf(ring);
+			combo.text = host::StarRing_Words(ring);
+			(*widgets)[ringCombo + 1].enabled = !StarSystem::NoRing(ring);
+		}
+	}
+
+	void OpenSettings(host::StarEditHost const &editor, int body, host::DialogFormSpec const &spec, size_t ringCombo, std::shared_ptr<RingInHand> const &hand);
+
 	// THE SETTINGS FORM (star_edit.h): the type's drop-down first, then each number in an edit, its words to its right; Ok and Cancel under them. A pick
 	// in the drop-down fills a star's type's numbers in the edits below (each still editable); a planet's its axis tilt alone; a moon's none
 	// (StarEdit_TypeNumbers)
@@ -2972,6 +3195,46 @@ namespace
 			y += 0x18;
 		}
 
+		// ITS RING (added 2026-12-30, the record's layout 7): a planet's fourth drop-down, None or a material, and the button to its own form. The ring is read from the one in hand, not from the
+		// row, so the row is found by its place (ringCombo) and no other row moves
+		std::shared_ptr<RingInHand> const hand = std::make_shared<RingInHand>();
+		size_t ringCombo = SIZE_MAX;
+
+		if (host::StarRing_CanWear(system, body))
+		{
+			host::DialogWidget ring, tune, ringLabel;
+
+			hand->ring = system.bodies[body].ring;
+			ring.type = host::DialogWidgetType::Combo;
+			ring.box = { 0x1e, y, 0x118, 0x12 };
+			ring.listRows = 10;
+			tune.type = host::DialogWidgetType::Button;
+			tune.box = { 0x18a, y, 0x6e, 0x10 };
+			tune.text = "Tune the ring";
+			tune.answer = kTuneAnswer;
+			ringLabel.type = host::DialogWidgetType::Label;
+			ringLabel.box = { 0x13e, y, 0x46, 0x12 };
+			ringLabel.text = "Rings";
+			ringCombo = spec.widgets.size();
+			spec.widgets.push_back(ring);
+			spec.widgets.push_back(tune);
+			spec.widgets.push_back(ringLabel);
+			PutTheRingsRow(&spec.widgets, ringCombo, hand->ring);
+			y += 0x1e;
+
+			// the planet the map stands on is never on its own sky, so neither is its ring: said here, or a ring picked and not seen looks like a fault
+			if (body == system.standsOn)
+			{
+				host::DialogWidget unseen;
+
+				unseen.type = host::DialogWidgetType::Label;
+				unseen.box = { 0x1e, y, 0x1da, 0x12 };
+				unseen.text = "The map stands on this planet: its ring isn't on its sky";
+				spec.widgets.push_back(unseen);
+				y += 0x18;
+			}
+		}
+
 		host::DialogWidget ok, cancel;
 
 		ok.type = cancel.type = host::DialogWidgetType::Button;
@@ -2986,8 +3249,16 @@ namespace
 		spec.height = y + 6 + 0x3c;
 
 		// a type picked: its numbers in the edits below (the system as it is now, so a planet keeps its orbit)
-		spec.onChange = [body](std::vector<host::DialogWidget> &widgets, size_t changed)
+		spec.onChange = [body, ringCombo, hand](std::vector<host::DialogWidget> &widgets, size_t changed)
 		{
+			// the ring's drop-down: its ring in hand, and on the sky
+			if (changed == ringCombo)
+			{
+				ShowTheRing(hand, body, host::StarRing_Picked(hand->ring, widgets[ringCombo].selected));
+				PutTheRingsRow(&widgets, ringCombo, hand->ring);
+				return;
+			}
+
 			// only the type's drop-down (the form's first part, its first combo) fills the numbers; another section's drop-down (a planet's air) doesn't
 			if (changed != 0)
 			{
@@ -3048,8 +3319,39 @@ namespace
 			}
 		};
 
-		host::Dialogs_Form(spec, [editor, body](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		OpenSettings(editor, body, spec, ringCombo, hand);
+	}
+
+	// The settings form put up, and what its answer does. Apart from EditSettings because the ring's own form comes back to it, every box as it was left
+	void OpenSettings(host::StarEditHost const &editor, int body, host::DialogFormSpec const &spec, size_t ringCombo, std::shared_ptr<RingInHand> const &hand)
+	{
+		host::Dialogs_Form(spec, [editor, body, spec, ringCombo, hand](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 		{
+			if (answer == kTuneAnswer)
+			{
+				// the boxes' words, picks and ticks as they are now, in the places the form gave its parts (the open form's are the screen's)
+				host::DialogFormSpec again = spec;
+
+				for (size_t i = 0; i < again.widgets.size() && i < widgets.size(); i++)
+				{
+					host::DialogRect const place = again.widgets[i].box;
+
+					again.widgets[i] = widgets[i];
+					again.widgets[i].box = place;
+				}
+
+				TuneTheRing(body, hand, hand->ring, [editor, body, again, ringCombo, hand]()
+				{
+					host::DialogFormSpec back = again;
+
+					PutTheRingsRow(&back.widgets, ringCombo, hand->ring);
+					OpenSettings(editor, body, back, ringCombo, hand);
+				});
+				return;
+			}
+
+			PutTheSkyBack(hand);   // the kept system on the sky again, whatever the answer: an Ok that is refused leaves it there
+
 			bool inLevelNow = false;
 			StarSystem::System const nowSystem = Current(&inLevelNow);
 
@@ -3132,7 +3434,7 @@ namespace
 			int const typeAsked = (type == host::StarEdit_TypeShown(nowSystem, body)) ? -1 : type;
 
 			// THE REST OF THE OK, with the planets pushed out of a grown star's way (his Yes) or not
-			auto const finish = [editor, body, typeAsked, typed, airSeen, airChoice, tintText, pictureSeen, pictureText, lockSeen, lockChecked, fieldSeen, fieldChecked, strengthSeen, strengthText, cloudsSeen, cloudsText, windSeen, windText](bool pushPlanets)
+			auto const finish = [editor, body, typeAsked, typed, airSeen, airChoice, tintText, pictureSeen, pictureText, lockSeen, lockChecked, fieldSeen, fieldChecked, strengthSeen, strengthText, cloudsSeen, cloudsText, windSeen, windText, ringCombo, hand](bool pushPlanets)
 			{
 				bool inLevelNow = false;
 				StarSystem::System const nowSystem = Current(&inLevelNow);
@@ -3199,6 +3501,15 @@ namespace
 					done.done = clouding.done;
 					done.system = clouding.done ? clouding.system : done.system;
 					done.words = clouding.done ? done.words : NameOf(nowSystem, body) + " not changed: " + clouding.words;
+				}
+
+				// ITS RING, a planet's: the one in hand, on the system the rest made. Refused in its words, and nothing written
+				std::string ringWords;
+
+				if (done.done && ringCombo != SIZE_MAX && !host::StarRing_Set(&done.system, body, hand->ring, &ringWords))
+				{
+					done.done = false;
+					done.words = NameOf(nowSystem, body) + " not changed: " + ringWords;
 				}
 
 				// BY ITS TYPE'S NAME, waiting (above), written now when anything else of the record changed (a fix of 2026-12-14: an Ok that changed only
@@ -3277,9 +3588,15 @@ namespace
 
 bool host::StarEdit_DraftIsGood(StarSystem::System const &system, std::string *why)
 {
-	std::vector<char> body((size_t)StarSystem::BytesFor(system.count < 0 ? 0 : system.count), 0);
+	if (system.count < 1 || system.count > StarSystem::kMostBodies)
+	{
+		*why = "the system's record couldn't be made";
+		return false;
+	}
 
-	if (system.count < 1 || StarSystem::Write(system, reinterpret_cast<unsigned char *>(body.data()), (int)body.size()) != (int)body.size())
+	std::vector<char> body((size_t)StarSystem::BytesFor(system), 0);
+
+	if (StarSystem::Write(system, reinterpret_cast<unsigned char *>(body.data()), (int)body.size()) != (int)body.size())
 	{
 		*why = "the system's record couldn't be made";
 		return false;

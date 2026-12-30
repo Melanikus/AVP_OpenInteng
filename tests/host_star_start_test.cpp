@@ -72,7 +72,7 @@ static StarSystem::System SmallSystem()
 // The whole AVPXSYST record, as a level holds it: its name, its length (the heading's 12 bytes and the body), then the body the game's writer makes
 static std::vector<char> RecordOf(StarSystem::System const &system)
 {
-	int const bodyBytes = StarSystem::BytesFor(system.count);
+	int const bodyBytes = StarSystem::BytesFor(system);
 	std::vector<char> record(host::kStarRecordHeading + (size_t)bodyBytes, 0);
 	int32_t const length = (int32_t)record.size();
 

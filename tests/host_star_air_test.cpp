@@ -91,7 +91,7 @@ static StarSystem::System Plain()
 // Whether the game's own reader takes the system as written, and gives back the moon's air and tint
 static bool ReadByTheGame(StarSystem::System const &system, int body, int *kind, int *tint)
 {
-	int const bytes = StarSystem::BytesFor(system.count);
+	int const bytes = StarSystem::BytesFor(system);
 	std::vector<unsigned char> out((size_t)bytes);
 
 	if (StarSystem::Write(system, out.data(), bytes) != bytes)

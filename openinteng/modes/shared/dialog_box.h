@@ -98,6 +98,11 @@ namespace host
 		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16.
 		std::function<void(std::vector<DialogWidget> &, size_t)> onCheck;
 
+		// Called after a letter typed or a Backspace CHANGED a box's words, with the form's parts and the box's number: what the box holds may be half a number
+		// still, so the hook takes only what is whole. The parts may be changed in place; the hook must not open or close a window itself. Added 2026-12-30 for
+		// the AvP port: a planet's ring follows its numbers on the sky as they are typed (Sky Map)
+		std::function<void(std::vector<DialogWidget> &, size_t)> onEdit;
+
 		// Called when a press lands on a part that is OFF (enabled false: a button, a box, a tick box or a drop-down list; not a label), with the form's parts
 		// and the part's number, so the window can say why it is off (Water Options says it on the status line). Nothing else happens: the window stays open,
 		// and the hook must not open or close a window itself. Added 2026-12-04 for the AvP port: an off button looked the same as an on one and did nothing
@@ -255,11 +260,13 @@ namespace host
 		std::string title;
 		std::function<void(std::vector<DialogWidget> &, size_t)> changeHook;
 		std::function<void(std::vector<DialogWidget> &, size_t)> checkHook;
+		std::function<void(std::vector<DialogWidget> &, size_t)> editHook;       // DialogFormSpec::onEdit
 		std::function<void(std::vector<DialogWidget> &, size_t)> offPressHook;   // DialogFormSpec::onOffPress
 		bool viewLive = false;                                                  // DialogFormSpec::viewStaysLive
 		size_t focus = 0;   // a text dialog's field, or a form's widget (an edit)
 		bool focusWhole = false;   // the form's edit in focus has its words taken whole: set as the focus comes to an edit that takes them (takeWhole), cleared by a letter
 		                           // or a Backspace
+		void Edited();                // the form's box in focus has other words now: the edit hook told
 		void FocusOn(size_t index);   // a form's focus to that part, its words taken whole when it is an edit that takes them
 	};
 

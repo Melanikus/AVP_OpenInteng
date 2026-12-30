@@ -151,6 +151,11 @@ namespace host
 	// it reads the level. This says the draft was set, changed or let go, so the view reads again and its selection in the draft starts afresh
 	void StarProof_DraftChanged();
 
+	// A CHANGE NOT KEPT YET, SHOWN (added 2026-12-30: a planet's ring while its form is open): the system put on the game's sky, which is the ground view's too,
+	// quietly and with its clock kept, as a grip's drag puts its own on. The level isn't touched. Giving it up, or keeping it, puts the kept one back on the
+	// same way: the caller calls this again with it
+	void StarProof_ShowOnTheSky(StarSystem::System const &system);
+
 	// Sky Map's selected body: its own since 2026-12-14 (it was the ground inset's aim; now a double click selects and a single click only turns the
 	// ground view, ground_proof_view.h GroundInset_AimAt), or, while a draft is drawn, the draft's own, which a click on it chooses and
 	// StarProof_SelectInDraft sets; -1 none (a level opened again starts with none: the camera on the middle). StarProof_Select: that body selected
