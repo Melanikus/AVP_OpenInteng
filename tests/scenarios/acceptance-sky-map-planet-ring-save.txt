@@ -1,0 +1,98 @@
+# ACCEPTANCE (2026-12-30): A PLANET'S RING SAVED, THE LEVEL OPENED AGAIN, AND THE RING TAKEN AWAY. On the day binary map (BinaryAirNoneDay-bc06e42a.rif), THE GIANT (body 2):
+# an ordinary change with no ring (its axis) saved, the record in the layout it always had; Broad dust picked and tuned, saved by Mode > Exit, Yes: the game's own reader finds that ring
+# in the file, and nothing else of the level changed; the level opened again shows the same numbers in the form; None picked and saved: no ring, and the layout without one again.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+click-win 503 230 twice
+wait 2000
+state
+expect-status THE GIANT selected
+# AN ORDINARY CHANGE, NO RING
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+form-field 7 12
+click-button Ok
+wait 900
+state
+expect-status to 12
+save-copy
+verify verify_level_same.exe {orig} {save1} --drop AVPXDATA
+verify verify_star_system.exe {save1} 5 ring=2:none
+# A RING PICKED AND TUNED
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+click-combo 4
+wait 300
+click-combo-row Broad dust
+wait 300
+click-button Tune_the_ring
+wait 400
+form-field 2 2.8
+form-field 3 26.7
+wait 300
+click-button Ok
+wait 400
+click-button Ok
+wait 900
+state
+expect-status Sky Map: THE GIANT: ring None to Broad dust (tuned); save with Mode > Exit, Yes
+# saved by Exit, not by a copy: a level just saved as a copy has nothing left to ask about
+click-bar Mode > Exit
+wait 400
+expect-dialog Save changes?
+click-button Yes
+wait 800
+expect-no-dialog
+expect-screen Construction
+verify verify_star_system.exe {exedir}AVP_OpenInteng\edited\BinaryAirNoneDay-bc06e42a-edited.rif 5 ring=2:broad-dust,1400,2800,2670,0,FFFFFF,100,100,7,100
+verify verify_level_same.exe {save1} {exedir}AVP_OpenInteng\edited\BinaryAirNoneDay-bc06e42a-edited.rif --drop AVPXDATA
+# OPENED AGAIN
+reopen-level
+wait 2000
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+click-win 503 230 twice
+wait 2000
+state
+expect-status THE GIANT selected
+picture 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-field-has dialogtext |Broad dust (tuned)
+click-button Tune_the_ring
+wait 400
+state
+expect-field-has dialogtext Broad dust (tuned)|1.4|2.8|26.7|0|FFFFFF|100|100|7|100
+click-button Cancel
+wait 400
+# NONE AGAIN
+click-combo 4
+wait 300
+click-combo-row None
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: THE GIANT: ring Broad dust (tuned) to None
+save-copy
+verify verify_star_system.exe {save2} 5 ring=2:none
+# the star system's own version goes up by one at each change kept, so AvPx's block differs from the first save's in that number alone
+verify verify_level_same.exe {save1} {save2} --drop AVPXDATA

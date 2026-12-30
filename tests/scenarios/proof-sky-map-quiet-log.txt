@@ -20,7 +20,7 @@ expect-field-has skyhandles orbit axis
 expect-log-lines 3 sun: the star system's pulsar is
 # the clock line is written by the first frame that asks the sky of a star system just set (sun_light.cpp), and only a frame that draws a view of the level asks it. The system is set three times
 # before the drag (the level's own load; the view copy made when the frozen layout-3 system is updated to the current layout; and the level as edited shown again, which the log says as
-# "view: the level as edited is shown"), each with its pulsar line, but one of the three is replaced before a view of it is drawn: two clock lines. The drag adds one of each: 3 and 4 pulsar lines, 2 and 3 of the clock
+# "view: the level as edited is shown"), each with its pulsar line; the first, the level's own load, has no clock line (read in the log: the view copy is loaded next): two clock lines. The drag adds one of each: 3 and 4 pulsar lines, 2 and 3 of the clock
 expect-log-lines 2 sun: the star system's clock starts now
 drag-gizmo orbit axis 0 40
 state

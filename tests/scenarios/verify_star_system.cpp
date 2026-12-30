@@ -4,12 +4,14 @@
 // records fill it exactly, one of them AVPXSYST. Then that record's body is read by the game's own reader (avpx avpx/game/weather-water/star_system.h StarSystem::Read), and
 // its system said: its name, its bodies, the one the map stands on, its clock's start and pace. With [bodies], the count must be that; with [start]
 // (added 2026-12-12: Sky > Start the level's clock here), the clock's start must be that many hundredths of a system hour. Exit 0 only when every check holds.
+// ring=<body>:<ring> (added 2026-12-30: a planet's ring), last or beside pace=: that body's ring must be this one, said as RingWords below says it, or none.
 
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <string>
 #include <vector>
 
 #include "huffman.hpp"       // the game's own packing of a level (a stock level is packed, and a save keeps it so)
@@ -81,6 +83,24 @@ namespace
 		return true;
 	}
 
+	// A body's ring in one word, every number the form shows: material,inner,outer,tilt,way,colour,brightness,density,bands,gaps; "none" for no ring
+	std::string RingWords(StarSystem::Ring const &ring)
+	{
+		if (StarSystem::NoRing(ring))
+		{
+			return "none";
+		}
+
+		char numbers[200];
+
+		snprintf(numbers, sizeof(numbers), ",%d,%d,%d,%d,%06X,%d,%d,%d,%d", ring.inner, ring.outer, ring.tilt, ring.tiltWay, (unsigned)ring.colour,
+			ring.brightness, ring.density, ring.shown, ring.gapWidth);
+
+		char const *const name = reinterpret_cast<char const *>(ring.material);
+
+		return std::string(name, strnlen(name, sizeof(ring.material))) + numbers;
+	}
+
 	int Count(std::vector<Chunk> const &chunks, char const *name, Chunk *found)
 	{
 		int count = 0;
@@ -102,7 +122,7 @@ int main(int argc, char **argv)
 {
 	// a word this checker does not take is refused before anything is opened (checker_arguments.h)
 	{
-		std::string const refused = checker_arguments::Refusal("verify_star_system", argc, argv, 7, {});
+		std::string const refused = checker_arguments::Refusal("verify_star_system", argc, argv, 8, {});
 
 		if (!refused.empty())
 		{
@@ -115,6 +135,25 @@ int main(int argc, char **argv)
 	// clouds <body> <strength> (added 2026-12-14): that body's cloud strength (layout 6); a field body of "-" isn't checked
 	// pace=<n> (added 2026-12-14: Sky > Pace of the system...), last: the system's pace must be n real milliseconds a system hour
 	int paceAsked = -1;
+
+	// ring=<body>:<ring>, taken off the line first: a body's number (one digit) and the ring in RingWords' words
+	std::string ringAsked;
+	int ringBody = -1;
+
+	if (argc >= 3 && strncmp(argv[argc - 1], "ring=", 5) == 0)
+	{
+		char const *const word = argv[argc - 1] + 5;
+
+		if (word[0] < '0' || word[0] > '9' || word[1] != ':' || word[2] == 0)
+		{
+			printf("  FAILED  verify_star_system: ring=<body>:<ring>, the body one digit, not \"%s\"\n", argv[argc - 1]);
+			return 2;
+		}
+
+		ringBody = word[0] - '0';
+		ringAsked = word + 2;
+		argc--;
+	}
 
 	// the number of a last word pace=<n> (2026-12-29), before the word is taken off the line (checker_arguments.h)
 	for (std::string const &refused : {
@@ -153,7 +192,7 @@ int main(int argc, char **argv)
 
 	if (argc < 2 || argc > 8 || argc == 5 || argc == 7)
 	{
-		printf("usage: verify_star_system <level.rif> [bodies [start|- [field-body|- 0|1 [clouds-body strength]]]] [pace=<ms an hour>]\n");
+		printf("usage: verify_star_system <level.rif> [bodies [start|- [field-body|- 0|1 [clouds-body strength]]]] [pace=<ms an hour>] [ring=<body>:<ring>|none]\n");
 		return 2;
 	}
 
@@ -243,13 +282,31 @@ int main(int argc, char **argv)
 	printf("    the system \"%.*s\", %d bodies, the map standing on body %d, the clock starting at %d hundredths of a system hour, %d ms an hour\n",
 		(int)StarSystem::kNameBytes, read.name, read.count, read.standsOn, read.start, read.pace);
 
+	// the record's layout is the low half of its first number; Read has taken the record, so it is there. The one with rings is written only for a system that has one
+	int const layout = SizeAt(&data[system.at + 12]) & 0xFFFF;
+	bool anyRing = false;
+
 	for (int i = 0; i < read.count && i < StarSystem::kMostBodies; i++)
 	{
 		StarSystem::Body const &body = read.bodies[i];
 
+		anyRing = anyRing || !StarSystem::NoRing(body.ring);
+
 		printf("    body %d \"%.*s\": kind %d, round %d, %d km, %d K, %d to %d thousand km, inclination %d, node %d, pulsar turns %d, beams %d, air %d, tint %06X, turn %d, real turn %d, day %d, field %d, strength %d, clouds %d\n", i,
 			(int)StarSystem::kNameBytes, body.name, body.kind, body.parent, body.sizeKm, body.heat, body.closest, body.farthest, body.tilt, body.node,
 			body.pulseTurns, body.beams, body.airKind, (unsigned)body.airTint, body.turn, body.realTurn, body.day, body.field, body.fieldStrength, body.cloudStrength);
+	}
+
+	printf("    the record's layout %d\n", layout);
+
+	if (ringBody >= 0)
+	{
+		bool const there = ringBody < read.count && ringBody < StarSystem::kMostBodies;
+		std::string const found = there ? RingWords(read.bodies[ringBody].ring) : std::string("no such body");
+
+		printf("    body %d's ring: %s\n", ringBody, found.c_str());
+		Check(found == ringAsked, "its body's ring is as the scene set it");
+		Check(layout == (anyRing ? StarSystem::kRingLayout : StarSystem::kLayout), "its layout is the ring's only when a body has a ring");
 	}
 
 	if (argc >= 3)
