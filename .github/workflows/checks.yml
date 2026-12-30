@@ -356,6 +356,12 @@ jobs:
         run: bash tools/check-pin-test.sh
       - name: Each result job (Unit tests, and Unit tests under the address sanitizer) passes a proven skip and nothing else that is skipped, failed or cancelled
         run: bash tools/unit-tests-result-test.sh
+      # A test may leave a row out under a sanitizer only when tests/sanitizer-skips.txt names it: every branch a test makes on the sanitizer must print the line
+      # for a named row (so no case is left out without a word), and the Linux job's check of ctest's log takes only the named rows (tools/check-sanitizer-skips.js)
+      - name: Every branch a test makes on a sanitizer prints a row the list of skips names
+        run: node tools/check-sanitizer-skips.js branches
+      - name: The check of the skips refuses every row left out that the list does not name, on Linux's log and in the tests' source
+        run: node tools/check-sanitizer-skips-test.js
       - name: A unit test may leave out under the address sanitizer only the rows the list names, never in a plain run, and every other skip fails
         shell: pwsh
         run: ./tools/run-unit-tests.ps1 -SelfTest

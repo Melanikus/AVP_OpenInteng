@@ -351,8 +351,10 @@ int main()
 	Check(!r13.failed && r13.written.empty() && Joined(r13.alreadyThere) == "drum_medbox01.rif", "the same bytes as the whole file, from another map, are there already (" +
 		Joined(r13.alreadyThere) + "), nothing written");
 
-	// THE WORK, KEPT IN STEP (the MUST, 11-23): a map of 1,024 parts of one file, each other bytes of one size, written into an empty folder, in
-	// seconds (the writer before it listed the folder and read back every file it had written for every new shape: about K^2/2 reads)
+	// THE WORK, KEPT IN STEP (the MUST, 11-23): a map of 1,024 parts of one file, each other bytes of one size, written into an empty folder. The writer
+	// before it listed the folder and read back every file it had written for every new shape: about K^2/2 reads. The rows hold that by THE COUNTS
+	// below (the files read while writing: none into an empty folder, each once the second time), which no disk's speed can move. The time is said
+	// in the row, not held: it is the disk's, as each new file is flushed (measured 2026-12-29: 20 to 32 s run alone, 93 s with five other tests beside it)
 	{
 		std::vector<Bytes> parts1024;
 
@@ -371,10 +373,10 @@ int main()
 		std::string const manyFolder = root + "\\many";
 		ShapeLevelReport r14;
 		ULONGLONG const start = GetTickCount64();
-		ShapeExtract_WriteMapShapes(many, "Many.rif", manyFolder, &r14);   // (most of its time is the disk: each new file is flushed, about 16 ms here)
+		ShapeExtract_WriteMapShapes(many, "Many.rif", manyFolder, &r14);   // (most of its time is the disk: each new file is flushed)
 		ULONGLONG const ms = GetTickCount64() - start;
-		Check(many.scanned && !r14.failed && r14.written.size() == 1024 && ms < 60000, "1,024 parts of one file, all other bytes, written into an empty folder in " +
-			std::to_string(ms) + " ms (under 60 s; each file flushed to the disk): " + std::to_string(r14.written.size()) + " written " + r14.why);
+		Check(many.scanned && !r14.failed && r14.written.size() == 1024, "1,024 parts of one file, all other bytes, written into an empty folder (in " +
+			std::to_string(ms) + " ms, the disk's time, said and not held): " + std::to_string(r14.written.size()) + " written " + r14.why);
 
 		// THE COUNT, which no disk's speed can move (the nit 3): into the empty folder no file was read at all; the same map again reads each of its
 		// 1,024 files once (each of the shape's size), and writes nothing
