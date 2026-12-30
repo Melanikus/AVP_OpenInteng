@@ -7352,6 +7352,7 @@ void RunAction(int32_t id)
 	else if (host.weatherCommand == host::kRainRoomsCommand)
 	{
 		host::WeatherScreen_RainRooms();   // the Module flags page with the rain's view, its Exit coming back here (weather_screen.h)
+		host.screen = barScreen;   // it may have shown Strategy Data: the screen kept from before the command would put this one back at once
 	}
 
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
