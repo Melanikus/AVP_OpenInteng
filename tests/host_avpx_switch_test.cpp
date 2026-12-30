@@ -180,11 +180,11 @@ int main()
 	Check(walked.shapeModeKept > 0, "with AvPx=0 Shape Mode stays: Mode > Shape Mode and the Shape menu's items (" + std::to_string(walked.shapeModeKept) + " kept)");
 	Check(walked.fastFilesKept >= 2, "with AvPx=0 Fast Files stays: both Unpack Textures items (" + std::to_string(walked.fastFilesKept) + " kept)");
 	Check(walked.skyMapHidden > 0, "with AvPx=0 Mode > Sky Map is hidden (" + std::to_string(walked.skyMapHidden) + ")");
-	Check(walked.weatherHidden > 0, "with AvPx=0 Mode > Weather (AvPx) is hidden (" + std::to_string(walked.weatherHidden) + ")");
+	Check(walked.weatherHidden > 0, "with AvPx=0 Mode > Weather and Water (AvPx) is hidden (" + std::to_string(walked.weatherHidden) + ")");
 	Check(walked.tapsHidden >= 2, "with AvPx=0 Create > Water Source and Water Drain are hidden (" + std::to_string(walked.tapsHidden) + ")");
 	Check(walked.waterHidden >= 2, "with AvPx=0 Create > Water Surface and Waterfall are hidden (" + std::to_string(walked.waterHidden) + ")");
 	Check(walked.pickupHidden > 0, "with AvPx=0 Create > Predator Pick-up is hidden (" + std::to_string(walked.pickupHidden) + ")");
-	Check(walked.rainAndLightHidden >= 8, "with AvPx=0 the five Rain items and the three Lighting looks are hidden (" + std::to_string(walked.rainAndLightHidden) + ")");
+	Check(walked.rainAndLightHidden >= 5, "with AvPx=0 Weather and Water's Every room... and Wind on every rain room... and Strategy Data's three Lighting looks are hidden (" + std::to_string(walked.rainAndLightHidden) + ")");
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;

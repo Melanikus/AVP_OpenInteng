@@ -7,12 +7,12 @@
 # Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
 # seen on that copy. The next run proves this file on the made level.
 make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-genshd1
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/water-made/plain/Genshd1.RIF
 start-args {datadir}/water-made/plain/Genshd1.RIF
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera -39755 -18758 106424 3584
 hold Numpad8 580
 wait 400

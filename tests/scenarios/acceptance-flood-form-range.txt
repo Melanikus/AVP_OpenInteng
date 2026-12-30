@@ -5,9 +5,9 @@
 start-args Temple -at 0 0 0 0 0
 pictures on
 state
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Weather > The level's look and play...
 expect-dialog The level's look and play (AvPx)
 expect-field-not-has dialoglabels the game keeps the build-up as snow

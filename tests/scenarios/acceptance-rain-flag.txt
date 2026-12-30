@@ -1,19 +1,21 @@
-# RAIN (AvPx), THE FIFTH MODULE FLAG (the owner, 2026-11-29: "So rain would be really a module flag, not a global flag like stars", "In the module's own
-# properties", "Inside each ticked module", "Yes, a fifth module flag"), AND ITS INTENSITY (the owner, 2026-11-30: "Rain intensity (how many drops per square meter,
-# default to the light rain it is now)", "Per raining room"). On THE path: the Stranded (a private copy of the Custom\Stranded.rif, 52e925b8), Strategy Data,
-# Module flags, a module clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx), whose window asks how hard it rains (2.44 drops per 100 square
-# metres, the light rain AvPx has always made). The tick is an AVPXRAIN version 2 record in the level's AVPXDATA (avpx_rain.h), never a bit of MODFLAGS; it is saved
-# and read back from the saved copy itself (rain/check-rain.js). A second Add opens the window at the module's own intensity, and changes it; a number outside 0.01
-# to 100 is refused in words and the window opens again; Cancel changes nothing. Remove Flag > Rain (AvPx) takes it away, and the save then holds no rain. The
-# panel's "Flags for <name> :" shows the intensity while it is ticked. Written 2026-11-29; the intensity added 2026-11-30.
+# RAIN (AvPx), A ROOM'S OWN RAIN, AND ITS INTENSITY (avpx_rain.h): each room that rains holds its own AVPXRAIN record in the level's AVPXDATA, never a bit of MODFLAGS,
+# with how hard it rains (drops per 100 square metres; 2.44 is the light rain AvPx has always made). On THE path: the Stranded (a private copy of the Custom\Stranded.rif,
+# 52e925b8), Weather and Water (AvPx), Rain (AvPx) > Rain rooms..., which shows Strategy Data's Module flags page with the rain's own view on (weather_screen.h): a
+# module clicked in the view, then F, whose window asks how hard it rains. The tick is saved and read back from the saved copy itself (rain/check-rain.js). A second F
+# opens the window at the module's own intensity, and changes it; a number outside 0.01 to 1000 is refused in words and the window opens again; Esc changes nothing.
+# Shift+F takes it away, and the save then holds no rain. The panel's "Flags for <name> :" shows the intensity while it is ticked. Exit goes back to Weather and Water.
+# Written 2026-11-29; the intensity added 2026-11-30; moved to Weather and Water's Rain rooms... 2026-12-29 (the Module flags rows went).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Strategy Data: Normal
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
+click-bar Rain (AvPx) > Rain rooms...
+wait 400
 expect-screen Strategy Data
-click-bar Mode > Module flags
-expect-screen Strategy Data
+expect-status Rain rooms (AvPx): the rooms that rain are drawn orange
+expect-screen-text Flag View - Rain (AvPx)
 # inside the bunker where the player starts (Hudson's standat for Stranded, -4841 205 -2361), looking a little down, so the middle of the view is the module's floor
 camera -4841 -800 -2361 0
 camera-look 400 0
@@ -21,12 +23,9 @@ wait 400
 picture 1
 click-win 640 400
 expect-selected 1
-# Add Flag > Rain (AvPx): the fifth item, after inteng's four; its window at today's light rain, OK
-click-win 640 400 right
-expect-popup-rows Add Flag|Remove Flag|View Flag|Save
-click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every room...
-click-popup 5
+expect-number flagtints ms,_ 0 0
+# F: the picked module rains; its window at today's light rain, OK
+key F
 wait 400
 expect-dialog-kind text
 expect-dialog Rain (AvPx): how hard it rains
@@ -35,15 +34,14 @@ click-button Ok
 wait 400
 expect-no-dialog
 expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed, 2.44 drops per 100 square metres
+expect-number flagtints ms,_ 1 1
 # the panel: "Flags for <name> :", then the module's flags, its rain and how hard
 expect-screen-text Flags for
 expect-screen-text Rain (AvPx), 2.44 drops per 100 square metres
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=244 base1b
-# a second Add: the window starts at its own 2.44; OK as it is changes nothing
-click-win 640 400 right
-click-popup 1
-click-popup 5
+# a second F: the window starts at its own 2.44; OK as it is changes nothing
+key F
 wait 400
 expect-dialog Rain (AvPx): how hard it rains
 click-button Ok
@@ -51,9 +49,7 @@ wait 400
 expect-status Module flags, Rain (AvPx): 0 of 1 picked module(s) changed
 expect-status 2.44 drops per 100 square metres, wind: AvPx's own drift (kept in the editor's bytes until Save > Save)
 # a third: heavy rain, 50 drops per 100 square metres, typed as the PC writes it (a comma)
-click-win 640 400 right
-click-popup 1
-click-popup 5
+key F
 wait 400
 key Back
 key Back
@@ -68,10 +64,8 @@ expect-screen-text Rain (AvPx), 50.00 drops per 100 square metres
 picture 3
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=5000 base1b
-# a fourth: 1000,01 is past 1000 (the owner's tropical rain, 2026-11-30: "I meant 1000"), refused in words, and the window opens again as typed; Cancel there changes nothing
-click-win 640 400 right
-click-popup 1
-click-popup 5
+# a fourth: 1000,01 is past 1000, refused in words, and the window opens again as typed; Esc there changes nothing
+key F
 wait 400
 key Back
 key Back
@@ -89,43 +83,23 @@ wait 400
 expect-no-dialog
 expect-status Module flags, Rain (AvPx): nothing changed
 expect-screen-text Rain (AvPx), 50.00 drops per 100 square metres
-# View Flag > Rain (AvPx), before Stop Flag View: the ticked module is drawn orange, the one module of the level that rains (flagtints counts the view's modules)
+# the Module flags page keeps no rain row: Add Flag lists inteng's four flags alone
 click-win 640 400 right
-click-popup 3
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
-click-popup 5
-expect-status View Flag: the modules that rain (AvPx) are drawn orange
-wait 400
-expect-screen-text Flag View - Rain (AvPx)
-expect-number flagtints ms,_ 1 1
-# Shift+F, the module still picked, takes its rain off: nothing orange; F asks how hard (the window, at the light rain again), OK: one
+click-popup 1
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged
+key Esc
+wait 300
+# Shift+F, the module still picked, takes its rain off: nothing orange, and the save holds no rain
 key F shift
 expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
 wait 400
 expect-number flagtints ms,_ 0 0
-key F
-wait 400
-expect-dialog Rain (AvPx): how hard it rains
-click-button Ok
-wait 400
-expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed, 2.44 drops per 100 square metres
-expect-number flagtints ms,_ 1 1
-# Stop Flag View: no view, nothing orange
-click-win 640 400 right
-click-popup 3
-click-popup 6
-wait 400
-expect-screen-text Flag View - None
-expect-number flagtints ms,_ 0 0
-# Remove Flag > Rain (AvPx): the record goes; the save holds no rain
-click-win 640 400 right
-click-popup 2
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
-click-popup 5
-expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
-wait 400
 picture 4
 expect-screen-text Flags for
-expect-screen-text-not Rain (AvPx)
+expect-screen-text-not drops per 100 square metres
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 0
+# Exit goes back to Weather and Water, where Rain rooms... was asked
+click-bar Mode > Exit
+wait 600
+expect-screen Weather and Water (AvPx)

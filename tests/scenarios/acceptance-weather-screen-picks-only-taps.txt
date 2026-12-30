@@ -14,21 +14,21 @@ state
 expect-screen Construction
 
 # ---- 1. a click on Fan1 on the Weather screen selects nothing
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
 state
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 camera-orbit Fan1
 wait 600
 click-view 0.50 0.50
 wait 400
 state
 expect-selected 0
-expect-status only a water source or drain is picked here
+expect-status only its water sources, drains, surfaces and waterfalls are picked here
 expect-field-empty gizmopoints
 click-bar Object > Delete
 wait 300
-expect-status pick a water source or drain first
+expect-status pick a water source, drain, surface or waterfall first
 
 # ---- 2. Fan1 selected on the hub, carried into the Weather screen: no gizmo on it
 click-bar Mode > Exit
@@ -40,10 +40,10 @@ click-view 0.50 0.50
 wait 400
 state
 expect-selected 1
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 600
 state
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 expect-field-empty gizmopoints
 
 # ---- 3. a drag on Object Placement is not taken back on the Weather screen
@@ -66,9 +66,9 @@ wait 400
 expect-status Gizmo: the placed object moved
 click-bar Mode > Exit
 wait 400
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 600
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 key Z ctrl
 wait 400
 state

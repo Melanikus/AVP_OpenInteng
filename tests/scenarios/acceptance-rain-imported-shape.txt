@@ -7,10 +7,8 @@ make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursi
 start-args "{exedir}maps\xColony_a.rif"
 pictures on
 state
-click-bar Mode > Strategy Data: Normal
-expect-screen Strategy Data
-click-bar Mode > Module flags
-expect-screen Strategy Data
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
 wait 1000
 # ---- 1. every room: all but the two on an imported shape, and why those two are left
 click-bar Rain (AvPx) > Every room...
@@ -23,9 +21,8 @@ state
 expect-status Module flags, Rain (AvPx): 294 of 294 room(s) changed
 expect-status 2 module(s) with the module flag left as they are
 expect-status left as they are: the game makes no room of a module on an imported shape
-# ---- 2. saved as a mapper saves (Module flags' Save, then Exit): a record for each room ticked
-click-win 640 400 right
-click-popup 4
+# ---- 2. saved as a mapper saves (Weather and Water's Save, then Exit): a record for each room ticked
+click-bar Mode > Save
 wait 1500
 click-bar Mode > Exit
 wait 1500

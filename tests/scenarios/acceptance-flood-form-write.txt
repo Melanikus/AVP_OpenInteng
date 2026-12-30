@@ -10,9 +10,9 @@ start-args {datadir}/water-made/plain/Derelict.RIF
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Weather > The level's look and play...
 expect-dialog The level's look and play (AvPx)
 picture 1
@@ -70,9 +70,9 @@ expect-screen Construction
 reopen-level
 wait 1500
 state
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Weather > The level's look and play...
 expect-dialog The level's look and play (AvPx)
 picture 3

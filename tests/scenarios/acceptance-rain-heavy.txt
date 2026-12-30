@@ -1,24 +1,23 @@
-# A HEAVY RAINING ROOM BESIDE LIGHT ONES (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per
-# raining room"; the proof: a heavy room beside a light one on a copy of StrandedRain). The StrandedRain (a private copy of Custom\StrandedRain.rif,
-# becd1d4b: 27 rooms ticked by the ghost-append.js, version 1, today's light rain): Module flags, base1b (in the bunker, not ticked) given 50 drops per 100
+# A HEAVY RAINING ROOM BESIDE LIGHT ONES (each raining room has its own intensity, avpx_rain.h; the proof: a heavy room beside a light one on a copy of
+# StrandedRain). The StrandedRain (a private copy of Custom\StrandedRain.rif,
+# becd1d4b: 27 rooms ticked by the ghost-append.js, version 1, today's light rain): Weather and Water's Rain rooms..., base1b (in the bunker, not ticked) given 50 drops per 100
 # square metres. The save holds 28 rain records, all version 2: base1b at 5000, every other at 244 (2.44, a version 1's light rain, written as version 2). The
-# saved copy is for AvPx's side of the proof (the drops each room gets; run with KEEP_SHARDS=1 to keep it). Written 2026-11-30 by
-# Melanikus.
+# saved copy is for AvPx's side of the proof (the drops each room gets; run with KEEP_SHARDS=1 to keep it). Written 2026-11-30; through Rain rooms... since 2026-12-29.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif
 pictures on
 state
-click-bar Mode > Strategy Data: Normal
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
+click-bar Rain (AvPx) > Rain rooms...
+wait 400
 expect-screen Strategy Data
-click-bar Mode > Module flags
-expect-screen Strategy Data
+expect-screen-text Flag View - Rain (AvPx)
 camera -4841 -800 -2361 0
 camera-look 400 0
 wait 400
 click-win 640 400
 expect-selected 1
-click-win 640 400 right
-click-popup 1
-click-popup 5
+key F
 wait 400
 expect-dialog Rain (AvPx): how hard it rains
 key Back

@@ -41,8 +41,8 @@ namespace host
 			{ "Sky Map", 0x1ff08, 0x0, IntengTag::None, IntengWork::SkyMapEnter, -1, 1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): SHAPE MODE (2026-12-18, asked that day: a POC of shape mode, also reached by right-clicking a shape that may break in Object Placement; shape_mode.h): one shape alone, cut into pieces. Its number is ours; it has no inteng command
 			{ "Shape Mode", 0x1ff0b, 0x0, IntengTag::None, IntengWork::ShapeModeEnter, -1, 3 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): WEATHER (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather; water_tap_gizmo.h, weather_screen.h): the screen of what a level says about weather and water flow. Its number is ours; it has no inteng command
-			{ "Weather (AvPx)", 0x1ff0c, 0x0, IntengTag::None, IntengWork::WeatherEnter, -1, 4 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): WEATHER AND WATER (weather_screen.h): the one screen of everything AvPx adds for a level's weather and water: the level's weather and its look and play, the water sources and drains, the water surfaces and waterfalls with their window, and the rooms that rain. Its number is ours; it has no inteng command
+			{ "Weather and Water (AvPx)", 0x1ff0c, 0x0, IntengTag::None, IntengWork::WeatherEnter, -1, 4 },
 			{ "Strategy Data", 0x1000e, 0x38, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Normal", 0x1000f, 0x39, IntengTag::None, IntengWork::ToScreen, 19, 0, 2 },
 			{ "No Textures", 0x10010, 0x3a, IntengTag::None, IntengWork::ToScreenNoTextures, 19, 3, 2 },
@@ -407,10 +407,6 @@ namespace host
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-27: "On sound, we need a import drag drop/load in the sound mode (under object placement?)"): Windows' own Open dialog for WAVs, each checked and copied into the level's sound folder as a dropped one is (sound_import.h). It sits under inteng's Sound. Its number is ours; it has no inteng command
 			{ "Load sound...", 0x7ff01, 0x0, IntengTag::None, IntengWork::SoundLoad, -1, 0 },
 			{ "Particle Generator", 0x70017, 0x39, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29: "add 'Water Surface (AvPx)'", "editable with mouse/easy to resize"): a flat water surface made ahead of the view and sized with the mouse (water_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_water.h). Its number is ours; it has no inteng command
-			{ "Water Surface (AvPx)", 0x7ff02, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop, after the waterfall study: "a curtain with spray at the foot", "placed and sized with mouse handles like Water Surface"): a waterfall made ahead of the view and sized with the mouse (waterfall_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_waterfall.h). Its number is ours; it has no inteng command
-			{ "Waterfall (AvPx)", 0x7ff03, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): AvP #430 (added 2026-12-09): a Predator weapon pick-up made at the view, a data tape named WP<WORD><n> with the weapon's own model and a parent-none link, so AvPx alone places it and a save keeps it in the storage cube (avpx_parents.h). The disc, the pistol and the speargun have their models; the Plasma Caster and the Medicomp not yet. Its number is ours; it has no inteng command
 			{ "Predator Pick-up (AvPx)...", 0x7ff05, 0x0, IntengTag::None, IntengWork::PredatorPickup, -1, 12 },
 		};
@@ -435,11 +431,6 @@ namespace host
 		};
 		IntengItem const kItems6_5[] =
 		{
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-12-01: "in object placement put 'Water Options' (AVPx)", "With texture only for now", the show and hide "Put it in Water Options too"): a menu of its own after Misc, opening the water's window (water_options.h): the selected one's picture, by seeing them, and the water shown or hidden. Its number is ours
-			{ "Water Options...", 0x7ff04, 0x0, IntengTag::None, IntengWork::WaterOptions, -1, 0 },
-		};
-		IntengItem const kItems6_6[] =
-		{
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked that day: an AvPx Sky Map entry in the other modes, opening a window that plays the sky clock, sets its speed and resets it to the saved start): the sky clock window (sky_clock_window.h), the game own system clock played, sped up and reset to the level saved start; it never writes the start. Lit and textured modes only.
 			{ "Play the sky...", 0x7ff12, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
 		};
@@ -447,11 +438,10 @@ namespace host
 		{
 			{ "Mode", kItems6_0, 3, 0 },
 			{ "Object", kItems6_1, 10, 0 },
-			{ "Create", kItems6_2, 12, 0 },
+			{ "Create", kItems6_2, 10, 0 },
 			{ "Alt Locations", kItems6_3, 6, 0 },
 			{ "Misc", kItems6_4, 7, 1 },
-			{ "Water Options (AvPx)", kItems6_5, 1, -1 },
-			{ "AvPx Sky Map", kItems6_6, 1, -1 },
+			{ "AvPx Sky Map", kItems6_5, 1, -1 },
 		};
 
 		// 7: Object Placement (the other game), inteng's table at 0x5e5938
@@ -1618,19 +1608,13 @@ namespace host
 		};
 		IntengItem const kItems19_1_1_2[] =
 		{
-			{ "Every room...", 0x1407ff, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "Wind on every rain room...", 0x1407fe, 0x7346, IntengTag::None, IntengWork::Strategy, -1, -1 },
-		};
-		IntengItem const kItems19_1_1_3[] =
-		{
-			{ "Play the sky...", 0x1407fd, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
+			{ "Play the sky...", 0x1407ff, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_1[] =
 		{
 			{ "Mode", kItems19_1_1_0, 1, 0 },
 			{ "Help", kItems19_1_1_1, 1, 0 },
-			{ "Rain (AvPx)", kItems19_1_1_2, 2, -1 },
-			{ "AvPx Sky Map", kItems19_1_1_3, 1, -1 },
+			{ "AvPx Sky Map", kItems19_1_1_2, 1, -1 },
 		};
 		IntengItem const kItems19_1_2_0[] =
 		{
@@ -1701,8 +1685,6 @@ namespace host
 			{ "Stair", 0x144402, 0x11, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x144403, 0x14, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144404, 0x17, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "Rain (AvPx)", 0x1447ff, 0x7342, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "Rain (AvPx), every room...", 0x1447fc, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_1[] =
 		{
@@ -1710,7 +1692,6 @@ namespace host
 			{ "Stair", 0x144407, 0x12, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x144408, 0x15, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144409, 0x18, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "Rain (AvPx)", 0x1447fe, 0x7343, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_2[] =
 		{
@@ -1718,7 +1699,6 @@ namespace host
 			{ "Stair", 0x14440c, 0x13, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x14440d, 0x16, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x14440e, 0x19, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "Rain (AvPx)", 0x1447fd, 0x7344, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Stop Flag View", 0x14440f, 0x35, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_3[] =
@@ -1727,9 +1707,9 @@ namespace host
 		};
 		IntengMenu const kMenus19_2_1[] =
 		{
-			{ "Add Flag", kItems19_2_1_0, 6, -1 },
-			{ "Remove Flag", kItems19_2_1_1, 5, -1 },
-			{ "View Flag", kItems19_2_1_2, 6, -1 },
+			{ "Add Flag", kItems19_2_1_0, 4, -1 },
+			{ "Remove Flag", kItems19_2_1_1, 4, -1 },
+			{ "View Flag", kItems19_2_1_2, 5, -1 },
 			{ "Save", kItems19_2_1_3, 1, 0 },
 		};
 		IntengItem const kItems19_2_2_0[] =
@@ -1753,7 +1733,7 @@ namespace host
 		IntengPage const kPages19[] =
 		{
 			{ 1, 0, kMenus19_1_0, 6 },
-			{ 1, 1, kMenus19_1_1, 4 },
+			{ 1, 1, kMenus19_1_1, 3 },
 			{ 1, 2, kMenus19_1_2, 2 },
 			{ 2, 0, kMenus19_2_0, 8 },
 			{ 2, 1, kMenus19_2_1, 4 },
@@ -2251,7 +2231,7 @@ namespace host
 			{ "Mode", kItems25_1, 2, -1 },
 		};
 
-		// 26: Weather (AvPx), a stand-in for a menu inteng builds in code
+		// 26: Weather and Water (AvPx), a stand-in for a menu inteng builds in code
 		IntengItem const kItems26_0[] =
 		{
 			{ "The level's weather...", 0x1b0001, 0x7370, IntengTag::None, IntengWork::Weather, -1, 12 },
@@ -2261,22 +2241,37 @@ namespace host
 		{
 			{ "Water Source (AvPx)", 0x1b0003, 0x0, IntengTag::None, IntengWork::WaterSource, -1, 7 },
 			{ "Water Drain (AvPx)", 0x1b0004, 0x0, IntengTag::None, IntengWork::WaterDrain, -1, 6 },
+			{ "Water Surface (AvPx)", 0x1b0005, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
+			{ "Waterfall (AvPx)", 0x1b0006, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
 		};
 		IntengItem const kItems26_2[] =
 		{
-			{ "Edit", 0x1b0005, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
-			{ "Delete", 0x1b0006, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+			{ "Water Options...", 0x1b0007, 0x0, IntengTag::None, IntengWork::WaterOptions, -1, 0 },
 		};
 		IntengItem const kItems26_3[] =
 		{
+			{ "Rain rooms...", 0x1b0008, 0x7372, IntengTag::None, IntengWork::Weather, -1, 5 },
+			{ "Every room...", 0x1b0009, 0x7345, IntengTag::None, IntengWork::Strategy, -1, 0 },
+			{ "Wind on every rain room...", 0x1b000a, 0x7346, IntengTag::None, IntengWork::Strategy, -1, 1 },
+		};
+		IntengItem const kItems26_4[] =
+		{
+			{ "Edit", 0x1b000b, 0x18, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
+			{ "Delete", 0x1b000c, 0x16, IntengTag::None, IntengWork::DeleteObject, -1, 0 },
+		};
+		IntengItem const kItems26_5[] =
+		{
 			{ "Exit", 0x1b0000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
+			{ "Save", 0x1b000d, 0x0, IntengTag::None, IntengWork::SaveCopy, -1, 0 },
 		};
 		IntengMenu const kMenus26[] =
 		{
 			{ "Weather", kItems26_0, 2, 0 },
-			{ "Create", kItems26_1, 2, 0 },
-			{ "Object", kItems26_2, 2, 0 },
-			{ "Mode", kItems26_3, 1, -1 },
+			{ "Create", kItems26_1, 4, 0 },
+			{ "Water Options (AvPx)", kItems26_2, 1, 7 },
+			{ "Rain (AvPx)", kItems26_3, 3, 0 },
+			{ "Object", kItems26_4, 2, 0 },
+			{ "Mode", kItems26_5, 2, -1 },
 		};
 
 	}
@@ -2289,7 +2284,7 @@ namespace host
 		{ "Light Sourcing (with Hierarchy)", "0x5e1750", kMenus3, 8, nullptr, 0, nullptr, 0 },
 		{ "Module Linking", "0x5e2e38", kMenus4, 9, nullptr, 0, nullptr, 0 },
 		{ "Module Linking: links", "0x5e2c88", kMenus5, 8, nullptr, 0, nullptr, 0 },
-		{ "Object Placement", "0x5e51b8", kMenus6, 7, nullptr, 0, nullptr, 0 },
+		{ "Object Placement", "0x5e51b8", kMenus6, 6, nullptr, 0, nullptr, 0 },
 		{ "Object Placement (the other game)", "0x5e5938", kMenus7, 4, nullptr, 0, nullptr, 0 },
 		{ "Placement mode 1 (sounds)", "0x5e5f98", kMenus8, 4, nullptr, 0, nullptr, 0 },
 		{ "Placement mode 2 (camera tracks)", "0x5e6328", kMenus9, 7, nullptr, 0, nullptr, 0 },
@@ -2309,7 +2304,7 @@ namespace host
 		{ "Video", "", kMenus23, 2, nullptr, 0, nullptr, 0 },
 		{ "Sky Map", "", kMenus24, 2, nullptr, 0, nullptr, 0 },
 		{ "Shape Mode", "", kMenus25, 2, nullptr, 0, nullptr, 0 },
-		{ "Weather (AvPx)", "", kMenus26, 4, nullptr, 0, nullptr, 0 },
+		{ "Weather and Water (AvPx)", "", kMenus26, 6, nullptr, 0, nullptr, 0 },
 	};
 
 	size_t const kIntengScreenCount = sizeof(kIntengScreens) / sizeof(kIntengScreens[0]);

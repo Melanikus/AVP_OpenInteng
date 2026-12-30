@@ -1,30 +1,29 @@
-# EACH ROOM'S WIND (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; the order 12-01, the plan (a)).
-# On THE path: the Stranded (the private copy acceptance-rain-flag.txt uses, a copy of the Custom\Stranded.rif, 52e925b8), Strategy Data, Module flags, a module
-# clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx). Its window asks how hard it rains AND the wind: the way it blows toward (0 to 359 degrees,
+# EACH ROOM'S WIND (a room's own wind beside its rain, at most 30 degrees of lean, and one for every room at once; avpx_rain.h). On THE path: the Stranded (the
+# private copy acceptance-rain-flag.txt uses, a copy of the Custom\Stranded.rif, 52e925b8), Weather and Water's Rain (AvPx) > Rain rooms..., a module clicked in
+# the view, then F. Its window asks how hard it rains AND the wind: the way it blows toward (0 to 359 degrees,
 # 0 is +z, 90 is +x) and its lean from straight down (0 to 30). Both wind fields empty is no wind of its own: AvPx's own drift, about 15 degrees toward +x, kept as an
 # AVPXRAIN version 2 record exactly as it always was; a wind is a version 3 record (avpx_rain.h). Each save is read back from the saved copy itself
-# (rain/check-rain.js w=). A second Add opens at the room's own wind; a lean of 31 is refused in words and the window opens again as typed; Esc changes nothing. The
-# bar's Rain (AvPx) > Wind on every rain room... gives every room that rains one wind, each keeping how hard it rains, and both fields emptied there takes the wind
+# (rain/check-rain.js w=). A second F opens at the room's own wind; a lean of 31 is refused in words and the window opens again as typed; Esc changes nothing. The
+# Weather and Water's Rain (AvPx) > Wind on every rain room... gives every room that rains one wind, each keeping how hard it rains, and both fields emptied there takes the wind
 # away again (version 2). The panel's "Flags for <name> :" shows the wind on a row of its own. Written 2026-12-01.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Strategy Data: Normal
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
+click-bar Rain (AvPx) > Rain rooms...
+wait 400
 expect-screen Strategy Data
-click-bar Mode > Module flags
-expect-screen Strategy Data
+expect-screen-text Flag View - Rain (AvPx)
 # inside the bunker where the player starts (Hudson's standat for Stranded, -4841 205 -2361), looking a little down, so the middle of the view is the module's floor
 camera -4841 -800 -2361 0
 camera-look 400 0
 wait 400
 click-win 640 400
 expect-selected 1
-# Add Flag > Rain (AvPx): three fields, today's light rain and both wind fields empty; OK is no wind of its own, version 2 as always
-click-win 640 400 right
-expect-popup-rows Add Flag|Remove Flag|View Flag|Save
-click-popup 1
-click-popup 5
+# F: three fields, today's light rain and both wind fields empty; OK is no wind of its own, version 2 as always
+key F
 wait 400
 expect-dialog-kind text
 expect-dialog Rain (AvPx): how hard it rains
@@ -38,10 +37,8 @@ expect-screen-text Rain (AvPx), 2.44 drops per 100 square metres
 expect-screen-text Rain (AvPx) wind: AvPx's own drift
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=244 w=none base1b
-# a second Add: the wind toward 90 (+x), leaning 15
-click-win 640 400 right
-click-popup 1
-click-popup 5
+# a second F: the wind toward 90 (+x), leaning 15
+key F
 wait 400
 expect-field dialogtext 2.44||
 key Tab
@@ -56,10 +53,8 @@ expect-screen-text Rain (AvPx) wind: toward 90 degrees, leaning 15
 picture 2
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=244 w=90/15 base1b
-# a third Add opens at the room's own wind; a lean of 31 is past 30: refused in words, the window again as typed; Esc there changes nothing
-click-win 640 400 right
-click-popup 1
-click-popup 5
+# a third F opens at the room's own wind; a lean of 31 is past 30: refused in words, the window again as typed; Esc there changes nothing
+key F
 wait 400
 expect-field dialogtext 2.44|90|15
 key Tab
@@ -77,7 +72,11 @@ wait 400
 expect-no-dialog
 expect-status Module flags, Rain (AvPx): nothing changed
 expect-screen-text Rain (AvPx) wind: toward 90 degrees, leaning 15
-# the bar: Rain (AvPx) > Wind on every rain room..., at the first rain room's wind; toward 270, leaning 30; the room keeps its 2.44
+# Wind on every rain room... is Weather and Water's: the Module flags page's Exit goes back there
+click-bar Mode > Exit
+wait 600
+expect-screen Weather and Water (AvPx)
+# Weather and Water's Rain (AvPx) > Wind on every rain room..., at the first rain room's wind; toward 270, leaning 30; the room keeps its 2.44
 click-bar Rain (AvPx) > Wind on every rain room...
 wait 400
 expect-dialog Wind on every room that rains, each keeping how hard it rains
@@ -93,11 +92,24 @@ click-button Ok
 wait 400
 expect-no-dialog
 expect-status Module flags, Rain (AvPx): 1 of 1 rain room(s) changed, wind: toward 270 degrees, leaning 30
+# back in Rain rooms..., the room picked again: its panel shows the wind
+wait 400
+click-bar Rain (AvPx) > Rain rooms...
+wait 400
+expect-screen Strategy Data
+camera -4841 -800 -2361 0
+camera-look 400 0
+wait 400
+click-win 640 400
+expect-selected 1
 expect-screen-text Rain (AvPx), 2.44 drops per 100 square metres
 expect-screen-text Rain (AvPx) wind: toward 270 degrees, leaning 30
 picture 3
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=244 w=270/30 base1b
+click-bar Mode > Exit
+wait 600
+expect-screen Weather and Water (AvPx)
 # both fields emptied there: no wind of its own again, written back as version 2
 click-bar Rain (AvPx) > Wind on every rain room...
 wait 400
@@ -112,6 +124,15 @@ click-button Ok
 wait 400
 expect-no-dialog
 expect-status Module flags, Rain (AvPx): 1 of 1 rain room(s) changed, wind: AvPx's own drift
+wait 400
+click-bar Rain (AvPx) > Rain rooms...
+wait 400
+expect-screen Strategy Data
+camera -4841 -800 -2361 0
+camera-look 400 0
+wait 400
+click-win 640 400
+expect-selected 1
 expect-screen-text Rain (AvPx) wind: AvPx's own drift
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=244 w=none base1b

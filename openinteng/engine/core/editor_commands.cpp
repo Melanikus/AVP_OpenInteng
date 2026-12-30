@@ -51,17 +51,17 @@
 #include "gizmo_screen.h"    // the mouse gizmo on Object Placement (P1)
 #include "movable_live.h"    // the dragged thing drawn live; where the current thing was drawn (the harness's currenticon)
 #include "movable_matrix.h"  // a player start's icon turned by its AVPSTART matrix
-#include "water_gizmo.h"     // the water surfaces on Object Placement (the owner's Water Surface (AvPx), 11-29)
+#include "water_gizmo.h"     // the water surfaces, made and edited on Weather and Water (AvPx)
 #include "ground_proof_view.h"  // Sky Map's ground inset: the view from the ground, a mini screen in Sky Map
 #include "star_proof_view.h"  // Sky Map's main view, the level's star system (its orbits) or the level
 #include "star_home.h"        // Sky Map's home, the body the map stands on and where on it
 #include "star_start.h"       // Sky > Pace of the system...: the pace in words, and as typed
 #include "star_edit.h"        // Sky Map's star system edited: a right click's Add, Edit and Remove
 #include "water_look.h"      // the water's look in the editor: shown or hidden, flat, and the selected surface's dip and ripples (the owner, 12-01)
-#include "waterfall_gizmo.h" // the waterfalls on Object Placement (the owner's Waterfall (AvPx), 11-29)
+#include "waterfall_gizmo.h" // the waterfalls, made and edited on Weather and Water (AvPx)
 #include "water_tap_gizmo.h"  // the water sources and drains on the Weather screen
 #include "weather_screen.h"   // WeatherScreen_Is: the Weather screen (2026-12-27)
-#include "water_options.h"    // Object Placement's Water Options (AvPx) window (the owner's, 12-01)
+#include "water_options.h"    // the water's window, Weather and Water's Water Options (AvPx)
 #include "water_picture_grid.h" // the water's pictures to pick by (the owner's "I want to see the textures", 12-01)
 #include "avpx_riders.h"     // a track object that carries its riders (AvPx): Track Properties' fifth box and the object's info line (the owner's, 12-02)
 #include "avpx_parents.h"    // Set Parent (AvPx), a placed object that follows a track object (12-08)
@@ -882,12 +882,13 @@ void DeleteTheSelectedObject()
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::Selected const selected = host::Selection_Get();
 
-	// the Weather screen holds only the taps: Delete takes the current one, or says there is none (Gravity and a flight are Object Placement's, and do not hold it)
+	// Weather and Water holds only its own: Delete takes the current tap, water surface or waterfall, or says there is none (Gravity and a flight are Object Placement's,
+	// and do not hold it)
 	if (WaterTapGizmo_OnWeather())
 	{
-		if (!WaterTapGizmo_Delete())
+		if (!WaterTapGizmo_Delete() && !WaterGizmo_Delete() && !WaterfallGizmo_Delete())
 		{
-			Answer("Delete: pick a water source or drain first");
+			Answer("Delete: pick a water source, drain, surface or waterfall first");
 		}
 
 		return;
@@ -897,16 +898,6 @@ void DeleteTheSelectedObject()
 	if (PlacementGravityOn() || PlacementIsFlying())
 	{
 		return;
-	}
-
-	if (WaterGizmo_Delete())
-	{
-		return;   // the current water surface took it (water_gizmo.h)
-	}
-
-	if (WaterfallGizmo_Delete())
-	{
-		return;   // the current waterfall took it (waterfall_gizmo.h)
 	}
 
 	// a special object that was just made or found is the one Delete takes (the selection is cleared when it is made)

@@ -30,7 +30,7 @@
 #include "pick_ray.h"
 #include "track_view.h"
 
-void WaterfallGizmo_Create();                                    // Object Placement's Create > Waterfall (AvPx)
+void WaterfallGizmo_Create();                                    // Weather and Water's Create > Waterfall (AvPx)
 bool WaterfallGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current waterfall's picture, by the pictures themselves; false when none is current
 std::string WaterfallGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its picture>" of the current waterfall, "" when none is
 bool WaterfallGizmo_Edit();                                     // Object > Edit: true when a current waterfall took it (its own window)

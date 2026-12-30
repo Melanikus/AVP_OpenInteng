@@ -29,7 +29,7 @@
 #include "pick_ray.h"
 #include "track_view.h"
 
-void WaterGizmo_Create();                                    // Object Placement's Create > Water Surface (AvPx)
+void WaterGizmo_Create();                                    // Weather and Water's Create > Water Surface (AvPx)
 bool WaterGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current surface's picture, by the pictures themselves; false when none is current
 // EVERY SURFACE'S PICTURE (added 2026-12-05 for the AvP port), for Water Options (AvPx) with none selected: WaterGizmo_PickEveryPicture opens the pictures
 // (the one they all have framed, none when they differ); a pick is written to every water surface, one step of Ctrl+Z back to each one's own. Waterfalls

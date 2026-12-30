@@ -34,6 +34,7 @@
 #include "texture_add.h"       // TextureAdd_GamePicture: a picture of the game's added to the level's list, picked from the grid
 #include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
 #include "water_tap_gizmo.h"
+#include "weather_screen.h"   // WeatherScreen_Is: the screen the water surfaces are made, picked and edited on
 #include "waterfall_gizmo.h"    // WaterfallGizmo_Forget: a water surface made current, no waterfall is
 #include "avpx_water.h"
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
@@ -62,7 +63,7 @@ namespace
 
 	// what the last frame drew: the hits and the drags use exactly that
 	bool shown = false;
-	bool haveCamera = false;          // the last frame on Object Placement had a camera (Create makes the surface ahead of it)
+	bool haveCamera = false;          // the last frame on its screen had a camera (Create makes the surface ahead of it)
 	host::PickCamera camera = {};
 	host::GizmoFrame frame;
 	host::WaterSurface surface = {};  // the current surface as shown (during a drag: as dragged)
@@ -377,17 +378,18 @@ namespace
 		return false;
 	}
 
-	bool OnPlacement()
+	// The screen the water surfaces are made, picked, moved and edited on: Weather and Water (AvPx) (weather_screen.h), with every other AvPx weather and water thing
+	bool OnItsScreen()
 	{
-		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
+		return host::WeatherScreen_Is(barScreen);
 	}
 
-	// Object Placement, its 3D view alone, and none of the modal states the gizmo hides in (gizmo_screen.cpp Usable)
+	// Its screen, its 3D view alone, and none of the modal states the gizmo hides in (gizmo_screen.cpp Usable)
 	bool Usable()
 	{
 		// a window open hides it, but for one whose view stays live (Water Options: its surface's handles are dragged while its numbers are watched; added
 		// 2026-12-04 for the AvP port)
-		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogHoldsTheView() &&
+		return OnItsScreen() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogHoldsTheView() &&
 			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !setParentPicking &&
 			!host::ClickMode_Waiting();   // nor while Set Parent's Pick or a click-mode's wait waits for its click (added 2026-12-12; gizmo_screen.cpp Usable)
 	}
@@ -564,9 +566,9 @@ void WaterGizmo_Create()
 
 	char const *const what = "Water Surface (AvPx)";
 
-	if (!OnPlacement() || !haveCamera)
+	if (!OnItsScreen() || !haveCamera)
 	{
-		Say(std::string(what) + ": open a level on Object Placement first");
+		Say(std::string(what) + ": open a level first");
 		return;
 	}
 
@@ -1052,7 +1054,7 @@ bool WaterGizmo_PickPicture(std::function<void()> const &after)
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1207,7 +1209,7 @@ bool WaterGizmo_PickEveryPicture(std::function<void(bool written)> const &after)
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (!OnPlacement() || !open || surfaces.empty() || dragging)
+	if (!OnItsScreen() || !open || surfaces.empty() || dragging)
 	{
 		return false;
 	}
@@ -1247,14 +1249,14 @@ bool WaterGizmo_PickEveryPicture(std::function<void(bool written)> const &after)
 std::string WaterGizmo_EveryLook()
 {
 	Refresh();
-	return OnPlacement() ? EveryLook(surfaces) : std::string();
+	return OnItsScreen() ? EveryLook(surfaces) : std::string();
 }
 
 std::string WaterGizmo_CurrentWords()
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
 	{
 		return std::string();
 	}
@@ -1266,7 +1268,7 @@ bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers])
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1288,7 +1290,7 @@ bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1340,7 +1342,7 @@ bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers)
 	Refresh();
 	numbers->clear();
 
-	if (!OnPlacement() || !LevelObjects_OpenForEdit())
+	if (!OnItsScreen() || !LevelObjects_OpenForEdit())
 	{
 		return false;
 	}
@@ -1364,7 +1366,7 @@ bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const
 {
 	Refresh();
 
-	if (!OnPlacement() || surfaces.empty() || dragging)
+	if (!OnItsScreen() || surfaces.empty() || dragging)
 	{
 		return false;
 	}
@@ -1418,7 +1420,7 @@ bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const
 std::string WaterGizmo_CurrentName()
 {
 	Refresh();
-	return OnPlacement() && current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent() ? Name(current) : std::string();
+	return OnItsScreen() && current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent() ? Name(current) : std::string();
 }
 
 bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade)
@@ -1427,7 +1429,7 @@ bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, 
 
 	host::WaterLookGameSurface held = {};
 
-	if (!OnPlacement() || SomethingElseIsCurrent() || !HeldFor(current, &held))
+	if (!OnItsScreen() || SomethingElseIsCurrent() || !HeldFor(current, &held))
 	{
 		return false;
 	}
@@ -1457,7 +1459,7 @@ bool WaterGizmo_CurrentGridLines(int32_t *across, int32_t *along)
 
 	host::WaterLookGameSurface held = {};
 
-	if (!OnPlacement() || SomethingElseIsCurrent() || !HeldFor(current, &held))
+	if (!OnItsScreen() || SomethingElseIsCurrent() || !HeldFor(current, &held))
 	{
 		return false;
 	}
@@ -1471,7 +1473,7 @@ bool WaterGizmo_Edit()
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1485,7 +1487,7 @@ bool WaterGizmo_Delete()
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1574,7 +1576,7 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 	// click on its water, its outline or its cross). Leaving Object Placement takes it back (WaterGizmo_Frame)
 	bool const windowGrid = gridAsked && WaterOptions_WindowUp();   // (its own window, not any window: one that waits its turn draws no grid yet)
 	bool const oneCurrent = current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent();
-	bool const selectionWire = !windowGrid && oneCurrent && host::WaterLook_Shown() && OnPlacement();
+	bool const selectionWire = !windowGrid && oneCurrent && host::WaterLook_Shown() && OnItsScreen();
 
 	wireForSelection = selectionWire;
 
@@ -1706,7 +1708,7 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		}
 	}
 
-	if (!OnPlacement() || !host::AvPx_Shown())   // AvPx=0: no gizmo anywhere (avpx_switch.h)
+	if (!OnItsScreen() || !host::AvPx_Shown())   // AvPx=0: no gizmo anywhere (avpx_switch.h)
 	{
 		GiveUp();
 		haveCamera = false;
@@ -1860,7 +1862,7 @@ namespace
 
 bool WaterGizmo_Press(int32_t x, int32_t y)
 {
-	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	if (!OnItsScreen() || !Usable() || !haveCamera || dragging)
 	{
 		return false;
 	}
@@ -1916,7 +1918,7 @@ bool WaterGizmo_PressOutline(int32_t x, int32_t y)
 {
 	// AFTER the gizmos (the MUST on b4cdb20f): a handle of what is selected always wins over a water line that passes within reach of it
 	// (and no pick while a window is open over the view: WaterGizmo_Press says why)
-	if (!OnPlacement() || !Usable() || !haveCamera || dragging || ADialogIsOpen())
+	if (!OnItsScreen() || !Usable() || !haveCamera || dragging || ADialogIsOpen())
 	{
 		return false;
 	}
@@ -2118,7 +2120,7 @@ bool WaterGizmo_DoubleClickTakesWater(int32_t x, int32_t y, int32_t viewWidth, i
 	}
 
 	// Object Placement's own 3D view, in none of its modal states, with no window open over it, and the water shown: with it hidden, nothing changes
-	if (!OnPlacement() || !Usable() || ADialogIsOpen() || !host::WaterLook_Shown() || !PickGame_Camera(viewWidth, viewHeight, &view))
+	if (!OnItsScreen() || !Usable() || ADialogIsOpen() || !host::WaterLook_Shown() || !PickGame_Camera(viewWidth, viewHeight, &view))
 	{
 		clickWords = "double click: the pick's: the water can't be selected here now";
 		return false;
@@ -2264,7 +2266,7 @@ void WaterGizmo_StateLine()
 		std::string());
 	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
 	StateLine_Add("waterlast", last);
-	StateLine_Add("waterclick", clickWords);   // what the last click on Object Placement did about the water (added 2026-12-05 for the AvP port)
+	StateLine_Add("waterclick", clickWords);   // what the last click on its screen did about the water (added 2026-12-05 for the AvP port)
 	// waterfours (added 2026-12-04 for the AvP port): EVERY surface's four as the level holds them, in its order, "|" between surfaces ("" for none)
 	{
 		std::string fours;
@@ -2346,7 +2348,7 @@ void WaterGizmo_StateLine()
 	}
 
 	// and each OTHER surface's cross, where a click makes it current: "pick <n> x y" in the window's pixels (the SHOULD 2: drag-gizmo pick <n> 0 0 presses it)
-	if (haveCamera && OnPlacement() && !dragging)
+	if (haveCamera && OnItsScreen() && !dragging)
 	{
 		for (size_t i = 0; i < surfaces.size(); i++)
 		{

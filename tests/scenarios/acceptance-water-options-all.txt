@@ -2,7 +2,7 @@
 # selected we mean all", then "If no water module is selected then dialog 'no specific module is selected, apply to all water modules?' I can see people
 # making green water with death volumes": a level maker sets one pool apart, so changing every pool is a choice, never a silent write). On stock Genshd1,
 # opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera: surface 1 made and given 250 / 100 / 50 / 100 (moved aside
-# along x), surface 2 made beside it at stock's, then a sound picked (Object > Find), so no water surface is selected:
+# along x), surface 2 made beside it at stock's, then a click on nothing, so no water surface is selected:
 # - the window says "All 2 water surfaces (none selected)"; each box shows the number they share, or "mixed" where they differ (mixed|100|mixed|100), and
 #   says that waterfalls have none of these and are left as they are; Pick texture... is on (every surface's picture, asked first: since 2026-12-05); every surface's grid is drawn;
 # - Enter (Apply) asks first: "No specific water module is selected. Apply to all water modules?"; NO writes nothing, and the window comes back with the
@@ -19,12 +19,12 @@
 # VERSION 4 since 2026-12-05 (a surface Create makes has a floor, AVPXWATR layout 4, so the editor writes it as layout 4, the oldest that holds it,
 # where it wrote version 1, or 2 with one of the four): every waterfour says version 4. Updated 2026-12-05 for the AvP port.
 # A surface Create makes has a floor of 600 since 2026-12-05 (|600|100|0 for it); Defaults still types AvPx's 800 in. Updated 2026-12-05 for the AvP port.
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera -39755 -18758 106424 3584
 hold Numpad8 580
 wait 400
@@ -65,16 +65,10 @@ state
 expect-field waterpictures closed
 expect-field-has watercurrent 2:
 expect-field waterfours 250 0 50 0|0 0 0 0
-# NO WATER SURFACE SELECTED: a sound picked instead
-click-bar Object > Find
-expect-dialog Select Object
-click-choice-is shftrn2
-expect-no-dialog
-camera -39755 -18758 106424 3584
-hold Numpad8 580
+# NO WATER SURFACE SELECTED: a click on nothing (the view's top right, away from the water) lets go of the current one (Weather and Water has no other object to pick)
+click-win 1200 120
 wait 400
 state
-expect-field-has currenticon sound
 expect-field-empty watercurrent
 expect-field-has water 2 |
 # THE WINDOW FOR ALL OF THEM: shared numbers, or mixed; every surface's grid

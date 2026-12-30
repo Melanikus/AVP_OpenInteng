@@ -4,8 +4,8 @@
 // WHY (the rulings of 2026-12-08): a level's own sky gets a mode of its own. Strategy Data keeps the stock AvP things a map can change (its
 // Environment window: the sky colour, the stars, the Predator's kit, the jetpack, the spears), its Generator window and its strategies; the level's
 // AvPx sky moves here: its sun, its air and its day (the AVPXSUNS record), with the three Lighting looks to see it by. The level's star
-// system followed. RAIN is not here (changed 2026-12-12; it had a Rain menu here since 2026-12-08): the pick of 2026-12-12 quoted in the team's
-// order of that day, "Only Strategy's Module flags", so the rain is set on Strategy Data's Module flags page only.
+// system followed. RAIN is not here (it had a Rain menu here from 2026-12-08 to 12-12, then Strategy Data's Module flags until 12-29): the rooms
+// that rain are set on Weather and Water (weather_screen.h), with every other AvPx weather and water thing. The sun, its air and its day stay here.
 // - THE ENTRY: the hub's Mode > Sky Map (ours, after Video; IntengWork::SkyMapEnter); the screen is the stand-in "Sky Map", the last of
 //   inteng_menus.cpp's screens, so every screen before it keeps its number. Its Mode > Exit goes back to the hub the way inteng's modes do: a level
 //   changed since its last save is saved as a copy first (editor_main.cpp ExitTheMode).

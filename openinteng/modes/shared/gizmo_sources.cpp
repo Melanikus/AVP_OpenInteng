@@ -6,7 +6,7 @@
 // The screens and what each gives (kind None while nothing of it is current, or while the screen's own wait holds it):
 //   Object Placement, and its sounds screen    the current special object (specialMode: a click or Select Object makes one current and clears the selection, editor_main.cpp
 //                                              PlacementFind), else the current placed hierarchy (placedHierarchyCurrent, its number)
-//   Weather (AvPx)                             the current water source or drain, by its ID (water_tap_gizmo.h; movable_water_tap.cpp)
+//   Weather and Water (AvPx)                   the current water source or drain, by its ID (water_tap_gizmo.h; movable_water_tap.cpp); its water surfaces and waterfalls have gizmos of their own
 //   Light Sourcing (both of its screens)       the selected light (the selection's lightIndex), not while L flies it or it is hidden
 //   Track Editing                              the current section's end of the track held (trackEd), not while it plays or its pivot is edited
 //   Strategy Data                              the current object, as a virtual object (the selection's ID: a virtual object made current is the selection, strategy_screen.cpp
@@ -152,7 +152,7 @@ namespace
 	// Given at start-up (gizmo_screen.h: its table is a function's own static, made at its first call)
 	bool const sourcesGiven = (GizmoScreen_UseRefSource("Object Placement", &PlacementSource),
 		GizmoScreen_UseRefSource("Placement mode 1 (sounds)", &PlacementSource),
-		GizmoScreen_UseOnlyRefSource("Weather (AvPx)", &WeatherSource),   // its taps alone: no object of the level is moved from the Weather screen (weather_screen.h)
+		GizmoScreen_UseOnlyRefSource("Weather and Water (AvPx)", &WeatherSource),   // its taps alone: no object of the level is moved from the Weather screen (weather_screen.h)
 		GizmoScreen_UseRefSource("Light Sourcing (with Doors)", &LightSource),
 		GizmoScreen_UseRefSource("Light Sourcing (with Hierarchy)", &LightSource),
 		GizmoScreen_UseRefSource("Track Editing", &TrackSource, true),   // before the selection: the tracked object stays selected while its track is edited

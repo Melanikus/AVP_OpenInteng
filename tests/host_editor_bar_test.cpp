@@ -189,7 +189,7 @@ static void TestAScreen()
 {
 	puts("Another screen's bar:");
 
-	Check(EditorBar_Make(6, &room) && room.menuCount == 7, "object placement has inteng's 5 menus, Water Options (AvPx) (2026-12-01) and AvPx Sky Map (2026-12-14), and nothing else of ours");
+	Check(EditorBar_Make(6, &room) && room.menuCount == 6, "object placement has inteng's 5 menus and AvPx Sky Map (2026-12-14), and nothing else of ours (Water Options (AvPx) moved to Weather and Water)");
 	Check(ItemFor(kActionBackToHub) == nullptr, "and no Back to Construction: inteng's Exit is the way back");
 }
 

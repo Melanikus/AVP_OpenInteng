@@ -198,7 +198,7 @@ expect-selected 1
 click-win 640 130 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every room...
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged
 click-popup 1
 expect-status Module flags: 1 of 1
 expect-status picked module(s) changed (kept in the editor's bytes until Save > Save)
@@ -214,8 +214,8 @@ expect-colour picture 0 100 800 600 d08030 0.02 40
 # Stop Flag View (0x35) puts the colours back
 click-win 640 130 right
 click-popup 3
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
-click-popup 6
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Stop Flag View
+click-popup 5
 wait 400
 picture 18
 # Remove Flag > Airduct takes it off again (the room back in the list first)

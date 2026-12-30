@@ -1,21 +1,21 @@
-# THE WEATHER SCREEN, EVERY WAY IN AND OUT (the editor's Weather (AvPx) screen, weather_screen.h): the hub's Mode has the row Weather (AvPx), right after Shape Mode; it enters the screen "Weather (AvPx)", whose bar
+# THE WEATHER SCREEN, EVERY WAY IN AND OUT (the editor's Weather and Water (AvPx) screen, weather_screen.h): the hub's Mode has the row Weather and Water (AvPx), right after Shape Mode; it enters the screen "Weather and Water (AvPx)", whose bar
 # is Weather (The level's weather...), Create (Water Source (AvPx), Water Drain (AvPx)), Object (Edit, Delete) and Mode (Exit); Mode > Exit goes back to the hub; entering again works; the window's close from the screen with nothing changed closes
 # quietly (close-editor quiet passes only when no "Save changes?" is asked). The same with a tap made: acceptance-weather-screen-close-asks; AvPx off: acceptance-water-taps-avpx-off.
-# RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
+# RED on the build before the screen: the hub's Mode has no Weather and Water (AvPx) row.
 start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
 click-bar Mode
-expect-field-has dropboxes Weather (AvPx)
+expect-field-has dropboxes Weather and Water (AvPx)
 expect-field-has dropboxes Shape Mode
 key Esc
 wait 200
 # in: the screen's name and its bar
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
 state
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 expect-field bar1 Weather|Create|Object|Mode
 click-bar Weather
 expect-field-has dropboxes The level's weather...
@@ -41,9 +41,9 @@ wait 400
 state
 expect-screen Construction
 # in again
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
 state
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 # the window's close with nothing changed: no question
 close-editor quiet

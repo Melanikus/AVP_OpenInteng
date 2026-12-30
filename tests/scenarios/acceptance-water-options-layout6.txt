@@ -15,12 +15,12 @@
 # The tint's Pick... (the editor's own colour picker, colour_picker.h) is not pressed here: a scenario types into the tint's box instead; the picker has its own
 # test (host_colour_picker_test), and what it gives is held to 0 to 255 by the same code.
 # RED on the editor before this change: the window has eight boxes (dialogtext eight numbers), no colour ticks, and the state line has no watersix.
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera -39755 -18758 106424 3584
 camera-look 456 0
 wait 400

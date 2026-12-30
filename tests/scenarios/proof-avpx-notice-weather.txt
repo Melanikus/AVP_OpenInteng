@@ -1,9 +1,9 @@
-# A proof (2026-12-27): the AvPx-only notice for the Weather screen (avpx_only_notice.h), one look: with -avpxnotices (a scene has nobody watching, and shows none without it), the first Mode > Weather (AvPx) shows
-# "AvPx only: Weather" with its two lines and Ok; Ok goes on to the Weather screen; the second Mode > Weather (AvPx) shows none. Pictures, for the eyes.
+# A proof (2026-12-27): the AvPx-only notice for the Weather screen (avpx_only_notice.h), one look: with -avpxnotices (a scene has nobody watching, and shows none without it), the first Mode > Weather and Water (AvPx) shows
+# "AvPx only: Weather" with its two lines and Ok; Ok goes on to the Weather screen; the second Mode > Weather and Water (AvPx) shows none. Pictures, for the eyes.
 start-args {datadir}/avp_rifs/Invasion.RIF -avpxnotices
 pictures on
 state
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 500
 state
 expect-dialog AvPx only: Weather
@@ -15,13 +15,13 @@ click-button Ok
 wait 800
 state
 expect-no-dialog
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Mode > Exit
 wait 500
 state
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 800
 state
 expect-no-dialog
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 picture 2

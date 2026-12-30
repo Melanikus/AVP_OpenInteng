@@ -4757,7 +4757,7 @@ void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
 
 	if (!open || host::RainModules_Read(open, &read) != host::RainResult::Done || read.modules.empty())
 	{
-		strategyWords = "Module flags, Rain (AvPx): no room rains yet, so no wind is set (tick Rain (AvPx) on a room first, or Every room...)";
+		strategyWords = "Module flags, Rain (AvPx): no room rains yet, so no wind is set (tick a room's rain in Rain rooms... first, or Every room...)";
 		statusWords = strategyWords.c_str();
 		return;
 	}

@@ -1,12 +1,12 @@
 # THE WEATHER SCREEN, MODE > EXIT WITH A CHANGE: a source and a drain made on the Weather screen, then Mode > Exit: no question (the other modes' Exits save the level as a copy first), the hub is shown, and the saved
-# copy holds both taps, read by the game's own loader (verify_water_taps). RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
+# copy holds both taps, read by the game's own loader (verify_water_taps). RED on the build before the screen: the hub's Mode has no Weather and Water (AvPx) row.
 start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Create > Water Source (AvPx)
 wait 400
 camera 0 0 0 0

@@ -6,12 +6,12 @@
 #   the level's list and written at once, as every pick from the grid is (one step of Ctrl+Z), and the window opens again with it and the repeat as typed;
 # - OK writes the repeat; the saved copy holds the picture and the repeat (check-water.js), and AvPx draws it (watersame).
 # RED on vasquez-wateroptions f5b35ceb's exe: the window's picture is a drop-down list of the stock waters and the level's own pictures (no button).
-screen Object Placement
+screen Weather and Water (AvPx)
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera 0 -1500 -12000 0
 hold Numpad8 400
 wait 400

@@ -1,6 +1,6 @@
-// avpx_rain.h: THE RAIN (AvPx) a level's modules hold, the owner's addition (2026-11-29: "So rain would be really a module flag, not a global
-// flag like stars", "In the module's own properties", "Inside each ticked module", "Yes, a fifth module flag"). Strategy Data's Module flags page ticks it, as a
-// fifth flag after Fogged: "Rain (AvPx)" in Add Flag and Remove Flag, and a row under "Flags for <name> :". Written 2026-11-29 for
+// avpx_rain.h: THE RAIN (AvPx) a level's modules hold: a room's own rain, as a fifth module flag would be, kept by AvPx and not in the module's own flags. Weather and
+// Water's Rain (AvPx) > Rain rooms... ticks it on the picked rooms, in Strategy Data's Module flags page with the rain's own view (weather_screen.h; the page's Add Flag
+// and Remove Flag held it until 2026-12-29), and the rooms that rain have a row under "Flags for <name> :". Written 2026-11-29 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-01 for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (the order, the owner's wind per room).
 //
@@ -62,13 +62,13 @@ namespace host
 	int32_t const kRainDefaultIntensity = 244;                   // 2.44 per 100 square metres: today's light rain (1 drop per 41 m2), a version 1 record's
 	size_t const kRainMostRecords = 1024;                        // AvPx reads no more (a stock level has at most 608 modules)
 	int32_t const kRainMostIndex = 65535;                        // an object number's most (chunk_object.hpp Max_Index_Num)
-	int32_t const kRainAddCommand = 0x7342;                      // Module flags' Add Flag, Rain (AvPx): ours (docs/inteng/menu-status.json "extras"), inteng has no such command
-	int32_t const kRainRemoveCommand = 0x7343;                   // Remove Flag, Rain (AvPx)
-	int32_t const kRainViewCommand = 0x7344;                     // View Flag, Rain (AvPx): the ticked modules drawn orange, F / Shift+F tick and untick
-	int32_t const kRainEveryRoomCommand = 0x7345;                // Rain (AvPx) > Every room... on Module flags' bar, and Add Flag, Rain (AvPx), every room... (the
-	                                                             // owner, 2026-11-30: "I want the auto rain to work on all modules!"; until then every Sky Visible room)
-	int32_t const kRainWindEveryRoomCommand = 0x7346;            // Rain (AvPx) > Wind on every rain room... on Module flags' bar: the wind of every room that rains
-	                                                             // set at once, each room keeping how hard it rains (the owner, 11-30: "apply to all option")
+	int32_t const kRainAddCommand = 0x7342;                      // F in the rain's view (Rain rooms...): the picked rooms rain; ours, inteng has no such command
+	int32_t const kRainRemoveCommand = 0x7343;                   // Shift+F in the rain's view: the picked rooms' rain taken off
+	int32_t const kRainViewCommand = 0x7344;                     // the rain's view of the Module flags page (Rain rooms...): the ticked modules drawn orange, F / Shift+F tick and untick
+	int32_t const kRainEveryRoomCommand = 0x7345;                // Weather and Water's Rain (AvPx) > Every room...: every module of the level rains, each as its own
+	                                                             // record (until 2026-11-30 every Sky Visible room)
+	int32_t const kRainWindEveryRoomCommand = 0x7346;            // Weather and Water's Rain (AvPx) > Wind on every rain room...: the wind of every room that rains
+	                                                             // set at once, each room keeping how hard it rains
 	// What the flag page's view (strategyViewBit) holds while View Flag > Rain (AvPx) is on. It is no flag: the rain is no bit of MODFLAGS. The value is
 	// the word's lowest bit, which no flag page views and AvPx refuses in a module's flags, and it is only ever compared whole (the tints, the panel's
 	// words), never tested as a bit of a module's word

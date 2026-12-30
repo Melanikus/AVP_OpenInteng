@@ -16,12 +16,12 @@
 # colour's three ticks after the show switch): dialogtext ends |0|0|0|120 170 255|15|6000 at the defaults. Updated 2026-12-05 for the AvP port.
 # The window is 592 high since then (it was 400), and centred: Apply and Close are 96 lower on the screen (their tops at 626), so their colours
 # are read at 631; and the tint's Pick... is off too while there is nothing to set (dialogbuttonsoff). Updated 2026-12-05 for the AvP port.
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 expect-field water 0
 camera -39755 -18758 106424 3584
 hold Numpad8 580

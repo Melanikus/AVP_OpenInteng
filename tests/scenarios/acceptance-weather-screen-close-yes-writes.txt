@@ -4,9 +4,9 @@ start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Create > Water Source (AvPx)
 wait 400
 state

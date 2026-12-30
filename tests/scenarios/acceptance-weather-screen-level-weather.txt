@@ -1,13 +1,13 @@
 # THE WEATHER SCREEN'S LEVEL WEATHER (weather_screen.h, avpx_weather.h): Weather > The level's weather... opens its own form (the weather's kind, how fast it builds up, how thick it falls, and for snow the share of
 # single crystals). Snow with a build-up of 60, a density of 500 and 40 percent crystals, OK: the weather is written ("the weather written: snow"); Cancel changes nothing; OK with nothing changed writes nothing.
-# Mode > Exit saves it, the level opened again from that saved copy (reopen-level), and the form shows snow with the same numbers. RED on the build before the screen: the hub's Mode has no Weather (AvPx) row.
+# Mode > Exit saves it, the level opened again from that saved copy (reopen-level), and the form shows snow with the same numbers. RED on the build before the screen: the hub's Mode has no Weather and Water (AvPx) row.
 start-args {datadir}/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Weather > The level's weather...
 expect-dialog The level's weather (AvPx)
 picture 1
@@ -42,9 +42,9 @@ expect-screen Construction
 reopen-level
 wait 1500
 state
-click-bar Mode > Weather (AvPx)
+click-bar Mode > Weather and Water (AvPx)
 wait 400
-expect-screen Weather (AvPx)
+expect-screen Weather and Water (AvPx)
 click-bar Weather > The level's weather...
 expect-dialog The level's weather (AvPx)
 picture 3

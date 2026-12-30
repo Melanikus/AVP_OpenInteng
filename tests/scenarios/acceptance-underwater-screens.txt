@@ -61,8 +61,9 @@ expect-colour picture 0 120 4000 4000 000000 0.5 2
 # OBJECT PLACEMENT, the water hidden (Water Options' Show box unticked): no water, so no look
 click-bar Mode > Exit
 expect-screen Construction
-click-bar Mode > Object Placement
-expect-screen Object Placement
+# Water Options (AvPx) is on Weather and Water (weather_screen.h), which draws the water and its look under it as Object Placement does
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
 camera -37755 -15758 110424 0
 camera-look 0 0
 wait 600

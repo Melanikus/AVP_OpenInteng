@@ -32,6 +32,7 @@
 #include "text_scale.h"
 #include "water_gizmo.h"        // WaterGizmo_Forget: a waterfall made current, no water surface is
 #include "water_tap_gizmo.h"
+#include "weather_screen.h"   // WeatherScreen_Is: the screen the waterfalls are made, picked and edited on
 #include "waterfall_gizmo.h"
 #include "texture_add.h"       // TextureAdd_GamePicture: a picture of the game's added to the level's list, picked from the grid
 #include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
@@ -267,15 +268,16 @@ namespace
 		return LevelView_LevelBox(lo, hi) && !InAModule(t) ? "in none of the level's modules" : std::string();
 	}
 
-	bool OnPlacement()
+	// The screen the waterfalls are made, picked, moved and edited on: Weather and Water (AvPx) (weather_screen.h), with every other AvPx weather and water thing
+	bool OnItsScreen()
 	{
-		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
+		return host::WeatherScreen_Is(barScreen);
 	}
 
 	// Object Placement, its 3D view alone, and none of the modal states the gizmo hides in (gizmo_screen.cpp Usable)
 	bool Usable()
 	{
-		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
+		return OnItsScreen() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
 			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !setParentPicking &&
 			!host::ClickMode_Waiting();   // nor while Set Parent's Pick or a click-mode's wait waits for its click (added 2026-12-12; gizmo_screen.cpp Usable)
 	}
@@ -945,9 +947,9 @@ void WaterfallGizmo_Create()
 {
 	Refresh();
 
-	if (!OnPlacement() || !haveCamera)
+	if (!OnItsScreen() || !haveCamera)
 	{
-		Say(std::string(kWhat) + ": open a level on Object Placement first");
+		Say(std::string(kWhat) + ": open a level first");
 		return;
 	}
 
@@ -1027,7 +1029,7 @@ bool WaterfallGizmo_PickPicture(std::function<void()> const &after)
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1041,7 +1043,7 @@ std::string WaterfallGizmo_CurrentWords()
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
 	{
 		return std::string();
 	}
@@ -1053,7 +1055,7 @@ bool WaterfallGizmo_Edit()
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1067,7 +1069,7 @@ bool WaterfallGizmo_Delete()
 {
 	Refresh();
 
-	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	if (!OnItsScreen() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
 	{
 		return false;
 	}
@@ -1143,7 +1145,7 @@ void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		}
 	}
 
-	if (!OnPlacement() || !host::AvPx_Shown())   // AvPx=0: no gizmo anywhere (avpx_switch.h)
+	if (!OnItsScreen() || !host::AvPx_Shown())   // AvPx=0: no gizmo anywhere (avpx_switch.h)
 	{
 		GiveUp();
 		haveCamera = false;
@@ -1212,7 +1214,7 @@ void WaterfallGizmo_AfterEyes()
 
 bool WaterfallGizmo_Press(int32_t x, int32_t y)
 {
-	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	if (!OnItsScreen() || !Usable() || !haveCamera || dragging)
 	{
 		return false;
 	}
@@ -1320,7 +1322,7 @@ bool WaterfallGizmo_Press(int32_t x, int32_t y)
 bool WaterfallGizmo_PressOutline(int32_t x, int32_t y)
 {
 	// AFTER the gizmos (the water's rule, the MUST on b4cdb20f): a handle of what is selected always wins over a waterfall's line that passes within reach of it
-	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	if (!OnItsScreen() || !Usable() || !haveCamera || dragging)
 	{
 		return false;
 	}
@@ -1564,7 +1566,7 @@ void WaterfallGizmo_StateLine()
 		}
 	}
 
-	if (haveCamera && OnPlacement() && !dragging)
+	if (haveCamera && OnItsScreen() && !dragging)
 	{
 		for (size_t i = 0; i < falls.size(); i++)
 		{

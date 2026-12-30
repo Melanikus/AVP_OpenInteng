@@ -99,21 +99,33 @@ check(sky && sky.name === 'Sky Map' && sky.table === '' && sky0 && sky0.title ==
 check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)');
 check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
 	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
-// THE 11TH STAND-IN IS WEATHER (AVPX) (2026-12-27: a level's water sources and drains go in Open Inteng's new entry for AvPx, Weather;
-// weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form, and its look and play form), Create (the water source and the water drain), Object (Edit and Delete,
-// inteng's own commands 0x18 and 0x16) and the generator's Mode > Exit; the hub's Mode gains ours, Weather (AvPx) (0x1ff0c), after Shape Mode, which enters it
+// THE 11TH STAND-IN IS WEATHER AND WATER (AVPX) (weather_screen.h): after Shape Mode, so screens 0-25 keep their numbers; its bar is Weather (the level's weather form, and its
+// look and play form), Create (the water source and drain, the water surface and the waterfall), Water Options (AvPx) (the water's window), Rain (AvPx) (Rain rooms..., the
+// rain on every room, the wind on every room that rains: Strategy Data's own commands), Object (Edit and Delete, inteng's own commands 0x18 and 0x16) and the generator's Mode >
+// Exit and a Save (Object Placement's, where the water was made before); the hub's Mode gains ours, Weather and Water (AvPx) (0x1ff0c), after Shape Mode, which enters it
 const weather = screens[26];
 
-check(weather && weather.name === 'Weather (AvPx)' && weather.table === '' && weather.menus.map((m) => m.title).join('|') === 'Weather|Create|Object|Mode' &&
+check(weather && weather.name === 'Weather and Water (AvPx)' && weather.table === '' && weather.menus.map((m) => m.title).join('|') === 'Weather|Create|Water Options (AvPx)|Rain (AvPx)|Object|Mode' &&
 	weather.menus[0].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'The level\'s weather...=7370=weather|The level\'s look and play...=7371=weather' &&
-	weather.menus[1].items.map((i) => i.name + '=' + i.work).join('|') === 'Water Source (AvPx)=watersource|Water Drain (AvPx)=waterdrain' &&
-	weather.menus[2].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'Edit=18=special|Delete=16=delete' &&
-	weather.menus[3].items.length === 1 && weather.menus[3].items[0].name === 'Exit' && weather.menus[3].items[0].work === 'exitmode',
-	'the 11th stand-in, screen 26, is Weather (AvPx): Weather (the level\'s weather form, 0x7370, its look and play form, 0x7371), Create (Water Source, Water Drain), Object (Edit 0x18, Delete 0x16) and Mode > Exit, nothing else');
+	weather.menus[1].items.map((i) => i.name + '=' + i.work).join('|') === 'Water Source (AvPx)=watersource|Water Drain (AvPx)=waterdrain|Water Surface (AvPx)=watersurface|Waterfall (AvPx)=waterfall' &&
+	weather.menus[2].items.map((i) => i.name + '=' + i.work).join('|') === 'Water Options...=wateroptions' &&
+	weather.menus[3].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'Rain rooms...=7372=weather|Every room...=7345=strategy|Wind on every rain room...=7346=strategy' &&
+	weather.menus[4].items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') === 'Edit=18=special|Delete=16=delete' &&
+	weather.menus[5].items.length === 2 && weather.menus[5].items[0].name === 'Exit' && weather.menus[5].items[0].work === 'exitmode' && weather.menus[5].items[1].name === 'Save' && weather.menus[5].items[1].work === 'savecopy',
+	'the 11th stand-in, screen 26, is Weather and Water (AvPx): Weather (0x7370, 0x7371), Create (Water Source, Water Drain, Water Surface, Waterfall), Water Options (AvPx), Rain (AvPx) (Rain rooms... 0x7372, Every room... 0x7345, Wind 0x7346), Object (Edit 0x18, Delete 0x16) and Mode > Exit and Save, nothing else');
+// and none of what moved there is left where it was: Object Placement's Create has no water surface or waterfall and its bar no Water Options (AvPx); Strategy Data has
+// no Rain (AvPx) row or menu on any of its pages
+const placement = screens[6];
+const everyItem = (menus) => (menus || []).reduce((all, m) => all.concat(m.items || []), []);
+const strategyPages = (screens[19] && screens[19].pages ? screens[19].pages : []).reduce((all, page) => all.concat(everyItem(page.menus), (page.menus || []).map((m) => ({ name: m.title }))), []);
+
+check(placement && !placement.menus.some((m) => m.title === 'Water Options (AvPx)') && !everyItem(placement.menus).some((i) => /^Water(fall| Surface) \(AvPx\)$|^Water Options/.test(i.name)) &&
+	strategyPages.length > 0 && !strategyPages.some((i) => /Rain \(AvPx\)|^Every room|^Wind on every rain room/.test(i.name)),
+	'Object Placement keeps no water surface, waterfall or Water Options (AvPx), and Strategy Data no rain row or menu: they moved to Weather and Water');
 const shapeAt = hubMode ? hubMode.items.findIndex((i) => i.name === 'Shape Mode') : -1;
 
-check(hubMode && shapeAt >= 0 && hubMode.items[shapeAt + 1].name === 'Weather (AvPx)' && hubMode.items[shapeAt + 1].action === 0x1ff0c && hubMode.items[shapeAt + 1].work === 'weatherenter',
-	"the hub's Mode has ours, Weather (AvPx) (0x1ff0c), right after Shape Mode");
+check(hubMode && shapeAt >= 0 && hubMode.items[shapeAt + 1].name === 'Weather and Water (AvPx)' && hubMode.items[shapeAt + 1].action === 0x1ff0c && hubMode.items[shapeAt + 1].work === 'weatherenter',
+	"the hub's Mode has ours, Weather and Water (AvPx) (0x1ff0c), right after Shape Mode");
 check(sha(builtBytes) === tool.kBuiltSha256, 'docs/inteng/inteng-menus-built.json is the pinned file');
 
 const strategy = screens.find((s) => s.name === 'Strategy Data');

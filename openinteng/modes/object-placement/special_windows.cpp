@@ -1288,9 +1288,10 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 	// the WEATHER SCREEN holds only the taps (Gravity is Object Placement's, and does not hold them): a current water source or drain's own window (water_tap_gizmo.h: litres a second, radius, name), or the words that none is current
 	if (command == 0x18 && WaterTapGizmo_OnWeather())
 	{
-		if (!WaterTapGizmo_Edit())
+		// (and a current water surface's or waterfall's own window: water_gizmo.h, waterfall_gizmo.h, which open nowhere else)
+		if (!WaterTapGizmo_Edit() && !WaterGizmo_Edit() && !WaterfallGizmo_Edit())
 		{
-			Answer("Edit: pick a water source or drain first");
+			Answer("Edit: pick a water source, drain, surface or waterfall first");
 		}
 
 		return;
@@ -1298,18 +1299,6 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 
 	// OP-12 / OP-47 (V-8, V-21): Edit (0x18, key E) and Delete (0x16) need Gravity off (0x4dc1fe); Delete does nothing while an object flies (0x4dc343): nothing happens, as in inteng
 	if ((command == 0x18 || command == 0x16) && (PlacementGravityOn() || (command == 0x16 && PlacementIsFlying())))
-	{
-		return;
-	}
-
-	// Edit on a current WATER SURFACE opens the surface's own window (water_gizmo.h: the owner's Water Surface (AvPx); its picture and repeat)
-	if (command == 0x18 && !soundsScreen && WaterGizmo_Edit())
-	{
-		return;
-	}
-
-	// and on a current WATERFALL, the waterfall's own window (waterfall_gizmo.h: the owner's Waterfall (AvPx); its picture, lip, repeat, scroll, solid, spray)
-	if (command == 0x18 && !soundsScreen && WaterfallGizmo_Edit())
 	{
 		return;
 	}

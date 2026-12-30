@@ -9,10 +9,8 @@ make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursi
 start-args "{exedir}maps\BreakoutB.rif"
 pictures on
 state
-click-bar Mode > Strategy Data: Normal
-expect-screen Strategy Data
-click-bar Mode > Module flags
-expect-screen Strategy Data
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
 wait 1000
 # ---- 1. every room: the 137 with the module flag
 click-bar Rain (AvPx) > Every room...
@@ -23,20 +21,19 @@ wait 600
 expect-no-dialog
 state
 expect-status Module flags, Rain (AvPx): 137 of 137 room(s) changed
-# ---- 2. View Flag > Rain (AvPx): the preview draws every one of them
-click-win 640 400 right
-click-popup 3
-click-popup 5
+# ---- 2. Rain rooms... (the rain's view): the preview draws every one of them
+click-bar Rain (AvPx) > Rain rooms...
 wait 800
+expect-screen Strategy Data
 expect-screen-text Flag View - Rain (AvPx)
 expect-number rainpreview modules_ 137 137
 picture 1
 click-win 640 400 right
 click-popup 3
-click-popup 6
+click-popup 5
 wait 400
 expect-screen-text Flag View - None
-# ---- 3. outcar09, a room with no module flag (#5, as tunneldu01): picked; Add Flag > Rain (AvPx) is refused in words, before the window
+# ---- 3. outcar09, a room with no module flag (#5, as tunneldu01): picked; F (its rain) is refused in words, before the window
 camera-corner outcar09
 wait 600
 click-win 640 400
@@ -45,16 +42,12 @@ expect-selected 1
 expect-screen-text Flags for outcar09
 state
 picture 2
-click-win 640 400 right
-click-popup 1
-click-popup 5
+key F
 wait 400
 expect-no-dialog
 expect-status AvPx rains only in a module with the module flag
-# and its Remove Flag > Rain (AvPx) leaves tunneldu01's rain where it is
-click-win 640 400 right
-click-popup 2
-click-popup 5
+# and its Shift+F leaves tunneldu01's rain where it is
+key F shift
 wait 400
 expect-status AvPx rains only in a module with the module flag
 state

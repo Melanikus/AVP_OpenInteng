@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "avpx_flood.h"
+#include "avpx_rain.h"      // kRainViewCommand: Rain rooms... shows the rain's own view of the Module flags page
 #include "avpx_weather.h"
 #include "dialog_box.h"
 #include "dialogs.h"
@@ -358,4 +359,46 @@ void host::WeatherScreen_OpenFloodForm()
 	}
 
 	ShowFlood(form);
+}
+
+// RAIN ROOMS (weather_screen.h): the way back is kept here, read by the Module flags page's Exit (editor_main.cpp ExitTheMode) and forgotten when Strategy Data is left any
+// other way (editor_main.cpp OnScreenChanged)
+namespace
+{
+	bool rainRoomsFromHere = false;
+}
+
+void host::WeatherScreen_RainRooms()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	size_t strategy = kIntengScreenCount;
+
+	for (size_t s = 0; s < kIntengScreenCount; s++)
+	{
+		strategy = strcmp(kIntengScreens[s].name, "Strategy Data") == 0 ? s : strategy;
+	}
+
+	if (!open || !open->Level() || strategy >= kIntengScreenCount)
+	{
+		Say("Rain rooms (AvPx): open a level first");
+		return;
+	}
+
+	// Strategy Data shown, its Module flags page (command 0x2, the flag page with nothing picked) and the rain's view on it (View Flag > Rain (AvPx) as it always was),
+	// the way back marked only once both are in place
+	ShowTheScreen(strategy);
+	StrategyModeCommand(0x2);
+	StrategyModeCommand(kRainViewCommand);
+	rainRoomsFromHere = true;
+	Say("Rain rooms (AvPx): the rooms that rain are drawn orange; pick rooms, then F ticks their rain and Shift+F takes it off; Exit goes back to Weather and Water");
+}
+
+bool host::WeatherScreen_RainRoomsOpen()
+{
+	return rainRoomsFromHere;
+}
+
+void host::WeatherScreen_RainRoomsForget()
+{
+	rainRoomsFromHere = false;
 }

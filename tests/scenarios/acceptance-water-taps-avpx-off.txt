@@ -1,4 +1,4 @@
-# WATER SOURCES AND DRAINS, A PROOF: with AvPx=0 in AVP_OpenInteng.ini, the hub's Mode has no Weather (AvPx) row (every tool only AvPx reads is hidden), the water sources and drains have no way in
+# WATER SOURCES AND DRAINS, A PROOF: with AvPx=0 in AVP_OpenInteng.ini, the hub's Mode has no Weather and Water (AvPx) row (every tool only AvPx reads is hidden), the water sources and drains have no way in
 # anywhere, and Object Placement's Create has neither. The control: with AvPx on, the row is there and the screen has both (acceptance-weather-screen-ways, acceptance-water-taps-create-source).
 #ini AvPx=0
 start-args {datadir}/avp_rifs/Invasion.RIF

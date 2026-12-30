@@ -14,12 +14,12 @@
 # where it wrote version 1, or 2 with one of the four): every waterfour says version 4, but the last: Defaults then Apply writes the floor's default,
 # AvPx's 800, kept as 0 like the rest, so the record is version 1 again. Updated 2026-12-05 for the AvP port.
 # A surface Create makes has a floor of 600 since 2026-12-05 (|600|100|0 for it); Defaults still types AvPx's 800 in. Updated 2026-12-05 for the AvP port.
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera -39755 -18758 106424 3584
 hold Numpad8 580
 wait 400

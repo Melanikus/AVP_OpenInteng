@@ -47,7 +47,7 @@ const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub',
 
 
 // What an item of a stand-in's own menus may do (the ones of the tables' items that need no table, and the strategy mode's)
-const kWorkOfStandIn = ['find', 'hub', 'strategy', 'path', 'savecopy', 'findobject', 'trackedit', 'acoustic', 'videobrowse', 'skymap', 'skyclock', 'shapemode', 'watersource', 'waterdrain', 'special', 'delete', 'weather'];
+const kWorkOfStandIn = ['find', 'hub', 'strategy', 'path', 'savecopy', 'findobject', 'trackedit', 'acoustic', 'videobrowse', 'skymap', 'skyclock', 'shapemode', 'watersource', 'waterdrain', 'watersurface', 'waterfall', 'wateroptions', 'special', 'delete', 'weather'];
 
 class Refused extends Error {}
 

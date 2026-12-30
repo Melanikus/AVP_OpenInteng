@@ -4,8 +4,8 @@
 // 2026-12-09 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE TOOLS, one notice each (what Steam's AvP shows instead was read at 8674a888, the community's copy of the 1999 code: the team's draft
-// notice-161-draft-20261209.md): Sky Map (Mode > Sky Map, and its Sky > Sun, air and day (AvPx)...), Rain (Strategy Data's Module flags rain items; Sky Map
-// had a Rain menu too, 2026-12-08 to 2026-12-12), Water Surface (Object Placement's Create > Water Surface (AvPx), and Water Options (AvPx) > Water Options...), Waterfall (Create >
+// notice-161-draft-20261209.md): Sky Map (Mode > Sky Map, and its Sky > Sun, air and day (AvPx)...), Rain (Weather and Water's Rain (AvPx) items; Strategy
+// Data's Module flags had them until 2026-12-29), Water Surface (Weather and Water's Create > Water Surface (AvPx), and Water Options (AvPx) > Water Options...), Waterfall (Create >
 // Waterfall (AvPx)), Carries riders (Track Properties' "Carries riders (AvPx)" box, at the window's Ok with it ticked), Set Parent (a placed object's or a
 // placed sound's right-click pop-up: its Set Parent (AvPx)... and Clear Parent (AvPx) rows).
 //

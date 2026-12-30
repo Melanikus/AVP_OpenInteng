@@ -107,7 +107,7 @@ static void TestTheScreens()
 	puts("Every screen:");
 
 	Check(kIntengScreenCount == 27, "inteng's 16 tables and 11 stand-ins are 27 screens (the 8th, Video, is our Video mode: alpha.5, video_mode_screen.h; the 9th, Sky Map, "
-		"the level's AvPx sky: sky_map_screen.h; the 10th, Shape Mode, one shape alone and its pieces: shape_mode.h; the 11th, Weather (AvPx), the water sources and drains: weather_screen.h)");
+		"the level's AvPx sky: sky_map_screen.h; the 10th, Shape Mode, one shape alone and its pieces: shape_mode.h; the 11th, Weather and Water (AvPx), everything AvPx adds for weather and water: weather_screen.h)");
 	{
 		// THE VIDEO SCREEN (ours, 11-22): screen 23, after inteng's, so screens 0 to 22 keep their numbers; its bar is only Load > Browse... and Mode > Exit, and the hub's
 		// Mode > Video (ours, after Hierarchy) goes to it
@@ -153,7 +153,7 @@ static void TestTheScreens()
 		Check(entry != nullptr && entry->work == IntengWork::SkyMapEnter && entry->action == 0x1ff08, "and the hub has Mode > Sky Map, ours (0x1ff08), which enters it");
 	}
 	{
-		// THE SHAPE MODE SCREEN (2026-12-18, shape_mode.h): the one before Weather (AvPx), so every screen before it keeps its number; its bar is Shape, then Mode > Exit
+		// THE SHAPE MODE SCREEN (2026-12-18, shape_mode.h): the one before Weather and Water (AvPx), so every screen before it keeps its number; its bar is Shape, then Mode > Exit
 		IntengScreen const &shape = kIntengScreens[25];
 		bool const bar = strcmp(shape.name, "Shape Mode") == 0 && shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && shape.menus[0].count == 13 && strcmp(shape.menus[1].title, "Mode") == 0 &&
 			shape.menus[1].count == 2 && shape.menus[1].items[0].work == IntengWork::ExitMode &&
@@ -178,25 +178,36 @@ static void TestTheScreens()
 		Check(entry != nullptr && entry->work == IntengWork::ShapeModeEnter && entry->action == 0x1ff0b, "and the hub has Mode > Shape Mode, ours (0x1ff0b), which enters it");
 	}
 	{
-		// THE WEATHER SCREEN (2026-12-27, weather_screen.h): the last, so every screen before it keeps its number; its bar is Weather (the level's weather form, 0x7370, and its look and play form, 0x7371), Create (the water source and the water
-		// drain), Object (Edit and Delete, inteng's own commands 0x18 and 0x16), then Mode > Exit; and the hub's Mode > Weather (AvPx), ours, right after Shape Mode, enters it
+		// THE WEATHER AND WATER SCREEN (weather_screen.h): the last, so every screen before it keeps its number; its bar is Weather (the level's weather form, 0x7370, and its look and
+		// play form, 0x7371), Create (the water source and drain, the water surface and the waterfall), Water Options (AvPx) (the water's window), Rain (AvPx) (Rain rooms..., 0x7372,
+		// and Strategy Data's own Every room..., 0x7345, and Wind on every rain room..., 0x7346), Object (Edit and Delete, inteng's own commands 0x18 and 0x16), then Mode > Exit and Save;
+		// and the hub's Mode > Weather and Water (AvPx), ours, right after Shape Mode, enters it
 		IntengScreen const &weather = kIntengScreens[kIntengScreenCount - 1];
-		bool const bar = strcmp(weather.name, "Weather (AvPx)") == 0 && weather.count == 4 && strcmp(weather.menus[0].title, "Weather") == 0 && weather.menus[0].count == 2 &&
-			strcmp(weather.menus[1].title, "Create") == 0 && weather.menus[1].count == 2 && strcmp(weather.menus[2].title, "Object") == 0 && weather.menus[2].count == 2 &&
-			strcmp(weather.menus[3].title, "Mode") == 0 && weather.menus[3].count == 1 && weather.menus[3].items[0].work == IntengWork::ExitMode;
+		bool const bar = strcmp(weather.name, "Weather and Water (AvPx)") == 0 && weather.count == 6 && strcmp(weather.menus[0].title, "Weather") == 0 && weather.menus[0].count == 2 &&
+			strcmp(weather.menus[1].title, "Create") == 0 && weather.menus[1].count == 4 && strcmp(weather.menus[2].title, "Water Options (AvPx)") == 0 && weather.menus[2].count == 1 &&
+			strcmp(weather.menus[3].title, "Rain (AvPx)") == 0 && weather.menus[3].count == 3 && strcmp(weather.menus[4].title, "Object") == 0 && weather.menus[4].count == 2 &&
+			strcmp(weather.menus[5].title, "Mode") == 0 && weather.menus[5].count == 2 && weather.menus[5].items[0].work == IntengWork::ExitMode &&
+			strcmp(weather.menus[5].items[1].name, "Save") == 0 && weather.menus[5].items[1].work == IntengWork::SaveCopy;
 		bool const items = bar && strcmp(weather.menus[0].items[0].name, "The level's weather...") == 0 && weather.menus[0].items[0].command == 0x7370 && weather.menus[0].items[0].work == IntengWork::Weather &&
 			strcmp(weather.menus[0].items[1].name, "The level's look and play...") == 0 && weather.menus[0].items[1].command == 0x7371 && weather.menus[0].items[1].work == IntengWork::Weather &&
 			strcmp(weather.menus[1].items[0].name, "Water Source (AvPx)") == 0 && weather.menus[1].items[0].work == IntengWork::WaterSource &&
 			strcmp(weather.menus[1].items[1].name, "Water Drain (AvPx)") == 0 && weather.menus[1].items[1].work == IntengWork::WaterDrain &&
-			strcmp(weather.menus[2].items[0].name, "Edit") == 0 && weather.menus[2].items[0].command == 0x18 && weather.menus[2].items[0].work == IntengWork::SpecialCommand &&
-			strcmp(weather.menus[2].items[1].name, "Delete") == 0 && weather.menus[2].items[1].command == 0x16 && weather.menus[2].items[1].work == IntengWork::DeleteObject;
-		IntengItem const *const entry = ItemNamed(0, "Weather (AvPx)");
+			strcmp(weather.menus[1].items[2].name, "Water Surface (AvPx)") == 0 && weather.menus[1].items[2].work == IntengWork::WaterSurface &&
+			strcmp(weather.menus[1].items[3].name, "Waterfall (AvPx)") == 0 && weather.menus[1].items[3].work == IntengWork::Waterfall &&
+			strcmp(weather.menus[2].items[0].name, "Water Options...") == 0 && weather.menus[2].items[0].work == IntengWork::WaterOptions &&
+			strcmp(weather.menus[3].items[0].name, "Rain rooms...") == 0 && weather.menus[3].items[0].command == 0x7372 && weather.menus[3].items[0].work == IntengWork::Weather &&
+			strcmp(weather.menus[3].items[1].name, "Every room...") == 0 && weather.menus[3].items[1].command == 0x7345 && weather.menus[3].items[1].work == IntengWork::Strategy &&
+			strcmp(weather.menus[3].items[2].name, "Wind on every rain room...") == 0 && weather.menus[3].items[2].command == 0x7346 && weather.menus[3].items[2].work == IntengWork::Strategy &&
+			strcmp(weather.menus[4].items[0].name, "Edit") == 0 && weather.menus[4].items[0].command == 0x18 && weather.menus[4].items[0].work == IntengWork::SpecialCommand &&
+			strcmp(weather.menus[4].items[1].name, "Delete") == 0 && weather.menus[4].items[1].command == 0x16 && weather.menus[4].items[1].work == IntengWork::DeleteObject;
+		IntengItem const *const entry = ItemNamed(0, "Weather and Water (AvPx)");
 		IntengItem const *const shapeEntry = ItemNamed(0, "Shape Mode");
 
-		Check(bar, "the last screen is Weather (AvPx), its bar Weather, Create, Object and Mode > Exit, nothing else");
-		Check(items, "its Weather menu: The level's weather... (0x7370) and The level's look and play... (0x7371); its Create menu: Water Source (AvPx) and Water Drain (AvPx); its Object menu: Edit (0x18) and Delete (0x16), inteng's own commands");
+		Check(bar, "the last screen is Weather and Water (AvPx), its bar Weather, Create, Water Options (AvPx), Rain (AvPx), Object and Mode > Exit and Save, nothing else");
+		Check(items, "its Weather menu: the level's weather (0x7370) and look and play (0x7371); Create: Water Source, Water Drain, Water Surface and Waterfall (AvPx); Water Options...; Rain (AvPx): "
+			"Rain rooms... (0x7372), Every room... (0x7345) and Wind on every rain room... (0x7346); Object: Edit (0x18) and Delete (0x16), inteng's own commands");
 		Check(entry != nullptr && entry->work == IntengWork::WeatherEnter && entry->action == 0x1ff0c && shapeEntry != nullptr && entry == shapeEntry + 1,
-			"and the hub has Mode > Weather (AvPx), ours (0x1ff0c), right after Shape Mode, which enters it");
+			"and the hub has Mode > Weather and Water (AvPx), ours (0x1ff0c), right after Shape Mode, which enters it");
 	}
 	Check(strcmp(kIntengScreens[kIntengHub].name, "Construction") == 0 && strcmp(kIntengScreens[kIntengHub].table, "0x5ced30") == 0,
 		"the hub is Construction, inteng's table at 0x5ced30");
@@ -230,11 +241,11 @@ static void TestTheTablesAreInteng()
 	// and Sky Map after Video (2026-12-08, sky_map_screen.h)
 	// and the owner's Export map... after Save (2026-11-27, export_map.h)
 	// and Shape Mode after Sky Map (2026-12-18, shape_mode.h)
-	// and Weather (AvPx) after Shape Mode (2026-12-27, weather_screen.h)
+	// and Weather and Water (AvPx) after Shape Mode (2026-12-27, weather_screen.h)
 	// and the Fast Files menu after Options (2026-12-18, fast_files.h): Unpack Textures (this level) and (All maps)
 	size_t const hubCounts[] = { 6, 15, 10, 3, 4, 7, 2 };
 
-	Check(MenusAre(0, hubTitles, hubCounts, 7), "construction's bar is inteng's with our Save and Export map and Fast Files: File 6 (Quit, Save, Export map, Write C, Write Asc, Write Asc doors closed), Mode 15 (inteng's 11, Video, Sky Map, Shape Mode and Weather (AvPx)), Object 10, Shape 3, Miscellaneous 4, Options 7 (its 3, then Text size 1, 1.25, 1.5, 2) (a cascade's item and its rows each one)");
+	Check(MenusAre(0, hubTitles, hubCounts, 7), "construction's bar is inteng's with our Save and Export map and Fast Files: File 6 (Quit, Save, Export map, Write C, Write Asc, Write Asc doors closed), Mode 15 (inteng's 11, Video, Sky Map, Shape Mode and Weather and Water (AvPx)), Object 10, Shape 3, Miscellaneous 4, Options 7 (its 3, then Text size 1, 1.25, 1.5, 2) (a cascade's item and its rows each one)");
 
 	IntengMenu const *const file = &kIntengScreens[0].menus[0];
 
@@ -250,11 +261,11 @@ static void TestTheTablesAreInteng()
 	      kIntengScreens[0].menus[1].items[12].work == IntengWork::None,
 		"its rows do what they did (Strategy Data's screen, with and without textures); the cascade's own item does nothing (BAR-12)");
 
-	// the owner's Water Options (AvPx) is a menu of its own after inteng's five (2026-12-01, "Put it in Water Options too"; make-inteng-menus.js newMenu)
-	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)", "AvPx Sky Map" };
-	size_t const placementCounts[] = { 3, 10, 12, 6, 7, 1, 1 };
+	// inteng's five and AvPx Sky Map (make-inteng-menus.js newMenu); the water surfaces, waterfalls and Water Options (AvPx) are on Weather and Water
+	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "AvPx Sky Map" };
+	size_t const placementCounts[] = { 3, 10, 10, 6, 7, 1 };
 
-	Check(MenusAre(6, placementTitles, placementCounts, 7), "object placement's bar is inteng's with its additions Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 12 (inteng's 8, Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its additions Water Options (AvPx), 1, and AvPx Sky Map (2026-12-14), 1");
+	Check(MenusAre(6, placementTitles, placementCounts, 6), "object placement's bar is inteng's with its additions Load sound... and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 10 (inteng's 8, Load sound... and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its addition AvPx Sky Map (2026-12-14), 1");
 
 	// THE OWNER'S ADDITION (2026-11-27, the sound import): Load sound..., right under inteng's Sound, ours (its number past inteng's records), and it loads sounds
 	IntengMenu const *const create = kIntengScreens[6].count > 2 ? &kIntengScreens[6].menus[2] : nullptr;
@@ -267,24 +278,18 @@ static void TestTheTablesAreInteng()
 
 	Check(create && sound + 1 < create->count && strcmp(create->items[sound + 1].name, "Load sound...") == 0 && create->items[sound + 1].work == IntengWork::SoundLoad &&
 		(create->items[sound + 1].action & 0xffff) >= 0xff00, "Create's Load sound... sits right under Sound, is ours (its number past inteng's records) and loads sounds");
-	// THE ADDITIONS ASKED FOR ON 2026-11-29 (the AvPx water): Water Surface (AvPx), then Waterfall (AvPx), ours, making a water surface and a waterfall (water_gizmo.h,
-	// waterfall_gizmo.h); then (AvP #430, 2026-12-09) Predator Pick-up (AvPx)..., Create's last item, ours, making a Predator weapon pick-up
-	Check(create && create->count > 2 && strcmp(create->items[create->count - 3].name, "Water Surface (AvPx)") == 0 &&
-		create->items[create->count - 3].work == IntengWork::WaterSurface && (create->items[create->count - 3].action & 0xffff) >= 0xff00,
-		"Create's Water Surface (AvPx) is its last item but two, is ours (its number past inteng's records) and makes a water surface");
-	Check(create && create->count > 1 && strcmp(create->items[create->count - 2].name, "Waterfall (AvPx)") == 0 &&
-		create->items[create->count - 2].work == IntengWork::Waterfall && (create->items[create->count - 2].action & 0xffff) >= 0xff00,
-		"Create's Waterfall (AvPx) is its last item but one, is ours (its number past inteng's records) and makes a waterfall");
-	// the water sources and drains are not on Object Placement: Create has neither (they are on the Weather screen, checked in TestTheScreens)
+	// THE WATER IS NOT ON OBJECT PLACEMENT (weather_screen.h): Create has no water surface, waterfall, water source or drain; they are on Weather and Water, checked in TestTheScreens.
+	// Predator Pick-up (AvPx)... (AvP #430, 2026-12-09) is Create's last item, ours, making a Predator weapon pick-up
 	{
-		bool taps = false;
+		bool water = false;
 
 		for (size_t i = 0; create && i < create->count; i++)
 		{
-			taps = taps || create->items[i].work == IntengWork::WaterSource || create->items[i].work == IntengWork::WaterDrain;
+			water = water || create->items[i].work == IntengWork::WaterSource || create->items[i].work == IntengWork::WaterDrain || create->items[i].work == IntengWork::WaterSurface ||
+				create->items[i].work == IntengWork::Waterfall;
 		}
 
-		Check(create && !taps, "Create has no Water Source (AvPx) and no Water Drain (AvPx): the Weather screen has them");
+		Check(create && !water, "Create has no Water Surface, Waterfall, Water Source or Water Drain (AvPx): Weather and Water has them");
 	}
 	Check(create && create->count > 0 && strcmp(create->items[create->count - 1].name, "Predator Pick-up (AvPx)...") == 0 &&
 		create->items[create->count - 1].work == IntengWork::PredatorPickup && (create->items[create->count - 1].action & 0xffff) >= 0xff00 &&

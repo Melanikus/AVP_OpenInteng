@@ -45,7 +45,7 @@ namespace host
 	void WaterLook_TakeTheAvPxLookOff();
 
 	// Each frame, BEFORE the level view draws (editor_main.cpp, before LevelView_Draw): the look given to AvPx (shown or hidden, and flat), a drag's ripple for this
-	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's, Track Editing's or Strategy Data's): the level view is told
+	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's, Track Editing's, Strategy Data's or Weather and Water's): the level view is told
 	// whether to draw it this frame (LevelView_SetAvPxWater: on such a screen and shown), and AvPx's look under the water is allowed or not with it (added
 	// 2026-12-08 for the AvP port). width, height: the 3D view's size, the pixels a press is in
 	void WaterLook_Frame(bool waterScreen, int32_t width, int32_t height);

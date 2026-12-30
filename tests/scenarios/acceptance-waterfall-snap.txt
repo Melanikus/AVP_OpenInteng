@@ -4,12 +4,12 @@
 # ball is dragged down the screen, over the floor: its foot goes onto the floor under the pointer (the status says the height), its lip 4 m above it (the
 # length kept), and the release writes it.
 # RED on vasquez-wateroptions 1f4828dd's exe: the centre ball moved the fall flat; the status said no floor, and its heights stayed.
-screen Object Placement
+screen Weather and Water (AvPx)
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera 0 -1500 -12000 0
 camera-look 0 0
 wait 400

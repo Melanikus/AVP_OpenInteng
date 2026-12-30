@@ -117,7 +117,7 @@
 #include "gizmo_screen.h"    // the mouse gizmo on Object Placement (P1)
 #include "movable_live.h"    // the dragged thing drawn live; where the current thing was drawn (the harness's currenticon)
 #include "movable_matrix.h"  // a player start's icon turned by its AVPSTART matrix
-#include "water_gizmo.h"     // the water surfaces on Object Placement (the owner's Water Surface (AvPx), 11-29)
+#include "water_gizmo.h"     // the water surfaces, made and edited on Weather and Water (AvPx)
 #include "ground_proof_view.h"  // Sky Map's ground inset: the view from the ground, a mini screen in Sky Map
 #include "star_proof_view.h"  // Sky Map's main view, the level's star system (its orbits) or the level
 #include "star_home.h"        // Sky Map's home, the body the map stands on and where on it
@@ -140,10 +140,10 @@ char const *SunLight_SeenWords();        // avpx sun_light.h: a proof probe, eac
 char const *SunLight_CloudLightWords();   // avpx sun_light.h: a proof probe, the light the sky's clouds were given (the state line's cloudlight)
 int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the label in, from the start (the harness's sunlabeldrawn)
 #include "water_look.h"      // the water's look in the editor: shown or hidden, flat, and the selected surface's dip and ripples (the owner, 12-01)
-#include "waterfall_gizmo.h" // the waterfalls on Object Placement (the owner's Waterfall (AvPx), 11-29)
+#include "waterfall_gizmo.h" // the waterfalls, made and edited on Weather and Water (AvPx)
 #include "water_tap_gizmo.h"  // the water sources and drains on the Weather screen
 #include "weather_screen.h"   // WeatherScreen_Is: the Weather screen (2026-12-27)
-#include "water_options.h"    // Object Placement's Water Options (AvPx) window (the owner's, 12-01)
+#include "water_options.h"    // the water's window, Weather and Water's Water Options (AvPx)
 #include "water_picture_grid.h" // the water's pictures to pick by (the owner's "I want to see the textures", 12-01)
 #include "avpx_riders.h"     // a track object that carries its riders (AvPx): Track Properties' fifth box and the object's info line (the owner's, 12-02)
 #include "avpx_parents.h"    // Set Parent (AvPx), a placed object that follows a track object (12-08)
@@ -689,7 +689,7 @@ static ui::Box threeMainBox = { 0, 0, 0, 0 };   // the bottom right quarter of t
 host::WaypointMode waypointMode;   // Waypoint mode's state (waypoint_mode.h)
 
 // The screens AvPx's water is drawn on (water_look.h): Object Placement, Track Editing (which Object Placement enters with a tracked object selected: inteng's two are one menu object,
-// and the water was left out of it, OI #169), Strategy Data and the Weather screen (the water sources and drains are made there). Not the hub, nor any other screen.
+// and the water was left out of it, OI #169), Strategy Data and Weather and Water (where the water surfaces, waterfalls, sources and drains are made). Not the hub, nor any other screen.
 static bool OnAWaterScreen()
 {
 	if (barScreen >= host::kIntengScreenCount)
@@ -3343,6 +3343,15 @@ void ExitTheMode()
 		strategyViewAdd = 0;       // S-14: 0x52683f / 0x526845
 		EditorBar_SetPage(0);
 
+		// entered from Weather and Water's Rain rooms... (weather_screen.h): back to that screen, the way back forgotten
+		if (host::WeatherScreen_RainRoomsOpen())
+		{
+			host::WeatherScreen_RainRoomsForget();
+			ShowTheScreen(host::WeatherScreen_Number());
+			statusWords = "Weather and Water (AvPx)";
+			return;
+		}
+
 		if (!LoadTheMenus())
 		{
 			LogString("menus: the Strategy Data bars couldn't be made, so the editor closed");
@@ -4448,6 +4457,11 @@ void OnScreenChanged(size_t was, size_t now)
 	}
 
 	WaterTapGizmo_ScreenChanged(was, now);   // the Weather screen entered or left: no tap is current (water_tap_gizmo.h)
+
+	if (IsTheStrategyDataScreen(was))
+	{
+		host::WeatherScreen_RainRoomsForget();   // Strategy Data left by any way: Rain rooms' way back is not kept for a later visit (weather_screen.h)
+	}
 
 	host::ShapeMode_ScreenChanged(was, now, theCamera);   // Shape Mode entered (the level's camera kept) or left (given back, the shape let go): shape_mode.h
 
@@ -7335,6 +7349,10 @@ void RunAction(int32_t id)
 	{
 		host::WeatherScreen_OpenFloodForm();
 	}
+	else if (host.weatherCommand == host::kRainRoomsCommand)
+	{
+		host::WeatherScreen_RainRooms();   // the Module flags page with the rain's view, its Exit coming back here (weather_screen.h)
+	}
 
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
 	if (host.skyMapCommand == host::kSkyMapSunCommand)
@@ -7391,12 +7409,12 @@ void RunAction(int32_t id)
 
 	if (host.waterSurface)
 	{
-		WaterGizmo_Create();   // Object Placement's Create > Water Surface (AvPx): a surface made ahead of the view (water_gizmo.h)
+		WaterGizmo_Create();   // Weather and Water's Create > Water Surface (AvPx): a surface made ahead of the view (water_gizmo.h)
 	}
 
 	if (host.waterOptions)
 	{
-		WaterOptions_Open();   // Object Placement's Water Options (AvPx) > Water Options...: the water's window (water_options.h)
+		WaterOptions_Open();   // Weather and Water's Water Options (AvPx) > Water Options...: the water's window (water_options.h)
 	}
 
 	if (host.skyClock)
@@ -7416,7 +7434,7 @@ void RunAction(int32_t id)
 
 	if (host.waterfall)
 	{
-		WaterfallGizmo_Create();   // Object Placement's Create > Waterfall (AvPx): a sheet made ahead of the view (waterfall_gizmo.h)
+		WaterfallGizmo_Create();   // Weather and Water's Create > Waterfall (AvPx): a sheet made ahead of the view (waterfall_gizmo.h)
 	}
 
 	if (host.soundLoad)
@@ -10187,7 +10205,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						pickY = at.y - threeMainBox.y;
 					}
 
-					// and whether this press is a double click's second: on Object Placement a double click on the water selects it (water_gizmo.h; added
+					// and whether this press is a double click's second: on Weather and Water a double click on the water selects it (water_gizmo.h; added
 					// 2026-12-05 for the AvP port)
 					WaterGizmo_PickPressed();
 				}
@@ -13022,7 +13040,8 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 		return;   // the split screen stays on while a track is edited (inteng's 0x52 is in Track Editing's menu object too); the special markers are Object Placement's
 	}
 
-	// the Weather screen draws the water sources' and drains' outlines, arrows and crosses and nothing else of Object Placement's markers (water_tap_gizmo.h)
+	// Weather and Water draws its own outlines, arrows and crosses, the water sources' and drains' (water_tap_gizmo.h), the water surfaces' (water_gizmo.h) and the
+	// waterfalls' (waterfall_gizmo.h), and nothing else of Object Placement's markers
 	if (WaterTapGizmo_OnWeather())
 	{
 		placementSplit = false;
@@ -13033,6 +13052,8 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 		if (weatherOpen && weatherOpen->Level() && PickGame_Camera(layout.view.width, layout.view.height, &weatherCamera))
 		{
 			WaterTapGizmo_AddOutlines(weatherCamera, &specialWorldLines);
+			WaterGizmo_AddOutlines(weatherCamera, &specialWorldLines);
+			WaterfallGizmo_AddOutlines(weatherCamera, &specialWorldLines);
 		}
 
 		return;
@@ -13062,8 +13083,6 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 		return;
 	}
 
-	WaterGizmo_AddOutlines(camera, &specialWorldLines);   // the water surfaces' outlines and crosses (water_gizmo.h)
-	WaterfallGizmo_AddOutlines(camera, &specialWorldLines);   // the waterfalls' outlines, pour arrows and crosses (waterfall_gizmo.h)
 
 	// read again on every change of the level (LevelAsItWas counts Changes() too: a same-size edit swaps nothing, and a moved place is one: the icon stayed where it was until a save)
 	if (!specialMarkersLevel.Still(open))
@@ -16814,9 +16833,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 			else if (host::WeatherScreen_Is(barScreen))
 			{
-				// THE WEATHER SCREEN PICKS NOTHING BUT A WATER SOURCE OR DRAIN (weather_screen.h): a tap's cross or outline took its press before the pick; a click anywhere
-				// else selects nothing, so no object of the level is selected, and so none is moved, edited or deleted from this screen
-				statusWords = "Weather (AvPx): only a water source or drain is picked here";
+				// THE WEATHER AND WATER SCREEN PICKS ONLY ITS OWN (weather_screen.h): a tap's, a water surface's or a waterfall's handle, cross or outline took its press before the
+				// pick, and a double click on a water surface selects it (water_gizmo.h); a click anywhere else selects nothing, so no object of the level is selected, and so none is
+				// moved, edited or deleted from this screen. That click lets go of the current one too, so Water Options (AvPx) can work on every surface at once (on Object
+				// Placement, another object made current did that, and this screen has none)
+				if (!WaterGizmo_DoubleClickTakesWater(pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top, picked.hasHit,
+					picked.hitPoint, false, picked.hitPoint, -1.0))
+				{
+					WaterTapGizmo_Forget();
+					WaterGizmo_Forget();
+					WaterfallGizmo_Forget();
+					statusWords = "Weather and Water (AvPx): only its water sources, drains, surfaces and waterfalls are picked here";
+				}
 			}
 			else if (OnStrategyScreen() && !pickWithS)
 			{

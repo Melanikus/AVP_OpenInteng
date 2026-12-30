@@ -5,9 +5,9 @@
 //
 // WITH AvPx=0 the editor is a plain AvP editor, as a mapper for Steam's AvP sees a map:
 // - NOT ON THE BAR OR IN A POP-UP, and their commands do nothing: every tool that makes or changes data only AvPx reads (AvPx_ItemHidden below):
-//   Construction's Mode > Sky Map (and Sky Map's own bar), every "AvPx Sky Map > Play the sky...", Object Placement's Create > Water Surface (AvPx),
-//   Create > Waterfall (AvPx) and Create > Predator Pick-up (AvPx)..., Water Options (AvPx) > Water Options..., Strategy Data's five Rain (AvPx) items and
-//   its three Lighting looks. A menu left with no item is not on the bar either (editor_bar.cpp, as for AutoPlot).
+//   Construction's Mode > Sky Map (and Sky Map's own bar), every "AvPx Sky Map > Play the sky...", Weather and Water's whole bar (its Create > Water Surface (AvPx),
+//   Waterfall (AvPx), Water Source and Drain, Water Options (AvPx) and the Rain (AvPx) items among them), Object Placement's Create > Predator Pick-up (AvPx)... and
+//   Strategy Data's three Lighting looks. A menu left with no item is not on the bar either (editor_bar.cpp, as for AutoPlot).
 // - Built in code, and gone too (editor_main.cpp, track_editor.cpp): Set Parent (AvPx)... and Clear Parent (AvPx) on a placed object's right click,
 //   Track Properties' fifth box "Carries riders (AvPx)", the L key's lighting looks, and the info panel's riders lines.
 // - NOT DRAWN (the AvPx renderer): the per-pixel light and its shadows (the lit look stays "as before"), the level's water and waterfalls, the level's

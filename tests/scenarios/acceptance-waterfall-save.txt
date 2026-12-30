@@ -10,14 +10,14 @@
 # Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
 # seen on that copy. The next run proves this file on the made level.
 make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/water-made/pool/Derelict.RIF
 start-args {datadir}/water-made/pool/Derelict.RIF
 pictures on
 # no file from an earlier run may be read in place of this one's
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 expect-field-has water 1 |
 # IN A ROOM: the middle of module JOCKEY-01 (the space jockey's, x -55747..-6275, y 5512..20491, z -223910..-174490, read from this file), so the sheet made 4 m
 # ahead lies in it. Create rightly refuses elsewhere: the editor's first camera here is outside the level's box (run 1, 11-29 20:57: "outside the level's box"), and

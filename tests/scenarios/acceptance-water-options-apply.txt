@@ -41,12 +41,12 @@
 # second), the press itself takes about 1.5 and the picture after it about 0.4, so the read came 1.91 to 1.99 seconds after the press in four
 # runs (the ring 1 to 5 high) and at 2.02 in the fifth, which found it gone (waterdip "gone after 2023 ms; last seen after 1574 ms"). The
 # second press keeps the moving check: at the numbers applied the ring fades half as fast and lives about 4 seconds.
-screen Object Placement
+screen Weather and Water (AvPx)
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
 pictures on
 state
-expect-screen Object Placement
+expect-screen Weather and Water (AvPx)
 camera -39755 -18758 106424 3584
 camera-look 553 0
 wait 400

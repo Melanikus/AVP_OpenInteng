@@ -1,28 +1,25 @@
-# THE RAIN'S LOOK IN OPEN INTENG, for the owner before alpha.10 (2026-11-30: "How is the look of placing waterfall? and rain?"). Pictures only, on a
-# StrandedRain (a private copy of Custom\StrandedRain.rif, becd1d4b: 27 modules ticked): Module flags, a module clicked in the bunker, right-click > Add
-# Flag > Rain (AvPx) (the pop-up, then the status); View Flag > Rain (AvPx) from 45 degrees round and up (the orange ticked modules and the blue outlines of where
+# THE RAIN'S LOOK IN OPEN INTENG (pictures of placing rain). Pictures only, on a StrandedRain (a private copy of Custom\StrandedRain.rif, becd1d4b: 27 modules
+# ticked): Weather and Water's Rain rooms..., a module clicked in the bunker, F (the window, then the status); the rain's view from 45 degrees round and up (the orange ticked modules and the blue outlines of where
 # their rain lands); the same over base, where the outlines sit on its roof. Written 2026-11-30.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif
 pictures on
 state
 expect-screen Construction
-click-bar Mode > Strategy Data: Normal
+click-bar Mode > Weather and Water (AvPx)
+expect-screen Weather and Water (AvPx)
+click-bar Rain (AvPx) > Rain rooms...
+wait 400
 expect-screen Strategy Data
-click-bar Mode > Module flags
-expect-screen Strategy Data
-# 1. Add Flag > Rain (AvPx) on the module under the bunker's start (base1b, not ticked in this file)
+expect-screen-text Flag View - Rain (AvPx)
+# 1. F (its rain) on the module under the bunker's start (base1b, not ticked in this file)
 camera -4841 -800 -2361 0
 camera-look 400 0
 wait 400
 click-win 640 400
 expect-selected 1
-click-win 640 400 right
-expect-popup-rows Add Flag|Remove Flag|View Flag|Save
-click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every room...
 wait 300
 picture 1
-click-popup 5
+key F
 wait 400
 expect-dialog Rain (AvPx): how hard it rains
 click-button Ok
@@ -30,11 +27,7 @@ wait 400
 expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
 wait 400
 picture 2
-# 2. View Flag > Rain (AvPx): from 45 degrees round and 45 degrees up, over the middle of the ticked ground
-click-win 640 400 right
-click-popup 3
-click-popup 5
-expect-status View Flag: the modules that rain (AvPx) are drawn orange
+# 2. The rain's view: from 45 degrees round and 45 degrees up, over the middle of the ticked ground
 # base1b out of the list (Shift + click): the list's red no longer hides its orange
 click-win 640 400 shift
 expect-selected 0
