@@ -1,0 +1,41 @@
+# ACCEPTANCE: A HIERARCHY EDIT READS THE OBJECT LIST AGAIN AT ITS OWN END, NOT AT THE NEXT FRAME (2027-01-01, GitHub #289).
+# Hierarchy mode works on the level the editor holds, and each of its edits puts that level together again, which leaves no part of the old one alive. The editor's rule after such a
+# swap is to read the object list again and to let go of the field panel's record, both of which point into the old level. The Hierarchy screen asks for that in two places: at the
+# end of every edit, and once a frame for the few paths that end elsewhere.
+# BEFORE: the end of an edit asked only when the view had just shown a model anew. With a model already on the screen, which is how marks are set, the edit ended without asking, and
+# the old list and the old record stood until the next frame did it.
+# NOW: every end of an edit asks.
+# As a person does it: open a model file (the marine's weapons), Mode > Hierarchy, Select Hierarchy (the minigun), a movement (the model is shown), then the key 0 (Add
+# keyframe flag 0) and Shift + 0.
+# The scenario line's "hierarchyreloads" says how many reloads were due since the mode was entered and who asked for the last. Nothing else shows the difference to a scene: the
+# frame always asks before a scene's next step is read.
+# RED on a build with the field and without the change: "1: the last by the frame".
+level {datadir}/avp_rifs/marwep.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Hierarchy
+# the fourth row is the Minigun's hierarchy (the rows are sorted by name)
+click-row 4
+expect-dialog Select Sequence
+click-row 1
+expect-no-dialog
+wait 400
+state
+# choosing a hierarchy and a movement changes nothing in the file: no reload was due
+expect-field-empty hierarchyreloads
+
+# the key 0, with the model on the screen: the edit's own end asks
+key 0
+expect-status Add keyframe flag 0 Blocking
+state
+expect-field hierarchyreloads 1: the last at the end of an edit
+
+# and the next edit the same
+key 0 shift
+state
+expect-field hierarchyreloads 2: the last at the end of an edit

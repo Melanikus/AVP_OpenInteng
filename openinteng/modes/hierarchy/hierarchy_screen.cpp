@@ -99,6 +99,7 @@
 #include "polygon_items.h"
 #include "module_poly_count.h"
 #include "hierarchy_mode.h"
+#include "hierarchy_follow.h"
 #include "list_picker.h"
 #include "dialog_box.h"
 #include "dialogs.h"
@@ -472,7 +473,7 @@ void HierarchyTextLines(std::vector<HierarchyTextLine> *out)
 static bool HierarchyCurrentSequence(host::SequenceInfo *out, std::vector<host::SequenceInfo> *all)
 {
 	if (!onHierarchy || !hierarchyModelOpen || hierarchyMode.hierarchy.empty() || !hierarchyMode.sequenceSelected ||
-		host::HierarchyEdit_Sequences(&hierarchyModelFile, hierarchyMode.hierarchy, all) != host::HierarchyEditResult::Done || hierarchyMode.sequence >= all->size())
+		host::HierarchyEdit_Sequences(HierarchyModelFile(), hierarchyMode.hierarchy, all) != host::HierarchyEditResult::Done || hierarchyMode.sequence >= all->size())
 	{
 		return false;
 	}
@@ -493,7 +494,7 @@ static void HierarchyTurnTheSequence()
 		return;
 	}
 
-	if (host::HierarchyEdit_TurnRootFrames(&hierarchyModelFile, hierarchyMode.hierarchy, current.number, current.subNumber) != host::HierarchyEditResult::Done)
+	if (host::HierarchyEdit_TurnRootFrames(HierarchyModelFile(), hierarchyMode.hierarchy, current.number, current.subNumber) != host::HierarchyEditResult::Done)
 	{
 		Answer("Rotate sequence by 180 degrees: the sequence's frames could not be changed");
 		return;
@@ -539,7 +540,7 @@ static void HierarchyPutSequencesOnTheFloor()
 			continue;
 		}
 
-		if (host::HierarchyEdit_LowerRootFrames(&hierarchyModelFile, hierarchyMode.hierarchy, each.number, each.subNumber, high[1]) == host::HierarchyEditResult::Done)
+		if (host::HierarchyEdit_LowerRootFrames(HierarchyModelFile(), hierarchyMode.hierarchy, each.number, each.subNumber, high[1]) == host::HierarchyEditResult::Done)
 		{
 			HierarchyView_LowerRootSequence(each.number, each.subNumber, high[1]);
 			done++;
@@ -671,7 +672,7 @@ bool HierarchyModeKey(WPARAM key)
 		double const length = sqrt((double)theCamera->x * theCamera->x + (double)theCamera->y * theCamera->y + (double)theCamera->z * theCamera->z);
 		int const distance = length < 2147483647.0 ? (int)length : 2147483647;
 
-		if (host::HierarchyEdit_ReadDegradation(&hierarchyModelFile, distances, &present) != host::HierarchyEditResult::Done)
+		if (host::HierarchyEdit_ReadDegradation(HierarchyModelFile(), distances, &present) != host::HierarchyEditResult::Done)
 		{
 			Answer("Set distance for current detail level: the model's distances could not be read");
 			return true;
@@ -689,7 +690,7 @@ bool HierarchyModeKey(WPARAM key)
 			distances[i] = distances[i] < distance ? distance : distances[i];
 		}
 
-		host::HierarchyEditResult const wrote = host::HierarchyEdit_WriteDegradation(&hierarchyModelFile, distances);
+		host::HierarchyEditResult const wrote = host::HierarchyEdit_WriteDegradation(HierarchyModelFile(), distances);
 
 		if (wrote != host::HierarchyEditResult::Done)
 		{
@@ -747,8 +748,8 @@ bool HierarchyModeKey(WPARAM key)
 	{
 		// Return (key code 6 -> 0x47, FUN_004889d0 0x488a37-0x488a80; row C-47): only when the hierarchy code marked the file changed (DAT_00637134; ours: the model differs from its last
 		// save), the words "Saving" (0x5d5730) at (200, 100) (FUN_0057bd40(200, 100, 0, words)), then the save (FUN_00481b60 the sounds, FUN_004719e0 the file) and the collections' text
-		// (FUN_0048cac0). Ours saves a COPY, never his file (SaveTheCopy: the model and its ".txt", as Exit does, HP-1 / HP-29). Not changed: nothing at all.
-		if (hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, hierarchyModelFile.Identity()) && hierarchySaveAsked == 0)
+		// (FUN_0048cac0). Ours: SaveTheCopy, as Exit does (the file and its collections' ".txt", HP-1 / HP-29); a save that does not happen is said in a message box. Not changed: nothing at all.
+		if (hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, HierarchyModelFile()->Identity()) && hierarchySaveAsked == 0)
 		{
 			hierarchySaveAsked = 2;
 		}
@@ -761,7 +762,48 @@ bool HierarchyModeKey(WPARAM key)
 	return true;
 }
 
-void EnterHierarchy()
+// THE EDITOR'S RULE AFTER A SWAP OF THE LEVEL, FOR THIS SCREEN, IN ONE PLACE (GitHub #289; hierarchy_follow.h says why). Every edit made here swaps the level the editor holds, so the
+// object list is read again and the field panel's record let go of (LoadTheObjectListAgain) before anything can be typed into or drawn from the old ones. It is asked by
+// HierarchySyncView, where the commands, the typed answers and the keys all end, AFTER WHICHEVER WAY OUT its work took (HierarchySyncView is two lines: the work, then this),
+// and once a frame (editor_main.cpp), which takes the paths that end elsewhere: the sound window's OK, a click. A model opened beside the level does not swap the level, and
+// asks for nothing.
+static host::HierarchyLevelFollow hierarchyFollow;
+
+// WHO ASKED FOR THE RELOADS, for the scenario line's hierarchyreloads (HierarchyReloadWords): how many times the rule was due since the mode was entered, and whether the
+// last one was asked at the end of an edit or had to wait for the frame. An edit that swaps the level and whose own end did not ask leaves the old object list and the
+// old record standing until the next frame; a scene sees that here (no scene can see it in the list or the panel: the frame always asks before a scene's next step)
+static unsigned hierarchyReloads = 0;
+static bool hierarchyReloadByTheFrame = false;
+
+// The mode's file is the level the editor holds: no model is taken yet (HierarchyFile gives the level then), or the one taken is the opened file itself
+static bool HierarchyWorksOnTheLevel()
+{
+	return !hierarchyModelOpen || hierarchyModelIsTheLevel;
+}
+
+void HierarchyFollowTheLevel(bool byTheFrame)
+{
+	OpenLevelFile *const level = LevelObjects_OpenForEdit();
+
+	if (host::HierarchyFollow_ReloadWanted(&hierarchyFollow, onHierarchy && HierarchyWorksOnTheLevel(), level ? level->Identity() : LevelIdentity()))
+	{
+		LoadTheObjectListAgain();
+		hierarchyReloads++;
+		hierarchyReloadByTheFrame = byTheFrame;
+	}
+}
+
+// "" while no reload was due since the mode was entered; else how many were, and who asked for the last: "2: the last at the end of an edit", or
+// "2: the last by the frame" (the edit's own end did not ask)
+std::string HierarchyReloadWords()
+{
+	return hierarchyReloads == 0 ? std::string() : std::to_string(hierarchyReloads) + (hierarchyReloadByTheFrame ? ": the last by the frame" : ": the last at the end of an edit");
+}
+
+// `pickedObject`: the 8-byte ID of the object that was selected when Hierarchy was asked for, or nullptr (nothing selected, the program's own start). It is handed
+// in, not read from the selection here: Construction's leave has let go of the selection by the time a mode starts (ChangeTheScreen in editor_main.cpp). It is used
+// once, below, and not kept.
+void EnterHierarchy(uint8_t const *pickedObject)
 {
 	if (onHierarchy)
 	{
@@ -771,6 +813,16 @@ void EnterHierarchy()
 	onHierarchy = true;
 	host::HierarchyMode_Reset(&hierarchyMode);
 	hierarchyModelOpen = false;
+	hierarchyModelIsTheLevel = false;
+
+	// the level is followed from here: what other screens did to it before is theirs (they applied the rule themselves)
+	{
+		OpenLevelFile *const level = LevelObjects_OpenForEdit();
+
+		host::HierarchyFollow_Start(&hierarchyFollow, level ? level->Identity() : LevelIdentity());
+		hierarchyReloads = 0;
+		hierarchyReloadByTheFrame = false;
+	}
 
 	// the model files the game has (avp_huds\*.rif): what Select Hierarchy offers when the open file holds no hierarchy
 	{
@@ -794,7 +846,11 @@ void EnterHierarchy()
 	}
 	promptList.clear();
 	statusWords = "Hierarchy: Select Hierarchy first (it asks for a model of avp_huds, then a hierarchy and a sequence); the model is drawn in front of the camera and played: P / O play and stop, N / M key frames, - / + the sequence time";
-	HierarchyOpenOnSelectedObject();   // a file of objects with no modules and an object picked: opens on its hierarchy (and says what it did)
+
+	if (pickedObject)
+	{
+		HierarchyOpenOnObject(pickedObject);   // a file of objects with no modules and an object picked: opens on its hierarchy (and says what it did)
+	}
 }
 
 void LeaveHierarchy()
@@ -806,6 +862,7 @@ void LeaveHierarchy()
 
 	onHierarchy = false;
 	hierarchyModelOpen = false;
+	hierarchyModelIsTheLevel = false;
 	host::TrackPlay_ListenStop();   // the listen's sound goes with the screen (the reload audit's HELD 1: the game frees it with the level)
 	HierarchyView_Close();
 	hierarchyShownModel.clear();
@@ -833,6 +890,7 @@ void HierarchyScreen_LevelGoes()
 	}
 
 	hierarchyModelOpen = false;
+	hierarchyModelIsTheLevel = false;
 	HierarchyView_Close();
 	hierarchyShownModel.clear();
 	hierarchyShownName.clear();
@@ -949,7 +1007,7 @@ static void HierarchyListen(int32_t index)
 {
 	std::vector<host::SoundInfo> sounds;
 
-	if (!hierarchyModelOpen || !theCamera || host::HierarchyEdit_Sounds(&hierarchyModelFile, &sounds) != host::HierarchyEditResult::Done)
+	if (!hierarchyModelOpen || !theCamera || host::HierarchyEdit_Sounds(HierarchyModelFile(), &sounds) != host::HierarchyEditResult::Done)
 	{
 		return;
 	}
@@ -1190,7 +1248,7 @@ void HierarchyShow(host::HierarchyStep const &step)
 // The file Hierarchy mode works on: the opened model, or else the open level
 OpenLevelFile *HierarchyFile()
 {
-	return hierarchyModelOpen ? &hierarchyModelFile : LevelObjects_OpenForEdit();
+	return hierarchyModelOpen ? HierarchyModelFile() : LevelObjects_OpenForEdit();
 }
 
 // The model the typed Open model answer named: opened from avp_huds beside the data folder, then Select Hierarchy runs again over it
@@ -1214,6 +1272,7 @@ static void HierarchyOpenRequestedModel()
 		return;
 	}
 
+	hierarchyModelIsTheLevel = false;   // a file of its own, beside the level
 	hierarchyModelOpen = true;
 	hierarchyModelSavedOn = hierarchyModelFile.Identity();
 	hierarchyMode.modelName = name;
@@ -1221,14 +1280,17 @@ static void HierarchyOpenRequestedModel()
 	hierarchyMode.sequenceSelected = false;
 	hierarchyMode.collectionSelected = false;
 	hierarchyMode.applied.clear();
-	HierarchyShow(host::HierarchyMode_Command(&hierarchyModelFile, &hierarchyMode, 0x03));
+	HierarchyShow(host::HierarchyMode_Command(HierarchyModelFile(), &hierarchyMode, 0x03));
 }
 
 // The view follows the mode: once a model is open with a hierarchy and a sequence selected, the hierarchy is shown in front of the camera playing that sequence; a new sequence switches it;
 // restart shows it again with the sequence's time in the mode (after the time keys), keeping the position and whether it plays.
 std::string hierarchyViewWhy;   // (editor_shared.h) why this call could not show the model: said on the status line here, and kept for a key that needs the model shown
 
-void HierarchySyncView(bool restart)
+// The work of HierarchySyncView (below). IT HAS FIVE WAYS OUT: nothing to show yet, the hierarchy's movements cannot be read, the model already on the screen plays on (the usual
+// one: a mark is set with its model shown), the model cannot be shown, and the model shown anew. None of them may be the one that asks the rule after a swap of the level, or the
+// others end an edit without it: so none does, and the caller of this does.
+static void SyncTheView(bool restart)
 {
 	hierarchyViewWhy.clear();
 
@@ -1242,7 +1304,7 @@ void HierarchySyncView(bool restart)
 		std::string why;
 		std::vector<host::SequenceInfo> sequences;
 		bool const loaded = hierarchyModelOpen && player.Load(hierarchyMode.modelName, hierarchyMode.hierarchy, nullptr, &why) &&
-			host::HierarchyEdit_Sequences(&hierarchyModelFile, hierarchyMode.hierarchy, &sequences) == host::HierarchyEditResult::Done;
+			host::HierarchyEdit_Sequences(HierarchyModelFile(), hierarchyMode.hierarchy, &sequences) == host::HierarchyEditResult::Done;
 		int32_t overall[2][3] = { { 0, 0, 0 }, { 0, 0, 0 } };
 		bool anyAt = false;
 		int done = 0;
@@ -1253,7 +1315,7 @@ void HierarchySyncView(bool restart)
 			std::vector<int> times;
 			int32_t low[3] = { 0, 0, 0 }, high[3] = { 0, 0, 0 };
 
-			if (host::HierarchyEdit_RootFrames(&hierarchyModelFile, hierarchyMode.hierarchy, sequences[i].number, sequences[i].subNumber, &frames) != host::HierarchyEditResult::Done)
+			if (host::HierarchyEdit_RootFrames(HierarchyModelFile(), hierarchyMode.hierarchy, sequences[i].number, sequences[i].subNumber, &frames) != host::HierarchyEditResult::Done)
 			{
 				continue;
 			}
@@ -1264,7 +1326,7 @@ void HierarchySyncView(bool restart)
 			}
 
 			if (!player.Start(sequences[i].number, sequences[i].subNumber, &why) || !player.Box(times, low, high) ||
-				host::HierarchyEdit_WriteBoundingBox(&hierarchyModelFile, hierarchyMode.hierarchy, (int)i, low, high) != host::HierarchyEditResult::Done)
+				host::HierarchyEdit_WriteBoundingBox(HierarchyModelFile(), hierarchyMode.hierarchy, (int)i, low, high) != host::HierarchyEditResult::Done)
 			{
 				continue;
 			}
@@ -1279,7 +1341,7 @@ void HierarchySyncView(bool restart)
 			done++;
 		}
 
-		if (anyAt && host::HierarchyEdit_WriteBoundingBox(&hierarchyModelFile, hierarchyMode.hierarchy, -1, overall[0], overall[1]) == host::HierarchyEditResult::Done)
+		if (anyAt && host::HierarchyEdit_WriteBoundingBox(HierarchyModelFile(), hierarchyMode.hierarchy, -1, overall[0], overall[1]) == host::HierarchyEditResult::Done)
 		{
 			Answer("Calculated bounding box (" + std::to_string(done) + " sequences; x " + std::to_string(overall[0][0]) + " to " + std::to_string(overall[1][0]) + ", y " + std::to_string(overall[0][1]) + " to " +
 				std::to_string(overall[1][1]) + ", z " + std::to_string(overall[0][2]) + " to " + std::to_string(overall[1][2]) + ")");
@@ -1326,7 +1388,7 @@ void HierarchySyncView(bool restart)
 
 	std::vector<host::SequenceInfo> sequences;
 
-	if (host::HierarchyEdit_Sequences(&hierarchyModelFile, hierarchyMode.hierarchy, &sequences) != host::HierarchyEditResult::Done || hierarchyMode.sequence >= sequences.size())
+	if (host::HierarchyEdit_Sequences(HierarchyModelFile(), hierarchyMode.hierarchy, &sequences) != host::HierarchyEditResult::Done || hierarchyMode.sequence >= sequences.size())
 	{
 		return;
 	}
@@ -1376,6 +1438,16 @@ void HierarchySyncView(bool restart)
 	}
 }
 
+// THE VIEW FOLLOWS THE MODE, AND THEN THE SCREEN FOLLOWS THE LEVEL, AT EVERY END (GitHub #289). Every command, typed answer and key of this screen ends here, and an edit among
+// them has swapped the level: the rule after a swap (HierarchyFollowTheLevel, above) is asked after the view's work, whichever way out that work took. Until 2027-01-01 the rule
+// stood at the end of the work itself, behind four earlier ways out, so an edit made with its model already on the screen ended without it and the old object list and the old
+// record stood until the next frame (acceptance-hierarchy-edit-reloads-at-its-end).
+void HierarchySyncView(bool restart)
+{
+	SyncTheView(restart);
+	HierarchyFollowTheLevel();
+}
+
 // D / F: the previous / next sequence of the hierarchy becomes the current one (inteng's keys; the sequence's time is read as Select Sequence reads it)
 // D / F (the key table FUN_0048cde0: D -> 0x40, F -> 0x3f; FUN_004889d0 cases 0x40 0x488e4d / 0x3f 0x488e26, reassess/hierarchy-play-frost.md HP-11 / HP-12 / HP-30): only with a player and a main
 // sequence (else NOTHING, no message); FUN_004784e0(main index -/+ 1): the main player is replaced by a new one for that index, wrapped by the hierarchy's sequence count (FUN_0047d6f0 0x47d743-0x47d74c,
@@ -1389,7 +1461,7 @@ void HierarchyStepSequence(int direction)
 
 	std::vector<host::SequenceInfo> sequences;
 
-	if (host::HierarchyEdit_Sequences(&hierarchyModelFile, hierarchyMode.hierarchy, &sequences) != host::HierarchyEditResult::Done || sequences.empty())
+	if (host::HierarchyEdit_Sequences(HierarchyModelFile(), hierarchyMode.hierarchy, &sequences) != host::HierarchyEditResult::Done || sequences.empty())
 	{
 		return;
 	}
@@ -1403,7 +1475,7 @@ void HierarchyStepSequence(int direction)
 
 	hierarchyMode.sequenceMs = 1000;
 
-	if (host::HierarchyEdit_ReadSequenceTime(&hierarchyModelFile, hierarchyMode.hierarchy, hierarchyMode.sequence, &milliseconds, &has) == host::HierarchyEditResult::Done && has && milliseconds > 0)
+	if (host::HierarchyEdit_ReadSequenceTime(HierarchyModelFile(), hierarchyMode.hierarchy, hierarchyMode.sequence, &milliseconds, &has) == host::HierarchyEditResult::Done && has && milliseconds > 0)
 	{
 		hierarchyMode.sequenceMs = milliseconds;
 	}
@@ -1424,16 +1496,18 @@ static void HierarchyOpenTheLevelAsTheFile()
 		return;
 	}
 
-	std::string const path = "avp_rifs\\" + openLevelName + ".rif";
+	// THE LEVEL THE EDITOR HOLDS is that file, open for every mode's changes: Hierarchy mode works on it, never on a second open of its own (editor_main.cpp, HierarchyModelFile, says why: GitHub #289)
+	OpenLevelFile *const level = LevelObjects_OpenForEdit();
 	std::vector<std::string> names;
 
-	if (hierarchyModelFile.Open(path.c_str()) != LevelOpenResult::Opened || host::HierarchyEdit_Names(&hierarchyModelFile, &names) != host::HierarchyEditResult::Done || names.empty())
+	if (!level || !level->Level() || host::HierarchyEdit_Names(level, &names) != host::HierarchyEditResult::Done || names.empty())
 	{
 		return;
 	}
 
+	hierarchyModelIsTheLevel = true;
 	hierarchyModelOpen = true;
-	hierarchyModelSavedOn = hierarchyModelFile.Identity();
+	hierarchyModelSavedOn = level->Identity();
 	hierarchyMode.modelName = "avp_rifs/" + openLevelName;
 	hierarchyMode.hierarchy.clear();
 	hierarchyMode.sequenceSelected = false;
@@ -1584,8 +1658,6 @@ void HierarchyTypedAnswer(std::string const &typed)
 		return;
 	}
 
-	LevelIdentity const levelBefore = open->Identity();
-
 	hierarchyMode.position = HierarchyView_IsShown() ? HierarchyView_Position() : 0;
 	HierarchyShow(host::HierarchyMode_Typed(open, &hierarchyMode, typed));
 	HierarchySyncView();
@@ -1596,7 +1668,7 @@ void HierarchyTypedAnswer(std::string const &typed)
 
 		std::vector<host::SequenceInfo> sequences;
 
-		if (host::HierarchyEdit_Sequences(&hierarchyModelFile, hierarchyMode.hierarchy, &sequences) == host::HierarchyEditResult::Done && hierarchyMode.turretSequence < sequences.size() &&
+		if (host::HierarchyEdit_Sequences(HierarchyModelFile(), hierarchyMode.hierarchy, &sequences) == host::HierarchyEditResult::Done && hierarchyMode.turretSequence < sequences.size() &&
 			HierarchyView_SetTurret(sequences[hierarchyMode.turretSequence].number, sequences[hierarchyMode.turretSequence].subNumber))
 		{
 			Answer("Hierarchy: turret sequence " + std::to_string(sequences[hierarchyMode.turretSequence].number) + "." + std::to_string(sequences[hierarchyMode.turretSequence].subNumber) + " plays on the sections under the turret section");
@@ -1608,11 +1680,8 @@ void HierarchyTypedAnswer(std::string const &typed)
 		HierarchyOpenRequestedModel();
 	}
 
-	// the level was rebuilt: the object list and the picture are made again from it
-	if (LevelMoved(levelBefore, open->Identity()) && !hierarchyModelOpen)
-	{
-		LoadTheObjectListAgain();
-	}
+	// the level was rebuilt: the object list and the field panel are made again from it (the one place for this screen)
+	HierarchyFollowTheLevel();
 }
 
 // A file of objects with no modules, an object picked, and the Hierarchy screen entered: the Hierarchy mode opens on THAT object's hierarchy, ready to play its sequences (the order for Melanikus's HUD and weapon files:
@@ -1675,22 +1744,23 @@ static void HandOffSays(std::string const &words)
 	fflush(stdout);
 }
 
-void HierarchyOpenOnSelectedObject()
+// `id`: the object that was selected, as EnterHierarchy was given it. The object is looked up again in the file that is open NOW (HierarchyOfObject reads the open
+// level's own objects), so an ID that file does not hold opens nothing and says so.
+void HierarchyOpenOnObject(uint8_t const *id)
 {
 	if (ModelObjects_Count() == 0)
 	{
 		return;
 	}
 
-	uint8_t id[host::kSelectionIdBytes];
-
-	if (!SelectedObjectId(id))
-	{
-		return;
-	}
-
 	std::string objectName;
 	std::string const chosen = HierarchyOfObject(id, &objectName);
+
+	if (objectName.empty())
+	{
+		HandOffSays("Hierarchy: the picked object is not in the file that is open");
+		return;
+	}
 
 	if (chosen.empty())
 	{
@@ -1713,7 +1783,7 @@ void HierarchyOpenOnSelectedObject()
 
 	std::vector<std::string> modelNames;
 
-	if (host::HierarchyEdit_Names(&hierarchyModelFile, &modelNames) != host::HierarchyEditResult::Done)
+	if (host::HierarchyEdit_Names(HierarchyModelFile(), &modelNames) != host::HierarchyEditResult::Done)
 	{
 		return;
 	}
@@ -1733,6 +1803,8 @@ void HierarchyOpenOnSelectedObject()
 	HierarchyDialogAnswer(std::to_string((unsigned long long)(place + 1)));   // Select Hierarchy: its number
 	promptFor = kPromptNone;
 	promptText.clear();
+	promptList.clear();   // a newly chosen hierarchy goes straight on to its own Select Sequence list (ChooseHierarchy): that list is let go here, or it would stay up over the view
+	host::Dialogs_LetGoList(hierarchyListWindow);
 	HierarchyRunCommand(0x04);                                               // Select Sequence ...
 	promptFor = kPromptNone;
 	promptText.clear();

@@ -1,0 +1,29 @@
+# ACCEPTANCE: A HIERARCHY EDIT LETS GO OF THE FIELD PANEL'S RECORD (2026-12-31, GitHub #289; the second reader's finding).
+# Hierarchy mode now works on the level the editor holds, and each of its edits swaps that level in memory (ReplaceLevel), which leaves no chunk of the old one alive. The field panel's
+# record of a picked object keeps pointers to chunks, so the editor's rule after every swap is to let go of it and read the object list again (LoadTheObjectListAgain); a field typed
+# into a record of the old level is refused, or could land in a chunk of the new level that took the old address (acceptance-object-rescale-centre-swap has the case for Rescale).
+# As a person does it: open a model file (the marine's weapons), click one of its objects on the first screen (it is selected, and the field panel shows it), Mode > Hierarchy
+# (the mode opens on that object's hierarchy, its first movement chosen: acceptance-model-file-drawn-and-plays has that way in), the key 0 (Add keyframe flag 0). The scenario line's "fieldsfresh" says whether the panel's record is of the level held now.
+level {datadir}/avp_rifs/marwep.rif
+pictures on
+state
+expect-screen Construction
+camera-corner minigun
+wait 400
+click-win 504 364
+wait 300
+expect-selected 1
+state
+expect-field fieldsfresh 1
+camera 0 -700 -1500 0 0
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+wait 800
+state
+# the mode opened on the clicked object: its text rows are there (Seq. Time is the last of them)
+expect-field-has hierarchylines Seq. Time
+expect-field fieldsfresh 1
+key 0
+expect-status Add keyframe flag 0 Blocking
+state
+expect-field fieldsfresh 1

@@ -2128,9 +2128,49 @@ static char answerWords[240] = "";              // the status line's words for w
 
 void OpenAPrompt(int32_t kind);
 bool onHierarchy = false;                // the Hierarchy screen is the one shown (hierarchy_mode.h)
-OpenLevelFile hierarchyModelFile;         // the model file (avp_huds\<name>.rif) Hierarchy mode works on once one is opened: hierarchies live in models, not levels
+OpenLevelFile hierarchyModelFile;         // a model file of avp_huds opened BESIDE the level (hierarchy_screen.cpp, HierarchyOpenRequestedModel): never the opened file itself, see HierarchyModelFile
 bool hierarchyModelOpen = false;
-LevelIdentity hierarchyModelSavedOn;   // the model file's identity (which open, which swap: level_file.h) when it was opened or last saved as a copy: inteng's "changed" DAT_00637134 is the model differing from it
+bool hierarchyModelIsTheLevel = false;   // the file Hierarchy mode works on is the opened file itself, so it is the level the editor holds (HierarchyModelFile)
+
+// THE FILE HIERARCHY MODE WORKS ON. When the opened file itself holds the hierarchies (a weapon or creature file given to the editor: inteng's way, and the only way to a model here), it is THE LEVEL THE
+// EDITOR HOLDS: the one every other mode changes and the one a save writes. One file in memory, as inteng has one tree. Until 2026-12-31 Hierarchy mode opened that same file a SECOND time for itself,
+// and its changes lived only there: a save from this screen could not be written over the opened file (it lacked whatever the level had changed, so it was refused, and nothing on the screen said so), and
+// the level's next save wrote a file without Hierarchy's changes (GitHub #289: a mark set here was gone after File > Save). Now a change made here is a change of the level like any other mode's, and its
+// save is the level's save, with every check that has (level_save.h).
+// A model of avp_huds opened beside the level (hierarchyModelFile) is the other case. Never null: when the level is not held any more this gives that object, which then holds no level, and every edit
+// answers that there is none.
+OpenLevelFile *HierarchyModelFile()
+{
+	OpenLevelFile *const level = hierarchyModelIsTheLevel ? LevelObjects_OpenForEdit() : nullptr;
+
+	return level ? level : &hierarchyModelFile;
+}
+
+// A SAVE ASKED FOR IN HIERARCHY MODE THAT DID NOT HAPPEN IS SAID IN A MESSAGE BOX (GitHub #289; not_saved_words.h, HierarchyNotSavedWords). Called right after the save, with whether the mode
+// worked on the level the editor holds (asked before the mode is left, which lets its file go). said: the save's words, a copy taken right after the save, so nothing that runs between the
+// save and this can stand in for them. A save that worked says nothing here; anything else the save's words say, and no words at all, is a save that did not happen. The one silence: the
+// editor is closing for lack of memory (oom_guard.h), which saves nothing on purpose and has its own last words.
+static void HierarchySayIfNotSaved(std::string const &said, bool keptInTheLevel)
+{
+	if (host::SaveWordsSaySaved(said) || host::OomGuard_Closing())
+	{
+		return;
+	}
+
+	static std::string notSavedWords;   // the box copies them; kept here so no temporary is ever pointed at
+	bool wordsCut = false;
+
+	notSavedWords = host::HierarchyNotSavedWords(said, keptInTheLevel, &wordsCut);
+
+	if (wordsCut)
+	{
+		LogString("not saved: the save's whole words, said cut on the screen: " + said);
+	}
+
+	LogString("Hierarchy: " + notSavedWords);
+	DialogMessage(notSavedWords);
+}
+LevelIdentity hierarchyModelSavedOn;   // the identity of the file Hierarchy mode works on (which open, which swap: level_file.h) when the mode took it or it was last saved: inteng's "changed" DAT_00637134 is the model differing from it
 int hierarchySaveAsked = 0;   // Return (C-47): 2 = "Saving" is drawn this frame, 1 = the frame with it was drawn, so the save runs now (HierarchySaveIfAsked); 0 = none
 std::string openLevelName;   // the level the editor opened (its file is avp_rifs\<name>.rif in the data folder): inteng's Hierarchy mode works on the OPENED FILE
 // The model and hierarchy the view shows now (so a change of either shows it again, and a change of sequence only switches it)
@@ -3328,7 +3368,7 @@ void ExitTheMode()
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
-	bool const hierarchyChanged = IsTheHierarchyScreen(barScreen) && hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, hierarchyModelFile.Identity());
+	bool const hierarchyChanged = IsTheHierarchyScreen(barScreen) && hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, HierarchyModelFile()->Identity());
 	// Strategy Data: ONLY its own mark (FUN_00524d00 0x524d1d: DAT_00914950, W-3): a change carried in from Object Placement is not asked about, and the mode's Exit writes nothing
 	// silently (FUN_00524d80 calls no FUN_004719e0). The other modes: the level changed since the last save (their Exits write the level).
 	bool const changed = strategy ? StrategyChanged() : (LevelChangedSinceSave() || hierarchyChanged);
@@ -3400,8 +3440,23 @@ void ExitTheMode()
 
 	if (changed && !strategy)
 	{
+		// Hierarchy's Exit: whether its save happened is said in a message box once the mode is left (its screen and the hub draw no status line). EVERY Exit from that screen, also when no
+		// command was run there and the changes are another mode's: the save is the same, and so is the silence without the box. What the box needs is taken here, before the leave lets the
+		// mode's file go: whether the changes stay in the level (always, but for a model opened beside it), and the save's words, right after the save
+		bool const fromHierarchy = IsTheHierarchyScreen(barScreen);
+		bool const hierarchyKeptInTheLevel = !hierarchyModelOpen || hierarchyModelIsTheLevel;
+
 		SaveTheCopy();
+
+		std::string const said = savedWords;
+
 		LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+
+		if (fromHierarchy)
+		{
+			HierarchySayIfNotSaved(said, hierarchyKeptInTheLevel);
+		}
+
 		return;
 	}
 
@@ -6746,7 +6801,7 @@ static bool HierarchyKey(WPARAM key)
 		{
 			std::vector<host::SequenceInfo> sequences;
 
-			if (host::HierarchyEdit_Sequences(&hierarchyModelFile, hierarchyMode.hierarchy, &sequences) == host::HierarchyEditResult::Done && !sequences.empty())
+			if (host::HierarchyEdit_Sequences(HierarchyModelFile(), hierarchyMode.hierarchy, &sequences) == host::HierarchyEditResult::Done && !sequences.empty())
 			{
 				size_t const now = hierarchyMode.sequenceSelected && hierarchyMode.sequence < sequences.size() ? hierarchyMode.sequence : 0;
 
@@ -6837,6 +6892,14 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	size_t const wasScreen = barScreen;
 
+	// The object that is selected when Hierarchy is asked for is taken HERE, before Construction's leave lets go of the selection: Hierarchy's entry opens on that
+	// object's hierarchy, and by the time it runs nothing is selected any more. Taken once for this one change of screen and handed to the entry as an argument;
+	// nothing of it is kept after. It is taken whatever screen is left, as the entry itself used to ask whatever screen was left. Today one row leads to Hierarchy,
+	// Construction's Mode > Hierarchy (inteng_menus.cpp, the only item whose screen is Hierarchy's); the other ways are the program's start, where nothing is
+	// selected, and the editor's own screen action (editor_bar.cpp, kActionScreenFirst), which no bar has a row for.
+	uint8_t pickedObject[host::kSelectionIdBytes];
+	bool const somethingPicked = intoHierarchy && SelectedObjectId(pickedObject);
+
 	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (CS-2). Both callers see to it that the screen changes: the run-time one
 	// changes screens only when host.screen differs from barScreen, and the start returns for the hub, so the hub is never left for the hub (that would save and clear the selection unasked)
 	if (wasScreen == host::kIntengHub)
@@ -6864,7 +6927,7 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	if (intoHierarchy)
 	{
-		EnterHierarchy();
+		EnterHierarchy(somethingPicked ? pickedObject : nullptr);
 	}
 
 	barScreen = host.screen;
@@ -11242,16 +11305,16 @@ static void HierarchyAdaptivePick()
 		return;
 	}
 
-	if (!readOnce || LevelMoved(readOn, hierarchyModelFile.Identity()) || hierarchyMode.modelName != readModel)
+	if (!readOnce || LevelMoved(readOn, HierarchyModelFile()->Identity()) || hierarchyMode.modelName != readModel)
 	{
 		bool present = false;
 
-		if (host::HierarchyEdit_ReadDegradation(&hierarchyModelFile, distances, &present) != host::HierarchyEditResult::Done)
+		if (host::HierarchyEdit_ReadDegradation(HierarchyModelFile(), distances, &present) != host::HierarchyEditResult::Done)
 		{
 			return;
 		}
 
-		readOn = hierarchyModelFile.Identity();
+		readOn = HierarchyModelFile()->Identity();
 		readOnce = true;
 		readModel = hierarchyMode.modelName;
 	}
@@ -11269,8 +11332,8 @@ static void HierarchyAdaptivePick()
 	}
 }
 
-// Hierarchy's Return (C-47): once the frame with "Saving" has been drawn, the changed model is saved as a copy with its collections' text (SaveTheCopy, as Exit's HP-1), and the saved
-// words are the state line's; nothing is said otherwise (the Hierarchy screen has no status line)
+// Hierarchy's Return (C-47): once the frame with "Saving" has been drawn, the changed file is saved with its collections' text (SaveTheCopy, as Exit's HP-1), and the saved
+// words are the state line's; a save that worked says nothing on the screen (the Hierarchy screen has no status line), one that did not opens a message box (HierarchySayIfNotSaved)
 static void HierarchySaveIfAsked()
 {
 	if (hierarchySaveAsked != 1)
@@ -11288,6 +11351,7 @@ static void HierarchySaveIfAsked()
 	SaveTheCopy();
 	Answer(savedWords.c_str());
 	hierarchyAnswerUntil = GetTickCount() + 5000;
+	HierarchySayIfNotSaved(savedWords, hierarchyModelIsTheLevel);   // the screen draws no status line: a save that did not happen is said in a message box
 }
 
 // USE CAMERA ROOT (C, command 0x37), traced from inteng.exe. The hierarchy player's section update FUN_0047ef70 (0x47f29a-0x47f2dd) puts the object tied to a section ([section + 4]) at the section's place and matrix every
@@ -14834,7 +14898,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// (and once more in EnterTheStartScreen, with the level open: EnterHierarchy does nothing the second time, onHierarchy is set)
 	if (IsTheHierarchyScreen(startScreen))
 	{
-		EnterHierarchy();
+		EnterHierarchy(nullptr);   // a start: no level is open yet and nothing is selected
 	}
 
 	// Where a save may write (save_copy.h): the folder for copies, <the user's Documents>\AVP_OpenInteng\ (Melanikus 2026-11-16 ~11:2x: the editor now lives in the game's
@@ -15330,6 +15394,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			HierarchyCameraRootFrame(&camera);
 		}
 		HierarchySaveIfAsked();
+		HierarchyFollowTheLevel(true);   // an edit made on the Hierarchy screen swapped the level: the object list and the field panel are made again from it (hierarchy_screen.cpp)
 
 		// -fpsorbit: once the script has ended, the camera is put round its last orbit by the wall clock (FpsOrbit_Frame), over what the keys did this frame
 		if (fpsOrbitSeconds > 0 && keyScriptDoneAt != 0)
@@ -15615,7 +15680,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 					std::vector<model::AlternateSetInfo> alternates;
 					std::vector<std::string> names;
 
-					if (!hierarchyMode.applied.empty() && host::HierarchyEdit_AlternateSets(&hierarchyModelFile, &alternates) == host::HierarchyEditResult::Done)
+					if (!hierarchyMode.applied.empty() && host::HierarchyEdit_AlternateSets(HierarchyModelFile(), &alternates) == host::HierarchyEditResult::Done)
 					{
 						for (int32_t const member : hierarchyMode.applied)
 						{
@@ -15749,6 +15814,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
 			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
 			StateLine_Add("viewpicks", std::to_string(viewPicksMade));   // the harness's: how many presses the view's pick has answered since the start
+			StateLine_Add("hierarchyreloads", HierarchyReloadWords());   // the harness's: the Hierarchy screen's reloads after a swap of the level, and who asked for the last (hierarchy_screen.cpp)
 			StateLine_Add("currentthing", CurrentThingWords());  // the harness's: what is current on Object Placement or Strategy Data ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
@@ -16191,7 +16257,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 						std::vector<host::LevelObject> objects;
 						std::vector<std::vector<uint8_t>> ids;
 
-						if (host::HierarchyEdit_SectionObjects(&hierarchyModelFile, hierarchyMode.hierarchy, &sectionNames) == host::HierarchyEditResult::Done && LevelObjects_Read(&objects))
+						if (host::HierarchyEdit_SectionObjects(HierarchyModelFile(), hierarchyMode.hierarchy, &sectionNames) == host::HierarchyEditResult::Done && LevelObjects_Read(&objects))
 						{
 							for (host::LevelObject const &object : objects)
 							{

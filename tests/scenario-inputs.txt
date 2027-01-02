@@ -89,7 +89,7 @@ from: a copy of the release folder's avp_huds/hnpcalien.rif (AvP-play-release (m
 copy-from: inputs:AvP-play-release/avp_huds/hnpcalien.rif
 copy-from: game:avp_huds/hnpcalien.rif
 copy-from: inputs:vasquez-try-run/data/avp_rifs/hnpcalien.rif
-used-by: hierarchy-main-job, hierarchy-save-edits
+used-by: acceptance-hierarchy-mark-after-reopen, acceptance-hierarchy-mark-kept-by-save, acceptance-hierarchy-not-saved-box and 4 more
 
 input: inputs:AvP-play-release/avp_rifs
 what: the release folder's avp_rifs: the stock levels and the community maps of the release (a verify step names the whole folder)
@@ -1154,7 +1154,7 @@ sha256: 60e9e0f9a898aeaee217a5462846c732a040a002444445add516f6b1645ac4f8
 from: a copy of the release folder's avp_huds/hnpcalien.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
 copy-from: inputs:AvP-play-release/avp_huds/hnpcalien.rif
 copy-from: game:avp_huds/hnpcalien.rif
-used-by: hierarchy-main-job, hierarchy-popup, hierarchy-save-edits and 2 more
+used-by: hierarchy-main-job, hierarchy-popup, hierarchy-save-edits and 3 more
 
 input: inputs:vasquez-try-run/data/avp_rifs/marwep.rif
 what: a level file of the release folder: avp_huds/marwep.rif (the game's own or the MelPyth set's)

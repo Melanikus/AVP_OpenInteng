@@ -1,0 +1,48 @@
+# ACCEPTANCE: THE LEVEL OPENED AGAIN WHILE HIERARCHY MODE IS UP, THEN A MARK, THEN THE SAVES (2026-12-31, GitHub #289).
+# Hierarchy mode works on the level the editor holds. When that level is closed and opened again while the mode's screen is up, the mode must let go of the old level and take the
+# new one at its next command: nothing of the old one may be read, written or saved.
+# As a person does it: open the model file, Mode > Hierarchy, Select Hierarchy, a movement, the key 0 (a mark that is NOT saved); the level is opened again (the mark goes with the
+# level that was closed); Select Hierarchy and the movement again, the key 0 again; Mode > Exit (saves), File > Save.
+# The file must hold exactly ONE mark more than the original, after both saves: the second one, made in the level held now.
+# RED on 7c80232f2 (the base, with this file and verify_hierarchy_marks added): the second verify fails, "exactly one pose's flag word differs" (none does: File > Save wrote the
+# level, which never saw the mark).
+# THE FILE: the game's own alien, avp_huds/hnpcalien.rif, so that anyone who has the game can run this scene. It holds ONE hierarchy ("alien"), so Select Hierarchy goes straight on to
+# the list of movements. The movement is AlienStand_boom_fall_back, the file's first; the first pose of its root part has no mark 0 yet.
+start-args {datadir}/avp_huds/hnpcalien.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Sequence
+click-choice AlienStand_boom_fall_back
+expect-no-dialog
+wait 400
+key 0
+expect-status Add keyframe flag 0 Blocking (frame 1)
+
+# ---- the level opened again while the mode is up: the mode shows no model any more
+reopen-level
+wait 1500
+state
+expect-screen Hierarchy
+expect-field-not-has hierarchylines Timer
+
+# ---- the mode takes the level held now: the hierarchy and the movement are chosen again, and the mark is set in it
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Sequence
+click-choice AlienStand_boom_fall_back
+expect-no-dialog
+wait 400
+key 0
+expect-status Add keyframe flag 0 Blocking (frame 1)
+click-bar Mode > Exit
+expect-screen Construction
+expect-status Saved a copy:
+verify verify_hierarchy_marks.exe {datadir}/avp_huds/hnpcalien.rif {exedir}AVP_OpenInteng\edited\hnpcalien-edited.rif alien 1
+click-bar File > Save
+expect-status Saved a copy:
+verify verify_hierarchy_marks.exe {datadir}/avp_huds/hnpcalien.rif {exedir}AVP_OpenInteng\edited\hnpcalien-edited.rif alien 1

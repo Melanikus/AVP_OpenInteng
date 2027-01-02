@@ -1,0 +1,102 @@
+# HIERARCHY, the edits SAVED BY THE LEVEL after the mode is left (2026-12-31, GitHub #289): sounds, lengths and the rest, the same way as a mark.
+# The steps are those of hierarchy-save-edits (a no-edit copy first, the BASELINE; then a pose is flagged and given a new sound, the movement's time is changed, a delta movement gets its own
+# time, a detail level gets its distance), and a second copy saved in the mode, which holds every edit. Then one thing more: the mode is LEFT, and a third copy is saved on the first
+# screen. That save writes the level the editor holds. BEFORE: Hierarchy mode had opened the file a second time for itself, the level never saw the edits, and the third copy held
+# NONE of them. NOW the mode works on the level the editor holds (editor_main.cpp, HierarchyModelFile): the third copy is the second, but for the version counters a save moves on.
+# RED on 7c80232f2 (the base, with this file added): verify_level_same says DIFFERENT; the third copy lacks the sound, the mark, both times and the detail distance.
+screen Construction
+level {datadir}/avp_rifs/hnpcalien.rif
+pictures on
+state
+item 0xcf
+expect-screen Hierarchy
+# the camera is the level's own (the origin, looking +z): to see the model (it stands at the origin) and for Shift+D, which stores the camera's distance from the model, the camera is put 3 metres back
+camera 0 -500 -3000 0
+# the OPENED file is the model (the run's ini says Level=hnpcalien; the data folder's avp_rifs holds it): it has ONE hierarchy, so inteng opens it at once and goes straight on to the Select Sequence list dialog
+# (its rows are SHOWN SORTED, FUN_00475bf0); the row of the file's first sequence (type 2 sub 9: AlienStand "Boom Fall Back") is clicked, by its name
+item 0x3
+expect-dialog Select Sequence
+click-choice AlienStand_boom_fall_back
+expect-no-dialog
+expect-status Sequence 1 selected
+# the baseline: a copy saved with nothing edited
+save-copy
+wait 1500
+picture 1
+wait 2000
+# the sequence stands still until P (FUN_0047d6f0), P starts it and O stops it (FUN_0047b8b0 / FUN_0047b940)
+key P
+wait 600
+key O
+# stopped: the Timer text no longer changes
+picture 5
+wait 500
+picture 6
+expect-pixels-same panels 0 48 300 200 0.0005
+# a frame of the sequence: keyframe flag 6 and a new sound 100 (step.wav, volume 100)
+item 0x1b
+expect-status Add keyframe flag 6
+item 0x4d
+# New sound: inteng's text dialog "Select sound index" (FUN_00481440) holding the first free index, cleared and 100 typed; the sound's own Sound Edit window then opens at once (FUN_004ebc80 -> FUN_004ebd60)
+expect-dialog Select sound index
+key Back
+key Back
+key Back
+key Back
+type 100
+click-button Ok
+expect-dialog Sound Edit
+form-field 1 step.wav
+form-field 5 79
+click-button OK
+expect-no-dialog
+expect-status Sound 100 edited
+item 0x50
+expect-dialog Apply which sound
+click-choice 100 step.wav
+expect-status applied to frame
+picture 2
+# the sequence's time: Save changes to sequence times on, then + three times (1000 -> 1300 ms, written to the sequence); the time is checked after EACH press, so a key press lost to somebody using the computer fails at its own step
+item 0x48
+expect-status Save changes to sequence times: on
+key Plus
+expect-status Sequence time 1100 ms and written
+key Plus
+expect-status Sequence time 1200 ms and written
+key Plus
+expect-status Sequence time 1300 ms and written
+# a delta sequence (the alien's first delta, 2.17, is number 1 of the list), played over the main one, and its time with Shift + plus (1000 -> 1200 ms, written to the delta sequence)
+item 0x9
+expect-dialog Select Delta Sequence
+click-choice AlienStand_standard_elevation
+expect-status Delta sequence 2.17 added
+# the main player's "Timer :%d" and the delta player's (FUN_004889d0 0x48a688 and 0x48a7c3): two lines now
+expect-hierarchy-count 2 Timer :
+expect-hierarchy-count 2 Seq. Time :
+key Plus shift
+expect-status Delta time 1100 ms and written to the delta sequence
+key Plus shift
+expect-status Delta time 1200 ms and written to the delta sequence
+key P shift
+wait 800
+picture 3
+# stop the delta and play it again (Shift+O, Shift+P): nothing of the file changes
+key O shift
+key P shift
+# a lower detail level (U), and the distance it starts at: where the camera is from the model now (Shift+D)
+key U
+expect-status Detail level 1
+key D shift
+expect-status now starts at
+expect-status HIDEGDIS; Mode > Exit writes it)
+wait 500
+picture 4
+# the second copy, saved in the mode as in hierarchy-save-edits: every edit is in it
+save-copy
+verify verify_hierarchy_edits.exe {save1} {save2} alien 2 9 step.wav 1300 18 1200 1 -2 {datadir}/avp_huds/hnpcalien.rif
+# the mode is left (nothing changed since that save, so its Exit writes nothing), and a THIRD copy is saved on the first screen: the LEVEL the editor holds is what is written.
+# It must be the second copy again, chunk by chunk, but for the version counters every save moves on
+click-bar Mode > Exit
+expect-screen Construction
+save-copy
+verify verify_level_same.exe {save2} {save3}

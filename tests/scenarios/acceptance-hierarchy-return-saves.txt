@@ -1,0 +1,38 @@
+# ACCEPTANCE: RETURN SAVES IN HIERARCHY MODE, AND THE MARK IS STILL IN THE FILE AFTER THE LEVEL'S NEXT SAVE (2026-12-31, GitHub #289).
+# Return is the mode's own key for "Save changes" (inteng's help: "Return  Save changes (Saves on exit anyway)"): once the words "Saving" have been drawn, the changed file is saved.
+# As a person does it: open the model file, Mode > Hierarchy, Select Hierarchy, a movement, the key 0 (Add keyframe flag 0), Return; then Mode > Exit (nothing changed since the
+# save, so it writes nothing) and File > Save on the first screen.
+# BEFORE: Return saved Hierarchy mode's own second open of the file (the mark in it), and File > Save then wrote the level the editor holds over that file, without the mark.
+# NOW the mode works on the level the editor holds, so both saves write the mark.
+# RED on 7c80232f2 (the base, with this file and verify_hierarchy_marks added): the second verify fails, "exactly one pose's flag word differs" (none does).
+# THE FILE: the game's own alien, avp_huds/hnpcalien.rif, so that anyone who has the game can run this scene. It holds ONE hierarchy ("alien"), so Select Hierarchy goes straight on to
+# the list of movements. The movement is AlienStand_boom_fall_back, the file's first; the first pose of its root part has no mark 0 yet.
+start-args {datadir}/avp_huds/hnpcalien.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Sequence
+click-choice AlienStand_boom_fall_back
+expect-no-dialog
+wait 400
+key 0
+expect-status Add keyframe flag 0 Blocking (frame 1)
+
+# Return: saved inside the mode, and no message box (a box is only for a save that did not happen)
+key Enter
+wait 1500
+state
+expect-status Saved a copy:
+expect-no-dialog
+verify verify_hierarchy_marks.exe {datadir}/avp_huds/hnpcalien.rif {exedir}AVP_OpenInteng\edited\hnpcalien-edited.rif alien 1
+
+# the mode left, and the level saved on the first screen: the mark is STILL in the file
+click-bar Mode > Exit
+expect-screen Construction
+click-bar File > Save
+expect-status Saved a copy:
+verify verify_hierarchy_marks.exe {datadir}/avp_huds/hnpcalien.rif {exedir}AVP_OpenInteng\edited\hnpcalien-edited.rif alien 1

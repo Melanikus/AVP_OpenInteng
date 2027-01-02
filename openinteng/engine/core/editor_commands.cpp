@@ -2270,8 +2270,9 @@ void SaveTheCopy()
 		return;
 	}
 
-	// In Hierarchy mode with a model open, the copy is the MODEL (the file the hierarchy edits were made in), saved the same way
-	bool const saveTheModel = onHierarchy && hierarchyModelOpen;
+	// In Hierarchy mode with a model of avp_huds open BESIDE the level, the file saved is that MODEL (the file the hierarchy edits were made in), saved the same way. When the mode's file is the
+	// opened file itself it is the level (editor_main.cpp, HierarchyModelFile): then this is the level's own save, over the file it was opened from, with every check below
+	bool const saveTheModel = onHierarchy && hierarchyModelOpen && !hierarchyModelIsTheLevel;
 	OpenLevelFile *const open = saveTheModel ? &hierarchyModelFile : LevelObjects_OpenForEdit();
 	char opened[MAX_PATH] = "";
 
@@ -2380,6 +2381,9 @@ void SaveTheCopy()
 
 		if (!host::OomGuard_Refusable("Save", &editedLevel, look))
 		{
+			// refused for lack of memory: the save's words say so, for the callers that read them (a mode's Exit, Hierarchy's message box). SHORT ON PURPOSE: they fit in what savedWords already
+			// holds ("Not saved: the save did not finish", set above), so no memory is asked for here. The status line keeps the guard's own, fuller words
+			savedWords = "Not saved: out of memory";
 			return;
 		}
 
@@ -2448,7 +2452,8 @@ void SaveTheCopy()
 		}
 	}
 
-	if (saveTheModel)
+	// Hierarchy mode's file is saved (the level itself, or the model beside it): its "changed" mark follows, and its collections are written as text beside the copies, as inteng does
+	if (onHierarchy && hierarchyModelOpen)
 	{
 		hierarchyModelSavedOn = open->Identity();
 

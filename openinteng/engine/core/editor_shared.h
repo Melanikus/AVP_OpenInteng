@@ -142,6 +142,7 @@ extern const char *textPanelText;
 void OpenAPrompt(int32_t kind);
 extern bool onHierarchy;
 extern bool hierarchyModelOpen;
+extern bool hierarchyModelIsTheLevel;
 extern host::HierarchyMode hierarchyMode;
 
 // made in texture_map_screen.cpp
@@ -1093,6 +1094,7 @@ const char *NotHeldWords(LevelOpenResult result);
 bool ADialogIsOpen();
 bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but one whose view stays live (Water Options; added 2026-12-04 for the AvP port)
 extern OpenLevelFile hierarchyModelFile;
+OpenLevelFile *HierarchyModelFile();   // the file Hierarchy mode works on: the level the editor holds when the opened file is the one with the hierarchies (editor_main.cpp)
 extern LevelIdentity hierarchyModelSavedOn;
 extern DWORD hierarchyAnswerUntil;
 extern std::string hierarchyViewWhy;   // why the last HierarchySyncView could not show the model it was asked for ("" when it showed it, or was not asked for one)
@@ -1178,15 +1180,17 @@ void TrackPlayFrame();
 // made in hierarchy_screen.cpp
 bool HierarchyCtrlKey(WPARAM key);
 bool HierarchyModeKey(WPARAM key);
-void EnterHierarchy();
+void EnterHierarchy(uint8_t const *pickedObject);
 void HierarchyClicked(host::PickReport const &report);
 void HierarchySyncView(bool restart = false);
+void HierarchyFollowTheLevel(bool byTheFrame = false);   // the editor's rule after a swap of the level, for the Hierarchy screen (hierarchy_screen.cpp); byTheFrame: asked by the frame, not at an edit's end
+std::string HierarchyReloadWords();   // the scenario line's hierarchyreloads: how many reloads were due since the mode was entered, and who asked for the last
 void HierarchyStepSequence(int direction);
 void HierarchyRunCommand(int32_t command);
 void HierarchyDialogAnswer(std::string const &typed);
 void HierarchyDialogCancel();
 void HierarchyTypedAnswer(std::string const &typed);
-void HierarchyOpenOnSelectedObject();
+void HierarchyOpenOnObject(uint8_t const *id);
 
 // made in placed_hierarchy_screen.cpp
 extern LevelAsItWas placementRowsLevel;
