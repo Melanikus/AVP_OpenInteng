@@ -1,0 +1,41 @@
+# ACCEPTANCE: A HIERARCHY EDIT LETS GO OF THE RECORD OF AN OBJECT PICKED ON THE HIERARCHY SCREEN (2027-01-01, GitHub #289; the second reader's way in).
+# Hierarchy mode works on the level the editor holds, and each of its edits swaps that level in memory, which leaves no chunk of the old one alive. The field panel's record of a
+# picked object keeps pointers to chunks, so the editor's rule after every swap is to let go of it and read the object list again; a field typed into a record of the old level is
+# refused, or could land in a chunk of the new level that took the old address.
+# This is the second way to have a record while a Hierarchy edit is made (acceptance-hierarchy-edit-lets-go-of-the-record has the first, an object clicked before the mode):
+# on the Hierarchy screen, while no model is shown yet, a click in the view picks an object as it does on the first screen, and the field panel shows it. Then Select Hierarchy,
+# a movement, the key 0 (Add keyframe flag 0). The scenario line's "fieldsfresh" says whether the panel's record is of the level held now.
+level {datadir}/avp_rifs/marwep.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+wait 400
+camera-corner minigun
+wait 400
+click-win 504 364
+wait 300
+state
+expect-selected 1
+expect-field fieldsfresh 1
+picture 1
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Hierarchy
+# the fourth row is the Minigun's hierarchy (the rows are sorted by name)
+click-row 4
+expect-dialog Select Sequence
+click-row 1
+expect-no-dialog
+wait 400
+state
+# choosing a hierarchy and a movement changes nothing in the file: the record is still of the level held
+expect-field fieldsfresh 1
+picture 2
+key 0
+expect-status Add keyframe flag 0 Blocking
+state
+# the edit swapped the level and let go of the record at its own end
+expect-field fieldsfresh 1
+expect-field hierarchyreloads 1: the last at the end of an edit

@@ -71,6 +71,9 @@ verify_hierarchy_edits | WholeNumber | a.rif b.rif alien x 9 step.wav 1300 18 12
 verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav ms 18 1200 1 -2 c.rif | verify_hierarchy_edits: ms is not a whole number from 0 to 2147483647
 verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav 1300 18 1200 1 far c.rif | verify_hierarchy_edits: far is not a whole number from -2 to 2147483647
 verify_hierarchy_edits | WholeNumber | a.rif b.rif alien 2 9 step.wav 1300 18 1200 1 -2 c.rif | (accepted)
+verify_hierarchy_marks | WholeNumber | a.rif b.rif alien x | verify_hierarchy_marks: x is not a whole number from 1 to 16777215
+verify_hierarchy_marks | WholeNumber | a.rif b.rif alien 0 | verify_hierarchy_marks: 0 is not a whole number from 1 to 16777215
+verify_hierarchy_marks | WholeNumber | a.rif b.rif alien 1 | (accepted)
 verify_soft | WholeNumber | a.rif b.rif x | verify_soft: x is not a whole number from -1000000 to 1000000
 verify_soft | WholeNumber | a.rif b.rif 0 | (accepted)
 verify_colour | WholeNumber | a.rif b.rif x 00000000 | verify_colour: x is not a whole number from 0 to 1000000

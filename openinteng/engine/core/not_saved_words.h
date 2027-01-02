@@ -2,7 +2,7 @@
 // code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Two callers say them (editor_main.cpp): the hub's File > Quit, which saves a changed level before it ends, and Yes to the window close's "Save changes?". Both show them
-// in a message box, as the hub draws no status line (status_words.h). They are here, on their own, so a test can give them every shape of words a save can say, and the
+// in a message box, as the hub draws no status line (status_words.h). Hierarchy mode says its own the same way (HierarchyNotSavedWords, below). They are here, on their own, so a test can give them every shape of words a save can say, and the
 // hostile ones: the save's words hold a file's name, which comes from a level's path.
 #pragma once
 
@@ -73,5 +73,31 @@ namespace host
 
 		return "The editor stays open because the level was not saved: " + (overTheCap ? saved.substr(0, keptLetters) + "... (the rest of the words is in the editor's log)" : saved) +
 			". To leave without saving: close the window, then No";
+	}
+
+	// A SAVE'S WORDS THAT SAY IT HAPPENED. What the editor's save (editor_commands.cpp, SaveTheCopy, and no other function) says after a save that worked starts with "Saved": "Saved: <file> | ...",
+	// or a hidden run's "Saved a copy: <file>". EVERYTHING ELSE is a save that did not happen: each of its refusals ("Not saved: <why>", "Not saved (<what>): <why>"), and no words at all too, so a
+	// way out of the save that nobody gave words to is never taken for a save. Only the start is looked at: the rest holds a file's name, a stranger's, and nothing is searched for in it
+	inline bool SaveWordsSaySaved(std::string const &saved)
+	{
+		return saved.compare(0, 5, "Saved") == 0;
+	}
+
+	// HIERARCHY MODE'S (2026-12-31, GitHub #289). Its screen draws no status line, and neither does the first screen its Exit goes to (as in inteng), so a save asked for there (Return, or Mode > Exit)
+	// that did not happen was told to nobody: a mark set on a weapon's movement was simply not in the file. Now a message box says it. The save's own words are said whole, under the same cap
+	// and the same cut as above. keptInTheLevel: the mode worked on the level the editor holds (editor_main.cpp, HierarchyModelFile), so the changes are still there, and the words say where to try again.
+	inline std::string HierarchyNotSavedWords(std::string const &saved, bool keptInTheLevel, bool *cut = nullptr)
+	{
+		bool const overTheCap = saved.size() > kNotSavedMostLetters;
+		size_t const keptLetters = overTheCap ? NotSavedCutAt(saved) : saved.size();
+
+		if (cut)
+		{
+			*cut = overTheCap;
+		}
+
+		// the save's own words already begin "Not saved": they are not said twice. A save that gave no words is said so
+		return "Hierarchy mode: " + (saved.empty() ? std::string("Not saved: the save gave no reason") : overTheCap ? saved.substr(0, keptLetters) + "... (the rest of the words is in the editor's log)" : saved) +
+			(keptInTheLevel ? ". The changes are still in the editor: File > Save on the first screen tries again" : "");
 	}
 }

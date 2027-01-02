@@ -92,6 +92,35 @@ int main()
 	Says(std::string(most - 6, 'r') + std::string(2, '\x80') + "\xe2\x82\xac" + std::string(8, 'r'), std::string(most - 6, 'r') + std::string(2, '\x80') + "\xe2\x82\xac" + std::string(1, 'r') + kRestInLog,
 		"HOSTILE: stray second bytes before a letter that fits whole: nothing is dropped", true);
 
+	// ---- A SAVE'S WORDS THAT SAY IT HAPPENED (2026-12-31, GitHub #289): only the start is looked at, and only "Saved", the word the save itself starts with when it worked. Everything else did not happen
+	Check(host::SaveWordsSaySaved("Saved: a.rif | the level as you opened it is kept as a.rif.bak") && host::SaveWordsSaySaved("Saved a copy: a-edited.rif"),
+		"a save that worked, and a hidden run's copy: saved");
+	Check(!host::SaveWordsSaySaved("Not saved: the save did not finish") && !host::SaveWordsSaySaved("Not saved (the file is as it was): x") && !host::SaveWordsSaySaved("Not saved: out of memory"),
+		"a refusal, plain, with a note, or for lack of memory: not saved");
+	Check(!host::SaveWordsSaySaved(""), "NO WORDS AT ALL: not saved (a way out of the save that gave no words is never taken for a save)");
+	Check(!host::SaveWordsSaySaved("Save") && !host::SaveWordsSaySaved(" Saved: x") && !host::SaveWordsSaySaved("saved: x") && !host::SaveWordsSaySaved("Save a copy: not saved"),
+		"words shorter than the word, with a space before it, in small letters, or another command's: not the save's own start, so not saved");
+	Check(!host::SaveWordsSaySaved("Not saved: Saved.rif") && !host::SaveWordsSaySaved(std::string("\0Saved: x", 9)),
+		"HOSTILE: a file named \"Saved.rif\" in a refusal's words, and a 0 byte before the word: not saved (nothing is searched for inside the words)");
+
+	// ---- HIERARCHY MODE'S WORDS for its message box (GitHub #289): the save's words whole, the cap and the cut as above, and where the changes are when the mode worked on the level
+	{
+		std::string const head = "Hierarchy mode: ";
+		std::string const tail = ". The changes are still in the editor: File > Save on the first screen tries again";
+		bool cut = true;
+
+		Check(host::HierarchyNotSavedWords("Not saved (the file is read-only; the file is as it was): a.rif", true, &cut) == head + "Not saved (the file is read-only; the file is as it was): a.rif" + tail && !cut,
+			"Hierarchy: a refusal with the changes kept in the level: the save's words whole, then where they are and how to try again");
+		cut = true;
+		Check(host::HierarchyNotSavedWords("Not saved: x", false, &cut) == head + "Not saved: x" && !cut, "Hierarchy: a model beside the level: the save's words, and nothing promised about the changes");
+		cut = false;
+		Check(host::HierarchyNotSavedWords(std::string(most + 1, 'r'), true, &cut) == head + std::string(most, 'r') + kRestInLog + tail && cut, "Hierarchy: words one letter over the cap are cut at it, and the caller is told");
+		cut = false;
+		Check(host::HierarchyNotSavedWords(fill + "\xc3\xa9" + "tail", true, &cut) == head + fill + kRestInLog + tail && cut, "Hierarchy: the cut never splits a letter");
+		Check(host::HierarchyNotSavedWords(std::string("Not saved (\0): x", 16), true) == head + std::string("Not saved (\0): x", 16) + tail, "HOSTILE: Hierarchy: a 0 byte inside the words is kept as a letter of them");
+		Check(host::HierarchyNotSavedWords("", true) == head + "Not saved: the save gave no reason" + tail, "Hierarchy: no words from the save: said so, never a box with nothing between its two parts");
+	}
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

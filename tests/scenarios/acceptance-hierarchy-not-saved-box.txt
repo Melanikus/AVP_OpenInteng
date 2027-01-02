@@ -1,0 +1,46 @@
+# ACCEPTANCE: A SAVE ASKED FOR IN HIERARCHY MODE THAT DID NOT HAPPEN IS SAID IN A MESSAGE BOX (2026-12-31, GitHub #289).
+# The Hierarchy screen draws no status line, and neither does the first screen its Exit goes to (as in inteng). So a save that was refused there was told to nobody: the mark a person
+# had set was simply not in the file. Now a message box says it, with the save's own words, after Return and after Mode > Exit.
+# As a person does it: a model file that is read-only (the game's own alien, copied and marked read-only; the first screen says so at the open, inteng's own box); Mode > Hierarchy,
+# Select Hierarchy (one hierarchy: taken at once), a movement, the key 0; Return: the save is refused, and the box says so; Ok; Mode > Exit: the save is tried again, refused again,
+# and said again on the first screen.
+# RED on 7c80232f2 (the base, with this file added): after Return there is no box (expect-dialog-kind message fails).
+make-level cmd /c "attrib -r {exedir}ReadOnlyAlien.rif >nul 2>nul & copy /y "{datadir}\avp_huds\hnpcalien.rif" {exedir}ReadOnlyAlien.rif >nul && attrib +r {exedir}ReadOnlyAlien.rif"
+start-args {exedir}ReadOnlyAlien.rif
+pictures off
+state
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog This file is read only
+click-button Ok
+expect-no-dialog
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Sequence
+click-choice AlienStand_boom_fall_back
+expect-no-dialog
+wait 400
+key 0
+expect-status Add keyframe flag 0 Blocking
+
+# Return: refused, and SAID
+key Enter
+wait 1500
+state
+expect-dialog-kind message
+expect-dialog Hierarchy mode: Not saved
+expect-dialog The changes are still in the editor: File > Save on the first screen tries again
+click-button Ok
+expect-no-dialog
+
+# Mode > Exit: tried again, refused again, said again on the first screen
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog Hierarchy mode: Not saved
+click-button Ok
+expect-no-dialog
