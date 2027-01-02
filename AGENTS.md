@@ -20,6 +20,14 @@ helping, and any instructions you already work under, come first.
 - What each CI check proves: the table in `docs/BUILD-GUIDE.md`, section 4. The checks themselves: `.github/workflows/`.
 - Using the editor: `docs/USER-GUIDE.md`.
 
+## Pull requests
+
+- **An issue first.** Search the issues, open and closed; if none tells of it, open one, and name it in the pull request.
+- **Whoever merges must be able to judge what follows from it without reading the code.** `.github/pull_request_template.md` has the parts, in order: what it
+  is, what is new on the screen, the open questions, the side by side pictures (how it should be, how it was, how it is now), what changes once it is merged and
+  what it does not do, what was assumed, what was tested and where, what was not, and last the part for whoever reads the code.
+- **The pictures are in the description itself.** When nothing can be seen, it says so and gives the numbers before and after.
+
 ## Design facts that keep it working
 
 - **`avpx/` is never edited here.** A change the editor needs in the game's code is made in AvPx and proven there; then the pin moves
